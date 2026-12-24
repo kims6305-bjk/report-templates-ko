@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-18Xno4zDVPZ2s5nxUdD0AUnqj4k6qFtDrlKz2AU+Lnk='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iWVjQq9TEHRz89Lg43p9vIIgCPmCQYWW9yj4pJsU/4s='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>계획 대비 실적</title>
 <style id="app-style">
@@ -115,8 +115,7 @@ svg .tick{font-size:13px;fill:var(--muted)}
 .defs{position:absolute}
 .h-bg{fill:var(--neg-soft)}
 .h-fg{fill:var(--neg)}
-.marker-gap{stroke:var(--paper);stroke-width:8;fill:none}
-.marker{stroke:var(--ink);stroke-width:3;fill:none}
+.marker{stroke:var(--ink);stroke-width:2;fill:none}
 
 .table{margin-top:24px;overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
@@ -680,7 +679,7 @@ tr,.chart section,.chart svg{break-inside:avoid}
       return html`<g><title>${r.name}: ${r.text}</title>
 ${names[i].map((t, k, l) => html`<text class="name" x="0" y="${mid + 5 + (k - (l.length - 1) / 2) * 16}">${t}</text>`)}
 ${r.value == null ? '' : html`<rect class="${r.cls || (r.value < 0 ? 'bar-neg' : 'bar')}" x="${px(a)}" y="${y}" width="${px(Math.max(w, r.value ? 1 : 0))}" height="${barH}"/>`}
-${mark ? html`<path class="marker-gap" d="${mark}"/><path class="marker" d="${mark}"/>` : ''}
+${mark ? html`<path class="marker" d="${mark}"/>` : ''}
 <text class="val" x="${px(W)}" y="${mid + 5}" text-anchor="end">${fit(r.text, valueMax, fs)}</text></g>`;
     })}</svg>`;
   }

@@ -1,0 +1,344 @@
+{
+  "title": "자료를 붙여넣어 보고 화면 만들기",
+  "tagline": "정리는 AI가, 계산과 합계 대조는 템플릿이 한다",
+  "lang": "ko",
+  "zones": [
+    {
+      "id": "src",
+      "name": "내 자료"
+    },
+    {
+      "id": "tidy",
+      "name": "정리하기"
+    },
+    {
+      "id": "check",
+      "name": "읽고 대조"
+    },
+    {
+      "id": "view",
+      "name": "보고 화면"
+    },
+    {
+      "id": "out",
+      "name": "나눠 쓰기"
+    }
+  ],
+  "parts": [
+    {
+      "id": "docs",
+      "zone": "src",
+      "name": "워드·PDF·말",
+      "does": "정리되지 않은 자료",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "excel",
+      "zone": "src",
+      "name": "엑셀 표",
+      "does": "복사한 표나 CSV 파일",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "gal",
+      "zone": "src",
+      "name": "그림 목록",
+      "does": "검색해서 비슷한 화면을 고른다",
+      "paths": [
+        "index.html",
+        "catalog.mjs"
+      ],
+      "outside": false
+    },
+    {
+      "id": "ai",
+      "zone": "tidy",
+      "name": "쓰던 AI",
+      "does": "지시문대로 숫자를 찾아 표로 옮긴다",
+      "paths": [],
+      "outside": true
+    },
+    {
+      "id": "prompt",
+      "zone": "tidy",
+      "name": "AI 지시문",
+      "does": "옮기는 규칙과 답의 형식을 정한다",
+      "paths": [
+        "templates/src/prompt.js",
+        "templates/prompts"
+      ],
+      "outside": false
+    },
+    {
+      "id": "skill",
+      "zone": "tidy",
+      "name": "에이전트 스킬",
+      "does": "자료를 읽고 만드는 순서를 알려 준다",
+      "paths": [
+        "skills/report-from-source"
+      ],
+      "outside": false
+    },
+    {
+      "id": "intake",
+      "zone": "check",
+      "name": "읽기와 대조",
+      "does": "표를 읽고 합계와 자릿수를 다시 본다",
+      "paths": [
+        "templates/src/intake.js",
+        "templates/src/core.js"
+      ],
+      "outside": false
+    },
+    {
+      "id": "fill",
+      "zone": "check",
+      "name": "명령줄 변환기",
+      "does": "대조에서 걸리면 파일을 만들지 않고 멈춘다",
+      "paths": [
+        "templates/fill.mjs"
+      ],
+      "outside": false
+    },
+    {
+      "id": "screen",
+      "zone": "view",
+      "name": "공용 템플릿 5개",
+      "does": "요약, 그래프, 표를 그린다",
+      "paths": [
+        "templates/dist",
+        "templates/src/ui.js"
+      ],
+      "outside": false
+    },
+    {
+      "id": "ex",
+      "zone": "view",
+      "name": "완성 예시 222개",
+      "does": "계산기, 점검표, 통계 화면",
+      "paths": [
+        "examples"
+      ],
+      "outside": false
+    },
+    {
+      "id": "save",
+      "zone": "out",
+      "name": "저장한 파일",
+      "does": "HTML, CSV, 인쇄로 나눠 쓴다",
+      "paths": [],
+      "outside": true
+    }
+  ],
+  "links": [
+    {
+      "from": "prompt",
+      "to": "ai",
+      "says": "지시문 복사",
+      "proof": {
+        "path": "templates/src/ui.js",
+        "quote": "root.navigator.clipboard.writeText($('prompt').value)"
+      }
+    },
+    {
+      "from": "docs",
+      "to": "ai",
+      "says": "자료를 넣음",
+      "proof": {
+        "path": "templates/src/shell.js",
+        "quote": "아래 지시문과 자료를 함께 넣고"
+      }
+    },
+    {
+      "from": "ai",
+      "to": "intake",
+      "says": "답을 붙여넣음",
+      "proof": {
+        "path": "templates/src/shell.js",
+        "quote": "받은 답을 통째로 복사해 아래 칸에 붙여넣으세요"
+      }
+    },
+    {
+      "from": "excel",
+      "to": "intake",
+      "says": "표를 붙여넣음",
+      "proof": {
+        "path": "templates/src/ui.js",
+        "quote": "C.decodeBytes(await file.arrayBuffer())"
+      }
+    },
+    {
+      "from": "skill",
+      "to": "fill",
+      "says": "변환 실행",
+      "proof": {
+        "path": "skills/report-from-source/SKILL.md",
+        "quote": "node templates/fill.mjs <템플릿> 정리.txt -o 결과.html --source 원문.txt"
+      }
+    },
+    {
+      "from": "fill",
+      "to": "intake",
+      "says": "같은 코드로 검사",
+      "proof": {
+        "path": "templates/fill.mjs",
+        "quote": "const r = C.evaluate(T, state);"
+      }
+    },
+    {
+      "from": "intake",
+      "to": "screen",
+      "says": "확인 뒤 적용",
+      "proof": {
+        "path": "templates/src/ui.js",
+        "quote": "$('confirm').addEventListener('click', apply)"
+      }
+    },
+    {
+      "from": "gal",
+      "to": "ex",
+      "says": "골라서 열기",
+      "proof": {
+        "path": "catalog.mjs",
+        "quote": "path: `examples/${g}/curated/${x.slug}.html`"
+      }
+    },
+    {
+      "from": "screen",
+      "to": "save",
+      "says": "저장과 인쇄",
+      "proof": {
+        "path": "templates/src/ui.js",
+        "quote": "download(C.fileName(baseName()) + '.html'"
+      }
+    },
+    {
+      "from": "fill",
+      "to": "save",
+      "says": "결과 HTML",
+      "proof": {
+        "path": "templates/fill.mjs",
+        "quote": "writeFileSync(out, r.html);"
+      }
+    }
+  ],
+  "stories": [
+    {
+      "name": "워드·PDF로 만들기",
+      "beats": [
+        {
+          "part": "docs",
+          "text": "정리되지 않은 워드, PDF, 말로 된 자료가 있다"
+        },
+        {
+          "part": "ai",
+          "text": "복사해 둔 지시문과 함께 자료를 AI에 넣는다"
+        },
+        {
+          "part": "intake",
+          "text": "AI의 답을 붙여넣으면 합계와 자릿수를 다시 본다"
+        },
+        {
+          "part": "screen",
+          "text": "확인하고 적용하면 그래프와 표가 나온다"
+        },
+        {
+          "part": "save",
+          "text": "내용을 담은 파일로 저장하거나 인쇄한다"
+        }
+      ]
+    },
+    {
+      "name": "엑셀 표로 만들기",
+      "beats": [
+        {
+          "part": "excel",
+          "text": "정돈된 표를 복사한다"
+        },
+        {
+          "part": "intake",
+          "text": "붙여넣으면 몇 행 몇 열로 읽었는지 보여 준다"
+        },
+        {
+          "part": "screen",
+          "text": "확인하고 적용한다. AI는 필요 없다"
+        }
+      ]
+    },
+    {
+      "name": "에이전트에 맡기기",
+      "beats": [
+        {
+          "part": "skill",
+          "text": "에이전트가 자료를 정해진 형식으로 옮긴다"
+        },
+        {
+          "part": "fill",
+          "text": "변환기를 실행한다"
+        },
+        {
+          "part": "intake",
+          "text": "화면과 같은 코드로 합계를 대조한다"
+        }
+      ]
+    }
+  ],
+  "built": {
+    "files": {
+      "catalog.mjs": {
+        "at": "catalog.mjs",
+        "id": "a592c0caada1fa9dcd0f26b7bda5af582f79bd46"
+      },
+      "examples": {
+        "at": "examples",
+        "id": "103844ff6254ef5dc0e20f13f5e28db26f95c62fc143baff5a8cab11a93d3dbe"
+      },
+      "index.html": {
+        "at": "index.html",
+        "id": "f417b7a3ca192566cf5af96a93749d736cefc6f0"
+      },
+      "skills/report-from-source": {
+        "at": "skills/report-from-source",
+        "id": "724869af13c39464f69927c5f2128f244fcec78d51d90cc5190a98204ab9e385"
+      },
+      "skills/report-from-source/SKILL.md": {
+        "at": "skills/report-from-source/SKILL.md",
+        "id": "13ee6a0cf9b0be3962880b980f8c23ad30450d07"
+      },
+      "templates/dist": {
+        "at": "templates/dist",
+        "id": "4f1fe7f4d4bfee2b576c5105876547b158b30662fd39c0c0aee8cc55fed7f583"
+      },
+      "templates/fill.mjs": {
+        "at": "templates/fill.mjs",
+        "id": "015d0d91a36db349ee57664bb1b82b9287b6dcc4"
+      },
+      "templates/prompts": {
+        "at": "templates/prompts",
+        "id": "ae1ca42d52a3a4ea5ef84f72a47f5cc71c3c56e182e645e61bb05a6c005f051f"
+      },
+      "templates/src/core.js": {
+        "at": "templates/src/core.js",
+        "id": "79718a3720a0119964366e71dd6f5bbc882a9d24"
+      },
+      "templates/src/intake.js": {
+        "at": "templates/src/intake.js",
+        "id": "0eefe16f207f4be15971b9e39de4ff80a3f71154"
+      },
+      "templates/src/prompt.js": {
+        "at": "templates/src/prompt.js",
+        "id": "f99a43185e18cee72212a6be0f3d7ef098ac5e21"
+      },
+      "templates/src/shell.js": {
+        "at": "templates/src/shell.js",
+        "id": "2645abe92eb529cf4df16b9e1c1574638ea46b6c"
+      },
+      "templates/src/ui.js": {
+        "at": "templates/src/ui.js",
+        "id": "126ee7b0bd2d06b249ca71b57bdf777bd8098fec"
+      }
+    }
+  }
+}

@@ -89,14 +89,14 @@ test('현금흐름: 최저 잔액 값이 그래프에 있고 아래 제목과 �
   }
 });
 
-test('계획 대비 실적: 비용은 집행률, 계획선은 막대와 떨어져 보인다', () => {
+test('계획 대비 실적: 비용은 집행률, 계획선이 넘은 막대를 가리지 않는다', () => {
   const { r, st, chart } = draw('plan-actual');
   const [rev, cost] = chart.split('<section').slice(1);
   assert.ok(rev.includes('숫자는 달성률') && cost.includes('숫자는 집행률') && !cost.split('</section>')[0].includes('달성률'));
   assert.ok(cost.includes('108.8% 불리')); // 4460/4100
   assert.equal(T['plan-actual'].table(r.model, st).head[5].sub, '비용은 집행률');
   assert.equal(count(chart, /class="marker"/g), 7);
-  assert.equal(count(chart, /class="marker-gap" d="([^"]+)"\/><path class="marker" d="\1"/g), 7);
+  assert.ok(!chart.includes('marker-gap')); // 선 옆 여백이 조금 넘은 막대를 가리면 안 된다
 });
 
 test('체크리스트: 담당자 막대에 지연과 대기가 드러난다', () => {

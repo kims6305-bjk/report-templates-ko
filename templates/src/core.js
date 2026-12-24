@@ -396,7 +396,7 @@
       return html`<g><title>${r.name}: ${r.text}</title>
 ${names[i].map((t, k, l) => html`<text class="name" x="0" y="${mid + 5 + (k - (l.length - 1) / 2) * 16}">${t}</text>`)}
 ${r.value == null ? '' : html`<rect class="${r.cls || (r.value < 0 ? 'bar-neg' : 'bar')}" x="${px(a)}" y="${y}" width="${px(Math.max(w, r.value ? 1 : 0))}" height="${barH}"/>`}
-${mark ? html`<path class="marker-gap" d="${mark}"/><path class="marker" d="${mark}"/>` : ''}
+${mark ? html`<path class="marker" d="${mark}"/>` : ''}
 <text class="val" x="${px(W)}" y="${mid + 5}" text-anchor="end">${fit(r.text, valueMax, fs)}</text></g>`;
     })}</svg>`;
   }

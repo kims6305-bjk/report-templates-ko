@@ -107,8 +107,7 @@ svg .tick{font-size:13px;fill:var(--muted)}
 .defs{position:absolute}
 .h-bg{fill:var(--neg-soft)}
 .h-fg{fill:var(--neg)}
-.marker-gap{stroke:var(--paper);stroke-width:8;fill:none}
-.marker{stroke:var(--ink);stroke-width:3;fill:none}
+.marker{stroke:var(--ink);stroke-width:2;fill:none}
 
 .table{margin-top:24px;overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
