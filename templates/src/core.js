@@ -160,10 +160,13 @@
   const LIMIT_COLS = 200;
   /** 머리글 + 본문. 행·열 번호는 붙여넣은 표의 왼쪽 위를 1행 1열로 센다. */
   function readGrid(input) {
-    const text = normalizeText(input);
+    const doc = root.TplCore.parseDoc(input);
+    const text = doc.text;
     const fail = (message) => ({ errors: [{ message }] });
-    if (!text.trim()) return fail('붙여넣은 표가 없습니다. 엑셀에서 머리글까지 함께 복사해 붙여넣으세요.');
-    const { rows: recs, errors } = splitRecords(text, detectDelim(text));
+    if (doc.errors.length) return { errors: doc.errors };
+    if (!text.trim() && !doc.records) return fail('붙여넣은 표가 없습니다. 머리글까지 함께 복사해 붙여넣으세요.');
+    const delim = doc.records ? '|' : detectDelim(text);
+    const { rows: recs, errors } = doc.records ? { rows: doc.records, errors: [] } : splitRecords(text, delim);
     if (errors.length) return { errors };
     const all = recs.map((cells, i) => ({ no: i + 1, cells })).filter((r) => r.cells.some((c) => c.trim() !== ''));
     const [head, ...rows] = all;
@@ -177,12 +180,12 @@
       const first = rows.find((r) => (r.cells[c] || '').trim() !== '');
       if (!name && !first) continue;
       if (!name && cols.length) {
-        return { errors: [err(first.no, c + 1, '', '이 열에 머리글이 없습니다. 머리글을 넣거나 값을 지워 주세요', first.cells[c])] };
+        return { errors: [err(first.no, c + 1, '', `이 열에 머리글이 없습니다. ${delim === ',' ? '1,000처럼 쉼표가 든 숫자는 1000이나 "1,000"으로 적어 주세요' : '머리글을 넣거나 값을 지워 주세요'}`, first.cells[c])] };
       }
       cols.push({ i: c, name });
     }
-    if (cols.length < 2) return fail('열이 하나뿐입니다. 엑셀에서 표 전체를 선택해 복사했는지 확인하세요.');
-    return { errors: [], cols, rows, headNo: head.no };
+    if (cols.length < 2) return fail('열이 하나뿐입니다. 표 전체를 복사했는지 확인하세요. 직접 적을 때는 칸을 쉼표나 | 로 나눕니다.');
+    return { errors: [], cols, rows, headNo: head.no, doc };
   }
 
   const UNIT = /^(?:단위 ?: ?(.+)|((?:조|천억|백억|십억|억|천만|백만|십만|만|천)?(?:원|달러|불|엔|유로|위안|명|개|건|주|톤|대)|%p?|인|배|회|점|일|개월|년|시간|분|평|㎡|m²|kg|t|km|kWh|MWh|GWh|USD|KRW|EUR|JPY))$/;
@@ -430,19 +433,28 @@ ${mark ? html`<path class="marker-gap" d="${mark}"/><path class="marker" d="${ma
   /** 샘플에서 처음 벗어날 때, 손대지 않은 샘플 단위·잔액 등이 사용자 표에 남지 않게 비운다. */
   function nextState(T, state, text, today) {
     const next = Object.assign({}, state, { text: normalizeText(text), sample: false, meta: Object.assign({}, state.meta) });
-    if (!state.sample) return next;
-    next.view = '';
-    for (const k of META) if (next.meta[k] === T.sample.meta[k]) next.meta[k] = '';
-    if (!next.meta.title) next.meta.title = T.name;
-    if (T.needsDate && !next.meta.asOf) next.meta.asOf = today;
-    if (next.input === (T.sample.input || '')) next.input = '';
+    if (state.sample) {
+      next.view = '';
+      for (const k of META) if (next.meta[k] === T.sample.meta[k]) next.meta[k] = '';
+      if (next.input === (T.sample.input || '')) next.input = '';
+    }
+    // 새 글에 적힌 제목·단위 등을 채운다. 같은 글을 다시 적용할 때는 사용자가 고친 값을 지킨다.
+    if (state.sample || next.text !== state.text) {
+      const { input, ...meta } = root.TplCore.parseDoc(next.text).info;
+      Object.assign(next.meta, meta);
+      if (input != null && T.inputLabel) next.input = input;
+    }
+    if (state.sample && !next.meta.title) next.meta.title = T.name;
+    if (state.sample && T.needsDate && !next.meta.asOf) next.meta.asOf = today;
     return next;
   }
   function evaluate(T, state) {
     const grid = readGrid(state.text);
     if (grid.errors.length) return { errors: grid.errors };
     const r = T.compute(grid, state);
-    return r.errors.length ? { errors: r.errors } : { errors: [], model: r.model, notices: r.notices };
+    if (r.errors.length) return { errors: r.errors };
+    const review = root.TplCore.review(T, grid, r.model);
+    return { errors: [], model: r.model, notices: [...review.notices, ...r.notices], review };
   }
   function validState(T, s) {
     const str = (v) => typeof v === 'string';
@@ -477,7 +489,7 @@ ${mark ? html`<path class="marker-gap" d="${mark}"/><path class="marker" d="${ma
     normalizeText, detectDelim, splitRecords, readGrid, splitUnit, parseSeries, dashNotice, findCols, amountUnit, cell, isTotal, isDescending,
     err, errorText, oneLine, cut, parseDate, daysBetween, decodeBytes, fileName,
     txt, num, rate, toCsv, renderTable, textWidth, fit, scale, px, hbars, xLabels, yAxis, axisWidth, linePath,
-    META, sampleState, nextState, evaluate, validState, embedJson, buildPage,
+    key, META, sampleState, nextState, evaluate, validState, embedJson, buildPage,
   };
   if (typeof module === 'object' && module.exports) module.exports = root.TplCore;
 })(globalThis);

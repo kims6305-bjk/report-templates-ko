@@ -4,6 +4,8 @@
   const C = root.TplCore || require('./core.js');
   const { html, fmt } = C;
   // 이 파일이 내보낸 CSV를 다시 열 때 계산 열을 기간으로 읽지 않는다
+  // "2026년(1~10월)", "2026년 3분기 누계"처럼 한 해의 일부만 담은 이름
+  const PART = /누계|누적|\d ?[~∼–-] ?\d+ ?월/;
   const DERIVED = /^(직전 대비 증감|전체 기간 증감)/;
 
   const T = {
@@ -49,7 +51,10 @@
           fullGrowth: multi && !s.pct ? C.growth(v[0], last) : { kind: 'none', label: '–' },
         };
       });
-      return { errors, model: { periods: cols.map((c) => c.name), items }, notices: [...notices, ...C.dashNotice(dashes)] };
+      const part = cols.map((c) => c.name).filter((n) => PART.test(n));
+      const uneven = part.length > 0 && part.length < cols.length ? part.join(', ') : '';
+      if (uneven) notices.push(`${uneven}은 다른 기간과 길이가 다를 수 있습니다. 증감률을 그대로 비교하지 마세요.`);
+      return { errors, model: { periods: cols.map((c) => c.name), items, uneven }, notices: [...notices, ...C.dashNotice(dashes)] };
     },
     viewOptions: (m) => m.items.map((it, i) => ({ value: String(i), label: it.name })),
     pick: (m, state) => m.items[Number(state.view)] || m.items[0],
@@ -69,7 +74,7 @@
         return `${lead}${C.cut(m.periods[i], 20)} 대비 ${it.pct ? fmt(C.clean(b - a), it.dec, { sign: true, suffix: '%p' }) : C.growthText(g)}`;
       };
       const tail = [n > 1 ? versus(0, it.fullGrowth, '전체 기간: ') : '', versus(n - 1, it.lastGrowth, n > 1 ? '직전 기간: ' : '')].filter(Boolean);
-      return html`<p class="lead"><b>${it.name}</b> ${m.periods[0]} ${f(0)} → ${m.periods[n]} <strong>${f(n)}</strong>${tail.map((t) => html` <span class="tail">${t}</span>`)}</p>`;
+      return html`<p class="lead"><b>${it.name}</b> ${m.periods[0]} ${f(0)} → ${m.periods[n]} <strong>${f(n)}</strong>${tail.map((t) => html` <span class="tail">${t}</span>`)}${m.uneven ? html` <span class="tail warn">기간 길이가 달라 증감 비교 주의</span>` : ''}</p>`;
     },
     chart(m, state, width) {
       const it = T.pick(m, state);

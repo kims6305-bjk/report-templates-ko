@@ -43,6 +43,7 @@ export function open(page, { width = 900, confirm = true } = {}) {
     Blob: class { constructor(p) { this.text = p.join(''); } },
     setTimeout: () => 0, clearTimeout() {}, confirm: () => confirm, print() {}, TextDecoder,
     addEventListener: (t, f) => { win[t] = f; },
+    navigator: { clipboard: { writeText: async (s) => { win.clip = s; } } },
   };
   vm.runInNewContext(js, ctx);
   return { els, downloads, win, document: ctx.document };

@@ -8,6 +8,7 @@ import { open } from '../testlib/fake-dom.mjs';
 
 const require = createRequire(import.meta.url);
 const C = require('../src/core.js');
+require('../src/intake.js');
 const IDS = ['trend', 'compare', 'cashflow', 'plan-actual', 'checklist'];
 const T = Object.fromEntries(IDS.map((id) => [id, require(`../src/${id}.js`)]));
 const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
@@ -21,7 +22,7 @@ test('계획 대비 실적: 수익과 비용의 축척이 같다', () => L.sameS
 test('일부러 망가뜨린 배치는 같은 검사에서 실패한다', () => {
   const load = (file, from, to) => {
     const ctx = vm.createContext({});
-    for (const f of ['core.js', 'compare.js', 'plan-actual.js']) {
+    for (const f of ['core.js', 'intake.js', 'compare.js', 'plan-actual.js']) {
       let s = src(f);
       if (f === file) { assert.ok(s.includes(from), from); s = s.replace(from, () => to); }
       vm.runInContext(s, ctx);
@@ -142,7 +143,7 @@ test('붙여넣기 칸: 적용하면 접히고 오류면 펼쳐진다', async ()
     const box = w.els['paste-box'];
     assert.equal(box.open, true, '샘플은 펼침');
     const good = readFileSync(new URL(`../samples/${id}.tsv`, import.meta.url), 'utf8');
-    w.els.paste.value = good; await w.els.apply.fire('click');
+    w.els.paste.value = good; await w.els.apply.fire('click'); await w.els.confirm.fire('click');
     assert.equal(box.open, false, `${id}: 적용 뒤 접힘`);
     assert.equal(w.els['paste-toggle'].focused, true);
     box.open = true;

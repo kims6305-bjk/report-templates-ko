@@ -7,6 +7,7 @@ import * as K from '../testlib/checks.mjs';
 
 const require = createRequire(import.meta.url);
 const C = require('../src/core.js');
+require('../src/intake.js');
 const T = Object.fromEntries(['trend', 'compare', 'cashflow', 'plan-actual', 'checklist'].map((id) => [id, require(`../src/${id}.js`)]));
 const { same, run } = K;
 const msgs = (r) => r.errors.map(C.errorText);
@@ -22,7 +23,7 @@ test('일부러 망가뜨린 구현은 같은 검사에서 실패한다', () => 
   const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
   const load = (file, from, to) => {
     const ctx = vm.createContext({ TextDecoder });
-    for (const f of ['core.js', 'cashflow.js', 'plan-actual.js']) {
+    for (const f of ['core.js', 'intake.js', 'cashflow.js', 'plan-actual.js']) {
       let s = src(f);
       if (f === file) { assert.ok(s.includes(from), `바꿀 곳이 없음: ${from}`); s = s.replace(from, () => to); }
       vm.runInContext(s, ctx);

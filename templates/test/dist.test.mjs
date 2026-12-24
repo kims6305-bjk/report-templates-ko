@@ -14,7 +14,7 @@ const OK = {
 };
 const BAD = { trend: '항목\t2025\nX\t1x', compare: '지점\t매출\nX\t1x', cashflow: '기간\t수입\t지출\nX\t1x\t3', 'plan-actual': '항목\t계획\t실적\nX\t1x\t2', checklist: '업무\t기한\t상태\nX\t1x\t완료' };
 const view = (w) => ['out-title', 'out-meta', 'out-desc', 'summary', 'chart', 'table', 'notes', 'view'].map((k) => w.els[k]?.innerHTML ?? '');
-const paste = async (w, text) => { w.els.paste.value = text; await w.els.apply.fire('click'); };
+const paste = async (w, text) => { w.els.paste.value = text; await w.els.apply.fire('click'); if (!w.els.review.hidden) await w.els.confirm.fire('click'); };
 
 test('dist 5개가 최신 소스와 같고 외부 주소가 없다', () => {
   assert.equal(readdirSync(at('dist')).filter((f) => f.endsWith('.html')).length, 5);
@@ -114,6 +114,7 @@ test('CSV 파일 열기, 손상된 저장 내용', async () => {
   const bytes = new TextEncoder().encode('항목,2025,2026\r\n파일항목,"1,000","△2,000"\r\n');
   w.els.file.files = [{ size: bytes.length, arrayBuffer: async () => bytes.buffer }];
   await w.els.file.fire('change');
+  await w.els.confirm.fire('click');
   assert.ok(w.els.table.innerHTML.includes('파일항목') && w.els.table.innerHTML.includes('-2,000'), w.els.error.innerHTML);
   const broken = open(page('trend').replace('id="app-state">null<', 'id="app-state">{"v":1}<'));
   assert.equal(broken.els.error.hidden, false);

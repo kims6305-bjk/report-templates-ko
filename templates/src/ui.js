@@ -74,6 +74,10 @@
     put('table', C.renderTable(T.table(result.model, state), m.title || T.name));
     $('notes').hidden = !result.notices.length;
     put('notes', html`${result.notices.map((n) => html`<li>${n}</li>`)}`);
+    const ev = result.review.evidence;
+    $('evidence').hidden = !ev.length;
+    $('evidence-title').textContent = `숫자 출처 ${ev.length}개`;
+    put('evidence-body', ev.length ? C.renderEvidence(ev) : '');
   }
   /** 입력칸을 상태에 맞춘다. */
   function fill() {
@@ -87,14 +91,37 @@
   const touched = () => { dirty = true; };
   const withMeta = (k, v) => Object.assign({}, state, { meta: Object.assign({}, state.meta, { [k]: v }) });
 
-  function apply() {
+  /** 입력칸 전체로 만든 다음 상태. 확인할 때와 적용할 때 똑같이 다시 만든다. */
+  function draft() {
     const text = C.normalizeText($('paste').value);
     // 아직 반영되지 않은 입력칸(오류로 거부된 값 포함)도 함께 읽는다
     let base = Object.assign({}, state, { meta: Object.assign({}, state.meta) });
     for (const k of C.META) base.meta[k] = $(k).value;
     if (T.inputLabel) base.input = $('input').value;
-    if (!text.trim() && state.sample) { showErrors(C.readGrid('').errors); return; }
-    if (!commit(C.nextState(T, base, text, today()))) { say('적용하지 못했습니다. 고칠 곳을 확인하세요.'); return; }
+    return !text.trim() && state.sample ? null : C.nextState(T, base, text, today());
+  }
+  const closeReview = () => { $('review').hidden = true; };
+  /** 화면을 바꾸기 전에 어떻게 읽었는지 먼저 보여 준다. */
+  function check() {
+    closeReview();
+    const next = draft();
+    if (!next) { showErrors(C.readGrid('').errors); return; }
+    const r = C.evaluate(T, next);
+    showErrors(r.errors);
+    if (r.errors.length) { say('읽지 못했습니다. 고칠 곳을 확인하세요.'); return; }
+    const n = r.review.attention;
+    $('review-title').textContent = n ? `확인할 것이 ${n}개 있습니다` : '이렇게 읽었습니다';
+    $('review').className = n ? 'review attention' : 'review';
+    $('confirm').textContent = n ? '확인했고, 화면에 적용' : '화면에 적용';
+    put('review-body', C.renderReview(r.review, next.meta.unit || r.model.unit || (T.id === 'compare' ? '지표별' : '')));
+    $('review').hidden = false;
+    $('review-title').focus();
+    say('');
+  }
+  function apply() {
+    const next = draft();
+    if (!next || !commit(next)) { closeReview(); say('적용하지 못했습니다. 고칠 곳을 확인하세요.'); return; }
+    closeReview();
     touched();
     fill();
     $('paste-toggle').focus(); // 방금 누른 단추가 접히면서 초점을 잃지 않게
@@ -106,7 +133,7 @@
     try {
       if (file.size > 5e6) throw new Error('파일이 5MB를 넘습니다. 필요한 표만 남겨 다시 저장해 주세요.');
       $('paste').value = C.normalizeText(C.decodeBytes(await file.arrayBuffer()));
-      apply();
+      check();
     } catch (e) {
       showErrors([{ message: e.message }]);
     }
@@ -128,8 +155,17 @@
     return t.trim() !== '' && t !== state.text ? ' 붙여넣고 아직 적용하지 않은 표는 들어 있지 않습니다.' : '';
   };
 
-  $('apply').addEventListener('click', apply);
-  $('paste').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); apply(); } });
+  $('apply').addEventListener('click', check);
+  $('confirm').addEventListener('click', apply);
+  $('cancel').addEventListener('click', () => { closeReview(); $('paste').focus(); });
+  $('paste').addEventListener('input', closeReview); // 확인한 내용과 다른 글이 적용되지 않게
+  $('copy-prompt').addEventListener('click', async () => {
+    $('prompt').select();
+    let ok = false;
+    try { await root.navigator.clipboard.writeText($('prompt').value); ok = true; } catch (e) { ok = !!doc.execCommand && doc.execCommand('copy'); }
+    say(ok ? '지시문을 복사했습니다. 쓰는 AI에 자료와 함께 붙여넣으세요.' : '자동 복사가 막혀 있습니다. 선택된 지시문을 Ctrl+C(맥은 ⌘C)로 복사하세요.');
+  });
+  $('paste').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); check(); } });
   // 이미 적용한 표 뒤에 새 표가 덧붙어 두 배가 되는 일을 막는다
   $('paste').addEventListener('paste', () => { if (!state.sample && C.normalizeText($('paste').value) === state.text) $('paste').select(); });
   $('file').addEventListener('change', async () => { await openFile($('file').files[0]); $('file').value = ''; });
@@ -153,6 +189,7 @@
     if (!state.sample && !root.confirm('넣은 표와 제목을 지우고 샘플로 되돌릴까요? 필요하면 먼저 HTML로 저장하세요.')) return;
     commit(C.sampleState(T));
     fill();
+    closeReview();
     dirty = false;
     say('샘플로 되돌렸습니다.');
   });

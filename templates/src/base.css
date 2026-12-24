@@ -39,6 +39,28 @@ input[type=file]{position:absolute;width:1px;height:1px;min-height:0;padding:0;b
 .error li{margin-top:6px;padding-left:12px;text-indent:-12px}
 .error li::before{content:"· "}
 
+#ai-box{margin-bottom:10px;padding:0 12px;border:1px solid var(--rule);background:var(--paper)}
+#ai-box>summary{font-size:14px}
+#ai-box:not([open])>summary::after{content:""}
+#ai-box[open]{padding-bottom:12px}
+#prompt{font-size:13px;resize:vertical}
+.caution{margin-top:8px;font-size:13px;padding-left:10px;border-left:3px solid var(--neg)}
+.review{margin-top:14px;padding:12px;border:2px solid var(--main);background:var(--paper);font-size:14px}
+.review.attention{border-color:var(--neg)}
+.review h3{font-size:16px}
+.review h4{margin:12px 0 2px;font-size:14px}
+.review dl{margin-top:6px}
+.review dl div{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px}
+.review dt{color:var(--muted)}
+.review li{margin-top:4px;padding-left:12px;text-indent:-12px}
+.review li::before{content:"· "}
+.review .row{margin-top:14px}
+.ck-ok b,.ck-round b{color:var(--main)}
+.ck-bad b,.ck-blank b,.ck-skip b{color:var(--neg)}
+.evidence{margin-top:16px;font-size:14px}
+.evidence summary{cursor:pointer;font-weight:600}
+.evidence .table{margin-top:8px}
+
 .sheet{background:var(--paper);border-top:4px solid var(--ink);padding:28px 32px 36px;min-width:0}
 .sample{background:var(--note);color:var(--note-ink);border:2px dashed #7a6200;padding:8px 12px;margin-bottom:18px;font-size:14px}
 .sample b{font-size:17px;margin-right:6px}
@@ -119,6 +141,10 @@ input,textarea,select,#paste{font-size:16px}
 .actions button{padding:8px 6px;font-size:14px}
 .tail{display:block;margin-left:0}
 tbody th{max-width:150px}
+.evidence thead{display:none}
+.evidence tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.evidence th,.evidence td{padding:0;border:0;min-width:0;max-width:none}
+.evidence .at{grid-column:1/-1;color:var(--muted);font-size:13px}
 }
 @media print{
 body{background:none;font-size:11pt}
