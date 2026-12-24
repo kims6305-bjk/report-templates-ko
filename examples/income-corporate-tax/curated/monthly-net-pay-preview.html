@@ -195,7 +195,7 @@ footer .src{white-space:nowrap;color:var(--ink-2)}
       <li>건강보험 3.595%, 장기요양 건강보험료의 13.14% · 국민건강보험공단 <span class="src">nhis.or.kr</span></li>
       <li>고용보험 0.9% · 소득세 기본세율·근로소득공제 · 국세청 <span class="src">nts.go.kr</span></li>
       <li>자녀 차감(1명 20,830원 · 2명 45,830원 · 3명부터 1명당 33,330원 추가)은 2026-03-01 이후 원천징수분에 적용하는 개정 간이세액표 값입니다. 대상 나이(8~20세)와 그 뒤에 표가 또 바뀌었는지는 확인하지 못했습니다.</li>
-      <li><b>특별소득공제는 간이세액표 원문으로 확인하지 못한 가정입니다.</b> 가족 수와 관계없이 같은 식(310만 원 + 총급여의 일정 비율)을 쓰고, 연 과세급여가 1억 2,000만 원을 넘으면 0원으로 봅니다. 가족이 2명 이상이거나 1억 2,000만 원을 넘으면 실제 간이세액표와 차이가 커질 수 있습니다.</li>
+      <li><b>특별소득공제는 소득세법 시행령 별표 2의 식을 씁니다.</b> 가족 1명은 310만 원, 2명은 360만 원, 3명 이상은 500만 원에 총급여의 일정 비율을 더합니다. 월 과세급여가 1,000만 원을 넘으면 별표대로 1,000만 원의 세액에 초과분을 더합니다. 표의 세액은 정해진 구간과 공제로 계산한 값이라 이 화면의 추정치와 조금 다를 수 있습니다.</li>
       <li>2027년 급여에는 이 요율을 그대로 쓰지 마십시오. 국민연금은 2027년 1월부터 근로자 5.0%로 확정 공포됐고, 건강보험은 3.595% 그대로입니다. 장기요양은 소득 대비 0.9994%(건강보험료의 약 13.90%)로 올리는 안이 2026-12-22 국무회의에서 의결됐지만 공포는 확인하지 못했습니다. 고용보험 1.0% 인상안은 입법예고까지만 확인했습니다.</li>
       <li>국민연금·건강보험·장기요양·고용보험·세금은 항목마다 10원 미만을 버립니다.</li>
       <li>상여 달 소득세는 연간 세액 증가분으로 어림합니다. 회사가 쓰는 간이세액표 상여 계산법(지급대상기간 방식)과 다를 수 있습니다.</li>
@@ -234,11 +234,12 @@ function earnedDeduction(g){
   var d = g<=5e6? g*70/100 : g<=15e6? 3.5e6+(g-5e6)*40/100 : g<=45e6? 7.5e6+(g-15e6)*15/100 : g<=1e8? 1.2e7+(g-45e6)*5/100 : 1.475e7+(g-1e8)*2/100;
   return Math.min(Math.floor(d),2e7);
 }
-function specialDeduction(g){
-  if(g<=3e7) return 3.1e6+Math.floor(g*4/100);
-  if(g<=4.5e7) return Math.max(0,3.1e6+Math.floor((g*4-(g-3e7)*5)/100));
-  if(g<=7e7) return 3.1e6+Math.floor(g*15/1000);
-  if(g<=1.2e8) return 3.1e6+Math.floor(g*5/1000);
+function specialDeduction(g,n){
+  var i=n>=3?2:n===2?1:0, base=[3.1e6,3.6e6,5e6][i], more=i===2?Math.max(0,g-4e7)*4/100:0;
+  if(g<=3e7) return base+Math.floor(g*[4,4,7][i]/100);
+  if(g<=4.5e7) return base+Math.floor((g*[4,4,7][i]-(g-3e7)*5)/100+more);
+  if(g<=7e7) return base+Math.floor(g*[15,20,50][i]/1000+more);
+  if(g<=1.2e8) return base+Math.floor(g*[5,10,30][i]/1000+more);
   return 0;
 }
 function baseTax(t){
@@ -249,10 +250,14 @@ function earnedCredit(tax,g){
   var lim = g<=3.3e7? 740000 : g<=7e7? Math.max(660000,740000-(g-3.3e7)*8/1000) : g<=1.2e8? Math.max(500000,660000-(g-7e7)*0.5) : Math.max(200000,500000-(g-1.2e8)*0.5);
   return Math.floor(Math.min(c,lim));
 }
+// 별표 2: 월급여 1,000만 원 초과는 1,000만 원의 세액에 이 금액을 더한다. [초과 기준(만 원), 더하는 금액, 곱하는 비율(1만분율)]
+var OVER=[[1000,25000,3430],[1400,1397000,3724],[2800,6610600,3920],[3000,7394600,4000],[4500,13394600,4200],[8700,31034600,4500]];
+function overTax(month){for(var i=OVER.length-1;i>=0;i--){var b=OVER[i],from=b[0]*1e4;if(month>from)return b[1]+(month-from)*b[2]/10000;}return 0;}
 // 연간 과세급여·공제 가족·국민연금 연액으로 결정세액(근사) 계산
 function annualTax(annual,fam,npsYear){
+  if(annual>1.2e8) return annualTax(1.2e8,fam,npsYear)+Math.floor(overTax(annual/12)*12);
   var income=annual-earnedDeduction(annual);
-  var tb=Math.max(0,income-RATES.famDeduction*fam-npsYear-specialDeduction(annual));
+  var tb=Math.max(0,income-RATES.famDeduction*fam-npsYear-specialDeduction(annual,fam));
   var t0=baseTax(tb);
   return Math.max(0,t0-earnedCredit(t0,annual)-RATES.standardTaxCredit);
 }
@@ -315,7 +320,7 @@ function render(){
   var inp=read(); last=null; lastInp=inp;
   if(!inp){blank();return;}
   var r=last=calc(inp);
-  $("estline").textContent="추정치입니다. 소득세는 간이세액표 근사식"+(r.bonusTaxable>0?", 상여분은 연간 세액 증가분("+won(r.itaxBonus)+"원)으로":"으로")+" 계산합니다."+(r.childCredit?" 자녀 차감 월 "+won(r.childCredit)+"원 반영.":"")+(r.annual>1.2e8?" 연 과세급여가 1억 2,000만 원을 넘어 소득세 오차가 클 수 있습니다.":inp.fam>1?" 가족이 2명 이상이면 실제 세금이 이보다 적을 수 있습니다.":"");
+  $("estline").textContent="추정치입니다. 소득세는 간이세액표 근사식"+(r.bonusTaxable>0?", 상여분은 연간 세액 증가분("+won(r.itaxBonus)+"원)으로":"으로")+" 계산합니다."+(r.childCredit?" 자녀 차감 월 "+won(r.childCredit)+"원 반영.":"")+(r.annual>1.2e8?" 연 과세급여가 1억 2,000만 원을 넘어 소득세 오차가 클 수 있습니다.":"");
   $("net").textContent=won(r.net);
   $("gross").textContent=won(r.gross)+"원";
   $("ded").textContent=won(r.ded)+"원";

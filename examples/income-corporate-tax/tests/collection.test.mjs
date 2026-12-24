@@ -19,7 +19,7 @@ test('화면 8개와 manifest가 1:1', () => {
     const text = open(curated(m.slug)).document.body.textContent;
     for (const l of m.law_constants) {
       assert.ok(l.name && l.value && l.basis, m.slug + ' ' + l.name);
-      assert.ok(['맞음', '수정함', '미확인'].includes(l.verdict), m.slug + ' ' + l.name + ' ' + l.verdict);
+      assert.ok(['맞음', '수정함', '미확인', '가정'].includes(l.verdict), m.slug + ' ' + l.name + ' ' + l.verdict);
       assert.equal(l.checked_at, '2026-12-24'); assert.match(l.source_url, /^https:\/\//);
       if (l.verdict === '미확인') assert.match(text, /확인하지 못한 가정/, m.slug + ' 미확인 표시');
     }

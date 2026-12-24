@@ -62,10 +62,15 @@ class El {
   }
   appendChild(n) { n.parentNode = this; this.childNodes.push(n); return n; }
   removeChild(n) { this.childNodes = this.childNodes.filter((x) => x !== n); n.parentNode = null; return n; }
+  /* 붙여넣기 부품(paste.js)이 쓰는 것들 */
+  insert(i, list) { list = list.map((n) => (typeof n === 'string' ? new Txt(n) : n)); list.forEach((n) => { if (n.parentNode) n.parentNode.removeChild(n); n.parentNode = this; }); this.childNodes.splice(i, 0, ...list); }
+  append(...a) { this.insert(this.childNodes.length, a); } prepend(...a) { this.insert(0, a); }
+  before(...a) { const p = this.parentNode; p.insert(p.childNodes.indexOf(this), a); } after(...a) { const p = this.parentNode; p.insert(p.childNodes.indexOf(this) + 1, a); }
+  replaceChildren(...a) { this.childNodes = []; this.append(...a); }
   remove() { if (this.parentNode) this.parentNode.removeChild(this); }
   get textContent() { return this.childNodes.map((n) => n.textContent).join(''); }
   set textContent(t) { this.childNodes = []; if (String(t) !== '') this.appendChild(new Txt(String(t))); }
-  get innerHTML() { return this.childNodes.map((n) => (n instanceof Txt ? enc(n.data) : n.outerHTML)).join(''); }
+  get innerHTML() { const raw = this.tagName === 'SCRIPT' || this.tagName === 'STYLE'; return this.childNodes.map((n) => (n instanceof Txt ? (raw ? n.data : enc(n.data)) : n.outerHTML)).join(''); }
   set innerHTML(h) { this.childNodes = []; parse(this.ownerDocument, String(h), this); }
   get outerHTML() {
     const t = this.tagName.toLowerCase();
@@ -80,7 +85,7 @@ class El {
   addEventListener(t, f) { (this.handlers[t] ||= []).push(f); }
   dispatch(type, extra = {}) {
     const ev = { type, target: this, preventDefault() {}, stopPropagation() {}, ...extra };
-    for (let n = this; n; n = n.parentNode) (n.handlers?.[type] || []).slice().forEach((f) => f.call(n, ev));
+    for (let n = this; n; n = n.parentNode) { (n.handlers?.[type] || []).slice().forEach((f) => f.call(n, ev)); if (typeof n['on' + type] === 'function') n['on' + type](ev); }
   }
   focus() { this.ownerDocument.activeElement = this; } blur() {} select() {} setSelectionRange() {}
   click() { this.dispatch('click'); }
@@ -135,15 +140,17 @@ export function parseHtml(html) {
   doc.createTextNode = (t) => new Txt(String(t));
   doc.execCommand = () => false;
   doc.activeElement = null;
-  doc.body = doc.querySelector('body');
+  doc.body = doc.querySelector('body'); doc.head = doc.querySelector('head');
+  Object.defineProperty(doc, 'title', { get: () => doc.querySelector('title')?.textContent ?? '', set: (v) => { const t = doc.querySelector('title'); if (t) t.textContent = v; } });
   return doc;
 }
 
 export const curated = (slug) => new URL(`../curated/${slug}.html`, import.meta.url);
 
 /** 화면을 열고 script를 실행한다. MUTATE_FROM/TO 환경변수는 tests/mutate.mjs가 쓴다. */
-export function open(file, data, { width } = {}) {
-  let html = readFileSync(file, 'utf8');
+export function open(file, data, { width, session } = {}) {
+  // file은 경로나 HTML 글자. session({ m: {} })을 주면 임시 저장소와 DOMContentLoaded까지 흉내 내 "내 자료 넣기"가 돈다.
+  let html = typeof file === 'string' && file.includes('<') ? file : readFileSync(file, 'utf8');
   const { MUTATE_FROM: from, MUTATE_TO: to, MUTATE_SLUG: slug } = process.env;
   if (from && String(file).includes(slug)) {
     if (html.split(from).length !== 2) throw new Error('바꿀 식이 정확히 한 번 나와야 한다: ' + from);
@@ -169,8 +176,13 @@ export function open(file, data, { width } = {}) {
     localStorage: { m: {}, getItem(k) { return this.m[k] ?? null; }, setItem(k, v) { this.m[k] = v; } },
   };
   win.window = win;
+  if (session) {
+    win.sessionStorage = { getItem: (k) => session.m[k] ?? null, setItem: (k, v) => { session.m[k] = String(v); }, removeItem: (k) => { delete session.m[k]; } };
+    win.location = { pathname: '/x.html', reload() { session.reloads = (session.reloads || 0) + 1; } };
+  }
   const ctx = vm.createContext(win);
   for (const s of document.querySelectorAll('script')) vm.runInContext(s.textContent, ctx);
+  if (session) document.dispatch('DOMContentLoaded');
   const $ = (id) => { const e = document.getElementById(id); if (!e) throw new Error('없는 id: ' + id); return e; };
   return {
     win, document, $, blobs,

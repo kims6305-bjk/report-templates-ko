@@ -84,9 +84,11 @@ test('만기 연장 가능 사채는 고시 사채일 때만 해당한다', () =
   const g = p.document.querySelector('[data-g="major"]'); g.checked = false; g.dispatch('input');
   assert.match(p.text('verdict'), /해당하지 않는 것으로.*고시한 사채가 아닌/);
 });
-test('확인한 서류와 확인하지 못한 서류를 가른다', () => {
+test('대조한 서류에는 표시가 없고 확인하지 못한 고시 사채에는 표시가 있다', () => {
   const marks = (ev) => page({ ev }).document.querySelectorAll('#att label').map((l) => l.textContent.includes('원문 확인'));
-  assert.deepEqual(marks('bounce'), [false]); assert.deepEqual(marks('bank'), [true]); assert.deepEqual(marks('merge'), [false, true, true]);
+  assert.deepEqual(marks('bounce'), [false]); assert.deepEqual(marks('bank'), [false]); assert.deepEqual(marks('merge'), [false, false, false]);
+  assert.match(page({ ev: 'perp' }).text('basis'), /고시 본문을 확인하지 못함[^\n]*?원문 확인/);
+  assert.match(page({ ev: 'merge' }).text('att'), /제4-5조.*이 목록에 없으니/);
 });
 test('2027년 2월 4일 시행 예정본은 확인하지 못했다고 알린다', () => {
   // 2027-02-03(수) 발생 → 2/4(목)부터 안내, 2/2(화) 발생 → 2/3은 안내 없음

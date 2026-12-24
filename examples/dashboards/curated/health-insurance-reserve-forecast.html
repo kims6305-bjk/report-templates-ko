@@ -149,15 +149,18 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
   .tbl{overflow:visible}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* "내 자료 넣기" 상자를 본문과 같은 폭에 맞춘다 */
+body>.pst{max-width:none;margin:0;padding:12px max(40px,calc((100% - 800px)/2 + 40px)) 0}
+@media (max-width:640px){body>.pst{padding-left:16px;padding-right:16px}}
 </style>
 </head>
 <body>
-<div class="fake-data" role="note" style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다. 05 보험료율만 공개 원문과 대조한 값입니다</div>
+<div class="fake-data" role="note" data-fake style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다. 05 보험료율만 공개 원문과 대조한 값입니다</div>
 <main>
   <header class="doc">
-    <p class="kicker"><span class="tag">가상 샘플</span><span class="nw">2016–2025년</span></p>
+    <p class="kicker"><span class="tag" data-fake>가상 샘플</span><span class="nw" id="span"></span></p>
     <h1>건강보험·장기요양 재정 대시보드</h1>
-    <p class="lede">건강보험 수입·지출과 적립금, 장기요양 수급자 수 10년 치입니다. 연도를 고르면 숫자와 차트가 함께 바뀝니다.</p>
+    <p class="lede">건강보험 수입·지출과 적립금, 장기요양 수급자 수 <span id="nYears"></span>년 치입니다. 연도를 고르면 숫자와 차트가 함께 바뀝니다.</p>
   </header>
 
   <section class="sec" id="s1" aria-labelledby="h-s1">
@@ -201,7 +204,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
     <p class="no">03</p>
     <div class="body">
       <h2 id="h-s6">적립금 소진 시점</h2>
-      <p class="basis">단위 조원 · 연말 잔액 · <span class="nw">2026년</span> 이후는 아래 증가율을 해마다 똑같이 적용한 계산값</p>
+      <p class="basis">단위 조원 · 연말 잔액 · <span class="nw" id="fcFrom"></span> 이후는 아래 증가율을 해마다 똑같이 적용한 계산값</p>
       <div class="assume">
         <div class="f"><label for="gIn">수입 증가율(연 %)</label><input id="gIn" type="text" autocomplete="off" aria-describedby="gMsg"></div>
         <div class="f"><label for="gOut">지출 증가율(연 %)</label><input id="gOut" type="text" autocomplete="off" aria-describedby="gMsg"></div>
@@ -211,7 +214,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
       <p class="figline" id="fcLine" aria-live="polite"></p>
       <figure>
         <div class="chart" id="resWrap"><svg id="resChart" role="img" aria-label="연말 적립금 꺾은선"></svg></div>
-        <ul class="legend"><li><span class="sw ln"></span>샘플 잔액</li><li><span class="sw ln fc"></span>가정에 따른 전망</li></ul>
+        <ul class="legend"><li><span class="sw ln"></span><span id="lgActual">샘플 잔액</span></li><li><span class="sw ln fc"></span>가정에 따른 전망</li></ul>
       </figure>
       <div class="tbl">
         <table id="fcTable">
@@ -255,7 +258,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
     <p class="no">06</p>
     <div class="body">
       <h2 id="h-s5">참고할 기관과 내려받기</h2>
-      <p class="basis">실데이터를 넣을 때 참고할 기관입니다. 보험료율을 뺀 화면의 숫자는 이 기관이 발표한 값이 아닙니다</p>
+      <p class="basis">실데이터를 넣을 때 참고할 기관입니다<span data-fake>. 보험료율을 뺀 화면의 숫자는 이 기관이 발표한 값이 아닙니다</span></p>
       <div class="tbl">
         <table id="sourceTable">
           <thead><tr><th>항목</th><th>기관</th><th>주소</th></tr></thead>
@@ -273,24 +276,402 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
     </div>
   </section>
 
-  <footer>참고용 화면이며 실제 재정 통계와 다릅니다. 보고나 의사결정에는 위 기관의 공표 자료를 쓰십시오.</footer>
+  <footer><span data-fake>참고용 화면이며 실제 재정 통계와 다릅니다. </span>보고나 의사결정에는 위 기관의 공표 자료를 쓰십시오.</footer>
 </main>
 
 <script>
+/* 가상 샘플. 이 DATA만 바꾸면 숫자·그래프·전망·문장·CSV가 모두 따라온다. 화면의 '내 자료 넣기'로도 바꿀 수 있다.
+   virtual     : 지어낸 값이면 true. false면 화면과 CSV에서 가상이라는 말이 빠진다
+   reserveBase : 첫해 바로 전 연말의 누적 적립금(0.1조원 단위 정수, 170 = 17.0조원). 음수도 된다
+   years       : 한 줄이 한 해, 오래된 해부터 빠짐없이 4~30년
+                 y 연도, income 수입, expense 지출(0.1조원 단위 정수, 0보다 커야 한다), care 장기요양 수급자(0.1만명 단위 정수, 0보다 커야 한다)
+   증가율 칸의 처음 값은 마지막 3년의 연평균으로 계산한다. 보험료율은 가상 값이 아니라서 DATA가 아니라 아래 RATE_*에 있다 */
+const DATA = {
+  virtual: true,
+  reserveBase: 170,
+  years: [
+    {y: 2016, income: 557, expense: 526, care: 520},
+    {y: 2017, income: 580, expense: 573, care: 585},
+    {y: 2018, income: 621, expense: 623, care: 671},
+    {y: 2019, income: 681, expense: 709, care: 772},
+    {y: 2020, income: 734, expense: 737, care: 858},
+    {y: 2021, income: 805, expense: 777, care: 959},
+    {y: 2022, income: 881, expense: 845, care: 1019},
+    {y: 2023, income: 924, expense: 883, care: 1098},
+    {y: 2024, income: 969, expense: 952, care: 1163},
+    {y: 2025, income: 1003, expense: 1018, care: 1224}
+  ]
+};
+/* DATA 끝 */
+const PASTE = {
+  tables: [
+    { id: 'years', name: '연도별 재정과 수급자', help: '한 줄이 한 해입니다. 4년 이상 30년까지, 오래된 해부터 빠짐없이 적습니다. 금액은 조원, 수급자는 만명 단위이고 모두 소수 첫째 자리까지입니다. 수지와 연말 적립금은 화면이 계산합니다.', head: ['연도', '수입(조원)', '지출(조원)', '장기요양 수급자(만명)'] },
+    { id: 'setting', name: '화면 설정', help: '위 표의 첫해가 시작되기 직전 연말에 쌓여 있던 적립금을 조원 단위로 적습니다. 첫해가 2016년이면 2015년 말 금액입니다.', head: ['항목', '값'] },
+  ],
+  write: (D) => ({
+    years: [['연도', '수입(조원)', '지출(조원)', '장기요양 수급자(만명)'], ...D.years.map((r) => [r.y, r.income / 10, r.expense / 10, r.care / 10])],
+    setting: [['항목', '값'], ['첫해 직전 연말 적립금(조원)', D.reserveBase / 10]],
+  }),
+  read(T, H) {
+    const one = (c, o) => { const v = H.num(c, o); if (Math.abs(v * 10 - Math.round(v * 10)) > 1e-6) c.at('소수 첫째 자리까지 적어 주세요', c.raw); return Math.round(v * 10); };
+    const setting = (t, names) => {
+      const m = H.group(t.rows, '항목');
+      for (const [k, rs] of m) { if (k && !names.includes(k)) rs[0].get('항목').at('양식에 없는 항목입니다', k); if (rs.length > 1) rs[1].get('항목').at('같은 항목이 두 번 있습니다', k); }
+      return (k) => { if (m.has(k)) return m.get(k)[0].get('값'); t.fail(`“${k}” 줄이 없습니다`); return { raw: '', at() {} }; };
+    };
+    const t = T.years, ys = H.periods('year', t.rows.map((r) => r.get('연도'))), n = ys.length;
+    if (n < 4) t.fail(`${n}년치입니다. 최근 3년의 증가율을 내려면 4년 이상 있어야 합니다`);
+    if (n > 30) t.fail(`${n}년치입니다. 30년까지 그릴 수 있습니다`);
+    const years = t.rows.map((r, i) => ({ y: ys[i], income: one(r.get('수입(조원)'), { min: 0.1 }), expense: one(r.get('지출(조원)'), { min: 0.1 }), care: one(r.get('장기요양 수급자(만명)'), { min: 0.1 }) }));
+    if (n >= 4) for (const [k, name] of [['income', '수입'], ['expense', '지출']]) {
+      const g = (Math.pow(years[n - 1][k] / years[n - 4][k], 1 / 3) - 1) * 100;
+      if (g < -20 || g > 30) t.rows[n - 1].get(name + '(조원)').at(`최근 3년 ${name}이 한 해 평균 ${g.toFixed(1)}%씩 바뀌어 전망할 수 있는 범위(-20~30%)를 벗어납니다. 단위가 섞이지 않았는지 보세요`, years[n - 1][k] / 10);
+    }
+    return { virtual: false, reserveBase: one(setting(T.setting, ['첫해 직전 연말 적립금(조원)'])('첫해 직전 연말 적립금(조원)')), years };
+  },
+};
+/* PASTE 끝 */
+/* 붙여넣기 시작. paste/paste.js에서 넣은 부분이라 여기서 고치지 않는다 */
+/* 통계 화면 공용 "내 자료 넣기". 화면의 PASTE = { tables, write, read }와 함께 돈다. 만드는 법은 paste/README.md */
+(function (DATA, PASTE, MINE) {
+  'use strict';
+  const MAX = Number.MAX_SAFE_INTEGER;
+  const toAscii = (s) =>
+    s.replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\uFFE6/g, '₩');
+
+  /** 결과: {kind:'blank'} | {kind:'num', value, pct, dec, dash?} | {kind:'bad', hint} */
+  function parseNumber(raw) {
+    let s = toAscii(String(raw == null ? '' : raw))
+      .replace(/[\s\u200B\uFEFF]+/g, ' ')
+      .trim()
+      .replace(/[\u2212\u2013\u2014]/g, '-');
+    if (s === '') return { kind: 'blank' };
+    if (s === '-') return { kind: 'num', value: 0, pct: false, dec: 0, dash: true };
+    const bad = (hint) => ({ kind: 'bad', hint });
+    if (/^#+$/.test(s)) return bad('엑셀에서 열 너비를 넓힌 뒤 다시 복사하세요');
+    if (/^#/.test(s)) return bad('엑셀 오류값입니다. 엑셀에서 먼저 고쳐 주세요');
+    if (/^[-+]?\d(\.\d+)?E[-+]?\d+$/i.test(s)) return bad('엑셀에서 셀 서식을 숫자로 바꾼 뒤 다시 복사하세요');
+
+    let neg = false;
+    s = s.replace(/^[₩\\] ?/, '');
+    const paren = /^\( ?(.+?) ?\)$/.exec(s);
+    const sign = /^([△▲+-]) ?(.+)$/.exec(s);
+    if (paren) { neg = true; s = paren[1]; }
+    else if (sign) { neg = sign[1] !== '+'; s = sign[2]; }
+    s = s.replace(/^[₩\\] ?/, '');
+
+    const m = /^(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?( ?%)?$/.exec(s);
+    if (!m || (m[1] === undefined && m[2] === undefined)) return bad('숫자로 읽을 수 없습니다');
+    const abs = Number((m[1] || '0').replace(/,/g, '') + (m[2] ? '.' + m[2] : ''));
+    if (abs > MAX) return bad('너무 큰 수입니다. 단위를 천원·백만원으로 줄여 주세요');
+    return { kind: 'num', value: neg && abs !== 0 ? -abs : abs, pct: !!m[3], dec: Math.min(6, (m[2] || '').length) };
+  }
+
+  const normalizeText = (t) => String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\0/g, '');
+
+  /** 따옴표 밖에 탭이 하나라도 있으면 엑셀 붙여넣기(TSV), 없으면 CSV. */
+  function detectDelim(text) {
+    let start = true;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (start && c === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end === text.length || /[\t,\n]/.test(text[q.end]))) { i = q.end - 1; start = false; continue; }
+      }
+      if (c === '\t') return '\t';
+      start = c === ',' || c === '\n';
+    }
+    return ',';
+  }
+  function readQuoted(text, i) {
+    let val = '';
+    for (let j = i + 1; ;) {
+      const k = text.indexOf('"', j);
+      if (k < 0) return null;
+      val += text.slice(j, k);
+      if (text[k + 1] !== '"') return { val, end: k + 1 };
+      val += '"';
+      j = k + 2;
+    }
+  }
+  /** 엑셀은 줄바꿈·탭이 든 칸만 따옴표로 감싼다. TSV에서 짝이 안 맞는 따옴표는 글자로 본다. */
+  function splitRecords(text, d) {
+    const rows = [];
+    const errors = [];
+    const n = text.length;
+    let row = [];
+    let i = 0;
+    for (;;) {
+      let val = null;
+      if (text[i] === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end >= n || text[q.end] === d || text[q.end] === '\n')) { val = q.val; i = q.end; }
+        else if (d === ',') {
+          errors.push(err(rows.length + 1, row.length + 1, '', '따옴표(")의 짝이 맞지 않습니다'));
+          return { rows, errors };
+        }
+      }
+      if (val === null) {
+        let j = i;
+        while (j < n && text[j] !== d && text[j] !== '\n') j++;
+        val = text.slice(i, j);
+        i = j;
+      }
+      row.push(val);
+      if (i >= n) { rows.push(row); break; }
+      if (text[i] === d) { i++; continue; }
+      rows.push(row);
+      row = [];
+      if (++i >= n) break;
+    }
+    return { rows, errors };
+  }
+
+  const err = (row, col, name, message, value) => ({ row, col, name, message, value });
+  const LIMIT_ROWS = 5000, LIMIT_COLS = 200;
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const label = (s) => toAscii(String(s == null ? '' : s)).replace(/\s+/g, '').toLowerCase();
+  const short = (s) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > 24 ? a.slice(0, 23).join('') + '…' : a.join(''); };
+  const two = (n) => String(n).padStart(2, '0');
+  const PERIOD = {
+    year: { hint: '2026처럼 적어 주세요', gap: '해', parse(s) { const m = /^(\d{4})년?$/.exec(s); return m && { n: +m[1], v: +m[1] }; } },
+    quarter: { hint: '2026-Q1처럼 적어 주세요', gap: '분기', parse(s) {
+      const m = /^(\d{4})[-./년]?(?:Q([1-4])|([1-4])Q|([1-4])분기|([1-4])\/4)$/i.exec(s), k = /^(?:([1-4])Q|Q([1-4]))[-'/]?(\d{4}|\d{2})$/i.exec(s);
+      const y = m ? +m[1] : k ? +(k[3].length === 2 ? '20' + k[3] : k[3]) : 0, q = m ? +(m[2] || m[3] || m[4] || m[5]) : k ? +(k[1] || k[2]) : 0;
+      return y ? { n: y * 4 + q, v: `${y}-Q${q}` } : null; } },
+    month: { hint: '2026년 1월처럼 적어 주세요', gap: '달', parse(s) {
+      const e = /^([a-z]{3})-?(\d{2}|\d{4})$/i.exec(s), k = e ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(e[1].toLowerCase()) : -1;
+      if (k >= 0 && k % 3 === 0) s = `${e[2].length === 2 ? '20' + e[2] : e[2]}-${k / 3 + 1}`; // 엑셀은 2026-01을 날짜로 보고 Jan-26으로 바꾼다
+      const m = /^(\d{4})(?:[-./]|년)?(\d{1,2})월?\.?$/.exec(s) || /^(\d{4})[-./](\d{1,2})[-./]0?1$/.exec(s);
+      return m && +m[2] >= 1 && +m[2] <= 12 ? { n: +m[1] * 12 + +m[2], v: `${m[1]}-${two(m[2])}` } : null; } },
+    date: { hint: '2026-01-31처럼 적어 주세요', gap: '날', parse(s) {
+      const m = /^(\d{4})[-./년]?(\d{1,2})[-./월]?(\d{1,2})[일.]?$/.exec(s); if (!m) return null;
+      const t = Date.UTC(+m[1], +m[2] - 1, +m[3]), d = new Date(t);
+      return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? { n: t / 864e5, v: `${m[1]}-${two(m[2])}-${two(m[3])}` } : null; } },
+  };
+
+  /** 붙여넣은 글자 → { heads, rows }. 열 순서는 상관없고 이름으로 찾는다. */
+  function readTable(def, text, errs) {
+    const at = (row, col, name, msg, v) => errs.push(`${def.name} ${row}행 ${col}열${name ? `(${short(name)})` : ''}${v == null || v === '' ? '' : ` “${short(v)}”`}: ${msg}`);
+    const src = normalizeText(text), { rows: recs, errors } = splitRecords(src, detectDelim(src));
+    if (errors.length) { errors.forEach((e) => at(e.row, e.col, '', e.message)); return null; }
+    const all = recs.map((c, i) => ({ no: i + 1, c })).filter((r) => r.c.some((x) => x.trim() !== ''));
+    if (all.length < 2) { errs.push(`${def.name}: 첫 줄 머리글과 그 아래 자료를 함께 복사해 붙여넣으세요`); return null; }
+    if (all.length - 1 > LIMIT_ROWS) { errs.push(`${def.name}: 자료가 ${LIMIT_ROWS}행을 넘습니다`); return null; }
+    const head = all[0], width = Math.max(...all.map((r) => r.c.length));
+    if (width > LIMIT_COLS) { errs.push(`${def.name}: 열이 ${LIMIT_COLS}개를 넘습니다`); return null; }
+    const cols = new Map(), n0 = errs.length;
+    for (let i = 0; i < width; i++) {
+      const name = (head.c[i] || '').replace(/\s+/g, ' ').trim(), used = all.slice(1).find((r) => (r.c[i] || '').trim() !== '');
+      if (!name) { if (used) at(used.no, i + 1, '', '이 열에 머리글이 없습니다. 1,000처럼 쉼표가 든 숫자를 쉼표로 나눈 자료에 쓰면 이렇게 됩니다', used.c[i]); continue; }
+      if (cols.has(label(name))) at(head.no, i + 1, name, '같은 이름의 열이 두 개입니다'); else cols.set(label(name), { i, name });
+    }
+    for (const h of def.head) if (!cols.has(label(h))) errs.push(`${def.name}: “${h}” 열이 없습니다. 첫 줄 머리글을 양식과 같게 적어 주세요`);
+    const known = new Set(def.head.map(label)), extra = [...cols].filter(([k]) => !known.has(k)).map(([, c]) => c);
+    if (!def.more && extra.length) errs.push(`${def.name}: 양식에 없는 열입니다: ${extra.map((c) => short(c.name)).join(', ')}`);
+    if (def.more && !extra.length) errs.push(`${def.name}: ${def.more} 열이 하나도 없습니다`);
+    if (errs.length > n0) return null;
+    const rows = all.slice(1).map((r) => {
+      const get = (name) => { const c = cols.get(label(name)); return { raw: c ? r.c[c.i] || '' : '', at: (msg, v) => at(r.no, c ? c.i + 1 : 0, name, msg, v) }; };
+      return { get, no: r.no };
+    });
+    /* more: 양식에 정해 두지 않은 열(품목, 연도처럼 늘고 주는 것). 머리글 칸도 값처럼 읽을 수 있다. */
+    const more = extra.map((c) => ({ name: c.name, head: { raw: c.name, at: (msg, v) => at(head.no, c.i + 1, c.name, msg, v) } }));
+    return { rows, more, fail: (msg) => errs.push(`${def.name}: ${msg}`) };
+  }
+
+  /** 칸 읽기. 틀린 칸은 0으로 바꾸지 않고 오류로 모은다. */
+  const H = {
+    /** o: { min, max, int, blank(빈칸이면 null) } */
+    num(cell, o) {
+      o = o || {};
+      const p = parseNumber(cell.raw);
+      const bad = (m) => { cell.at(m, cell.raw); return NaN; };
+      if (p.kind === 'blank') return o.blank ? null : bad('빈칸입니다. 0이면 0을 적어 주세요');
+      if (p.kind === 'bad') return bad(p.hint);
+      if (p.dash) return bad('“-”로는 0인지 자료가 없는 것인지 알 수 없습니다. 0이면 0을 적어 주세요');
+      if (o.int && !Number.isInteger(p.value)) return bad('정수로 적어 주세요');
+      if (o.min != null && p.value < o.min) return bad(`${o.min} 이상이어야 합니다`);
+      if (o.max != null && p.value > o.max) return bad(`${o.max} 이하여야 합니다`);
+      return p.value;
+    },
+    /** 이름과 문구. 화면 코드가 깨지지 않게 꺾쇠와 따옴표를 비슷한 글자로 바꾼다. o: { blank, oneOf:[...] } */
+    text(cell, o) {
+      o = o || {};
+      const s = cell.raw.replace(/\s+/g, ' ').trim().replace(/[<>"'`]/g, (c) => ({ '<': '＜', '>': '＞', '"': '”', "'": '’', '`': '’' })[c]);
+      if (!s && !o.blank) { cell.at('빈칸입니다'); return ''; }
+      if (s.length > 200) cell.at('200자를 넘습니다', s);
+      if (/^(__proto__|constructor|prototype)$/.test(s)) cell.at('쓸 수 없는 이름입니다', s);
+      if (s && o.oneOf && !o.oneOf.includes(s)) cell.at(`${o.oneOf.slice(0, 12).join(', ')} 중 하나여야 합니다`, s);
+      return s;
+    },
+    /** kind: year | quarter | month | date → 2026 | '2026-Q1' | '2026-01' | '2026-01-31' */
+    period(kind, cell) {
+      const p = PERIOD[kind].parse(toAscii(cell.raw).replace(/\s+/g, ''));
+      if (!p) { cell.at(PERIOD[kind].hint, cell.raw); return kind === 'year' ? NaN : ''; }
+      return p.v;
+    },
+    /** 기간 여러 개. 오래된 것부터, 빠짐없이. gaps가 true면 빠진 기간을 허용한다. */
+    periods(kind, cells, gaps) {
+      let prev = null;
+      return cells.map((c) => {
+        const p = PERIOD[kind].parse(toAscii(c.raw).replace(/\s+/g, ''));
+        if (!p) { c.at(PERIOD[kind].hint, c.raw); return ''; }
+        if (prev !== null && p.n <= prev) c.at('오래된 것부터 차례로, 겹치지 않게 적어 주세요', c.raw);
+        else if (prev !== null && !gaps && p.n !== prev + 1) c.at(`앞줄과 이 줄 사이에 빠진 ${PERIOD[kind].gap}가 있습니다`.replace(/(분기|해)가/, '$1가').replace(/(달|날)가/, '$1이'), c.raw);
+        prev = p.n;
+        return p.v;
+      });
+    },
+    /** 줄을 이름으로 묶는다. 처음 나온 순서를 지킨다. → Map(이름 → 줄들) */
+    group(rows, name) { const m = new Map(); for (const r of rows) { const k = H.text(r.get(name)); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; },
+    /** 묶음마다 key 값의 목록이 첫 묶음과 같은지. (빠지거나 겹친 줄 찾기) → 첫 묶음의 목록 */
+    same(t, groups, keyOf, what) {
+      const es = [...groups], base = es.length ? es[0][1].map(keyOf) : [];
+      if (new Set(base).size !== base.length) t.fail(`${es[0][0]}에 같은 ${what}이(가) 두 번 있습니다`);
+      for (const [g, rs] of es.slice(1)) if (rs.map(keyOf).join('\u0001') !== base.join('\u0001')) t.fail(`${g}의 ${what} 목록이 ${es[0][0]}과(와) 다릅니다. 빠지거나 순서가 바뀐 줄이 없는지 보세요`);
+      return base;
+    },
+    /** 이진 소수 찌꺼기 제거. 12.3/100 같은 환산에 쓴다. */
+    clean: (x) => Number(Number(x).toPrecision(12)),
+  };
+
+  const cellOut = (v) => { const s = v == null ? '' : String(v); return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const toText = (rows) => rows.map((r) => r.map(cellOut).join('\t')).join('\n');
+  /** texts: { 표 id: 붙여넣은 글자 }. 비운 표는 지금 자료를 쓴다. */
+  function parse(texts, cur) {
+    const errs = [], now = PASTE.write(cur || DATA), T = {}, info = [];
+    for (const def of PASTE.tables) {
+      const own = (texts[def.id] || '').trim() !== '';
+      T[def.id] = readTable(def, own ? texts[def.id] : toText(now[def.id]), errs);
+      if (own && T[def.id]) info.push(`${def.name}: ${T[def.id].rows.length}줄${def.more ? `, ${def.more} ${T[def.id].more.length}개` : ''}`);
+      else if (!own) info.push(`${def.name}: 비워 두어 지금 자료를 그대로 씁니다`);
+    }
+    if (errs.length) return { errs, info };
+    let next;
+    try { next = PASTE.read(T, H, clone(cur || DATA)); } catch (e) { if (!errs.length) errs.push(`자료 모양이 양식과 달라 읽지 못했습니다(${e.message}). 양식을 다시 복사해 견주어 보세요`); }
+    if (errs.length) return { errs, info };
+    const odd = []; (function walk(v, p) { if (typeof v === 'number' ? !Number.isFinite(v) : v === undefined) odd.push(p); else if (v && typeof v === 'object') for (const k of Object.keys(v)) walk(v[k], p + '/' + k); })(next, '');
+    if (odd.length) errs.push('자료를 다 채우지 못했습니다. 줄이나 열이 빠지지 않았는지 보세요');
+    return { errs, info, data: next };
+  }
+  const api = { parse, toText, write: PASTE.write, H, PERIOD };
+  if (typeof module === 'object' && module && module.exports) module.exports = api;
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !document.documentElement) return;
+  window.PASTE_API = api;
+
+  // ───────── 화면 ─────────
+  let store = null, KEY = '';
+  try { store = window.sessionStorage; KEY = 'paste:' + location.pathname; } catch (e) { store = null; }
+  const page = document.documentElement.outerHTML; // 그리기 전의 원본. 저장할 때 DATA만 갈아 끼운다.
+  let mine = MINE, broken = '';
+  if (store) {
+    let s = store.getItem(KEY);
+    /* 크롬이 새로고침 직전에 쓴 sessionStorage를 드물게 잃는다(실측). 그때만 창 이름에 넘긴 사본을 쓰고, 읽으면 바로 지운다 */
+    const spare = String(window.name || '');
+    if (spare.startsWith(KEY + '\n')) {
+      window.name = '';
+      if (!s) { s = spare.slice(KEY.length + 1); try { store.setItem(KEY, s); } catch (e) { /* 이 화면에서는 그대로 쓴다 */ } }
+    }
+    if (s) try {
+      const o = JSON.parse(s);
+      for (const k of Object.keys(DATA)) delete DATA[k];
+      Object.assign(DATA, o.data); mine = { at: o.at, left: o.left || [] };
+    } catch (e) { store.removeItem(KEY); }
+  }
+  if (mine) window.addEventListener('error', (e) => { broken = broken || e.message || '알 수 없는 오류'; });
+
+  const CSS = '.pst{border:0;padding:0;background:none;max-width:1200px;margin:0 auto 14px;font-size:14px;line-height:1.6;font-weight:400;grid-column:1/-1;text-align:left;color:inherit;word-break:keep-all;overflow-wrap:anywhere}.pst *{box-sizing:border-box}.pst summary{cursor:pointer;display:inline-block;min-height:44px;padding:9px 14px;border:1px solid currentColor;border-radius:4px;font-weight:700}.pst summary:focus-visible,.pst button:focus-visible,.pst textarea:focus-visible{outline:3px solid currentColor;outline-offset:2px}.pst .in{border:1px solid currentColor;border-radius:4px;padding:14px;margin-top:8px}.pst p{margin:0 0 10px;font-size:14px}.pst .tb1{margin:0 0 16px}.pst .tb1 b{display:block;font-size:15px}.pst textarea{display:block;width:100%;height:112px;margin:6px 0 0;padding:8px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;resize:vertical}.pst button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;min-height:44px;padding:8px 14px;margin:0 8px 8px 0;cursor:pointer}.pst button:disabled{opacity:.45;cursor:default}.pst ul,.pst ol{margin:0 0 10px;padding-left:20px;font-size:14px}.pst [hidden]{display:none}@media print{.pst{display:none}}';
+  function el(tag, text, props) { const e = document.createElement(tag); if (text) e.textContent = text; return Object.assign(e, props || {}); }
+  function fileText(data, who) {
+    const js = (x) => JSON.stringify(x).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    const out = page.replace(/(\bconst\s+DATA = )[\s\S]*?(;\n(?:\/\/ DATA 끝\n)?\/\* DATA 끝 \*\/)/, (m, a, b) => a + js(data) + b).replace(/(\n\}\)\(DATA, PASTE, ).*(\);\n\/\* 붙여넣기 끝 \*\/)/, (m, a, b) => a + js(who) + b);
+    return '<!DOCTYPE html>\n' + out + '\n';
+  }
+  function mount() {
+    const names = () => PASTE.tables.map((d) => d.name);
+    const box = el('details', '', { className: 'pst' }), body = el('div', '', { className: 'in' }), areas = {};
+    document.head.append(el('style', CSS));
+    box.append(el('summary', '내 자료 넣기'), body);
+    const how = el('ol'); ['양식을 복사해 엑셀 빈 시트에 붙여넣습니다.', '숫자와 이름을 바꾸고, 머리글까지 다시 복사해 아래 칸에 붙여넣습니다.', '내용 확인을 누릅니다. 고칠 곳이 없으면 적용과 저장 단추가 켜집니다.'].forEach((x) => how.append(el('li', x)));
+    body.append(how, el('p', '자료는 이 파일 밖으로 나가지 않습니다.'));
+    const msg = el('div'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+    const say = (title, list) => { msg.replaceChildren(el('p', title)); if (list && list.length) { const u = el('ul'); list.slice(0, 12).forEach((x) => u.append(el('li', x))); if (list.length > 12) u.append(el('li', `그 밖에 ${list.length - 12}건`)); msg.append(u); } };
+    let ready = null, left = []; // left: 비워 두어 아직 가상 자료인 표
+    const reset = () => { ready = null; apply.disabled = save.disabled = true; };
+    for (const def of PASTE.tables) {
+      const d = el('div', '', { className: 'tb1' }), ta = el('textarea', '', { spellcheck: false, placeholder: '여기에 붙여넣기. 바꿀 것이 없으면 비워 두세요.' }), cp = el('button', '양식 복사', { type: 'button' });
+      ta.setAttribute('aria-label', def.name + ' 붙여넣는 칸');
+      cp.setAttribute('aria-label', def.name + ' 양식 복사');
+      cp.onclick = async () => {
+        const s = toText(PASTE.write(DATA)[def.id]);
+        try { await navigator.clipboard.writeText(s); say(`${def.name} 양식을 복사했습니다. 엑셀의 빈 시트에 붙여넣으세요.`); }
+        catch (e) { ta.value = s; ta.focus(); ta.select(); reset(); say('브라우저가 복사를 막아 칸에 양식을 넣고 선택해 두었습니다. Ctrl+C(맥은 ⌘C)를 누르세요.'); }
+      };
+      ta.oninput = reset; areas[def.id] = ta;
+      d.append(el('b', def.name), el('p', def.help), cp, ta); body.append(d);
+    }
+    const check = el('button', '내용 확인', { type: 'button' }), apply = el('button', '화면에 적용', { type: 'button', disabled: true }), save = el('button', '내 자료 담아 HTML로 저장', { type: 'button', disabled: true }), back = el('button', '가상 자료로 되돌리기', { type: 'button', hidden: !(store && store.getItem(KEY)) });
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+    check.onclick = () => {
+      reset();
+      const t = {}; for (const k of Object.keys(areas)) t[k] = areas[k].value;
+      if (!Object.values(t).some((x) => x.trim())) return say('붙여넣은 표가 없습니다.');
+      const r = parse(t);
+      if (r.errs.length) return say(`고칠 곳이 ${r.errs.length}건 있습니다. 화면은 바꾸지 않았습니다.`, r.errs);
+      ready = r.data; left = (mine ? mine.left : names()).filter((n) => !PASTE.tables.some((d) => d.name === n && (t[d.id] || '').trim())); apply.disabled = !store; save.disabled = false;
+      say(store ? '읽었습니다. 줄 수가 맞으면 적용하세요.' : '읽었습니다. 이 브라우저는 임시 저장을 막아 두어 바로 적용할 수 없습니다. HTML로 저장해 여세요.', r.info);
+    };
+    apply.onclick = () => { const s = JSON.stringify({ data: ready, at: today(), left }); try { store.setItem(KEY, s); } catch (e) { return say('자료가 커서 임시 저장을 못 했습니다. HTML로 저장해 여세요.'); } window.name = KEY + '\n' + s; location.reload(); };
+    save.onclick = () => { // .call은 화면 검사(외부 주소를 찾는 정규식)가 CSS 주소로 잘못 읽지 않게 하려는 것
+      const a = el('a', '', { href: URL.createObjectURL.call(URL, new Blob([fileText(ready || DATA, ready ? { at: today(), left } : mine)], { type: 'text/html' })), download: (document.title.replace(/[\\/:*?"<>|]/g, '_').trim() || '화면') + '.html' });
+      a.click(); setTimeout(() => URL.revokeObjectURL.call(URL, a.href), 1000);
+    };
+    back.onclick = () => { store.removeItem(KEY); location.reload(); };
+    body.append(check, apply, save, back, msg);
+    const band = document.querySelector('[data-fake]'), h1 = document.querySelector('h1');
+    if (band) band.before(box); else document.body.prepend(box);
+    /* 여백이 없는 자리에 놓이면 제목의 왼쪽 선과 위 여백에 맞춘다 */
+    const bare = typeof getComputedStyle === 'function' && (box.parentNode === document.body || box.getBoundingClientRect().top + (window.scrollY || 0) < 8);
+    const place = () => {
+      if (!bare || !h1) return;
+      const b = box.parentNode.getBoundingClientRect(), c = getComputedStyle(box.parentNode), x = Math.max(12, h1.getBoundingClientRect().left) - b.left - (parseFloat(c.paddingLeft) || 0);
+      const top = b.top + (window.scrollY || 0) + (parseFloat(c.paddingTop) || 0) < 12 ? 12 : 0;
+      for (const e of document.querySelectorAll('.pst')) e.style.cssText += `;max-width:none;padding:0;margin:${e === box ? top : 0}px ${Math.max(0, x)}px 12px`;
+    };
+    if (bare) { place(); window.addEventListener('resize', place); }
+    if (!mine) return;
+    save.disabled = false;
+    document.title = document.title.replace(/\s*[([]?가상[^)\]]*[)\]]?/, '');
+    document.head.append(el('style', '[data-fake]{display:none!important}')); // 단추를 누를 때 다시 그리는 글자까지 숨긴다
+    document.querySelectorAll('[data-fake]').forEach((e) => { e.hidden = true; });
+    const kept = MINE && !(store && store.getItem(KEY));
+    const flag = el('p', `직접 넣은 자료입니다(${mine.at} ${kept ? '저장' : '적용'}). 숫자가 맞는지는 원본과 대조하세요.${mine.left.length ? ` 비워 둔 표는 아직 지어낸 자료입니다: ${mine.left.join(', ')}.` : ''}${kept ? '' : ' 창을 닫으면 사라지니 HTML로 저장해 두세요.'}`);
+    flag.style.cssText = 'margin:8px 0 0;font-weight:700';
+    box.after(flag); flag.className = 'pst'; place();
+    const de = document.getElementById('dataErr');
+    if (de && !de.hidden && de.textContent.trim()) broken = broken || de.textContent;
+    if (broken) { box.open = true; say('이 자료로는 화면을 다 그리지 못했습니다. 자료를 고쳐 다시 넣거나 가상 자료로 되돌리세요.', [broken]); }
+  }
+  document.addEventListener('DOMContentLoaded', mount);
+})(DATA, PASTE, null);
+/* 붙여넣기 끝 */
+
 (function () {
   'use strict';
-  // 가상 샘플. 금액은 0.1조원 단위 정수, 수급자는 0.1만명 단위 정수.
-  var YEARS = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
-  var INCOME = [557, 580, 621, 681, 734, 805, 881, 924, 969, 1003];
-  var EXPENSE = [526, 573, 623, 709, 737, 777, 845, 883, 952, 1018];
-  var RESERVE_BASE = 170; // 2015년 말 누적 적립금
-  var CARE = [520, 585, 671, 772, 858, 959, 1019, 1098, 1163, 1224];
-  // 보험료율은 2026-12-24에 공개 원문과 대조한 값. 0.01% 단위 정수(부동소수 오차 방지). 앞쪽 순서는 YEARS와 같다.
-  var RATE_YEARS = YEARS.concat([2026]);
+  var col = function (k) { return DATA.years.map(function (r) { return r[k]; }); };
+  var YEARS = col('y'), INCOME = col('income'), EXPENSE = col('expense'), CARE = col('care'), RESERVE_BASE = DATA.reserveBase;
+  // 보험료율은 2026-12-24에 공개 원문과 대조한 값. 0.01% 단위 정수(부동소수 오차 방지). 자료의 연도와 상관없이 RATE_YEARS로 찾는다.
+  var RATE_YEARS = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
   var RATE_HEALTH = [612, 612, 624, 646, 667, 686, 699, 709, 709, 709, 719];
   var RATE_LTC = [655, 655, 738, 851, 1025, 1152, 1227, 1281, 1295, 1295, 1314];
   // 2023년부터는 소득 대비 요율이 기준(0.0001% 단위 정수)이고 건강보험료 대비 비율이 환산값이다.
   var RATE_LTC_INCOME = [null, null, null, null, null, null, null, 9082, 9182, 9182, 9448];
+
+  document.getElementById('span').textContent = YEARS[0] + '–' + YEARS[YEARS.length - 1] + '년';
+  document.getElementById('nYears').textContent = YEARS.length;
+  document.getElementById('fcFrom').textContent = YEARS[YEARS.length - 1] + 1 + '년';
+  if (!DATA.virtual) document.getElementById('lgActual').textContent = '입력한 자료의 잔액';
 
   var BALANCE = YEARS.map(function (_, i) { return INCOME[i] - EXPENSE[i]; });
   var RESERVE = [];
@@ -346,6 +727,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
     if (!w) return 640;
     return Math.max(240, Math.min(720, w));
   }
+  function every(gw) { return Math.ceil(19 / gw); } // 해가 많으면 연도 글자를 띄엄띄엄
   function yearLabel(y, gw) { return gw >= 44 ? String(y) : '’' + String(y).slice(2); }
 
   var LAST = YEARS.length - 1, HORIZON = 10, G_MIN = -20, G_MAX = 30;
@@ -389,7 +771,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
       svg.appendChild(el('text', { x: pad.l - 8, y: y(t) + 4, 'text-anchor': 'end', 'class': 'tick' }, String(t)));
     });
     var gw = pw / YEARS.length;
-    var bw = Math.max(5, Math.min(16, gw * 0.3));
+    var bw = Math.max(Math.min(5, gw * 0.45), Math.min(16, gw * 0.3));
     svg.appendChild(el('rect', { x: pad.l + gw * state.idx, y: pad.t, width: gw, height: ph, 'class': 'band', 'data-year': YEARS[state.idx] }));
     YEARS.forEach(function (yr, i) {
       var cx = pad.l + gw * (i + 0.5);
@@ -398,7 +780,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
       g.appendChild(el('rect', { x: cx - bw - 1, y: y(vi), width: bw, height: y(0) - y(vi), 'class': 'bar-in', 'data-v': t1(INCOME[i]) }));
       g.appendChild(el('rect', { x: cx + 1, y: y(vo), width: bw, height: y(0) - y(vo), 'class': 'bar-out', 'data-v': t1(EXPENSE[i]) }));
       svg.appendChild(g);
-      svg.appendChild(el('text', { x: cx, y: H - 8, 'text-anchor': 'middle', 'class': i === state.idx ? 'yr yr-sel' : 'yr' }, yearLabel(yr, gw)));
+      if ((LAST - i) % every(gw) === 0) svg.appendChild(el('text', { x: cx, y: H - 8, 'text-anchor': 'middle', 'class': i === state.idx ? 'yr yr-sel' : 'yr' }, yearLabel(yr, gw)));
       var hit = el('rect', { x: cx - gw / 2, y: pad.t, width: gw, height: ph, 'class': 'hit', 'data-year': yr });
       hit.addEventListener('click', function () { select(i); });
       svg.appendChild(hit);
@@ -411,7 +793,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
     var ann = el('text', { x: ax, y: pad.t - 14, 'text-anchor': 'middle', 'class': 'ann', 'data-in': t1(INCOME[i0]), 'data-out': t1(EXPENSE[i0]) }, label);
     svg.appendChild(ann);
     var red = YEARS.filter(function (_, i) { return BALANCE[i] < 0; });
-    document.getElementById('barDesc').textContent = '지출이 수입보다 많았던 해: ' + red.join(', ') + '년';
+    document.getElementById('barDesc').textContent = '지출이 수입보다 많았던 해: ' + (red.length ? red.join(', ') + '년' : '없음');
     svg.setAttribute('aria-label',
       YEARS[0] + '–' + YEARS[YEARS.length - 1] + '년 수입·지출 막대. ' + YEARS[i0] + '년 수입 ' + t1(INCOME[i0]) + '조원, 지출 ' + t1(EXPENSE[i0]) + '조원.');
   }
@@ -434,7 +816,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
       svg.appendChild(el('text', { x: pad.l - 8, y: y(t) + 4, 'text-anchor': 'end', 'class': 'tick' }, String(t)));
     });
     YEARS.forEach(function (yr, i) {
-      svg.appendChild(el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'class': i === state.idx ? 'yr yr-sel' : 'yr' }, yearLabel(yr, gw)));
+      if ((LAST - i) % every(gw) === 0) svg.appendChild(el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'class': i === state.idx ? 'yr yr-sel' : 'yr' }, yearLabel(yr, gw)));
     });
     svg.appendChild(el('line', { x1: x(state.idx), x2: x(state.idx), y1: pad.t, y2: y(0), 'class': 'guide', 'data-year': YEARS[state.idx] }));
     var d = CARE.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v / 10).toFixed(1); }).join(' ');
@@ -442,7 +824,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
     var li = CARE.length - 1;
     svg.appendChild(el('text', { x: x(li), y: y(CARE[li] / 10) - 12, 'text-anchor': 'end', 'class': 'ann', 'data-v': t1(CARE[li]) }, t1(CARE[li]) + '만명'));
     document.getElementById('lineDesc').textContent =
-      YEARS[0] + '–' + YEARS[li] + '년 사이 한 해 평균 ' + ((CARE[li] - CARE[0]) / 10 / li).toFixed(1) + '만명씩 늘었습니다';
+      YEARS[0] + '–' + YEARS[li] + '년 사이 한 해 평균 ' + (Math.abs(CARE[li] - CARE[0]) / 10 / li).toFixed(1) + '만명씩 ' + (CARE[li] < CARE[0] ? '줄었습니다' : '늘었습니다');
     svg.setAttribute('aria-label', '장기요양 수급자 수 꺾은선. ' + YEARS[0] + '년 ' + t1(CARE[0]) + '만명에서 ' + YEARS[li] + '년 ' + t1(CARE[li]) + '만명.');
   }
 
@@ -462,9 +844,9 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
     var W = widthOf(document.getElementById('resWrap'));
     var H = 260, pad = { l: 48, r: 8, t: 32, b: 48 };
     var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b, gw = pw / n;
-    var lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max.apply(null, vals);
-    var step = niceStep(hi - lo, 6);
-    var from = Math.floor(lo / step) * step, to = Math.ceil(hi / step) * step;
+    var lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max(0, Math.max.apply(null, vals));
+    var step = niceStep(hi - lo || 1, 6);
+    var from = Math.floor(lo / step) * step, to = Math.ceil(hi / step) * step || (from < 0 ? 0 : step);
     var y = function (v) { return pad.t + ph - (v - from) / (to - from) * ph; };
     var x = function (i) { return pad.l + gw * (i + 0.5); };
     clear(svg);
@@ -498,10 +880,11 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
     var line = document.getElementById('fcLine');
     line.textContent = '';
     var st = document.createElement('strong');
-    st.textContent = gone ? end.year + '년 소진' : end.year + '년까지 소진 없음';
+    var empty = RESERVE[LAST] <= 0; // 전망하기 전에 이미 바닥난 자료
+    st.textContent = empty ? YEARS[LAST] + '년 말 이미 소진' : gone ? end.year + '년 소진' : end.year + '년까지 소진 없음';
     st.className = 'nw' + (gone ? ' deficit' : '');
     line.appendChild(st);
-    line.appendChild(document.createTextNode(gone
+    line.appendChild(document.createTextNode(empty ? ' · 적립금이 ' + plain(RESERVE[LAST]) + '조원입니다' : gone
       ? ' · ' + YEARS[LAST] + '년 말 ' + plain(RESERVE[LAST]) + '조원이 ' + fc.length + '년 만에 바닥납니다'
       : ' · ' + YEARS[LAST] + '년 말 ' + plain(RESERVE[LAST]) + '조원에서 출발'));
 
@@ -542,11 +925,12 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
 
   function csvText() {
     var d1 = function (n) { return (n / 10).toFixed(1); };
+    var rateCells = function (k) { return k < 0 ? ['', '', ''] : [(RATE_HEALTH[k] / 100).toFixed(2), (RATE_LTC[k] / 100).toFixed(2), incomeRate(k).replace('%', '')]; };
     var rows = [['구분', '연도', '수입(조원)', '지출(조원)', '당기수지(조원)', '연말 적립금(조원)', '장기요양 수급자(만명)', '건강보험료율(% 실제 요율)', '장기요양 비율(건보료 대비 % 실제 요율)', '장기요양(소득 대비 %)']];
     YEARS.forEach(function (y, i) {
-      rows.push(['가상 샘플', y, d1(INCOME[i]), d1(EXPENSE[i]), d1(BALANCE[i]), d1(RESERVE[i]), d1(CARE[i]), (RATE_HEALTH[i] / 100).toFixed(2), (RATE_LTC[i] / 100).toFixed(2), incomeRate(i).replace('%', '')]);
+      rows.push([DATA.virtual ? '가상 샘플' : '입력 자료', y, d1(INCOME[i]), d1(EXPENSE[i]), d1(BALANCE[i]), d1(RESERVE[i]), d1(CARE[i]), ].concat(rateCells(RATE_YEARS.indexOf(y))));
     });
-    for (var k = YEARS.length; k < RATE_YEARS.length; k++) rows.push(['보험료율만', RATE_YEARS[k], '', '', '', '', '', (RATE_HEALTH[k] / 100).toFixed(2), (RATE_LTC[k] / 100).toFixed(2), incomeRate(k).replace('%', '')]);
+    RATE_YEARS.forEach(function (y, k) { if (YEARS.indexOf(y) < 0) rows.push(['보험료율만', y, '', '', '', '', ''].concat(rateCells(k))); });
     var tag = '전망(수입 ' + state.gIn + '% 지출 ' + state.gOut + '%)';
     if (state.bad) rows.push(['전망 계산 안 됨(증가율 입력 오류)', '', '', '', '', '', '', '', '', '']);
     else forecast(state.gIn, state.gOut).forEach(function (r) {
@@ -557,7 +941,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
   function saveCsv() {
     var url = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv;charset=utf-8' }));
     var a = document.createElement('a');
-    a.href = url; a.download = '건강보험_장기요양_재정_샘플.csv';
+    a.href = url; a.download = '건강보험_장기요양_재정' + (DATA.virtual ? '_샘플' : '') + '.csv';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
@@ -568,7 +952,7 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
     for (var i = RATE_YEARS.length - 1; i >= 0; i--) {
       var tr = document.createElement('tr');
       tr.setAttribute('data-year', RATE_YEARS[i]);
-      if (i === state.idx) { tr.className = 'sel'; tr.setAttribute('aria-current', 'true'); }
+      if (RATE_YEARS[i] === YEARS[state.idx]) { tr.className = 'sel'; tr.setAttribute('aria-current', 'true'); }
       [[String(RATE_YEARS[i]), ''], [pct2(RATE_HEALTH[i]), 'r'], [pct2(RATE_LTC[i]), 'r'], [incomeRate(i), 'r']].forEach(function (c) {
         var td = document.createElement('td');
         td.textContent = c[0];
@@ -601,11 +985,11 @@ footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-si
     setText('months', '월평균 지출의 ' + (RESERVE[i] * 12 / EXPENSE[i]).toFixed(1) + '개월분');
     var careTxt = YEARS[i] + '년 ' + t1(CARE[i]) + '만명';
     setText('careLine', i === 0 ? careTxt + ' · 비교 기준 연도' : careTxt + ' · ' + YEARS[0] + '년의 ' + (CARE[i] / CARE[0]).toFixed(1) + '배');
-    var step = i === 0 ? 0 : RATE_HEALTH[i] - RATE_HEALTH[i - 1];
-    setText('rateNote', YEARS[i] + '년 장기요양 ' + (RATE_LTC_INCOME[i] === null
-      ? '소득 대비 환산: ' + pct2(RATE_HEALTH[i]) + ' × ' + pct2(RATE_LTC[i]) + ' = ' + incomeRate(i)
-      : '기준 요율은 소득 대비 ' + incomeRate(i) + ', 건강보험료 대비로는 ' + incomeRate(i) + ' ÷ ' + pct2(RATE_HEALTH[i]) + ' ≒ ' + pct2(RATE_LTC[i])) +
-      (i === 0 ? '' : ' · 건강보험료율은 전년' + (step === 0 ? '과 같음' : ' 대비 ' + (step > 0 ? '+' : MINUS) + (Math.abs(step) / 100).toFixed(2) + '%p')));
+    var q = RATE_YEARS.indexOf(YEARS[i]), step = q > 0 ? RATE_HEALTH[q] - RATE_HEALTH[q - 1] : 0;
+    setText('rateNote', q < 0 ? YEARS[i] + '년 보험료율은 이 표에 없습니다' : YEARS[i] + '년 장기요양 ' + (RATE_LTC_INCOME[q] === null
+      ? '소득 대비 환산: ' + pct2(RATE_HEALTH[q]) + ' × ' + pct2(RATE_LTC[q]) + ' = ' + incomeRate(q)
+      : '기준 요율은 소득 대비 ' + incomeRate(q) + ', 건강보험료 대비로는 ' + incomeRate(q) + ' ÷ ' + pct2(RATE_HEALTH[q]) + ' ≒ ' + pct2(RATE_LTC[q])) +
+      (q === 0 ? '' : ' · 건강보험료율은 전년' + (step === 0 ? '과 같음' : ' 대비 ' + (step > 0 ? '+' : MINUS) + (Math.abs(step) / 100).toFixed(2) + '%p')));
     document.getElementById('prev').disabled = i === 0;
     document.getElementById('next').disabled = i === YEARS.length - 1;
   }

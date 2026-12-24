@@ -22,7 +22,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 test('manifest와 curated가 1:1이고 항목이 채워져 있다', () => {
   assert.equal(slugs.length, 8); assert.deepEqual(man.map((m) => m.slug).sort(), slugs);
   assert.equal(new Set(man.map((m) => m.source_id)).size, 8);
-  for (const m of man) { assert.ok(m.title && m.description && m.topic && m.shape && m.fixed.length && Array.isArray(m.law_constants)); m.law_constants.forEach((l) => assert.ok(l.name && l.value && l.basis && ['맞음', '틀림', '미확인', '수정함'].includes(l.verdict) && l.checked_at === '2026-12-24' && /^https:/.test(l.source_url))); }
+  for (const m of man) { assert.ok(m.title && m.description && m.topic && m.shape && m.fixed.length && Array.isArray(m.law_constants)); m.law_constants.forEach((l) => assert.ok(l.name && l.value && l.basis && ['맞음', '틀림', '미확인', '수정함', '가정'].includes(l.verdict) && l.checked_at === '2026-12-24' && /^https:/.test(l.source_url))); }
 });
 for (const s of slugs) test(s + ': 공통 규칙', () => {
   const h = readFileSync(curated(s), 'utf8'), p = open(curated(s)), css = /<style>([\s\S]*?)<\/style>/.exec(h)[1];

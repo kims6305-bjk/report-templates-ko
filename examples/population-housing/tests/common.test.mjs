@@ -44,7 +44,7 @@ for (const m of manifest) {
     assert.ok(m.title && m.description && m.fixed.length > 0);
     for (const c of m.law_constants) {
       assert.ok(c.name && c.value && c.basis);
-      assert.ok(['맞음', '수정함', '미확인'].includes(c.verdict), c.name);
+      assert.ok(['맞음', '수정함', '미확인', '가정'].includes(c.verdict), c.name);
       assert.equal(c.checked_at, '2026-12-24');
       assert.match(c.source_url, /^https:\/\//);
     }
@@ -80,7 +80,11 @@ for (const slug of slugs) {
   });
   // 최소 DOM은 못 잡는다: 브라우저의 window.top 등은 전역에서 다시 선언하면 스크립트 전체가 멈춘다
   test(`${slug}: DATA 말고는 전역에 선언하지 않는다`, () => {
-    const js = html.slice(html.indexOf('/* DATA 끝 */') + 13, html.lastIndexOf('</script>')).trim();
+    // "내 자료 넣기"의 표 정의(PASTE)와 공용 부품은 DATA 바로 뒤에 정해진 꼴로만 온다. 그 뒤는 전처럼 함수 하나여야 한다
+    const all = html.slice(html.indexOf('/* DATA 끝 */') + 13, html.lastIndexOf('</script>'));
+    const paste = /^const PASTE = \{\n[\s\S]*?\n\};\n\/\* PASTE 끝 \*\/\n(?:\/\*.*\*\/\n)+\(function \(DATA, PASTE, MINE\) \{[\s\S]*?\n\}\)\(DATA, PASTE, null\);\n\/\* 붙여넣기 끝 \*\/\n/.exec(all);
+    assert.ok(paste, 'PASTE 정의와 부품이 DATA 바로 뒤에 있어야 한다');
+    const js = all.slice(paste[0].length).trim();
     assert.match(js, /^\(function\(\)\{/);
     assert.match(js, /\}\)\(\);$/);
   });

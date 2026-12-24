@@ -17,7 +17,7 @@ test('manifest와 curated가 1:1', () => {
     assert.ok(x.title && x.description && x.fixed.length && x.law_constants.length);
     for (const c of x.law_constants) {
       assert.ok(c.name && c.value && c.basis);
-      assert.ok(['맞음', '수정함', '미확인'].includes(c.verdict), c.name); assert.equal(c.checked_at, '2026-12-24');
+      assert.ok(['맞음', '수정함', '미확인', '가정'].includes(c.verdict), c.name); assert.equal(c.checked_at, '2026-12-24');
       assert.match(c.source_url, /^https?:\/\/\S+$/); assert.doesNotMatch(c.basis, /미대조/);
     }
   }

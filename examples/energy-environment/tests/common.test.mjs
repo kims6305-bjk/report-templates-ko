@@ -35,7 +35,7 @@ test('manifest와 curated가 1:1이고 필수 칸이 있다', () => {
     assert.ok(m.title && m.topic && m.description && m.fixed.length && Array.isArray(m.law_constants));
     for (const l of m.law_constants) {
       assert.ok(l.name && l.value && l.basis);
-      assert.ok(['맞음', '수정함', '미확인'].includes(l.verdict), l.name);
+      assert.ok(['맞음', '수정함', '가정', '미확인'].includes(l.verdict), l.name);
       assert.equal(l.checked_at, '2026-12-24');
       assert.match(l.source_url, /^https:\/\//);
     }
@@ -56,6 +56,7 @@ for (const m of manifest) {
     const shown = p.document.body.outerHTML.replace(/<script>[\s\S]*?<\/script>/g, '');
     assert.doesNotMatch(shown, /NaN|undefined|Infinity|\[object/);
     if (m.law_constants.length) assert.match(html, /2026-12-24 기준, 신고 전 원문 확인/);
+    if (m.law_constants.some((l) => l.verdict === '미확인')) assert.match(p.document.body.textContent, /확인하지 못한 가정/);
   });
   test(`${m.slug}: 글자 크기·명암비·이름표·줄어드는 grid`, () => {
     for (const x of html.matchAll(/font-size[:=]"?([\d.]+)px/g)) assert.ok(+x[1] >= 12, x[0]);

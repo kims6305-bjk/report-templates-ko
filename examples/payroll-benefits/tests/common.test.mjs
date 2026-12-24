@@ -35,7 +35,7 @@ test('manifest와 curated가 1:1이고 값이 정해진 목록 안에 있다', (
     assert.ok(m.title && m.description && m.fixed.length, m.slug);
     for (const c of m.law_constants) {
       assert.ok(c.name && c.value && c.basis, m.slug);
-      assert.ok(['맞음', '미확인', '수정함'].includes(c.verdict), c.name); // '틀림'을 고치지 않고 남기지 않는다
+      assert.ok(['맞음', '미확인', '수정함', '가정'].includes(c.verdict), c.name); // '틀림'을 고치지 않고 남기지 않는다
       assert.equal(c.checked_at, '2026-12-24', c.name);
       assert.match(c.source_url, /^https:\/\//, c.name);
     }

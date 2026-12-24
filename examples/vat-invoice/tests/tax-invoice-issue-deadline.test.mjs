@@ -52,7 +52,7 @@ test('넣은 글자가 태그로 실행되지 않는다', () => {
   const p = page(); put(p, 1, 'amt', '"><img src=x>'); p.click('sort');
   assert.equal(p.document.querySelectorAll('img').length, 0);
 });
-test('특례 전제와 확인하지 못한 가정을 화면에 적는다', () => {
+test('특례 전제와 규정에 없어 화면이 정한 것을 적는다', () => {
   const t = page().document.querySelector('body').textContent;
-  assert.match(t, /제34조 제3항/); assert.match(t, /종이로 발급한 경우 등은 2%가 아니라 1%/); assert.match(t, /버림은 근거 규정을 확인하지 못한 화면의 가정/);
+  assert.match(t, /제34조 제3항/); assert.match(t, /종이로 발급한 경우 등은 2%가 아니라 1%/); assert.match(t, /버림은 규정에 없어 이 화면이 정한 계산 방식/);
 });

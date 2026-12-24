@@ -47,6 +47,6 @@ test('DATA 교체: 이름·개수·값이 따라온다', () => {
 test('DATA 오류: 조합원이 더 많으면 알린다', () => {
   assert.match(open(F, { edit: swap(['376, 388, 400]', '376, 388, 801]']) }).text('dataErr'), /공공행정의 조합원/);
 });
-test('문구: 협약 적용률 분모는 확인하지 못한 가정이라고 밝힌다', () => {
-  assert.match(open(F).document.querySelector('.foot').textContent, /금지된 공무원을 뺀 수.*공식 산식을 확인하지 못해/);
+test('문구: 협약 적용률 분모는 규정에 없어 화면이 정한 것이라고 밝힌다', () => {
+  assert.match(open(F).document.querySelector('.foot').textContent, /금지된 공무원을 뺀 수.*분모는 규정에 없어 이 화면이 정한 것/);
 });

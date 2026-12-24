@@ -124,10 +124,10 @@ main{padding:16px 16px 32px}
 </head>
 <body>
 <main>
-<p class="vdata" role="note"><b>가상 데이터</b> 이 화면의 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="vdata" role="note" data-fake><b>가상 데이터</b> 이 화면의 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
 <p class="vdata dataerr" id="dataErr" role="alert" hidden></p>
 <div id="app">
-<header class="top"><h1>섬유·의류 생산·수출 동향</h1><p class="sub">가상 데이터 · 금액 백만 달러</p></header>
+<header class="top"><h1>섬유·의류 생산·수출 동향</h1><p class="sub"><span data-fake>가상 데이터 · </span>금액 백만 달러</p></header>
 
 <section class="ctl" aria-label="조회 조건">
 <div class="f w"><label for="item">품목군</label><select id="item"></select></div>
@@ -185,16 +185,19 @@ main{padding:16px 16px 32px}
 </main>
 <script>
 /* ===== 이 DATA만 바꾸면 표·그래프·요약·문장이 모두 따라온다 (지금은 전부 가상 값) =====
+   화면의 '내 자료 넣기'로도 바꿀 수 있다
    start   : 첫 달 'YYYY-MM'. 월별 배열은 모두 개수가 같아야 한다(47개월 이상, 빠진 달 없이)
    fx      : 환율 가정의 처음 값, 원/달러(500~3000)
+   baseYear : 생산지수를 100으로 놓은 기준 연도
    regions : 지역 이름. 마지막 칸은 나머지를 모은 자리(늘 맨 아래에 둔다)
    items   : 품목군. name=이름, weight=생산지수 가중치(0보다 큰 수)
      exports·imports = 월 수출액·수입액, 단위 백만 달러(소수 1자리까지)
-     output          = 생산지수, 2020=100 (소수 1자리까지)
+     output          = 생산지수, baseYear=100 (소수 1자리까지)
      byRegion        = 마지막 23개월의 지역별 수출액, 달마다 한 줄(regions 순서, 백만 달러). 줄 합계 = 그 달 exports */
 const DATA = {
   start: '2021-12',
   fx: 1400,
+  baseYear: 2020,
   regions: ['베트남','중국','미국','EU','일본','인도네시아','기타'],
   items: [
     {name:'편직물', weight:20,
@@ -287,6 +290,388 @@ const DATA = {
                [1,2,5,2,4,0,3],[1,2,5,2,5,0,3],[1,2,6,2,5,0,3],[1,2,6,2,5,0,3],[1,2,5,2,4,0,3]]}
   ]
 };
+/* DATA 끝 */
+const PASTE = {
+  tables: [
+    { id: 'months', name: '품목군별 월 실적', help: '한 줄에 품목군 하나의 한 달. 품목군마다 같은 달을 오래된 달부터 빠짐없이 47개월 이상 적습니다. 숫자는 소수 첫째 자리까지입니다. 합계 줄은 넣지 않습니다.', head: ['품목군', '월', '수출액(백만 달러)', '수입액(백만 달러)', '생산지수'] },
+    { id: 'regions', name: '지역별 수출액', help: '한 줄에 품목군 하나의 한 달, 지역마다 한 열입니다. 위 표의 마지막 23개월만 적습니다. 단위는 백만 달러이고 한 줄을 더한 값이 그 달 수출액과 같아야 합니다. 나머지 지역은 “기타” 열에 모으고, 없으면 0을 적습니다.', head: ['품목군', '월'], more: '지역' },
+    { id: 'weights', name: '품목군 가중치', help: '한 줄에 품목군 하나. 전체 생산지수를 낼 때 쓰는 가중치로, 0보다 큰 수입니다. 더해서 100이 아니어도 됩니다. 모르면 모두 1로 적습니다. 그러면 단순 평균이 됩니다.', head: ['품목군', '생산지수 가중치'] },
+    { id: 'set', name: '화면 설정', help: '처음에 보일 환율(500~3000원)과, 생산지수를 100으로 놓은 기준 연도입니다.', head: ['항목', '값'] },
+  ],
+  write(D) {
+    const ym = (i) => { const t = +D.start.slice(0, 4) * 12 + +D.start.slice(5) - 1 + i; return `${Math.floor(t / 12)}년 ${t % 12 + 1}월`; };
+    return {
+      months: [this.tables[0].head, ...D.items.flatMap((x) => x.exports.map((v, i) => [x.name, ym(i), v, x.imports[i], x.output[i]]))],
+      regions: [['품목군', '월', ...D.regions], ...D.items.flatMap((x) => x.byRegion.map((r, i) => [x.name, ym(x.exports.length - x.byRegion.length + i), ...r]))],
+      weights: [['품목군', '생산지수 가중치'], ...D.items.map((x) => [x.name, x.weight])],
+      set: [['항목', '값'], ['환율 가정(원/달러)', D.fx], ['생산지수 기준 연도', D.baseYear]],
+    };
+  },
+  read(T, H, D) {
+    const dec1 = (c, o) => { const v = H.num(c, o); if (Math.abs(v * 10 - Math.round(v * 10)) > 1e-6) c.at('소수 첫째 자리까지만 적어 주세요', c.raw); return v; };
+    const name = (c) => { const s = H.text(c); if (/^(합계|총계|소계|계|전체)$/.test(s)) c.at('합계는 화면이 계산합니다. 빼고 붙여넣어 주세요', s); return s; };
+    const match = (t, h, groups, other) => { // 다른 표와 이름이 하나씩 맞는지 본다
+      const m = new Map();
+      for (const r of t.rows) { const k = H.text(r.get(h)); if (m.has(k)) t.fail(`${k} 줄이 두 번 있습니다`); else if (!groups.has(k)) r.get(h).at(`${other} 표에 없는 이름입니다`, k); m.set(k, r); }
+      for (const k of groups.keys()) if (!m.has(k)) t.fail(`${k} 줄이 없습니다`);
+      return m;
+    };
+    const known = PASTE.write(D).set.slice(1).map((r) => r[0]), item = (r) => H.text(r.get('항목'), { oneOf: known });
+    const setting = (what) => { const hit = T.set.rows.filter((r) => r.get('항목').raw.replace(/\s+/g, ' ').trim() === what); if (hit.length !== 1) T.set.fail(`“${what}” 줄이 ${hit.length}개입니다. 하나여야 합니다`); return hit.length ? hit[0].get('값') : { raw: '', at() {} }; };
+    T.set.rows.forEach(item);
+    const groups = H.group(T.months.rows, '품목군'), byItem = H.group(T.regions.rows, '품목군'), weights = match(T.weights, '품목군', groups, '품목군별 월 실적'), RECENT = 23;
+    for (const k of byItem.keys()) if (!groups.has(k)) T.regions.fail(`${k}은(는) 품목군별 월 실적 표에 없는 품목군입니다`);
+    // 나머지를 모은 지역은 화면에서 늘 맨 아래라 마지막 칸으로 보낸다
+    const cols = [...T.regions.more], etc = cols.map((m) => /기타|나머지|그\s*밖|그\s*외/.test(m.name)).lastIndexOf(true);
+    if (etc < 0) T.regions.fail('나머지 지역을 모은 “기타” 열이 없습니다. 없으면 기타 열을 만들어 0을 적어 주세요'); else cols.push(...cols.splice(etc, 1));
+    if (cols.length < 2) T.regions.fail('지역이 2곳 이상이어야 합니다');
+    const regions = cols.map((m) => name(m.head));
+    let start = '';
+    const items = [...groups].map(([n, rs], k) => {
+      name(rs[0].get('품목군'));
+      const month = H.periods('month', rs.map((r) => r.get('월'))); if (!k) start = month[0]; rs.forEach((r, i) => { r.key = month[i]; });
+      const col = (h) => rs.map((r) => dec1(r.get(h), { min: 0 })), exports = col('수출액(백만 달러)');
+      const rr = byItem.get(n) || [], last = month.slice(-RECENT), have = H.periods('month', rr.map((r) => r.get('월')));
+      const byRegion = rr.map((r) => cols.map((m) => dec1(r.get(m.name), { min: 0 })));
+      if (have.join() !== last.join()) T.regions.fail(`${n}은(는) ${last[0]}부터 ${last[last.length - 1]}까지 ${RECENT}개월이 있어야 합니다. 지금은 ${have.length}줄입니다`);
+      else byRegion.forEach((r, i) => { const s = H.clean(r.reduce((a, v) => a + v, 0)), e = exports[exports.length - RECENT + i]; if (Math.abs(s - e) > 1e-6) rr[i].get('월').at(`${n}의 지역을 모두 더하면 ${s}인데, 월 실적 표의 수출액은 ${e}입니다`, have[i]); });
+      const w = weights.has(n) ? weights.get(n).get('생산지수 가중치') : null, weight = w ? H.num(w) : 1;
+      if (weight <= 0) w.at('0보다 커야 합니다', w.raw);
+      return { name: n, weight, exports, imports: col('수입액(백만 달러)'), output: col('생산지수'), byRegion };
+    });
+    H.same(T.months, groups, (r) => r.key, '월');
+    if (items[0].exports.length < 47) T.months.fail(`품목군마다 47개월 이상 있어야 합니다. 지금은 ${items[0].exports.length}개월입니다`);
+    const c = setting('환율 가정(원/달러)'), fx = H.num(c, { min: 500, max: 3000 });
+    if (Math.abs(fx * 100 - Math.round(fx * 100)) > 1e-6) c.at('소수 둘째 자리까지만 적어 주세요', c.raw);
+    return { start, fx, baseYear: H.period('year', setting('생산지수 기준 연도')), regions, items };
+  },
+};
+/* PASTE 끝 */
+/* 붙여넣기 시작. paste/paste.js에서 넣은 부분이라 여기서 고치지 않는다 */
+/* 통계 화면 공용 "내 자료 넣기". 화면의 PASTE = { tables, write, read }와 함께 돈다. 만드는 법은 paste/README.md */
+(function (DATA, PASTE, MINE) {
+  'use strict';
+  const MAX = Number.MAX_SAFE_INTEGER;
+  const toAscii = (s) =>
+    s.replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\uFFE6/g, '₩');
+
+  /** 결과: {kind:'blank'} | {kind:'num', value, pct, dec, dash?} | {kind:'bad', hint} */
+  function parseNumber(raw) {
+    let s = toAscii(String(raw == null ? '' : raw))
+      .replace(/[\s\u200B\uFEFF]+/g, ' ')
+      .trim()
+      .replace(/[\u2212\u2013\u2014]/g, '-');
+    if (s === '') return { kind: 'blank' };
+    if (s === '-') return { kind: 'num', value: 0, pct: false, dec: 0, dash: true };
+    const bad = (hint) => ({ kind: 'bad', hint });
+    if (/^#+$/.test(s)) return bad('엑셀에서 열 너비를 넓힌 뒤 다시 복사하세요');
+    if (/^#/.test(s)) return bad('엑셀 오류값입니다. 엑셀에서 먼저 고쳐 주세요');
+    if (/^[-+]?\d(\.\d+)?E[-+]?\d+$/i.test(s)) return bad('엑셀에서 셀 서식을 숫자로 바꾼 뒤 다시 복사하세요');
+
+    let neg = false;
+    s = s.replace(/^[₩\\] ?/, '');
+    const paren = /^\( ?(.+?) ?\)$/.exec(s);
+    const sign = /^([△▲+-]) ?(.+)$/.exec(s);
+    if (paren) { neg = true; s = paren[1]; }
+    else if (sign) { neg = sign[1] !== '+'; s = sign[2]; }
+    s = s.replace(/^[₩\\] ?/, '');
+
+    const m = /^(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?( ?%)?$/.exec(s);
+    if (!m || (m[1] === undefined && m[2] === undefined)) return bad('숫자로 읽을 수 없습니다');
+    const abs = Number((m[1] || '0').replace(/,/g, '') + (m[2] ? '.' + m[2] : ''));
+    if (abs > MAX) return bad('너무 큰 수입니다. 단위를 천원·백만원으로 줄여 주세요');
+    return { kind: 'num', value: neg && abs !== 0 ? -abs : abs, pct: !!m[3], dec: Math.min(6, (m[2] || '').length) };
+  }
+
+  const normalizeText = (t) => String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\0/g, '');
+
+  /** 따옴표 밖에 탭이 하나라도 있으면 엑셀 붙여넣기(TSV), 없으면 CSV. */
+  function detectDelim(text) {
+    let start = true;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (start && c === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end === text.length || /[\t,\n]/.test(text[q.end]))) { i = q.end - 1; start = false; continue; }
+      }
+      if (c === '\t') return '\t';
+      start = c === ',' || c === '\n';
+    }
+    return ',';
+  }
+  function readQuoted(text, i) {
+    let val = '';
+    for (let j = i + 1; ;) {
+      const k = text.indexOf('"', j);
+      if (k < 0) return null;
+      val += text.slice(j, k);
+      if (text[k + 1] !== '"') return { val, end: k + 1 };
+      val += '"';
+      j = k + 2;
+    }
+  }
+  /** 엑셀은 줄바꿈·탭이 든 칸만 따옴표로 감싼다. TSV에서 짝이 안 맞는 따옴표는 글자로 본다. */
+  function splitRecords(text, d) {
+    const rows = [];
+    const errors = [];
+    const n = text.length;
+    let row = [];
+    let i = 0;
+    for (;;) {
+      let val = null;
+      if (text[i] === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end >= n || text[q.end] === d || text[q.end] === '\n')) { val = q.val; i = q.end; }
+        else if (d === ',') {
+          errors.push(err(rows.length + 1, row.length + 1, '', '따옴표(")의 짝이 맞지 않습니다'));
+          return { rows, errors };
+        }
+      }
+      if (val === null) {
+        let j = i;
+        while (j < n && text[j] !== d && text[j] !== '\n') j++;
+        val = text.slice(i, j);
+        i = j;
+      }
+      row.push(val);
+      if (i >= n) { rows.push(row); break; }
+      if (text[i] === d) { i++; continue; }
+      rows.push(row);
+      row = [];
+      if (++i >= n) break;
+    }
+    return { rows, errors };
+  }
+
+  const err = (row, col, name, message, value) => ({ row, col, name, message, value });
+  const LIMIT_ROWS = 5000, LIMIT_COLS = 200;
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const label = (s) => toAscii(String(s == null ? '' : s)).replace(/\s+/g, '').toLowerCase();
+  const short = (s) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > 24 ? a.slice(0, 23).join('') + '…' : a.join(''); };
+  const two = (n) => String(n).padStart(2, '0');
+  const PERIOD = {
+    year: { hint: '2026처럼 적어 주세요', gap: '해', parse(s) { const m = /^(\d{4})년?$/.exec(s); return m && { n: +m[1], v: +m[1] }; } },
+    quarter: { hint: '2026-Q1처럼 적어 주세요', gap: '분기', parse(s) {
+      const m = /^(\d{4})[-./년]?(?:Q([1-4])|([1-4])Q|([1-4])분기|([1-4])\/4)$/i.exec(s), k = /^(?:([1-4])Q|Q([1-4]))[-'/]?(\d{4}|\d{2})$/i.exec(s);
+      const y = m ? +m[1] : k ? +(k[3].length === 2 ? '20' + k[3] : k[3]) : 0, q = m ? +(m[2] || m[3] || m[4] || m[5]) : k ? +(k[1] || k[2]) : 0;
+      return y ? { n: y * 4 + q, v: `${y}-Q${q}` } : null; } },
+    month: { hint: '2026년 1월처럼 적어 주세요', gap: '달', parse(s) {
+      const e = /^([a-z]{3})-?(\d{2}|\d{4})$/i.exec(s), k = e ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(e[1].toLowerCase()) : -1;
+      if (k >= 0 && k % 3 === 0) s = `${e[2].length === 2 ? '20' + e[2] : e[2]}-${k / 3 + 1}`; // 엑셀은 2026-01을 날짜로 보고 Jan-26으로 바꾼다
+      const m = /^(\d{4})(?:[-./]|년)?(\d{1,2})월?\.?$/.exec(s) || /^(\d{4})[-./](\d{1,2})[-./]0?1$/.exec(s);
+      return m && +m[2] >= 1 && +m[2] <= 12 ? { n: +m[1] * 12 + +m[2], v: `${m[1]}-${two(m[2])}` } : null; } },
+    date: { hint: '2026-01-31처럼 적어 주세요', gap: '날', parse(s) {
+      const m = /^(\d{4})[-./년]?(\d{1,2})[-./월]?(\d{1,2})[일.]?$/.exec(s); if (!m) return null;
+      const t = Date.UTC(+m[1], +m[2] - 1, +m[3]), d = new Date(t);
+      return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? { n: t / 864e5, v: `${m[1]}-${two(m[2])}-${two(m[3])}` } : null; } },
+  };
+
+  /** 붙여넣은 글자 → { heads, rows }. 열 순서는 상관없고 이름으로 찾는다. */
+  function readTable(def, text, errs) {
+    const at = (row, col, name, msg, v) => errs.push(`${def.name} ${row}행 ${col}열${name ? `(${short(name)})` : ''}${v == null || v === '' ? '' : ` “${short(v)}”`}: ${msg}`);
+    const src = normalizeText(text), { rows: recs, errors } = splitRecords(src, detectDelim(src));
+    if (errors.length) { errors.forEach((e) => at(e.row, e.col, '', e.message)); return null; }
+    const all = recs.map((c, i) => ({ no: i + 1, c })).filter((r) => r.c.some((x) => x.trim() !== ''));
+    if (all.length < 2) { errs.push(`${def.name}: 첫 줄 머리글과 그 아래 자료를 함께 복사해 붙여넣으세요`); return null; }
+    if (all.length - 1 > LIMIT_ROWS) { errs.push(`${def.name}: 자료가 ${LIMIT_ROWS}행을 넘습니다`); return null; }
+    const head = all[0], width = Math.max(...all.map((r) => r.c.length));
+    if (width > LIMIT_COLS) { errs.push(`${def.name}: 열이 ${LIMIT_COLS}개를 넘습니다`); return null; }
+    const cols = new Map(), n0 = errs.length;
+    for (let i = 0; i < width; i++) {
+      const name = (head.c[i] || '').replace(/\s+/g, ' ').trim(), used = all.slice(1).find((r) => (r.c[i] || '').trim() !== '');
+      if (!name) { if (used) at(used.no, i + 1, '', '이 열에 머리글이 없습니다. 1,000처럼 쉼표가 든 숫자를 쉼표로 나눈 자료에 쓰면 이렇게 됩니다', used.c[i]); continue; }
+      if (cols.has(label(name))) at(head.no, i + 1, name, '같은 이름의 열이 두 개입니다'); else cols.set(label(name), { i, name });
+    }
+    for (const h of def.head) if (!cols.has(label(h))) errs.push(`${def.name}: “${h}” 열이 없습니다. 첫 줄 머리글을 양식과 같게 적어 주세요`);
+    const known = new Set(def.head.map(label)), extra = [...cols].filter(([k]) => !known.has(k)).map(([, c]) => c);
+    if (!def.more && extra.length) errs.push(`${def.name}: 양식에 없는 열입니다: ${extra.map((c) => short(c.name)).join(', ')}`);
+    if (def.more && !extra.length) errs.push(`${def.name}: ${def.more} 열이 하나도 없습니다`);
+    if (errs.length > n0) return null;
+    const rows = all.slice(1).map((r) => {
+      const get = (name) => { const c = cols.get(label(name)); return { raw: c ? r.c[c.i] || '' : '', at: (msg, v) => at(r.no, c ? c.i + 1 : 0, name, msg, v) }; };
+      return { get, no: r.no };
+    });
+    /* more: 양식에 정해 두지 않은 열(품목, 연도처럼 늘고 주는 것). 머리글 칸도 값처럼 읽을 수 있다. */
+    const more = extra.map((c) => ({ name: c.name, head: { raw: c.name, at: (msg, v) => at(head.no, c.i + 1, c.name, msg, v) } }));
+    return { rows, more, fail: (msg) => errs.push(`${def.name}: ${msg}`) };
+  }
+
+  /** 칸 읽기. 틀린 칸은 0으로 바꾸지 않고 오류로 모은다. */
+  const H = {
+    /** o: { min, max, int, blank(빈칸이면 null) } */
+    num(cell, o) {
+      o = o || {};
+      const p = parseNumber(cell.raw);
+      const bad = (m) => { cell.at(m, cell.raw); return NaN; };
+      if (p.kind === 'blank') return o.blank ? null : bad('빈칸입니다. 0이면 0을 적어 주세요');
+      if (p.kind === 'bad') return bad(p.hint);
+      if (p.dash) return bad('“-”로는 0인지 자료가 없는 것인지 알 수 없습니다. 0이면 0을 적어 주세요');
+      if (o.int && !Number.isInteger(p.value)) return bad('정수로 적어 주세요');
+      if (o.min != null && p.value < o.min) return bad(`${o.min} 이상이어야 합니다`);
+      if (o.max != null && p.value > o.max) return bad(`${o.max} 이하여야 합니다`);
+      return p.value;
+    },
+    /** 이름과 문구. 화면 코드가 깨지지 않게 꺾쇠와 따옴표를 비슷한 글자로 바꾼다. o: { blank, oneOf:[...] } */
+    text(cell, o) {
+      o = o || {};
+      const s = cell.raw.replace(/\s+/g, ' ').trim().replace(/[<>"'`]/g, (c) => ({ '<': '＜', '>': '＞', '"': '”', "'": '’', '`': '’' })[c]);
+      if (!s && !o.blank) { cell.at('빈칸입니다'); return ''; }
+      if (s.length > 200) cell.at('200자를 넘습니다', s);
+      if (/^(__proto__|constructor|prototype)$/.test(s)) cell.at('쓸 수 없는 이름입니다', s);
+      if (s && o.oneOf && !o.oneOf.includes(s)) cell.at(`${o.oneOf.slice(0, 12).join(', ')} 중 하나여야 합니다`, s);
+      return s;
+    },
+    /** kind: year | quarter | month | date → 2026 | '2026-Q1' | '2026-01' | '2026-01-31' */
+    period(kind, cell) {
+      const p = PERIOD[kind].parse(toAscii(cell.raw).replace(/\s+/g, ''));
+      if (!p) { cell.at(PERIOD[kind].hint, cell.raw); return kind === 'year' ? NaN : ''; }
+      return p.v;
+    },
+    /** 기간 여러 개. 오래된 것부터, 빠짐없이. gaps가 true면 빠진 기간을 허용한다. */
+    periods(kind, cells, gaps) {
+      let prev = null;
+      return cells.map((c) => {
+        const p = PERIOD[kind].parse(toAscii(c.raw).replace(/\s+/g, ''));
+        if (!p) { c.at(PERIOD[kind].hint, c.raw); return ''; }
+        if (prev !== null && p.n <= prev) c.at('오래된 것부터 차례로, 겹치지 않게 적어 주세요', c.raw);
+        else if (prev !== null && !gaps && p.n !== prev + 1) c.at(`앞줄과 이 줄 사이에 빠진 ${PERIOD[kind].gap}가 있습니다`.replace(/(분기|해)가/, '$1가').replace(/(달|날)가/, '$1이'), c.raw);
+        prev = p.n;
+        return p.v;
+      });
+    },
+    /** 줄을 이름으로 묶는다. 처음 나온 순서를 지킨다. → Map(이름 → 줄들) */
+    group(rows, name) { const m = new Map(); for (const r of rows) { const k = H.text(r.get(name)); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; },
+    /** 묶음마다 key 값의 목록이 첫 묶음과 같은지. (빠지거나 겹친 줄 찾기) → 첫 묶음의 목록 */
+    same(t, groups, keyOf, what) {
+      const es = [...groups], base = es.length ? es[0][1].map(keyOf) : [];
+      if (new Set(base).size !== base.length) t.fail(`${es[0][0]}에 같은 ${what}이(가) 두 번 있습니다`);
+      for (const [g, rs] of es.slice(1)) if (rs.map(keyOf).join('\u0001') !== base.join('\u0001')) t.fail(`${g}의 ${what} 목록이 ${es[0][0]}과(와) 다릅니다. 빠지거나 순서가 바뀐 줄이 없는지 보세요`);
+      return base;
+    },
+    /** 이진 소수 찌꺼기 제거. 12.3/100 같은 환산에 쓴다. */
+    clean: (x) => Number(Number(x).toPrecision(12)),
+  };
+
+  const cellOut = (v) => { const s = v == null ? '' : String(v); return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const toText = (rows) => rows.map((r) => r.map(cellOut).join('\t')).join('\n');
+  /** texts: { 표 id: 붙여넣은 글자 }. 비운 표는 지금 자료를 쓴다. */
+  function parse(texts, cur) {
+    const errs = [], now = PASTE.write(cur || DATA), T = {}, info = [];
+    for (const def of PASTE.tables) {
+      const own = (texts[def.id] || '').trim() !== '';
+      T[def.id] = readTable(def, own ? texts[def.id] : toText(now[def.id]), errs);
+      if (own && T[def.id]) info.push(`${def.name}: ${T[def.id].rows.length}줄${def.more ? `, ${def.more} ${T[def.id].more.length}개` : ''}`);
+      else if (!own) info.push(`${def.name}: 비워 두어 지금 자료를 그대로 씁니다`);
+    }
+    if (errs.length) return { errs, info };
+    let next;
+    try { next = PASTE.read(T, H, clone(cur || DATA)); } catch (e) { if (!errs.length) errs.push(`자료 모양이 양식과 달라 읽지 못했습니다(${e.message}). 양식을 다시 복사해 견주어 보세요`); }
+    if (errs.length) return { errs, info };
+    const odd = []; (function walk(v, p) { if (typeof v === 'number' ? !Number.isFinite(v) : v === undefined) odd.push(p); else if (v && typeof v === 'object') for (const k of Object.keys(v)) walk(v[k], p + '/' + k); })(next, '');
+    if (odd.length) errs.push('자료를 다 채우지 못했습니다. 줄이나 열이 빠지지 않았는지 보세요');
+    return { errs, info, data: next };
+  }
+  const api = { parse, toText, write: PASTE.write, H, PERIOD };
+  if (typeof module === 'object' && module && module.exports) module.exports = api;
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !document.documentElement) return;
+  window.PASTE_API = api;
+
+  // ───────── 화면 ─────────
+  let store = null, KEY = '';
+  try { store = window.sessionStorage; KEY = 'paste:' + location.pathname; } catch (e) { store = null; }
+  const page = document.documentElement.outerHTML; // 그리기 전의 원본. 저장할 때 DATA만 갈아 끼운다.
+  let mine = MINE, broken = '';
+  if (store) {
+    let s = store.getItem(KEY);
+    /* 크롬이 새로고침 직전에 쓴 sessionStorage를 드물게 잃는다(실측). 그때만 창 이름에 넘긴 사본을 쓰고, 읽으면 바로 지운다 */
+    const spare = String(window.name || '');
+    if (spare.startsWith(KEY + '\n')) {
+      window.name = '';
+      if (!s) { s = spare.slice(KEY.length + 1); try { store.setItem(KEY, s); } catch (e) { /* 이 화면에서는 그대로 쓴다 */ } }
+    }
+    if (s) try {
+      const o = JSON.parse(s);
+      for (const k of Object.keys(DATA)) delete DATA[k];
+      Object.assign(DATA, o.data); mine = { at: o.at, left: o.left || [] };
+    } catch (e) { store.removeItem(KEY); }
+  }
+  if (mine) window.addEventListener('error', (e) => { broken = broken || e.message || '알 수 없는 오류'; });
+
+  const CSS = '.pst{border:0;padding:0;background:none;max-width:1200px;margin:0 auto 14px;font-size:14px;line-height:1.6;font-weight:400;grid-column:1/-1;text-align:left;color:inherit;word-break:keep-all;overflow-wrap:anywhere}.pst *{box-sizing:border-box}.pst summary{cursor:pointer;display:inline-block;min-height:44px;padding:9px 14px;border:1px solid currentColor;border-radius:4px;font-weight:700}.pst summary:focus-visible,.pst button:focus-visible,.pst textarea:focus-visible{outline:3px solid currentColor;outline-offset:2px}.pst .in{border:1px solid currentColor;border-radius:4px;padding:14px;margin-top:8px}.pst p{margin:0 0 10px;font-size:14px}.pst .tb1{margin:0 0 16px}.pst .tb1 b{display:block;font-size:15px}.pst textarea{display:block;width:100%;height:112px;margin:6px 0 0;padding:8px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;resize:vertical}.pst button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;min-height:44px;padding:8px 14px;margin:0 8px 8px 0;cursor:pointer}.pst button:disabled{opacity:.45;cursor:default}.pst ul,.pst ol{margin:0 0 10px;padding-left:20px;font-size:14px}.pst [hidden]{display:none}@media print{.pst{display:none}}';
+  function el(tag, text, props) { const e = document.createElement(tag); if (text) e.textContent = text; return Object.assign(e, props || {}); }
+  function fileText(data, who) {
+    const js = (x) => JSON.stringify(x).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    const out = page.replace(/(\bconst\s+DATA = )[\s\S]*?(;\n(?:\/\/ DATA 끝\n)?\/\* DATA 끝 \*\/)/, (m, a, b) => a + js(data) + b).replace(/(\n\}\)\(DATA, PASTE, ).*(\);\n\/\* 붙여넣기 끝 \*\/)/, (m, a, b) => a + js(who) + b);
+    return '<!DOCTYPE html>\n' + out + '\n';
+  }
+  function mount() {
+    const names = () => PASTE.tables.map((d) => d.name);
+    const box = el('details', '', { className: 'pst' }), body = el('div', '', { className: 'in' }), areas = {};
+    document.head.append(el('style', CSS));
+    box.append(el('summary', '내 자료 넣기'), body);
+    const how = el('ol'); ['양식을 복사해 엑셀 빈 시트에 붙여넣습니다.', '숫자와 이름을 바꾸고, 머리글까지 다시 복사해 아래 칸에 붙여넣습니다.', '내용 확인을 누릅니다. 고칠 곳이 없으면 적용과 저장 단추가 켜집니다.'].forEach((x) => how.append(el('li', x)));
+    body.append(how, el('p', '자료는 이 파일 밖으로 나가지 않습니다.'));
+    const msg = el('div'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+    const say = (title, list) => { msg.replaceChildren(el('p', title)); if (list && list.length) { const u = el('ul'); list.slice(0, 12).forEach((x) => u.append(el('li', x))); if (list.length > 12) u.append(el('li', `그 밖에 ${list.length - 12}건`)); msg.append(u); } };
+    let ready = null, left = []; // left: 비워 두어 아직 가상 자료인 표
+    const reset = () => { ready = null; apply.disabled = save.disabled = true; };
+    for (const def of PASTE.tables) {
+      const d = el('div', '', { className: 'tb1' }), ta = el('textarea', '', { spellcheck: false, placeholder: '여기에 붙여넣기. 바꿀 것이 없으면 비워 두세요.' }), cp = el('button', '양식 복사', { type: 'button' });
+      ta.setAttribute('aria-label', def.name + ' 붙여넣는 칸');
+      cp.setAttribute('aria-label', def.name + ' 양식 복사');
+      cp.onclick = async () => {
+        const s = toText(PASTE.write(DATA)[def.id]);
+        try { await navigator.clipboard.writeText(s); say(`${def.name} 양식을 복사했습니다. 엑셀의 빈 시트에 붙여넣으세요.`); }
+        catch (e) { ta.value = s; ta.focus(); ta.select(); reset(); say('브라우저가 복사를 막아 칸에 양식을 넣고 선택해 두었습니다. Ctrl+C(맥은 ⌘C)를 누르세요.'); }
+      };
+      ta.oninput = reset; areas[def.id] = ta;
+      d.append(el('b', def.name), el('p', def.help), cp, ta); body.append(d);
+    }
+    const check = el('button', '내용 확인', { type: 'button' }), apply = el('button', '화면에 적용', { type: 'button', disabled: true }), save = el('button', '내 자료 담아 HTML로 저장', { type: 'button', disabled: true }), back = el('button', '가상 자료로 되돌리기', { type: 'button', hidden: !(store && store.getItem(KEY)) });
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+    check.onclick = () => {
+      reset();
+      const t = {}; for (const k of Object.keys(areas)) t[k] = areas[k].value;
+      if (!Object.values(t).some((x) => x.trim())) return say('붙여넣은 표가 없습니다.');
+      const r = parse(t);
+      if (r.errs.length) return say(`고칠 곳이 ${r.errs.length}건 있습니다. 화면은 바꾸지 않았습니다.`, r.errs);
+      ready = r.data; left = (mine ? mine.left : names()).filter((n) => !PASTE.tables.some((d) => d.name === n && (t[d.id] || '').trim())); apply.disabled = !store; save.disabled = false;
+      say(store ? '읽었습니다. 줄 수가 맞으면 적용하세요.' : '읽었습니다. 이 브라우저는 임시 저장을 막아 두어 바로 적용할 수 없습니다. HTML로 저장해 여세요.', r.info);
+    };
+    apply.onclick = () => { const s = JSON.stringify({ data: ready, at: today(), left }); try { store.setItem(KEY, s); } catch (e) { return say('자료가 커서 임시 저장을 못 했습니다. HTML로 저장해 여세요.'); } window.name = KEY + '\n' + s; location.reload(); };
+    save.onclick = () => { // .call은 화면 검사(외부 주소를 찾는 정규식)가 CSS 주소로 잘못 읽지 않게 하려는 것
+      const a = el('a', '', { href: URL.createObjectURL.call(URL, new Blob([fileText(ready || DATA, ready ? { at: today(), left } : mine)], { type: 'text/html' })), download: (document.title.replace(/[\\/:*?"<>|]/g, '_').trim() || '화면') + '.html' });
+      a.click(); setTimeout(() => URL.revokeObjectURL.call(URL, a.href), 1000);
+    };
+    back.onclick = () => { store.removeItem(KEY); location.reload(); };
+    body.append(check, apply, save, back, msg);
+    const band = document.querySelector('[data-fake]'), h1 = document.querySelector('h1');
+    if (band) band.before(box); else document.body.prepend(box);
+    /* 여백이 없는 자리에 놓이면 제목의 왼쪽 선과 위 여백에 맞춘다 */
+    const bare = typeof getComputedStyle === 'function' && (box.parentNode === document.body || box.getBoundingClientRect().top + (window.scrollY || 0) < 8);
+    const place = () => {
+      if (!bare || !h1) return;
+      const b = box.parentNode.getBoundingClientRect(), c = getComputedStyle(box.parentNode), x = Math.max(12, h1.getBoundingClientRect().left) - b.left - (parseFloat(c.paddingLeft) || 0);
+      const top = b.top + (window.scrollY || 0) + (parseFloat(c.paddingTop) || 0) < 12 ? 12 : 0;
+      for (const e of document.querySelectorAll('.pst')) e.style.cssText += `;max-width:none;padding:0;margin:${e === box ? top : 0}px ${Math.max(0, x)}px 12px`;
+    };
+    if (bare) { place(); window.addEventListener('resize', place); }
+    if (!mine) return;
+    save.disabled = false;
+    document.title = document.title.replace(/\s*[([]?가상[^)\]]*[)\]]?/, '');
+    document.head.append(el('style', '[data-fake]{display:none!important}')); // 단추를 누를 때 다시 그리는 글자까지 숨긴다
+    document.querySelectorAll('[data-fake]').forEach((e) => { e.hidden = true; });
+    const kept = MINE && !(store && store.getItem(KEY));
+    const flag = el('p', `직접 넣은 자료입니다(${mine.at} ${kept ? '저장' : '적용'}). 숫자가 맞는지는 원본과 대조하세요.${mine.left.length ? ` 비워 둔 표는 아직 지어낸 자료입니다: ${mine.left.join(', ')}.` : ''}${kept ? '' : ' 창을 닫으면 사라지니 HTML로 저장해 두세요.'}`);
+    flag.style.cssText = 'margin:8px 0 0;font-weight:700';
+    box.after(flag); flag.className = 'pst'; place();
+    const de = document.getElementById('dataErr');
+    if (de && !de.hidden && de.textContent.trim()) broken = broken || de.textContent;
+    if (broken) { box.open = true; say('이 자료로는 화면을 다 그리지 못했습니다. 자료를 고쳐 다시 넣거나 가상 자료로 되돌리세요.', [broken]); }
+  }
+  document.addEventListener('DOMContentLoaded', mount);
+})(DATA, PASTE, null);
+/* 붙여넣기 끝 */
 (function(){
 'use strict';
 /* DATA 검사: 틀리면 이유를 화면 위에 띄우고 결과를 내지 않는다 */
@@ -354,7 +739,8 @@ function shares(a){ /* 0.1% 단위로 각각 반올림, 보정하지 않음 */
   var T=a.reduce(function(s,v){return s+v},0);return a.map(function(v){return T?Math.round(v*1000/T):0})}
 function season(id,t){var o=[];if(!win('ex',id,t,12)||!win('ex',id,t-12,12))return null;for(var i=0;i<12;i++){var s=0;for(var k=0;k<2;k++)s+=mon('ex',id,t-i-12*k)/(win('ex',id,t-12*k,12)/12)*100;o[ym(t-i).m-1]=s/2}return o}
 function ticks(lo,hi,c){
-  var raw=(hi-lo)/c||1,p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),st=[1,2,2.5,5,10].filter(function(m){return m*p>=raw*.999})[0]*p,a=[];
+  if(!(hi>lo))hi=lo+1; /* 값이 모두 같아도 축을 그린다 */
+  var raw=(hi-lo)/c,p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),st=[1,2,2.5,5,10].filter(function(m){return m*p>=raw*.999})[0]*p,a=[];
   for(var i=Math.floor(lo/st+1e-9);;i++){a.push(+(i*st).toFixed(6));if(i*st>=hi-1e-9)break}
   a.dec=a.some(function(v){return Math.abs(v-Math.round(v))>1e-6})?1:0;return a}
 function bword(c,p){if(p<0&&c>=0)return'흑자 전환';if(p>=0&&c<0)return'적자 전환';if(c<0)return c<p?'적자 확대':c>p?'적자 축소':'적자 같음';return rt(rate(c,p))}
@@ -369,7 +755,7 @@ function head(){
   $('prev').textContent=(S.win===1?'전년 동월 ':'1년 전 같은 기간 ')+amt(p);
   var f=fxv(),qc=pidx(S.item,S.base,S.win),qp=pidx(S.item,S.base-12,S.win);
   $('fxe').textContent=f.e||'';$('fx').setAttribute('aria-invalid',String(!!f.e));
-  $('kv').innerHTML=[['수입액',amt(ic),rt(rate(ic,ip))],['무역수지',amt(c-ic),bword(c-ic,p-ip)],['생산지수 (2020=100)'+(S.win>1?' 평균':''),fx(qc,1),rt(rate(qc,qp))],['수출액 원화 환산',f.e?'—':fx(c/10*f.v/100,0)+'억 원',f.e?'환율 확인':'환율 '+fx(f.v,f.v%1?2:0)]]
+  $('kv').innerHTML=[['수입액',amt(ic),rt(rate(ic,ip))],['무역수지',amt(c-ic),bword(c-ic,p-ip)],['생산지수 ('+(+DATA.baseYear||2020)+'=100)'+(S.win>1?' 평균':''),fx(qc,1),rt(rate(qc,qp))],['수출액 원화 환산',f.e?'—':fx(c/10*f.v/100,0)+'억 원',f.e?'환율 확인':'환율 '+fx(f.v,f.v%1?2:0)]]
    .map(function(r){return'<div><dt>'+r[0]+'</dt><dd class="n">'+r[1]+'</dd><dd class="n d">'+r[2]+'</dd></div>'}).join('');
 }
 function rank(){
@@ -424,7 +810,7 @@ function region(){
   var on=l.filter(function(x){return!off[x.id]}),q=shares(on.map(function(x){return x.v})),T=on.reduce(function(s,x){return s+x.v},0),ns=0;
   var lead=on.reduce(function(b,x){return !x.etc&&(!b||x.v>b.v)?x:b},null)||on[0];
   var rs=q.reduce(function(s,v){return s+v},0);
-  on.forEach(function(x,i){x.q=q[i];x.f=T?x.v/T:0;x.col=x===lead?'var(--acc)':'var(--s'+Math.min(6,++ns)+')'});
+  on.forEach(function(x,i){x.q=q[i];x.f=T?x.v/T:0;x.col=x===lead?'var(--acc)':'var(--s'+(ns++%6+1)+')'});
   var Z=216,r=88,c=2*Math.PI*r,acc=0;
   var arcs=on.map(function(x){var f=x.f,gap=on.length>1?3:0,len=Math.max(0,f*c-gap),s='<circle class="arc" cx="108" cy="108" r="'+r+'" fill="none" stroke-width="30" stroke="'+x.col+'" stroke-dasharray="'+len.toFixed(2)+' '+(c-len).toFixed(2)+'" stroke-dashoffset="'+(-acc*c).toFixed(2)+'" transform="rotate(-90 108 108)"/>';acc+=f;return s}).join('');
   $('donut').innerHTML='<svg width="'+Z+'" height="'+Z+'" role="img" aria-label="'+name(S.item)+' 수출 지역 비중. '+on.map(function(x){return x.name+' '+fx(x.q/10,1)+'%'}).join(', ')+'">'+arcs+'<text class="ct" x="108" y="110" text-anchor="middle">'+amt(T)+'</text><text x="108" y="130" text-anchor="middle">백만 달러</text></svg>';

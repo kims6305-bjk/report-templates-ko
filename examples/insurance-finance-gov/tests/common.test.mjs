@@ -37,7 +37,7 @@ test('manifest와 curated가 1:1이고 칸이 채워져 있다', () => {
     assert.ok(m.fixed.length > 0);
     for (const c of m.law_constants) {
       assert.ok(c.name && c.value && c.basis, m.slug + ' ' + c.name);
-      assert.ok(['맞음', '미확인', '수정함'].includes(c.verdict), c.name);
+      assert.ok(['맞음', '미확인', '수정함', '가정'].includes(c.verdict), c.name);
       assert.equal(c.checked_at, '2026-12-24');
       assert.match(c.source_url, /^https:\/\//);
     }

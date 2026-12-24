@@ -36,7 +36,7 @@ writeFileSync(at('index.html'), `<!doctype html><html lang="ko"><meta charset="u
 ${css}
 </style>
 <header><h1>보고 화면 템플릿 모음</h1><p>엑셀 표를 붙여넣고 제목과 단위만 바꾸면 보고 화면이 됩니다. 워드나 PDF라면 쓰고 있는 AI에게 정리를 맡기고 답을 붙여넣으세요. 템플릿은 설치도 인터넷 연결도 필요 없고, 넣은 자료를 밖으로 보내지 않습니다.</p>
-<p>아래 화면의 이름과 숫자는 모두 가상입니다.</p></header>
+<p>아래 화면의 이름과 숫자는 모두 가상입니다. 통계 화면은 맨 위 "내 자료 넣기"에 엑셀 표를 붙여넣어 바꿀 수 있습니다.</p></header>
 <main><h2>공용 템플릿</h2><ul id="tpl">
 ${tpl.map(item).join('\n')}
 </ul>

@@ -7,7 +7,7 @@ for(const c of cat){const h=existsSync(at(c.path))?readFileSync(at(c.path),'utf8
   if(e){bad++;console.log(c.path,e)}}
 for(const d of ['templates/dist',...readdirSync(at('examples')).map(g=>`examples/${g}/curated`)])for(const f of readdirSync(at(d)))if(f.endsWith('.html')&&!paths.has(`${d}/${f}`)){bad++;console.log(d,f,'목록에 없음')}
 console.log(`화면 ${cat.length}개 구조 검사, 문제 ${bad}`);
-for(const d of ['templates',...readdirSync(at('examples')).sort().map(g=>`examples/${g}`)]){
+for(const d of ['templates','paste',...readdirSync(at('examples')).sort().map(g=>`examples/${g}`)]){
   const r=spawnSync(process.execPath,['--test','--test-reporter=tap'],{cwd:new URL(d+'/',import.meta.url),encoding:'utf8'});
   const g=k=>Number((r.stdout.match(new RegExp('^# '+k+' (\\d+)','m'))||[])[1]||0);
   const n=g('tests'),f=g('fail');total+=n;if(r.status||f||!n)bad++;

@@ -62,6 +62,10 @@ class El {
   removeChild(n) { this.childNodes = this.childNodes.filter((x) => x !== n); n.parentNode = null; return n; }
   insertBefore(n, ref) { if (!ref) return this.appendChild(n); n.parentNode = this; this.childNodes.splice(this.childNodes.indexOf(ref), 0, n); return n; }
   append(...ns) { ns.forEach((n) => this.appendChild(typeof n === 'string' ? new Txt(n) : n)); }
+  before(n) { this.parentNode.insertBefore(n, this); }
+  after(n) { const l = this.parentNode.childNodes; this.parentNode.insertBefore(n, l[l.indexOf(this) + 1]); }
+  prepend(n) { this.insertBefore(n, this.childNodes[0]); }
+  replaceChildren(...ns) { this.childNodes = []; this.append(...ns); }
   insertAdjacentHTML(pos, h) { if (pos !== 'beforeend') throw new Error('지원하지 않는 위치: ' + pos); parse(this.ownerDocument, String(h), this); }
   get firstChild() { return this.childNodes[0] || null; } get lastChild() { return this.childNodes.at(-1) || null; }
   getBoundingClientRect() { return { left: 0, top: 0, width: this.clientWidth, height: 0 }; } get offsetWidth() { return 0; }
@@ -73,7 +77,7 @@ class El {
   get outerHTML() {
     const t = this.tagName.toLowerCase();
     const a = Object.entries(this.attrs).map(([k, v]) => ` ${k}="${encA(v)}"`).join('');
-    return `<${t}${a}>` + (VOID.has(t) ? '' : this.innerHTML + `</${t}>`);
+    return `<${t}${a}>` + (VOID.has(t) ? '' : (t === 'script' || t === 'style' ? this.textContent : this.innerHTML) + `</${t}>`);
   }
   *walk() { for (const c of this.children) { yield c; yield* c.walk(); } }
   matches(sel) { return sel.split(',').some((s) => matchChain(this, s.trim().split(/\s+/))); }
@@ -139,6 +143,8 @@ export function parseHtml(html, width = 0) {
   doc.createTextNode = (t) => new Txt(String(t));
   doc.execCommand = () => false;
   doc.activeElement = null;
+  doc.head = doc.querySelector('head');
+  Object.defineProperty(doc, 'title', { get: () => (doc.querySelector('title')?.textContent || ''), set: (v) => { doc.querySelector('title').textContent = v; } });
   doc.body = doc.querySelector('body');
   doc.documentElement = doc.querySelector('html');
   return doc;
@@ -148,9 +154,10 @@ const END = '/* DATA 끝 */';
 export const curated = (slug) => new URL(`../curated/${slug}.html`, import.meta.url);
 
 /** 화면을 열고 script를 실행한다. editData(DATA)를 주면 사람이 DATA를 고친 것처럼 화면이 읽기 전에 값을 바꾼다.
+ *  file에 HTML 글자를 바로 주어도 된다. extra는 창에 더할 것(sessionStorage, location 등).
  *  MUTATE_FROM/TO 환경변수는 tests/mutate.mjs가 쓴다. */
-export function open(file, editData, width) {
-  let html = readFileSync(file, 'utf8');
+export function open(file, editData, width, extra) {
+  let html = String(file).includes('<') ? file : readFileSync(file, 'utf8');
   const { MUTATE_FROM: from, MUTATE_TO: to, MUTATE_SLUG: slug } = process.env;
   if (from && String(file).includes(slug)) {
     if (html.split(from).length !== 2) throw new Error('바꿀 식이 정확히 한 번 나와야 한다: ' + from);
@@ -172,6 +179,7 @@ export function open(file, editData, width) {
     URL: { createObjectURL(b) { blobs.push(b.text); return 'blob:x'; }, revokeObjectURL() {} },
     localStorage: { m: {}, getItem(k) { return this.m[k] ?? null; }, setItem(k, v) { this.m[k] = v; } },
   };
+  Object.assign(win, extra);
   win.window = win;
   win.__editData = editData;
   const ctx = vm.createContext(win);

@@ -46,7 +46,7 @@ function load(slug) {
     }
     return ids[id];
   };
-  const document = {
+  const document = { addEventListener() {}, // "내 자료 넣기" 부품이 부른다
     getElementById: $, querySelector: s => sels[s] || (sels[s] = new El()), querySelectorAll: () => [],
     createElement: t => new El(t), createElementNS: (_, t) => new El(t),
     createTextNode: t => { const e = new El('#text'); e.textContent = t; return e; },

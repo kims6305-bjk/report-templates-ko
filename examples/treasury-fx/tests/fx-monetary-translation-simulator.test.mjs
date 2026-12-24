@@ -79,8 +79,8 @@ test('폭: 큰 금액의 끝자리가 입력칸 안에 들어간다(글자 폭 �
   p.set('in-JPY-asset', '1'); assert.equal(p.$('in-JPY-asset').classList.contains('long'), false);
 });
 
-test('확인하지 못한 기준서 가정과 제외 항목을 화면에 적는다', () => {
+test('기준서 문단과 제외 항목을 화면에 적는다', () => {
   const t = page().document.querySelector('.note').textContent;
-  assert.match(t, /확인하지 못한 가정/);
+  assert.match(t, /제1021호에 따라 마감환율로 환산하고\(문단 23\) 차이를 당기손익으로 적습니다\(문단 28\)/); assert.doesNotMatch(t, /확인하지 못한/);
   assert.match(t, /해외사업장순투자.*현금흐름위험회피.*넣지 마세요/);
 });

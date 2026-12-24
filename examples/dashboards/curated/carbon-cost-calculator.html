@@ -134,10 +134,13 @@ details table{margin-top:8px}
   tr,.chart,.fig,.lrow{break-inside:avoid}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active{transform:none}}
+/* "내 자료 넣기" 상자를 본문과 같은 폭에 맞춘다 */
+body>.pst{max-width:none;margin:0;padding:12px max(24px,calc((100% - 1200px)/2 + 24px)) 0}
+@media (max-width:560px){body>.pst{padding-left:16px;padding-right:16px}}
 </style>
 </head>
 <body>
-<div class="fake-data" role="note" style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다</div>
+<div class="fake-data" role="note" data-fake style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다</div>
 <div class="wrap">
   <header class="mast">
     <h1>온실가스 배출·탄소가격 대시보드</h1>
@@ -155,13 +158,13 @@ details table{margin-top:8px}
         <div class="lrow">
           <span class="op" aria-hidden="true"></span>
           <label for="emis">연간 배출량</label>
-          <div class="field"><input id="emis" type="text" inputmode="decimal" autocomplete="off" value="125,000" aria-describedby="emis-err"><span class="unit">tCO2eq</span></div>
+          <div class="field"><input id="emis" type="text" inputmode="decimal" autocomplete="off" aria-describedby="emis-err"><span class="unit">tCO2eq</span></div>
           <p class="err" id="emis-err" aria-live="polite"></p>
         </div>
         <div class="lrow">
           <span class="op" aria-hidden="true">−</span>
           <label for="alloc">무상할당량</label>
-          <div class="field"><input id="alloc" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="alloc-err alloc-hint"><span class="unit">tCO2eq</span></div>
+          <div class="field"><input id="alloc" type="text" inputmode="decimal" autocomplete="off" aria-describedby="alloc-err alloc-hint"><span class="unit">tCO2eq</span></div>
           <p class="err" id="alloc-err" aria-live="polite"></p>
           <p class="hint" id="alloc-hint">할당이 없으면 0을 넣으십시오. 빈칸이면 계산하지 않습니다.</p>
         </div>
@@ -173,9 +176,9 @@ details table{margin-top:8px}
         <div class="lrow">
           <span class="op" aria-hidden="true">×</span>
           <label for="price">적용 가격</label>
-          <div class="field"><input id="price" type="text" inputmode="decimal" autocomplete="off" value="13,870" aria-describedby="price-err price-hint"><span class="unit">원/tCO2eq</span></div>
+          <div class="field"><input id="price" type="text" inputmode="decimal" autocomplete="off" aria-describedby="price-err price-hint"><span class="unit">원/tCO2eq</span></div>
           <p class="err" id="price-err" aria-live="polite"></p>
-          <p class="hint" id="price-hint">기본값은 <span class="n">2026-11</span> 가상 KAU 월평균입니다.
+          <p class="hint" id="price-hint">기본값은 <span class="n" data-t="lastMonth"></span> <span data-fake>가상 </span>KAU 월평균입니다.
             <button type="button" class="btn" id="reset-price">최신월 가격 적용</button></p>
         </div>
         <div class="lrow total">
@@ -193,17 +196,17 @@ details table{margin-top:8px}
 
     <aside class="figs" aria-label="요약 수치">
       <div class="fig" data-metric="total">
-        <p class="lab">국가 총배출량 · 2023년</p>
+        <p class="lab">국가 총배출량 · <span data-t="year"></span>년</p>
         <p class="val"><span class="n" id="total-val">—</span><small>백만 tCO2eq</small></p>
-        <p class="dl"><span class="n" id="total-dl">—</span> <span class="muted">전년 대비 (2022년 <span class="n" id="total-prev">—</span>)</span></p>
-        <p class="src">가상 데이터 · 참고할 기관 온실가스종합정보센터</p>
+        <p class="dl"><span class="n" id="total-dl">—</span> <span class="muted">전년 대비 (<span data-t="prevYear"></span>년 <span class="n" id="total-prev">—</span>)</span></p>
+        <p class="src"><span data-fake>가상 데이터 · </span>참고할 기관 온실가스종합정보센터</p>
       </div>
       <div class="fig" data-metric="kau">
-        <p class="lab">KAU 월평균 가격 · 2026-11</p>
+        <p class="lab">KAU 월평균 가격 · <span data-t="lastMonth"></span></p>
         <p class="val kau"><span class="n" id="kau-val">—</span><small>원/tCO2eq</small></p>
         <p class="dl"><span class="n flat" id="kau-mom">—</span> <span class="muted">전월 대비 (<span class="n" id="kau-prev">—</span>)</span></p>
         <p class="dl"><span class="n flat" id="kau-yoy">—</span> <span class="muted">전년 동월 대비 (<span class="n" id="kau-ly">—</span>)</span></p>
-        <p class="src">가상 데이터 · 참고할 기관 한국거래소</p>
+        <p class="src"><span data-fake>가상 데이터 · </span>참고할 기관 한국거래소</p>
       </div>
     </aside>
   </div>
@@ -212,7 +215,7 @@ details table{margin-top:8px}
     <section data-metric="sectors" aria-labelledby="sec-h">
       <div class="sec-head">
         <h2 id="sec-h">부문별 배출량과 비중</h2>
-        <span class="basis">2023년 · 백만 tCO2eq</span>
+        <span class="basis"><span data-t="year"></span>년 · 백만 tCO2eq</span>
       </div>
       <div class="tw">
         <table class="rank" aria-describedby="sec-note">
@@ -221,25 +224,25 @@ details table{margin-top:8px}
           <tfoot id="sec-foot"></tfoot>
         </table>
       </div>
-      <p class="legend">▼ 감소는 개선(초록), ▲ 증가는 악화(빨강) · 비교 대상 2022년</p>
-      <p class="src" id="sec-note">가상 데이터 · 총배출 기준(LULUCF 흡수 제외), 비중은 소수 첫째 자리 반올림<span id="rounding-note"></span></p>
+      <p class="legend">▼ 감소는 개선(초록), ▲ 증가는 악화(빨강) · 비교 대상 <span data-t="prevYear"></span>년</p>
+      <p class="src" id="sec-note"><span data-fake>가상 데이터 · </span>총배출 기준(LULUCF 흡수 제외), 비중은 소수 첫째 자리 반올림<span id="rounding-note"></span></p>
     </section>
 
     <section data-metric="price-chart" aria-labelledby="price-h">
       <div class="sec-head">
         <h2 id="price-h">KAU 가격 추이</h2>
-        <span class="basis" id="price-period">기준 기간 <span class="n">2024-12 ~ 2026-11</span> 월평균 · 세로축은 <span class="n" id="axis-from">0</span>원부터</span>
+        <span class="basis" id="price-period">기준 기간 <span class="n" data-t="span"></span> 월평균 · 세로축은 <span class="n" id="axis-from">0</span>원부터</span>
       </div>
       <div class="chart" id="chart"></div>
       <div class="pick">
         <label for="month">살펴볼 달</label>
-        <input type="range" id="month" min="0" max="23" step="1" value="23" aria-describedby="month-read">
+        <input type="range" id="month" min="0" step="1" aria-describedby="month-read">
         <p class="read" id="month-read"></p>
         <button type="button" class="btn" id="use-month">이 달 가격 적용</button>
       </div>
-      <p class="src">가상 데이터 24개월</p>
+      <p class="src"><span data-fake>가상 데이터 </span><span data-t="months"></span>개월</p>
       <details>
-        <summary>월별 가격 표 (24개월)</summary>
+        <summary>월별 가격 표 (<span data-t="months"></span>개월)</summary>
         <div class="tw">
           <table>
             <thead><tr><th scope="col">월</th><th scope="col" class="r">월평균(원/tCO2eq)</th><th scope="col" class="r">전월 대비</th></tr></thead>
@@ -252,32 +255,408 @@ details table{margin-top:8px}
 
   <footer class="notes">
     <p><b>2026-12-24 기준, 신고 전 원문 확인.</b> 1 배출권은 1 tCO2eq이고 거래의 최소 단위입니다(배출권거래법 시행령 제31조 제2항·제3항). 2027-03-09 시행 개정이 안내되어 있으나 내용과 영향은 확인하지 못했습니다.</p>
-    <p>계산 가정: 무상할당을 넘는 배출분을 전량 시장에서 KAU로 매입한다고 보고, 소수 수량은 올리지 않고 그대로 곱합니다. 이월·차입(배출권거래법 제28조)과 상쇄배출권(KOC·KCU) 제도는 있으나 이 계산기는 반영하지 않습니다. 이월·차입·상쇄의 한도는 확인하지 못했습니다. 거래 수수료도 뺐습니다.</p>
+    <p>계산 가정: 무상할당을 넘는 배출분을 전량 시장에서 KAU로 매입한다고 보고, 소수 수량은 올리지 않고 그대로 곱합니다. 이월·차입(배출권거래법 제28조)과 상쇄배출권(KOC·KCU) 제도는 있으나 이 계산기는 반영하지 않습니다. 차입 한도는 계획기간의 1차 이행연도에는 제출해야 하는 배출권 수량의 15%이고, 이후 연도는 시행령의 계산식을 따릅니다(배출권거래법 시행령 제45조 제2항). 상쇄배출권 한도는 제출해야 하는 배출권의 10% 이내에서 할당계획으로 정합니다(시행령 제47조). 이월의 한도는 확인하지 못했습니다. 거래 수수료도 뺐습니다.</p>
     <p>결산의 배출부채는 이 금액과 따로 측정합니다. 보유 배출권의 장부금액에, 보유 수량을 넘는 배출량은 보고기간 말 현재 최선의 추정치(예: 시장가격)를 더한다는 설명은 2014년 제정 당시 안내 자료에 따른 가정이며, 현행 회계기준서 본문은 확인하지 못했습니다(미확인).</p>
   </footer>
 </div>
 
 <script>
-(function () {
-  'use strict';
-
-  // 가상 샘플 — 백만 tCO2eq, 2023년(y23)과 2022년(y22)
-  var SECTORS = [
-    { name: '에너지 · 전환(발전·열)', y23: 219.6, y22: 232.8 },
-    { name: '에너지 · 산업', y23: 165.3, y22: 171.9 },
-    { name: '에너지 · 수송', y23: 98.7, y22: 98.1 },
-    { name: '산업공정', y23: 46.8, y22: 49.6 },
-    { name: '에너지 · 건물 등', y23: 44.9, y22: 47.2 },
-    { name: '농업', y23: 21.4, y22: 21.7 },
-    { name: '폐기물', y23: 15.8, y22: 16.3 }
-  ];
-  // 가상 샘플 — KAU 월평균, 원/tCO2eq
-  var PRICES = [
+/* 가상 샘플. 이 DATA만 바꾸면 계산기의 처음 값·표·그래프·요약·CSV가 모두 따라온다. 화면의 '내 자료 넣기'로도 바꿀 수 있다.
+   virtual : 지어낸 값이면 true. false면 화면과 CSV에서 가상이라는 말이 빠진다
+   emis, alloc : 계산기의 처음 배출량과 무상할당량(tCO2eq, 소수 셋째 자리까지, 10억 이하). 처음 가격은 prices의 마지막 달이다
+   year    : 부문별 배출량의 기준 연도. 견주는 해는 그 전년
+   sectors : 부문. name 이름, cur 기준 연도, prev 전년 배출량(백만 tCO2eq). 순서는 화면이 큰 것부터 정한다
+   prices  : [월, KAU 월평균 가격(원/tCO2eq, 정수)]. 오래된 달부터 빠짐없이 13개월 이상 */
+const DATA = {
+  virtual: true,
+  emis: 125000,
+  alloc: 0,
+  year: 2023,
+  sectors: [
+    {name: '에너지 · 전환(발전·열)', cur: 219.6, prev: 232.8},
+    {name: '에너지 · 산업', cur: 165.3, prev: 171.9},
+    {name: '에너지 · 수송', cur: 98.7, prev: 98.1},
+    {name: '산업공정', cur: 46.8, prev: 49.6},
+    {name: '에너지 · 건물 등', cur: 44.9, prev: 47.2},
+    {name: '농업', cur: 21.4, prev: 21.7},
+    {name: '폐기물', cur: 15.8, prev: 16.3}
+  ],
+  prices: [
     ['2024-12', 9120], ['2025-01', 9480], ['2025-02', 9050], ['2025-03', 8640], ['2025-04', 8310], ['2025-05', 8820],
     ['2025-06', 9370], ['2025-07', 9910], ['2025-08', 10280], ['2025-09', 10050], ['2025-10', 10640], ['2025-11', 11120],
     ['2025-12', 11460], ['2026-01', 12080], ['2026-02', 11730], ['2026-03', 11240], ['2026-04', 11580], ['2026-05', 12310],
     ['2026-06', 12940], ['2026-07', 13420], ['2026-08', 13060], ['2026-09', 13580], ['2026-10', 14120], ['2026-11', 13870]
-  ];
+  ]
+};
+/* DATA 끝 */
+const PASTE = {
+  tables: [
+    { id: 'setting', name: '화면 설정', help: '계산기에 처음 들어갈 배출량과 무상할당량(tCO2eq, 없으면 0), 부문별 배출량의 기준 연도를 적습니다. 적용 가격은 가격 표의 마지막 달에서 가져옵니다.', head: ['항목', '값'] },
+    { id: 'sectors', name: '부문별 배출량', help: '한 줄이 부문 하나입니다. 기준 연도와 그 전년의 배출량을 백만 tCO2eq로 적습니다. 총배출량은 화면이 더해 계산하니 합계 줄은 빼 주세요.', head: ['부문', '기준 연도 배출량(백만 tCO2eq)', '전년 배출량(백만 tCO2eq)'] },
+    { id: 'prices', name: '배출권 월평균 가격', help: '한 줄이 한 달입니다. 13개월 이상을 오래된 달부터 빠짐없이, 1 tCO2eq당 원 단위 정수로 적습니다.', head: ['월', '월평균 가격(원/tCO2eq)'] },
+  ],
+  write: (D) => ({
+    setting: [['항목', '값'], ['연간 배출량(tCO2eq)', D.emis], ['무상할당량(tCO2eq)', D.alloc], ['부문별 배출량 기준 연도', D.year]],
+    sectors: [['부문', '기준 연도 배출량(백만 tCO2eq)', '전년 배출량(백만 tCO2eq)'], ...D.sectors.map((r) => [r.name, r.cur, r.prev])],
+    prices: [['월', '월평균 가격(원/tCO2eq)'], ...D.prices.map((p) => [...p])],
+  }),
+  read(T, H) {
+    const setting = (t, names) => {
+      const m = H.group(t.rows, '항목');
+      for (const [k, rs] of m) { if (k && !names.includes(k)) rs[0].get('항목').at('양식에 없는 항목입니다', k); if (rs.length > 1) rs[1].get('항목').at('같은 항목이 두 번 있습니다', k); }
+      return (k) => { if (m.has(k)) return m.get(k)[0].get('값'); t.fail(`“${k}” 줄이 없습니다`); return { raw: '', at() {} }; };
+    };
+    const v = setting(T.setting, ['연간 배출량(tCO2eq)', '무상할당량(tCO2eq)', '부문별 배출량 기준 연도']), seen = new Set();
+    const ton = (c) => { const n = H.num(c, { min: 0, max: 1e9 }); if (Number(n.toFixed(3)) !== n && !Number.isNaN(n)) c.at('소수 셋째 자리까지 적어 주세요', c.raw); return n; };
+    const sectors = T.sectors.rows.map((r) => {
+      const name = H.text(r.get('부문'));
+      if (/^(합계|총계|소계|계|총배출량?|총배출합계)$/.test(name.replace(/\s/g, ''))) r.get('부문').at('합계 줄은 빼 주세요. 화면이 모두 더해 계산합니다', name);
+      if (name && seen.has(name)) r.get('부문').at('같은 부문이 두 번 있습니다', name);
+      seen.add(name);
+      return { name, cur: H.num(r.get('기준 연도 배출량(백만 tCO2eq)'), { min: 0 }), prev: H.num(r.get('전년 배출량(백만 tCO2eq)'), { min: 0 }) };
+    });
+    if (sectors.reduce((a, r) => a + r.cur, 0) < 0.05) T.sectors.fail('기준 연도 배출량을 더한 값이 0.1보다 작아 비중을 낼 수 없습니다. 단위가 백만 tCO2eq인지 보세요');
+    const ym = H.periods('month', T.prices.rows.map((r) => r.get('월')));
+    if (ym.length < 13) T.prices.fail(`${ym.length}개월치입니다. 전년 같은 달과 견주려면 13개월 이상 있어야 합니다`);
+    const prices = T.prices.rows.map((r, i) => [ym[i], H.num(r.get('월평균 가격(원/tCO2eq)'), { min: 1, max: 1e9, int: true })]);
+    return { virtual: false, emis: ton(v('연간 배출량(tCO2eq)')), alloc: ton(v('무상할당량(tCO2eq)')), year: H.period('year', v('부문별 배출량 기준 연도')), sectors, prices };
+  },
+};
+/* PASTE 끝 */
+/* 붙여넣기 시작. paste/paste.js에서 넣은 부분이라 여기서 고치지 않는다 */
+/* 통계 화면 공용 "내 자료 넣기". 화면의 PASTE = { tables, write, read }와 함께 돈다. 만드는 법은 paste/README.md */
+(function (DATA, PASTE, MINE) {
+  'use strict';
+  const MAX = Number.MAX_SAFE_INTEGER;
+  const toAscii = (s) =>
+    s.replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\uFFE6/g, '₩');
+
+  /** 결과: {kind:'blank'} | {kind:'num', value, pct, dec, dash?} | {kind:'bad', hint} */
+  function parseNumber(raw) {
+    let s = toAscii(String(raw == null ? '' : raw))
+      .replace(/[\s\u200B\uFEFF]+/g, ' ')
+      .trim()
+      .replace(/[\u2212\u2013\u2014]/g, '-');
+    if (s === '') return { kind: 'blank' };
+    if (s === '-') return { kind: 'num', value: 0, pct: false, dec: 0, dash: true };
+    const bad = (hint) => ({ kind: 'bad', hint });
+    if (/^#+$/.test(s)) return bad('엑셀에서 열 너비를 넓힌 뒤 다시 복사하세요');
+    if (/^#/.test(s)) return bad('엑셀 오류값입니다. 엑셀에서 먼저 고쳐 주세요');
+    if (/^[-+]?\d(\.\d+)?E[-+]?\d+$/i.test(s)) return bad('엑셀에서 셀 서식을 숫자로 바꾼 뒤 다시 복사하세요');
+
+    let neg = false;
+    s = s.replace(/^[₩\\] ?/, '');
+    const paren = /^\( ?(.+?) ?\)$/.exec(s);
+    const sign = /^([△▲+-]) ?(.+)$/.exec(s);
+    if (paren) { neg = true; s = paren[1]; }
+    else if (sign) { neg = sign[1] !== '+'; s = sign[2]; }
+    s = s.replace(/^[₩\\] ?/, '');
+
+    const m = /^(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?( ?%)?$/.exec(s);
+    if (!m || (m[1] === undefined && m[2] === undefined)) return bad('숫자로 읽을 수 없습니다');
+    const abs = Number((m[1] || '0').replace(/,/g, '') + (m[2] ? '.' + m[2] : ''));
+    if (abs > MAX) return bad('너무 큰 수입니다. 단위를 천원·백만원으로 줄여 주세요');
+    return { kind: 'num', value: neg && abs !== 0 ? -abs : abs, pct: !!m[3], dec: Math.min(6, (m[2] || '').length) };
+  }
+
+  const normalizeText = (t) => String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\0/g, '');
+
+  /** 따옴표 밖에 탭이 하나라도 있으면 엑셀 붙여넣기(TSV), 없으면 CSV. */
+  function detectDelim(text) {
+    let start = true;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (start && c === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end === text.length || /[\t,\n]/.test(text[q.end]))) { i = q.end - 1; start = false; continue; }
+      }
+      if (c === '\t') return '\t';
+      start = c === ',' || c === '\n';
+    }
+    return ',';
+  }
+  function readQuoted(text, i) {
+    let val = '';
+    for (let j = i + 1; ;) {
+      const k = text.indexOf('"', j);
+      if (k < 0) return null;
+      val += text.slice(j, k);
+      if (text[k + 1] !== '"') return { val, end: k + 1 };
+      val += '"';
+      j = k + 2;
+    }
+  }
+  /** 엑셀은 줄바꿈·탭이 든 칸만 따옴표로 감싼다. TSV에서 짝이 안 맞는 따옴표는 글자로 본다. */
+  function splitRecords(text, d) {
+    const rows = [];
+    const errors = [];
+    const n = text.length;
+    let row = [];
+    let i = 0;
+    for (;;) {
+      let val = null;
+      if (text[i] === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end >= n || text[q.end] === d || text[q.end] === '\n')) { val = q.val; i = q.end; }
+        else if (d === ',') {
+          errors.push(err(rows.length + 1, row.length + 1, '', '따옴표(")의 짝이 맞지 않습니다'));
+          return { rows, errors };
+        }
+      }
+      if (val === null) {
+        let j = i;
+        while (j < n && text[j] !== d && text[j] !== '\n') j++;
+        val = text.slice(i, j);
+        i = j;
+      }
+      row.push(val);
+      if (i >= n) { rows.push(row); break; }
+      if (text[i] === d) { i++; continue; }
+      rows.push(row);
+      row = [];
+      if (++i >= n) break;
+    }
+    return { rows, errors };
+  }
+
+  const err = (row, col, name, message, value) => ({ row, col, name, message, value });
+  const LIMIT_ROWS = 5000, LIMIT_COLS = 200;
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const label = (s) => toAscii(String(s == null ? '' : s)).replace(/\s+/g, '').toLowerCase();
+  const short = (s) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > 24 ? a.slice(0, 23).join('') + '…' : a.join(''); };
+  const two = (n) => String(n).padStart(2, '0');
+  const PERIOD = {
+    year: { hint: '2026처럼 적어 주세요', gap: '해', parse(s) { const m = /^(\d{4})년?$/.exec(s); return m && { n: +m[1], v: +m[1] }; } },
+    quarter: { hint: '2026-Q1처럼 적어 주세요', gap: '분기', parse(s) {
+      const m = /^(\d{4})[-./년]?(?:Q([1-4])|([1-4])Q|([1-4])분기|([1-4])\/4)$/i.exec(s), k = /^(?:([1-4])Q|Q([1-4]))[-'/]?(\d{4}|\d{2})$/i.exec(s);
+      const y = m ? +m[1] : k ? +(k[3].length === 2 ? '20' + k[3] : k[3]) : 0, q = m ? +(m[2] || m[3] || m[4] || m[5]) : k ? +(k[1] || k[2]) : 0;
+      return y ? { n: y * 4 + q, v: `${y}-Q${q}` } : null; } },
+    month: { hint: '2026년 1월처럼 적어 주세요', gap: '달', parse(s) {
+      const e = /^([a-z]{3})-?(\d{2}|\d{4})$/i.exec(s), k = e ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(e[1].toLowerCase()) : -1;
+      if (k >= 0 && k % 3 === 0) s = `${e[2].length === 2 ? '20' + e[2] : e[2]}-${k / 3 + 1}`; // 엑셀은 2026-01을 날짜로 보고 Jan-26으로 바꾼다
+      const m = /^(\d{4})(?:[-./]|년)?(\d{1,2})월?\.?$/.exec(s) || /^(\d{4})[-./](\d{1,2})[-./]0?1$/.exec(s);
+      return m && +m[2] >= 1 && +m[2] <= 12 ? { n: +m[1] * 12 + +m[2], v: `${m[1]}-${two(m[2])}` } : null; } },
+    date: { hint: '2026-01-31처럼 적어 주세요', gap: '날', parse(s) {
+      const m = /^(\d{4})[-./년]?(\d{1,2})[-./월]?(\d{1,2})[일.]?$/.exec(s); if (!m) return null;
+      const t = Date.UTC(+m[1], +m[2] - 1, +m[3]), d = new Date(t);
+      return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? { n: t / 864e5, v: `${m[1]}-${two(m[2])}-${two(m[3])}` } : null; } },
+  };
+
+  /** 붙여넣은 글자 → { heads, rows }. 열 순서는 상관없고 이름으로 찾는다. */
+  function readTable(def, text, errs) {
+    const at = (row, col, name, msg, v) => errs.push(`${def.name} ${row}행 ${col}열${name ? `(${short(name)})` : ''}${v == null || v === '' ? '' : ` “${short(v)}”`}: ${msg}`);
+    const src = normalizeText(text), { rows: recs, errors } = splitRecords(src, detectDelim(src));
+    if (errors.length) { errors.forEach((e) => at(e.row, e.col, '', e.message)); return null; }
+    const all = recs.map((c, i) => ({ no: i + 1, c })).filter((r) => r.c.some((x) => x.trim() !== ''));
+    if (all.length < 2) { errs.push(`${def.name}: 첫 줄 머리글과 그 아래 자료를 함께 복사해 붙여넣으세요`); return null; }
+    if (all.length - 1 > LIMIT_ROWS) { errs.push(`${def.name}: 자료가 ${LIMIT_ROWS}행을 넘습니다`); return null; }
+    const head = all[0], width = Math.max(...all.map((r) => r.c.length));
+    if (width > LIMIT_COLS) { errs.push(`${def.name}: 열이 ${LIMIT_COLS}개를 넘습니다`); return null; }
+    const cols = new Map(), n0 = errs.length;
+    for (let i = 0; i < width; i++) {
+      const name = (head.c[i] || '').replace(/\s+/g, ' ').trim(), used = all.slice(1).find((r) => (r.c[i] || '').trim() !== '');
+      if (!name) { if (used) at(used.no, i + 1, '', '이 열에 머리글이 없습니다. 1,000처럼 쉼표가 든 숫자를 쉼표로 나눈 자료에 쓰면 이렇게 됩니다', used.c[i]); continue; }
+      if (cols.has(label(name))) at(head.no, i + 1, name, '같은 이름의 열이 두 개입니다'); else cols.set(label(name), { i, name });
+    }
+    for (const h of def.head) if (!cols.has(label(h))) errs.push(`${def.name}: “${h}” 열이 없습니다. 첫 줄 머리글을 양식과 같게 적어 주세요`);
+    const known = new Set(def.head.map(label)), extra = [...cols].filter(([k]) => !known.has(k)).map(([, c]) => c);
+    if (!def.more && extra.length) errs.push(`${def.name}: 양식에 없는 열입니다: ${extra.map((c) => short(c.name)).join(', ')}`);
+    if (def.more && !extra.length) errs.push(`${def.name}: ${def.more} 열이 하나도 없습니다`);
+    if (errs.length > n0) return null;
+    const rows = all.slice(1).map((r) => {
+      const get = (name) => { const c = cols.get(label(name)); return { raw: c ? r.c[c.i] || '' : '', at: (msg, v) => at(r.no, c ? c.i + 1 : 0, name, msg, v) }; };
+      return { get, no: r.no };
+    });
+    /* more: 양식에 정해 두지 않은 열(품목, 연도처럼 늘고 주는 것). 머리글 칸도 값처럼 읽을 수 있다. */
+    const more = extra.map((c) => ({ name: c.name, head: { raw: c.name, at: (msg, v) => at(head.no, c.i + 1, c.name, msg, v) } }));
+    return { rows, more, fail: (msg) => errs.push(`${def.name}: ${msg}`) };
+  }
+
+  /** 칸 읽기. 틀린 칸은 0으로 바꾸지 않고 오류로 모은다. */
+  const H = {
+    /** o: { min, max, int, blank(빈칸이면 null) } */
+    num(cell, o) {
+      o = o || {};
+      const p = parseNumber(cell.raw);
+      const bad = (m) => { cell.at(m, cell.raw); return NaN; };
+      if (p.kind === 'blank') return o.blank ? null : bad('빈칸입니다. 0이면 0을 적어 주세요');
+      if (p.kind === 'bad') return bad(p.hint);
+      if (p.dash) return bad('“-”로는 0인지 자료가 없는 것인지 알 수 없습니다. 0이면 0을 적어 주세요');
+      if (o.int && !Number.isInteger(p.value)) return bad('정수로 적어 주세요');
+      if (o.min != null && p.value < o.min) return bad(`${o.min} 이상이어야 합니다`);
+      if (o.max != null && p.value > o.max) return bad(`${o.max} 이하여야 합니다`);
+      return p.value;
+    },
+    /** 이름과 문구. 화면 코드가 깨지지 않게 꺾쇠와 따옴표를 비슷한 글자로 바꾼다. o: { blank, oneOf:[...] } */
+    text(cell, o) {
+      o = o || {};
+      const s = cell.raw.replace(/\s+/g, ' ').trim().replace(/[<>"'`]/g, (c) => ({ '<': '＜', '>': '＞', '"': '”', "'": '’', '`': '’' })[c]);
+      if (!s && !o.blank) { cell.at('빈칸입니다'); return ''; }
+      if (s.length > 200) cell.at('200자를 넘습니다', s);
+      if (/^(__proto__|constructor|prototype)$/.test(s)) cell.at('쓸 수 없는 이름입니다', s);
+      if (s && o.oneOf && !o.oneOf.includes(s)) cell.at(`${o.oneOf.slice(0, 12).join(', ')} 중 하나여야 합니다`, s);
+      return s;
+    },
+    /** kind: year | quarter | month | date → 2026 | '2026-Q1' | '2026-01' | '2026-01-31' */
+    period(kind, cell) {
+      const p = PERIOD[kind].parse(toAscii(cell.raw).replace(/\s+/g, ''));
+      if (!p) { cell.at(PERIOD[kind].hint, cell.raw); return kind === 'year' ? NaN : ''; }
+      return p.v;
+    },
+    /** 기간 여러 개. 오래된 것부터, 빠짐없이. gaps가 true면 빠진 기간을 허용한다. */
+    periods(kind, cells, gaps) {
+      let prev = null;
+      return cells.map((c) => {
+        const p = PERIOD[kind].parse(toAscii(c.raw).replace(/\s+/g, ''));
+        if (!p) { c.at(PERIOD[kind].hint, c.raw); return ''; }
+        if (prev !== null && p.n <= prev) c.at('오래된 것부터 차례로, 겹치지 않게 적어 주세요', c.raw);
+        else if (prev !== null && !gaps && p.n !== prev + 1) c.at(`앞줄과 이 줄 사이에 빠진 ${PERIOD[kind].gap}가 있습니다`.replace(/(분기|해)가/, '$1가').replace(/(달|날)가/, '$1이'), c.raw);
+        prev = p.n;
+        return p.v;
+      });
+    },
+    /** 줄을 이름으로 묶는다. 처음 나온 순서를 지킨다. → Map(이름 → 줄들) */
+    group(rows, name) { const m = new Map(); for (const r of rows) { const k = H.text(r.get(name)); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; },
+    /** 묶음마다 key 값의 목록이 첫 묶음과 같은지. (빠지거나 겹친 줄 찾기) → 첫 묶음의 목록 */
+    same(t, groups, keyOf, what) {
+      const es = [...groups], base = es.length ? es[0][1].map(keyOf) : [];
+      if (new Set(base).size !== base.length) t.fail(`${es[0][0]}에 같은 ${what}이(가) 두 번 있습니다`);
+      for (const [g, rs] of es.slice(1)) if (rs.map(keyOf).join('\u0001') !== base.join('\u0001')) t.fail(`${g}의 ${what} 목록이 ${es[0][0]}과(와) 다릅니다. 빠지거나 순서가 바뀐 줄이 없는지 보세요`);
+      return base;
+    },
+    /** 이진 소수 찌꺼기 제거. 12.3/100 같은 환산에 쓴다. */
+    clean: (x) => Number(Number(x).toPrecision(12)),
+  };
+
+  const cellOut = (v) => { const s = v == null ? '' : String(v); return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const toText = (rows) => rows.map((r) => r.map(cellOut).join('\t')).join('\n');
+  /** texts: { 표 id: 붙여넣은 글자 }. 비운 표는 지금 자료를 쓴다. */
+  function parse(texts, cur) {
+    const errs = [], now = PASTE.write(cur || DATA), T = {}, info = [];
+    for (const def of PASTE.tables) {
+      const own = (texts[def.id] || '').trim() !== '';
+      T[def.id] = readTable(def, own ? texts[def.id] : toText(now[def.id]), errs);
+      if (own && T[def.id]) info.push(`${def.name}: ${T[def.id].rows.length}줄${def.more ? `, ${def.more} ${T[def.id].more.length}개` : ''}`);
+      else if (!own) info.push(`${def.name}: 비워 두어 지금 자료를 그대로 씁니다`);
+    }
+    if (errs.length) return { errs, info };
+    let next;
+    try { next = PASTE.read(T, H, clone(cur || DATA)); } catch (e) { if (!errs.length) errs.push(`자료 모양이 양식과 달라 읽지 못했습니다(${e.message}). 양식을 다시 복사해 견주어 보세요`); }
+    if (errs.length) return { errs, info };
+    const odd = []; (function walk(v, p) { if (typeof v === 'number' ? !Number.isFinite(v) : v === undefined) odd.push(p); else if (v && typeof v === 'object') for (const k of Object.keys(v)) walk(v[k], p + '/' + k); })(next, '');
+    if (odd.length) errs.push('자료를 다 채우지 못했습니다. 줄이나 열이 빠지지 않았는지 보세요');
+    return { errs, info, data: next };
+  }
+  const api = { parse, toText, write: PASTE.write, H, PERIOD };
+  if (typeof module === 'object' && module && module.exports) module.exports = api;
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !document.documentElement) return;
+  window.PASTE_API = api;
+
+  // ───────── 화면 ─────────
+  let store = null, KEY = '';
+  try { store = window.sessionStorage; KEY = 'paste:' + location.pathname; } catch (e) { store = null; }
+  const page = document.documentElement.outerHTML; // 그리기 전의 원본. 저장할 때 DATA만 갈아 끼운다.
+  let mine = MINE, broken = '';
+  if (store) {
+    let s = store.getItem(KEY);
+    /* 크롬이 새로고침 직전에 쓴 sessionStorage를 드물게 잃는다(실측). 그때만 창 이름에 넘긴 사본을 쓰고, 읽으면 바로 지운다 */
+    const spare = String(window.name || '');
+    if (spare.startsWith(KEY + '\n')) {
+      window.name = '';
+      if (!s) { s = spare.slice(KEY.length + 1); try { store.setItem(KEY, s); } catch (e) { /* 이 화면에서는 그대로 쓴다 */ } }
+    }
+    if (s) try {
+      const o = JSON.parse(s);
+      for (const k of Object.keys(DATA)) delete DATA[k];
+      Object.assign(DATA, o.data); mine = { at: o.at, left: o.left || [] };
+    } catch (e) { store.removeItem(KEY); }
+  }
+  if (mine) window.addEventListener('error', (e) => { broken = broken || e.message || '알 수 없는 오류'; });
+
+  const CSS = '.pst{border:0;padding:0;background:none;max-width:1200px;margin:0 auto 14px;font-size:14px;line-height:1.6;font-weight:400;grid-column:1/-1;text-align:left;color:inherit;word-break:keep-all;overflow-wrap:anywhere}.pst *{box-sizing:border-box}.pst summary{cursor:pointer;display:inline-block;min-height:44px;padding:9px 14px;border:1px solid currentColor;border-radius:4px;font-weight:700}.pst summary:focus-visible,.pst button:focus-visible,.pst textarea:focus-visible{outline:3px solid currentColor;outline-offset:2px}.pst .in{border:1px solid currentColor;border-radius:4px;padding:14px;margin-top:8px}.pst p{margin:0 0 10px;font-size:14px}.pst .tb1{margin:0 0 16px}.pst .tb1 b{display:block;font-size:15px}.pst textarea{display:block;width:100%;height:112px;margin:6px 0 0;padding:8px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;resize:vertical}.pst button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;min-height:44px;padding:8px 14px;margin:0 8px 8px 0;cursor:pointer}.pst button:disabled{opacity:.45;cursor:default}.pst ul,.pst ol{margin:0 0 10px;padding-left:20px;font-size:14px}.pst [hidden]{display:none}@media print{.pst{display:none}}';
+  function el(tag, text, props) { const e = document.createElement(tag); if (text) e.textContent = text; return Object.assign(e, props || {}); }
+  function fileText(data, who) {
+    const js = (x) => JSON.stringify(x).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    const out = page.replace(/(\bconst\s+DATA = )[\s\S]*?(;\n(?:\/\/ DATA 끝\n)?\/\* DATA 끝 \*\/)/, (m, a, b) => a + js(data) + b).replace(/(\n\}\)\(DATA, PASTE, ).*(\);\n\/\* 붙여넣기 끝 \*\/)/, (m, a, b) => a + js(who) + b);
+    return '<!DOCTYPE html>\n' + out + '\n';
+  }
+  function mount() {
+    const names = () => PASTE.tables.map((d) => d.name);
+    const box = el('details', '', { className: 'pst' }), body = el('div', '', { className: 'in' }), areas = {};
+    document.head.append(el('style', CSS));
+    box.append(el('summary', '내 자료 넣기'), body);
+    const how = el('ol'); ['양식을 복사해 엑셀 빈 시트에 붙여넣습니다.', '숫자와 이름을 바꾸고, 머리글까지 다시 복사해 아래 칸에 붙여넣습니다.', '내용 확인을 누릅니다. 고칠 곳이 없으면 적용과 저장 단추가 켜집니다.'].forEach((x) => how.append(el('li', x)));
+    body.append(how, el('p', '자료는 이 파일 밖으로 나가지 않습니다.'));
+    const msg = el('div'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+    const say = (title, list) => { msg.replaceChildren(el('p', title)); if (list && list.length) { const u = el('ul'); list.slice(0, 12).forEach((x) => u.append(el('li', x))); if (list.length > 12) u.append(el('li', `그 밖에 ${list.length - 12}건`)); msg.append(u); } };
+    let ready = null, left = []; // left: 비워 두어 아직 가상 자료인 표
+    const reset = () => { ready = null; apply.disabled = save.disabled = true; };
+    for (const def of PASTE.tables) {
+      const d = el('div', '', { className: 'tb1' }), ta = el('textarea', '', { spellcheck: false, placeholder: '여기에 붙여넣기. 바꿀 것이 없으면 비워 두세요.' }), cp = el('button', '양식 복사', { type: 'button' });
+      ta.setAttribute('aria-label', def.name + ' 붙여넣는 칸');
+      cp.setAttribute('aria-label', def.name + ' 양식 복사');
+      cp.onclick = async () => {
+        const s = toText(PASTE.write(DATA)[def.id]);
+        try { await navigator.clipboard.writeText(s); say(`${def.name} 양식을 복사했습니다. 엑셀의 빈 시트에 붙여넣으세요.`); }
+        catch (e) { ta.value = s; ta.focus(); ta.select(); reset(); say('브라우저가 복사를 막아 칸에 양식을 넣고 선택해 두었습니다. Ctrl+C(맥은 ⌘C)를 누르세요.'); }
+      };
+      ta.oninput = reset; areas[def.id] = ta;
+      d.append(el('b', def.name), el('p', def.help), cp, ta); body.append(d);
+    }
+    const check = el('button', '내용 확인', { type: 'button' }), apply = el('button', '화면에 적용', { type: 'button', disabled: true }), save = el('button', '내 자료 담아 HTML로 저장', { type: 'button', disabled: true }), back = el('button', '가상 자료로 되돌리기', { type: 'button', hidden: !(store && store.getItem(KEY)) });
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+    check.onclick = () => {
+      reset();
+      const t = {}; for (const k of Object.keys(areas)) t[k] = areas[k].value;
+      if (!Object.values(t).some((x) => x.trim())) return say('붙여넣은 표가 없습니다.');
+      const r = parse(t);
+      if (r.errs.length) return say(`고칠 곳이 ${r.errs.length}건 있습니다. 화면은 바꾸지 않았습니다.`, r.errs);
+      ready = r.data; left = (mine ? mine.left : names()).filter((n) => !PASTE.tables.some((d) => d.name === n && (t[d.id] || '').trim())); apply.disabled = !store; save.disabled = false;
+      say(store ? '읽었습니다. 줄 수가 맞으면 적용하세요.' : '읽었습니다. 이 브라우저는 임시 저장을 막아 두어 바로 적용할 수 없습니다. HTML로 저장해 여세요.', r.info);
+    };
+    apply.onclick = () => { const s = JSON.stringify({ data: ready, at: today(), left }); try { store.setItem(KEY, s); } catch (e) { return say('자료가 커서 임시 저장을 못 했습니다. HTML로 저장해 여세요.'); } window.name = KEY + '\n' + s; location.reload(); };
+    save.onclick = () => { // .call은 화면 검사(외부 주소를 찾는 정규식)가 CSS 주소로 잘못 읽지 않게 하려는 것
+      const a = el('a', '', { href: URL.createObjectURL.call(URL, new Blob([fileText(ready || DATA, ready ? { at: today(), left } : mine)], { type: 'text/html' })), download: (document.title.replace(/[\\/:*?"<>|]/g, '_').trim() || '화면') + '.html' });
+      a.click(); setTimeout(() => URL.revokeObjectURL.call(URL, a.href), 1000);
+    };
+    back.onclick = () => { store.removeItem(KEY); location.reload(); };
+    body.append(check, apply, save, back, msg);
+    const band = document.querySelector('[data-fake]'), h1 = document.querySelector('h1');
+    if (band) band.before(box); else document.body.prepend(box);
+    /* 여백이 없는 자리에 놓이면 제목의 왼쪽 선과 위 여백에 맞춘다 */
+    const bare = typeof getComputedStyle === 'function' && (box.parentNode === document.body || box.getBoundingClientRect().top + (window.scrollY || 0) < 8);
+    const place = () => {
+      if (!bare || !h1) return;
+      const b = box.parentNode.getBoundingClientRect(), c = getComputedStyle(box.parentNode), x = Math.max(12, h1.getBoundingClientRect().left) - b.left - (parseFloat(c.paddingLeft) || 0);
+      const top = b.top + (window.scrollY || 0) + (parseFloat(c.paddingTop) || 0) < 12 ? 12 : 0;
+      for (const e of document.querySelectorAll('.pst')) e.style.cssText += `;max-width:none;padding:0;margin:${e === box ? top : 0}px ${Math.max(0, x)}px 12px`;
+    };
+    if (bare) { place(); window.addEventListener('resize', place); }
+    if (!mine) return;
+    save.disabled = false;
+    document.title = document.title.replace(/\s*[([]?가상[^)\]]*[)\]]?/, '');
+    document.head.append(el('style', '[data-fake]{display:none!important}')); // 단추를 누를 때 다시 그리는 글자까지 숨긴다
+    document.querySelectorAll('[data-fake]').forEach((e) => { e.hidden = true; });
+    const kept = MINE && !(store && store.getItem(KEY));
+    const flag = el('p', `직접 넣은 자료입니다(${mine.at} ${kept ? '저장' : '적용'}). 숫자가 맞는지는 원본과 대조하세요.${mine.left.length ? ` 비워 둔 표는 아직 지어낸 자료입니다: ${mine.left.join(', ')}.` : ''}${kept ? '' : ' 창을 닫으면 사라지니 HTML로 저장해 두세요.'}`);
+    flag.style.cssText = 'margin:8px 0 0;font-weight:700';
+    box.after(flag); flag.className = 'pst'; place();
+    const de = document.getElementById('dataErr');
+    if (de && !de.hidden && de.textContent.trim()) broken = broken || de.textContent;
+    if (broken) { box.open = true; say('이 자료로는 화면을 다 그리지 못했습니다. 자료를 고쳐 다시 넣거나 가상 자료로 되돌리세요.', [broken]); }
+  }
+  document.addEventListener('DOMContentLoaded', mount);
+})(DATA, PASTE, null);
+/* 붙여넣기 끝 */
+
+(function () {
+  'use strict';
+
+  var SECTORS = DATA.sectors, PRICES = DATA.prices, SPAN = PRICES[0][0] + ' ~ ' + PRICES[PRICES.length - 1][0];
+  // HTML에 자리만 있는 연도·기간·개월 수
+  var TEXT = { year: DATA.year, prevYear: DATA.year - 1, months: PRICES.length, lastMonth: PRICES[PRICES.length - 1][0], span: SPAN };
+  document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = TEXT[e.getAttribute('data-t')]; });
+  if (!DATA.virtual) document.getElementById('reset-all').textContent = '처음 값으로';
 
   var $ = function (id) { return document.getElementById(id); };
   var MINUS = '−';
@@ -327,28 +706,28 @@ details table{margin-top:8px}
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- 부문 ---------- */
-  var total23 = Math.round(SECTORS.reduce(function (s, r) { return s + r.y23 * 10; }, 0)) / 10;
-  var total22 = Math.round(SECTORS.reduce(function (s, r) { return s + r.y22 * 10; }, 0)) / 10;
-  var rows = SECTORS.slice().sort(function (a, b) { return b.y23 - a.y23; });
-  var shares = rows.map(function (r) { return Math.round(1000 * r.y23 / total23) / 10; });
+  var totalCur = Math.round(SECTORS.reduce(function (s, r) { return s + r.cur * 10; }, 0)) / 10;
+  var totalPrev = Math.round(SECTORS.reduce(function (s, r) { return s + r.prev * 10; }, 0)) / 10;
+  var rows = SECTORS.slice().sort(function (a, b) { return b.cur - a.cur; });
+  var shares = rows.map(function (r) { return Math.round(1000 * r.cur / totalCur) / 10; });
   var shareSum = Math.round(shares.reduce(function (s, v) { return s + v * 10; }, 0)) / 10;
-  var maxV = rows[0].y23;
+  var maxV = rows[0].cur;
   $('sec-rows').innerHTML = rows.map(function (r, i) {
-    var dl = delta(r.y23, r.y22, true);
-    var w = Math.max(1, Math.round(100 * r.y23 / maxV));
+    var dl = delta(r.cur, r.prev, true);
+    var w = Math.max(1, Math.round(100 * r.cur / maxV));
     return '<tr' + (i === 0 ? ' class="lead"' : '') + '><td class="name">' + esc(r.name) +
       '<span class="bar" style="width:' + w + '%" aria-hidden="true"></span></td>' +
-      '<td class="r n">' + fmtFixed(r.y23, 1) + '</td>' +
+      '<td class="r n">' + fmtFixed(r.cur, 1) + '</td>' +
       '<td class="r n share">' + fmtFixed(shares[i], 1) + '%</td>' +
       '<td class="r n ' + dl.tone + '">' + dl.text + '</td></tr>';
   }).join('');
-  var totDl = delta(total23, total22, true);
-  $('sec-foot').innerHTML = '<tr><td>총배출 합계</td><td class="r n" id="sec-total">' + fmtFixed(total23, 1) +
+  var totDl = delta(totalCur, totalPrev, true);
+  $('sec-foot').innerHTML = '<tr><td>총배출 합계</td><td class="r n" id="sec-total">' + fmtFixed(totalCur, 1) +
     '</td><td class="r n" id="share-sum">' + fmtFixed(shareSum, 1) + '%</td><td class="r n ' + totDl.tone + '">' + totDl.text + '</td></tr>';
   if (shareSum !== 100) $('rounding-note').textContent = ' · 반올림 때문에 비중 합계와 100.0%에 단수 차이가 있습니다';
 
-  $('total-val').textContent = fmtFixed(total23, 1);
-  $('total-prev').textContent = fmtFixed(total22, 1);
+  $('total-val').textContent = fmtFixed(totalCur, 1);
+  $('total-prev').textContent = fmtFixed(totalPrev, 1);
   setDelta($('total-dl'), totDl, true);
 
   /* ---------- KAU 요약 ---------- */
@@ -392,14 +771,15 @@ details table{margin-top:8px}
     var pw = W - mL - mR, ph = H - mT - mB;
     var vals = PRICES.map(function (p) { return p[1]; });
     var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
-    var step = niceStep(vmax - vmin, 4);
+    var step = niceStep(vmax - vmin || vmax, 4); // 값이 모두 같아도 그린다
     var y0 = Math.floor(vmin / step) * step, y1 = Math.ceil(vmax / step) * step;
+    if (y1 === y0) y1 += step;
     var n = PRICES.length;
     var x = function (i) { return mL + pw * i / (n - 1); };
     var y = function (v) { return mT + ph * (1 - (v - y0) / (y1 - y0)); };
 
     var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img',
-      'aria-label': 'KAU 월평균 가격 선 차트, 기준 기간 2024-12 ~ 2026-11. 최저 ' + fmtInt(lo[1]) + '원(' + lo[0] + '), 최고 ' +
+      'aria-label': 'KAU 월평균 가격 선 차트, 기준 기간 ' + SPAN + '. 최저 ' + fmtInt(lo[1]) + '원(' + lo[0] + '), 최고 ' +
         fmtInt(hi[1]) + '원(' + hi[0] + '), 최신 ' + fmtInt(last[1]) + '원(' + last[0] + ').' });
     svg.appendChild(el('text', { x: 0, y: 12, class: 'tick' }, '원/tCO2eq'));
     for (var t = y0; t <= y1 + step / 2; t += step) {
@@ -409,7 +789,7 @@ details table{margin-top:8px}
     }
     // 가로축 라벨: 간격이 좁으면 솎음, 마지막 달은 항상 표시
     var per = pw / (n - 1), minGap = 64;
-    var every = [3, 6, 12].filter(function (k) { return k * per >= minGap; })[0] || 12;
+    var every = [3, 6, 12, 24, 60, 120].filter(function (k) { return k * per >= minGap; })[0] || 120;
     var lastMinIdx = n - 1 - Math.ceil(minGap / per);
     var xs = [];
     for (var i = 0; i < n - 1; i += every) if (i <= lastMinIdx) xs.push(i);
@@ -447,7 +827,11 @@ details table{margin-top:8px}
   var inputs = { emis: $('emis'), alloc: $('alloc'), price: $('price') };
   var MAX = 1e9;
   var EMPTY = { emis: '배출량을 입력하십시오.', alloc: '무상할당량을 입력하십시오. 없으면 0을 넣으십시오.', price: '적용 가격을 입력하십시오.' };
-  var DEFAULTS = { emis: '125,000', alloc: '0', price: fmtInt(last[1]) };
+  var qty = function (v) { return v.toLocaleString('en-US', { maximumFractionDigits: 3 }); };
+  var DEFAULTS = { emis: qty(DATA.emis), alloc: qty(DATA.alloc), price: fmtInt(last[1]) };
+  Object.keys(inputs).forEach(function (id) { inputs[id].value = DEFAULTS[id]; });
+  $('month').max = String(PRICES.length - 1);
+  $('month').value = String(PRICES.length - 1);
   var state = {};
   // 금액 계산은 1/1000 단위 정수(BigInt)로: 부동소수 오차 없음. 원 미만 반올림
   function costAt(needM, priceM) { return (needM * priceM + BigInt(500000)) / BigInt(1000000); }
@@ -492,7 +876,7 @@ details table{margin-top:8px}
       msg = surplus > ZERO ? '무상할당이 배출량보다 ' + fmtNum(surplus) + ' tCO2eq 많아 매입할 배출권이 없습니다.'
         : '무상할당과 배출량이 같아 매입할 배출권이 없습니다.';
     } else {
-      msg = '같은 구매 필요분에 24개월 최저가(' + lo[0] + ', ' + fmtInt(lo[1]) + '원)를 적용하면 ' + fmtCostBig(wonAt(need, lo[1])) +
+      msg = '같은 구매 필요분에 ' + PRICES.length + '개월 최저가(' + lo[0] + ', ' + fmtInt(lo[1]) + '원)를 적용하면 ' + fmtCostBig(wonAt(need, lo[1])) +
         ', 최고가(' + hi[0] + ', ' + fmtInt(hi[1]) + '원)면 ' + fmtCostBig(wonAt(need, hi[1])) + '입니다.';
     }
     if (need != null && need % BigInt(1000) !== ZERO) msg += ' 거래 최소 단위가 1 배출권이라 소수 수량은 그대로 살 수 없습니다. 금액은 소수를 그대로 곱한 가정입니다.';
@@ -560,7 +944,7 @@ details table{margin-top:8px}
     Object.keys(inputs).forEach(function (id) { inputs[id].value = DEFAULTS[id]; });
     pickAt(PRICES.length - 1);
     compute();
-    setSay('배출량 125,000, 할당 0, 최신월 가격으로 되돌렸습니다.');
+    setSay('배출량 ' + DEFAULTS.emis + ', 할당 ' + DEFAULTS.alloc + ', 최신월 가격으로 되돌렸습니다.');
   });
 
   /* ---------- CSV: 계산 + 부문 + 월별 가격 ---------- */
@@ -572,15 +956,16 @@ details table{margin-top:8px}
       ['계산', '구매 필요분', out(state.need), 'tCO2eq', ''],
       ['계산', '적용 가격', out(state.price), '원/tCO2eq', ''],
       ['계산', '예상 탄소 비용', state.cost == null ? '계산 불가' : String(state.cost), '원', '']];
-    rows.forEach(function (r) { L.push(['부문 배출량 2023(가상 샘플)', r.name, r.y23.toFixed(1), '백만 tCO2eq', r.y22.toFixed(1)]); });
-    L.push(['부문 배출량 2023(가상 샘플)', '총배출 합계', total23.toFixed(1), '백만 tCO2eq', total22.toFixed(1)]);
-    PRICES.forEach(function (p, i) { L.push(['KAU 월평균(가상 샘플)', p[0], p[1], '원/tCO2eq', i ? PRICES[i - 1][1] : '']); });
+    var tag = DATA.virtual ? '(가상 샘플)' : '';
+    rows.forEach(function (r) { L.push(['부문 배출량 ' + DATA.year + tag, r.name, r.cur.toFixed(1), '백만 tCO2eq', r.prev.toFixed(1)]); });
+    L.push(['부문 배출량 ' + DATA.year + tag, '총배출 합계', totalCur.toFixed(1), '백만 tCO2eq', totalPrev.toFixed(1)]);
+    PRICES.forEach(function (p, i) { L.push(['KAU 월평균' + tag, p[0], p[1], '원/tCO2eq', i ? PRICES[i - 1][1] : '']); });
     var text = '\uFEFF' + L.map(function (r) {
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n');
     var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
     a.href = url;
-    a.download = '탄소비용_가상샘플.csv';
+    a.download = '탄소비용' + (DATA.virtual ? '_가상샘플' : '') + '.csv';
     document.body.appendChild(a);
     a.click();
     a.remove();

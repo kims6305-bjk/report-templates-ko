@@ -59,16 +59,17 @@
    "고칠 수 없던 단순합산 잔액을 입력칸으로 변경",
    "제거액이 잔액보다 크거나 지분율 50% 이하이면 안내",
    "흐린 글자·강조색 명암비, 입력칸 이름표",
-   "미실현이익 배분을 전액 제거(B86)와 귀속 원칙에 따른 실무 처리(B94)로 나눠 적고 확인하지 못한 가정임을 표시"
+   "미실현이익 배분을 전액 제거(B86)와 귀속 원칙에 따른 실무 처리(B94)로 나눠 적고 확인하지 못한 가정임을 표시",
+   "하향·상향 배분을 원문 미확인이 아니라 기준서 문단에 없어 화면이 정한 가정으로 고쳐 적음"
   ],
   "law_constants": [
    {
     "name": "미실현이익 배분",
     "value": "전액 제거(문단 B86). 하향은 지배기업 귀속, 상향은 지분율로 비지배지분에 배분(문단 B94 귀속 원칙에 따른 통상적 실무 처리)",
-    "basis": "원본 화면의 계산 규칙(K-IFRS 1110 관련).",
-    "verdict": "미확인",
+    "basis": "제1110호 문단 B86(3)·B94 원문과 대조해 전액 제거와 귀속 원칙은 확인했고, 하향·상향 배분 방법은 문단에 없어 화면이 정한 가정이다.",
+    "verdict": "가정",
     "checked_at": "2026-12-24",
-    "source_url": "https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ifrs10.html"
+    "source_url": "https://db.kasb.or.kr"
    }
   ]
  },
@@ -89,16 +90,17 @@
    "주식 수와 맞지 않던 주당 배당 메모 제거",
    "항목별 대사표의 오른쪽 열이 1440px에서 잘리던 것 수정, 좁은 화면에서는 옆으로 넘기는 표임을 안내",
    "FVOCI 지분상품의 자본 내 대체를 의무가 아닌 선택으로 고치고 확인하지 못한 가정임을 표시",
-   "해외사업장 처분의 재분류 시점과 문단, 2027년 변경 안내"
+   "해외사업장 처분의 재분류 시점과 문단, 2027년 변경 안내",
+   "FVOCI 지분상품 평가손익의 확인하지 못한 가정 문구를 제1109호 문단 근거로 바꿈"
   ],
   "law_constants": [
    {
     "name": "FVOCI 지분상품 평가손익의 처분",
     "value": "손익으로 재분류하지 않고 자본 안에서 대체할 수 있음",
-    "basis": "고치면서 더한 규칙(K-IFRS 1001·1109 관련).",
-    "verdict": "미확인",
+    "basis": "제1109호 문단 5.7.5·B5.7.1의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ifrs7.html"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "재분류조정 대상",
@@ -192,88 +194,89 @@
    "결산일 전에 풀린 사용제한 처리",
    "머리말의 문단 범위를 실제로 쓰는 문단 전체로 수정",
    "제1107호 문단 19의 제외 사유와 문단 18 확인 안내 추가",
-   "2027년 시작 회계연도의 제1118호 적용 안내, 확인하지 못한 문단 표시"
+   "2027년 시작 회계연도의 제1118호 적용 안내, 확인하지 못한 문단 표시",
+   "제1001호·제1107호 문단의 확인하지 못한 가정 문구를 기준서 원문과 대조했다는 문구로 바꿈"
   ],
   "law_constants": [
    {
     "name": "유동자산 요건",
     "value": "문단 66(1)~(4)",
-    "basis": "K-IFRS 1001. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1001호 문단 66(1)~(4)의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1001"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "영업주기를 알 수 없으면 12개월",
     "value": "문단 68",
-    "basis": "K-IFRS 1001. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1001호 문단 68의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1001"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "유동부채 요건",
     "value": "문단 69(1)~(4)",
-    "basis": "K-IFRS 1001. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1001호 문단 69(1)~(4)의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1001"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "보고기간 후 연장·차환",
     "value": "문단 72, 73, 76",
-    "basis": "K-IFRS 1001. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1001호 문단 72·73·76의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1001"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "머리말의 적용 문단 범위",
     "value": "문단 56·66·68·69·72~76ZA",
-    "basis": "K-IFRS 1001. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1001호 문단 56·66·68·69·72~76ZA의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1001"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "약정 준수 시점",
     "value": "문단 72B(1), 72B(2)",
-    "basis": "K-IFRS 1001. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1001호 문단 72B(1)·(2)의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1001"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "약정 위반과 유예",
     "value": "문단 74, 75, 유예 12개월 이상",
-    "basis": "K-IFRS 1001. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1001호 문단 74·75의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1001"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "12개월 안 약정 공시",
     "value": "문단 76ZA",
-    "basis": "K-IFRS 1001. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1001호 문단 76ZA의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1001"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "이연법인세 비유동",
     "value": "문단 56",
-    "basis": "K-IFRS 1001. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1001호 문단 56의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1001"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "차입금 약정 위반 공시",
     "value": "문단 19",
-    "basis": "K-IFRS 1107. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1107호 문단 19(문단 18 참조)의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1107"
+    "source_url": "https://db.kasb.or.kr"
    }
   ]
  },
@@ -297,24 +300,25 @@
    "압류처럼 계약이 아닌 제한에 2022년 안건결정을 그대로 적용하던 안내 수정",
    "3개월이 기준서가 든 예시임을 표시",
    "해제일이 12개월 기준선 당일이면 확인 안내",
-   "2027년 시작 회계연도의 제1118호 적용 안내, 확인하지 못한 문단 표시"
+   "2027년 시작 회계연도의 제1118호 적용 안내, 확인하지 못한 문단 표시",
+   "제1007호·제1107호·제1032호 문단의 확인하지 못한 가정 문구를 기준서 원문과 대조했다는 문구로 바꿈"
   ],
   "law_constants": [
    {
     "name": "현금성자산 만기",
     "value": "취득일부터 3개월 이내(기준서가 든 예시), 문단 6~7",
-    "basis": "K-IFRS 1007. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1007호 문단 6·7의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1007"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "당좌차월의 현금 포함",
     "value": "문단 8",
-    "basis": "K-IFRS 1007. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1007호 문단 8의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1007"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "구성요소와 사용 제한 공시",
@@ -343,18 +347,18 @@
    {
     "name": "담보 제공 공시",
     "value": "문단 14",
-    "basis": "K-IFRS 1107. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1107호 문단 14의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1107"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "상계 요건",
     "value": "문단 42",
-    "basis": "K-IFRS 1032. 원본 화면 값.",
-    "verdict": "미확인",
+    "basis": "제1032호 문단 42의 한국회계기준원 현행 기준서 원문과 대조해 확인했다.",
+    "verdict": "맞음",
     "checked_at": "2026-12-24",
-    "source_url": "https://accountingwiki.co.kr/standards/1032"
+    "source_url": "https://db.kasb.or.kr"
    },
    {
     "name": "용도만 제한된 요구불예금",

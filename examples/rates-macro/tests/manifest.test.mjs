@@ -15,7 +15,7 @@ test('manifest와 curated가 1:1이고 항목이 다 있다', () => {
     assert.match(x.slug, /^[a-z]+(-[a-z]+)*$/); assert.ok(TOPIC.includes(x.topic)); assert.ok(SHAPE.includes(x.shape));
     assert.ok(x.title && x.description && x.fixed.length && x.law_constants.length);
     x.law_constants.forEach((c) => {
-      assert.ok(c.name && c.value && c.basis); assert.ok(['맞음', '틀림', '미확인', '수정함'].includes(c.verdict), c.name);
+      assert.ok(c.name && c.value && c.basis); assert.ok(['맞음', '틀림', '가정', '미확인', '수정함'].includes(c.verdict), c.name);
       assert.equal(c.checked_at, '2026-12-24'); assert.match(c.source_url, /^https:\/\//); assert.doesNotMatch(c.basis, /대조 못 함/);
     });
     // 확인하지 못한 값이 있는 화면은 그 사실을 화면에 적는다

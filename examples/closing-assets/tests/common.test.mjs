@@ -42,7 +42,7 @@ test('화면 8개, manifest와 1:1', () => {
     assert.ok(m.title && m.description && m.fixed.length > 0, m.slug);
     assert.ok(m.law_constants.length > 0 && m.law_constants.every((c) => c.name && c.value && c.basis), m.slug);
     for (const c of m.law_constants) {
-      assert.ok(['맞음', '틀림', '미확인', '수정함'].includes(c.verdict), c.name);
+      assert.ok(['맞음', '틀림', '미확인', '수정함', '가정'].includes(c.verdict), c.name);
       assert.equal(c.checked_at, '2026-12-24', c.name);
       assert.match(c.source_url, /^https:\/\/\S+$/, c.name);
     }

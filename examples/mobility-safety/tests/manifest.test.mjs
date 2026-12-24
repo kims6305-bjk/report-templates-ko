@@ -8,8 +8,9 @@ test('manifest와 curated가 1:1이고 8건이다', () => {
   assert.equal(M.length, 8); assert.deepEqual(M.map((m) => m.slug + '.html').sort(), files); assert.equal(new Set(M.map((m) => m.source_id)).size, 8);
   for (const m of M) {
     assert.match(m.slug, /^[a-z]+(-[a-z]+)+$/); assert.ok(TOPIC.includes(m.topic) && SHAPE.includes(m.shape)); assert.ok(m.title && m.description && m.fixed.length);
-    for (const l of m.law_constants) { assert.ok(l.name && l.value && l.basis); assert.ok(['맞음', '미확인', '수정함'].includes(l.verdict), l.name); assert.equal(l.checked_at, '2026-12-24'); assert.match(l.source_url, /^https:\/\//); }
+    for (const l of m.law_constants) { assert.ok(l.name && l.value && l.basis); assert.ok(['맞음', '가정', '미확인', '수정함'].includes(l.verdict), l.name); assert.equal(l.checked_at, '2026-12-24'); assert.match(l.source_url, /^https:\/\//); }
     if (m.law_constants.length) assert.ok(html(m.slug).includes('2026-12-24 기준, 신고 전 원문 확인'), m.slug);
+    if (m.law_constants.some((l) => l.verdict === '미확인')) assert.ok(html(m.slug).includes('확인하지 못한 가정'), m.slug);
   }
 });
 for (const { slug } of M) test(`${slug}: 공통 규칙`, () => {

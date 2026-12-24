@@ -21,7 +21,7 @@ test('law_constants마다 대조 결과가 있다', () => {
   const all = manifest.flatMap((m) => m.law_constants);
   assert.equal(all.length, 13); // 1 + 1 + 5 + 3 + 3
   for (const c of all) {
-    assert.ok(c.name && c.value && c.basis); assert.ok(['맞음', '미확인', '수정함'].includes(c.verdict), c.name);
+    assert.ok(c.name && c.value && c.basis); assert.ok(['맞음', '미확인', '수정함', '가정'].includes(c.verdict), c.name);
     assert.equal(c.checked_at, '2026-12-24'); assert.match(c.source_url, /^https:\/\//); assert.doesNotMatch(c.basis, /웹 대조 전/);
   }
 });

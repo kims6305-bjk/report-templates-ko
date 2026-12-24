@@ -41,5 +41,5 @@ test('경계: 소수와 순손실의 반올림', () => {
 
 test('문구: 배분 규칙을 기준서의 명시 규칙처럼 적지 않는다', () => {
   const t = page().document.querySelector('.foot').textContent;
-  assert.match(t, /전액 제거합니다\(K-IFRS 1110 문단 B86\)/); assert.match(t, /실무 처리이며.*확인하지 못한 가정/);
+  assert.match(t, /전액 제거합니다\(K-IFRS 1110 문단 B86\)/); assert.match(t, /실무 처리이며.*기준서 문단에는 없어 이 화면이 정한 가정/);
 });

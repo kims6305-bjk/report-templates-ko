@@ -60,8 +60,9 @@ test('자산명은 태그로도 수식으로도 실행되지 않는다', () => {
   assert.match(s.blobs[0], /\r\n'=<img src=x>,정률법,2025,/);
 });
 
-test('5%는 취득가액 기준의 세무 규정이고 0.451은 확인하지 못했다고 적는다', () => {
+test('5%는 취득가액 기준의 세무 규정이고 0.451은 시행규칙 별표 4 값이라고 적는다', () => {
   const t = open(curated('fixed-asset-depreciation-ledger'), { now: '2026-12-24T12:00:00' }).document.querySelector('footer').textContent;
   assert.match(t, /취득가액\(취득원가\)의 5%/);
-  assert.match(t, /0\.451로 적은 자료가 있으나 시행규칙 별표 4 원문으로 확인하지 못한 값/);
+  assert.match(t, /0\.451입니다\(법인세법 시행규칙 별표 4\)\. 이 표의 계산에는 쓰지 않으며/);
+  assert.doesNotMatch(t, /확인하지 못한/);
 });

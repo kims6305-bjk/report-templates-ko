@@ -32,6 +32,7 @@ test('경계: 잔액 0 부문은 줄표, 합이 다르면 멈춘다', () => {
   const e = D(); e.months[1].bank[0][1] = 1;
   const p = open(F, e); assert.match(p.text('dataErr'), /2번째 달 부문 합과 은행권 합이 다름/); assert.equal(p.text('big'), '');
 });
-test('법령 대조: 고정이하 산식은 확인하지 못한 가정이고 총여신 범위를 적는다', () => {
-  assert.match(open(F).document.querySelector('footer').textContent, /원문에서 확인하지 못한 가정.*무수익여신 산정대상 여신으로 한정/);
+test('법령 대조: 고정이하 산식의 근거와 총여신 범위를 적는다', () => {
+  const t = open(F).document.querySelector('footer').textContent;
+  assert.match(t, /은행업감독업무시행세칙.*은행업감독규정 제27조 제1항.*무수익여신 산정대상 여신으로 한정/); assert.doesNotMatch(t, /확인하지 못한/);
 });

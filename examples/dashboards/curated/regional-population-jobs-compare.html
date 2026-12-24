@@ -116,15 +116,17 @@ ol.srcs code{font-family:inherit;color:var(--ink);white-space:nowrap}
   .tw{overflow:visible}
   .chart,tr,.metrics{break-inside:avoid}
 }
+/* "내 자료 넣기" 상자를 본문과 같은 폭에 맞춘다 */
+body>.pst{max-width:none;margin:0;padding:12px max(24px,calc((100% - 1180px)/2 + 24px)) 0}
+@media (max-width:760px){body>.pst{padding-left:16px;padding-right:16px}}
 </style>
 </head>
 <body>
 <!--
-  수치는 모두 가상 샘플입니다. 실제 값으로 바꿀 때는 아래 script의 REGIONS 배열에서
-  pop(주민등록 인구, 명) · biz(사업체 수, 곳) · emp(취업자 수, 명)를 교체하고,
-  지표 아래와 표 설명에 적힌 기준 시점도 함께 고치세요.
+  수치는 모두 가상 샘플입니다. 실제 값으로 바꿀 때는 화면의 '내 자료 넣기'를 쓰거나 아래 script의 DATA를 고치세요.
+  지표 아래와 표 설명의 기준 시점도 DATA에서 나옵니다.
 -->
-<div class="fake-data" role="note" style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다</div>
+<div class="fake-data" role="note" data-fake style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다</div>
 <div class="page">
   <header>
     <div>
@@ -143,8 +145,7 @@ ol.srcs code{font-family:inherit;color:var(--ink);white-space:nowrap}
     <div class="pick" id="pickGrid"></div>
     <div class="ptools">
       <button type="button" data-preset="all">전체 선택</button>
-      <button type="button" data-preset="cap">수도권만</button>
-      <button type="button" data-preset="metro">비수도권 광역시만</button>
+      <span id="presets" style="display:contents"></span>
       <button type="button" data-preset="none">모두 해제</button>
       <span class="cnt nw" id="selCnt" role="status"></span>
     </div>
@@ -155,20 +156,20 @@ ol.srcs code{font-family:inherit;color:var(--ink);white-space:nowrap}
       <p class="lbl">선택 지역 인구</p>
       <p class="v num" id="vPop">0<small>명</small></p>
       <p class="sub" id="vPopSub"></p>
-      <p class="src" data-src="pop">기준 <span class="nw">2025년 12월 말 (가상)</span></p>
+      <p class="src" data-src="pop">기준 <span class="nw"><span data-asof="pop"></span><span data-fake> (가상)</span></span></p>
     </div>
     <div class="side">
       <div class="m">
         <p class="lbl">사업체 수</p>
         <p class="v num" id="vBiz">0<small>곳</small></p>
         <p class="sub num" id="vBizSub"></p>
-        <p class="src" data-src="biz">기준 <span class="nw">2024년 (가상)</span></p>
+        <p class="src" data-src="biz">기준 <span class="nw"><span data-asof="biz"></span><span data-fake> (가상)</span></span></p>
       </div>
       <div class="m">
         <p class="lbl">취업자 수</p>
         <p class="v num" id="vEmp">0<small>명</small></p>
         <p class="sub num" id="vEmpSub"></p>
-        <p class="src" data-src="emp">기준 <span class="nw">2025년 하반기 (가상)</span></p>
+        <p class="src" data-src="emp">기준 <span class="nw"><span data-asof="emp"></span><span data-fake> (가상)</span></span></p>
       </div>
     </div>
   </div>
@@ -188,7 +189,7 @@ ol.srcs code{font-family:inherit;color:var(--ink);white-space:nowrap}
 
   <section aria-labelledby="h-tbl">
     <h2 id="h-tbl">사업체 1곳당 인구와 인구 대비 취업자</h2>
-    <p class="cap">1곳당 인구가 적을수록 인구에 견줘 사업체가 많습니다(가장 적은 시도를 색으로 표시). 인구는 <span class="nw">2025년 말</span>, 사업체는 <span class="nw">2024년</span> 값이라 시점이 다릅니다. 분모가 전체 인구여서 <span class="nw">15세 이상</span>만 세는 고용률보다 낮게 나옵니다. <span class="help">열 이름을 누르면 정렬하고, 한 번 더 누르면 순서가 뒤집힙니다</span></p>
+    <p class="cap">1곳당 인구가 적을수록 인구에 견줘 사업체가 많습니다(가장 적은 시도를 색으로 표시). <span id="asofNote"></span> 분모가 전체 인구여서 <span class="nw">15세 이상</span>만 세는 고용률보다 낮게 나옵니다. <span class="help">열 이름을 누르면 정렬하고, 한 번 더 누르면 순서가 뒤집힙니다</span></p>
     <div class="tw" role="region" aria-labelledby="h-tbl" tabindex="0"><table id="tbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
   </section>
 
@@ -200,35 +201,403 @@ ol.srcs code{font-family:inherit;color:var(--ink);white-space:nowrap}
 </div>
 
 <script>
+/* 가상 샘플(반올림 값). 이 DATA만 바꾸면 고르는 단추·표·그래프·요약·CSV가 모두 따라온다. 화면의 '내 자료 넣기'로도 바꿀 수 있다.
+   virtual : 지어낸 값이면 true. false면 화면과 CSV에서 가상이라는 말이 빠진다
+   asOf    : 기준 시점 문구. pop 인구, biz 사업체, emp 취업자
+   presets : 한 번에 고르는 단추. g는 권역 이름, id는 화면 안에서만 쓰는 이름
+   regions : 시도. n 이름, g 권역, pop 인구(명), biz 사업체(곳), emp 취업자(명), on 처음에 골라 둘지. 전국은 모두 더한 값이라 따로 적지 않는다 */
+const DATA = {
+  virtual: true,
+  asOf: {pop: '2025년 12월 말', biz: '2024년', emp: '2025년 하반기'},
+  presets: [{id: 'cap', g: '수도권'}, {id: 'metro', g: '비수도권 광역시'}],
+  regions: [
+    {n: '서울', g: '수도권', pop: 9400000, biz: 1230000, emp: 5100000, on: true},
+    {n: '인천', g: '수도권', pop: 3000000, biz: 340000, emp: 1630000, on: true},
+    {n: '경기', g: '수도권', pop: 13700000, biz: 1450000, emp: 7500000, on: true},
+    {n: '부산', g: '비수도권 광역시', pop: 3280000, biz: 420000, emp: 1670000, on: true},
+    {n: '대구', g: '비수도권 광역시', pop: 2370000, biz: 300000, emp: 1230000, on: false},
+    {n: '광주', g: '비수도권 광역시', pop: 1410000, biz: 180000, emp: 740000, on: false},
+    {n: '대전', g: '비수도권 광역시', pop: 1440000, biz: 170000, emp: 770000, on: true},
+    {n: '울산', g: '비수도권 광역시', pop: 1100000, biz: 110000, emp: 570000, on: false},
+    {n: '세종', g: '도·특별자치', pop: 390000, biz: 30000, emp: 200000, on: false},
+    {n: '강원', g: '도·특별자치', pop: 1520000, biz: 210000, emp: 820000, on: false},
+    {n: '충북', g: '도·특별자치', pop: 1590000, biz: 190000, emp: 900000, on: false},
+    {n: '충남', g: '도·특별자치', pop: 2130000, biz: 250000, emp: 1210000, on: false},
+    {n: '전북', g: '도·특별자치', pop: 1750000, biz: 220000, emp: 950000, on: false},
+    {n: '전남', g: '도·특별자치', pop: 1790000, biz: 230000, emp: 1000000, on: false},
+    {n: '경북', g: '도·특별자치', pop: 2540000, biz: 330000, emp: 1440000, on: false},
+    {n: '경남', g: '도·특별자치', pop: 3250000, biz: 380000, emp: 1740000, on: false},
+    {n: '제주', g: '도·특별자치', pop: 670000, biz: 90000, emp: 400000, on: false}
+  ]
+};
+/* DATA 끝 */
+const PASTE = {
+  tables: [
+    { id: 'regions', name: '시도별 인구·사업체·취업자', help: '한 줄이 시도 하나입니다. 숫자는 명과 곳 단위 정수로 적습니다. 전국은 적은 줄을 모두 더해 계산하니 합계 줄은 빼고, 처음 선택에는 화면을 열 때 골라 둘 곳이면 예, 아니면 아니오를 적습니다.', head: ['시도', '권역', '인구(명)', '사업체(곳)', '취업자(명)', '처음 선택'] },
+    { id: 'setting', name: '화면 설정', help: '숫자의 기준 시점과, 한 번에 고르는 단추로 만들 권역을 적습니다. 권역이 여럿이면 쉼표로 나누고, 단추가 필요 없으면 비워 둡니다.', head: ['항목', '값'] },
+  ],
+  write: (D) => ({
+    regions: [['시도', '권역', '인구(명)', '사업체(곳)', '취업자(명)', '처음 선택'], ...D.regions.map((r) => [r.n, r.g, r.pop, r.biz, r.emp, r.on ? '예' : '아니오'])],
+    setting: [['항목', '값'], ['인구 기준 시점', D.asOf.pop], ['사업체 기준 시점', D.asOf.biz], ['취업자 기준 시점', D.asOf.emp], ['한 번에 고르는 권역', D.presets.map((p) => p.g).join(', ')]],
+  }),
+  read(T, H, D) {
+    const setting = (t, names) => {
+      const m = H.group(t.rows, '항목');
+      for (const [k, rs] of m) { if (k && !names.includes(k)) rs[0].get('항목').at('양식에 없는 항목입니다', k); if (rs.length > 1) rs[1].get('항목').at('같은 항목이 두 번 있습니다', k); }
+      return (k) => { if (m.has(k)) return m.get(k)[0].get('값'); t.fail(`“${k}” 줄이 없습니다`); return { raw: '', at() {} }; };
+    };
+    const seen = new Set(), count = { min: 0, int: true };
+    const regions = T.regions.rows.map((r) => {
+      const n = H.text(r.get('시도'));
+      if (/^(전국|합계|총계|소계|계)$/.test(n.replace(/\s/g, ''))) r.get('시도').at('합계 줄은 빼 주세요. 화면이 모두 더해 계산합니다', n);
+      if (n && seen.has(n)) r.get('시도').at('같은 이름이 두 번 있습니다', n);
+      seen.add(n);
+      return { n, g: H.text(r.get('권역')), pop: H.num(r.get('인구(명)'), count), biz: H.num(r.get('사업체(곳)'), count), emp: H.num(r.get('취업자(명)'), count), on: H.text(r.get('처음 선택'), { oneOf: ['예', '아니오'] }) === '예' };
+    });
+    if (!regions.some((r) => r.pop > 0)) T.regions.fail('인구가 모두 0이면 비중을 낼 수 없습니다');
+    const v = setting(T.setting, ['인구 기준 시점', '사업체 기준 시점', '취업자 기준 시점', '한 번에 고르는 권역']);
+    const pick = v('한 번에 고르는 권역'), list = H.text(pick, { blank: true }).split(',').map((s) => s.trim()).filter(Boolean), used = new Set(D.presets.map((p) => p.id));
+    list.forEach((g, i) => { if (!regions.some((r) => r.g === g)) pick.at('시도 표의 권역 열에 없는 이름입니다', g); else if (list.indexOf(g) !== i) pick.at('같은 권역이 두 번 있습니다', g); });
+    const presets = list.map((g) => { const was = D.presets.find((p) => p.g === g); let id = was && was.id; for (let n = 1; !id; n++) if (!used.has('g' + n)) used.add(id = 'g' + n); return { id, g }; });
+    return { virtual: false, asOf: { pop: H.text(v('인구 기준 시점')), biz: H.text(v('사업체 기준 시점')), emp: H.text(v('취업자 기준 시점')) }, presets, regions };
+  },
+};
+/* PASTE 끝 */
+/* 붙여넣기 시작. paste/paste.js에서 넣은 부분이라 여기서 고치지 않는다 */
+/* 통계 화면 공용 "내 자료 넣기". 화면의 PASTE = { tables, write, read }와 함께 돈다. 만드는 법은 paste/README.md */
+(function (DATA, PASTE, MINE) {
+  'use strict';
+  const MAX = Number.MAX_SAFE_INTEGER;
+  const toAscii = (s) =>
+    s.replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\uFFE6/g, '₩');
+
+  /** 결과: {kind:'blank'} | {kind:'num', value, pct, dec, dash?} | {kind:'bad', hint} */
+  function parseNumber(raw) {
+    let s = toAscii(String(raw == null ? '' : raw))
+      .replace(/[\s\u200B\uFEFF]+/g, ' ')
+      .trim()
+      .replace(/[\u2212\u2013\u2014]/g, '-');
+    if (s === '') return { kind: 'blank' };
+    if (s === '-') return { kind: 'num', value: 0, pct: false, dec: 0, dash: true };
+    const bad = (hint) => ({ kind: 'bad', hint });
+    if (/^#+$/.test(s)) return bad('엑셀에서 열 너비를 넓힌 뒤 다시 복사하세요');
+    if (/^#/.test(s)) return bad('엑셀 오류값입니다. 엑셀에서 먼저 고쳐 주세요');
+    if (/^[-+]?\d(\.\d+)?E[-+]?\d+$/i.test(s)) return bad('엑셀에서 셀 서식을 숫자로 바꾼 뒤 다시 복사하세요');
+
+    let neg = false;
+    s = s.replace(/^[₩\\] ?/, '');
+    const paren = /^\( ?(.+?) ?\)$/.exec(s);
+    const sign = /^([△▲+-]) ?(.+)$/.exec(s);
+    if (paren) { neg = true; s = paren[1]; }
+    else if (sign) { neg = sign[1] !== '+'; s = sign[2]; }
+    s = s.replace(/^[₩\\] ?/, '');
+
+    const m = /^(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?( ?%)?$/.exec(s);
+    if (!m || (m[1] === undefined && m[2] === undefined)) return bad('숫자로 읽을 수 없습니다');
+    const abs = Number((m[1] || '0').replace(/,/g, '') + (m[2] ? '.' + m[2] : ''));
+    if (abs > MAX) return bad('너무 큰 수입니다. 단위를 천원·백만원으로 줄여 주세요');
+    return { kind: 'num', value: neg && abs !== 0 ? -abs : abs, pct: !!m[3], dec: Math.min(6, (m[2] || '').length) };
+  }
+
+  const normalizeText = (t) => String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\0/g, '');
+
+  /** 따옴표 밖에 탭이 하나라도 있으면 엑셀 붙여넣기(TSV), 없으면 CSV. */
+  function detectDelim(text) {
+    let start = true;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (start && c === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end === text.length || /[\t,\n]/.test(text[q.end]))) { i = q.end - 1; start = false; continue; }
+      }
+      if (c === '\t') return '\t';
+      start = c === ',' || c === '\n';
+    }
+    return ',';
+  }
+  function readQuoted(text, i) {
+    let val = '';
+    for (let j = i + 1; ;) {
+      const k = text.indexOf('"', j);
+      if (k < 0) return null;
+      val += text.slice(j, k);
+      if (text[k + 1] !== '"') return { val, end: k + 1 };
+      val += '"';
+      j = k + 2;
+    }
+  }
+  /** 엑셀은 줄바꿈·탭이 든 칸만 따옴표로 감싼다. TSV에서 짝이 안 맞는 따옴표는 글자로 본다. */
+  function splitRecords(text, d) {
+    const rows = [];
+    const errors = [];
+    const n = text.length;
+    let row = [];
+    let i = 0;
+    for (;;) {
+      let val = null;
+      if (text[i] === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end >= n || text[q.end] === d || text[q.end] === '\n')) { val = q.val; i = q.end; }
+        else if (d === ',') {
+          errors.push(err(rows.length + 1, row.length + 1, '', '따옴표(")의 짝이 맞지 않습니다'));
+          return { rows, errors };
+        }
+      }
+      if (val === null) {
+        let j = i;
+        while (j < n && text[j] !== d && text[j] !== '\n') j++;
+        val = text.slice(i, j);
+        i = j;
+      }
+      row.push(val);
+      if (i >= n) { rows.push(row); break; }
+      if (text[i] === d) { i++; continue; }
+      rows.push(row);
+      row = [];
+      if (++i >= n) break;
+    }
+    return { rows, errors };
+  }
+
+  const err = (row, col, name, message, value) => ({ row, col, name, message, value });
+  const LIMIT_ROWS = 5000, LIMIT_COLS = 200;
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const label = (s) => toAscii(String(s == null ? '' : s)).replace(/\s+/g, '').toLowerCase();
+  const short = (s) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > 24 ? a.slice(0, 23).join('') + '…' : a.join(''); };
+  const two = (n) => String(n).padStart(2, '0');
+  const PERIOD = {
+    year: { hint: '2026처럼 적어 주세요', gap: '해', parse(s) { const m = /^(\d{4})년?$/.exec(s); return m && { n: +m[1], v: +m[1] }; } },
+    quarter: { hint: '2026-Q1처럼 적어 주세요', gap: '분기', parse(s) {
+      const m = /^(\d{4})[-./년]?(?:Q([1-4])|([1-4])Q|([1-4])분기|([1-4])\/4)$/i.exec(s), k = /^(?:([1-4])Q|Q([1-4]))[-'/]?(\d{4}|\d{2})$/i.exec(s);
+      const y = m ? +m[1] : k ? +(k[3].length === 2 ? '20' + k[3] : k[3]) : 0, q = m ? +(m[2] || m[3] || m[4] || m[5]) : k ? +(k[1] || k[2]) : 0;
+      return y ? { n: y * 4 + q, v: `${y}-Q${q}` } : null; } },
+    month: { hint: '2026년 1월처럼 적어 주세요', gap: '달', parse(s) {
+      const e = /^([a-z]{3})-?(\d{2}|\d{4})$/i.exec(s), k = e ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(e[1].toLowerCase()) : -1;
+      if (k >= 0 && k % 3 === 0) s = `${e[2].length === 2 ? '20' + e[2] : e[2]}-${k / 3 + 1}`; // 엑셀은 2026-01을 날짜로 보고 Jan-26으로 바꾼다
+      const m = /^(\d{4})(?:[-./]|년)?(\d{1,2})월?\.?$/.exec(s) || /^(\d{4})[-./](\d{1,2})[-./]0?1$/.exec(s);
+      return m && +m[2] >= 1 && +m[2] <= 12 ? { n: +m[1] * 12 + +m[2], v: `${m[1]}-${two(m[2])}` } : null; } },
+    date: { hint: '2026-01-31처럼 적어 주세요', gap: '날', parse(s) {
+      const m = /^(\d{4})[-./년]?(\d{1,2})[-./월]?(\d{1,2})[일.]?$/.exec(s); if (!m) return null;
+      const t = Date.UTC(+m[1], +m[2] - 1, +m[3]), d = new Date(t);
+      return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? { n: t / 864e5, v: `${m[1]}-${two(m[2])}-${two(m[3])}` } : null; } },
+  };
+
+  /** 붙여넣은 글자 → { heads, rows }. 열 순서는 상관없고 이름으로 찾는다. */
+  function readTable(def, text, errs) {
+    const at = (row, col, name, msg, v) => errs.push(`${def.name} ${row}행 ${col}열${name ? `(${short(name)})` : ''}${v == null || v === '' ? '' : ` “${short(v)}”`}: ${msg}`);
+    const src = normalizeText(text), { rows: recs, errors } = splitRecords(src, detectDelim(src));
+    if (errors.length) { errors.forEach((e) => at(e.row, e.col, '', e.message)); return null; }
+    const all = recs.map((c, i) => ({ no: i + 1, c })).filter((r) => r.c.some((x) => x.trim() !== ''));
+    if (all.length < 2) { errs.push(`${def.name}: 첫 줄 머리글과 그 아래 자료를 함께 복사해 붙여넣으세요`); return null; }
+    if (all.length - 1 > LIMIT_ROWS) { errs.push(`${def.name}: 자료가 ${LIMIT_ROWS}행을 넘습니다`); return null; }
+    const head = all[0], width = Math.max(...all.map((r) => r.c.length));
+    if (width > LIMIT_COLS) { errs.push(`${def.name}: 열이 ${LIMIT_COLS}개를 넘습니다`); return null; }
+    const cols = new Map(), n0 = errs.length;
+    for (let i = 0; i < width; i++) {
+      const name = (head.c[i] || '').replace(/\s+/g, ' ').trim(), used = all.slice(1).find((r) => (r.c[i] || '').trim() !== '');
+      if (!name) { if (used) at(used.no, i + 1, '', '이 열에 머리글이 없습니다. 1,000처럼 쉼표가 든 숫자를 쉼표로 나눈 자료에 쓰면 이렇게 됩니다', used.c[i]); continue; }
+      if (cols.has(label(name))) at(head.no, i + 1, name, '같은 이름의 열이 두 개입니다'); else cols.set(label(name), { i, name });
+    }
+    for (const h of def.head) if (!cols.has(label(h))) errs.push(`${def.name}: “${h}” 열이 없습니다. 첫 줄 머리글을 양식과 같게 적어 주세요`);
+    const known = new Set(def.head.map(label)), extra = [...cols].filter(([k]) => !known.has(k)).map(([, c]) => c);
+    if (!def.more && extra.length) errs.push(`${def.name}: 양식에 없는 열입니다: ${extra.map((c) => short(c.name)).join(', ')}`);
+    if (def.more && !extra.length) errs.push(`${def.name}: ${def.more} 열이 하나도 없습니다`);
+    if (errs.length > n0) return null;
+    const rows = all.slice(1).map((r) => {
+      const get = (name) => { const c = cols.get(label(name)); return { raw: c ? r.c[c.i] || '' : '', at: (msg, v) => at(r.no, c ? c.i + 1 : 0, name, msg, v) }; };
+      return { get, no: r.no };
+    });
+    /* more: 양식에 정해 두지 않은 열(품목, 연도처럼 늘고 주는 것). 머리글 칸도 값처럼 읽을 수 있다. */
+    const more = extra.map((c) => ({ name: c.name, head: { raw: c.name, at: (msg, v) => at(head.no, c.i + 1, c.name, msg, v) } }));
+    return { rows, more, fail: (msg) => errs.push(`${def.name}: ${msg}`) };
+  }
+
+  /** 칸 읽기. 틀린 칸은 0으로 바꾸지 않고 오류로 모은다. */
+  const H = {
+    /** o: { min, max, int, blank(빈칸이면 null) } */
+    num(cell, o) {
+      o = o || {};
+      const p = parseNumber(cell.raw);
+      const bad = (m) => { cell.at(m, cell.raw); return NaN; };
+      if (p.kind === 'blank') return o.blank ? null : bad('빈칸입니다. 0이면 0을 적어 주세요');
+      if (p.kind === 'bad') return bad(p.hint);
+      if (p.dash) return bad('“-”로는 0인지 자료가 없는 것인지 알 수 없습니다. 0이면 0을 적어 주세요');
+      if (o.int && !Number.isInteger(p.value)) return bad('정수로 적어 주세요');
+      if (o.min != null && p.value < o.min) return bad(`${o.min} 이상이어야 합니다`);
+      if (o.max != null && p.value > o.max) return bad(`${o.max} 이하여야 합니다`);
+      return p.value;
+    },
+    /** 이름과 문구. 화면 코드가 깨지지 않게 꺾쇠와 따옴표를 비슷한 글자로 바꾼다. o: { blank, oneOf:[...] } */
+    text(cell, o) {
+      o = o || {};
+      const s = cell.raw.replace(/\s+/g, ' ').trim().replace(/[<>"'`]/g, (c) => ({ '<': '＜', '>': '＞', '"': '”', "'": '’', '`': '’' })[c]);
+      if (!s && !o.blank) { cell.at('빈칸입니다'); return ''; }
+      if (s.length > 200) cell.at('200자를 넘습니다', s);
+      if (/^(__proto__|constructor|prototype)$/.test(s)) cell.at('쓸 수 없는 이름입니다', s);
+      if (s && o.oneOf && !o.oneOf.includes(s)) cell.at(`${o.oneOf.slice(0, 12).join(', ')} 중 하나여야 합니다`, s);
+      return s;
+    },
+    /** kind: year | quarter | month | date → 2026 | '2026-Q1' | '2026-01' | '2026-01-31' */
+    period(kind, cell) {
+      const p = PERIOD[kind].parse(toAscii(cell.raw).replace(/\s+/g, ''));
+      if (!p) { cell.at(PERIOD[kind].hint, cell.raw); return kind === 'year' ? NaN : ''; }
+      return p.v;
+    },
+    /** 기간 여러 개. 오래된 것부터, 빠짐없이. gaps가 true면 빠진 기간을 허용한다. */
+    periods(kind, cells, gaps) {
+      let prev = null;
+      return cells.map((c) => {
+        const p = PERIOD[kind].parse(toAscii(c.raw).replace(/\s+/g, ''));
+        if (!p) { c.at(PERIOD[kind].hint, c.raw); return ''; }
+        if (prev !== null && p.n <= prev) c.at('오래된 것부터 차례로, 겹치지 않게 적어 주세요', c.raw);
+        else if (prev !== null && !gaps && p.n !== prev + 1) c.at(`앞줄과 이 줄 사이에 빠진 ${PERIOD[kind].gap}가 있습니다`.replace(/(분기|해)가/, '$1가').replace(/(달|날)가/, '$1이'), c.raw);
+        prev = p.n;
+        return p.v;
+      });
+    },
+    /** 줄을 이름으로 묶는다. 처음 나온 순서를 지킨다. → Map(이름 → 줄들) */
+    group(rows, name) { const m = new Map(); for (const r of rows) { const k = H.text(r.get(name)); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; },
+    /** 묶음마다 key 값의 목록이 첫 묶음과 같은지. (빠지거나 겹친 줄 찾기) → 첫 묶음의 목록 */
+    same(t, groups, keyOf, what) {
+      const es = [...groups], base = es.length ? es[0][1].map(keyOf) : [];
+      if (new Set(base).size !== base.length) t.fail(`${es[0][0]}에 같은 ${what}이(가) 두 번 있습니다`);
+      for (const [g, rs] of es.slice(1)) if (rs.map(keyOf).join('\u0001') !== base.join('\u0001')) t.fail(`${g}의 ${what} 목록이 ${es[0][0]}과(와) 다릅니다. 빠지거나 순서가 바뀐 줄이 없는지 보세요`);
+      return base;
+    },
+    /** 이진 소수 찌꺼기 제거. 12.3/100 같은 환산에 쓴다. */
+    clean: (x) => Number(Number(x).toPrecision(12)),
+  };
+
+  const cellOut = (v) => { const s = v == null ? '' : String(v); return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const toText = (rows) => rows.map((r) => r.map(cellOut).join('\t')).join('\n');
+  /** texts: { 표 id: 붙여넣은 글자 }. 비운 표는 지금 자료를 쓴다. */
+  function parse(texts, cur) {
+    const errs = [], now = PASTE.write(cur || DATA), T = {}, info = [];
+    for (const def of PASTE.tables) {
+      const own = (texts[def.id] || '').trim() !== '';
+      T[def.id] = readTable(def, own ? texts[def.id] : toText(now[def.id]), errs);
+      if (own && T[def.id]) info.push(`${def.name}: ${T[def.id].rows.length}줄${def.more ? `, ${def.more} ${T[def.id].more.length}개` : ''}`);
+      else if (!own) info.push(`${def.name}: 비워 두어 지금 자료를 그대로 씁니다`);
+    }
+    if (errs.length) return { errs, info };
+    let next;
+    try { next = PASTE.read(T, H, clone(cur || DATA)); } catch (e) { if (!errs.length) errs.push(`자료 모양이 양식과 달라 읽지 못했습니다(${e.message}). 양식을 다시 복사해 견주어 보세요`); }
+    if (errs.length) return { errs, info };
+    const odd = []; (function walk(v, p) { if (typeof v === 'number' ? !Number.isFinite(v) : v === undefined) odd.push(p); else if (v && typeof v === 'object') for (const k of Object.keys(v)) walk(v[k], p + '/' + k); })(next, '');
+    if (odd.length) errs.push('자료를 다 채우지 못했습니다. 줄이나 열이 빠지지 않았는지 보세요');
+    return { errs, info, data: next };
+  }
+  const api = { parse, toText, write: PASTE.write, H, PERIOD };
+  if (typeof module === 'object' && module && module.exports) module.exports = api;
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !document.documentElement) return;
+  window.PASTE_API = api;
+
+  // ───────── 화면 ─────────
+  let store = null, KEY = '';
+  try { store = window.sessionStorage; KEY = 'paste:' + location.pathname; } catch (e) { store = null; }
+  const page = document.documentElement.outerHTML; // 그리기 전의 원본. 저장할 때 DATA만 갈아 끼운다.
+  let mine = MINE, broken = '';
+  if (store) {
+    let s = store.getItem(KEY);
+    /* 크롬이 새로고침 직전에 쓴 sessionStorage를 드물게 잃는다(실측). 그때만 창 이름에 넘긴 사본을 쓰고, 읽으면 바로 지운다 */
+    const spare = String(window.name || '');
+    if (spare.startsWith(KEY + '\n')) {
+      window.name = '';
+      if (!s) { s = spare.slice(KEY.length + 1); try { store.setItem(KEY, s); } catch (e) { /* 이 화면에서는 그대로 쓴다 */ } }
+    }
+    if (s) try {
+      const o = JSON.parse(s);
+      for (const k of Object.keys(DATA)) delete DATA[k];
+      Object.assign(DATA, o.data); mine = { at: o.at, left: o.left || [] };
+    } catch (e) { store.removeItem(KEY); }
+  }
+  if (mine) window.addEventListener('error', (e) => { broken = broken || e.message || '알 수 없는 오류'; });
+
+  const CSS = '.pst{border:0;padding:0;background:none;max-width:1200px;margin:0 auto 14px;font-size:14px;line-height:1.6;font-weight:400;grid-column:1/-1;text-align:left;color:inherit;word-break:keep-all;overflow-wrap:anywhere}.pst *{box-sizing:border-box}.pst summary{cursor:pointer;display:inline-block;min-height:44px;padding:9px 14px;border:1px solid currentColor;border-radius:4px;font-weight:700}.pst summary:focus-visible,.pst button:focus-visible,.pst textarea:focus-visible{outline:3px solid currentColor;outline-offset:2px}.pst .in{border:1px solid currentColor;border-radius:4px;padding:14px;margin-top:8px}.pst p{margin:0 0 10px;font-size:14px}.pst .tb1{margin:0 0 16px}.pst .tb1 b{display:block;font-size:15px}.pst textarea{display:block;width:100%;height:112px;margin:6px 0 0;padding:8px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;resize:vertical}.pst button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;min-height:44px;padding:8px 14px;margin:0 8px 8px 0;cursor:pointer}.pst button:disabled{opacity:.45;cursor:default}.pst ul,.pst ol{margin:0 0 10px;padding-left:20px;font-size:14px}.pst [hidden]{display:none}@media print{.pst{display:none}}';
+  function el(tag, text, props) { const e = document.createElement(tag); if (text) e.textContent = text; return Object.assign(e, props || {}); }
+  function fileText(data, who) {
+    const js = (x) => JSON.stringify(x).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    const out = page.replace(/(\bconst\s+DATA = )[\s\S]*?(;\n(?:\/\/ DATA 끝\n)?\/\* DATA 끝 \*\/)/, (m, a, b) => a + js(data) + b).replace(/(\n\}\)\(DATA, PASTE, ).*(\);\n\/\* 붙여넣기 끝 \*\/)/, (m, a, b) => a + js(who) + b);
+    return '<!DOCTYPE html>\n' + out + '\n';
+  }
+  function mount() {
+    const names = () => PASTE.tables.map((d) => d.name);
+    const box = el('details', '', { className: 'pst' }), body = el('div', '', { className: 'in' }), areas = {};
+    document.head.append(el('style', CSS));
+    box.append(el('summary', '내 자료 넣기'), body);
+    const how = el('ol'); ['양식을 복사해 엑셀 빈 시트에 붙여넣습니다.', '숫자와 이름을 바꾸고, 머리글까지 다시 복사해 아래 칸에 붙여넣습니다.', '내용 확인을 누릅니다. 고칠 곳이 없으면 적용과 저장 단추가 켜집니다.'].forEach((x) => how.append(el('li', x)));
+    body.append(how, el('p', '자료는 이 파일 밖으로 나가지 않습니다.'));
+    const msg = el('div'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+    const say = (title, list) => { msg.replaceChildren(el('p', title)); if (list && list.length) { const u = el('ul'); list.slice(0, 12).forEach((x) => u.append(el('li', x))); if (list.length > 12) u.append(el('li', `그 밖에 ${list.length - 12}건`)); msg.append(u); } };
+    let ready = null, left = []; // left: 비워 두어 아직 가상 자료인 표
+    const reset = () => { ready = null; apply.disabled = save.disabled = true; };
+    for (const def of PASTE.tables) {
+      const d = el('div', '', { className: 'tb1' }), ta = el('textarea', '', { spellcheck: false, placeholder: '여기에 붙여넣기. 바꿀 것이 없으면 비워 두세요.' }), cp = el('button', '양식 복사', { type: 'button' });
+      ta.setAttribute('aria-label', def.name + ' 붙여넣는 칸');
+      cp.setAttribute('aria-label', def.name + ' 양식 복사');
+      cp.onclick = async () => {
+        const s = toText(PASTE.write(DATA)[def.id]);
+        try { await navigator.clipboard.writeText(s); say(`${def.name} 양식을 복사했습니다. 엑셀의 빈 시트에 붙여넣으세요.`); }
+        catch (e) { ta.value = s; ta.focus(); ta.select(); reset(); say('브라우저가 복사를 막아 칸에 양식을 넣고 선택해 두었습니다. Ctrl+C(맥은 ⌘C)를 누르세요.'); }
+      };
+      ta.oninput = reset; areas[def.id] = ta;
+      d.append(el('b', def.name), el('p', def.help), cp, ta); body.append(d);
+    }
+    const check = el('button', '내용 확인', { type: 'button' }), apply = el('button', '화면에 적용', { type: 'button', disabled: true }), save = el('button', '내 자료 담아 HTML로 저장', { type: 'button', disabled: true }), back = el('button', '가상 자료로 되돌리기', { type: 'button', hidden: !(store && store.getItem(KEY)) });
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+    check.onclick = () => {
+      reset();
+      const t = {}; for (const k of Object.keys(areas)) t[k] = areas[k].value;
+      if (!Object.values(t).some((x) => x.trim())) return say('붙여넣은 표가 없습니다.');
+      const r = parse(t);
+      if (r.errs.length) return say(`고칠 곳이 ${r.errs.length}건 있습니다. 화면은 바꾸지 않았습니다.`, r.errs);
+      ready = r.data; left = (mine ? mine.left : names()).filter((n) => !PASTE.tables.some((d) => d.name === n && (t[d.id] || '').trim())); apply.disabled = !store; save.disabled = false;
+      say(store ? '읽었습니다. 줄 수가 맞으면 적용하세요.' : '읽었습니다. 이 브라우저는 임시 저장을 막아 두어 바로 적용할 수 없습니다. HTML로 저장해 여세요.', r.info);
+    };
+    apply.onclick = () => { const s = JSON.stringify({ data: ready, at: today(), left }); try { store.setItem(KEY, s); } catch (e) { return say('자료가 커서 임시 저장을 못 했습니다. HTML로 저장해 여세요.'); } window.name = KEY + '\n' + s; location.reload(); };
+    save.onclick = () => { // .call은 화면 검사(외부 주소를 찾는 정규식)가 CSS 주소로 잘못 읽지 않게 하려는 것
+      const a = el('a', '', { href: URL.createObjectURL.call(URL, new Blob([fileText(ready || DATA, ready ? { at: today(), left } : mine)], { type: 'text/html' })), download: (document.title.replace(/[\\/:*?"<>|]/g, '_').trim() || '화면') + '.html' });
+      a.click(); setTimeout(() => URL.revokeObjectURL.call(URL, a.href), 1000);
+    };
+    back.onclick = () => { store.removeItem(KEY); location.reload(); };
+    body.append(check, apply, save, back, msg);
+    const band = document.querySelector('[data-fake]'), h1 = document.querySelector('h1');
+    if (band) band.before(box); else document.body.prepend(box);
+    /* 여백이 없는 자리에 놓이면 제목의 왼쪽 선과 위 여백에 맞춘다 */
+    const bare = typeof getComputedStyle === 'function' && (box.parentNode === document.body || box.getBoundingClientRect().top + (window.scrollY || 0) < 8);
+    const place = () => {
+      if (!bare || !h1) return;
+      const b = box.parentNode.getBoundingClientRect(), c = getComputedStyle(box.parentNode), x = Math.max(12, h1.getBoundingClientRect().left) - b.left - (parseFloat(c.paddingLeft) || 0);
+      const top = b.top + (window.scrollY || 0) + (parseFloat(c.paddingTop) || 0) < 12 ? 12 : 0;
+      for (const e of document.querySelectorAll('.pst')) e.style.cssText += `;max-width:none;padding:0;margin:${e === box ? top : 0}px ${Math.max(0, x)}px 12px`;
+    };
+    if (bare) { place(); window.addEventListener('resize', place); }
+    if (!mine) return;
+    save.disabled = false;
+    document.title = document.title.replace(/\s*[([]?가상[^)\]]*[)\]]?/, '');
+    document.head.append(el('style', '[data-fake]{display:none!important}')); // 단추를 누를 때 다시 그리는 글자까지 숨긴다
+    document.querySelectorAll('[data-fake]').forEach((e) => { e.hidden = true; });
+    const kept = MINE && !(store && store.getItem(KEY));
+    const flag = el('p', `직접 넣은 자료입니다(${mine.at} ${kept ? '저장' : '적용'}). 숫자가 맞는지는 원본과 대조하세요.${mine.left.length ? ` 비워 둔 표는 아직 지어낸 자료입니다: ${mine.left.join(', ')}.` : ''}${kept ? '' : ' 창을 닫으면 사라지니 HTML로 저장해 두세요.'}`);
+    flag.style.cssText = 'margin:8px 0 0;font-weight:700';
+    box.after(flag); flag.className = 'pst'; place();
+    const de = document.getElementById('dataErr');
+    if (de && !de.hidden && de.textContent.trim()) broken = broken || de.textContent;
+    if (broken) { box.open = true; say('이 자료로는 화면을 다 그리지 못했습니다. 자료를 고쳐 다시 넣거나 가상 자료로 되돌리세요.', [broken]); }
+  }
+  document.addEventListener('DOMContentLoaded', mount);
+})(DATA, PASTE, null);
+/* 붙여넣기 끝 */
+
 (function(){
 'use strict';
-// 가상 샘플 (반올림 값). 실제 값 교체 위치.
-var REGIONS=[
-  {n:'서울',g:'수도권',pop:9400000,biz:1230000,emp:5100000},
-  {n:'인천',g:'수도권',pop:3000000,biz:340000,emp:1630000},
-  {n:'경기',g:'수도권',pop:13700000,biz:1450000,emp:7500000},
-  {n:'부산',g:'비수도권 광역시',pop:3280000,biz:420000,emp:1670000},
-  {n:'대구',g:'비수도권 광역시',pop:2370000,biz:300000,emp:1230000},
-  {n:'광주',g:'비수도권 광역시',pop:1410000,biz:180000,emp:740000},
-  {n:'대전',g:'비수도권 광역시',pop:1440000,biz:170000,emp:770000},
-  {n:'울산',g:'비수도권 광역시',pop:1100000,biz:110000,emp:570000},
-  {n:'세종',g:'도·특별자치',pop:390000,biz:30000,emp:200000},
-  {n:'강원',g:'도·특별자치',pop:1520000,biz:210000,emp:820000},
-  {n:'충북',g:'도·특별자치',pop:1590000,biz:190000,emp:900000},
-  {n:'충남',g:'도·특별자치',pop:2130000,biz:250000,emp:1210000},
-  {n:'전북',g:'도·특별자치',pop:1750000,biz:220000,emp:950000},
-  {n:'전남',g:'도·특별자치',pop:1790000,biz:230000,emp:1000000},
-  {n:'경북',g:'도·특별자치',pop:2540000,biz:330000,emp:1440000},
-  {n:'경남',g:'도·특별자치',pop:3250000,biz:380000,emp:1740000},
-  {n:'제주',g:'도·특별자치',pop:670000,biz:90000,emp:400000}
-];
+var REGIONS=DATA.regions;
 var SOURCES={
   pop:{label:'행정안전부 주민등록 인구통계',url:'jumin.mois.go.kr'},
   biz:{label:'통계청 KOSIS 전국사업체조사',url:'kosis.kr'},
   emp:{label:'고용노동부 고용행정통계',url:'www.ei.go.kr'}
 };
-var DEFAULT=['서울','인천','경기','부산','대전'];
-var sel={}; DEFAULT.forEach(function(n){sel[n]=true;});
+var sel={}; REGIONS.forEach(function(r){sel[r.n]=r.on;});
 var sortKey='pop',sortDir=-1; // -1 큰 값부터, 1 작은 값(가나다)부터
 var metric='pop';
 
@@ -245,9 +614,18 @@ function niceStep(max,count){
   var s=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10; return s*mag;
 }
 
+// 기준 시점과 권역 단추
+document.querySelectorAll('[data-asof]').forEach(function(e){e.textContent=DATA.asOf[e.getAttribute('data-asof')];});
+$('asofNote').innerHTML=(function(a){
+  var short=function(s){return '<span class="nw">'+s.replace('년 12월 말','년 말')+'</span>';}; // 문장 안에서는 짧게
+  return a.pop===a.biz?'인구와 사업체는 모두 '+short(a.pop)+' 값입니다.':'인구는 '+short(a.pop)+', 사업체는 '+short(a.biz)+' 값이라 시점이 다릅니다.';
+})(DATA.asOf);
+$('presets').innerHTML=DATA.presets.map(function(p){return '<button type="button" data-preset="'+p.id+'">'+p.g+'만</button>';}).join('\n      ');
+if(!DATA.virtual)$('btnReset').textContent='처음 값으로';
+
 // 선택 UI
 (function(){
-  var groups=['수도권','비수도권 광역시','도·특별자치'];
+  var groups=REGIONS.map(function(r){return r.g;}).filter(function(g,i,a){return a.indexOf(g)===i;});
   $('pickGrid').innerHTML=groups.map(function(g){
     return '<span class="g">'+g+'</span><div class="chips">'+REGIONS.filter(function(r){return r.g===g;}).map(function(r){
       return '<label class="chip"><input type="checkbox" value="'+r.n+'"'+(sel[r.n]?' checked':'')+'><span>'+r.n+'</span></label>';
@@ -262,7 +640,7 @@ document.querySelector('.ptools').addEventListener('click',function(e){
   REGIONS.forEach(function(r){sel[r.n]=inPreset(p,r);});
   syncChips(); render();
 });
-function inPreset(p,r){return p==='all'||(p==='cap'&&r.g==='수도권')||(p==='metro'&&r.g==='비수도권 광역시');}
+function inPreset(p,r){return p==='all'||DATA.presets.some(function(x){return x.id===p&&x.g===r.g;});}
 function syncChips(){document.querySelectorAll('#pickGrid input').forEach(function(i){i.checked=!!sel[i.value];});}
 function pct(a,b){return b?(a/b*100).toFixed(1)+'%':'—';}
 
@@ -305,7 +683,7 @@ function renderChart(list){
   // 실제 폭으로 그려 좁은 화면에서도 글자가 12px 아래로 줄지 않는다
   var W=Math.max(240,Math.floor(box.clientWidth-32));drawnW=box.clientWidth;
   var step=niceStep(Math.max(max,nat)||1,W<480?3:4),ticks=Math.ceil(Math.max(max,nat)/step-1e-9),top=(ticks||1)*step;
-  var L=44,R=66,rowH=30,T=ratio?26:8,H=T+data.length*rowH+26,pw=W-L-R;
+  var L=Math.max(44,Math.min(W*0.4,16+14*Math.max.apply(null,data.map(function(r){return r.n.length;})))),R=66,rowH=30,T=ratio?26:8,H=T+data.length*rowH+26,pw=W-L-R;
   var x=function(v){return L+v/top*pw;};
   var show=function(v){return ratio?v.toFixed(1)+m.suf:fmt(v)+m.suf;};
   var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+m.t+' 막대 차트. '+data.map(function(r){return r.n+' '+show(val(r));}).join(', ')+(ratio?'. 전국 '+show(nat):'')+'">';
@@ -395,19 +773,19 @@ function csvText(list){
     lines.push([r.n,grp[r.n]||'',r.pop,r.biz,r.ppb===null?'':r.ppb.toFixed(1),r.emp,r.er===null?'':r.er.toFixed(1)]);
   });
   lines.push([]);
-  lines.push(['가상 샘플 수치. 실제 통계가 아님']);
-  ['pop','biz','emp'].forEach(function(k){lines.push(['참고할 기관(수치 출처 아님)',SOURCES[k].label,SOURCES[k].url]);});
+  if(DATA.virtual)lines.push(['가상 샘플 수치. 실제 통계가 아님']);
+  ['pop','biz','emp'].forEach(function(k){lines.push([DATA.virtual?'참고할 기관(수치 출처 아님)':'참고할 기관',SOURCES[k].label,SOURCES[k].url]);});
   return '\uFEFF'+lines.map(function(l){return l.map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\r\n');
 }
 $('btnCsv').addEventListener('click',function(){
   var l=selected(); if(!l.length)return;
   var u=URL.createObjectURL(new Blob([csvText(l)],{type:'text/csv;charset=utf-8'}));
-  var a=document.createElement('a'); a.href=u; a.download='지역별_인구사업체고용_'+l.length+'개시도_가상샘플.csv';
+  var a=document.createElement('a'); a.href=u; a.download='지역별_인구사업체고용_'+l.length+'개시도'+(DATA.virtual?'_가상샘플':'')+'.csv';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},1000);
 });
 $('btnPrint').addEventListener('click',function(){window.print();});
 $('btnReset').addEventListener('click',function(){
-  REGIONS.forEach(function(r){sel[r.n]=DEFAULT.indexOf(r.n)>=0;});
+  REGIONS.forEach(function(r){sel[r.n]=r.on;});
   sortKey='pop';sortDir=-1;metric='pop'; syncChips(); render();
 });
 

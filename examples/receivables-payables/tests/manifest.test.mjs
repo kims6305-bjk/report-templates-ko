@@ -18,7 +18,7 @@ test('manifest와 curated가 1:1', () => {
     assert.ok(m.description && m.fixed.length > 0);
     m.law_constants.forEach((c) => {
       assert.ok(c.name && c.value && c.basis);
-      assert.ok(['맞음', '수정함', '미확인'].includes(c.verdict), c.name);
+      assert.ok(['맞음', '수정함', '미확인', '가정'].includes(c.verdict), c.name);
       assert.equal(c.checked_at, '2026-12-24');
       assert.match(c.source_url, /^https:\/\//);
     });
@@ -67,9 +67,11 @@ test('기준서·법령 값이 있는 화면은 확인일을, 미확인 값은 �
   const law = list.filter((m) => m.law_constants.some((c) => !c.name.includes('공휴일')));
   assert.equal(law.length, 2);
   for (const m of law) assert.match(readFileSync(curated(m.slug), 'utf8'), /2026-12-24 기준, 신고 전 원문 확인/);
-  const un = list.filter((m) => m.law_constants.some((c) => c.verdict === '미확인'));
-  assert.ok(un.length > 0);
-  for (const m of un) assert.match(readFileSync(curated(m.slug), 'utf8'), /확인하지 못한 가정/);
+  // 미확인 항목이 있는 화면에는 표시가 있고, 없는 화면에는 표시가 남아 있지 않다
+  for (const m of list) {
+    const un = m.law_constants.some((c) => c.verdict === '미확인');
+    assert.equal(/확인하지 못한 가정/.test(readFileSync(curated(m.slug), 'utf8')), un, m.slug);
+  }
 });
 
 test('폭을 style로 주는 인라인 요소는 모두 블록으로 그려진다', () => {

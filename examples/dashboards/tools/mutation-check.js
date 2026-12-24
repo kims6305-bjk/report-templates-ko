@@ -9,7 +9,7 @@ const MUT = {
   'quarterly-earnings-compare': ['(cur - prev) / prev * 100', '(cur - prev) / cur * 100'],
   'power-mix-reserve-margin': ['(r.supply-r.peak)/r.peak*100', '(r.supply-r.peak)/r.supply*100'],
   'tourism-receipts-breakdown': ['row.rec * 1000 / row.total', 'row.rec * 100 / row.total'],
-  'semiconductor-export-trend': ['a.map(x=>x*DATA[p][i])', 'a'],
+  'semiconductor-export-trend': ['a.map(x=>x*V[p][i])', 'a'],
   'regional-population-jobs-compare': ['r.pop/r.biz:null', 'r.pop/r.emp:null'],
   'health-insurance-reserve-forecast#요율': ['9182, 9182, 9448', '9182, 9182, 9182'],
   'carbon-cost-calculator#최소단위': ['need % BigInt(1000) !== ZERO', 'need % BigInt(1) !== ZERO'],

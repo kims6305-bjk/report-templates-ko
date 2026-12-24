@@ -57,7 +57,7 @@ test('입력값은 HTML·수식으로 실행되지 않는다', () => {
   eq(p.document.querySelectorAll('img').length, 0);
   assert.match(p.get('csvText()'), /,'=1\+1,|\n2,'=1\+1,/);
 });
-test('법정 최저선과 확인하지 못한 예외를 적는다', () => {
+test('법정 최저선과 5인 미만 사업장 예외의 근거를 적는다', () => {
   const t = page().document.querySelector('.note').textContent;
-  assert.match(t, /최저선/); assert.match(t, /제50조 제2항/); assert.match(t, /별표 1 원문은 확인하지 못했습니다/);
+  assert.match(t, /최저선/); assert.match(t, /제50조 제2항/); assert.match(t, /제56조가 적용되지 않습니다\(근로기준법 제11조 제2항, 시행령 제7조와 별표 1\)/);
 });

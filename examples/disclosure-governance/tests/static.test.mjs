@@ -16,7 +16,7 @@ test('manifest와 curated가 1:1', () => {
     assert.ok(TOPICS.includes(m.topic) && SHAPES.includes(m.shape) && m.title && m.description && m.fixed.length, m.slug);
     for (const l of m.law_constants) {
       assert.ok(l.name && l.value && l.basis, m.slug);
-      assert.ok(['맞음', '미확인', '수정함'].includes(l.verdict), m.slug + ' ' + l.name);
+      assert.ok(['맞음', '미확인', '수정함', '가정'].includes(l.verdict), m.slug + ' ' + l.name);
       assert.equal(l.checked_at, '2026-12-24'); assert.match(l.source_url, /^https:\/\//);
     }
   }
@@ -29,6 +29,7 @@ for (const slug of files) {
     assert.match(all.textContent.slice(0, 400), /가상 데이터/);
     for (const m of html.matchAll(/font(?:-size)?:[^;}"]*?([\d.]+)px/g)) assert.ok(Number(m[1]) >= 12, '작은 글자 ' + m[0]);
     if (list.find((m) => m.slug === slug).law_constants.length) assert.match(all.textContent, /2026-12-24 기준[\s\S]{0,40}원문 확인/);
+    if (list.find((m) => m.slug === slug).law_constants.some((l) => l.verdict === '미확인')) assert.match(all.textContent, /(확인|대조)하지 못/);
     for (const t of p.document.querySelectorAll('table')) {
       let e = t.parentNode, ok = false;
       for (; e; e = e.parentNode) for (const c of e.classList.list()) {

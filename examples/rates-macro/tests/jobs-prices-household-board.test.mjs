@@ -44,7 +44,7 @@ test('경계: 값 개수가 다르면 그리지 않는다', () => {
 test('정의: 실업률에 계절조정을 붙이지 않는다', () => {
   const r = open(F).document.querySelectorAll('#dbody tr').map((x) => x.textContent);
   assert.match(r[0], /^실업률실업자 ÷ 경제활동인구 × 100\./); assert.doesNotMatch(r[0], /비율\(계절조정\)/);
-  assert.match(r[5], /월말 값.*확인하지 못한 가정/); assert.match(r[2], /국가데이터처 국가통계포털\(KOSIS\)$/);
+  assert.match(r[5], /월말 값.*규정에 없어 이 화면이 정한 집계 기준/); assert.match(r[2], /국가데이터처 국가통계포털\(KOSIS\)$/);
 });
 test('경계: 문장이 든 줄은 줄바꿈된다(390px 넘침)', () => {
   const p = open(F), css = p.document.querySelector('style').textContent;

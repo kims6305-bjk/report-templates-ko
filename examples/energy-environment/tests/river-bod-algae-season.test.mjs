@@ -47,9 +47,9 @@ test('DATA를 바꾸면 구간 수·연도·동률 표시가 따라온다', () =
   assert.match(p.text('chartT'), /2028~2030년/);
   assert.match(p.text('tbl'), /합계좋음좋음2\.0변동 없음72일/); // 24*3
 });
-test('법령 대조: 확인하지 못한 가정과 상수원 구간을 적는다', () => {
+test('법령 대조: 별표 근거와 상수원 구간을 적는다', () => {
   const t = open(F).document.querySelector('main').textContent;
-  assert.equal(t.split('별표 원문을 확인하지 못한 가정').length - 1, 2); // 등급, 녹조
+  assert.match(t, /등급 상한은 별표 1 제3호의 값/); assert.match(t, /근거는 물환경보전법 시행령 별표 3입니다/); assert.doesNotMatch(t, /확인하지 못/);
   assert.match(t, /상수원 구간 ‘관심’ 단계/);
   assert.match(t, /2회 연속 기준 이상일 때/);
 });

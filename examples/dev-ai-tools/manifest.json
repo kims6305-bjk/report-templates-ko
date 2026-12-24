@@ -239,7 +239,7 @@
    {
     "name": "포트 이름표",
     "value": "화면 스크립트의 PORTS 54개 항목",
-    "basis": "항목별로 대조하지 못함. 원본 유지, 화면에 가정이라고 표시",
+    "basis": "IANA 포트 등록부가 2026-12-24 대조 자료에 없어 항목별로 확인하지 못했으며, 화면에 가정이라고 표시",
     "verdict": "미확인",
     "checked_at": "2026-12-24",
     "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"

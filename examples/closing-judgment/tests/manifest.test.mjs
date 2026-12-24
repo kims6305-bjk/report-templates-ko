@@ -14,7 +14,7 @@ test('manifest와 curated가 1:1이고 항목이 모두 있다', () => {
   for (const m of list) {
     assert.match(m.slug, /^[a-z]+(-[a-z0-9]+)*$/); assert.ok(TOPICS.includes(m.topic)); assert.ok(SHAPES.includes(m.shape));
     assert.ok(m.title && m.description && m.fixed.length > 0);
-    m.law_constants.forEach((c) => { assert.ok(c.name && c.value && c.basis); assert.ok(['맞음', '미확인', '수정함'].includes(c.verdict), c.name); assert.equal(c.checked_at, '2026-12-24'); assert.match(c.source_url, /^https:\/\//); });
+    m.law_constants.forEach((c) => { assert.ok(c.name && c.value && c.basis); assert.ok(['맞음', '미확인', '수정함', '가정'].includes(c.verdict), c.name); assert.equal(c.checked_at, '2026-12-24'); assert.match(c.source_url, /^https:\/\//); });
   }
 });
 

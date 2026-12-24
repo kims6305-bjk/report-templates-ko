@@ -38,8 +38,8 @@ test('DATA 교체: 달과 표가 따라온다', () => {
   assert.match(p.text('tbody'), /주택담보대출100\.080\.0▼ −20\.0−20\.0%44\.4%/); // 80/180=44.44
   assert.match(p.text('lawnote'), /참고선 90%는 DATA에 넣은 값/);
 });
-test('법령 대조: 100%는 확인하지 못한 참고선이고 규제 예대율과 다르다고 적는다', () => {
+test('법령 대조: 100% 참고선의 근거 조문을 적고 규제 예대율과 다르다고 적는다', () => {
   const p = open(F);
-  assert.match(p.text('lawnote'), /확인하지 못한 가정/); assert.match(p.text('lawnote'), /4조원 미만/); assert.match(p.text('lawnote'), /2027-12-31에 105% 이하, 2028-12-31에 100% 이하/);
+  assert.match(p.text('lawnote'), /제2026-52호, 2026-12-16 시행\) 제26조 제1항 제3호/); assert.doesNotMatch(p.text('lawnote'), /확인하지 못한|열지 못/); assert.match(p.text('lawnote'), /가중치는 직전 판본\(제2026-40호/); assert.match(p.text('lawnote'), /4조원 미만/); assert.match(p.text('lawnote'), /2027-12-31에 105% 이하, 2028-12-31에 100% 이하/);
   assert.match(p.document.querySelector('footer').textContent, /규제 준수 여부를 뜻하지 않습니다/);
 });

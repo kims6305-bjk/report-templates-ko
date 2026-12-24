@@ -46,9 +46,9 @@ test('경계: 빈칸·음수·0·범위 밖은 금액을 비운다', () => {
     assert.match(p.text('mTable'), /계산할 값이 없습니다/);
   }
 });
-test('확정하지 못한 기준은 가정과 입력 범위로 적는다', () => {
+test('하한 적용 순서는 조문으로, 단축 전 시간은 입력 범위로 적는다', () => {
   const p = page(), rule = p.document.querySelector('.rule').textContent;
-  assert.match(rule, /가정: 단축 급여의 하한 50만원/); assert.match(rule, /남녀고용평등법 제19조의2 제3항/);
+  assert.match(rule, /단축 급여의 하한 50만원도 비율을 곱하기 전에 적용합니다\(고용보험법 시행령 제104조의2 제2항\)/); assert.match(rule, /남녀고용평등법 제19조의2 제3항/);
   p.set('before', '41'); assert.match(p.text('beforeMsg'), /법정 요건이 아니라/);
   // 상한은 비율을 곱하기 전: 3,000,000 → 상한 2,500,000×10/40 = 625,000
   eq(p.win.__calc.cut(3000000, 40, 30).p1, 625000);

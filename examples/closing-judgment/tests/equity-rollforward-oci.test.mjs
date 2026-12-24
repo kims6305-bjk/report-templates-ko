@@ -34,7 +34,7 @@ test('경계: 누적 손실의 재분류조정은 입력한 부호대로 누계�
   // -310+158+50 = -102
   assert.deepEqual(p.$('ociTable').querySelectorAll('.acc').map((e) => e.textContent), ['745,000', '(102,000)']);
   assert.match(p.text('missList'), /해외사업환산손익−50,000/);
-  sel(p, 12, 'item', 'fvoci'); assert.match(p.text('mvE-12'), /재분류하지 않는 것으로 봤습니다\(확인하지 못한 가정\)/);
+  sel(p, 12, 'item', 'fvoci'); assert.match(p.text('mvE-12'), /재분류하지 않습니다\(K-IFRS 1109 문단 B5\.7\.1\)/);
   p.set('mv-10', '50,000'); assert.match(p.text('missList'), /자본 내 대체의 합이 0이 아님−10,000/); // -60+50
 });
 

@@ -35,11 +35,12 @@ test('DATA를 바꾸면 순위·연도·목록이 따라온다', () => {
   p.set('region', 'b');
   assert.match(p.text('chartTitle'), /^<b>을 PM2\.5/);
 });
-test('법령 대조: 나쁨 구간의 상한과 원문 미확인 표시', () => {
+test('법령 대조: 나쁨 구간의 상한과 환경기준의 근거 표시', () => {
   const p = open(F, D(reg('a', '갑')));
   // 에어코리아 예보등급표: 나쁨 PM10 81-150, PM2.5 36-75. 화면은 매우나쁨까지 합친다
   assert.match(p.text('src'), /나쁨 이상 일수일평균이 PM2\.5 36 이상 \/ PM10 81 이상인 날\. 예보등급 나쁨\(36~75 \/ 81~150\)과 그보다 높은 매우나쁨을 합침/);
-  assert.match(p.document.body.textContent, /별표 원문을 확인하지 못한 가정/);
+  assert.match(p.document.body.textContent, /국내 환경기준은 환경정책기본법 시행령 별표 1 제1호\(대기\)의 값입니다/);
+  assert.doesNotMatch(p.document.body.textContent, /확인하지 못/);
 });
 test('좌표: 끝 라벨 셋은 선 오른쪽에 있고 서로 겹치지 않는다', () => {
   // 연평균 15, 기준 15, 12월 15 또는 20: 세 라벨의 제자리가 겹치는 경우. 0이면 맨 아래로 몰린다

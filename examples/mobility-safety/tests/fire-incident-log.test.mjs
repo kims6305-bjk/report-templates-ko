@@ -31,8 +31,8 @@ test('잘못된 DATA는 거부하고 태그는 글자로 나온다', () => {
   rejects(S, (d) => { d.years[2025][0].c[0] += 1; }, /2025년 가온: 월별 합/); rejects(S, (d) => { d.years[2024][1].k[0] = -1; }, /2024년 나래 k/);
   noTag(page(S, (d) => { d.regions[0] = TAG; }));
 });
-test('기준: 72시간 정의를 적고 확인하지 못한 것은 가정이라고 적는다', () => {
+test('기준: 72시간 정의를 적고 화면이 정한 기준과 규정의 근거를 나눠 적는다', () => {
   const p = page(S), b = rows(p, '#src tbody tr');
-  assert.match(b[2][1], /\(가정\)$/); assert.match(b[3][1], /\(가정\)$/);
-  assert.match(p.$('app').textContent, /72시간 안에 숨지면/); assert.match(p.text('assume'), /^확인하지 못한 가정/);
+  assert.match(b[2][1], /\(가정\)$/); assert.match(b[3][1], /피해 추정액$/);
+  assert.match(p.$('app').textContent, /72시간 안에 숨지면/); assert.match(p.text('assume'), /^이 화면이 정한 기준 사망·부상을.*규정에 없어.*재산피해의 근거.*제18조 제1항/); assert.doesNotMatch(p.text('assume'), /확인하지 못/);
 });

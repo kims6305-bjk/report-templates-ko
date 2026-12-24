@@ -118,9 +118,9 @@ test('경계: 60일 당일과 61일', () => {
   assert.match(p.text('law'), /1일 늦게 준다면 지연이자가 517만원/);
 });
 
-test('확인하지 못한 값은 가정이라고 적고 예외를 알린다', () => {
+test('확인한 값은 근거를 적고, 확인하지 못한 값은 그렇게 적고 예외를 알린다', () => {
   const p = sample();
-  assert.match(p.text('rateN'), /확인하지 못한 가정/);
+  assert.match(p.text('rateN'), /15\.5%.*고시\(공정거래위원회고시 제2018-21호\)/);
   assert.match(p.text('lawN'), /예외.*단축 추진.*확인하지 못했습니다/);
-  assert.match(p.document.querySelector('footer').textContent, /제1007호·제1107호.*확인하지 못한 가정/);
+  assert.match(p.document.querySelector('footer').textContent, /제1007호·제1107호.*문단 44F~44H.*문단 B11F/);
 });

@@ -59,8 +59,9 @@ select,.reset{font:inherit;color:var(--ink);background:var(--paper);border:1px s
 .rows li:last-child{border-bottom:0}
 .row{font:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:0;width:100%;min-height:42px;padding:4px 6px;display:grid;align-items:center;gap:2px 12px;cursor:pointer;white-space:nowrap}
 .row:hover{background:var(--wall)}
-.g .row{grid-template-columns:128px minmax(0,1fr) 56px 92px}
-.r .row{grid-template-columns:32px 36px minmax(0,1fr) 72px}
+.g .row{grid-template-columns:var(--name,128px) minmax(0,1fr) 56px 92px}
+.r .row{grid-template-columns:32px var(--name,36px) minmax(0,1fr) 72px}
+.row span{overflow:hidden;text-overflow:ellipsis}
 .row svg{display:block;width:100%;height:8px}
 .row rect{fill:var(--bar)}
 .row .v{text-align:right;font-weight:600}
@@ -145,7 +146,7 @@ thead th{font-size:13px;color:var(--muted)}
 <header class="head">
 <h1>고교 학점제 진로선택 과목 이수 동향</h1>
 </header>
-<p class="demo"><b>가상 데이터</b>지역 이름과 숫자는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<p data-fake class="demo"><b>가상 데이터</b>지역 이름과 숫자는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
 <div class="err" id="dataErr" role="alert" hidden></div>
 <div id="view">
 <div class="cond" id="cond" role="status" aria-label="현재 조건"></div>
@@ -208,7 +209,7 @@ thead th{font-size:13px;color:var(--muted)}
 <dt>참여 비율</dt><dd>이수 학생 수 가운데 공동교육과정으로 들은 인원의 비율입니다.</dd>
 <dt>운영 학교 수</dt><dd>조건에 맞는 공동 과목을 하나라도 연 학교 수. 한 학교가 여러 과목군을 열어 과목군별 수를 더하면 전체보다 큽니다.</dd>
 </dl>
-<p>실데이터를 넣을 때 참고할 기관: 교육부, 한국교육개발원. 이 화면의 숫자는 위 기관의 자료가 아닙니다.</p>
+<p>실데이터를 넣을 때 참고할 기관: 교육부, 한국교육개발원.<span data-fake> 이 화면의 숫자는 위 기관의 자료가 아닙니다.</span></p>
 </section>
 </main>
 </div>
@@ -218,7 +219,8 @@ thead th{font-size:13px;color:var(--muted)}
    아래에서 Y=years 칸 수, G=groups 칸 수. 배열은 모두 regions 순서.
    - regions 지역 이름, groups 과목군 이름, years 학년도(이어진 해, 오름차순. 첫 해는 추이·전년 비교에만 쓰고 고를 수 없다), schools 전체 학교 수(교).
    - cells[지역]: 학년도(Y) → 학년(1·2·3) → 과목군(G) 순서의 칸을 | 로 잇는다. 한 칸 = "개설 과목(과목),이수 학생(명),공동 개설 과목(과목),공동 이수 학생(명)". 칸 수 Y×3×G.
-   - open[지역]: 학년도(Y) → 학년(전체·1·2·3) → 과목군(전체·각 과목군) 순서의 공동교육과정 운영 학교 수(교)를 쉼표로 잇는다. 같은 학교를 한 번만 센 값이라 합산하지 않는다. 칸 수 Y×4×(G+1). */
+   - open[지역]: 학년도(Y) → 학년(전체·1·2·3) → 과목군(전체·각 과목군) 순서의 공동교육과정 운영 학교 수(교)를 쉼표로 잇는다. 같은 학교를 한 번만 센 값이라 합산하지 않는다. 칸 수 Y×4×(G+1).
+   화면의 '내 자료 넣기'로도 바꿀 수 있다. */
 const DATA = {regions:["가온","나래","다솜","라온","마루","바름","새롬","아람","한빛","해솔"],groups:["국어","수학","영어","사회","과학","체육·예술","기술·정보","제2외국어·교양"],years:[2020,2021,2022,2023,2024,2025,2026],schools:[58,31,44,22,63,27,38,17,49,24],
 cells:[
 "8,233,0,0|8,240,1,3|9,264,0,0|12,408,1,4|12,433,2,6|13,470,1,3|7,163,1,3|5,65,0,0|33,1898,2,10|36,2326,3,22|36,2082,2,13|43,2791,5,29|41,2829,6,38|27,1230,1,8|19,560,1,7|16,385,1,5|49,3090,2,15|45,2680,3,25|53,3629,3,20|64,4265,6,42|54,3562,5,45|36,1713,1,11|32,1267,2,15|29,1190,2,14|9,246,0,0|8,242,1,3|9,264,1,3|13,440,2,6|13,468,2,7|14,475,1,4|8,192,1,3|5,66,0,0|37,1907,2,12|42,2354,4,28|40,2175,2,16|48,3072,6,38|47,2993,8,46|28,1254,2,10|22,716,2,11|18,413,1,6|52,3124,2,19|47,2797,3,31|56,3697,3,26|69,4496,7,58|61,3916,7,65|39,1720,2,14|36,1506,3,25|34,1228,2,18|9,246,1,3|9,238,1,3|10,278,1,3|13,461,2,7|14,519,2,10|14,504,1,5|9,220,1,4|6,70,0,0|38,2055,2,16|45,2546,5,35|40,2218,3,20|51,3274,7,52|55,3416,10,63|31,1348,2,13|26,880,2,17|20,438,1,8|53,3117,3,25|53,2782,4,40|60,3733,4,33|75,4978,7,74|65,4218,9,81|39,1744,2,17|38,1797,3,34|33,1276,2,23|9,249,1,3|10,242,1,4|11,293,1,3|15,486,2,9|16,549,3,12|16,509,2,6|9,244,1,5|6,74,0,0|41,2088,2,18|46,2575,6,40|45,2421,3,26|60,3534,9,59|64,3663,11,85|33,1361,2,17|29,1021,3,22|23,474,1,10|59,3290,3,28|55,2876,5,46|68,4026,4,40|76,5133,9,93|73,4505,10,101|40,1802,2,22|44,2053,4,45|36,1339,3,27|10,243,1,3|10,230,1,4|11,291,1,3|16,534,2,10|18,590,4,15|16,550,2,7|11,283,2,7|6,75,0,0|43,2103,3,21|48,2545,6,48|51,2472,4,28|62,3675,9,70|67,3920,13,94|36,1406,2,18|34,1216,4,30|25,504,1,12|62,3187,3,31|55,2772,5,53|67,4194,5,52|84,5417,10,112|79,4791,12,126|43,1776,2,25|51,2271,5,54|39,1392,3,33|10,243,1,3|10,220,1,5|11,303,1,4|16,567,3,13|19,639,4,17|17,557,2,8|12,310,2,9|7,78,0,0|47,2195,3,24|55,2678,7,54|54,2583,4,33|68,3915,11,90|73,4423,14,123|39,1383,3,21|37,1409,5,40|28,518,2,14|62,3223,4,37|58,2804,5,56|71,4078,5,53|95,5675,12,124|90,5187,13,139|45,1780,2,26|57,2574,7,76|42,1489,4,40|11,242,1,3|10,217,1,5|12,297,1,4|18,573,3,15|19,688,4,22|18,562,2,9|12,350,3,11|7,82,1,3|51,2191,3,28|54,2628,7,58|55,2585,5,38|75,4140,13,110|85,4634,17,145|38,1448,3,24|44,1669,6,52|28,554,2,16|67,3332,4,44|58,2672,6,63|73,4189,6,64|98,5961,14,146|92,5692,15,189|46,1746,2,29|62,2862,8,91|46,1553,4,44",
@@ -243,6 +245,407 @@ open:[
 "14,4,6,4,7,9,5,4,3,3,1,1,1,1,2,1,1,0,12,2,4,3,5,6,2,1,1,11,2,4,3,5,5,2,2,2,17,5,8,5,8,11,5,6,4,3,1,1,1,2,2,1,1,0,14,3,4,3,7,7,2,2,1,13,3,4,4,6,8,2,3,3,20,5,9,6,10,13,6,8,6,4,1,1,1,2,2,2,1,0,17,3,5,4,7,9,2,3,2,15,4,4,4,7,9,2,4,4,24,6,11,7,12,15,8,10,7,4,1,1,1,2,3,2,2,1,20,4,6,4,9,10,3,4,2,18,4,4,4,9,10,3,4,4,27,7,12,8,13,17,8,11,7,5,1,1,1,2,3,2,2,1,23,4,6,4,10,13,3,4,2,20,4,6,5,10,12,3,5,4,29,7,13,8,14,18,8,15,7,5,1,1,1,3,3,2,2,1,24,4,7,4,11,15,3,5,2,22,4,6,6,10,14,3,8,4,33,8,14,9,16,21,8,17,9,6,1,1,1,3,4,2,3,1,28,4,8,4,12,16,3,6,3,25,5,6,6,12,15,3,8,5",
 "9,3,4,3,5,6,3,4,3,2,0,1,0,1,1,1,1,0,8,1,3,1,2,3,1,1,1,7,2,2,2,2,3,1,2,2,10,3,5,3,5,7,4,4,3,2,0,1,0,1,1,1,1,0,9,2,3,2,3,3,1,1,1,8,2,3,2,3,3,2,2,2,12,3,6,4,6,8,4,5,3,2,0,1,0,1,2,1,1,0,10,2,3,2,3,4,2,2,1,9,2,3,2,3,4,2,2,2,14,4,6,4,7,9,5,6,3,3,0,1,0,1,2,1,1,0,12,2,4,2,3,5,2,2,1,11,2,3,2,4,4,2,3,2,16,4,7,5,8,10,5,7,4,3,0,1,1,1,2,1,1,0,14,2,4,2,4,5,2,3,2,12,2,4,2,4,5,2,3,2,17,5,8,5,8,11,5,9,5,3,1,1,1,2,2,1,2,0,14,2,4,2,4,6,2,3,2,13,2,4,3,4,6,2,4,3,18,5,8,5,9,11,5,9,6,3,1,1,1,2,2,1,2,1,15,2,5,2,5,7,2,3,2,14,2,4,3,5,6,2,4,3"]};
 /* DATA 끝 */
+const PASTE = {
+  tables: [
+    { id: 'cells', name: '과목군별 개설과 이수', help: '한 줄이 한 지역, 한 학년도, 한 학년, 한 과목군이며, 과목은 학교마다 센 수를, 학생은 과목마다 센 인원을 더한 값입니다. 공동은 공동교육과정으로 연 몫이고, 두 학년도 이상 세 학년과 모든 과목군을 적되 없으면 0을 적습니다.', head: ['지역', '학년도', '학년', '과목군', '개설 과목(과목)', '이수 학생(명)', '공동 개설 과목(과목)', '공동 이수 학생(명)'] },
+    { id: 'open', name: '공동교육과정 운영 학교 수', help: '지역과 학년도마다 전체, 1학년, 2학년, 3학년 네 줄을 적고 과목군마다 열을 하나씩 두며, 단위는 교입니다. 전체 줄과 전 과목군 열은 더한 값이 아니라 같은 학교를 한 번만 센 수입니다.', head: ['지역', '학년도', '학년', '전 과목군'], more: '과목군' },
+    { id: 'schools', name: '지역별 전체 학교 수', help: '한 줄이 한 지역입니다. 공동교육과정을 운영하지 않는 학교까지 모두 센 수를 적습니다.', head: ['지역', '전체 학교 수(교)'] },
+  ],
+  write(D) {
+    const G = D.groups.length, each = (f) => D.regions.flatMap((n, i) => D.years.flatMap((y, j) => f(n, i, y, j)));
+    return {
+      cells: [PASTE.tables[0].head, ...each((n, i, y, j) => { const c = D.cells[i].split('|'); return [0, 1, 2].flatMap((e) => D.groups.map((g, q) => [n, y, `${e + 1}학년`, g, ...c[(j * 3 + e) * G + q].split(',').map(Number)])); })],
+      open: [[...PASTE.tables[1].head, ...D.groups], ...each((n, i, y, j) => { const o = D.open[i].split(',').map(Number); return ['전체', '1학년', '2학년', '3학년'].map((g, e) => [n, y, g, ...o.slice((j * 4 + e) * (G + 1), (j * 4 + e + 1) * (G + 1))]); })],
+      schools: [PASTE.tables[2].head, ...D.regions.map((n, i) => [n, D.schools[i]])],
+    };
+  },
+  read(T, H) {
+    const TOTAL = /^(전체|전체 지역|전국|전 과목군|합계|총계|소계|계)$/, GR = ['전체', '1학년', '2학년', '3학년'], key = (...a) => JSON.stringify(a), count = { min: 0, int: true };
+    const region = (r) => { const n = H.text(r.get('지역')); if (TOTAL.test(n)) r.get('지역').at('합계 줄은 빼 주세요. 화면이 지역을 더해서 만듭니다', n); return n; };
+    const grade = (cell, list) => { const s = H.text(cell).replace(/^([123])$/, '$1학년'); if (s && !list.includes(s)) cell.at(`${list.join(', ')} 중 하나여야 합니다`, s); return s; };
+    const regions = [], schools = [];
+    for (const r of T.schools.rows) {
+      const n = region(r); if (n && regions.includes(n)) r.get('지역').at('같은 지역이 두 번 있습니다', n);
+      regions.push(n); schools.push(H.num(r.get('전체 학교 수(교)'), { min: 1, int: true }));
+    }
+    // 줄을 지역·학년도·학년(·과목군)으로 찾게 바꾼다. 겹친 줄과 모르는 지역은 여기서 알린다
+    const index = (t, list, last) => {
+      const at = new Map(), ys = new Set(), odd = new Set();
+      for (const r of t.rows) {
+        const n = region(r), y = H.period('year', r.get('학년도')), id = [n, y, grade(r.get('학년'), list)]; if (last) id.push(last(r));
+        if (n && !regions.includes(n) && !odd.has(n)) { odd.add(n); r.get('지역').at('“지역별 전체 학교 수” 표에 없는 지역입니다', n); }
+        if (at.has(key(...id))) r.get('지역').at(`${id.join(' ')} 줄이 두 번 있습니다`);
+        at.set(key(...id), r); if (y) ys.add(y);
+      }
+      return { get: (...id) => at.get(key(...id)), years: [...ys].sort((a, b) => a - b) };
+    };
+    const groups = [];
+    const C = index(T.cells, GR.slice(1), (r) => { const g = H.text(r.get('과목군')); if (TOTAL.test(g)) r.get('과목군').at('합계 줄은 빼 주세요. 화면이 과목군을 더해서 만듭니다', g); if (g && !groups.includes(g)) groups.push(g); return g; });
+    const O = index(T.open, GR), years = C.years;
+    if (years.length < 2) T.cells.fail('전년과 비교하려면 두 학년도 이상 있어야 합니다');
+    years.forEach((y, i) => { if (i && y !== years[i - 1] + 1) T.cells.fail(`${years[i - 1]}학년도와 ${y}학년도 사이에 빠진 해가 있습니다`); });
+    for (const y of O.years) if (!years.includes(y)) T.open.fail(`${y}학년도는 “과목군별 개설과 이수” 표에 없습니다`);
+    const cols = new Map(T.open.more.map((m) => [H.text(m.head), m]));
+    for (const [g, m] of cols) if (!groups.includes(g)) m.head.at('“과목군별 개설과 이수” 표에 없는 과목군입니다', g);
+    for (const g of groups) if (!cols.has(g)) T.open.fail(`“${g}” 과목군 열이 없습니다`);
+    const cells = [], open = [];
+    regions.forEach((n, i) => {
+      const c = [], o = [];
+      for (const y of years) {
+        for (const e of GR.slice(1)) {
+          const no = groups.filter((g) => !C.get(n, y, e, g)); if (no.length) T.cells.fail(`${n} ${y}학년도 ${e}에 ${no.join(', ')} 줄이 없습니다`);
+          for (const g of groups) {
+            const r = C.get(n, y, e, g); if (!r) continue;
+            const v = PASTE.tables[0].head.slice(4).map((h) => H.num(r.get(h), count));
+            if (v[2] > v[0]) r.get('공동 개설 과목(과목)').at(`공동 개설 과목이 개설 과목 ${v[0]}과목보다 많습니다`, v[2]);
+            if (v[3] > v[1]) r.get('공동 이수 학생(명)').at(`공동 이수 학생이 이수 학생 ${v[1]}명보다 많습니다`, v[3]);
+            c.push(v.join(','));
+          }
+        }
+        const heads = ['전 과목군', ...groups.filter((g) => cols.has(g)).map((g) => cols.get(g).name)]; let whole = null;
+        for (const e of GR) {
+          const r = O.get(n, y, e); if (!r) { T.open.fail(`${n} ${y}학년도 ${e} 줄이 없습니다`); continue; }
+          const v = heads.map((h) => H.num(r.get(h), count));
+          v.forEach((x, q) => {
+            if (x > schools[i]) r.get(heads[q]).at(`${n}의 전체 학교 수 ${schools[i]}교보다 많습니다`, x);
+            else if (x > v[0]) r.get(heads[q]).at(`같은 줄의 전 과목군 ${v[0]}교보다 많습니다`, x);
+            else if (whole && x > whole[q]) r.get(heads[q]).at(`${n} ${y}학년도 전체 줄의 ${whole[q]}교보다 많습니다`, x);
+          });
+          if (e === '전체') whole = v;
+          o.push(...v);
+        }
+      }
+      cells.push(c.join('|')); open.push(o.join(','));
+    });
+    return { regions, groups, years, schools, cells, open };
+  },
+};
+/* PASTE 끝 */
+/* 붙여넣기 시작. paste/paste.js에서 넣은 부분이라 여기서 고치지 않는다 */
+/* 통계 화면 공용 "내 자료 넣기". 화면의 PASTE = { tables, write, read }와 함께 돈다. 만드는 법은 paste/README.md */
+(function (DATA, PASTE, MINE) {
+  'use strict';
+  const MAX = Number.MAX_SAFE_INTEGER;
+  const toAscii = (s) =>
+    s.replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\uFFE6/g, '₩');
+
+  /** 결과: {kind:'blank'} | {kind:'num', value, pct, dec, dash?} | {kind:'bad', hint} */
+  function parseNumber(raw) {
+    let s = toAscii(String(raw == null ? '' : raw))
+      .replace(/[\s\u200B\uFEFF]+/g, ' ')
+      .trim()
+      .replace(/[\u2212\u2013\u2014]/g, '-');
+    if (s === '') return { kind: 'blank' };
+    if (s === '-') return { kind: 'num', value: 0, pct: false, dec: 0, dash: true };
+    const bad = (hint) => ({ kind: 'bad', hint });
+    if (/^#+$/.test(s)) return bad('엑셀에서 열 너비를 넓힌 뒤 다시 복사하세요');
+    if (/^#/.test(s)) return bad('엑셀 오류값입니다. 엑셀에서 먼저 고쳐 주세요');
+    if (/^[-+]?\d(\.\d+)?E[-+]?\d+$/i.test(s)) return bad('엑셀에서 셀 서식을 숫자로 바꾼 뒤 다시 복사하세요');
+
+    let neg = false;
+    s = s.replace(/^[₩\\] ?/, '');
+    const paren = /^\( ?(.+?) ?\)$/.exec(s);
+    const sign = /^([△▲+-]) ?(.+)$/.exec(s);
+    if (paren) { neg = true; s = paren[1]; }
+    else if (sign) { neg = sign[1] !== '+'; s = sign[2]; }
+    s = s.replace(/^[₩\\] ?/, '');
+
+    const m = /^(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?( ?%)?$/.exec(s);
+    if (!m || (m[1] === undefined && m[2] === undefined)) return bad('숫자로 읽을 수 없습니다');
+    const abs = Number((m[1] || '0').replace(/,/g, '') + (m[2] ? '.' + m[2] : ''));
+    if (abs > MAX) return bad('너무 큰 수입니다. 단위를 천원·백만원으로 줄여 주세요');
+    return { kind: 'num', value: neg && abs !== 0 ? -abs : abs, pct: !!m[3], dec: Math.min(6, (m[2] || '').length) };
+  }
+
+  const normalizeText = (t) => String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\0/g, '');
+
+  /** 따옴표 밖에 탭이 하나라도 있으면 엑셀 붙여넣기(TSV), 없으면 CSV. */
+  function detectDelim(text) {
+    let start = true;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (start && c === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end === text.length || /[\t,\n]/.test(text[q.end]))) { i = q.end - 1; start = false; continue; }
+      }
+      if (c === '\t') return '\t';
+      start = c === ',' || c === '\n';
+    }
+    return ',';
+  }
+  function readQuoted(text, i) {
+    let val = '';
+    for (let j = i + 1; ;) {
+      const k = text.indexOf('"', j);
+      if (k < 0) return null;
+      val += text.slice(j, k);
+      if (text[k + 1] !== '"') return { val, end: k + 1 };
+      val += '"';
+      j = k + 2;
+    }
+  }
+  /** 엑셀은 줄바꿈·탭이 든 칸만 따옴표로 감싼다. TSV에서 짝이 안 맞는 따옴표는 글자로 본다. */
+  function splitRecords(text, d) {
+    const rows = [];
+    const errors = [];
+    const n = text.length;
+    let row = [];
+    let i = 0;
+    for (;;) {
+      let val = null;
+      if (text[i] === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end >= n || text[q.end] === d || text[q.end] === '\n')) { val = q.val; i = q.end; }
+        else if (d === ',') {
+          errors.push(err(rows.length + 1, row.length + 1, '', '따옴표(")의 짝이 맞지 않습니다'));
+          return { rows, errors };
+        }
+      }
+      if (val === null) {
+        let j = i;
+        while (j < n && text[j] !== d && text[j] !== '\n') j++;
+        val = text.slice(i, j);
+        i = j;
+      }
+      row.push(val);
+      if (i >= n) { rows.push(row); break; }
+      if (text[i] === d) { i++; continue; }
+      rows.push(row);
+      row = [];
+      if (++i >= n) break;
+    }
+    return { rows, errors };
+  }
+
+  const err = (row, col, name, message, value) => ({ row, col, name, message, value });
+  const LIMIT_ROWS = 5000, LIMIT_COLS = 200;
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const label = (s) => toAscii(String(s == null ? '' : s)).replace(/\s+/g, '').toLowerCase();
+  const short = (s) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > 24 ? a.slice(0, 23).join('') + '…' : a.join(''); };
+  const two = (n) => String(n).padStart(2, '0');
+  const PERIOD = {
+    year: { hint: '2026처럼 적어 주세요', gap: '해', parse(s) { const m = /^(\d{4})년?$/.exec(s); return m && { n: +m[1], v: +m[1] }; } },
+    quarter: { hint: '2026-Q1처럼 적어 주세요', gap: '분기', parse(s) {
+      const m = /^(\d{4})[-./년]?(?:Q([1-4])|([1-4])Q|([1-4])분기|([1-4])\/4)$/i.exec(s), k = /^(?:([1-4])Q|Q([1-4]))[-'/]?(\d{4}|\d{2})$/i.exec(s);
+      const y = m ? +m[1] : k ? +(k[3].length === 2 ? '20' + k[3] : k[3]) : 0, q = m ? +(m[2] || m[3] || m[4] || m[5]) : k ? +(k[1] || k[2]) : 0;
+      return y ? { n: y * 4 + q, v: `${y}-Q${q}` } : null; } },
+    month: { hint: '2026년 1월처럼 적어 주세요', gap: '달', parse(s) {
+      const e = /^([a-z]{3})-?(\d{2}|\d{4})$/i.exec(s), k = e ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(e[1].toLowerCase()) : -1;
+      if (k >= 0 && k % 3 === 0) s = `${e[2].length === 2 ? '20' + e[2] : e[2]}-${k / 3 + 1}`; // 엑셀은 2026-01을 날짜로 보고 Jan-26으로 바꾼다
+      const m = /^(\d{4})(?:[-./]|년)?(\d{1,2})월?\.?$/.exec(s) || /^(\d{4})[-./](\d{1,2})[-./]0?1$/.exec(s);
+      return m && +m[2] >= 1 && +m[2] <= 12 ? { n: +m[1] * 12 + +m[2], v: `${m[1]}-${two(m[2])}` } : null; } },
+    date: { hint: '2026-01-31처럼 적어 주세요', gap: '날', parse(s) {
+      const m = /^(\d{4})[-./년]?(\d{1,2})[-./월]?(\d{1,2})[일.]?$/.exec(s); if (!m) return null;
+      const t = Date.UTC(+m[1], +m[2] - 1, +m[3]), d = new Date(t);
+      return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? { n: t / 864e5, v: `${m[1]}-${two(m[2])}-${two(m[3])}` } : null; } },
+  };
+
+  /** 붙여넣은 글자 → { heads, rows }. 열 순서는 상관없고 이름으로 찾는다. */
+  function readTable(def, text, errs) {
+    const at = (row, col, name, msg, v) => errs.push(`${def.name} ${row}행 ${col}열${name ? `(${short(name)})` : ''}${v == null || v === '' ? '' : ` “${short(v)}”`}: ${msg}`);
+    const src = normalizeText(text), { rows: recs, errors } = splitRecords(src, detectDelim(src));
+    if (errors.length) { errors.forEach((e) => at(e.row, e.col, '', e.message)); return null; }
+    const all = recs.map((c, i) => ({ no: i + 1, c })).filter((r) => r.c.some((x) => x.trim() !== ''));
+    if (all.length < 2) { errs.push(`${def.name}: 첫 줄 머리글과 그 아래 자료를 함께 복사해 붙여넣으세요`); return null; }
+    if (all.length - 1 > LIMIT_ROWS) { errs.push(`${def.name}: 자료가 ${LIMIT_ROWS}행을 넘습니다`); return null; }
+    const head = all[0], width = Math.max(...all.map((r) => r.c.length));
+    if (width > LIMIT_COLS) { errs.push(`${def.name}: 열이 ${LIMIT_COLS}개를 넘습니다`); return null; }
+    const cols = new Map(), n0 = errs.length;
+    for (let i = 0; i < width; i++) {
+      const name = (head.c[i] || '').replace(/\s+/g, ' ').trim(), used = all.slice(1).find((r) => (r.c[i] || '').trim() !== '');
+      if (!name) { if (used) at(used.no, i + 1, '', '이 열에 머리글이 없습니다. 1,000처럼 쉼표가 든 숫자를 쉼표로 나눈 자료에 쓰면 이렇게 됩니다', used.c[i]); continue; }
+      if (cols.has(label(name))) at(head.no, i + 1, name, '같은 이름의 열이 두 개입니다'); else cols.set(label(name), { i, name });
+    }
+    for (const h of def.head) if (!cols.has(label(h))) errs.push(`${def.name}: “${h}” 열이 없습니다. 첫 줄 머리글을 양식과 같게 적어 주세요`);
+    const known = new Set(def.head.map(label)), extra = [...cols].filter(([k]) => !known.has(k)).map(([, c]) => c);
+    if (!def.more && extra.length) errs.push(`${def.name}: 양식에 없는 열입니다: ${extra.map((c) => short(c.name)).join(', ')}`);
+    if (def.more && !extra.length) errs.push(`${def.name}: ${def.more} 열이 하나도 없습니다`);
+    if (errs.length > n0) return null;
+    const rows = all.slice(1).map((r) => {
+      const get = (name) => { const c = cols.get(label(name)); return { raw: c ? r.c[c.i] || '' : '', at: (msg, v) => at(r.no, c ? c.i + 1 : 0, name, msg, v) }; };
+      return { get, no: r.no };
+    });
+    /* more: 양식에 정해 두지 않은 열(품목, 연도처럼 늘고 주는 것). 머리글 칸도 값처럼 읽을 수 있다. */
+    const more = extra.map((c) => ({ name: c.name, head: { raw: c.name, at: (msg, v) => at(head.no, c.i + 1, c.name, msg, v) } }));
+    return { rows, more, fail: (msg) => errs.push(`${def.name}: ${msg}`) };
+  }
+
+  /** 칸 읽기. 틀린 칸은 0으로 바꾸지 않고 오류로 모은다. */
+  const H = {
+    /** o: { min, max, int, blank(빈칸이면 null) } */
+    num(cell, o) {
+      o = o || {};
+      const p = parseNumber(cell.raw);
+      const bad = (m) => { cell.at(m, cell.raw); return NaN; };
+      if (p.kind === 'blank') return o.blank ? null : bad('빈칸입니다. 0이면 0을 적어 주세요');
+      if (p.kind === 'bad') return bad(p.hint);
+      if (p.dash) return bad('“-”로는 0인지 자료가 없는 것인지 알 수 없습니다. 0이면 0을 적어 주세요');
+      if (o.int && !Number.isInteger(p.value)) return bad('정수로 적어 주세요');
+      if (o.min != null && p.value < o.min) return bad(`${o.min} 이상이어야 합니다`);
+      if (o.max != null && p.value > o.max) return bad(`${o.max} 이하여야 합니다`);
+      return p.value;
+    },
+    /** 이름과 문구. 화면 코드가 깨지지 않게 꺾쇠와 따옴표를 비슷한 글자로 바꾼다. o: { blank, oneOf:[...] } */
+    text(cell, o) {
+      o = o || {};
+      const s = cell.raw.replace(/\s+/g, ' ').trim().replace(/[<>"'`]/g, (c) => ({ '<': '＜', '>': '＞', '"': '”', "'": '’', '`': '’' })[c]);
+      if (!s && !o.blank) { cell.at('빈칸입니다'); return ''; }
+      if (s.length > 200) cell.at('200자를 넘습니다', s);
+      if (/^(__proto__|constructor|prototype)$/.test(s)) cell.at('쓸 수 없는 이름입니다', s);
+      if (s && o.oneOf && !o.oneOf.includes(s)) cell.at(`${o.oneOf.slice(0, 12).join(', ')} 중 하나여야 합니다`, s);
+      return s;
+    },
+    /** kind: year | quarter | month | date → 2026 | '2026-Q1' | '2026-01' | '2026-01-31' */
+    period(kind, cell) {
+      const p = PERIOD[kind].parse(toAscii(cell.raw).replace(/\s+/g, ''));
+      if (!p) { cell.at(PERIOD[kind].hint, cell.raw); return kind === 'year' ? NaN : ''; }
+      return p.v;
+    },
+    /** 기간 여러 개. 오래된 것부터, 빠짐없이. gaps가 true면 빠진 기간을 허용한다. */
+    periods(kind, cells, gaps) {
+      let prev = null;
+      return cells.map((c) => {
+        const p = PERIOD[kind].parse(toAscii(c.raw).replace(/\s+/g, ''));
+        if (!p) { c.at(PERIOD[kind].hint, c.raw); return ''; }
+        if (prev !== null && p.n <= prev) c.at('오래된 것부터 차례로, 겹치지 않게 적어 주세요', c.raw);
+        else if (prev !== null && !gaps && p.n !== prev + 1) c.at(`앞줄과 이 줄 사이에 빠진 ${PERIOD[kind].gap}가 있습니다`.replace(/(분기|해)가/, '$1가').replace(/(달|날)가/, '$1이'), c.raw);
+        prev = p.n;
+        return p.v;
+      });
+    },
+    /** 줄을 이름으로 묶는다. 처음 나온 순서를 지킨다. → Map(이름 → 줄들) */
+    group(rows, name) { const m = new Map(); for (const r of rows) { const k = H.text(r.get(name)); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; },
+    /** 묶음마다 key 값의 목록이 첫 묶음과 같은지. (빠지거나 겹친 줄 찾기) → 첫 묶음의 목록 */
+    same(t, groups, keyOf, what) {
+      const es = [...groups], base = es.length ? es[0][1].map(keyOf) : [];
+      if (new Set(base).size !== base.length) t.fail(`${es[0][0]}에 같은 ${what}이(가) 두 번 있습니다`);
+      for (const [g, rs] of es.slice(1)) if (rs.map(keyOf).join('\u0001') !== base.join('\u0001')) t.fail(`${g}의 ${what} 목록이 ${es[0][0]}과(와) 다릅니다. 빠지거나 순서가 바뀐 줄이 없는지 보세요`);
+      return base;
+    },
+    /** 이진 소수 찌꺼기 제거. 12.3/100 같은 환산에 쓴다. */
+    clean: (x) => Number(Number(x).toPrecision(12)),
+  };
+
+  const cellOut = (v) => { const s = v == null ? '' : String(v); return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const toText = (rows) => rows.map((r) => r.map(cellOut).join('\t')).join('\n');
+  /** texts: { 표 id: 붙여넣은 글자 }. 비운 표는 지금 자료를 쓴다. */
+  function parse(texts, cur) {
+    const errs = [], now = PASTE.write(cur || DATA), T = {}, info = [];
+    for (const def of PASTE.tables) {
+      const own = (texts[def.id] || '').trim() !== '';
+      T[def.id] = readTable(def, own ? texts[def.id] : toText(now[def.id]), errs);
+      if (own && T[def.id]) info.push(`${def.name}: ${T[def.id].rows.length}줄${def.more ? `, ${def.more} ${T[def.id].more.length}개` : ''}`);
+      else if (!own) info.push(`${def.name}: 비워 두어 지금 자료를 그대로 씁니다`);
+    }
+    if (errs.length) return { errs, info };
+    let next;
+    try { next = PASTE.read(T, H, clone(cur || DATA)); } catch (e) { if (!errs.length) errs.push(`자료 모양이 양식과 달라 읽지 못했습니다(${e.message}). 양식을 다시 복사해 견주어 보세요`); }
+    if (errs.length) return { errs, info };
+    const odd = []; (function walk(v, p) { if (typeof v === 'number' ? !Number.isFinite(v) : v === undefined) odd.push(p); else if (v && typeof v === 'object') for (const k of Object.keys(v)) walk(v[k], p + '/' + k); })(next, '');
+    if (odd.length) errs.push('자료를 다 채우지 못했습니다. 줄이나 열이 빠지지 않았는지 보세요');
+    return { errs, info, data: next };
+  }
+  const api = { parse, toText, write: PASTE.write, H, PERIOD };
+  if (typeof module === 'object' && module && module.exports) module.exports = api;
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !document.documentElement) return;
+  window.PASTE_API = api;
+
+  // ───────── 화면 ─────────
+  let store = null, KEY = '';
+  try { store = window.sessionStorage; KEY = 'paste:' + location.pathname; } catch (e) { store = null; }
+  const page = document.documentElement.outerHTML; // 그리기 전의 원본. 저장할 때 DATA만 갈아 끼운다.
+  let mine = MINE, broken = '';
+  if (store) {
+    let s = store.getItem(KEY);
+    /* 크롬이 새로고침 직전에 쓴 sessionStorage를 드물게 잃는다(실측). 그때만 창 이름에 넘긴 사본을 쓰고, 읽으면 바로 지운다 */
+    const spare = String(window.name || '');
+    if (spare.startsWith(KEY + '\n')) {
+      window.name = '';
+      if (!s) { s = spare.slice(KEY.length + 1); try { store.setItem(KEY, s); } catch (e) { /* 이 화면에서는 그대로 쓴다 */ } }
+    }
+    if (s) try {
+      const o = JSON.parse(s);
+      for (const k of Object.keys(DATA)) delete DATA[k];
+      Object.assign(DATA, o.data); mine = { at: o.at, left: o.left || [] };
+    } catch (e) { store.removeItem(KEY); }
+  }
+  if (mine) window.addEventListener('error', (e) => { broken = broken || e.message || '알 수 없는 오류'; });
+
+  const CSS = '.pst{border:0;padding:0;background:none;max-width:1200px;margin:0 auto 14px;font-size:14px;line-height:1.6;font-weight:400;grid-column:1/-1;text-align:left;color:inherit;word-break:keep-all;overflow-wrap:anywhere}.pst *{box-sizing:border-box}.pst summary{cursor:pointer;display:inline-block;min-height:44px;padding:9px 14px;border:1px solid currentColor;border-radius:4px;font-weight:700}.pst summary:focus-visible,.pst button:focus-visible,.pst textarea:focus-visible{outline:3px solid currentColor;outline-offset:2px}.pst .in{border:1px solid currentColor;border-radius:4px;padding:14px;margin-top:8px}.pst p{margin:0 0 10px;font-size:14px}.pst .tb1{margin:0 0 16px}.pst .tb1 b{display:block;font-size:15px}.pst textarea{display:block;width:100%;height:112px;margin:6px 0 0;padding:8px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;resize:vertical}.pst button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;min-height:44px;padding:8px 14px;margin:0 8px 8px 0;cursor:pointer}.pst button:disabled{opacity:.45;cursor:default}.pst ul,.pst ol{margin:0 0 10px;padding-left:20px;font-size:14px}.pst [hidden]{display:none}@media print{.pst{display:none}}';
+  function el(tag, text, props) { const e = document.createElement(tag); if (text) e.textContent = text; return Object.assign(e, props || {}); }
+  function fileText(data, who) {
+    const js = (x) => JSON.stringify(x).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    const out = page.replace(/(\bconst\s+DATA = )[\s\S]*?(;\n(?:\/\/ DATA 끝\n)?\/\* DATA 끝 \*\/)/, (m, a, b) => a + js(data) + b).replace(/(\n\}\)\(DATA, PASTE, ).*(\);\n\/\* 붙여넣기 끝 \*\/)/, (m, a, b) => a + js(who) + b);
+    return '<!DOCTYPE html>\n' + out + '\n';
+  }
+  function mount() {
+    const names = () => PASTE.tables.map((d) => d.name);
+    const box = el('details', '', { className: 'pst' }), body = el('div', '', { className: 'in' }), areas = {};
+    document.head.append(el('style', CSS));
+    box.append(el('summary', '내 자료 넣기'), body);
+    const how = el('ol'); ['양식을 복사해 엑셀 빈 시트에 붙여넣습니다.', '숫자와 이름을 바꾸고, 머리글까지 다시 복사해 아래 칸에 붙여넣습니다.', '내용 확인을 누릅니다. 고칠 곳이 없으면 적용과 저장 단추가 켜집니다.'].forEach((x) => how.append(el('li', x)));
+    body.append(how, el('p', '자료는 이 파일 밖으로 나가지 않습니다.'));
+    const msg = el('div'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+    const say = (title, list) => { msg.replaceChildren(el('p', title)); if (list && list.length) { const u = el('ul'); list.slice(0, 12).forEach((x) => u.append(el('li', x))); if (list.length > 12) u.append(el('li', `그 밖에 ${list.length - 12}건`)); msg.append(u); } };
+    let ready = null, left = []; // left: 비워 두어 아직 가상 자료인 표
+    const reset = () => { ready = null; apply.disabled = save.disabled = true; };
+    for (const def of PASTE.tables) {
+      const d = el('div', '', { className: 'tb1' }), ta = el('textarea', '', { spellcheck: false, placeholder: '여기에 붙여넣기. 바꿀 것이 없으면 비워 두세요.' }), cp = el('button', '양식 복사', { type: 'button' });
+      ta.setAttribute('aria-label', def.name + ' 붙여넣는 칸');
+      cp.setAttribute('aria-label', def.name + ' 양식 복사');
+      cp.onclick = async () => {
+        const s = toText(PASTE.write(DATA)[def.id]);
+        try { await navigator.clipboard.writeText(s); say(`${def.name} 양식을 복사했습니다. 엑셀의 빈 시트에 붙여넣으세요.`); }
+        catch (e) { ta.value = s; ta.focus(); ta.select(); reset(); say('브라우저가 복사를 막아 칸에 양식을 넣고 선택해 두었습니다. Ctrl+C(맥은 ⌘C)를 누르세요.'); }
+      };
+      ta.oninput = reset; areas[def.id] = ta;
+      d.append(el('b', def.name), el('p', def.help), cp, ta); body.append(d);
+    }
+    const check = el('button', '내용 확인', { type: 'button' }), apply = el('button', '화면에 적용', { type: 'button', disabled: true }), save = el('button', '내 자료 담아 HTML로 저장', { type: 'button', disabled: true }), back = el('button', '가상 자료로 되돌리기', { type: 'button', hidden: !(store && store.getItem(KEY)) });
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+    check.onclick = () => {
+      reset();
+      const t = {}; for (const k of Object.keys(areas)) t[k] = areas[k].value;
+      if (!Object.values(t).some((x) => x.trim())) return say('붙여넣은 표가 없습니다.');
+      const r = parse(t);
+      if (r.errs.length) return say(`고칠 곳이 ${r.errs.length}건 있습니다. 화면은 바꾸지 않았습니다.`, r.errs);
+      ready = r.data; left = (mine ? mine.left : names()).filter((n) => !PASTE.tables.some((d) => d.name === n && (t[d.id] || '').trim())); apply.disabled = !store; save.disabled = false;
+      say(store ? '읽었습니다. 줄 수가 맞으면 적용하세요.' : '읽었습니다. 이 브라우저는 임시 저장을 막아 두어 바로 적용할 수 없습니다. HTML로 저장해 여세요.', r.info);
+    };
+    apply.onclick = () => { const s = JSON.stringify({ data: ready, at: today(), left }); try { store.setItem(KEY, s); } catch (e) { return say('자료가 커서 임시 저장을 못 했습니다. HTML로 저장해 여세요.'); } window.name = KEY + '\n' + s; location.reload(); };
+    save.onclick = () => { // .call은 화면 검사(외부 주소를 찾는 정규식)가 CSS 주소로 잘못 읽지 않게 하려는 것
+      const a = el('a', '', { href: URL.createObjectURL.call(URL, new Blob([fileText(ready || DATA, ready ? { at: today(), left } : mine)], { type: 'text/html' })), download: (document.title.replace(/[\\/:*?"<>|]/g, '_').trim() || '화면') + '.html' });
+      a.click(); setTimeout(() => URL.revokeObjectURL.call(URL, a.href), 1000);
+    };
+    back.onclick = () => { store.removeItem(KEY); location.reload(); };
+    body.append(check, apply, save, back, msg);
+    const band = document.querySelector('[data-fake]'), h1 = document.querySelector('h1');
+    if (band) band.before(box); else document.body.prepend(box);
+    /* 여백이 없는 자리에 놓이면 제목의 왼쪽 선과 위 여백에 맞춘다 */
+    const bare = typeof getComputedStyle === 'function' && (box.parentNode === document.body || box.getBoundingClientRect().top + (window.scrollY || 0) < 8);
+    const place = () => {
+      if (!bare || !h1) return;
+      const b = box.parentNode.getBoundingClientRect(), c = getComputedStyle(box.parentNode), x = Math.max(12, h1.getBoundingClientRect().left) - b.left - (parseFloat(c.paddingLeft) || 0);
+      const top = b.top + (window.scrollY || 0) + (parseFloat(c.paddingTop) || 0) < 12 ? 12 : 0;
+      for (const e of document.querySelectorAll('.pst')) e.style.cssText += `;max-width:none;padding:0;margin:${e === box ? top : 0}px ${Math.max(0, x)}px 12px`;
+    };
+    if (bare) { place(); window.addEventListener('resize', place); }
+    if (!mine) return;
+    save.disabled = false;
+    document.title = document.title.replace(/\s*[([]?가상[^)\]]*[)\]]?/, '');
+    document.head.append(el('style', '[data-fake]{display:none!important}')); // 단추를 누를 때 다시 그리는 글자까지 숨긴다
+    document.querySelectorAll('[data-fake]').forEach((e) => { e.hidden = true; });
+    const kept = MINE && !(store && store.getItem(KEY));
+    const flag = el('p', `직접 넣은 자료입니다(${mine.at} ${kept ? '저장' : '적용'}). 숫자가 맞는지는 원본과 대조하세요.${mine.left.length ? ` 비워 둔 표는 아직 지어낸 자료입니다: ${mine.left.join(', ')}.` : ''}${kept ? '' : ' 창을 닫으면 사라지니 HTML로 저장해 두세요.'}`);
+    flag.style.cssText = 'margin:8px 0 0;font-weight:700';
+    box.after(flag); flag.className = 'pst'; place();
+    const de = document.getElementById('dataErr');
+    if (de && !de.hidden && de.textContent.trim()) broken = broken || de.textContent;
+    if (broken) { box.open = true; say('이 자료로는 화면을 다 그리지 못했습니다. 자료를 고쳐 다시 넣거나 가상 자료로 되돌리세요.', [broken]); }
+  }
+  document.addEventListener('DOMContentLoaded', mount);
+})(DATA, PASTE, null);
+/* 붙여넣기 끝 */
 function checkData(D){
  const e=[],R=D.regions.length,Y=D.years.length,G=D.groups.length,n=v=>typeof v==='number'&&Number.isInteger(v)&&v>=0,num=s=>/^\d+$/.test(s.trim())?+s:NaN;
  if(Y<2||D.years.some((y,i)=>!Number.isInteger(y)||(i&&y!==D.years[i-1]+1)))e.push('years는 이어진 학년도 두 해 이상이어야 합니다.');
@@ -307,6 +710,11 @@ function makeRows(list,names,key,html){
   const b=li.firstElementChild;b.addEventListener('click',()=>{S[key]=S[key]===i?-1:i;render()});list.appendChild(li);return {li,b}})}
 const gRows=makeRows($('groups'),DATA.groups,'k',n=>`<span>${esc(n)}</span>${BAR}<span class="v"></span><span class="c"></span>`);
 const rRows=makeRows($('regions'),DATA.regions,'r',n=>`<span class="k"></span><span>${esc(n)}</span>${BAR}<span class="v"></span>`);
+/* 이름 길이에 맞춘 글자 폭 어림과 넘치는 이름 줄이기 */
+function textW(s,px){return Array.from(String(s)).reduce(function(a,c){return a+(c>'\u2000'?0.95:0.6);},0)*px;}
+/* 이름 칸은 가장 긴 이름에 맞춘다. 학년도가 많으면 표를 넓혀 밀어 보게 한다 */
+for(const [id,list,min] of [['groups',DATA.groups,128],['regions',DATA.regions,36]]){const w=Math.min(180,Math.ceil(Math.max(...list.map(s=>textW(s,15)))+4));if(w>min)$(id).setAttribute('style','--name:'+w+'px')}
+if(56+NY*36>320)$('years').setAttribute('style','min-width:'+(56+NY*36)+'px');
 function place(list,rows,order){
  const now=[...list.children];if(order.every((o,i)=>now[i]===rows[o.i].li))return;
  const f=document.activeElement;order.forEach(o=>list.appendChild(rows[o.i].li));

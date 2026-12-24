@@ -13,7 +13,7 @@ for (const x of m) {
   if (!TOPIC.includes(x.topic)) bad.push(x.slug + ': topic');
   if (!SHAPE.includes(x.shape)) bad.push(x.slug + ': shape');
   if (!x.fixed?.length) bad.push(x.slug + ': fixed 없음');
-  if (!Array.isArray(x.law_constants) || x.law_constants.some((l) => !l.name || !l.value || !l.basis || !["맞음", "틀림", "미확인", "수정함"].includes(l.verdict) || l.checked_at !== "2026-12-24" || !/^https:/.test(l.source_url))) bad.push(x.slug + ': law_constants');
+  if (!Array.isArray(x.law_constants) || x.law_constants.some((l) => !l.name || !l.value || !l.basis || !["맞음", "틀림", "미확인", "수정함", "가정"].includes(l.verdict) || l.checked_at !== "2026-12-24" || !/^https:/.test(l.source_url))) bad.push(x.slug + ': law_constants');
 }
 console.log(bad.length ? bad.join('\n') : `통과: 화면 ${m.length}개`);
 process.exit(bad.length ? 1 : 0);
