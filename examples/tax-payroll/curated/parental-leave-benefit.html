@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>육아휴직 급여·육아기 근로시간 단축 급여 계산기</title>
+<style>
+:root{--bg:#efe9e4;--field:#faf7f4;--ink:#24211f;--muted:#5d5650;--rule:#cdc3ba;--edge:#857b72;--accent:#0f5257;--on:#ffffff;--bad:#9c2419}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+main,.bar{max-width:1200px;margin:0 auto;padding:0 24px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-top:16px;padding-bottom:16px}
+h1{font-size:17px;font-weight:600;margin:0;line-height:1.4}
+.bar p{margin:0;color:var(--muted);font-size:14px;flex:1 1 auto}
+.acts{display:flex;gap:8px}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--edge);border-radius:4px;min-height:44px;padding:0 16px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--field)}
+button:disabled{color:var(--muted);border-color:var(--rule);cursor:default;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.n{white-space:nowrap}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px 48px;align-items:end;border-top:2px solid var(--ink);padding-top:24px}
+.lead{margin:0;font-size:16px}
+#total{display:block;font-size:clamp(42px,7.4vw,88px);line-height:1.1;font-weight:600;letter-spacing:-.03em;white-space:nowrap;color:var(--accent);margin:4px 0 12px}
+#total.none{font-size:26px;letter-spacing:0;color:var(--muted);white-space:normal;line-height:1.4;padding:16px 0}
+.facts{margin:0;display:flex;flex-wrap:wrap;gap:4px 24px;font-size:15px}
+.facts div{display:flex;gap:8px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;white-space:nowrap}
+form{display:grid;gap:12px}
+.f{display:grid;grid-template-columns:124px minmax(0,1fr);align-items:center;gap:2px 12px}
+.f label,.f .lb{font-size:15px}
+.f .msg{grid-column:2}
+input[type=text],select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:4px;height:44px;padding:0 12px;width:100%;min-width:0}
+input[type=text]{text-align:right}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+.unit{display:flex;align-items:center;gap:8px}
+.unit span{white-space:nowrap}
+.step button{width:44px;padding:0;flex:none;font-size:18px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+.msg:empty{display:none}
+.msg.err{color:var(--bad)}
+section{margin-top:40px}
+h2{font-size:19px;font-weight:600;margin:0 0 4px;line-height:1.4}
+.sub{margin:0 0 12px;color:var(--muted);font-size:14px}
+.band{margin-top:24px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:12px;fill:var(--muted);font-family:inherit}
+svg .g{stroke:var(--rule);stroke-width:1}
+svg .b{fill:var(--accent)}
+svg .v{fill:var(--on);font-weight:600}
+svg .capl{stroke:var(--ink);stroke-width:3}
+svg .capd{stroke:var(--edge);stroke-width:1;stroke-dasharray:3 3}
+svg .mark{fill:var(--ink);font-weight:600}
+svg .m{fill:var(--ink);font-size:13px}
+svg .ln{fill:none;stroke:var(--accent);stroke-width:2.5}
+svg .z{stroke:var(--edge);stroke-width:1}
+svg .last{fill:var(--accent);font-size:14px;font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 48px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 0 7px 16px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule);font-weight:400}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+.l{text-align:left}
+thead th{color:var(--muted);border-bottom:1px solid var(--ink);vertical-align:bottom}
+tfoot th,tfoot td{border-bottom:0;border-top:1px solid var(--ink);font-weight:600}
+.k{font-weight:600}
+.cut{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px 48px;align-items:start;border-top:1px solid var(--ink);padding-top:16px;margin-top:12px}
+.est{margin:20px 0 0;font-size:15px}
+#cutPay{display:block;font-size:34px;font-weight:600;line-height:1.25;letter-spacing:-.02em;white-space:nowrap}
+#cutPay.none{font-size:17px;color:var(--muted);letter-spacing:0;white-space:normal}
+.parts{margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:4px 16px;font-size:14px}
+.parts dt{color:var(--muted)}
+.parts dd{margin:0;text-align:right;white-space:nowrap}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
+#rTable td{vertical-align:middle;padding-top:4px;padding-bottom:4px}
+#rTable button{min-height:40px;padding:0 10px;border-color:transparent;text-decoration:underline;text-underline-offset:3px;margin-left:-10px}
+#rTable tr.on td{border-bottom:2px solid var(--accent);font-weight:600}
+#rTable tr.on button{text-decoration:none;color:var(--accent);font-weight:600;border-color:var(--accent);margin-left:0}
+.rule{margin-bottom:40px}
+.rule ul{margin:0;padding-left:18px;font-size:14px}
+.rule li{margin-bottom:6px}
+.rule table{max-width:520px}
+@media (max-width:1000px){
+ .top,.two,.cut{grid-template-columns:minmax(0,1fr)}
+ .top{align-items:start}
+}
+@media (max-width:560px){
+ main,.bar{padding-left:16px;padding-right:16px}
+ .f{grid-template-columns:104px minmax(0,1fr)}
+ .f .msg{grid-column:1/-1}
+ .acts button{padding:0 12px}
+ section{margin-top:32px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+ @page{size:A4;margin:9mm}
+ body{background:none;font-size:14px;line-height:1.4;zoom:.64;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .acts,.step button,#rTable button{border-color:transparent}
+ .acts,.step button,input[type=range]{display:none}
+ .bar{padding-top:0;padding-bottom:8px}
+ .top{grid-template-columns:minmax(0,1fr) 340px;padding-top:12px}
+ #total{font-size:64px}
+ .two{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+ .cut{grid-template-columns:300px minmax(0,1fr)}
+ section{margin-top:16px;break-inside:avoid}
+ .scroll{overflow:visible}
+ th,td{padding-top:3px;padding-bottom:3px}
+ #rTable button{min-height:0;text-decoration:none}
+}
+.demo-note{margin:0;padding:10px 16px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.5;text-align:center;word-break:keep-all}
+.demo-note b{margin-right:6px;font-size:16px}
+</style>
+</head>
+<body>
+<p class="demo-note" role="note"><b>가상 데이터</b>화면의 이름과 숫자는 모두 지어낸 값입니다. 법령·요율은 2026-12-24 기준, 신고 전 원문 확인.</p>
+<header class="bar">
+ <h1>육아휴직 급여·육아기 근로시간 단축 급여 계산기</h1>
+ <p id="src">가상 샘플 임금으로 계산 중</p>
+ <div class="acts"><button type="button" id="print">인쇄</button><button type="button" id="reset">초기화</button></div>
+</header>
+<main>
+ <div class="top">
+  <div>
+   <p class="lead" id="lead"></p>
+   <output id="total" aria-live="polite" for="wage months sy sm"></output>
+   <dl class="facts" id="facts"></dl>
+  </div>
+  <form id="form" autocomplete="off">
+   <div class="f"><label for="wage">월 통상임금</label><div class="unit"><input type="text" id="wage" inputmode="numeric" value="2,400,000" aria-describedby="wageMsg"><span>원</span></div><p class="msg" id="wageMsg" role="status"></p></div>
+   <div class="f"><label for="months">휴직 개월 수</label><div class="unit step"><button type="button" id="dec" aria-label="한 달 줄이기">−</button><input type="text" id="months" inputmode="numeric" value="12" aria-describedby="monthsMsg"><span>개월</span><button type="button" id="inc" aria-label="한 달 늘리기">+</button></div><p class="msg" id="monthsMsg" role="status"></p></div>
+   <div class="f"><span class="lb" id="startLb">휴직 시작</span><div class="pair" role="group" aria-labelledby="startLb"><select id="sy" aria-label="시작 연도"><option value="2026">2026년</option><option value="2027" selected>2027년</option><option value="2028">2028년</option></select><select id="sm" aria-label="시작 월"></select></div></div>
+  </form>
+ </div>
+
+ <div class="band" id="band"></div>
+
+ <section class="two">
+  <div>
+   <h2>월별 지급액과 누적</h2>
+   <p class="sub">매월 1일부터 말일까지 쉰 것으로 계산합니다. 세전 금액이며 단위는 원입니다.</p>
+   <div class="scroll" tabindex="0" role="region" aria-label="월별 지급액 표"><table id="mTable"><thead><tr><th scope="col">회차</th><th scope="col" class="l">달</th><th scope="col">한도 적용 전</th><th scope="col">지급액</th><th scope="col">누적</th><th scope="col">한도</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  </div>
+  <div>
+   <h2>휴직 전후 월소득</h2>
+   <p class="sub" id="incSub"></p>
+   <div id="inc-chart"></div>
+  </div>
+ </section>
+
+ <section>
+  <h2>휴직 대신 근무시간을 줄이면</h2>
+  <div class="cut">
+   <div>
+    <div class="f"><label for="before">단축 전 근무</label><div class="unit"><span>주</span><input type="text" id="before" inputmode="numeric" value="40" aria-describedby="beforeMsg"><span>시간</span></div><p class="msg" id="beforeMsg" role="status"></p></div>
+    <p style="margin:16px 0 0;display:flex;justify-content:space-between;gap:12px"><label for="after">단축 후 근무</label><output id="afterOut" for="after" class="n k"></output></p>
+    <input type="range" id="after" min="15" max="35" step="1" value="20">
+    <p class="est">고용보험에서 받는 단축 급여, 한 달<output id="cutPay" aria-live="polite" for="wage before after"></output></p>
+    <dl class="parts" id="parts"></dl>
+    <p class="msg" id="cutNote" style="margin-top:8px"></p>
+   </div>
+   <div>
+    <div class="scroll" tabindex="0" role="region" aria-label="단축 비율별 비교 표"><table id="rTable"><thead><tr><th scope="col">단축 후</th><th scope="col">단축 비율</th><th scope="col">단축 급여</th><th scope="col">회사 임금</th><th scope="col">합계</th><th scope="col">통상임금 대비</th></tr></thead><tbody></tbody></table></div>
+    <p class="msg" style="margin-top:8px">회사 임금은 줄인 시간만큼 통상임금이 깎인다고 가정한 값입니다. 시간을 누르면 왼쪽 계산이 바뀝니다.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="rule">
+  <h2>계산에 쓴 기준</h2>
+  <p class="sub">2026-12-24 기준, 신고 전 원문 확인. 고용보험법 시행령 제95조와 제104조의2를 옮겼습니다. 시행령 전체의 현행본 시행일은 <span class="n">2026. 9. 18.</span>이고, 단축 급여 상한은 <span class="n">2026. 1. 1.</span>부터 적용됩니다. 그 전에 시작한 단축도 이날 이후 남은 기간에는 새 상한을 씁니다.</p>
+  <div class="two">
+   <div class="scroll" tabindex="0" role="region" aria-label="상한과 하한 기준표"><table><thead><tr><th scope="col">구간</th><th scope="col">통상임금의</th><th scope="col">월 상한</th><th scope="col">월 하한</th></tr></thead><tbody id="ruleRows"></tbody></table></div>
+   <ul>
+    <li>단축 급여의 상한은 줄인 시간 비율을 곱하기 전 금액에 적용합니다.</li>
+    <li><b>가정:</b> 단축 급여의 하한 50만원도 비율을 곱하기 전에 적용했습니다. 최종 지급액의 하한인지는 원문으로 확정하지 못했습니다. 이 가정 때문에 급여가 50만원보다 적게 나올 수 있습니다.</li>
+    <li>단축 후 근무는 주 15~35시간이어야 합니다(남녀고용평등법 제19조의2 제3항). 단축 전 주 16~40시간은 법정 요건이 아니라 이 계산기의 입력 범위입니다.</li>
+    <li>한 달을 채우지 못한 휴직은 일수에 비례해 줄어 월 하한보다 적을 수 있습니다. 이 화면은 달을 모두 채운 것으로 계산합니다.</li>
+    <li>회사 임금과 단축 급여의 합이 통상임금을 넘으면 넘는 만큼 급여에서 뺍니다.</li>
+    <li>생후 18개월 이내 자녀의 부모 함께 육아휴직(6+6) 특례와 한부모 근로자의 높은 상한은 넣지 않았습니다. 해당하면 고용센터에 따로 확인하세요.</li>
+    <li>참고용 추정입니다. 실제 금액은 고용보험이 인정하는 통상임금과 수급 요건으로 정해집니다.</li>
+   </ul>
+  </div>
+ </section>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var LEAVE=[{to:3,pct:100,cap:2500000,name:'휴직 1~3개월째'},{to:6,pct:100,cap:2000000,name:'휴직 4~6개월째'},{to:18,pct:80,cap:1600000,name:'휴직 7개월째부터'}];
+var LEAVE_MIN=700000,CUT_CAP1=2500000,CUT_CAP2=1600000,CUT_MIN=500000,MAXM=18;
+var DEF={wage:'2,400,000',months:'12',sy:'2027',sm:'1',before:'40',after:'20'};
+var won=function(n){return n.toLocaleString('ko-KR')};
+var man=function(n){return (Math.round(n/1000)/10).toLocaleString('ko-KR',{maximumFractionDigits:1})+'만'};
+var pct=function(x){return (Math.round(x*1000)/10).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%'};
+var N=function(s){return '<span class="n">'+s+'</span>'};
+
+function parse(raw,unit){
+  var s=String(raw).replace(/[,\s]/g,'').replace(new RegExp(unit+'$'),'');
+  if(s==='')return {empty:true};
+  if(/^-\d/.test(s))return {err:'음수는 넣을 수 없습니다.'};
+  if(!/^\d+$/.test(s))return {err:'소수점 없이 숫자만 넣으세요.'};
+  return {v:Number(s)};
+}
+function readWage(){var r=parse($('wage').value,'원');
+  if(r.empty)return {msg:'통상임금을 넣으세요. 근로계약서나 급여명세서의 기본급에 매월 고정으로 받는 수당을 더하면 비슷합니다.'};
+  if(r.err)return {msg:r.err,err:1};
+  if(r.v===0)return {msg:'0원보다 큰 금액을 넣으세요.',err:1};
+  if(r.v>100000000)return {msg:'1억원 이하로 넣으세요.',err:1};
+  return {v:r.v,msg:r.v<100000?'원 단위 금액이 맞는지 확인하세요.':''};}
+function readMonths(){var r=parse($('months').value,'개월');
+  if(r.empty)return {msg:'휴직 개월 수를 넣으세요.'};
+  if(r.err)return {msg:r.err,err:1};
+  if(r.v<1||r.v>MAXM)return {msg:'1개월부터 18개월까지 넣으세요.',err:1};
+  return {v:r.v,msg:r.v>12?'12개월을 넘기려면 같은 자녀로 부모가 각각 3개월 이상 휴직했거나, 한부모이거나, 고용노동부령으로 정하는 장애아동의 부모여야 합니다(남녀고용평등법 제19조 제2항).':''};}
+function readBefore(){var r=parse($('before').value,'시간');
+  if(r.empty)return {msg:'단축 전 주 근무시간을 넣으세요.'};
+  if(r.err)return {msg:r.err,err:1};
+  if(r.v<16||r.v>40)return {msg:'16시간부터 40시간까지 넣으세요. 법정 요건이 아니라 이 계산기의 입력 범위입니다.',err:1};
+  return {v:r.v,msg:''};}
+function show(id,r){var m=$(id+'Msg');m.textContent=r.msg||'';m.className='msg'+(r.err?' err':'');if(r.err)$(id).setAttribute('aria-invalid','true');else $(id).removeAttribute('aria-invalid');}
+
+function leave(w,m,y,mo){
+  var out=[],sum=0;
+  for(var i=1;i<=m;i++){
+    var p=LEAVE[i<=3?0:i<=6?1:2],raw=Math.floor(w*p.pct/100);
+    var pay=Math.min(p.cap,Math.max(LEAVE_MIN,raw)),k=mo-1+i-1;
+    sum+=pay;
+    out.push({i:i,y:y+Math.floor(k/12),m:k%12+1,raw:raw,cap:p.cap,pay:pay,sum:sum,flag:w*p.pct>p.cap*100?'상한':w*p.pct<LEAVE_MIN*100?'하한':''});
+  }
+  return out;
+}
+function cut(w,b,a){
+  var d=b-a,h1=Math.min(d,10),h2=Math.max(0,d-10);
+  var b1=Math.min(CUT_CAP1,Math.max(CUT_MIN,w)),b2=Math.min(CUT_CAP2*10,Math.max(CUT_MIN*10,w*8));
+  var p1=Math.floor(b1*h1/b),p2=Math.floor(b2*h2/(b*10)),co=Math.floor(w*a/b);
+  var over=Math.max(0,co+p1+p2-w);
+  return {a:a,h1:h1,h2:h2,p1:p1,p2:p2,co:co,over:over,pay:p1+p2-over,sum:co+p1+p2-over,ratio:d/b,
+    f1:w>CUT_CAP1?'상한':w<CUT_MIN?'하한':'',f2:h2?(w*8>CUT_CAP2*10?'상한':w*8<CUT_MIN*10?'하한':''):''};
+}
+function L(c,x1,y1,x2,y2){return '<line class="'+c+'" x1="'+r1(x1)+'" y1="'+r1(y1)+'" x2="'+r1(x2)+'" y2="'+r1(y2)+'"/>'}
+function T(c,x,y,s,a){return '<text class="'+c+'" x="'+r1(x)+'" y="'+r1(y)+'"'+(a?' text-anchor="'+a+'"':'')+'>'+s+'</text>'}
+function r1(n){return Math.round(n*10)/10}
+
+function drawBand(rows){
+  var el=$('band');if(!rows){el.innerHTML='';return}
+  var W=Math.max(280,el.clientWidth||1152),G=32,per=[18,12,6].filter(function(n){return (W-G)/n>=48})[0]||4;
+  var cols=Math.min(per,rows.length),cw=Math.min(104,(W-G)/Math.max(cols,Math.min(per,6))),PH=W<700?120:170,TOP=24,BOT=46,GAP=18,RH=TOP+PH+BOT;
+  var nr=Math.ceil(rows.length/per),H=nr*RH+(nr-1)*GAP,s='';
+  for(var r=0;r<nr;r++){
+    var part=rows.slice(r*per,r*per+per),y0=r*(RH+GAP)+TOP+PH,xe=G+part.length*cw;
+    var Y=function(v){return y0-v/2500000*PH};
+    [0,1000000,2000000].forEach(function(t){s+=L('g',G,Y(t),xe,Y(t))+T('',G-6,Y(t)+4,t/10000,'end')});
+    if(r===0)s+=T('',0,11,'만원');
+    part.forEach(function(d,j){
+      var x=G+j*cw,y=Y(d.pay),prev=rows[d.i-2];
+      s+='<rect class="b" x="'+r1(x+.5)+'" y="'+r1(y)+'" width="'+r1(cw-1)+'" height="'+r1(y0-y)+'"/>';
+      if(d.flag==='상한'){s+=L('capl',x+.5,y-1.5,x+cw-.5,y-1.5)+T('mark',x+cw/2,y-8,'상한','middle')}
+      else{s+=L('capd',x,Y(d.cap),x+cw,Y(d.cap));if(d.flag)s+=T('mark',x+cw/2,y-6,d.flag,'middle')}
+      if(!prev||prev.pay!==d.pay||d.i===rows.length)s+=T('v',x+cw/2,y+18,man(d.pay),'middle');
+      s+=T('m',x+cw/2,y0+17,d.m+'월','middle')+T('',x+cw/2,y0+33,(j===0||d.m===1)?d.y+'년':d.i+'회차','middle');
+    });
+    s+=L('z',G,y0,xe,y0);
+  }
+  var c=rows.filter(function(d){return d.flag==='상한'}).length;
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월별 육아휴직 급여 막대그래프. '+rows.length+'개월 중 '+c+'개월이 상한에 걸림. 금액은 아래 월별 표에 있음">'+s+'</svg><p class="msg" style="margin-top:4px">'+(!c?'점선은 그 달의 상한입니다.':c===rows.length?'굵은 윗선은 상한에서 잘린 달입니다.':'굵은 윗선은 상한에서 잘린 달, 점선은 그 달의 상한입니다.')+'</p>';
+}
+function drawIncome(w,rows){
+  var el=$('inc-chart');if(!rows){el.innerHTML='';return}
+  var v=[w,w,w].concat(rows.map(function(d){return d.pay}),[w,w,w]),max=Math.max.apply(null,v);
+  var W=Math.max(280,el.clientWidth||450),G=46,TOP=30,PH=190,H=TOP+PH+26,step=[200000,500000,1000000,2000000,5000000,10000000,20000000].filter(function(s){return max/s<=5})[0];
+  var top=Math.ceil(max/step)*step,cw=(W-G)/v.length,Y=function(n){return TOP+PH-n/top*PH},s=T('',0,11,'만원');
+  for(var t=0;t<=top;t+=step)s+=L('g',G,Y(t),W,Y(t))+T('',G-6,Y(t)+4,won(t/10000),'end');
+  var x1=G+3*cw,x2=W-3*cw,p='M'+r1(G)+' '+r1(Y(v[0]));
+  v.forEach(function(n,i){p+='V'+r1(Y(n))+'H'+r1(G+(i+1)*cw)});
+  s+=L('z',x1,Y(w),x1,TOP+PH)+L('z',x2,Y(w),x2,TOP+PH)+'<path class="ln" d="'+p+'"/>';
+  s+=T('last',W,Y(w)-8,man(w)+'원','end');
+  s+=T('',G,TOP+PH+18,'휴직 전')+T('',(x1+x2)/2,TOP+PH+18,rows.length+'개월 휴직','middle')+T('',W,TOP+PH+18,'복직 후','end');
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="휴직 전 3개월, 휴직 '+rows.length+'개월, 복직 후 3개월의 월소득 선그래프">'+s+'</svg>';
+}
+function rowsFor(b){var a=[35,30,25,20,15].filter(function(x){return x<b}),c=+$('after').value;if(a.indexOf(c)<0)a.push(c);return a.sort(function(x,y){return y-x})}
+
+var state={w:null,rows:null};
+function render(){
+  var W=readWage(),M=readMonths(),B=readBefore(),w=W.v,y=+$('sy').value,mo=+$('sm').value;
+  show('wage',W);show('months',M);show('before',B);
+  $('dec').disabled=!!M.v&&M.v<=1;$('inc').disabled=!!M.v&&M.v>=MAXM;
+  $('src').textContent=isDefault()?'가상 샘플 임금으로 계산 중':'입력한 값으로 계산 중';
+  var rows=w&&M.v?leave(w,M.v,y,mo):null,tot=$('total'),tb=$('mTable').querySelector('tbody'),tf=$('mTable').querySelector('tfoot');
+  state={w:w,rows:rows};
+  tot.className=rows?'':'none';
+  if(rows){
+    var z=rows[rows.length-1],avg=Math.round(z.sum/rows.length),diff=avg-w,c=rows.filter(function(d){return d.flag==='상한'}),lost=c.reduce(function(s,d){return s+d.raw-d.cap},0),low=rows.filter(function(d){return d.flag==='하한'}).length;
+    $('lead').innerHTML=N(rows[0].y+'년 '+rows[0].m+'월')+(rows.length>1?'부터 '+N(z.y+'년 '+z.m+'월')+'까지':' 한 달')+' 받는 육아휴직 급여';
+    tot.textContent=won(z.sum)+'원';
+    $('facts').innerHTML='<div><dt>월평균</dt><dd>'+won(avg)+'원</dd></div><div><dt>상한에 걸린 달</dt><dd>'+(c.length?c.length+'개월, '+won(lost)+'원 깎임':'없음')+'</dd></div>'+(low?'<div><dt>하한으로 올려 받는 달</dt><dd>'+low+'개월</dd></div>':'');
+    $('incSub').innerHTML='휴직 중 월평균은 휴직 전보다 '+(diff?N(won(Math.abs(diff))+'원('+pct(Math.abs(diff)/w)+')')+(diff<0?' 적습니다.':' 많습니다.'):'줄지 않습니다.')+' 휴직 전후 소득은 통상임금으로 놓았습니다.'+(z.y>2026?' 2027년 이후에도 2026년 상한이 이어진다고 가정합니다.':'');
+    tb.innerHTML=rows.map(function(d){return '<tr><td>'+d.i+'</td><td class="l">'+d.y+'년 '+d.m+'월</td><td>'+won(d.raw)+'</td><td>'+won(d.pay)+'</td><td>'+won(d.sum)+'</td><td class="k">'+(d.flag||'<span aria-label="해당 없음">-</span>')+'</td></tr>'}).join('');
+    tf.innerHTML='<tr><th scope="row" colspan="3">합계</th><td>'+won(z.sum)+'</td><td></td><td></td></tr>';
+  }else{
+    $('lead').textContent='육아휴직 급여 합계';
+    tot.textContent=!w?'월 통상임금을 확인하세요':'휴직 개월 수를 확인하세요';
+    $('facts').innerHTML='';$('incSub').textContent='입력이 맞으면 그래프가 나옵니다.';
+    tb.innerHTML='<tr><td colspan="6">계산할 값이 없습니다</td></tr>';tf.innerHTML='';
+  }
+  drawBand(rows);drawIncome(w,rows);
+  // 단축 급여
+  var sl=$('after'),rt=$('rTable').querySelector('tbody'),cp=$('cutPay');
+  if(B.v){var mx=Math.min(35,B.v-1);sl.setAttribute('max',mx);if(+sl.value>mx)sl.value=mx}
+  var a=+sl.value;
+  $('afterOut').textContent='주 '+a+'시간'+(B.v?', '+pct((B.v-a)/B.v)+' 단축':'');
+  sl.setAttribute('aria-valuetext',$('afterOut').textContent);
+  if(w&&B.v){
+    var q=cut(w,B.v,a),tag=function(f){return f?' ('+f+' 적용)':''};
+    cp.className='';cp.textContent=won(q.pay)+'원';
+    $('parts').innerHTML='<dt>처음 '+q.h1+'시간분'+tag(q.f1)+'</dt><dd>'+won(q.p1)+'원</dd>'+(q.h2?'<dt>나머지 '+q.h2+'시간분'+tag(q.f2)+'</dt><dd>'+won(q.p2)+'원</dd>':'')+(q.over?'<dt>통상임금을 넘어 빼는 금액</dt><dd>−'+won(q.over)+'원</dd>':'');
+    $('cutNote').textContent='';
+    var act=document.activeElement,keep=act&&act.getAttribute&&act.getAttribute('data-a');
+    rt.innerHTML=rowsFor(B.v).map(function(h){var x=cut(w,B.v,h);return '<tr'+(h===a?' class="on"':'')+'><td><button type="button" data-a="'+h+'" aria-pressed="'+(h===a)+'">주 '+h+'시간</button></td><td>'+pct(x.ratio)+'</td><td>'+won(x.pay)+'</td><td>'+won(x.co)+'</td><td>'+won(x.sum)+'</td><td>'+pct(x.sum/w)+'</td></tr>'}).join('');
+    if(keep){var kb=rt.querySelector('[data-a="'+keep+'"]');if(kb)kb.focus()}
+  }else{
+    cp.className='none';cp.textContent=!w?'통상임금이 있어야 계산합니다':'단축 전 근무시간을 확인하세요';
+    $('parts').innerHTML='';rt.innerHTML='<tr><td colspan="6">비교할 값이 없습니다</td></tr>';
+  }
+}
+function isDefault(){for(var k in DEF)if($(k).value.replace(/,/g,'')!==DEF[k].replace(/,/g,''))return false;return true}
+function reset(){for(var k in DEF){if(k==='after')$(k).setAttribute('max','35');$(k).value=DEF[k]}render()}
+function bump(n){var m=readMonths().v;$('months').value=String(Math.min(MAXM,Math.max(1,m?m+n:1)));render()}
+
+var o='';for(var i=1;i<=12;i++)o+='<option value="'+i+'"'+(i===1?' selected':'')+'>'+i+'월</option>';$('sm').innerHTML=o;
+$('ruleRows').innerHTML=LEAVE.map(function(p){return [p.name,p.pct,p.cap,LEAVE_MIN]}).concat([['단축 주 처음 10시간분',100,CUT_CAP1,CUT_MIN],['단축 나머지 시간분',80,CUT_CAP2,CUT_MIN]]).map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'%</td><td>'+won(r[2]/10000)+'만원</td><td>'+won(r[3]/10000)+'만원</td></tr>'}).join('');
+['wage','months','before','after'].forEach(function(k){$(k).addEventListener('input',render)});
+['sy','sm'].forEach(function(k){$(k).addEventListener('change',render)});
+$('wage').addEventListener('blur',function(){var r=parse($('wage').value,'원');if(r.v)$('wage').value=won(r.v)});
+$('months').addEventListener('keydown',function(e){if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();bump(e.key==='ArrowUp'?1:-1)}});
+$('dec').addEventListener('click',function(){bump(-1)});$('inc').addEventListener('click',function(){bump(1)});
+$('rTable').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b){$('after').value=b.getAttribute('data-a');render()}});
+$('form').addEventListener('submit',function(e){e.preventDefault()});
+$('reset').addEventListener('click',reset);$('print').addEventListener('click',function(){window.print()});
+var tm;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){drawBand(state.rows);drawIncome(state.w,state.rows)},120)});
+window.__calc={leave:leave,cut:cut,parse:parse};
+reset();
+})();
+</script>
+</body>
+</html>

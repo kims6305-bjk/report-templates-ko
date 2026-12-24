@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴직급여·확정급여채무 민감도 미리보기</title>
+<style>
+:root{
+  --bg:#e6e2da; --paper:#efece6; --line:#cfc8bc; --line-strong:#a79f91;
+  --ink:#24211d; --ink-2:#5a544b; --ink-3:#6f685d;
+  --accent:#9a6512; --bad:#a32b1f; --accent-ink:#6e4709;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;word-break:keep-all}
+.num,td,th,output,input{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+header{padding:20px 28px 14px;border-bottom:2px solid var(--ink);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+header h1{font-size:20px;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--ink-2);font-size:14px}
+.tag{font-size:12px;border:1px solid var(--line-strong);padding:1px 6px;color:var(--ink-2)}
+main{display:grid;grid-template-columns:280px minmax(0,1fr);gap:0;align-items:start}
+aside{padding:18px 22px 24px 28px;border-right:1px solid var(--line)}
+aside h2,section h2{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--ink-2);margin:0 0 10px;text-transform:none}
+.field{display:grid;grid-template-columns:1fr 96px;align-items:center;gap:6px;padding:7px 0;border-bottom:1px dotted var(--line)}
+.field label{font-size:14px}
+.field small{display:block;color:var(--ink-3);font-size:12px}
+.field input,.field select{width:96px;height:34px;padding:4px 8px;text-align:right;font:inherit;font-size:15px;background:var(--paper);border:1px solid var(--line-strong);color:var(--ink);border-radius:2px}
+.field input:focus,.field select:focus,button:focus-visible,td.cell:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grp{margin-top:18px}
+button{font:inherit;font-size:14px;height:36px;padding:0 14px;background:transparent;border:1px solid var(--ink);color:var(--ink);cursor:pointer;border-radius:2px;margin-top:18px}
+button:hover{background:var(--paper)}
+.method{margin-top:18px;font-size:12.5px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:12px}
+.method code{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--ink);background:var(--paper);padding:6px 8px;margin:6px 0;white-space:normal}
+.right{padding:18px 28px 24px}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 28px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.hero .lbl{font-size:13px;color:var(--ink-2)}
+.hero .big{font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.hero .big span{font-size:18px;font-weight:600;margin-left:4px}
+.hero .delta{font-size:17px;font-weight:600;white-space:nowrap}
+.hero .side{font-size:13px;color:var(--ink-2)}
+.hero .side b{color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse}
+table.heat{min-width:640px;width:100%}
+.heat th{font-size:12.5px;font-weight:600;color:var(--ink-2);padding:6px 8px;white-space:nowrap}
+.heat thead th{text-align:center;border-bottom:1px solid var(--line-strong)}
+.heat tbody th{text-align:right;border-right:1px solid var(--line-strong)}
+.heat .corner{text-align:left;font-weight:400;color:var(--ink-3);font-size:12px}
+td.cell{padding:0;border:2px solid var(--bg);cursor:pointer;height:64px;text-align:center;vertical-align:middle;min-width:104px}
+td.cell .p{display:block;font-size:17px;font-weight:700;white-space:nowrap}
+td.cell .a{display:block;font-size:12px;white-space:nowrap;opacity:.85}
+td.cell.base{box-shadow:inset 0 0 0 1px var(--ink)}
+td.cell.sel{box-shadow:inset 0 0 0 3px var(--ink)}
+.axis{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2);margin:8px 0 0}
+.legend{display:flex;align-items:center;gap:8px}
+.legend .bar{display:flex;height:10px}
+.legend .bar i{display:block;width:22px;height:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:22px}
+table.sc{width:100%;min-width:420px;font-size:14px}
+.sc th,.sc td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.sc th{font-size:12.5px;color:var(--ink-2);font-weight:600;text-align:right;border-bottom:1px solid var(--line-strong)}
+.sc th:first-child,.sc td:first-child{text-align:left}
+.sc td{text-align:right}
+.notice{border-left:3px solid var(--accent);padding:8px 12px;background:var(--paper);font-size:13px;color:var(--ink-2)}
+.notice b{color:var(--ink)}
+footer{border-top:2px solid var(--ink);padding:16px 28px 28px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}
+footer ol{margin:0;padding-left:20px}
+footer li{margin:0 0 6px;font-size:15px}
+footer li b{font-weight:700}
+.err{color:var(--bad);font-size:12px;grid-column:1/-1}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  aside{border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  .right{padding:16px}
+  header{padding:16px}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  footer{grid-template-columns:minmax(0,1fr);padding:16px}
+  .hero .big{font-size:36px}
+}
+.demo-note{margin:0;padding:10px 16px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.5;text-align:center;word-break:keep-all}
+.demo-note b{margin-right:6px;font-size:16px}
+</style>
+</head>
+<body>
+<p class="demo-note" role="note"><b>가상 데이터</b>화면의 이름과 숫자는 모두 지어낸 값입니다.</p>
+<header>
+  <h1>확정급여채무 민감도 미리보기</h1>
+  <p>할인율·임금상승률을 움직였을 때 DBO가 얼마나 변하는지 계리평가 전에 간이로 봅니다.</p>
+  <span class="tag">가상 샘플</span>
+</header>
+
+<main>
+<aside aria-label="가정 입력">
+  <h2>기준 가정</h2>
+  <div class="field"><label for="dbo">확정급여채무<small>억 원</small></label><input id="dbo" type="number" step="0.1" min="0.1"></div>
+  <div class="field"><label for="r">할인율<small>연 %</small></label><input id="r" type="number" step="0.05" min="0" max="15"></div>
+  <div class="field"><label for="g">임금상승률<small>연 %</small></label><input id="g" type="number" step="0.05" min="0" max="15"></div>
+  <div class="field"><label for="d">듀레이션<small>년 (가중평균만기)</small></label><input id="d" type="number" step="0.5" min="0.5" max="40"></div>
+  <div class="field"><label for="svc">평균 근속<small>년</small></label><input id="svc" type="number" step="0.5" min="0" max="45"></div>
+  <div class="grp">
+    <h2>시나리오 간격</h2>
+    <div class="field"><label for="step">변동폭<small>%p, 한 칸</small></label>
+      <select id="step"><option value="0.25">0.25</option><option value="0.5">0.5</option><option value="1">1.0</option></select></div>
+  </div>
+  <div class="err" id="err" role="alert"></div>
+  <button id="reset" type="button">샘플 초기화</button>
+  <div class="method">
+    <b>계산 방식 (간이 근사)</b>
+    <code>DBO' = DBO × [ ((1+g')/(1+g)) ÷ ((1+r')/(1+r)) ]^D</code>
+    급여 현금흐름이 듀레이션 D 시점에 한 번 지급된다고 보고 할인·임금상승 효과를 같은 기간에 적용합니다. 비교용 1차 근사 <span class="nw">ΔDBO ≈ −D × Δr ÷ (1+r)</span> 값은 표에 따로 둡니다.
+  </div>
+</aside>
+
+<section class="right" aria-label="민감도 결과">
+  <div class="hero">
+    <div>
+      <div class="lbl" id="heroLbl">선택 시나리오 채무</div>
+      <div class="big" id="heroBig">—</div>
+    </div>
+    <div>
+      <div class="lbl">기준 대비</div>
+      <div class="delta" id="heroDelta">—</div>
+    </div>
+    <div class="side" id="heroSide"></div>
+  </div>
+
+  <h2>가정 조합 히트맵 · 셀 = 기준 대비 증감률 (아래 줄은 증감액)</h2>
+  <div class="scroll"><table class="heat" id="heat" aria-label="할인율과 임금상승률 조합별 채무 증감률"></table></div>
+  <div class="axis">
+    <span>세로 = 할인율, 가로 = 임금상승률. 셀을 누르면 위 숫자가 바뀝니다.</span>
+    <span class="legend">채무 감소<span class="bar" id="lg"></span>채무 증가</span>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>단일 가정 ±변동</h2>
+      <div class="scroll"><table class="sc" id="sc"></table></div>
+    </div>
+    <div>
+      <h2>고지</h2>
+      <p class="notice"><b>간이 추정입니다.</b> 단일 듀레이션 지수 근사라 실제 계리평가(예측단위적립방식, 연령·근속별 현금흐름, 퇴직률·사망률)와 차이가 납니다. 숫자는 가상 샘플이며 경영진 설명용 방향·크기 확인에만 씁니다.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div>
+    <h2 style="font-size:13px;color:var(--ink-2);margin:0 0 8px">해석 (자동 생성)</h2>
+    <ol id="interp"></ol>
+  </div>
+  <div class="side" style="font-size:13px;color:var(--ink-2)" id="ctx"></div>
+</footer>
+
+<script>
+(function(){
+  var SAMPLE={dbo:20,r:4.0,g:3.5,d:8,svc:11,step:0.5};
+  var $=function(id){return document.getElementById(id)};
+  var ids=['dbo','r','g','d','svc','step'];
+  var sel={i:3,j:2}; // 할인율 +1칸, 임금 0
+
+  function dboAt(dbo,r,g,d,r2,g2){
+    return dbo*Math.pow(((1+g2/100)/(1+g/100))/((1+r2/100)/(1+r/100)),d);
+  }
+  function dur1(dbo,r,d,dr){ return dbo*(-d*(dr/100)/(1+r/100)); }
+
+  var MINUS='\u2212';
+  function sgn(x,s){ if(Math.abs(x)<5e-10) return s; return (x>0?'+':MINUS)+s; }
+  function fmtPct(x){ var a=Math.abs(x); if(a<0.05) return '±0%'; return sgn(x,a.toFixed(1)+'%'); }
+  function absMan(x){ return Math.abs(Math.round(x*100)).toLocaleString('ko-KR')+'백만 원'; }
+  function dir(x){ return x<0?'줄어':'늘어'; }
+  function fmtEok(x){ return x.toFixed(2); }
+  function fmtMan(x){ // 억원 → 백만원
+    var m=Math.round(x*100); if(m===0) return '±0백만 원';
+    return (m>0?'+':MINUS)+Math.abs(m).toLocaleString('ko-KR')+'백만 원';
+  }
+  function fmtPp(x){ if(x===0) return '기준'; return (x>0?'+':MINUS)+Math.abs(x).toFixed(2).replace(/0$/,'')+'%p'; }
+
+  function read(){
+    var v={};
+    v.dbo=parseFloat($('dbo').value); v.r=parseFloat($('r').value); v.g=parseFloat($('g').value);
+    v.d=parseFloat($('d').value); v.svc=parseFloat($('svc').value); v.step=parseFloat($('step').value);
+    var bad=[];
+    if(!(v.dbo>0&&v.dbo<=100000)) bad.push('확정급여채무는 0보다 크고 100,000억 원 이하여야 합니다');
+    if(!(v.r>=0&&v.r<=15)) bad.push('할인율은 0~15%');
+    if(!(v.g>=0&&v.g<=15)) bad.push('임금상승률은 0~15%');
+    if(!(v.d>0&&v.d<=40)) bad.push('듀레이션은 0년 초과 40년 이하');
+    if(!(v.svc>=0&&v.svc<=45)) bad.push('평균 근속은 0~45년');
+    v.bad=bad; return v;
+  }
+
+  function cellStyle(t){ // t: -1(감소 최대) .. +1(증가 최대). 단일 오커 색상, 명도만 변화
+    var L=t>=0? 80-38*t : 80+15*(-t);
+    var S=t>=0? 52+18*t : 52-30*(-t);
+    var fg=L<58?'#fbf7ef':'#24211d';
+    return {bg:'hsl(38,'+S.toFixed(0)+'%,'+L.toFixed(1)+'%)',fg:fg};
+  }
+
+  function compute(v){
+    var offs=[-2,-1,0,1,2], grid=[];
+    for(var i=0;i<5;i++){ grid.push([]);
+      for(var j=0;j<5;j++){
+        var r2=v.r+offs[i]*v.step, g2=v.g+offs[j]*v.step;
+        var val=(r2<0||g2<0)?null:dboAt(v.dbo,v.r,v.g,v.d,r2,g2);
+        grid[i].push({dr:offs[i]*v.step,dg:offs[j]*v.step,r2:r2,g2:g2,val:val,
+          chg: val==null?null:val-v.dbo, pct: val==null?null:(val/v.dbo-1)*100});
+      }}
+    return grid;
+  }
+
+  function render(){
+    var v=read();
+    $('err').textContent=v.bad.join(' · ');
+    if(v.bad.length){ // 잘못된 입력이면 이전 결과를 남기지 않는다
+      ['heat','sc','interp','ctx','heroSide'].forEach(function(id){ $(id).innerHTML=''; });
+      $('heroLbl').textContent='선택 시나리오 채무'; $('heroBig').textContent='—'; $('heroDelta').textContent='입력을 고치면 계산합니다';
+      return;
+    }
+    var grid=compute(v), maxAbs=0;
+    if(grid[sel.i][sel.j].val==null) sel={i:2,j:2};
+    grid.forEach(function(row){row.forEach(function(c){ if(c.pct!=null) maxAbs=Math.max(maxAbs,Math.abs(c.pct)); });});
+    if(maxAbs===0) maxAbs=1;
+
+    var h='<thead><tr><th class="corner">할인율 \\ 임금상승률</th>';
+    grid[0].forEach(function(c){ h+='<th>'+c.g2.toFixed(2)+'%<br><span style="font-weight:400">'+fmtPp(c.dg)+'</span></th>'; });
+    h+='</tr></thead><tbody>';
+    grid.forEach(function(row,i){
+      h+='<tr><th>'+row[0].r2.toFixed(2)+'%<br><span style="font-weight:400">'+fmtPp(row[0].dr)+'</span></th>';
+      row.forEach(function(c,j){
+        if(c.val==null){ h+='<td class="cell" style="background:var(--paper);color:var(--ink-3)">—</td>'; return; }
+        var st=cellStyle(c.pct/maxAbs);
+        var cls='cell'+(i===2&&j===2?' base':'')+(i===sel.i&&j===sel.j?' sel':'');
+        h+='<td class="'+cls+'" tabindex="0" data-i="'+i+'" data-j="'+j+'" style="background:'+st.bg+';color:'+st.fg+'"'+
+          ' aria-label="할인율 '+c.r2.toFixed(2)+'%, 임금상승률 '+c.g2.toFixed(2)+'%: '+fmtPct(c.pct)+'">'+
+          '<span class="p">'+(i===2&&j===2?'기준':fmtPct(c.pct))+'</span><span class="a">'+(i===2&&j===2?fmtEok(c.val)+'억':fmtMan(c.chg))+'</span></td>';
+      });
+      h+='</tr>';
+    });
+    $('heat').innerHTML=h+'</tbody>';
+
+    var lg=''; for(var k=-4;k<=4;k++){ lg+='<i style="background:'+cellStyle(k/4).bg+'"></i>'; } $('lg').innerHTML=lg;
+
+    var c=grid[sel.i][sel.j];
+    var parts=[]; if(c.dr) parts.push('할인율 '+fmtPp(c.dr)); if(c.dg) parts.push('임금상승률 '+fmtPp(c.dg));
+    $('heroLbl').textContent=parts.length? parts.join(' · ')+' 시 채무' : '기준 채무';
+    $('heroBig').innerHTML=fmtEok(c.val)+'<span>억 원</span>';
+    $('heroDelta').textContent=(sel.i===2&&sel.j===2)?'기준 시나리오':fmtMan(c.chg)+' ('+fmtPct(c.pct)+')';
+    $('heroSide').innerHTML='기준 채무 <b class="nw">'+fmtEok(v.dbo)+'억 원</b><br>할인율 <b class="nw">'+c.r2.toFixed(2)+'%</b> · 임금상승률 <b class="nw">'+c.g2.toFixed(2)+'%</b>';
+
+    var s=v.step, rows=[
+      ['할인율 +'+s+'%p',v.r+s,v.g,s],['할인율 '+MINUS+s+'%p',v.r-s,v.g,-s],
+      ['임금상승률 +'+s+'%p',v.r,v.g+s,0],['임금상승률 '+MINUS+s+'%p',v.r,v.g-s,0]];
+    var t='<thead><tr><th>시나리오</th><th>채무(억 원)</th><th>증감액</th><th>증감률</th><th>1차 근사</th></tr></thead><tbody>';
+    var res=[];
+    rows.forEach(function(rw){
+      if(rw[1]<0||rw[2]<0){ t+='<tr><td>'+rw[0]+'</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>'; res.push(null); return; }
+      var val=dboAt(v.dbo,v.r,v.g,v.d,rw[1],rw[2]), ch=val-v.dbo;
+      var ap= rw[3]!==0 ? fmtPct(dur1(v.dbo,v.r,v.d,rw[3])/v.dbo*100) : fmtPct(v.d*(s/100)*(rw[2]>v.g?1:-1)/(1+v.g/100)*100);
+      res.push({val:val,ch:ch,pct:(val/v.dbo-1)*100});
+      t+='<tr><td>'+rw[0]+'</td><td>'+fmtEok(val)+'</td><td>'+fmtMan(ch)+'</td><td>'+fmtPct((val/v.dbo-1)*100)+'</td><td>'+ap+'</td></tr>';
+    });
+    $('sc').innerHTML=t+'</tbody>';
+
+    var L=[];
+    if(res[0]&&res[1]){
+      L.push('할인율이 <b class="nw">'+s+'%p</b> 오르면 채무는 <b class="nw">'+absMan(res[0].ch)+'('+fmtPct(res[0].pct)+')</b> '+dir(res[0].ch)+'들고, 내리면 <b class="nw">'+absMan(res[1].ch)+'('+fmtPct(res[1].pct)+')</b> '+dir(res[1].ch)+'납니다.');
+      var asym=Math.round((res[1].ch+res[0].ch)*100);
+      if(asym>0) L.push('같은 폭이라도 할인율 하락 쪽 증가액이 상승 쪽 감소액보다 <b class="nw">'+Math.abs(asym).toLocaleString('ko-KR')+'백만 원</b> 큽니다(볼록성).');
+    }
+    if(res[2]&&res[3]) L.push('임금상승률이 <b class="nw">'+s+'%p</b> 오르면 <b class="nw">'+absMan(res[2].ch)+'('+fmtPct(res[2].pct)+')</b> 늘고, 내리면 <b class="nw">'+absMan(res[3].ch)+'('+fmtPct(res[3].pct)+')</b> 줄어듭니다.');
+    var worst=grid[1][3];
+    if(worst.val!=null) L.push('두 가정이 함께 불리하게 움직이면(할인율 '+MINUS+s+'%p, 임금 +'+s+'%p) 채무는 <b class="nw">'+fmtEok(worst.val)+'억 원</b>으로 기준보다 <b class="nw">'+absMan(worst.chg)+'('+fmtPct(worst.pct)+')</b> 많아집니다.');
+    $('interp').innerHTML=L.map(function(x){return '<li>'+x+'</li>';}).join('');
+    $('ctx').innerHTML='입력: 채무 <span class="nw">'+fmtEok(v.dbo)+'억 원</span>, 할인율 <span class="nw">'+v.r.toFixed(2)+'%</span>, 임금상승률 <span class="nw">'+v.g.toFixed(2)+'%</span>, 듀레이션 <span class="nw">'+v.d+'년</span>, 평균 근속 <span class="nw">'+v.svc+'년</span>.'+
+      (v.d>v.svc&&v.svc>0?' 듀레이션이 평균 근속보다 깁니다. 입력을 다시 확인하십시오.':'')+' 저장되지 않습니다.';
+  }
+
+  function reset(){ ids.forEach(function(k){ $(k).value= k==='step'? String(SAMPLE.step) : SAMPLE[k]; }); sel={i:3,j:2}; render(); }
+
+  ids.forEach(function(k){ $(k).addEventListener('input',render); $(k).addEventListener('change',render); });
+  $('reset').addEventListener('click',reset);
+  function pick(e){ var td=e.target.closest('td.cell[data-i]'); if(!td) return; sel={i:+td.dataset.i,j:+td.dataset.j}; render();
+    var n=document.querySelector('td.cell[data-i="'+sel.i+'"][data-j="'+sel.j+'"]'); if(n) n.focus(); }
+  $('heat').addEventListener('click',pick);
+  $('heat').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(e); } });
+
+  if(typeof window!=='undefined') window.__calc={dboAt:dboAt,compute:compute};
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전표 이상징후 룰 체크</title>
+<style>
+:root{
+  --bg:#15181c;
+  --panel:#1b1f24;
+  --raise:#22272d;
+  --line:#2d333b;
+  --line-soft:#252a31;
+  --text:#e7e5df;
+  --muted:#9ba2aa;
+  --faint:#949ca5;
+  --field:#737c87;
+  --bad:#f0958b;
+  --accent:#e0a526;
+  --accent-ink:#15181c;
+  --accent-tint:rgba(224,165,38,.08);
+  --accent-line:rgba(224,165,38,.55);
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"D2Coding",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:20px;font-weight:600}
+.top .scope{color:var(--muted);font-size:13px}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:1px 7px;border-radius:3px;white-space:nowrap}
+
+.summary{display:flex;align-items:flex-end;gap:40px;flex-wrap:wrap;padding:20px 24px 18px;border-bottom:1px solid var(--line)}
+.hero{display:flex;align-items:baseline;gap:10px}
+.hero .big{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:56px;line-height:1;font-weight:500;color:var(--accent)}
+.hero .of{font-family:var(--mono);color:var(--muted);font-size:18px;white-space:nowrap}
+.hero .lbl{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+.stat{min-width:0}
+.stat dt{color:var(--muted);font-size:13px;margin-bottom:2px}
+.stat dd{margin:0;font-size:17px}
+.stat dl{margin:0}
+.stats{display:flex;gap:32px;flex-wrap:wrap;margin:0}
+.stats>div{min-width:0}
+.summary .note{margin:0 0 0 auto;color:var(--text);font-size:14px;max-width:320px}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 160px)}
+.rules{border-right:1px solid var(--line);padding:18px 20px 24px;background:var(--panel)}
+.rules h2,.ledger h2{font-size:13px;font-weight:600;margin:0 0 12px;color:var(--muted)}
+.rule{padding:8px 0 12px;border-top:1px solid var(--line-soft)}
+.rule:first-of-type{border-top:0;padding-top:4px}
+.rule-head{position:relative;min-height:40px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.rule-head input{position:absolute;opacity:0;width:1px;height:1px}
+.sw{flex:none;width:30px;height:16px;border-radius:8px;background:var(--line);box-shadow:0 0 0 1px var(--field);position:relative;transition:background .12s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--muted);transition:transform .12s,background .12s}
+.rule-head input:checked + .sw{background:var(--accent-line)}
+.rule-head input:checked + .sw::after{transform:translateX(14px);background:var(--accent)}
+.rule-head input:focus-visible + .sw{outline:2px solid var(--accent);outline-offset:2px}
+.rule-name{font-weight:600;font-size:14px}
+.rule-desc{margin:0 0 8px 40px;color:var(--muted);font-size:13px}
+.rule-figs{margin-left:40px;display:flex;gap:14px;font-size:13px}
+.rule-figs .cnt{color:var(--text)}
+.rule.off .rule-name,.rule.off .rule-figs{color:var(--faint)}
+.rule.off .rule-figs .cnt{color:var(--faint)}
+.limit{margin:8px 0 8px 40px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:var(--muted)}
+.limit input{width:120px;background:var(--bg);color:var(--text);border:1px solid var(--field);border-radius:3px;min-height:40px;padding:4px 8px;font:14px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.limit input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.limit input[aria-invalid="true"]{border-color:var(--bad)}
+.limit .err{flex-basis:100%;color:var(--bad)}
+.limit .err:empty{display:none}
+.rules .foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line-soft);color:var(--faint);font-size:12px}
+
+.ledger{padding:18px 24px 32px;min-width:0}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.bar h2{margin:0}
+.seg{display:inline-flex;border:1px solid var(--field);border-radius:3px;overflow:hidden}
+.seg button{background:transparent;color:var(--muted);border:0;padding:4px 12px;font:14px var(--sans);cursor:pointer;min-height:40px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--field)}
+.seg button:focus-visible{outline-offset:-3px}
+.seg button[aria-pressed="true"]{background:var(--line);color:var(--text);font-weight:600}
+.dl{margin-left:auto;background:var(--accent);color:var(--accent-ink);border:0;border-radius:3px;padding:8px 16px;font:600 14px var(--sans);cursor:pointer;min-height:40px;white-space:nowrap}
+.dl:disabled{background:var(--line);color:var(--faint);cursor:not-allowed}
+.dl-note{color:var(--muted);font-size:13px;white-space:nowrap}
+.paste{margin-bottom:12px;border:1px solid var(--line);border-radius:3px}
+.paste summary{padding:8px 12px;min-height:40px;line-height:24px;cursor:pointer;color:var(--text)}
+.paste-in{padding:4px 12px 12px;display:grid;gap:8px}
+.paste-in>*{min-width:0}
+.paste-in p{margin:0;color:var(--muted);font-size:13px}
+.paste-in label{font-weight:600}
+.paste textarea{width:100%;min-height:112px;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--field);border-radius:3px;padding:8px;font:14px/1.5 var(--mono);white-space:pre;overflow:auto}
+.paste textarea[aria-invalid="true"]{border-color:var(--bad)}
+.paste-act{display:flex;flex-wrap:wrap;gap:8px}
+.ghost{background:transparent;color:var(--text);border:1px solid var(--field);border-radius:3px;padding:8px 16px;font:14px var(--sans);min-height:40px;cursor:pointer}
+.paste-in .paste-msg{color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
+.paste-in .paste-msg.bad{color:var(--bad)}
+.paste-msg:empty{display:none}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap;border-bottom:1px solid var(--line)}
+th.r,td.r{text-align:right}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.hit{background:var(--accent-tint)}
+tbody tr.hit td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+td.memo{min-width:128px;color:var(--text)}
+td.memo .none{color:var(--faint)}
+td.acct{white-space:nowrap}
+td.who{color:var(--muted)}
+.badges{display:grid;gap:4px;min-width:200px;margin:0;padding:0;list-style:none}
+.badge{color:var(--accent);font-weight:600;white-space:nowrap;margin-right:4px}
+.why{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.nb{white-space:nowrap}
+.rev{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:-8px 0;cursor:pointer;white-space:nowrap}
+.rev input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+tbody tr.hit.done{background:transparent}
+tbody tr.hit.done td:first-child{box-shadow:inset 3px 0 0 var(--field)}
+tr.done .badge{color:var(--muted)}
+.clean{color:var(--faint);font-size:12px}
+.empty td{padding:28px 10px;color:var(--muted);text-align:center}
+.legend{margin-top:10px;color:var(--faint);font-size:12px}
+
+@media (max-width:1100px){
+  .layout{grid-template-columns:1fr}
+  .rules{border-right:0;border-bottom:1px solid var(--line)}
+  .summary{gap:20px}
+  .summary .note{margin-left:0}
+  .hero .big{font-size:44px}
+  .ledger,.top,.summary{padding-left:16px;padding-right:16px}
+  .dl{margin-left:0}
+}
+@media (max-width:640px){
+  .summary{gap:16px 24px;padding-top:16px;padding-bottom:16px}
+  .stats{gap:12px 24px}
+  .rules{padding:16px}
+  .rule{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .rule-head{grid-row:1;grid-column:1}
+  .rule-figs{grid-row:1;grid-column:2;margin-left:0;gap:8px}
+  .rule-desc,.limit{grid-column:1/-1}
+  .limit input,.paste textarea{font-size:16px}
+  .seg{display:flex;width:100%}
+  .seg button{flex:1 1 0;padding:4px 8px}
+  .dl-note{flex:1 1 100%}
+  .dl{width:100%}
+  .tablewrap{overflow:visible;border-left:0;border-right:0;border-radius:0}
+  table,tbody{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 8px 12px 12px;border-bottom:1px solid var(--line)}
+  tbody tr:last-child{border-bottom:0}
+  tbody td{display:block;padding:0;border:0;min-width:0}
+  tbody tr.hit{box-shadow:inset 3px 0 0 var(--accent)}
+  tbody tr.hit.done{box-shadow:inset 3px 0 0 var(--field)}
+  tbody tr.hit td:first-child,tbody tr.hit.done td:first-child{box-shadow:none}
+  td.c-no,td.c-acct,td.c-user{white-space:normal;overflow-wrap:anywhere}
+  .c-no{grid-area:1/1}.c-amt{grid-area:1/2;font-weight:600}
+  .c-acct{grid-area:2/1}.c-user{grid-area:2/2;text-align:right}
+  .c-memo{grid-area:3/1/4/3}
+  .c-date{grid-area:4/1}.c-ent{grid-area:4/2}
+  .c-date,.c-ent{color:var(--muted);font-size:13px}
+  .c-date::before{content:"전표일 "}.c-ent::before{content:"입력 "}
+  .c-why{grid-area:5/1/6/3}.c-rev{grid-area:6/1/7/3}
+  .rev{margin:0}
+  .badges{min-width:0}
+  tbody tr:not(.hit) .c-why,tbody tr:not(.hit) .c-rev{display:none}
+  tbody tr.empty{display:block}
+  .empty .c-none{display:block;padding:16px 0}
+}
+@media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+.virtual-data{margin:12px 24px;padding:8px 12px;border:2px solid currentColor;font-size:15px;font-weight:700;line-height:1.5}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>전표 이상징후 룰 체크</h1>
+  <span class="scope" id="scope">2026년 12월 1일~16일 입력분</span>
+  <span class="tag" id="srcTag">가상 샘플 30건 · 실제 거래 아님</span>
+</header>
+<p class="virtual-data" role="note">가상 데이터 · 전표, 금액, 사번은 모두 지어낸 값입니다</p>
+
+<section class="summary" aria-label="점검 결과">
+  <div class="hero">
+    <div>
+      <span class="lbl">적발 전표</span>
+      <span class="big" id="hitCount">0</span>
+    </div>
+    <span class="of" id="hitOf">/ 30건</span>
+  </div>
+  <dl class="stats">
+    <div class="stat"><dt>적발 금액 합계</dt><dd class="num" id="hitSum">0원</dd></div>
+    <div class="stat"><dt>전체 금액 대비</dt><dd class="num" id="hitShare">0%</dd></div>
+    <div class="stat"><dt>켜진 룰</dt><dd class="num" id="ruleOn">4 / 4</dd></div>
+    <div class="stat"><dt>확인 완료</dt><dd class="num" id="revCount">0 / 0</dd></div>
+  </dl>
+  <p class="note" id="note" aria-live="polite"></p>
+</section>
+
+<div class="layout">
+  <aside class="rules" aria-label="적발 룰">
+    <h2>룰</h2>
+    <div id="ruleList"></div>
+    <p class="foot">한 전표가 여러 룰에 걸리면 룰마다 한 번씩 셉니다. 상단 건수는 전표 기준이라 룰별 합보다 작을 수 있습니다. 공휴일은 판정하지 않으며, 적발은 부정이나 오류의 확정이 아니라 증빙을 볼 대상입니다(참고용).</p>
+  </aside>
+
+  <main class="ledger">
+    <div class="bar">
+      <h2>전표</h2>
+      <div class="seg" role="group" aria-label="보기">
+        <button type="button" data-view="all" aria-pressed="true">전체</button>
+        <button type="button" data-view="hit" aria-pressed="false">적발만</button>
+        <button type="button" data-view="todo" aria-pressed="false">미확인</button>
+      </div>
+      <span class="dl-note" id="dlNote"></span>
+      <button type="button" class="dl" id="dlBtn">CSV 내려받기</button>
+    </div>
+    <details class="paste" id="paste">
+      <summary>내 전표 붙여넣기</summary>
+      <div class="paste-in">
+        <p id="pasteHelp">엑셀에서 전표번호, 전표일자, 입력일시, 계정, 금액, 적요, 입력자 7개 열을 복사합니다. 전표 1건이 1행, 최대 <span class="nb">2,000행</span>입니다. 취소 전표의 음수 금액은 절댓값으로 계산합니다.</p>
+        <label for="pasteBox">전표 데이터 (탭 또는 쉼표 구분)</label>
+        <textarea id="pasteBox" spellcheck="false" autocomplete="off" aria-describedby="pasteHelp pasteMsg"></textarea>
+        <div class="paste-act">
+          <button type="button" class="ghost" id="pasteApply">점검하기</button>
+          <button type="button" class="ghost" id="pasteReset" hidden>샘플로 되돌리기</button>
+        </div>
+        <p class="paste-msg" id="pasteMsg" role="status"></p>
+      </div>
+    </details>
+    <div class="tablewrap" id="tableWrap" tabindex="0" role="region" aria-label="전표 목록">
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">전표번호</th>
+            <th role="columnheader" scope="col">전표일자</th>
+            <th role="columnheader" scope="col">입력일시</th>
+            <th role="columnheader" scope="col">계정</th>
+            <th role="columnheader" scope="col" class="r">금액(원)</th>
+            <th role="columnheader" scope="col">적요</th>
+            <th role="columnheader" scope="col">입력자</th>
+            <th role="columnheader" scope="col">적발 사유와 근거</th>
+            <th role="columnheader" scope="col">확인</th>
+          </tr>
+        </thead>
+        <tbody id="rows" role="rowgroup"></tbody>
+      </table>
+    </div>
+    <p class="legend">증빙을 본 전표는 확인에 체크합니다. 다른 룰에 새로 걸리면 다시 미확인이 됩니다. 확인 표시는 새로고침하면 지워지고 CSV에는 남습니다.</p>
+  </main>
+</div>
+
+<script>
+"use strict";
+// 가상 샘플: [전표번호, 전표일자, 입력일시, 계정, 금액, 적요, 입력자 사번]
+var RAW = [
+  ["JV-2612-001","2026-12-01","2026-12-01 09:14","소모품비",184000,"사무용품 구입","E-102"],
+  ["JV-2612-002","2026-12-01","2026-12-01 10:02","여비교통비",62400,"지방 출장 열차","E-215"],
+  ["JV-2612-003","2026-12-02","2026-12-02 23:41","접대비",1280000,"거래처 미팅 식대","E-118"],
+  ["JV-2612-004","2026-12-02","2026-12-02 14:20","지급수수료",3300000,"회계자문 수수료","E-102"],
+  ["JV-2612-005","2026-12-03","2026-12-03 11:05","외주용역비",7850000,"시스템 유지보수 12월분","E-301"],
+  ["JV-2612-006","2026-12-03","2026-12-03 15:47","복리후생비",450000,"","E-215"],
+  ["JV-2612-007","2026-12-04","2026-12-04 09:30","지급수수료",3300000,"회계자문 수수료","E-118"],
+  ["JV-2612-008","2026-12-04","2026-12-05 13:12","광고선전비",2200000,"온라인 배너 집행","E-301"],
+  ["JV-2612-009","2026-12-07","2026-12-07 08:55","통신비",98000,"인터넷 회선료","E-102"],
+  ["JV-2612-010","2026-12-07","2026-12-07 10:40","차량유지비",154000,"주유비","E-215"],
+  ["JV-2612-011","2026-12-08","2026-12-08 16:22","소모품비",212000,"토너 교체","E-118"],
+  ["JV-2612-012","2026-12-08","2026-12-08 17:05","비품",5400000,"노트북 4대","E-301"],
+  ["JV-2612-013","2026-12-08","2026-12-08 21:58","복리후생비",640000,"팀 회식","E-215"],
+  ["JV-2612-014","2026-12-09","2026-12-10 02:13","외주용역비",4900000,"디자인 용역 1차","E-118"],
+  ["JV-2612-015","2026-12-09","2026-12-09 11:11","접대비",360000,"","E-102"],
+  ["JV-2612-016","2026-12-09","2026-12-09 14:30","여비교통비",360000,"해외 출장 비자 수수료","E-215"],
+  ["JV-2612-017","2026-12-10","2026-12-10 10:15","광고선전비",2200000,"온라인 배너 집행","E-301"],
+  ["JV-2612-018","2026-12-10","2026-12-10 13:44","통신비",112000,"휴대폰 요금","E-102"],
+  ["JV-2612-019","2026-12-11","2026-12-11 09:20","지급수수료",880000,"법무 검토","E-118"],
+  ["JV-2612-020","2026-12-11","2026-12-12 10:05","외주용역비",9600000,"","E-301"],
+  ["JV-2612-021","2026-12-14","2026-12-14 09:48","소모품비",76500,"복사용지","E-215"],
+  ["JV-2612-022","2026-12-14","2026-12-14 22:30","접대비",980000,"연말 거래처 선물","E-118"],
+  ["JV-2612-023","2026-12-14","2026-12-14 15:00","차량유지비",330000,"정기 점검","E-102"],
+  ["JV-2612-024","2026-12-15","2026-12-15 10:10","복리후생비",1500000,"건강검진 지원","E-215"],
+  ["JV-2612-025","2026-12-15","2026-12-15 11:30","비품",1500000,"회의실 모니터","E-102"],
+  ["JV-2612-026","2026-12-15","2026-12-15 18:40","여비교통비",245000,"제주 출장 항공권","E-118"],
+  ["JV-2612-027","2026-12-16","2026-12-16 09:05","지급수수료",5000000,"감사보수 중간분","E-301"],
+  ["JV-2612-028","2026-12-16","2026-12-16 05:50","소모품비",43000,"  ","E-215"],
+  ["JV-2612-029","2026-12-16","2026-12-16 14:25","통신비",98000,"인터넷 회선료","E-102"],
+  ["JV-2612-030","2026-12-16","2026-12-16 16:00","광고선전비",1100000,"SNS 광고","E-301"]
+];
+var VOUCHERS = RAW.map(function (r) {
+  return {no:r[0], date:r[1], entered:r[2], account:r[3], amount:r[4], memo:r[5], user:r[6]};
+});
+
+var RULES = [
+  {id:"dup",   name:"중복 금액",      desc:"금액이 같고 계정이 같거나, 금액이 같고 전표일자가 같은 전표"},
+  {id:"off",   name:"주말·심야 입력", desc:"입력일시가 토·일요일이거나 22:00~06:00 사이"},
+  {id:"limit", name:"승인한도 초과",  desc:"금액이 승인한도를 넘는 전표 (한도와 같으면 제외)"},
+  {id:"memo",  name:"적요 누락",      desc:"적요가 비어 있거나 공백뿐인 전표"}
+];
+
+function fmt(n){ return n.toLocaleString("ko-KR"); }
+
+function weekdayOf(ymd){
+  var p = ymd.split("-");
+  return new Date(Date.UTC(+p[0], +p[1]-1, +p[2])).getUTCDay();
+}
+
+// 룰 판정. 반환: [{v, reasons:[{rule,label,detail}]}] — 켜진 룰만 사유로 남긴다
+function evaluate(vouchers, enabled, threshold){
+  var byAmount = new Map();
+  vouchers.forEach(function (v) {
+    if (byAmount.has(v.amount)) byAmount.get(v.amount).push(v); else byAmount.set(v.amount, [v]);
+  });
+  return vouchers.map(function (v, i) {
+    var reasons = [];
+    if (enabled.dup) {
+      var mates = byAmount.get(v.amount).filter(function (o) {
+        return o !== v && o.amount === v.amount && (o.account === v.account || o.date === v.date);
+      });
+      if (mates.length) {
+        reasons.push({rule:"dup", label:"중복 금액", detail: mates.slice(0, 5).map(function (o) {
+          return o.no + " (" + (o.account === v.account ? "같은 계정" : "같은 일자") + ")";
+        }).join(", ") + (mates.length > 5 ? " 외 " + (mates.length - 5) + "건" : "")});
+      }
+    }
+    if (enabled.off) {
+      var d = v.entered.slice(0, 10), hh = +v.entered.slice(11, 13), wd = weekdayOf(d);
+      var weekend = wd === 0 || wd === 6, night = hh >= 22 || hh < 6;
+      if (weekend || night) {
+        var parts = [];
+        if (weekend) parts.push(wd === 6 ? "토요일" : "일요일");
+        if (night) parts.push(v.entered.slice(11) + " 입력");
+        reasons.push({rule:"off", label: weekend && !night ? "주말 입력" : night && !weekend ? "심야 입력" : "주말·심야", detail: parts.join(" · ")});
+      }
+    }
+    if (enabled.limit && threshold !== null && Math.abs(v.amount) > threshold) {
+      reasons.push({rule:"limit", label:"한도 초과", detail: fmt(Math.abs(v.amount) - threshold) + "원 초과 (한도 " + fmt(threshold) + "원)"});
+    }
+    if (enabled.memo && !String(v.memo || "").trim()) {
+      reasons.push({rule:"memo", label:"적요 누락", detail:"적요 없음"});
+    }
+    return {v:v, i:i, reasons:reasons};
+  });
+}
+
+function ruleStats(results){
+  var s = {};
+  RULES.forEach(function (r) { s[r.id] = {count:0, sum:0}; });
+  results.forEach(function (x) {
+    x.reasons.forEach(function (re) { s[re.rule].count++; s[re.rule].sum += Math.abs(x.v.amount); });
+  });
+  return s;
+}
+
+function csvCell(val){
+  var t = String(val);
+  if (typeof val !== "number" && /^[=+\-@]/.test(t)) t = "'" + t;
+  return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+
+// 적발 행만 담는다. BOM을 붙여 엑셀에서 한글이 깨지지 않게 한다
+function buildCSV(results, isDone){
+  var head = ["전표번호","전표일자","입력일시","계정","금액","적요","입력자","적발사유","근거","확인"];
+  var lines = [head.join(",")];
+  results.filter(function (x) { return x.reasons.length; }).forEach(function (x) {
+    var v = x.v;
+    lines.push([v.no, v.date, v.entered, v.account, v.amount, String(v.memo).trim(), v.user,
+      x.reasons.map(function (r) { return r.label; }).join("; "),
+      x.reasons.map(function (r) { return r.label + ": " + r.detail; }).join("; "),
+      isDone && isDone(x) ? "완료" : "미확인"
+    ].map(csvCell).join(","));
+  });
+  return "\uFEFF" + lines.join("\r\n") + "\r\n";
+}
+
+var COLS = ["전표번호","전표일자","입력일시","계정","금액","적요","입력자"];
+var MAX_ROWS = 2000, MAX_WON = 1000000000000;
+
+// 따옴표로 감싼 칸(줄바꿈·구분자 포함)까지 읽는다. 닫히지 않은 따옴표는 null
+function splitCells(text, sep){
+  var rows = [], row = [], cell = "", quoted = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (text[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"' && cell === "") quoted = true;
+    else if (c === sep) { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (quoted) return null;
+  row.push(cell); rows.push(row);
+  return rows;
+}
+
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+
+function parseDay(s){
+  var m = /^(\d{4})[-.\/]\s*(\d{1,2})[-.\/]\s*(\d{1,2})\.?$/.exec(s);
+  if (!m) return null;
+  var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+  return m[1] + "-" + pad2(+m[2]) + "-" + pad2(+m[3]);
+}
+
+function parseStamp(s){
+  var m = /^(.+?)\s+(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(s), day = m && parseDay(m[1]);
+  return day && +m[2] < 24 && +m[3] < 60 ? day + " " + pad2(+m[2]) + ":" + m[3] : null;
+}
+
+function parseWon(s){
+  var t = s.replace(/\s|원$/g, "");
+  if (t.indexOf(",") >= 0 && !/^-?\d{1,3}(,\d{3})+$/.test(t)) return null; // 1,00을 100으로 읽지 않는다
+  t = t.replace(/,/g, "");
+  return /^-?\d+$/.test(t) && Math.abs(+t) <= MAX_WON ? +t || 0 : null;
+}
+
+// 반환: {vouchers, errors}. 오류가 하나라도 있으면 화면에 반영하지 않는다
+function parseVouchers(text){
+  var src = String(text).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  if (!src.trim()) return {vouchers:[], errors:["붙여넣은 내용이 없습니다."]};
+  var rows = splitCells(src, src.split("\n")[0].indexOf("\t") >= 0 ? "\t" : ",");
+  if (!rows) return {vouchers:[], errors:["닫히지 않은 큰따옴표가 있습니다."]};
+  rows = rows.map(function (cells, i) { return {n:i + 1, cells:cells.map(function (c) { return c.trim(); })}; })
+    .filter(function (r) { return r.cells.some(Boolean); });
+  var at = COLS.map(function (_, i) { return i; });
+  if (rows[0].cells.indexOf(COLS[0]) >= 0) {
+    var head = rows.shift().cells;
+    at = COLS.map(function (c) { return head.indexOf(c); });
+    var missing = COLS.filter(function (_, i) { return at[i] < 0; });
+    if (missing.length) return {vouchers:[], errors:["머리글에 없는 열: " + missing.join(", ")]};
+  }
+  if (!rows.length) return {vouchers:[], errors:["머리글 아래에 전표가 없습니다."]};
+  if (rows.length > MAX_ROWS) return {vouchers:[], errors:[fmt(rows.length) + "행입니다. " + fmt(MAX_ROWS) + "행 이하로 나누세요."]};
+  var seen = new Map(), errors = [], vouchers = [];
+  rows.forEach(function (r) {
+    var bad = [], g = at.map(function (k) { return r.cells[k] === undefined ? "" : r.cells[k]; });
+    if (r.cells.length <= Math.max.apply(null, at)) bad.push("열이 " + r.cells.length + "개");
+    else {
+      var date = parseDay(g[1]), entered = parseStamp(g[2]), amount = parseWon(g[4]);
+      if (!g[0]) bad.push("전표번호 없음");
+      else if (seen.has(g[0])) bad.push("전표번호가 " + seen.get(g[0]) + "행과 같음");
+      else seen.set(g[0], r.n);
+      if (!date) bad.push("전표일자 형식(2026-12-01)");
+      if (!entered) bad.push("입력일시 형식(2026-12-01 09:14)");
+      if (!g[3]) bad.push("계정 없음");
+      if (amount === null) bad.push("금액은 1조 원 이하 정수(쉼표는 세 자리마다)");
+      if (!bad.length) vouchers.push({no:g[0], date:date, entered:entered, account:g[3], amount:amount, memo:g[5], user:g[6]});
+    }
+    if (bad.length) errors.push(r.n + "행: " + bad.join(", "));
+  });
+  return {vouchers:errors.length ? [] : vouchers, errors:errors};
+}
+
+if (typeof module !== "undefined") {
+  module.exports = {VOUCHERS:VOUCHERS, RULES:RULES, evaluate:evaluate, ruleStats:ruleStats, buildCSV:buildCSV, parseVouchers:parseVouchers};
+}
+
+if (typeof document !== "undefined") (function () {
+  var state = {enabled:{dup:true, off:true, limit:true, memo:true}, threshold:5000000, view:"all", vouchers:VOUCHERS, reviewed:{}};
+  var $ = function (id) { return document.getElementById(id); };
+
+  // 확인 당시의 사유를 기억한다. 새 사유가 붙은 전표는 다시 미확인으로 센다
+  function isDone(x){
+    var seen = state.reviewed[x.i];
+    return !!seen && x.reasons.length > 0 && x.reasons.every(function (r) { return seen.indexOf(r.rule) >= 0; });
+  }
+
+  function periodText(vs){
+    var days = vs.map(function (v) { return v.entered.slice(0, 10); }).sort();
+    var a = days[0].split("-").map(Number), b = days[days.length - 1].split("-").map(Number);
+    var t = a[0] + "년 " + a[1] + "월 " + a[2] + "일";
+    if (days[0] !== days[days.length - 1]) {
+      t += "~" + (a[0] !== b[0] ? b[0] + "년 " : "") + (a[0] !== b[0] || a[1] !== b[1] ? b[1] + "월 " : "") + b[2] + "일";
+    }
+    return t + " 입력분";
+  }
+
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; });
+  }
+
+  // 룰 패널은 한 번만 그리고, 숫자만 갱신한다 (입력 포커스 유지)
+  $("ruleList").innerHTML = RULES.map(function (r) {
+    var limitField = r.id === "limit"
+      ? '<div class="limit"><label for="thr">한도</label><input id="thr" inputmode="numeric" value="' + fmt(state.threshold) + '" autocomplete="off" aria-describedby="thrErr"><span>원</span><span class="err" id="thrErr" role="status"></span></div>'
+      : "";
+    return '<div class="rule" id="rule-' + r.id + '">' +
+      '<label class="rule-head"><input type="checkbox" data-rule="' + r.id + '" checked><span class="sw" aria-hidden="true"></span><span class="rule-name">' + r.name + '</span></label>' +
+      '<p class="rule-desc">' + r.desc + '</p>' + limitField +
+      '<div class="rule-figs"><span class="num cnt" id="cnt-' + r.id + '">0건</span><span class="num" id="sum-' + r.id + '">0원</span></div>' +
+      '</div>';
+  }).join("");
+
+  function current(){ return evaluate(state.vouchers, state.enabled, state.threshold); }
+
+  function render(){
+    var results = current();
+    var hits = results.filter(function (x) { return x.reasons.length; });
+    var hitSum = hits.reduce(function (a, x) { return a + Math.abs(x.v.amount); }, 0);
+    var total = state.vouchers.reduce(function (a, v) { return a + Math.abs(v.amount); }, 0);
+    var todo = hits.filter(function (x) { return !isDone(x); });
+    var noLimit = state.enabled.limit && state.threshold === null; // 한도를 못 읽으면 판정하지 않는다
+    var onCount = RULES.filter(function (r) { return state.enabled[r.id] && !(noLimit && r.id === "limit"); }).length;
+    var stats = ruleStats(results);
+
+    $("hitCount").textContent = fmt(hits.length);
+    $("hitOf").textContent = "/ " + fmt(state.vouchers.length) + "건";
+    $("hitSum").textContent = fmt(hitSum) + "원";
+    $("hitShare").textContent = (total ? (hitSum / total * 100).toFixed(1) : "0.0") + "%";
+    $("ruleOn").textContent = onCount + " / " + RULES.length;
+    $("revCount").textContent = fmt(hits.length - todo.length) + " / " + fmt(hits.length);
+    $("scope").textContent = periodText(state.vouchers);
+    $("srcTag").textContent = state.vouchers === VOUCHERS
+      ? "가상 샘플 30건 · 실제 거래 아님" : "붙여넣은 전표 " + fmt(state.vouchers.length) + "건";
+
+    var most = Math.max.apply(null, RULES.map(function (r) { return stats[r.id].count; }));
+    var top = RULES.filter(function (r) { return stats[r.id].count === most; }).map(function (r) { return r.name; });
+    $("note").textContent = (noLimit ? "한도를 고칠 때까지 승인한도 룰은 판정하지 않습니다. " : "") + (onCount === 0
+      ? "켜진 룰이 없습니다. 룰을 하나 이상 켜세요."
+      : most === 0 ? "켜진 룰에 걸린 전표가 없습니다."
+      : "가장 많이 걸린 룰은 " + top.join(", ") + (top.length > 1 ? " 각 " : " ") + fmt(most) + "건입니다.");
+
+    RULES.forEach(function (r) {
+      var on = state.enabled[r.id], wait = noLimit && r.id === "limit";
+      $("rule-" + r.id).classList.toggle("off", !on);
+      $("cnt-" + r.id).textContent = wait ? "판정 안 함" : on ? fmt(stats[r.id].count) + "건" : "꺼짐";
+      $("sum-" + r.id).textContent = on && !wait ? fmt(stats[r.id].sum) + "원" : "";
+    });
+
+    var shown = state.view === "hit" ? hits : state.view === "todo" ? todo : results;
+    $("rows").innerHTML = shown.length ? shown.map(function (x) {
+      var v = x.v, memo = String(v.memo).trim();
+      var done = isDone(x);
+      var badges = x.reasons.length
+        ? '<ul class="badges">' + x.reasons.map(function (r) {
+            return '<li><span class="badge">' + r.label + '</span><span class="why">' + esc(r.detail) + '</span></li>';
+          }).join("") + '</ul>'
+        : '<span class="clean">—</span>';
+      return '<tr role="row" class="' + (x.reasons.length ? "hit" : "") + (done ? " done" : "") + '">' +
+        '<td role="cell" class="mono c-no">' + esc(v.no) + '</td>' +
+        '<td role="cell" class="mono c-date">' + v.date.slice(5) + '</td>' +
+        '<td role="cell" class="mono c-ent">' + v.entered.slice(5) + '</td>' +
+        '<td role="cell" class="acct c-acct">' + esc(v.account) + '</td>' +
+        '<td role="cell" class="num r c-amt">' + fmt(v.amount) + '</td>' +
+        '<td role="cell" class="memo c-memo">' + (memo ? esc(memo) : '<span class="none">(비어 있음)</span>') + '</td>' +
+        '<td role="cell" class="mono who c-user">' + (esc(v.user) || "—") + '</td>' +
+        '<td role="cell" class="c-why">' + badges + '</td>' +
+        '<td role="cell" class="c-rev">' + (x.reasons.length
+          ? '<label class="rev"><input type="checkbox" data-rev="' + x.i + '" aria-label="' + esc(v.no) + ' 확인"' + (done ? " checked" : "") + '><span aria-hidden="true">확인</span></label>'
+          : "") + '</td></tr>';
+    }).join("") : '<tr role="row" class="empty"><td role="cell" class="c-none" colspan="9">' +
+      (hits.length ? "미확인 전표가 없습니다. 적발 " + fmt(hits.length) + "건을 모두 확인했습니다." : "적발된 전표가 없습니다.") + '</td></tr>';
+
+    $("dlBtn").disabled = hits.length === 0 || noLimit;
+    $("dlNote").textContent = hits.length ? "적발 " + fmt(hits.length) + "행만 담깁니다" : "";
+  }
+
+  document.addEventListener("change", function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-rule");
+    if (id) { state.enabled[id] = e.target.checked; render(); return; }
+    var rev = e.target.getAttribute && e.target.getAttribute("data-rev");
+    if (rev !== null && rev !== undefined) toggleReview(+rev, e.target.checked);
+  });
+
+  // 표를 다시 그려도 키보드 위치를 잃지 않게, 사라진 행이면 다음 행으로 옮긴다
+  function toggleReview(i, on){
+    var hit = current()[i];
+    var boxes = Array.prototype.slice.call(document.querySelectorAll("input[data-rev]"));
+    var pos = boxes.findIndex(function (b) { return +b.getAttribute("data-rev") === i; });
+    if (on) state.reviewed[i] = hit.reasons.map(function (r) { return r.rule; });
+    else delete state.reviewed[i];
+    render();
+    boxes = Array.prototype.slice.call(document.querySelectorAll("input[data-rev]"));
+    var same = boxes.filter(function (b) { return +b.getAttribute("data-rev") === i; })[0];
+    (same || boxes[Math.min(pos, boxes.length - 1)] || $("tableWrap")).focus();
+  }
+
+  function load(vouchers){
+    state.vouchers = vouchers;
+    state.reviewed = {};
+    $("pasteReset").hidden = vouchers === VOUCHERS;
+    render();
+  }
+
+  function pasteMsg(text, bad){
+    $("pasteMsg").textContent = text;
+    $("pasteMsg").classList.toggle("bad", bad);
+    $("pasteBox").setAttribute("aria-invalid", String(bad));
+  }
+
+  $("pasteApply").addEventListener("click", function () {
+    var out = parseVouchers($("pasteBox").value);
+    if (out.errors.length) {
+      var more = out.errors.length - 5;
+      pasteMsg("반영하지 않았습니다.\n" + out.errors.slice(0, 5).join("\n") + (more > 0 ? "\n외 " + fmt(more) + "행" : ""), true);
+      $("pasteBox").focus();
+      return;
+    }
+    load(out.vouchers);
+    pasteMsg(fmt(out.vouchers.length) + "건을 점검했습니다.", false);
+  });
+
+  $("pasteReset").addEventListener("click", function () {
+    load(VOUCHERS);
+    pasteMsg("샘플 전표로 되돌렸습니다.", false);
+    $("pasteBox").focus();
+  });
+
+  function thrError(text){
+    $("thrErr").textContent = text;
+    $("thr").setAttribute("aria-invalid", String(!!text));
+  }
+
+  $("thr").addEventListener("input", function (e) {
+    readLimit(e.target.value.replace(/,/g, "")); // 고치는 중에는 쉼표 위치를 따지지 않는다
+  });
+  $("thr").addEventListener("blur", function (e) {
+    readLimit(e.target.value);
+    if (state.threshold !== null) e.target.value = fmt(state.threshold);
+  });
+  function readLimit(text){
+    var won = parseWon(text);
+    if (won !== null && won < 0) won = null;
+    thrError(won === null ? "0~1조 원 정수로 고치세요(쉼표는 세 자리마다)" : "");
+    state.threshold = won;
+    render();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function (b) {
+    b.addEventListener("click", function () {
+      state.view = b.getAttribute("data-view");
+      Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function (o) {
+        o.setAttribute("aria-pressed", String(o === b));
+      });
+      render();
+    });
+  });
+
+  $("dlBtn").addEventListener("click", function () {
+    var blob = new Blob([buildCSV(current(), isDone)], {type:"text/csv;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var now = new Date();
+    a.download = "전표점검_적발_" + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate()) + ".csv";
+    a.href = url;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관광·외래객 동향 대시보드</title>
+<style>
+:root{
+  --ink:#141F38; --text:#1C2430; --muted:#5C6675; --steel:#3E5470;
+  --paper:#FAF9F6; --surface:#FFFFFF; --line:#E4E1D8;
+  --accent:#B84A10; --bad:#B3382F; --good:#1E7A55;
+  --g3:#8A93A3; --g4:#B4BAC4; --g5:#D6D3CB;
+  --m1:#26354F; --m2:#66718A; --m3:#969EAD; --m4:#BCC1CA; --m5:#DAD7CF;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--text);
+  font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+.page{max-width:1120px;margin:0 auto;padding:24px 24px 64px}
+h1,h2,h3{color:var(--ink);margin:0}
+h1{letter-spacing:-0.01em}
+h1{font-size:24px;font-weight:700;line-height:1.3}
+h2{font-size:17px;font-weight:600;line-height:1.4}
+p{margin:0}
+.num,td,th,.big,.v,svg text{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+h1 small{font-size:13px;font-weight:400;color:var(--muted);margin-left:4px;letter-spacing:0}
+select:focus-visible,button:focus-visible,.tw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-size:14px;color:var(--ink);background:none;border:1px solid var(--g3);border-radius:6px;
+  min-height:40px;padding:8px 16px;white-space:nowrap;cursor:pointer}
+button:hover{border-color:var(--ink)}
+
+/* 머리 */
+.mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;
+  padding-bottom:16px;border-bottom:1px solid var(--ink)}
+.mast-title{min-width:0}
+.notice{color:var(--muted);font-size:14px;margin-top:4px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pick label{font-size:14px;color:var(--text)}
+.pick .hint{flex-basis:100%;color:var(--muted);font-size:12px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--g3);
+  border-radius:6px;min-height:40px;padding:8px 40px 8px 16px;
+  font-variant-numeric:tabular-nums}
+select:hover{border-color:var(--steel)}
+
+/* 핵심 숫자 */
+.lead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;
+  padding:40px 0;border-bottom:1px solid var(--line)}
+.lead-main{min-width:0}
+.lead-main h2{font-weight:600;color:var(--text)}
+.big{margin-top:8px;color:var(--ink);font-size:76px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;white-space:nowrap}
+.big .unit{font-size:20px;font-weight:600;margin-left:4px;letter-spacing:0}
+.delta{font-weight:600;margin-top:8px}
+.delta .ref{color:var(--muted);font-weight:400}
+.up{color:var(--good)} .down{color:var(--bad)} .flat{color:var(--muted)}
+.src{color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5}
+.effect{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);max-width:34em}
+.lead-main .src{margin-top:16px}
+.stats{margin:0;min-width:0}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.stat:first-child{border-top:0;padding-top:0}
+.stat dt{color:var(--text);font-size:14px}
+.stat dd{margin:0}
+.stat .v{grid-column:2;grid-row:1;text-align:right;color:var(--ink);font-size:20px;font-weight:600;white-space:nowrap}
+.stat .v small{font-size:14px;font-weight:400;color:var(--muted);margin-left:4px}
+.stat .d{grid-column:1 / -1;font-size:14px;margin-top:4px}
+.colorkey{color:var(--muted);font-size:12px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* 차트 띠 */
+.charts{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;padding:40px 0;border-bottom:1px solid var(--line)}
+figure{margin:0;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:8px}
+.tabs button{border:0;border-bottom:2px solid var(--line);border-radius:0;padding:8px 0;color:var(--muted)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:12px;margin-top:8px}
+.key span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.sw{display:inline-block;width:10px;height:10px;flex:none}
+.sw-cur,.s0{background:var(--accent)}
+.sw-prev{background:var(--steel)}
+.sw-oth{background:var(--g4)}
+.s1{background:var(--m1)} .s2{background:var(--m2)} .s3{background:var(--m3)} .s4{background:var(--m4)} .s5{background:var(--m5)}
+.chart{margin-top:16px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:inherit;fill:var(--muted);font-size:12px}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .base{stroke:var(--g3);stroke-width:1}
+svg .b{fill:var(--g4)} svg .b-prev{fill:var(--steel)} svg .b-cur{fill:var(--accent)}
+svg text.lab{fill:var(--ink);font-weight:600;font-size:15px}
+svg .seg{fill:none;stroke-width:20}
+svg .k0{stroke:var(--accent)} svg .k1{stroke:var(--m1)} svg .k2{stroke:var(--m2)}
+svg .k3{stroke:var(--m3)} svg .k4{stroke:var(--m4)} svg .k5{stroke:var(--m5)}
+svg text.ctr{fill:var(--ink);font-size:15px;font-weight:600}
+svg text.ctr-s{fill:var(--muted);font-size:12px}
+.mix-body{display:grid;grid-template-columns:132px minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+.donut svg{display:block;width:132px;height:132px}
+
+/* 표 */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table{border-collapse:collapse;width:100%}
+th{font-weight:600;font-size:14px;color:var(--ink);text-align:left;padding:8px;border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+.r{text-align:right}
+.mix-tbl td,.mix-tbl th{font-size:14px}
+.mix-tbl .nat{display:flex;align-items:center;gap:8px}
+tfoot td{border-top:1px solid var(--ink);border-bottom:0;font-weight:600;color:var(--ink)}
+.note{color:var(--muted);font-size:12px;margin-top:8px}
+.trend{padding:40px 0 24px}
+.trend-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}
+.trend-head>div{min-width:0}
+.trend table{margin-top:16px}
+.trend th:first-child,.trend td:first-child{position:sticky;left:0;background:var(--paper)}
+.trend td,.trend th{font-size:14px}
+.trend tr.is-ref td{font-weight:600;color:var(--ink)}
+.trend tr.is-ref td:first-child::after{content:" 기준월";font-weight:400;color:var(--muted);font-size:12px}
+.method{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+.method p+p{margin-top:4px}
+
+@media (max-width:960px){
+  .charts{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .page{padding:16px 16px 40px}
+  .lead,.charts{grid-template-columns:minmax(0,1fr);gap:24px;padding:24px 0}
+  .big{font-size:60px}
+}
+@media (max-width:520px){
+  .mix-body{grid-template-columns:minmax(0,1fr);gap:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none;animation:none}}
+@media print{
+  @page{size:A4;margin:12mm}
+  .page{max-width:none;padding:0}
+  .pick,.tabs,#csv{display:none}
+  .lead,.charts{padding:16px 0}
+  .tw{overflow:visible}
+  figure,tr{break-inside:avoid}
+  .trend{break-before:page;padding-top:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="fake-data" role="note" style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다</div>
+<div class="page">
+<header class="mast">
+  <div class="mast-title">
+    <h1>관광·외래객 동향</h1>
+    <p class="notice">외래객 수와 1인당 지출이 관광수입을 얼마나 움직였는지 봅니다.</p>
+  </div>
+  <div class="pick">
+    <label for="month">기준월</label>
+    <select id="month" aria-describedby="month-hint"></select>
+    <button type="button" id="reset">샘플 초기화</button>
+    <p class="hint" id="month-hint"></p>
+  </div>
+</header>
+
+<main>
+<section class="lead" aria-labelledby="lead-h">
+  <div class="lead-main" data-metric="arrivals">
+    <h2 id="lead-h"><span id="lead-month" class="nw"></span> 외래객 입국자</h2>
+    <p class="big"><span id="k-arr"></span><span class="unit">만 명</span></p>
+    <p class="delta" id="k-arr-d"></p>
+    <p class="effect" id="effect" aria-live="polite"></p>
+    <p class="src">가상 데이터 · <span class="nw">기준월 <span class="ym"></span></span></p>
+  </div>
+  <div class="lead-side">
+    <dl class="stats">
+      <div class="stat" data-metric="receipts">
+        <dt>관광수입</dt>
+        <dd class="v"><span id="k-rec"></span><small>백만 달러</small></dd>
+        <dd class="d" id="k-rec-d"></dd>      </div>
+      <div class="stat" data-metric="percap">
+        <dt>1인당 지출</dt>
+        <dd class="v"><span id="k-pc"></span><small>달러</small></dd>
+        <dd class="d" id="k-pc-d"></dd>      </div>
+      <div class="stat" data-metric="topshare">
+        <dt>최대 국적 비중</dt>
+        <dd class="v"><span id="k-top"></span></dd>
+        <dd class="d" id="k-top-d"></dd>      </div>
+    </dl>
+    <p class="colorkey">증감 색: 초록은 늘어남, 빨강은 줄어듦. 비중 변화(%p)는 회색입니다.</p>
+  </div>
+</section>
+
+<section class="charts">
+  <figure class="bars" data-metric="monthly">
+    <h2 id="bar-title">월별 외래객 입국자</h2>
+    <div class="tabs" id="tabs" role="group" aria-label="막대 차트 지표">
+      <button type="button" data-metric-key="arr" aria-pressed="true">외래객</button>
+      <button type="button" data-metric-key="rec" aria-pressed="false">관광수입</button>
+      <button type="button" data-metric-key="pc" aria-pressed="false">1인당 지출</button>
+    </div>
+    <p class="sub"><span id="bar-range" class="nw"></span> · <span class="nw">단위 <span id="bar-unit">만 명</span></span></p>
+    <div class="key" aria-hidden="true">
+      <span><i class="sw sw-cur"></i>기준월</span>
+      <span><i class="sw sw-prev"></i>전년 동월</span>
+      <span><i class="sw sw-oth"></i>그 밖의 달</span>
+    </div>
+    <div class="chart" id="bar-chart"></div>
+    <p class="src">가상 데이터 · <span class="nw">기준월 <span class="ym"></span></span></p>
+  </figure>
+
+  <figure class="mix" data-metric="nationality">
+    <h2>국적별 입국자 비중</h2>
+    <p class="sub">단위 만 명 · 기타를 뺀 5개 국적을 큰 순서로</p>
+    <div class="mix-body">
+      <div class="donut" id="donut"></div>
+      <div class="tw" tabindex="0" role="region" aria-label="국적별 입국자 표">
+        <table class="mix-tbl" id="mix-tbl">
+          <thead><tr><th scope="col">국적</th><th scope="col" class="r">만 명</th><th scope="col" class="r">비중</th><th scope="col" class="r">전년 동월 대비</th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><td>합계</td><td class="r" id="mix-total"></td><td class="r" id="mix-total-share"></td><td class="r">—</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <p class="note" id="mix-note" hidden></p>
+    <p class="src">가상 데이터 · <span class="nw">기준월 <span class="ym"></span></span></p>
+  </figure>
+</section>
+
+<section class="trend" aria-labelledby="trend-h" data-metric="trend">
+  <div class="trend-head">
+    <div>
+      <h2 id="trend-h">관광수입·1인당 지출 추이</h2>
+      <p class="sub">기준월부터 12개월, 최근 달이 위 · 증감은 모두 전년 동월 대비</p>
+    </div>
+    <button type="button" id="csv">CSV 저장</button>
+  </div>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="trend-h">
+    <table id="trend-tbl">
+      <thead><tr>
+        <th scope="col">월</th>
+        <th scope="col" class="r">외래객<br><span class="nw">(만 명)</span></th>
+        <th scope="col" class="r">증감</th>
+        <th scope="col" class="r">관광수입<br><span class="nw">(백만 달러)</span></th>
+        <th scope="col" class="r">증감</th>
+        <th scope="col" class="r">1인당 지출<br><span class="nw">(달러)</span></th>
+        <th scope="col" class="r">증감</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note" id="trend-note" hidden></p>
+  <p class="src">가상 데이터 · <span class="nw">기준월 <span class="ym"></span></span></p>
+</section>
+</main>
+
+<footer class="method">
+  <p>전년 동월 대비 증감률 = (당월 − 전년 동월) ÷ 전년 동월 × 100, 소수 첫째 자리까지 표시.</p>
+  <p>1인당 지출 = 관광수입 ÷ 외래객 수. 국적 비중은 소수 첫째 자리까지 표시하고 합계를 맞추려 보정하지 않습니다. 비중 변화(%p)는 반올림 전 비중끼리 뺀 값입니다.</p>
+  <p>관광수입 변화의 인원 몫 = 인원 증감 × 전년 1인당 지출, 지출 몫 = 1인당 지출 증감 × 당월 인원.</p>
+  <p>실데이터를 넣을 때 참고할 기관: 외래객·국적은 한국관광공사, 관광수입은 한국은행 국제수지 통계.</p>
+</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // 국적별 입국자(천 명) — 중국, 일본, 대만, 미국, 베트남, 기타 / 관광수입(백만 달러). 국적 합계 = 그 달 외래객 수.
+  var NAT = ['중국', '일본', '대만', '미국', '베트남', '기타'];
+  var RAW = [
+    ['2024-11', [362, 285, 117, 98, 70, 370], 1133],
+    ['2024-12', [382, 273, 126, 94, 79, 386], 1128],
+    ['2025-01', [351, 224, 122, 92, 93, 421], 1129],
+    ['2025-02', [354, 258, 124, 99, 75, 395], 1084],
+    ['2025-03', [391, 296, 139, 100, 82, 399], 1269],
+    ['2025-04', [442, 338, 140, 109, 96, 437], 1347],
+    ['2025-05', [457, 338, 154, 120, 86, 452], 1406],
+    ['2025-06', [446, 321, 148, 116, 86, 422], 1447],
+    ['2025-07', [476, 357, 143, 117, 87, 397], 1465],
+    ['2025-08', [502, 335, 159, 128, 83, 434], 1495],
+    ['2025-09', [429, 334, 146, 115, 84, 411], 1367],
+    ['2025-10', [559, 374, 169, 122, 94, 427], 1621],
+    ['2025-11', [431, 324, 134, 107, 73, 384], 1348],
+    ['2025-12', [421, 305, 133, 103, 87, 424], 1385],
+    ['2026-01', [369, 252, 143, 92, 82, 371], 1188],
+    ['2026-02', [404, 278, 150, 99, 70, 370], 1242],
+    ['2026-03', [459, 352, 142, 111, 84, 411], 1384],
+    ['2026-04', [484, 366, 156, 117, 102, 463], 1536],
+    ['2026-05', [503, 393, 169, 131, 87, 458], 1626],
+    ['2026-06', [468, 377, 165, 133, 91, 445], 1605],
+    ['2026-07', [521, 350, 165, 119, 99, 451], 1496],
+    ['2026-08', [542, 380, 161, 124, 95, 498], 1600],
+    ['2026-09', [460, 328, 160, 123, 92, 449], 1435],
+    ['2026-10', [577, 394, 168, 147, 104, 471], 1834]
+  ];
+  var WINDOW = 13; // 막대 차트: 전년 동월 ~ 기준월
+  var ROWS = 12;   // 표: 기준월부터 12개월
+
+  var data = RAW.map(function (r) {
+    var total = r[1].reduce(function (a, b) { return a + b; }, 0);
+    return { ym: r[0], nat: r[1], total: total, rec: r[2] };
+  });
+
+  function ok(v) { return typeof v === 'number' && isFinite(v); }
+  function minus(s) { return s.replace('-', '−'); }
+  function man(k) { return ok(k) ? (k / 10).toFixed(1) : '—'; }           // 천 명 → 만 명
+  function intf(v) { return ok(v) ? minus(Math.round(v).toLocaleString('en-US')) : '—'; }
+  function perCap(row) { return row && row.total > 0 ? row.rec * 1000 / row.total : null; } // 달러
+  function share(n, total) { return total > 0 ? Math.round(n * 1000 / total) / 10 : null; }
+  function yoy(cur, prev) { return ok(cur) && ok(prev) && prev > 0 ? (cur - prev) / prev * 100 : null; }
+  function ymLabel(ym) { return ym.slice(0, 4) + '년 ' + Number(ym.slice(5)) + '월'; }
+  function ymShort(ym) { return ym.slice(2, 4) + '.' + Number(ym.slice(5)); }
+
+  // 증감률: ▲▼ + 소수 1자리. 반올림 결과가 0이면 ±0.0%.
+  function deltaParts(d) {
+    if (!ok(d)) return { text: '—', cls: 'flat' };
+    var r = Math.round(d * 10) / 10;
+    if (r === 0) return { text: '±0.0%', cls: 'flat' };
+    return { text: (r > 0 ? '▲ ' : '▼ ') + Math.abs(r).toFixed(1) + '%', cls: r > 0 ? 'up' : 'down' };
+  }
+  function ppParts(d) {
+    if (!ok(d)) return '—';
+    var r = Math.round(d * 10) / 10;
+    if (r === 0) return '±0.0%p';
+    return (r > 0 ? '▲ ' : '▼ ') + Math.abs(r).toFixed(1) + '%p';
+  }
+
+  // 비중 변화는 반올림 전 비중끼리 뺀다
+  function shareDiff(n, total, pn, ptotal) {
+    return total > 0 && ptotal > 0 ? n / total * 100 - pn / ptotal * 100 : null;
+  }
+
+  // nice 눈금(1·2·2.5·5 × 10^n)
+  function niceStep(raw) {
+    var p = Math.pow(10, Math.floor(Math.log10(raw)));
+    var f = raw / p;
+    var m = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+    return m * p;
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var sel = $('month');
+  var firstSel = WINDOW - 1;
+  for (var i = data.length - 1; i >= firstSel; i--) {
+    var o = document.createElement('option');
+    o.value = data[i].ym; o.textContent = ymLabel(data[i].ym);
+    sel.appendChild(o);
+  }
+  sel.value = data[data.length - 1].ym;
+  $('month-hint').textContent = ymLabel(data[firstSel].ym) + '부터 선택됩니다. 그 전은 비교할 전년 자료가 없습니다.';
+
+  // 막대 차트 지표
+  var METRICS = {
+    arr: { title: '월별 외래객 입국자', unit: '만 명', val: function (r) { return r.total / 10; }, fmt: function (r) { return man(r.total); } },
+    rec: { title: '월별 관광수입', unit: '백만 달러', val: function (r) { return r.rec; }, fmt: function (r) { return intf(r.rec); } },
+    pc: { title: '월별 1인당 지출', unit: '달러', val: perCap, fmt: function (r) { return intf(perCap(r)); } }
+  };
+  var metric = 'arr', drawnW = 0;
+
+  function idxOf(ym) {
+    for (var i = 0; i < data.length; i++) if (data[i].ym === ym) return i;
+    return -1;
+  }
+  function setDelta(el, d, refText) {
+    var p = deltaParts(d);
+    el.className = el.className.replace(/\b(up|down|flat)\b/g, '').trim() + ' ' + p.cls;
+    el.innerHTML = '<span class="nw">' + p.text + '</span> <span class="ref">' + refText + '</span>';
+  }
+  // 이름 붙은 국적 중 최대(기타 제외)
+  function topNat(row) {
+    var best = 0;
+    for (var i = 1; i < NAT.length - 1; i++) if (row.nat[i] > row.nat[best]) best = i;
+    return best;
+  }
+
+  function renderBars(idx) {
+    var rows = data.slice(idx - WINDOW + 1, idx + 1);
+    var M = METRICS[metric];
+    drawnW = $('bar-chart').clientWidth;
+    var W = Math.max(280, Math.round(drawnW || 600)), H = W < 480 ? 240 : 280, L = 44, R = 16, T = 40, B = 32;
+    var pw = W - L - R, ph = H - T - B;
+    var maxV = Math.max.apply(null, rows.map(M.val));
+    var step = niceStep(maxV / 4);
+    var top = Math.ceil(maxV / step) * step;
+    var s = '';
+    s += '<text x="0" y="16" class="unit-lab">' + M.unit + '</text>';
+    for (var t = 0; t <= top + 1e-9; t += step) {
+      var y = T + ph - (t / top) * ph;
+      s += '<line class="' + (t === 0 ? 'base' : 'grid') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
+      s += '<text class="tick" x="' + (L - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end">' + intf(t) + '</text>';
+    }
+    var band = pw / rows.length, bw = band * 0.62;
+    rows.forEach(function (r, i) {
+      var v = M.val(r);
+      var h = (v / top) * ph;
+      var x = L + band * i + (band - bw) / 2;
+      var cls = i === rows.length - 1 ? 'b-cur' : i === 0 ? 'b-prev' : 'b';
+      s += '<rect class="' + cls + '" data-ym="' + r.ym + '" data-value="' + M.fmt(r) + '" x="' + x.toFixed(1) + '" y="' + (T + ph - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '"><title>' + ymLabel(r.ym) + ' ' + M.fmt(r) + M.unit + '</title></rect>';
+      if (i % 3 === 0) {
+        s += '<text class="xlab" x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle">' + ymShort(r.ym) + '</text>';
+      }
+      if (i === rows.length - 1) {
+        s += '<text class="lab" id="bar-last-label" x="' + (x + bw / 2).toFixed(1) + '" y="' + (T + ph - h - 8).toFixed(1) + '" text-anchor="middle">' + M.fmt(r) + '</text>';
+      }
+    });
+    var cur = rows[rows.length - 1], prev = rows[0];
+    var aria = ymLabel(prev.ym) + '부터 ' + ymLabel(cur.ym) + '까지 ' + M.title + ' 막대 차트. 기준월 ' + M.fmt(cur) + M.unit + ', 전년 동월 ' + M.fmt(prev) + M.unit + '.';
+    $('bar-chart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + aria + '" data-top="' + top + '" data-step="' + step + '">' + s + '</svg>';
+    $('bar-range').textContent = ymLabel(prev.ym) + ' ~ ' + ymLabel(cur.ym);
+    $('bar-title').textContent = M.title;
+    $('bar-unit').textContent = M.unit;
+    var tabs = document.querySelectorAll('#tabs button');
+    for (var k = 0; k < tabs.length; k++) tabs[k].setAttribute('aria-pressed', String(tabs[k].getAttribute('data-metric-key') === metric));
+  }
+
+  function renderMix(idx) {
+    var row = data[idx], prev = idx >= 12 ? data[idx - 12] : null;
+    var order = NAT.map(function (_, i) { return i; }).slice(0, NAT.length - 1)
+      .sort(function (a, b) { return row.nat[b] - row.nat[a]; });
+    order.push(NAT.length - 1); // 기타는 맨 끝
+    var C = 2 * Math.PI * 54, off = 0, segs = '', body = '', shownSum = 0;
+    order.forEach(function (k, rank) {
+      var n = row.nat[k];
+      var sh = share(n, row.total);
+      var len = row.total > 0 ? n / row.total * C : 0;
+      var gap = len > 2 ? 1.5 : 0;
+      segs += '<circle class="seg k' + rank + '" cx="66" cy="66" r="54" stroke-dasharray="' + (len - gap).toFixed(2) + ' ' + (C - len + gap).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 66 66)"/>';
+      off += len;
+      shownSum += sh;
+      var pp = prev ? ppParts(shareDiff(n, row.total, prev.nat[k], prev.total)) : '—';
+      body += '<tr data-nat="' + NAT[k] + '"><td><span class="nat"><i class="sw s' + rank + '"></i>' + NAT[k] + '</span></td>' +
+        '<td class="r">' + man(n) + '</td><td class="r share">' + (ok(sh) ? sh.toFixed(1) + '%' : '—') + '</td>' +
+        '<td class="r flat">' + pp + '</td></tr>';
+    });
+    var parts = row.ym.split('-');
+    var aria = ymLabel(row.ym) + ' 국적별 입국자 비중 도넛 차트. ' + order.map(function (k) {
+      return NAT[k] + ' ' + share(row.nat[k], row.total).toFixed(1) + '%';
+    }).join(', ') + '.';
+    $('donut').innerHTML = '<svg viewBox="0 0 132 132" role="img" aria-label="' + aria + '">' + segs +
+      '<text class="ctr-s" x="66" y="61" text-anchor="middle">' + parts[0] + '년</text>' +
+      '<text class="ctr" x="66" y="80" text-anchor="middle">' + Number(parts[1]) + '월</text></svg>';
+    $('mix-tbl').tBodies[0].innerHTML = body;
+    $('mix-total').textContent = man(row.total);
+    var natSum = row.nat.reduce(function (a, b) { return a + b; }, 0);
+    $('mix-total-share').textContent = row.total > 0 ? (natSum / row.total * 100).toFixed(1) + '%' : '—';
+    var shownR = Math.round(shownSum * 10) / 10;
+    var note = $('mix-note');
+    if (shownR !== 100) {
+      note.hidden = false;
+      note.textContent = '각 비중을 반올림해 표시해서 더하면 ' + shownR.toFixed(1) + '%입니다(단수 차이).';
+    } else {
+      note.hidden = true; note.textContent = '';
+    }
+    return topNat(row);
+  }
+
+  function renderTrend(idx) {
+    var html = '';
+    for (var i = idx; i > idx - ROWS && i >= 0; i--) {
+      var r = data[i], p = i >= 12 ? data[i - 12] : null;
+      var da = deltaParts(p ? yoy(r.total, p.total) : null);
+      var dr = deltaParts(p ? yoy(r.rec, p.rec) : null);
+      var dp = deltaParts(p ? yoy(perCap(r), perCap(p)) : null);
+      html += '<tr data-ym="' + r.ym + '"' + (i === idx ? ' class="is-ref"' : '') + '>' +
+        '<td class="nw">' + ymLabel(r.ym) + '</td>' +
+        '<td class="r">' + man(r.total) + '</td><td class="r">' + da.text + '</td>' +
+        '<td class="r">' + intf(r.rec) + '</td><td class="r">' + dr.text + '</td>' +
+        '<td class="r">' + intf(perCap(r)) + '</td><td class="r">' + dp.text + '</td></tr>';
+    }
+    $('trend-tbl').tBodies[0].innerHTML = html;
+    // 전년 자료가 없는 달 수와 범위를 표 아래에 밝힌다
+    var from = Math.max(0, idx - ROWS + 1), to = 11, miss = to - from + 1;
+    var note = $('trend-note');
+    note.hidden = miss <= 0;
+    note.innerHTML = miss <= 0 ? '' : '증감 — 표시 ' + miss + '개월(<span class="nw">' + ymLabel(data[from].ym) + '</span>' +
+      (miss > 1 ? ' ~ <span class="nw">' + ymLabel(data[to].ym) + '</span>' : '') + ')은 1년 전 자료가 샘플에 없어 비교하지 못한 달입니다.';
+  }
+
+  // 관광수입 변화 = 인원 몫 + 1인당 지출 몫 (합이 정확히 맞는다)
+  function signed(v) { var r = Math.round(v); return r === 0 ? '±0' : (r > 0 ? '+' : '−') + intf(Math.abs(r)); }
+  function renderEffect(row, prev) {
+    var d = row.rec - prev.rec;
+    var byN = (row.total - prev.total) * perCap(prev) / 1000, byP = d - byN;
+    var head = d === 0 ? '관광수입은 1년 전과 같습니다.' :
+      '관광수입은 1년 전보다 <span class="nw">' + intf(Math.abs(d)) + '백만 달러</span> ' + (d > 0 ? '늘었습니다.' : '줄었습니다.');
+    $('effect').innerHTML = head + ' 인원 몫이 <span class="nw" id="eff-n">' + signed(byN) + '</span>, 1인당 지출 몫이 <span class="nw" id="eff-p">' + signed(byP) + '</span>입니다.';
+  }
+
+  // CSV: 화면 표와 같은 12개월 + 국적별 인원. 비교할 전년 자료가 없으면 빈칸.
+  function csvText(idx) {
+    function pct(c, p) { var v = yoy(c, p); return ok(v) ? (Math.round(v * 10) / 10).toFixed(1).replace(/^-0\.0$/, '0.0') : ''; }
+    var lines = [['월', '외래객(만 명)', '외래객 증감(%)', '관광수입(백만 달러)', '관광수입 증감(%)', '1인당 지출(달러)', '1인당 지출 증감(%)']
+      .concat(NAT.map(function (n) { return n + '(만 명)'; })).concat('비고').join(',')];
+    for (var i = idx; i > idx - ROWS && i >= 0; i--) {
+      var r = data[i], p = i >= 12 ? data[i - 12] : null;
+      lines.push([r.ym, man(r.total), p ? pct(r.total, p.total) : '', r.rec, p ? pct(r.rec, p.rec) : '',
+        Math.round(perCap(r)), p ? pct(perCap(r), perCap(p)) : ''].concat(r.nat.map(man)).concat('가상 샘플').join(','));
+    }
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+  function saveCsv() {
+    var url = URL.createObjectURL(new Blob([csvText(idxOf(sel.value))], { type: 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = '외래객동향_' + sel.value + '_가상샘플.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function render() {
+    var idx = idxOf(sel.value);
+    if (idx < WINDOW - 1) { idx = data.length - 1; sel.value = data[idx].ym; }
+    var row = data[idx], prev = data[idx - 12];
+    var prevRef = '전년 동월 대비 (' + ymLabel(prev.ym) + ' ';
+    $('lead-month').textContent = ymLabel(row.ym);
+    $('k-arr').textContent = man(row.total);
+    setDelta($('k-arr-d'), yoy(row.total, prev.total), prevRef + '<span class="nw">' + man(prev.total) + '만 명</span>)');
+    $('k-rec').textContent = intf(row.rec);
+    setDelta($('k-rec-d'), yoy(row.rec, prev.rec), '전년 동월 대비');
+    $('k-pc').textContent = intf(perCap(row));
+    setDelta($('k-pc-d'), yoy(perCap(row), perCap(prev)), '전년 동월 대비');
+    renderEffect(row, prev);
+    renderBars(idx);
+    var t = renderMix(idx);
+    var sh = share(row.nat[t], row.total);
+    $('k-top').textContent = NAT[t] + ' ' + sh.toFixed(1) + '%';
+    var kt = $('k-top-d');
+    kt.className = 'd flat';
+    kt.innerHTML = '<span class="nw">' + ppParts(shareDiff(row.nat[t], row.total, prev.nat[t], prev.total)) +'</span> 전년 동월 대비';
+    renderTrend(idx);
+    var ymNodes = document.querySelectorAll('.ym');
+    for (var i = 0; i < ymNodes.length; i++) ymNodes[i].textContent = row.ym;
+  }
+
+  sel.addEventListener('change', render);
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    metric = b.getAttribute('data-metric-key');
+    renderBars(idxOf(sel.value));
+  });
+  $('reset').addEventListener('click', function () {
+    metric = 'arr'; sel.value = data[data.length - 1].ym; render();
+  });
+  $('csv').addEventListener('click', saveCsv);
+  window.addEventListener('resize', function () {
+    if ($('bar-chart').clientWidth !== drawnW) renderBars(idxOf(sel.value));
+  });
+  render();
+  window.__dash = { perCap: perCap, yoy: yoy, share: share, csvText: csvText, idxOf: idxOf };
+})();
+</script>
+</body>
+</html>

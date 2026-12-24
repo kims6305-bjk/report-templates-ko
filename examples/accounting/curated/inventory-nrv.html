@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>재고자산 순실현가능가치(NRV) 평가 계산기</title>
+<style>
+:root{--paper:#ECEDE9;--field:#FAFAF7;--ink:#23251F;--sub:#565A4E;--rule:#C6C9BF;--rule2:#767B6C;--olive:#5B6B1E;--bar:#A4A99A;--bad:#9C2B20;--good:#1C6547;--on:#FAFAF7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1160px;margin:0 auto;padding:24px 24px 56px}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+h1{font-size:15px;font-weight:600}
+h2{font-size:19px;font-weight:600;line-height:1.4}
+.n{white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--ink);padding-bottom:12px}
+.top p,.note{font-size:13px;color:var(--sub)}
+.demo{display:inline-block;margin-right:6px;padding:1px 8px;border:1px solid var(--bad);color:var(--bad);font-weight:600}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border:1px solid var(--rule2);border-radius:3px;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+button:hover{background:var(--field)}
+button.main{background:var(--olive);border-color:var(--olive);color:var(--on)}
+button.main:hover{background:var(--ink)}
+:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px 56px;align-items:end;padding:28px 0 36px}
+.hero .lab{font-size:15px}
+.big{font-size:clamp(42px,8vw,84px);line-height:1.1;font-weight:600;letter-spacing:-.03em;white-space:nowrap;margin:4px 0 12px}
+.big small{font-size:.36em;font-weight:400;letter-spacing:0;margin-left:4px}
+.big.long{font-size:clamp(25px,5vw,56px)}
+.why{max-width:56ch}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--rule)}
+.sum dt{color:var(--sub);font-size:14px}
+.sum dd{white-space:nowrap;text-align:right}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.warn{border:1px solid var(--bad);color:var(--bad);padding:8px 12px;margin-bottom:20px;font-size:14px}
+section{padding-top:36px}
+.hero+.warn+section,.first{padding-top:0}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:12px}
+.sh>div{min-width:0}
+table{border-collapse:collapse;width:100%}
+th{font-weight:400;font-size:13px;color:var(--sub);text-align:right;vertical-align:bottom;line-height:1.4;padding:6px 8px}
+thead th{border-top:2px solid var(--ink);border-bottom:1px solid var(--rule2)}
+td{padding:8px;border-bottom:1px solid var(--rule);text-align:right}
+.l,th.l{text-align:left}
+.in td{padding:5px 4px;vertical-align:top}.in th{padding:6px 8px}
+.in input[type=text],.in select{font:inherit;font-size:15px;width:100%;min-width:0;height:40px;padding:0 8px;color:var(--ink);background:var(--field);border:1px solid var(--rule);border-radius:2px}
+.in .num{text-align:right}
+.in input:hover,.in select:hover{border-color:var(--rule2)}
+.in input:disabled{background:transparent;color:var(--sub);cursor:not-allowed}
+.in input[aria-invalid=true]{border:2px solid var(--bad)}
+.er{display:block;font-size:12px;line-height:1.35;color:var(--bad);text-align:left}
+.ck{display:flex;align-items:center;justify-content:center;min-height:40px;gap:8px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--olive);margin:0}
+.ck span{display:none}
+.del{padding:0 8px;border-color:transparent;color:var(--sub);font-size:13px}
+.notes{margin-top:12px;list-style:none;max-width:88ch}
+.notes li+li{margin-top:4px}
+.empty{padding:24px 0;border-bottom:1px solid var(--rule)}
+.nr{display:grid;grid-template-columns:150px minmax(0,1.15fr) minmax(0,1.35fr) 150px;column-gap:20px;align-items:stretch;border-bottom:1px solid var(--rule)}
+.nr>*{min-width:0;padding:11px 0}
+.nh{border-top:2px solid var(--ink);border-bottom-color:var(--rule2);font-size:13px;color:var(--sub);line-height:1.4}
+.nh>*{padding:6px 0}
+.r{text-align:right}
+.fx b{font-weight:600}
+.nr small{display:block;font-size:13px;color:var(--sub);line-height:1.5}
+.nr .tr{position:relative;padding:0;min-height:44px}
+.f,.g{position:absolute;top:14px;height:18px;left:0}
+.f{background:var(--bar)}
+.g{background:var(--olive)}
+.g.ex{background:transparent;border:1px dashed var(--olive)}
+.c{position:absolute;top:0;bottom:-1px;left:66.667%;border-left:2px solid var(--ink)}
+.nh .tr{min-height:0}.nh .tr span{position:absolute;bottom:6px;left:66.667%;transform:translateX(-50%);white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:13px;color:var(--sub)}
+.key i{display:inline-block;width:18px;height:10px;margin-right:6px;background:var(--bar)}
+.key i.k2{background:var(--olive)}.key i.k3{background:transparent;border:1px dashed var(--olive)}
+.box{overflow-x:auto}
+.res td,.res th{white-space:nowrap}
+.res td:first-child,.res th:first-child{position:sticky;left:0;background:var(--paper);max-width:180px;white-space:normal}
+.res tfoot td{border-bottom:0;border-top:1px solid var(--ink);font-weight:600}
+.res tfoot tr:last-child td{border-top:1px solid var(--rule);border-bottom:3px double var(--ink)}
+.res .l2{text-align:left;padding-left:20px}
+.res th.l2{text-align:left;padding-left:20px}
+.ts{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 48px}
+.ts>div{min-width:0}
+.ts h3{font-size:15px;font-weight:600;text-align:center;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.t>div{padding:8px 14px 10px 0;min-width:0}
+.t>div+div{border-left:2px solid var(--ink);padding:8px 0 10px 14px}
+.t .s{font-size:13px;color:var(--sub);margin-bottom:4px}
+.e{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding:4px 0}
+.e span:last-child{margin-left:auto;white-space:nowrap}
+.e.tot{border-top:1px solid var(--rule2);border-bottom:3px double var(--rule2);margin-top:6px}
+.memo{border-top:1px solid var(--rule);font-size:13px;color:var(--sub);padding:6px 0 10px}
+footer{margin-top:44px;border-top:1px solid var(--rule2);padding-top:12px;font-size:13px;color:var(--sub)}
+@media (max-width:900px){
+ main{padding:16px 16px 48px}
+ .hero,.ts{grid-template-columns:minmax(0,1fr)}
+ .hero{padding:20px 0 28px}
+ .in table,.in tbody{display:block}
+ .in thead{display:none}
+ .in tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:14px 0;border-top:1px solid var(--rule2)}
+ .in td{display:block;padding:0;border:0;text-align:left;min-width:0}
+ .in td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--sub)}
+ .in td.w{grid-column:1/-1}
+ .in td.w.off{display:none}
+ .ck{justify-content:flex-start}.ck span{display:inline;font-size:14px}
+ .in td.d{align-self:end;text-align:right}
+ .in td.d button{border-color:var(--rule);width:100%}
+ .nh{display:none}
+ .nr{grid-template-columns:minmax(0,1fr) auto;border-bottom-color:var(--rule2)}
+ .nr .fx,.nr .tr{grid-column:1/-1}
+ .nr>*{padding:4px 0}.nr>:first-child,.nr>.r{padding-top:12px}
+ .nr .fx{order:2}.nr .tr{order:3;margin-bottom:10px}
+ .f,.g{top:13px}
+}
+@media (max-width:560px){
+ .top{align-items:flex-start}
+ .sh{flex-wrap:wrap}
+ .t>div{padding-right:10px}.t>div+div{padding-left:10px}
+ .ts{font-size:14px}
+ .res td:first-child,.res th:first-child{max-width:112px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><h1>재고자산 순실현가능가치(NRV) 평가 계산기</h1><p><strong class="demo">가상 데이터</strong> 예시 5품목 · 단위 원</p></div><button type="button" id="reset">샘플 초기화</button></header>
+
+<div class="hero">
+ <div aria-live="polite"><p class="lab" id="hl"></p><p class="big" id="hv"></p><p class="why" id="hw"></p></div>
+ <dl class="sum">
+  <div><dt>평가손실</dt><dd id="sL"></dd></div>
+  <div><dt>충당금 환입</dt><dd id="sR"></dd></div>
+  <div><dt>기말 평가충당금</dt><dd id="sN"></dd></div>
+  <div><dt>기말 재고 장부금액</dt><dd id="sB"></dd></div>
+ </dl>
+</div>
+<p class="warn" id="warn" role="status" hidden></p>
+
+<section class="first" aria-labelledby="h1i">
+ <div class="sh"><h2 id="h1i">품목 원장</h2><button type="button" class="main" id="add">품목 추가</button></div>
+ <div class="in"><table>
+  <colgroup><col style="width:15%"><col style="width:9%"><col style="width:8.5%"><col style="width:10%"><col style="width:10.5%"><col style="width:9.5%"><col style="width:9.5%"><col style="width:12%"><col style="width:10%"><col></colgroup>
+  <thead><tr><th class="l" scope="col">품목</th><th class="l" scope="col">구분</th><th scope="col">수량</th><th scope="col">단위원가</th><th scope="col">단위당 예상판매가격</th><th scope="col">단위당 완성비용</th><th scope="col">단위당 판매비용</th><th scope="col">기존 평가충당금 (총액)</th><th scope="col" style="text-align:center">투입 제품 원가 이상 판매 예상</th><th scope="col"><span class="n">행</span></th></tr></thead>
+  <tbody id="rows"></tbody></table>
+  <p class="empty" id="empty" hidden>품목이 없습니다. ‘품목 추가’를 누르면 빈 행이 생깁니다.</p></div>
+ <ul class="notes note">
+  <li>원재료는 예상판매가격 칸에 현행대체원가를 넣는다. 감액할 때 현행대체원가가 최선의 측정치가 될 수 있다는 기준에 따라 이 화면은 이를 NRV로 쓴다고 가정한다(반드시 써야 하는 값은 아니다). 완성비용·판매비용은 빼지 않는다. 완성될 제품이 원가 이상으로 판매될 것으로 예상되면 체크하고, 이때는 감액하지 않는다(<span class="n">K-IFRS 제1002호</span> <span class="n">문단 32</span>).</li>
+  <li>환입 한도는 최초 감액액이다(<span class="n">문단 33</span>). 그래서 기존 충당금에는 이미 판매·환입한 몫을 뺀, 기말에 남은 재고의 잔액만 적는다. 수량이 0이면 기존 충당금도 0이어야 한다.</li>
+ </ul>
+</section>
+
+<section aria-labelledby="h2i">
+ <div class="sh"><div><h2 id="h2i">단위당 NRV와 원가</h2><p class="note">NRV = 예상판매가격 − 완성비용 − 판매비용(원재료는 현행대체원가). 굵은 세로선이 원가 <span class="n">100%</span></p></div></div>
+ <div class="nr nh" aria-hidden="true"><div>품목</div><div>계산</div><div class="tr"><span>원가 100%</span></div><div class="r">NRV − 원가</div></div>
+ <div id="nrv"></div>
+ <div class="key"><span><i></i>NRV</span><span><i class="k2"></i>원가에 못 미친 몫(감액)</span><span><i class="k3"></i>못 미치지만 감액 제외</span><span>막대는 <span class="n">150%</span>에서 끊는다</span></div>
+</section>
+
+<section aria-labelledby="h3i">
+ <div class="sh"><div><h2 id="h3i">품목별 판정</h2><p class="note">환입은 기존 충당금까지만 잡는다. 감액 사유가 해소되었거나 순실현가능가치가 올랐다는 명백한 증거가 있다고 가정한다. 품목끼리 상계하지 않는다.</p></div></div>
+ <div class="box" tabindex="0" role="region" aria-label="품목별 판정 표, 가로로 스크롤"><table class="res">
+  <thead><tr><th class="l" scope="col">품목</th><th scope="col">취득원가</th><th scope="col">필요 충당금</th><th scope="col">기존 충당금<br>(환입 한도)</th><th scope="col">평가손실</th><th scope="col">환입</th><th scope="col">기말 장부금액</th><th class="l2" scope="col">판정</th></tr></thead>
+  <tbody id="res"></tbody><tfoot id="foot"></tfoot></table></div>
+</section>
+
+<section aria-labelledby="h4i">
+ <div class="sh"><h2 id="h4i">결산 분개</h2></div>
+ <div class="ts"><div><h3>분개</h3><div id="je"></div></div><div><h3>재고자산평가충당금</h3><div class="t" id="ta"></div></div></div>
+</section>
+
+<footer>참고용 계산이며 회계처리 판단을 대신하지 않는다. 근거: <span class="n">K-IFRS 제1002호</span> 재고자산 <span class="n">문단 9</span>(저가 측정), <span class="n">문단 32</span>(원재료), <span class="n">문단 33</span>(환입 한도), <span class="n">문단 34</span>(환입액은 매출원가에서 차감). <strong>2026-12-24 기준, 신고 전 원문 확인.</strong> 바탕인 국제기준 IAS 2 원문과 대조했고 국문 원문은 열지 못했다. 입력값은 저장하거나 전송하지 않는다.</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var TYPES=['원재료','재공품','제품'];
+var COLS=[['q','수량'],['c','단위원가'],['p','단위당 예상판매가격'],['m','단위당 완성비용'],['s','단위당 판매비용'],['a','기존 평가충당금 (총액)']];
+function sample(){return [
+ {name:'알루미늄 판재',type:'원재료',q:'1,200',c:'4,800',p:'4,200',m:'0',s:'0',a:'0',x:true},
+ {name:'구리 권선',type:'원재료',q:'800',c:'9,500',p:'8,750',m:'0',s:'0',a:'200,000',x:false},
+ {name:'모터 반조립품',type:'재공품',q:'350',c:'42,000',p:'68,000',m:'21,000',s:'3,400',a:'900,000',x:false},
+ {name:'소형 모터 M-1',type:'제품',q:'420',c:'61,000',p:'63,000',m:'0',s:'5,000',a:'2,100,000',x:false},
+ {name:'구형 환풍기 F-2',type:'제품',q:'260',c:'38,000',p:'31,000',m:'0',s:'2,600',a:'500,000',x:false}]}
+var uid=0,rows=[];
+function load(){rows=sample().map(function(r){r.id=++uid;return r})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function r2(x){return Math.round((x+Number.EPSILON)*100)/100}
+function fmt(x){x=r2(x);var a=Math.abs(x).toLocaleString('en-US',{maximumFractionDigits:2});return x<0?'−'+a:a}
+function n(x){return '<span class="n">'+fmt(x)+'</span>'}
+function won(x){return '<span class="n">'+fmt(x)+'원</span>'}
+function parse(t,k){
+ t=String(t).replace(/[,\s]/g,'');
+ if(t==='')return {e:'값을 입력'};
+ if(/^[-−]\d/.test(t))return {e:'0 이상만 입력'};
+ if(!/^(\d+\.?\d*|\.\d+)$/.test(t))return {e:'숫자만 입력'};
+ if(/\.\d{3,}$/.test(t))return {e:'소수 둘째 자리까지'};
+ var v=Number(t),mx=k==='q'?1e8:k==='a'?1e13:1e10;
+ if(v>mx)return {e:'최대 '+(k==='q'?'1억':k==='a'?'10조원':'100억원')};
+ return {v:v};
+}
+/* 소수 둘째 자리까지인 두 수의 곱을 원 단위로 한 번만 반올림한다 */
+function mulWon(a,b){var x=BigInt(Math.round(a*100))*BigInt(Math.round(b*100));return Number((x+5000n)/10000n)}
+/* 비율 표시. 반올림 때문에 0%나 100%로 보이는 값은 미만·초과로 적는다 */
+function ratio(x){
+ var t=x.toFixed(1);
+ if(x>0&&t==='0.0')return '0.1% 미만';
+ if(x<100&&x>99.9)return '99.9% 초과';
+ if(x>100&&t==='100.0')return '100% 초과';
+ return (x===100?'100':t)+'%';
+}
+/* 원재료는 현행대체원가를 쓰므로 완성·판매비용 칸을 읽지 않는다 */
+function unused(r,k){return r.type==='원재료'&&(k==='m'||k==='s')}
+function calc(r){
+ var o={id:r.id,type:r.type,name:r.name.trim()||'이름 없는 품목',err:{},ok:true},v={};
+ COLS.forEach(function(c){var z=unused(r,c[0])?{v:0}:parse(r[c[0]],c[0]);if(z.e){o.err[c[0]]=z.e;o.ok=false}else v[c[0]]=z.v});
+ if(o.ok&&v.q*v.c>1e13){o.err.q='수량×원가 10조원 초과';o.ok=false}
+ if(o.ok&&v.q===0&&v.a>0){o.err.a='수량이 0이면 0만 입력';o.ok=false}
+ if(!o.ok)return o;
+ o.v=v;
+ o.nrv=r2(v.p-v.m-v.s);
+ o.ex=r.type==='원재료'&&r.x;
+ o.cost=mulWon(v.q,v.c);
+ o.gap=r2(o.nrv-v.c);
+ // NRV가 음수면 감액은 원가 전액까지만
+ o.need=o.ex?0:mulWon(Math.max(0,v.c-Math.max(0,o.nrv)),v.q);
+ o.old=Math.round(v.a);
+ o.loss=Math.max(0,o.need-o.old);
+ o.rev=Math.min(o.old,Math.max(0,o.old-o.need));
+ o.book=o.cost-o.need;
+ return o;
+}
+function drawRows(){
+ $('rows').innerHTML=rows.map(function(r){
+  var nm=esc(r.name||'이름 없는 품목');
+  return '<tr data-id="'+r.id+'"><td class="w" data-l="품목"><input type="text" data-k="name" maxlength="30" aria-label="품목 이름" value="'+esc(r.name)+'"></td>'+
+  '<td data-l="구분"><select data-k="type" aria-label="'+nm+' 구분">'+TYPES.map(function(t){return '<option'+(t===r.type?' selected':'')+'>'+t+'</option>'}).join('')+'</select></td>'+
+  COLS.map(function(c){var e='e'+r.id+c[0];return '<td data-l="'+c[1]+'"><input type="text" inputmode="decimal" autocomplete="off" class="num" data-k="'+c[0]+'" aria-label="'+nm+' '+c[1]+'" aria-describedby="'+e+'" value="'+(unused(r,c[0])?'해당 없음" disabled':esc(r[c[0]])+'"')+'><span class="er" id="'+e+'"></span></td>'}).join('')+
+  '<td class="w'+(r.type==='원재료'?'':' off')+'">'+(r.type==='원재료'?'<label class="ck"><input type="checkbox" data-k="x" aria-label="'+nm+' 투입 제품 원가 이상 판매 예상"'+(r.x?' checked':'')+'><span>투입 제품이 원가 이상으로 팔릴 것으로 예상</span></label>':'')+'</td>'+
+  '<td class="d"><button type="button" class="del" data-del="'+r.id+'" aria-label="'+nm+' 삭제">삭제</button></td></tr>'}).join('');
+ $('empty').hidden=rows.length>0;
+}
+function side(items){return items.map(function(i){return '<div class="e'+(i[2]?' tot':'')+'"><span>'+i[0]+'</span><span>'+fmt(i[1])+'</span></div>'}).join('')}
+function verdict(o){
+ if(o.loss>0)return '<span class="bad">▼ 감액</span>';
+ if(o.rev>0)return '<span class="good">▲ 환입</span> 한도의 '+ratio(o.rev/o.old*100)+(o.ex?' · 문단 32':'');
+ if(o.ex&&o.gap<0)return '감액 제외 · 문단 32';
+ return o.need>0?'충당금 유지':'감액 없음';
+}
+function update(){
+ var all=rows.map(calc),ok=all.filter(function(o){return o.ok});
+ all.forEach(function(o){COLS.forEach(function(c){
+  var e=$('e'+o.id+c[0]),i=$('rows').querySelector('tr[data-id="'+o.id+'"] [data-k="'+c[0]+'"]');
+  e.textContent=o.err[c[0]]||'';if(o.err[c[0]])i.setAttribute('aria-invalid','true');else i.removeAttribute('aria-invalid')})});
+ var sum=function(k){return ok.reduce(function(a,o){return a+o[k]},0)};
+ var S={cost:sum('cost'),need:sum('need'),old:sum('old'),loss:sum('loss'),rev:sum('rev'),book:sum('book')},net=S.loss-S.rev;
+ var out=all.filter(function(o){return !o.ok});
+ $('warn').hidden=!out.length;
+ $('warn').textContent=out.length?'입력 오류가 있는 '+out.length+'개 품목은 합계와 분개에서 뺐습니다: '+out.map(function(o){return o.name}).join(', '):'';
+ $('hl').innerHTML=net>0?'당기 순 평가손실 <span class="bad">▼ 매출원가 증가</span>':net<0?'당기 순 환입 <span class="good">▲ 매출원가 감소</span>':'당기 순 평가손익';
+ var bt=fmt(Math.abs(net));
+ $('hv').innerHTML=bt+'<small>원</small>';$('hv').classList.toggle('long',bt.length>11);
+ var top=ok.reduce(function(a,o){return o.loss>(a?a.loss:0)?o:a},null),w='';
+ if(!ok.length)w='계산할 품목이 없습니다.';
+ else if(top){var sh=top.loss/S.loss*100;w='가장 큰 손실은 '+esc(top.name)+' '+won(top.loss)+(sh<100?', 평가손실의 <span class="n">'+ratio(sh)+'</span>다.':'이고 다른 품목의 손실은 없다.');
+  w+=(top.type==='원재료'?' 현행대체원가가 ':' 단위당 판매가격이 ')+won(top.v.c+top.v.m+top.v.s)+' 이상이면 이 품목은 감액하지 않는다.'}
+ else if(S.rev)w='새로 감액할 품목은 없고 기존 충당금 '+won(S.old)+' 중 '+won(S.rev)+'을 되돌린다.';
+ else w='필요 충당금이 기존 충당금과 같아 추가로 잡을 손익이 없다.';
+ $('hw').innerHTML=w;
+ $('sL').textContent=fmt(S.loss);$('sR').textContent=fmt(S.rev?-S.rev:0);$('sN').textContent=fmt(S.need);$('sB').textContent=fmt(S.book);
+
+ $('nrv').innerHTML=all.map(function(o){
+  if(!o.ok)return '<div class="nr"><div>'+esc(o.name)+'</div><div class="fx bad">입력 확인 필요</div><div class="tr"></div><div class="r">—</div></div>';
+  var v=o.v,pc=v.c>0?o.nrv/v.c:null,W=function(x){return (Math.max(0,Math.min(1.5,x))/1.5*100).toFixed(2)+'%'};
+  var b=pc===null?'':'<span class="f" style="width:'+W(pc)+'"></span>'+(pc<1?'<span class="g'+(o.ex?' ex':'')+'" style="left:'+W(pc)+';width:'+W(1-Math.max(0,pc))+'"></span>':'')+'<span class="c"></span>';
+  var pt=pc===null?'원가 0':(pc<0?'0% 미만':ratio(pc*100));
+  return '<div class="nr"><div>'+esc(o.name)+'</div><div class="fx">'+(o.type==='원재료'?'현행대체원가':n(v.p)+' − '+n(v.m)+' − '+n(v.s)+' =')+' <b class="n">'+fmt(o.nrv)+'</b><small>원가 '+n(v.c)+(o.nrv<0?' · 원가 전액까지만 감액':'')+'</small></div>'+
+  '<div class="tr" role="img" aria-label="'+esc(o.name)+' NRV는 원가의 '+pt+'">'+b+'</div><div class="r"><span class="n">'+(o.gap>0?'+':'')+fmt(o.gap)+'</span><small class="n">원가 대비 '+pt+'</small></div></div>'}).join('');
+
+ $('res').innerHTML=all.map(function(o){
+  if(!o.ok)return '<tr><td class="l">'+esc(o.name)+'</td>'+Array(7).join('<td>—</td>')+'<td class="l2 bad">입력 확인</td></tr>';
+  return '<tr data-r="'+o.id+'"><td class="l">'+esc(o.name)+'</td><td>'+fmt(o.cost)+'</td><td>'+fmt(o.need)+'</td><td>'+fmt(o.old)+'</td><td>'+fmt(o.loss)+'</td><td>'+fmt(o.rev)+'</td><td>'+fmt(o.book)+'</td><td class="l2">'+verdict(o)+'</td></tr>'}).join('');
+ $('foot').innerHTML='<tr><td class="l">합계</td><td>'+[S.cost,S.need,S.old,S.loss,S.rev,S.book].map(fmt).join('</td><td>')+'</td><td></td></tr>'+
+  '<tr><td class="l">'+(net<0?'순 환입':'순 평가손실')+'</td><td colspan="3"></td><td colspan="2" id="fn">'+bt+'</td><td colspan="2"></td></tr>';
+
+ var J='',t=function(d,c,x,m){return '<div class="t"><div><p class="s">차변</p>'+side([[d,x]])+'</div><div><p class="s">대변</p>'+side([[c,x]])+'</div></div><p class="memo">'+m+'</p>'};
+ var cnt=function(k){return ok.filter(function(o){return o[k]>0}).length};
+ if(S.loss)J+=t('매출원가 (재고자산평가손실)','재고자산평가충당금',S.loss,'추가 감액 '+cnt('loss')+'개 품목');
+ if(S.rev)J+=t('재고자산평가충당금','매출원가 (재고자산평가충당금환입)',S.rev,'환입 '+cnt('rev')+'개 품목');
+ $('je').innerHTML=J||'<p class="memo">분개할 금액이 없습니다.</p>';
+ $('ta').innerHTML='<div><p class="s">차변</p>'+side([['당기 환입',S.rev],['기말 잔액',S.need],['계',S.rev+S.need,1]])+'</div><div><p class="s">대변</p>'+side([['기존 잔액',S.old],['당기 손실',S.loss],['계',S.old+S.loss,1]])+'</div>';
+}
+function find(el){var tr=el.closest('tr');return rows.filter(function(r){return tr&&r.id===Number(tr.dataset.id)})[0]}
+function relabel(tr,r){
+ var nm=r.name.trim()||'이름 없는 품목';
+ tr.querySelector('select').setAttribute('aria-label',nm+' 구분');
+ COLS.forEach(function(c){tr.querySelector('[data-k="'+c[0]+'"]').setAttribute('aria-label',nm+' '+c[1])});
+ tr.querySelector('.del').setAttribute('aria-label',nm+' 삭제');
+ var x=tr.querySelector('[data-k="x"]');if(x)x.setAttribute('aria-label',nm+' 투입 제품 원가 이상 판매 예상');
+}
+$('rows').addEventListener('input',function(e){
+ var k=e.target.dataset.k,r=find(e.target);if(!k||!r)return;
+ if(k==='x')r.x=e.target.checked;else if(k!=='type')r[k]=e.target.value;
+ if(k==='name')relabel(e.target.closest('tr'),r);
+ if(k!=='type')update();
+});
+$('rows').addEventListener('change',function(e){
+ var k=e.target.dataset.k,r=find(e.target);if(!k||!r)return;
+ if(k==='type'){r.type=e.target.value;if(r.type!=='원재료')r.x=false;drawRows();update();$('rows').querySelector('tr[data-id="'+r.id+'"] select').focus();return}
+ if(k==='x'||k==='name')return;
+ var z=parse(r[k],k);if(!z.e){r[k]=fmt(z.v);e.target.value=r[k]}
+});
+$('rows').addEventListener('click',function(e){
+ var b=e.target.closest('[data-del]');if(!b)return;
+ var i=rows.findIndex(function(r){return r.id===Number(b.dataset.del)});rows.splice(i,1);drawRows();update();
+ var d=$('rows').querySelectorAll('.del');(d[Math.min(i,d.length-1)]||$('add')).focus();
+});
+$('add').addEventListener('click',function(){
+ rows.push({id:++uid,name:'새 품목',type:'제품',q:'0',c:'0',p:'0',m:'0',s:'0',a:'0',x:false});drawRows();update();
+ var l=$('rows').lastElementChild.querySelector('input');l.focus();l.select();
+});
+$('reset').addEventListener('click',function(){load();drawRows();update()});
+load();drawRows();update();
+})();
+</script>
+</body>
+</html>

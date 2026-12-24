@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지역별 인구·사업체·고용 대시보드</title>
+<style>
+:root{
+  --bg:#ECEEF0; --panel:#F7F8F9; --ink:#15181C; --ink2:#454B53; --muted:#5A616A;
+  --line:#CDD2D8; --line2:#B3BAC2; --accent:#9A4E0E; --bar:#7A828B; --on:#FFFFFF; --on2:#F3C9A3;
+  --f:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f);word-break:keep-all}
+.num,td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}
+.page{max-width:1180px;margin:0 auto;padding:0 24px 56px}
+.notice{background:var(--ink);color:var(--on);font-size:13px;padding:8px 24px;text-align:center}
+.notice b{color:var(--on2);font-weight:600}
+header{padding:28px 0 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+h1 small{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:6px}
+header p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid var(--line2);border-radius:3px;min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
+button:hover{border-color:var(--ink2)}
+button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--on)}
+button:disabled{color:var(--muted);border-style:dashed;cursor:not-allowed}
+button:focus-visible,input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 지역 선택 */
+fieldset{min-width:0;border:0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);margin:0;padding:14px 0}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;align-items:baseline}
+.pick .g{font-size:12px;color:var(--muted);white-space:nowrap;padding-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.pick>*,.metrics>*{min-width:0}
+.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:3px;font-size:14px;background:var(--panel);color:var(--ink2);user-select:none}
+.chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.chip input:hover+span{border-color:var(--ink2)}
+.ptools{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.ptools .cnt{margin-left:auto;font-size:13px;color:var(--muted)}
+
+/* 지표 */
+.metrics{display:grid;grid-template-columns:1.6fr 1fr;gap:0;margin:26px 0 30px;border-bottom:1px solid var(--line2)}
+.m{padding:0 0 18px}
+.m .lbl{margin:0;font-size:14px;color:var(--ink2)}
+.m .v{margin:2px 0 4px;font-weight:700;white-space:nowrap}
+.m .v small{font-weight:500;color:var(--ink2);margin-left:3px}
+.m .src{margin:0;font-size:12px;color:var(--muted)}
+.m .src code{font-family:inherit;color:var(--ink2);white-space:nowrap}
+.hero .v{font-size:52px;letter-spacing:-.025em;line-height:1.08}
+.hero .v small{font-size:20px}
+.hero .sub{margin:2px 0 10px;font-size:14px;color:var(--ink2)}
+.side{border-left:1px solid var(--line2);padding-left:28px;display:flex;flex-direction:column}
+.side .m+.m{border-top:1px solid var(--line);padding-top:14px}
+.side .v{font-size:26px;letter-spacing:-.01em}
+.side .v small{font-size:14px}
+.side .sub{margin:0 0 4px;font-size:13px;color:var(--ink2)}
+
+h2{font-size:16px;font-weight:700;margin:0 0 4px}
+.cap{margin:0 0 12px;font-size:13px;color:var(--muted)}
+section{margin-bottom:34px}
+.chart{background:var(--panel);border-top:1.5px solid var(--ink);padding:14px 16px 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chart svg{display:block;max-width:100%}
+.chart text{font-family:var(--f);font-variant-numeric:tabular-nums;font-size:13px;fill:var(--ink2);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.chart .tk{font-size:12px;fill:var(--muted)}
+.chart .nm{font-size:14px;fill:var(--ink)}
+.chart .gr{stroke:var(--line);stroke-width:1}
+.chart .avg{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
+.chart rect{fill:var(--bar)}
+.chart rect.top{fill:var(--accent)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+
+table{width:100%;border-collapse:collapse;background:var(--panel);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+th{font-size:13px;font-weight:600;color:var(--ink2);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th.n{text-align:right}
+td{padding:8px 12px;border-bottom:1px solid var(--line)}
+td.n{text-align:right}
+tr:last-child td{border-bottom:0}
+tfoot td{border-top:1px solid var(--line2);font-weight:600}
+tfoot tr.nat td{border-top:0;font-weight:400;color:var(--ink2)}
+th{padding-top:0;padding-bottom:0}
+th button{border:0;padding:0;min-width:40px;font-weight:600;color:inherit;font-size:13px;text-align:inherit}
+th button:hover{color:var(--accent)}
+th[aria-sort="descending"] button::after{content:" ↓";color:var(--accent)}
+th[aria-sort="ascending"] button::after{content:" ↑";color:var(--accent)}
+th:first-child,td:first-child{white-space:nowrap}
+th:first-child,tr td:first-child:not(.empty){position:sticky;left:0;background:var(--panel)}
+.tw{overflow-x:auto}
+.hl{color:var(--accent);font-weight:600}
+
+ol.srcs{margin:0;padding:0 0 0 20px;font-size:14px;color:var(--ink2)}
+ol.srcs li{padding:3px 0}
+ol.srcs code{font-family:inherit;color:var(--ink);white-space:nowrap}
+
+@media (max-width:760px){
+  .page{padding:0 16px 40px}
+  .metrics{grid-template-columns:1fr}
+  .side{border-left:0;padding-left:0;border-top:1px solid var(--line2);padding-top:14px}
+  .hero .v{font-size:40px}
+  .pick{grid-template-columns:1fr}
+  .notice{padding:8px 16px}
+  .chart{padding:12px 12px 8px}
+  th,td{padding-left:10px;padding-right:10px}
+}
+@media print{
+  body{background:none;font-size:12px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{max-width:none;padding:0}
+  .acts,.ptools button,.seg,.help{display:none}
+  .chip input:not(:checked)+span{display:none}
+  .tw{overflow:visible}
+  .chart,tr,.metrics{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<!--
+  수치는 모두 가상 샘플입니다. 실제 값으로 바꿀 때는 아래 script의 REGIONS 배열에서
+  pop(주민등록 인구, 명) · biz(사업체 수, 곳) · emp(취업자 수, 명)를 교체하고,
+  지표 아래와 표 설명에 적힌 기준 시점도 함께 고치세요.
+-->
+<div class="fake-data" role="note" style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다</div>
+<div class="page">
+  <header>
+    <div>
+      <h1>지역별 인구·사업체·고용</h1>
+      <p>시도를 골라 규모를 나란히 비교합니다</p>
+    </div>
+    <div class="acts">
+      <button type="button" id="btnCsv">CSV 내려받기</button>
+      <button type="button" id="btnPrint">인쇄</button>
+      <button type="button" id="btnReset">샘플 초기화</button>
+    </div>
+  </header>
+
+  <fieldset id="pick">
+    <legend>비교할 시도 선택</legend>
+    <div class="pick" id="pickGrid"></div>
+    <div class="ptools">
+      <button type="button" data-preset="all">전체 선택</button>
+      <button type="button" data-preset="cap">수도권만</button>
+      <button type="button" data-preset="metro">비수도권 광역시만</button>
+      <button type="button" data-preset="none">모두 해제</button>
+      <span class="cnt nw" id="selCnt" role="status"></span>
+    </div>
+  </fieldset>
+
+  <div class="metrics" id="metrics">
+    <div class="m hero">
+      <p class="lbl">선택 지역 인구</p>
+      <p class="v num" id="vPop">0<small>명</small></p>
+      <p class="sub" id="vPopSub"></p>
+      <p class="src" data-src="pop">기준 <span class="nw">2025년 12월 말 (가상)</span></p>
+    </div>
+    <div class="side">
+      <div class="m">
+        <p class="lbl">사업체 수</p>
+        <p class="v num" id="vBiz">0<small>곳</small></p>
+        <p class="sub num" id="vBizSub"></p>
+        <p class="src" data-src="biz">기준 <span class="nw">2024년 (가상)</span></p>
+      </div>
+      <div class="m">
+        <p class="lbl">취업자 수</p>
+        <p class="v num" id="vEmp">0<small>명</small></p>
+        <p class="sub num" id="vEmpSub"></p>
+        <p class="src" data-src="emp">기준 <span class="nw">2025년 하반기 (가상)</span></p>
+      </div>
+    </div>
+  </div>
+
+  <section aria-labelledby="h-chart">
+    <h2 id="h-chart">시도별 인구</h2>
+    <p class="cap" id="chartCap">단위 만 명 · 많은 순</p>
+    <div class="seg" id="seg" role="group" aria-label="막대 차트 지표">
+      <button type="button" data-m="pop">인구</button>
+      <button type="button" data-m="biz">사업체</button>
+      <button type="button" data-m="emp">취업자</button>
+      <button type="button" data-m="ppb">1곳당 인구</button>
+      <button type="button" data-m="er">인구 대비 취업자</button>
+    </div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section aria-labelledby="h-tbl">
+    <h2 id="h-tbl">사업체 1곳당 인구와 인구 대비 취업자</h2>
+    <p class="cap">1곳당 인구가 적을수록 인구에 견줘 사업체가 많습니다(가장 적은 시도를 색으로 표시). 인구는 <span class="nw">2025년 말</span>, 사업체는 <span class="nw">2024년</span> 값이라 시점이 다릅니다. 분모가 전체 인구여서 <span class="nw">15세 이상</span>만 세는 고용률보다 낮게 나옵니다. <span class="help">열 이름을 누르면 정렬하고, 한 번 더 누르면 순서가 뒤집힙니다</span></p>
+    <div class="tw" role="region" aria-labelledby="h-tbl" tabindex="0"><table id="tbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  </section>
+
+  <section aria-labelledby="h-src">
+    <h2 id="h-src">실데이터를 넣을 때 참고할 기관</h2>
+    <ol class="srcs" id="srcList"></ol>
+    <p class="cap" style="margin-top:8px">고용행정통계는 고용보험 가입자를 셉니다. 실제 값을 넣을 때 취업자 전체가 필요하면 통계청 지역별고용조사 수치를 쓰세요. 이 화면은 참고용입니다</p>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+// 가상 샘플 (반올림 값). 실제 값 교체 위치.
+var REGIONS=[
+  {n:'서울',g:'수도권',pop:9400000,biz:1230000,emp:5100000},
+  {n:'인천',g:'수도권',pop:3000000,biz:340000,emp:1630000},
+  {n:'경기',g:'수도권',pop:13700000,biz:1450000,emp:7500000},
+  {n:'부산',g:'비수도권 광역시',pop:3280000,biz:420000,emp:1670000},
+  {n:'대구',g:'비수도권 광역시',pop:2370000,biz:300000,emp:1230000},
+  {n:'광주',g:'비수도권 광역시',pop:1410000,biz:180000,emp:740000},
+  {n:'대전',g:'비수도권 광역시',pop:1440000,biz:170000,emp:770000},
+  {n:'울산',g:'비수도권 광역시',pop:1100000,biz:110000,emp:570000},
+  {n:'세종',g:'도·특별자치',pop:390000,biz:30000,emp:200000},
+  {n:'강원',g:'도·특별자치',pop:1520000,biz:210000,emp:820000},
+  {n:'충북',g:'도·특별자치',pop:1590000,biz:190000,emp:900000},
+  {n:'충남',g:'도·특별자치',pop:2130000,biz:250000,emp:1210000},
+  {n:'전북',g:'도·특별자치',pop:1750000,biz:220000,emp:950000},
+  {n:'전남',g:'도·특별자치',pop:1790000,biz:230000,emp:1000000},
+  {n:'경북',g:'도·특별자치',pop:2540000,biz:330000,emp:1440000},
+  {n:'경남',g:'도·특별자치',pop:3250000,biz:380000,emp:1740000},
+  {n:'제주',g:'도·특별자치',pop:670000,biz:90000,emp:400000}
+];
+var SOURCES={
+  pop:{label:'행정안전부 주민등록 인구통계',url:'jumin.mois.go.kr'},
+  biz:{label:'통계청 KOSIS 전국사업체조사',url:'kosis.kr'},
+  emp:{label:'고용노동부 고용행정통계',url:'www.ei.go.kr'}
+};
+var DEFAULT=['서울','인천','경기','부산','대전'];
+var sel={}; DEFAULT.forEach(function(n){sel[n]=true;});
+var sortKey='pop',sortDir=-1; // -1 큰 값부터, 1 작은 값(가나다)부터
+var metric='pop';
+
+var $=function(id){return document.getElementById(id);};
+function fmt(n){return Math.round(n).toLocaleString('ko-KR');}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function selected(){return REGIONS.filter(function(r){return sel[r.n];});}
+function totals(list){
+  return list.reduce(function(a,r){a.pop+=r.pop;a.biz+=r.biz;a.emp+=r.emp;return a;},{pop:0,biz:0,emp:0});
+}
+function niceStep(max,count){
+  var raw=max/count,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag;
+  var s=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10; return s*mag;
+}
+
+// 선택 UI
+(function(){
+  var groups=['수도권','비수도권 광역시','도·특별자치'];
+  $('pickGrid').innerHTML=groups.map(function(g){
+    return '<span class="g">'+g+'</span><div class="chips">'+REGIONS.filter(function(r){return r.g===g;}).map(function(r){
+      return '<label class="chip"><input type="checkbox" value="'+r.n+'"'+(sel[r.n]?' checked':'')+'><span>'+r.n+'</span></label>';
+    }).join('')+'</div>';
+  }).join('');
+})();
+$('pick').addEventListener('change',function(e){
+  if(e.target.type!=='checkbox')return; sel[e.target.value]=e.target.checked; render();
+});
+document.querySelector('.ptools').addEventListener('click',function(e){
+  var p=e.target.getAttribute('data-preset'); if(!p)return;
+  REGIONS.forEach(function(r){sel[r.n]=inPreset(p,r);});
+  syncChips(); render();
+});
+function inPreset(p,r){return p==='all'||(p==='cap'&&r.g==='수도권')||(p==='metro'&&r.g==='비수도권 광역시');}
+function syncChips(){document.querySelectorAll('#pickGrid input').forEach(function(i){i.checked=!!sel[i.value];});}
+function pct(a,b){return b?(a/b*100).toFixed(1)+'%':'—';}
+
+function renderMetrics(list){
+  var t=totals(list),all=totals(REGIONS),on=list.length>0;
+  function big(v,u){return on?fmt(v)+'<small>'+u+'</small>':'—';}
+  $('vPop').innerHTML=big(t.pop,'명');
+  $('vPopSub').innerHTML=on?'<span class="nw">전국 '+fmt(all.pop)+'명</span> 가운데 <span class="nw">'+pct(t.pop,all.pop)+'</span>':'선택한 시도가 없습니다';
+  $('vBiz').innerHTML=big(t.biz,'곳');
+  $('vBizSub').textContent=on?'전국의 '+pct(t.biz,all.biz):'';
+  $('vEmp').innerHTML=big(t.emp,'명');
+  $('vEmpSub').textContent=on?'전국의 '+pct(t.emp,all.emp):'';
+  $('selCnt').textContent=list.length+'개 시도 선택';
+  $('btnCsv').disabled=!on;
+  document.querySelectorAll('[data-preset]').forEach(function(b){
+    var p=b.getAttribute('data-preset');
+    b.setAttribute('aria-pressed',String(REGIONS.every(function(r){return !!sel[r.n]===inPreset(p,r);})));
+  });
+}
+
+// div: 만 단위 환산, asc: 적은 순(1곳당 인구는 표의 강조 기준과 같게)
+var METRICS={
+  pop:{t:'시도별 인구',u:'만 명',div:1e4,suf:'만'},
+  biz:{t:'시도별 사업체',u:'만 곳',div:1e4,suf:'만'},
+  emp:{t:'시도별 취업자',u:'만 명',div:1e4,suf:'만'},
+  ppb:{t:'시도별 사업체 1곳당 인구',u:'명',suf:'명',asc:true},
+  er:{t:'시도별 인구 대비 취업자',u:'%',suf:'%'}
+};
+var drawnW=0;
+function renderChart(list){
+  var box=$('chart'),m=METRICS[metric];
+  $('h-chart').textContent=m.t;
+  $('chartCap').textContent='단위 '+m.u+' · '+(m.asc?'적은 순':'많은 순')+(m.div?'':' · 점선은 전국');
+  document.querySelectorAll('#seg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-m')===metric));});
+  list=list.filter(function(r){return derive(r)[metric]!==null;}); // 분모가 0이면 비율을 그리지 않는다
+  if(!list.length){box.innerHTML='<p class="empty">시도를 하나 이상 고르면 막대가 그려집니다</p>';return;}
+  var ratio=!m.div,val=function(r){return derive(r)[metric]/(m.div||1);};
+  var data=list.slice().sort(function(a,b){return m.asc?val(a)-val(b):val(b)-val(a);});
+  var max=Math.max.apply(null,data.map(val)),nat=ratio?val(totals(REGIONS)):0;
+  // 실제 폭으로 그려 좁은 화면에서도 글자가 12px 아래로 줄지 않는다
+  var W=Math.max(240,Math.floor(box.clientWidth-32));drawnW=box.clientWidth;
+  var step=niceStep(Math.max(max,nat)||1,W<480?3:4),ticks=Math.ceil(Math.max(max,nat)/step-1e-9),top=(ticks||1)*step;
+  var L=44,R=66,rowH=30,T=ratio?26:8,H=T+data.length*rowH+26,pw=W-L-R;
+  var x=function(v){return L+v/top*pw;};
+  var show=function(v){return ratio?v.toFixed(1)+m.suf:fmt(v)+m.suf;};
+  var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+m.t+' 막대 차트. '+data.map(function(r){return r.n+' '+show(val(r));}).join(', ')+(ratio?'. 전국 '+show(nat):'')+'">';
+  for(var k=0;k<=ticks;k++){
+    var xx=x(k*step).toFixed(1);
+    s+='<line class="gr" x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+(H-22)+'"/>';
+    s+='<text class="tk" x="'+xx+'" y="'+(H-6)+'" text-anchor="middle">'+(k*step).toLocaleString('ko-KR',{maximumFractionDigits:2})+'</text>';
+  }
+  var bars='',labels='';
+  data.forEach(function(r,i){
+    var y=T+i*rowH+6,h=rowH-12,w=Math.max(x(val(r))-L,1);
+    bars+='<rect'+(i===0?' class="top"':'')+' x="'+L+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+h+'"/>';
+    labels+='<text class="nm" x="'+(L-10)+'" y="'+(y+h/2+5)+'" text-anchor="end">'+r.n+'</text>';
+    labels+='<text class="val" x="'+(L+w+8).toFixed(1)+'" y="'+(y+h/2+5)+'">'+show(val(r))+'</text>';
+  });
+  s+=bars;
+  if(ratio){
+    var nx=x(nat).toFixed(1);
+    s+='<line class="avg" x1="'+nx+'" x2="'+nx+'" y1="'+(T-4)+'" y2="'+(H-22)+'"/>';
+    s+='<text class="natl" x="'+nx+'" y="'+(T-10)+'" text-anchor="middle">전국 '+show(nat)+'</text>';
+  }
+  s+=labels+'</svg>';
+  box.innerHTML=s;
+}
+$('seg').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-m]'); if(!b)return; metric=b.getAttribute('data-m'); renderChart(selected());
+});
+// 폭이 바뀌면 차트만 다시 그린다
+window.addEventListener('resize',function(){if($('chart').clientWidth!==drawnW)renderChart(selected());});
+
+var COLS=[
+  {k:'n',t:'시도',n:false},
+  {k:'pop',t:'인구(명)',n:true},
+  {k:'biz',t:'사업체(곳)',n:true},
+  {k:'ppb',t:'1곳당 인구',n:true},
+  {k:'emp',t:'취업자(명)',n:true},
+  {k:'er',t:'인구 대비 취업자',n:true}
+];
+function derive(r){return {n:r.n,pop:r.pop,biz:r.biz,emp:r.emp,ppb:r.biz>0?r.pop/r.biz:null,er:r.pop>0?r.emp/r.pop*100:null};}
+function cell(k,v){
+  if(k==='n')return esc(v);
+  if(v===null)return '—';
+  if(k==='ppb')return v.toFixed(1)+'명';
+  if(k==='er')return v.toFixed(1)+'%';
+  return fmt(v);
+}
+function renderTable(list){
+  var tb=$('tbl');
+  tb.tHead.innerHTML='<tr>'+COLS.map(function(c){
+    return '<th scope="col" class="'+(c.n?'n':'')+'"'+(sortKey===c.k?' aria-sort="'+(sortDir<0?'descending':'ascending')+'"':'')+'><button type="button" data-k="'+c.k+'">'+c.t+'</button></th>';
+  }).join('')+'</tr>';
+  if(!list.length){tb.tBodies[0].innerHTML='<tr><td colspan="6" class="empty">선택한 시도가 없습니다</td></tr>';tb.tFoot.innerHTML='';return;}
+  var rows=sortedRows(list);
+  var minP=Math.min.apply(null,rows.map(function(r){return r.ppb;}).filter(function(v){return v!==null;}));
+  tb.tBodies[0].innerHTML=rows.map(function(r){
+    return '<tr>'+COLS.map(function(c){
+      var hl=c.k==='ppb'&&r.ppb===minP&&rows.length>1;
+      return '<td class="'+(c.n?'n':'')+(hl?' hl':'')+'">'+cell(c.k,r[c.k])+'</td>';
+    }).join('')+'</tr>';
+  }).join('');
+  tb.tFoot.innerHTML=footRows(list).map(function(t,i){
+    return '<tr'+(i?' class="nat"':'')+'>'+COLS.map(function(c){return '<td class="'+(c.n?'n':'')+'">'+cell(c.k,t[c.k])+'</td>';}).join('')+'</tr>';
+  }).join('');
+}
+function sortedRows(list){
+  return list.map(derive).sort(function(a,b){return sortDir*(sortKey==='n'?a.n.localeCompare(b.n,'ko'):a[sortKey]-b[sortKey]);});
+}
+// 전부 고르면 합계가 곧 전국이라 전국 줄은 뺀다
+function footRows(list){
+  var f=[derive(Object.assign({n:'선택 합계'},totals(list)))];
+  if(list.length<REGIONS.length)f.push(derive(Object.assign({n:'전국'},totals(REGIONS))));
+  return f;
+}
+$('tbl').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-k]'); if(!b)return;
+  var k=b.getAttribute('data-k');
+  if(k===sortKey)sortDir=-sortDir; else{sortKey=k;sortDir=k==='n'?1:-1;}
+  renderTable(selected());
+  document.querySelector('#tbl button[data-k="'+k+'"]').focus();
+});
+
+// CSV: 화면 표와 같은 순서, 비율은 소수 1자리
+function csvText(list){
+  var lines=[['시도','권역','인구(명)','사업체(곳)','1곳당 인구(명)','취업자(명)','인구 대비 취업자(%)']];
+  var grp={}; REGIONS.forEach(function(r){grp[r.n]=r.g;});
+  sortedRows(list).concat(footRows(list)).forEach(function(r){
+    lines.push([r.n,grp[r.n]||'',r.pop,r.biz,r.ppb===null?'':r.ppb.toFixed(1),r.emp,r.er===null?'':r.er.toFixed(1)]);
+  });
+  lines.push([]);
+  lines.push(['가상 샘플 수치. 실제 통계가 아님']);
+  ['pop','biz','emp'].forEach(function(k){lines.push(['참고할 기관(수치 출처 아님)',SOURCES[k].label,SOURCES[k].url]);});
+  return '\uFEFF'+lines.map(function(l){return l.map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\r\n');
+}
+$('btnCsv').addEventListener('click',function(){
+  var l=selected(); if(!l.length)return;
+  var u=URL.createObjectURL(new Blob([csvText(l)],{type:'text/csv;charset=utf-8'}));
+  var a=document.createElement('a'); a.href=u; a.download='지역별_인구사업체고용_'+l.length+'개시도_가상샘플.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},1000);
+});
+$('btnPrint').addEventListener('click',function(){window.print();});
+$('btnReset').addEventListener('click',function(){
+  REGIONS.forEach(function(r){sel[r.n]=DEFAULT.indexOf(r.n)>=0;});
+  sortKey='pop';sortDir=-1;metric='pop'; syncChips(); render();
+});
+
+$('srcList').innerHTML=['pop','biz','emp'].map(function(k){
+  var s=SOURCES[k];return '<li>'+s.label+' · <code>'+s.url+'</code></li>';
+}).join('');
+
+function render(){var l=selected();renderMetrics(l);renderChart(l);renderTable(l);}
+window.__dash={REGIONS:REGIONS,totals:totals,sel:sel,render:render,niceStep:niceStep,derive:derive,csvText:csvText};
+render();
+})();
+</script>
+</body>
+</html>

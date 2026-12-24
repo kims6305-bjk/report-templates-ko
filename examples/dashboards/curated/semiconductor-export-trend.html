@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반도체·디스플레이 수출 동향</title>
+<style>
+:root{
+  --paper:#F4F7F9; --cell:#FBFCFD; --ink:#12191F; --ink-2:#4A5761; --rule:#C6D0D7; --rule-2:#DFE6EA; --edge:#6B7983;
+  --prior:#7C8993; --bar:#A9B5BD; --acc:#006D77; --acc-2:#6BA7AC; --acc-3:#C3DCDE;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-variant-numeric:tabular-nums;word-break:keep-all;-webkit-text-size-adjust:100%}
+.sheet{max-width:1320px;margin:0 auto;padding:24px}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:20px;line-height:1.4;font-weight:700}
+h2{font-size:16px;line-height:1.5;font-weight:700}
+.n{white-space:nowrap}
+.src{font-size:13px;color:var(--ink-2)}
+.src span{white-space:nowrap}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:16px}
+.top p{font-size:14px;color:var(--ink-2)}
+.set{display:flex;gap:16px;align-items:flex-end}
+.set label,.set legend{display:block;font-size:13px;color:var(--ink-2);padding:0;margin-bottom:4px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+select,.seg button{font:inherit;color:var(--ink);background:var(--cell);border:1px solid var(--edge);border-radius:0;height:40px;padding:0 12px;cursor:pointer}
+.seg{display:flex}
+.seg button+button{margin-left:-1px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--cell)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* 한 장의 격자: 카드 대신 괘선만으로 칸을 나눈다 */
+.lat{border:1px solid var(--rule);background:var(--cell)}
+.row{display:grid;border-top:1px solid var(--rule)}
+.row:first-child{border-top:0}
+.row>*{min-width:0;padding:24px}
+.row>*+*{border-left:1px solid var(--rule)}
+.r1{grid-template-columns:minmax(344px,4fr) minmax(0,8fr)}
+.r3{grid-template-columns:7fr 5fr}
+
+.now{display:flex;flex-direction:column}
+.big{font-size:88px;line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--acc);margin:16px 0 0;white-space:nowrap}
+.big small{font-size:18px;font-weight:400;letter-spacing:0;color:var(--ink);margin-left:8px}
+.yoy{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:16px 0 0}
+.tag{display:inline-block;border:1px solid var(--ink);padding:0 8px;font-weight:700;line-height:28px;white-space:nowrap}
+.facts{margin-top:auto;padding-top:24px}
+.facts div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--rule-2);padding:8px 0}
+.facts dt{color:var(--ink-2)}
+.facts dd{white-space:nowrap;text-align:right}
+.now .src{margin-top:8px}
+
+.head{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink-2)}
+.key span{white-space:nowrap}
+.key i{display:inline-block;vertical-align:middle;margin-right:4px}
+.ln{width:20px;height:0;border-top:3px solid var(--acc)}
+.ln.p{border-top:1px solid var(--prior)}
+.read{min-height:24px;margin-top:8px;font-size:14px}
+.read span{white-space:nowrap;margin-right:12px}
+#chart{margin-top:8px;height:340px}
+#chart svg{display:block;touch-action:pan-y;cursor:crosshair}
+svg text{font-size:12px;fill:var(--ink-2);font-family:inherit}
+svg .last{font-size:16px;font-weight:700;fill:var(--acc)}
+
+.r2>*{padding:24px 0 0}
+.r2 .head,.r2 .src{padding:0 24px}
+.cols,.it{display:grid;grid-template-columns:168px 104px 96px minmax(0,1fr);gap:0 16px;align-items:center;width:100%;padding:0 24px}
+.cols{font-size:13px;color:var(--ink-2);margin-top:16px;padding-bottom:4px}
+.cols b,.it .v,.it .d{text-align:right;font-weight:inherit;white-space:nowrap}
+.cols .ax{display:flex;justify-content:space-between}
+.it{font:inherit;color:inherit;text-align:left;background:none;border:0;border-top:1px solid var(--rule-2);min-height:48px;cursor:pointer}
+.it:hover{background:var(--paper)}
+.it:focus-visible{outline-offset:-2px}
+.it[aria-pressed=true]{background:var(--paper);font-weight:700}
+.nm{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.nm i{width:12px;height:12px;border:1px solid var(--edge);flex:none}
+.it[aria-pressed=true] .nm i{background:var(--acc);border-color:var(--acc)}
+.dies{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
+.dies i,.key .die{height:24px;border:1px solid var(--rule)}
+.key .die{width:16px;height:16px}
+.dies .s1,.key .s1{background:var(--acc-3);border-color:var(--acc-3)}
+.dies .s2,.key .s2{background:var(--acc-2);border-color:var(--acc-2)}
+.dies .s3,.key .s3{background:var(--acc);border-color:var(--acc)}
+.dies .on{outline:2px solid var(--ink);outline-offset:0}
+.r2 .src{padding-top:8px;padding-bottom:16px;border-top:1px solid var(--rule-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 0 8px 16px;border-top:1px solid var(--rule-2);text-align:left;font-weight:400;vertical-align:middle}
+th:first-child,td:first-child{padding-left:0}
+thead th{border-top:0;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.r{text-align:right;white-space:nowrap}
+.geo tbody th{white-space:nowrap;width:1%}
+.geo .now-c{font-weight:700}
+.geo .r{width:1%}
+.track{position:relative;height:20px;min-width:96px}
+.track i{position:absolute;left:0;top:2px;height:16px;background:var(--bar)}
+tr:first-child .track i{background:var(--acc)}
+.track b{position:absolute;top:-2px;height:24px;width:2px;background:var(--ink);margin-left:-1px}
+.r3 .src{margin-top:12px}
+.ref td,.ref th{font-size:14px;white-space:nowrap}
+.ref a{color:var(--acc);display:inline-block;line-height:40px;text-underline-offset:4px}
+.ref td,.ref tbody th{padding-top:0;padding-bottom:0;height:48px}
+
+@media (max-width:1040px){
+  .r1,.r3{grid-template-columns:minmax(0,1fr)}
+  .row>*+*{border-left:0;border-top:1px solid var(--rule)}
+  .facts{margin-top:0}
+  .cols,.it{grid-template-columns:minmax(0,1fr) 72px 80px;gap:8px 16px}
+  .cols .ax,.dies{grid-column:1/-1}
+  .it{padding-top:12px;padding-bottom:12px}
+}
+@media (max-width:640px){
+  .sheet{padding:16px 12px}
+  .row>*{padding:16px}
+  .r2>*{padding:16px 0 0}
+  .r2 .head,.r2 .src{padding-left:16px;padding-right:16px}
+  .r2 .src{padding-bottom:16px}
+  .big{font-size:72px}
+  select{font-size:16px}
+  #chart{height:260px}
+  .cols,.it{gap:8px;padding-left:16px;padding-right:16px}
+  .dies i{height:16px}
+  .geo th,.geo td{padding-left:8px}
+  .geo .old2{display:none}
+  .track{min-width:56px}
+}
+@media (max-width:340px){.set{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="fake-data" role="note" style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다</div>
+<main class="sheet">
+  <header class="top">
+    <div>
+      <h1>반도체·디스플레이 수출 동향</h1>
+      <p>모든 수치는 가상 샘플이며 실제 통계가 아닙니다. 금액 단위는 <span class="n">억 달러</span>입니다.</p>
+    </div>
+    <div class="set">
+      <div><label for="month">기준 월</label><select id="month"></select></div>
+      <fieldset><legend>추이 기간</legend><div class="seg">
+        <button type="button" id="p12" data-p="12" aria-pressed="false">12개월</button><button type="button" id="p24" data-p="24" aria-pressed="true">24개월</button>
+      </div></fieldset>
+    </div>
+  </header>
+
+  <div class="lat">
+    <div class="row r1">
+      <section class="now" aria-live="polite" aria-labelledby="hName">
+        <h2 id="hName"></h2>
+        <p class="big"><span id="hVal"></span><small>억 달러</small></p>
+        <p class="yoy"><span class="tag" id="hYoy"></span><span id="hDiff"></span></p>
+        <dl class="facts" id="facts"></dl>
+        <p class="src" id="srcNow"></p>
+      </section>
+      <section aria-labelledby="cName">
+        <div class="head"><h2 id="cName"></h2>
+          <p class="key"><span><i class="ln"></i>해당 월</span><span><i class="ln p"></i>1년 전 같은 달</span></p></div>
+        <p class="read" id="read"></p>
+        <div id="chart"></div>
+        <p class="src" id="srcLine"></p>
+      </section>
+    </div>
+
+    <div class="row r2">
+      <section aria-labelledby="iName">
+        <div class="head"><h2 id="iName">품목 비교</h2>
+          <p class="key"><span>칸 1개 = 1개월, 전년 동월 대비</span><span><i class="die"></i>0% 이하</span><span><i class="die s1"></i>10% 미만</span><span><i class="die s2"></i>30% 미만</span><span><i class="die s3"></i>30% 이상</span></p></div>
+        <div class="cols" aria-hidden="true"><span>품목 선택</span><b>수출액</b><b>증감률</b><span class="ax"><span id="ax0"></span><span id="ax1"></span></span></div>
+        <div id="items" role="group" aria-label="품목 선택"></div>
+        <p class="src" id="srcItems"></p>
+      </section>
+    </div>
+
+    <div class="row r3">
+      <section aria-labelledby="gName">
+        <div class="head"><h2 id="gName"></h2>
+          <p class="key"><span>막대: 기준 월</span><span>세로선: 1년 전</span></p></div>
+        <div class="scroll"><table class="geo"><thead><tr><th scope="col">수출국</th><th scope="col"><span class="sr">비중 막대</span></th><th scope="col" class="r" id="g0"></th><th scope="col" class="r" id="g1"></th><th scope="col" class="r old2" id="g2"></th><th scope="col" class="r">1년 차이</th></tr></thead><tbody id="geo"></tbody></table></div>
+        <p class="src" id="srcGeo"></p>
+      </section>
+      <section aria-labelledby="sName">
+        <h2 id="sName">지표별 기준 월과 참고할 기관</h2>
+        <div class="scroll"><table class="ref"><thead><tr><th scope="col">지표</th><th scope="col">기준 월</th><th scope="col">참고할 기관</th><th scope="col">주소</th></tr></thead><tbody id="ref"></tbody></table></div>
+        <p class="src">위 기관은 실데이터를 넣을 때 참고할 기관이며 이 숫자를 발표하지 않았습니다. 증감률 = (해당 월 − 전년 동월) ÷ 전년 동월. 비중은 금액 기준이며 소수 첫째 자리까지 표시합니다.</p>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+'use strict';
+// 가상 샘플. 단위 0.1억 달러, 2022.12부터 2026.11까지 48개월
+const DATA={
+  dram:[319,284,269,289,255,249,255,260,287,323,327,363,388,367,393,451,444,460,492,465,476,516,492,515,543,499,498,560,545,539,571,547,607,636,635,675,702,663,713,772,782,831,856,840,875,934,900,938],
+  nand:[117,107,101,108,97,94,94,93,98,108,109,113,121,121,122,138,136,143,157,145,149,145,139,140,140,125,123,135,130,131,128,124,133,139,143,150,153,145,158,179,177,182,199,189,198,212,209,212],
+  sys:[393,364,354,386,353,362,368,342,349,378,351,362,373,351,374,406,385,396,426,393,408,429,404,418,426,397,388,417,410,400,418,394,409,425,419,426,431,423,414,454,441,458,470,441,449,455,445,457],
+  oled:[136,124,125,126,118,116,113,117,123,139,135,150,160,140,140,150,136,134,136,128,135,147,141,146,155,139,133,141,130,128,133,125,129,137,141,142,147,135,137,149,144,140,148,143,150,155,150,157],
+  lcd:[54,51,51,52,50,50,51,48,48,50,50,49,49,47,47,48,47,47,48,47,45,45,45,43,44,42,42,43,42,42,42,39,40,40,39,38,37,36,36,37,35,35,36,33,33,33,32,33]
+};
+const ITEMS=[['all','전체 5개 품목'],['dram','D램'],['nand','낸드플래시'],['sys','시스템반도체'],['oled','OLED'],['lcd','LCD']];
+const PARTS=['dram','nand','sys','oled','lcd'];
+// 수출국 비중(0.1%): [첫 달, 마지막 달]. 사이는 직선으로 잇고 나머지는 기타
+const NAT=['중국','홍콩','대만','베트남','미국'];
+const SHARE={
+  dram:[[402,318],[214,168],[92,206],[71,64],[88,139]],
+  nand:[[368,331],[196,158],[58,72],[84,81],[142,217]],
+  sys:[[286,262],[148,121],[172,214],[168,159],[62,83]],
+  oled:[[214,238],[21,16],[8,7],[612,574],[34,52]],
+  lcd:[[448,402],[36,28],[42,37],[238,271],[64,71]]
+};
+const N=48,FIRST=24;
+DATA.all=Array.from({length:N},(_,i)=>PARTS.reduce((s,k)=>s+DATA[k][i],0));
+const $=id=>document.getElementById(id);
+const st={item:'dram',base:N-1,span:24};
+const MOTIE=['산업통상자원부','motie.go.kr'],KCS=['관세청','customs.go.kr'];
+
+const ym=i=>{const m=11+i;return [2022+Math.floor(m/12),m%12+1]};
+const mon=i=>{const [y,m]=ym(i);return y+'.'+String(m).padStart(2,'0')};
+const monK=i=>{const [y,m]=ym(i);return y+'년 '+m+'월'};
+const sign=s=>s.replace('-','−');
+const amt=t=>sign((t/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}));
+const nameOf=k=>ITEMS.find(x=>x[0]===k)[1];
+const rate=(c,p)=>p>0?Math.round((c-p)/p*1000)/10:null;
+const pct=r=>r===null?'—':r>0?'▲ '+r.toFixed(1)+'%':r<0?'▼ '+(-r).toFixed(1)+'%':'0.0%';
+const yoy=(k,i)=>i<12?null:rate(DATA[k][i],DATA[k][i-12]);
+const step=r=>r===null||r<=0?0:r<10?1:r<30?2:3;
+const src=i=>'<span>기준 '+mon(i)+'</span> · <span>가상 데이터</span>';
+
+function nation(k,i){ // 품목별 금액을 나라별로 더한 뒤 비중을 낸다
+  const one=p=>{const a=SHARE[p].map(([s,e])=>Math.round(s+(e-s)*i/(N-1)));a.push(1000-a.reduce((x,y)=>x+y,0));return a.map(x=>x*DATA[p][i])};
+  const sum=(k==='all'?PARTS:[k]).map(one).reduce((a,b)=>a.map((x,j)=>x+b[j]));
+  const t=sum.reduce((a,b)=>a+b,0);
+  return sum.map(x=>Math.round(x/t*1000)/10);
+}
+function ytd(k,i){const m=ym(i)[1];let a=0,b=0;for(let j=i-m+1;j<=i;j++){a+=DATA[k][j];b+=DATA[k][j-12]}return [m,a,rate(a,b)]}
+
+function drawNow(){
+  const {item:k,base:i}=st,d=DATA[k],diff=d[i]-d[i-12],mm=rate(d[i],d[i-1]),[m,sum,sr]=ytd(k,i);
+  $('hName').textContent=nameOf(k)+' 수출액, '+monK(i);
+  $('hVal').textContent=amt(d[i]);
+  $('hYoy').textContent='전년 동월 대비 '+pct(yoy(k,i));
+  $('hDiff').innerHTML=diff===0?'1년 전 같은 달과 같음':'<span class="n">'+amt(Math.abs(diff))+'억 달러</span> '+(diff>0?'증가':'감소');
+  const f=[['전년 동월',amt(d[i-12])],['전월 대비',pct(mm)],[(m>1?'1~'+m+'월':'1월')+' 누계',amt(sum)+' ('+pct(sr)+')']];
+  if(k!=='all')f.push(['5개 품목 중 비중',(Math.round(d[i]/DATA.all[i]*1000)/10).toFixed(1)+'%']);
+  $('facts').innerHTML=f.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('');
+  $('srcNow').innerHTML=src(i);
+}
+
+let geom=null;
+function ticks(lo,hi,n){
+  const raw=(hi-lo||hi||1)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),s=[1,2,5,10].map(x=>x*p).find(x=>x>=raw-1e-9);
+  const a=Math.max(0,Math.floor(lo/s)*s),out=[];for(let v=a;;v+=s){out.push(Math.round(v*100)/100);if(v>=hi-1e-9)break}return out;
+}
+function drawLine(){
+  const {item:k,base:i,span}=st,d=DATA[k],from=Math.max(0,i-span+1),n=i-from+1,box=$('chart');
+  const W=Math.max(260,Math.floor(box.clientWidth)),H=box.clientHeight||340,L=40,R=64,T=12,B=28;
+  const cur=[],pre=[];for(let j=from;j<=i;j++){cur.push(d[j]/10);pre.push(j>=12?d[j-12]/10:null)}
+  const all=cur.concat(pre.filter(v=>v!==null)),tk=ticks(Math.min(...all),Math.max(...all),5),lo=tk[0],hi=tk[tk.length-1];
+  const x=a=>L+(W-L-R)*a/(n-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo)),r=v=>Math.round(v*10)/10;
+  const path=a=>{let s='',on=false;a.forEach((v,j)=>{if(v===null){on=false;return}s+=(on?'L':'M')+r(x(j))+' '+r(y(v));on=true});return s};
+  const dec=tk.some(v=>v%1)?1:0;
+  let g='';
+  for(let a=0;a<n;a++)g+='<line x1="'+r(x(a))+'" x2="'+r(x(a))+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--rule-2)"/>';
+  tk.forEach(v=>{g+='<line x1="'+L+'" x2="'+r(W-R)+'" y1="'+r(y(v))+'" y2="'+r(y(v))+'" stroke="var(--rule'+(v===lo?'':'-2')+')"/><text x="'+(L-8)+'" y="'+r(y(v)+4)+'" text-anchor="end">'+v.toFixed(dec)+'</text>'});
+  const gap=(W-L-R)/(n-1),ev=[1,2,3,6,12].find(s=>s*gap>=60)||12;
+  for(let a=n-1;a>=0;a-=ev)g+='<text x="'+r(x(a))+'" y="'+(H-8)+'" text-anchor="middle">'+mon(from+a)+'</text>';
+  g+='<path class="prior" d="'+path(pre)+'" fill="none" stroke="var(--prior)" stroke-width="1.5"/>';
+  g+='<path class="cur" d="'+path(cur)+'" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>';
+  g+='<line id="hair" x1="0" x2="0" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--ink)" visibility="hidden"/>';
+  g+='<text class="last" x="'+r(x(n-1)+8)+'" y="'+r(y(cur[n-1])+5)+'">'+amt(d[i])+'</text>';
+  box.innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" tabindex="0" aria-label="'+nameOf(k)+' 월별 수출액 '+mon(from)+'부터 '+mon(i)+'까지. 마지막 값 '+amt(d[i])+'억 달러. 좌우 화살표로 월별 값을 읽습니다.">'+g+'</svg>';
+  $('cName').textContent=nameOf(k)+' 월별 추이';
+  $('srcLine').innerHTML=src(i)+(lo>0?' · <span>세로축은 '+lo.toFixed(dec)+'부터</span>':'');
+  geom={x,from,n,W,L,R,at:n-1};
+  const svg=box.firstElementChild;
+  svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect(),a=Math.round((e.clientX-b.left-L)/gap);point(Math.min(n-1,Math.max(0,a)),true)});
+  svg.addEventListener('pointerleave',()=>point(n-1,false));
+  svg.addEventListener('blur',()=>point(n-1,false));
+  svg.addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(!m)return;e.preventDefault();point(Math.min(n-1,Math.max(0,geom.at+m)),true)});
+  point(n-1,false);
+}
+function point(a,show){
+  const j=geom.from+a,d=DATA[st.item],h=$('hair');geom.at=a;
+  h.setAttribute('x1',geom.x(a));h.setAttribute('x2',geom.x(a));h.setAttribute('visibility',show?'visible':'hidden');
+  $('read').innerHTML='<span><b>'+mon(j)+'</b></span><span>'+amt(d[j])+'억 달러</span><span>1년 전 '+(j<12?'—':amt(d[j-12]))+'</span><span>'+pct(yoy(st.item,j))+'</span>';
+}
+
+function drawItems(){
+  const i=st.base;
+  $('ax0').textContent=mon(FIRST);$('ax1').textContent=mon(N-1);
+  ITEMS.forEach(([k,nm])=>{
+    let up=0,c='';for(let j=FIRST;j<N;j++){const s=step(yoy(k,j));if(s)up++;c+='<i class="s'+s+(j===i?' on':'')+'"></i>'}
+    const b=$('it-'+k);
+    b.setAttribute('aria-pressed',String(k===st.item));
+    b.innerHTML='<span class="nm"><i></i>'+nm+'</span><span class="v">'+amt(DATA[k][i])+'</span><span class="d">'+pct(yoy(k,i))+'</span><span class="dies" aria-hidden="true">'+c+'</span><span class="sr">최근 24개월 중 '+up+'개월 증가</span>';
+  });
+  $('srcItems').innerHTML=src(i)+' · <span>굵은 테두리 칸이 기준 월</span>';
+}
+
+function drawGeo(){
+  const {item:k,base:i}=st,a=nation(k,i),b=nation(k,i-12),c=nation(k,i-24),nm=NAT.concat('기타');
+  const ord=[0,1,2,3,4].sort((p,q)=>a[q]-a[p]).concat(5),mx=Math.max(...a,...b);
+  $('gName').textContent=nameOf(k)+' 수출국 비중';
+  $('g0').textContent=mon(i);$('g1').textContent=mon(i-12);$('g2').textContent=mon(i-24);
+  $('geo').innerHTML=ord.map(j=>{const df=Math.round((a[j]-b[j])*10)/10;
+    return '<tr><th scope="row">'+nm[j]+'</th><td><div class="track" aria-hidden="true"><i style="width:'+(a[j]/mx*100).toFixed(1)+'%"></i><b style="left:'+(b[j]/mx*100).toFixed(1)+'%"></b></div></td><td class="r now-c">'+a[j].toFixed(1)+'%</td><td class="r">'+b[j].toFixed(1)+'%</td><td class="r old2">'+c[j].toFixed(1)+'%</td><td class="r">'+(df>0?'+':df<0?'−':'')+Math.abs(df).toFixed(1)+'%p</td></tr>'}).join('');
+  const off=[a,b].some(z=>Math.round(z.reduce((s,v)=>s+v,0)*10)!==1000);
+  $('srcGeo').innerHTML=src(i)+(off?' · <span>합계는 반올림 때문에 100%와 다를 수 있음</span>':'');
+}
+function drawRef(){
+  const i=st.base;
+  $('ref').innerHTML=[['품목별 수출액',mon(i),MOTIE],['전년 동월 대비',mon(i)+' / '+mon(i-12),MOTIE],['월별 추이',mon(Math.max(0,i-st.span+1))+'~'+mon(i),MOTIE],['수출국 비중',mon(i),KCS]]
+    .map(([a,m,o])=>'<tr><th scope="row">'+a+'</th><td>'+m+'</td><td>'+o[0]+'</td><td>'+o[1]+'</td></tr>').join('');
+}
+function draw(){drawNow();drawLine();drawItems();drawGeo();drawRef()}
+
+$('month').innerHTML=Array.from({length:N-FIRST},(_,j)=>N-1-j).map(i=>'<option value="'+i+'"'+(i===st.base?' selected':'')+'>'+monK(i)+'</option>').join('');
+$('month').addEventListener('change',e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=FIRST&&v<N){st.base=v;draw()}});
+$('items').innerHTML=ITEMS.map(([k])=>'<button type="button" class="it" id="it-'+k+'"></button>').join('');
+ITEMS.forEach(([k])=>$('it-'+k).addEventListener('click',()=>{st.item=k;draw()}));
+['p12','p24'].forEach(id=>$(id).addEventListener('click',()=>{st.span=Number($(id).dataset.p);['p12','p24'].forEach(q=>$(q).setAttribute('aria-pressed',String(q===id)));drawLine();drawRef()}));
+draw();
+window.__dash={rate,step,yoy,nation,ytd};
+let lastW=$('chart').clientWidth;
+new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lastW){lastW=w;drawLine()}}).observe($('chart'));
+</script>
+</body>
+</html>

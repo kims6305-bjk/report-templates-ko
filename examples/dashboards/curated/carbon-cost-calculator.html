@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>온실가스 배출·탄소가격 대시보드</title>
+<style>
+:root{
+  --ink:#141F38; --text:#1C2430; --muted:#5C6675; --steel:#3E5470;
+  --paper:#FAF9F6; --surface:#FFFFFF; --line:#E4E1D8;
+  --accent:#B84A10; --bad:#B3382F; --good:#1E7A55;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--text);
+  font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1200px;margin:0 auto;padding:40px 24px 64px}
+h1{font-size:24px;font-weight:700;line-height:1.3;color:var(--ink);margin:0}
+h2{font-size:17px;font-weight:600;line-height:1.4;color:var(--ink);margin:0}
+p{margin:0}
+h1 small{font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:13px;line-height:1.5}
+.src{font-size:13px;line-height:1.5;color:var(--muted);margin-top:8px}
+.good{color:var(--good)} .bad{color:var(--bad)} .flat{color:var(--muted)}
+
+/* 머리 */
+.mast{padding-bottom:16px;border-bottom:1px solid var(--ink);margin-bottom:24px}
+.mast p{margin-top:4px;color:var(--muted);font-size:14px}
+
+/* 상단: 계산서(왼쪽) + 요약 수치(오른쪽) */
+.top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:start}
+.ledger h2{margin-bottom:8px}
+.lrow{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,16rem);gap:4px 16px;align-items:center;
+  padding:8px 0;border-bottom:1px solid var(--line)}
+.lrow .op{font-size:18px;color:var(--steel);text-align:center;font-variant-numeric:tabular-nums}
+.lrow label,.lrow .lab{color:var(--text)}
+.field{display:flex;align-items:center;gap:8px;min-width:0}
+.field input{flex:1 1 auto;min-width:0;width:100%;height:40px;padding:0 8px;border:1px solid var(--muted);border-radius:6px;
+  background:var(--surface);color:var(--ink);font:inherit;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+.field input[aria-invalid="true"]{border-color:var(--bad)}
+.unit{flex:none;font-size:13px;color:var(--muted);white-space:nowrap;min-width:4.5rem}
+.err{grid-column:2 / -1;color:var(--bad);font-size:13px;min-height:0}
+.err:empty{display:none}
+.hint{grid-column:2 / -1;font-size:13px;color:var(--muted)}
+.lrow.sub{border-top:1px solid var(--ink)}
+.lrow .out{text-align:right;color:var(--ink);font-size:16px}
+.btn{min-height:40px;padding:0 16px;border:1px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);
+  font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{background:var(--line)}
+.btn:active{transform:translateY(1px)}
+.lrow.total{grid-template-columns:24px minmax(0,1fr) auto;border-bottom:3px double var(--ink);border-top:1px solid var(--ink);padding:12px 0}
+.lrow.total .won{font-size:17px;font-weight:600;color:var(--ink);text-align:right}
+/* 결론 먼저: 예상 비용 1개만 크게 */
+.verdict{margin-bottom:24px}
+.big{display:block;min-width:0;font-size:60px;line-height:1.15;font-weight:700;color:var(--ink);letter-spacing:-0.02em}
+.range{margin-top:8px;max-width:40rem}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
+.acts .say{flex:1 1 12rem;min-width:0;font-size:13px;color:var(--muted)}
+
+.figs{border-left:1px solid var(--line);padding-left:24px}
+.fig{padding:16px 0;border-bottom:1px solid var(--line)}
+.fig:first-child{padding-top:0}
+.fig .lab{font-size:14px;color:var(--muted)}
+.fig .val{font-size:28px;font-weight:700;line-height:1.25;color:var(--ink)}
+.fig .val.kau{color:var(--accent)}
+.fig .val small{font-size:14px;font-weight:400;color:var(--muted);margin-left:4px}
+.fig .dl{font-size:14px;margin-top:4px}
+
+/* 중단: 부문 순위표(왼쪽) + 가격 차트(오른쪽) */
+.mid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;margin-top:64px;align-items:start}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:8px}
+.sec-head .basis{font-size:13px;color:var(--muted)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:var(--ink);text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th:last-child,td:last-child{padding-right:0}
+.r{text-align:right;white-space:nowrap}
+.rank td.name{min-width:9rem}
+.rank .bar{display:block;height:4px;margin-top:4px;background:var(--muted);border-radius:0}
+.rank tr.lead .bar{background:var(--ink)}
+.rank tfoot td{border-top:1px solid var(--ink);border-bottom:0;font-weight:600;color:var(--ink)}
+.legend{font-size:13px;color:var(--muted);margin-top:8px}
+
+.chart{width:100%;margin-top:8px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{stroke:var(--muted);stroke-width:1}
+.chart .tick{fill:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.chart .line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .last{fill:var(--accent);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.chart svg{cursor:pointer}
+.chart .guide{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;margin-top:8px}
+.pick label{font-size:14px;color:var(--ink)}
+.pick input{width:100%;min-width:0;height:40px;margin:0;accent-color:var(--steel);cursor:pointer}
+.pick .read{grid-column:1 / -1;font-size:14px}
+.pick .read strong{font-weight:600;color:var(--ink)}
+.pick .btn{grid-column:1 / -1;justify-self:start}
+
+details{margin-top:24px;border-top:1px solid var(--line)}
+summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--ink);font-size:14px}
+details table{margin-top:8px}
+
+.notes{margin-top:64px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);max-width:56rem}
+.notes p+p{margin-top:8px}
+
+@media (max-width:900px){
+  .top,.mid{grid-template-columns:minmax(0,1fr)}
+  .figs{border-left:0;padding-left:0;border-top:1px solid var(--ink);padding-top:16px}
+  .mid{margin-top:40px}
+}
+@media (max-width:560px){
+  .wrap{padding:24px 16px 40px}
+  .lrow{grid-template-columns:24px minmax(0,1fr)}
+  .lrow .field,.lrow .out{grid-column:2 / -1}
+  .big{font-size:42px}
+  .fig .val{font-size:24px}
+  .rank td.name{min-width:7rem}
+}
+@media print{
+  @page{margin:14mm}
+  body{background:var(--surface);font-size:12px}
+  .wrap{max-width:none;padding:0}
+  .top,.mid{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+  .btn,.acts,.pick,#alloc-hint{display:none}
+  .field input{border-color:transparent;background:transparent}
+  .tw{overflow:visible}
+  tr,.chart,.fig,.lrow{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="fake-data" role="note" style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다</div>
+<div class="wrap">
+  <header class="mast">
+    <h1>온실가스 배출·탄소가격 대시보드</h1>
+    <p>배출량·할당량·가격을 넣어 탄소 비용을 어림합니다. 실데이터를 넣을 때 참고할 기관: 온실가스종합정보센터, 한국거래소.</p>
+  </header>
+
+  <div class="top">
+    <section class="ledger" data-metric="calc" aria-labelledby="calc-h">
+      <div class="verdict">
+        <h2 id="calc-h">예상 탄소 비용</h2>
+        <output class="big n" id="cost" for="emis alloc price" aria-live="polite">—</output>
+        <p class="range small muted" id="range"></p>
+      </div>
+      <form id="calc" novalidate onsubmit="return false">
+        <div class="lrow">
+          <span class="op" aria-hidden="true"></span>
+          <label for="emis">연간 배출량</label>
+          <div class="field"><input id="emis" type="text" inputmode="decimal" autocomplete="off" value="125,000" aria-describedby="emis-err"><span class="unit">tCO2eq</span></div>
+          <p class="err" id="emis-err" aria-live="polite"></p>
+        </div>
+        <div class="lrow">
+          <span class="op" aria-hidden="true">−</span>
+          <label for="alloc">무상할당량</label>
+          <div class="field"><input id="alloc" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="alloc-err alloc-hint"><span class="unit">tCO2eq</span></div>
+          <p class="err" id="alloc-err" aria-live="polite"></p>
+          <p class="hint" id="alloc-hint">할당이 없으면 0을 넣으십시오. 빈칸이면 계산하지 않습니다.</p>
+        </div>
+        <div class="lrow sub">
+          <span class="op" aria-hidden="true">=</span>
+          <span class="lab">구매 필요분</span>
+          <span class="out"><span class="n" id="need">—</span> <span class="unit">tCO2eq</span></span>
+        </div>
+        <div class="lrow">
+          <span class="op" aria-hidden="true">×</span>
+          <label for="price">적용 가격</label>
+          <div class="field"><input id="price" type="text" inputmode="decimal" autocomplete="off" value="13,870" aria-describedby="price-err price-hint"><span class="unit">원/tCO2eq</span></div>
+          <p class="err" id="price-err" aria-live="polite"></p>
+          <p class="hint" id="price-hint">기본값은 <span class="n">2026-11</span> 가상 KAU 월평균입니다.
+            <button type="button" class="btn" id="reset-price">최신월 가격 적용</button></p>
+        </div>
+        <div class="lrow total">
+          <span class="op" aria-hidden="true">=</span>
+          <span class="lab">원 단위 금액</span>
+          <span class="won n" id="cost-won">—</span>
+        </div>
+      </form>
+      <div class="acts">
+        <button type="button" class="btn" id="reset-all">샘플 초기화</button>
+        <button type="button" class="btn" id="csv">CSV 내보내기</button>
+        <p class="say" id="say" role="status"></p>
+      </div>
+    </section>
+
+    <aside class="figs" aria-label="요약 수치">
+      <div class="fig" data-metric="total">
+        <p class="lab">국가 총배출량 · 2023년</p>
+        <p class="val"><span class="n" id="total-val">—</span><small>백만 tCO2eq</small></p>
+        <p class="dl"><span class="n" id="total-dl">—</span> <span class="muted">전년 대비 (2022년 <span class="n" id="total-prev">—</span>)</span></p>
+        <p class="src">가상 데이터 · 참고할 기관 온실가스종합정보센터</p>
+      </div>
+      <div class="fig" data-metric="kau">
+        <p class="lab">KAU 월평균 가격 · 2026-11</p>
+        <p class="val kau"><span class="n" id="kau-val">—</span><small>원/tCO2eq</small></p>
+        <p class="dl"><span class="n flat" id="kau-mom">—</span> <span class="muted">전월 대비 (<span class="n" id="kau-prev">—</span>)</span></p>
+        <p class="dl"><span class="n flat" id="kau-yoy">—</span> <span class="muted">전년 동월 대비 (<span class="n" id="kau-ly">—</span>)</span></p>
+        <p class="src">가상 데이터 · 참고할 기관 한국거래소</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="mid">
+    <section data-metric="sectors" aria-labelledby="sec-h">
+      <div class="sec-head">
+        <h2 id="sec-h">부문별 배출량과 비중</h2>
+        <span class="basis">2023년 · 백만 tCO2eq</span>
+      </div>
+      <div class="tw">
+        <table class="rank" aria-describedby="sec-note">
+          <thead><tr><th scope="col">부문</th><th scope="col" class="r">배출량</th><th scope="col" class="r">비중</th><th scope="col" class="r">전년 대비</th></tr></thead>
+          <tbody id="sec-rows"></tbody>
+          <tfoot id="sec-foot"></tfoot>
+        </table>
+      </div>
+      <p class="legend">▼ 감소는 개선(초록), ▲ 증가는 악화(빨강) · 비교 대상 2022년</p>
+      <p class="src" id="sec-note">가상 데이터 · 총배출 기준(LULUCF 흡수 제외), 비중은 소수 첫째 자리 반올림<span id="rounding-note"></span></p>
+    </section>
+
+    <section data-metric="price-chart" aria-labelledby="price-h">
+      <div class="sec-head">
+        <h2 id="price-h">KAU 가격 추이</h2>
+        <span class="basis" id="price-period">기준 기간 <span class="n">2024-12 ~ 2026-11</span> 월평균 · 세로축은 <span class="n" id="axis-from">0</span>원부터</span>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="pick">
+        <label for="month">살펴볼 달</label>
+        <input type="range" id="month" min="0" max="23" step="1" value="23" aria-describedby="month-read">
+        <p class="read" id="month-read"></p>
+        <button type="button" class="btn" id="use-month">이 달 가격 적용</button>
+      </div>
+      <p class="src">가상 데이터 24개월</p>
+      <details>
+        <summary>월별 가격 표 (24개월)</summary>
+        <div class="tw">
+          <table>
+            <thead><tr><th scope="col">월</th><th scope="col" class="r">월평균(원/tCO2eq)</th><th scope="col" class="r">전월 대비</th></tr></thead>
+            <tbody id="price-rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <footer class="notes">
+    <p><b>2026-12-24 기준, 신고 전 원문 확인.</b> 1 배출권은 1 tCO2eq이고 거래의 최소 단위입니다(배출권거래법 시행령 제31조 제2항·제3항). 2027-03-09 시행 개정이 안내되어 있으나 내용과 영향은 확인하지 못했습니다.</p>
+    <p>계산 가정: 무상할당을 넘는 배출분을 전량 시장에서 KAU로 매입한다고 보고, 소수 수량은 올리지 않고 그대로 곱합니다. 이월·차입(배출권거래법 제28조)과 상쇄배출권(KOC·KCU) 제도는 있으나 이 계산기는 반영하지 않습니다. 이월·차입·상쇄의 한도는 확인하지 못했습니다. 거래 수수료도 뺐습니다.</p>
+    <p>결산의 배출부채는 이 금액과 따로 측정합니다. 보유 배출권의 장부금액에, 보유 수량을 넘는 배출량은 보고기간 말 현재 최선의 추정치(예: 시장가격)를 더한다는 설명은 2014년 제정 당시 안내 자료에 따른 가정이며, 현행 회계기준서 본문은 확인하지 못했습니다(미확인).</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // 가상 샘플 — 백만 tCO2eq, 2023년(y23)과 2022년(y22)
+  var SECTORS = [
+    { name: '에너지 · 전환(발전·열)', y23: 219.6, y22: 232.8 },
+    { name: '에너지 · 산업', y23: 165.3, y22: 171.9 },
+    { name: '에너지 · 수송', y23: 98.7, y22: 98.1 },
+    { name: '산업공정', y23: 46.8, y22: 49.6 },
+    { name: '에너지 · 건물 등', y23: 44.9, y22: 47.2 },
+    { name: '농업', y23: 21.4, y22: 21.7 },
+    { name: '폐기물', y23: 15.8, y22: 16.3 }
+  ];
+  // 가상 샘플 — KAU 월평균, 원/tCO2eq
+  var PRICES = [
+    ['2024-12', 9120], ['2025-01', 9480], ['2025-02', 9050], ['2025-03', 8640], ['2025-04', 8310], ['2025-05', 8820],
+    ['2025-06', 9370], ['2025-07', 9910], ['2025-08', 10280], ['2025-09', 10050], ['2025-10', 10640], ['2025-11', 11120],
+    ['2025-12', 11460], ['2026-01', 12080], ['2026-02', 11730], ['2026-03', 11240], ['2026-04', 11580], ['2026-05', 12310],
+    ['2026-06', 12940], ['2026-07', 13420], ['2026-08', 13060], ['2026-09', 13580], ['2026-10', 14120], ['2026-11', 13870]
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var MINUS = '−';
+
+  function groupInt(n) {
+    var s = String(Math.abs(Math.round(n)));
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function fmtInt(n) {
+    if (n == null || !isFinite(n)) return '—';
+    var r = Math.round(n);
+    return (r < 0 ? MINUS : '') + groupInt(r);
+  }
+  function fmtFixed(n, d) {
+    if (n == null || !isFinite(n)) return '—';
+    var p = Math.pow(10, d), r = Math.round(Math.abs(n) * p) / p;
+    var neg = n < 0 && r !== 0;
+    var parts = r.toFixed(d).split('.');
+    return (neg ? MINUS : '') + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d ? '.' + parts[1] : '');
+  }
+  // 증감: 방향 ▲▼ + 소수 1자리 %, invert=true면 감소가 개선
+  function delta(cur, prev, invert) {
+    if (cur == null || prev == null || !isFinite(cur) || !isFinite(prev) || prev <= 0) return { text: '비교 불가', tone: 'flat' };
+    var d = (cur - prev) / prev * 100;
+    var a = Math.round(Math.abs(d) * 10) / 10;
+    if (a === 0) return { text: '±0.0%', tone: 'flat' };
+    var up = d > 0;
+    var tone = invert === undefined ? 'flat' : ((up !== invert) ? 'good' : 'bad');
+    return { text: (up ? '▲ ' : '▼ ') + a.toFixed(1) + '%', tone: tone };
+  }
+  function setDelta(el, dl, useTone) {
+    el.textContent = dl.text;
+    el.className = 'n ' + (useTone ? dl.tone : 'flat');
+  }
+  // 비용 큰 글씨: 경·조·억은 소수 2자리, 만은 정수. 반올림해서 10,000이 되면 윗단위로 올림
+  var UNITS = [[1e4, 0, '만원'], [1e8, 2, '억원'], [1e12, 2, '조원'], [1e16, 2, '경원']];
+  function fmtCostBig(won) {
+    if (won == null) return '—';
+    won = Number(won);
+    if (won < 1e4) return fmtInt(won) + '원';
+    for (var i = 0; i < UNITS.length; i++) {
+      var u = UNITS[i], p = Math.pow(10, u[1]), v = Math.round(won / (u[0] / p)) / p;
+      if (v < 1e4 || i === UNITS.length - 1) return fmtFixed(v, u[1]) + u[2];
+    }
+  }
+  function group(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- 부문 ---------- */
+  var total23 = Math.round(SECTORS.reduce(function (s, r) { return s + r.y23 * 10; }, 0)) / 10;
+  var total22 = Math.round(SECTORS.reduce(function (s, r) { return s + r.y22 * 10; }, 0)) / 10;
+  var rows = SECTORS.slice().sort(function (a, b) { return b.y23 - a.y23; });
+  var shares = rows.map(function (r) { return Math.round(1000 * r.y23 / total23) / 10; });
+  var shareSum = Math.round(shares.reduce(function (s, v) { return s + v * 10; }, 0)) / 10;
+  var maxV = rows[0].y23;
+  $('sec-rows').innerHTML = rows.map(function (r, i) {
+    var dl = delta(r.y23, r.y22, true);
+    var w = Math.max(1, Math.round(100 * r.y23 / maxV));
+    return '<tr' + (i === 0 ? ' class="lead"' : '') + '><td class="name">' + esc(r.name) +
+      '<span class="bar" style="width:' + w + '%" aria-hidden="true"></span></td>' +
+      '<td class="r n">' + fmtFixed(r.y23, 1) + '</td>' +
+      '<td class="r n share">' + fmtFixed(shares[i], 1) + '%</td>' +
+      '<td class="r n ' + dl.tone + '">' + dl.text + '</td></tr>';
+  }).join('');
+  var totDl = delta(total23, total22, true);
+  $('sec-foot').innerHTML = '<tr><td>총배출 합계</td><td class="r n" id="sec-total">' + fmtFixed(total23, 1) +
+    '</td><td class="r n" id="share-sum">' + fmtFixed(shareSum, 1) + '%</td><td class="r n ' + totDl.tone + '">' + totDl.text + '</td></tr>';
+  if (shareSum !== 100) $('rounding-note').textContent = ' · 반올림 때문에 비중 합계와 100.0%에 단수 차이가 있습니다';
+
+  $('total-val').textContent = fmtFixed(total23, 1);
+  $('total-prev').textContent = fmtFixed(total22, 1);
+  setDelta($('total-dl'), totDl, true);
+
+  /* ---------- KAU 요약 ---------- */
+  var last = PRICES[PRICES.length - 1], prevM = PRICES[PRICES.length - 2], lastYear = PRICES[PRICES.length - 13];
+  $('kau-val').textContent = fmtInt(last[1]);
+  $('kau-prev').textContent = prevM[0] + ' ' + fmtInt(prevM[1]) + '원';
+  $('kau-ly').textContent = lastYear[0] + ' ' + fmtInt(lastYear[1]) + '원';
+  setDelta($('kau-mom'), delta(last[1], prevM[1]), false);
+  setDelta($('kau-yoy'), delta(last[1], lastYear[1]), false);
+
+  var lo = PRICES[0], hi = PRICES[0];
+  PRICES.forEach(function (p) { if (p[1] < lo[1]) lo = p; if (p[1] > hi[1]) hi = p; });
+
+  /* ---------- 월별 가격 표 ---------- */
+  $('price-rows').innerHTML = PRICES.map(function (p, i) {
+    var dl = i ? delta(p[1], PRICES[i - 1][1]) : { text: '—' };
+    return '<tr><td class="n">' + p[0] + '</td><td class="r n">' + fmtInt(p[1]) + '</td><td class="r n flat">' + dl.text + '</td></tr>';
+  }).reverse().join('');
+
+  /* ---------- 가격 차트 (인라인 SVG) ---------- */
+  function niceStep(range, count) {
+    var raw = range / count, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    var m = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+    return m * p;
+  }
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var lastW = 0, sel = PRICES.length - 1, placeGuide = function () {}, pickAt = function () {};
+  function drawChart() {
+    var box = $('chart');
+    var W = Math.round(box.clientWidth || 640);
+    if (W < 280) W = 280;
+    if (W === lastW && box.firstChild) return;
+    lastW = W;
+    var H = 260, mL = 56, mR = 64, mT = 24, mB = 32;
+    var pw = W - mL - mR, ph = H - mT - mB;
+    var vals = PRICES.map(function (p) { return p[1]; });
+    var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+    var step = niceStep(vmax - vmin, 4);
+    var y0 = Math.floor(vmin / step) * step, y1 = Math.ceil(vmax / step) * step;
+    var n = PRICES.length;
+    var x = function (i) { return mL + pw * i / (n - 1); };
+    var y = function (v) { return mT + ph * (1 - (v - y0) / (y1 - y0)); };
+
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img',
+      'aria-label': 'KAU 월평균 가격 선 차트, 기준 기간 2024-12 ~ 2026-11. 최저 ' + fmtInt(lo[1]) + '원(' + lo[0] + '), 최고 ' +
+        fmtInt(hi[1]) + '원(' + hi[0] + '), 최신 ' + fmtInt(last[1]) + '원(' + last[0] + ').' });
+    svg.appendChild(el('text', { x: 0, y: 12, class: 'tick' }, '원/tCO2eq'));
+    for (var t = y0; t <= y1 + step / 2; t += step) {
+      var yy = Math.round(y(t)) + 0.5;
+      svg.appendChild(el('line', { x1: mL, x2: W - mR, y1: yy, y2: yy, class: t === y0 ? 'axis' : 'grid' }));
+      svg.appendChild(el('text', { x: mL - 8, y: yy + 4, 'text-anchor': 'end', class: 'tick ytick' }, fmtInt(t)));
+    }
+    // 가로축 라벨: 간격이 좁으면 솎음, 마지막 달은 항상 표시
+    var per = pw / (n - 1), minGap = 64;
+    var every = [3, 6, 12].filter(function (k) { return k * per >= minGap; })[0] || 12;
+    var lastMinIdx = n - 1 - Math.ceil(minGap / per);
+    var xs = [];
+    for (var i = 0; i < n - 1; i += every) if (i <= lastMinIdx) xs.push(i);
+    xs.push(n - 1);
+    xs.forEach(function (i) {
+      var anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
+      svg.appendChild(el('text', { x: x(i), y: H - 8, 'text-anchor': anchor, class: 'tick xtick' }, PRICES[i][0].replace('-', '.')));
+    });
+    var d = PRICES.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1); }).join(' ');
+    svg.appendChild(el('path', { d: d, class: 'line' }));
+    svg.appendChild(el('text', { x: x(n - 1) + 8, y: y(last[1]) + 4, class: 'last', id: 'chart-last' }, fmtInt(last[1])));
+    // 살펴볼 달 안내선: 최신월이면 숨김
+    var guide = el('line', { y1: mT, y2: mT + ph, class: 'guide', id: 'guide' });
+    svg.appendChild(guide);
+    placeGuide = function () {
+      guide.setAttribute('x1', x(sel).toFixed(1));
+      guide.setAttribute('x2', x(sel).toFixed(1));
+      guide.setAttribute('visibility', sel === n - 1 ? 'hidden' : 'visible');
+    };
+    placeGuide();
+    svg.addEventListener('click', function (ev) {
+      var b = svg.getBoundingClientRect();
+      var px = (ev.clientX - b.left) * W / b.width;
+      pickAt(Math.max(0, Math.min(n - 1, Math.round((px - mL) / per))));
+    });
+    $('axis-from').textContent = fmtInt(y0);
+    box.textContent = '';
+    box.appendChild(svg);
+  }
+  drawChart();
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(drawChart, 120); });
+
+  /* ---------- 계산기 ---------- */
+  var inputs = { emis: $('emis'), alloc: $('alloc'), price: $('price') };
+  var MAX = 1e9;
+  var EMPTY = { emis: '배출량을 입력하십시오.', alloc: '무상할당량을 입력하십시오. 없으면 0을 넣으십시오.', price: '적용 가격을 입력하십시오.' };
+  var DEFAULTS = { emis: '125,000', alloc: '0', price: fmtInt(last[1]) };
+  var state = {};
+  // 금액 계산은 1/1000 단위 정수(BigInt)로: 부동소수 오차 없음. 원 미만 반올림
+  function costAt(needM, priceM) { return (needM * priceM + BigInt(500000)) / BigInt(1000000); }
+  function wonAt(needM, price) { return costAt(needM, BigInt(price) * BigInt(1000)); }
+  function setSay(t) { $('say').textContent = t; }
+  function parse(id) {
+    // 전각 숫자·쉼표는 반각으로, −는 -로 맞춘 뒤 검사
+    var raw = inputs[id].value.normalize('NFKC').replace(/−/g, '-').trim();
+    if (raw === '') return { empty: true, err: EMPTY[id] };
+    if (/^-?[\d,]*\d[\d,]*(\.\d+)?$/.test(raw) && raw.indexOf(',') >= 0 && !/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw))
+      return { err: '쉼표는 세 자리마다 넣으십시오. 예: 125,000' };
+    raw = raw.replace(/,/g, '');
+    if (!/^-?\d+(\.\d+)?$/.test(raw)) return { err: '숫자만 입력하십시오.' };
+    if (Number(raw) < 0) return { err: '0 이상으로 입력하십시오.' };
+    if (Number(raw) > MAX) return { err: '10억 이하로 입력하십시오.' };
+    var parts = raw.replace('-', '').split('.'), frac = (parts[1] || '').replace(/0+$/, '');
+    if (frac.length > 3) return { err: '소수는 셋째 자리까지 입력하십시오.' };
+    return { v: BigInt(parts[0] + (frac + '000').slice(0, 3)) };
+  }
+  function mark(id, r) {
+    var bad = !!r.err;
+    inputs[id].setAttribute('aria-invalid', bad ? 'true' : 'false');
+    $(id + '-err').textContent = bad ? r.err : '';
+  }
+  function compute() {
+    var e = parse('emis'), a = parse('alloc'), p = parse('price');
+    mark('emis', e); mark('alloc', a); mark('price', p);
+    var ZERO = BigInt(0);
+    var allocV = a.v;
+    var need = (e.v != null && allocV != null) ? (e.v > allocV ? e.v - allocV : ZERO) : null;
+    var cost = (need != null && p.v != null) ? costAt(need, p.v) : null;
+    state = { emis: e.v, alloc: allocV, need: need, price: p.v, cost: cost };
+    $('need').textContent = need == null ? '—' : fmtNum(need);
+    $('cost').textContent = fmtCostBig(cost);
+    $('cost-won').textContent = cost == null ? '—' : group(String(cost)) + '원';
+
+    var msg = '';
+    if (e.empty) msg = '배출량을 입력하면 비용을 계산합니다.';
+    else if (need == null) msg = '빨간 안내가 있는 칸을 고치면 금액이 나옵니다.';
+    else if (need === ZERO) {
+      var surplus = allocV - e.v;
+      msg = surplus > ZERO ? '무상할당이 배출량보다 ' + fmtNum(surplus) + ' tCO2eq 많아 매입할 배출권이 없습니다.'
+        : '무상할당과 배출량이 같아 매입할 배출권이 없습니다.';
+    } else {
+      msg = '같은 구매 필요분에 24개월 최저가(' + lo[0] + ', ' + fmtInt(lo[1]) + '원)를 적용하면 ' + fmtCostBig(wonAt(need, lo[1])) +
+        ', 최고가(' + hi[0] + ', ' + fmtInt(hi[1]) + '원)면 ' + fmtCostBig(wonAt(need, hi[1])) + '입니다.';
+    }
+    if (need != null && need % BigInt(1000) !== ZERO) msg += ' 거래 최소 단위가 1 배출권이라 소수 수량은 그대로 살 수 없습니다. 금액은 소수를 그대로 곱한 가정입니다.';
+    $('range').textContent = msg;
+    showMonth();
+  }
+  // 1/1000 단위 정수를 천 단위 쉼표 + 필요한 소수 자리만으로 표기
+  function plain(m) {
+    var s = String(m).padStart(4, '0'), frac = s.slice(-3).replace(/0+$/, '');
+    return s.slice(0, -3) + (frac ? '.' + frac : '');
+  }
+  function fmtNum(m) {
+    var parts = plain(m).split('.');
+    return group(parts[0]) + (parts[1] ? '.' + parts[1] : '');
+  }
+  Object.keys(inputs).forEach(function (id) {
+    inputs[id].addEventListener('input', function () { setSay(''); compute(); });
+    // 편집 중에는 쉼표를 빼고, 칸을 떠날 때 다시 붙임
+    inputs[id].addEventListener('focus', function () {
+      var r = parse(id);
+      if (r.v != null) inputs[id].value = plain(r.v);
+    });
+    inputs[id].addEventListener('blur', function () {
+      var r = parse(id);
+      if (r.v != null) inputs[id].value = fmtNum(r.v);
+    });
+  });
+  function usePrice(p) {
+    inputs.price.value = fmtInt(p[1]);
+    compute();
+    setSay(p[0] + ' 월평균 ' + fmtInt(p[1]) + '원을 적용 가격에 넣었습니다.');
+  }
+  $('reset-price').addEventListener('click', function () { usePrice(last); });
+
+  /* ---------- 살펴볼 달: 차트 클릭 또는 슬라이더(←→ 키) ---------- */
+  function showMonth() {
+    var p = PRICES[sel], html = '<strong class="n">' + p[0] + ' · ' + fmtInt(p[1]) + '원</strong>';
+    var say = p[0] + ', ' + fmtInt(p[1]) + '원';
+    if (sel) {
+      var dl = delta(p[1], PRICES[sel - 1][1]);
+      html += ' <span class="n flat">전월 대비 ' + dl.text + '</span>';
+    }
+    if (state.need != null) {
+      var w = wonAt(state.need, p[1]);
+      html += '<br>이 가격이면 <strong class="n">' + fmtCostBig(w) + '</strong>';
+      say += ', 비용 ' + fmtCostBig(w);
+      if (state.cost != null && w !== state.cost) {
+        var more = w > state.cost, gap = more ? w - state.cost : state.cost - w;
+        html += ' <span class="muted">(현재 계산보다 <span class="n">' + fmtCostBig(gap) + '</span> ' + (more ? '많음' : '적음') + ')</span>';
+      }
+    }
+    $('month-read').innerHTML = html;
+    $('month').setAttribute('aria-valuetext', say);
+  }
+  pickAt = function (i) {
+    sel = i;
+    $('month').value = String(i);
+    placeGuide();
+    showMonth();
+  };
+  $('month').addEventListener('input', function () { pickAt(Number($('month').value)); });
+  $('use-month').addEventListener('click', function () { usePrice(PRICES[sel]); });
+
+  $('reset-all').addEventListener('click', function () {
+    Object.keys(inputs).forEach(function (id) { inputs[id].value = DEFAULTS[id]; });
+    pickAt(PRICES.length - 1);
+    compute();
+    setSay('배출량 125,000, 할당 0, 최신월 가격으로 되돌렸습니다.');
+  });
+
+  /* ---------- CSV: 계산 + 부문 + 월별 가격 ---------- */
+  $('csv').addEventListener('click', function () {
+    var out = function (v) { return v == null ? '계산 불가' : plain(v); };
+    var L = [['구분', '항목', '값', '단위', '전기 값'],
+      ['계산', '연간 배출량', out(state.emis), 'tCO2eq', ''],
+      ['계산', '무상할당량', out(state.alloc), 'tCO2eq', ''],
+      ['계산', '구매 필요분', out(state.need), 'tCO2eq', ''],
+      ['계산', '적용 가격', out(state.price), '원/tCO2eq', ''],
+      ['계산', '예상 탄소 비용', state.cost == null ? '계산 불가' : String(state.cost), '원', '']];
+    rows.forEach(function (r) { L.push(['부문 배출량 2023(가상 샘플)', r.name, r.y23.toFixed(1), '백만 tCO2eq', r.y22.toFixed(1)]); });
+    L.push(['부문 배출량 2023(가상 샘플)', '총배출 합계', total23.toFixed(1), '백만 tCO2eq', total22.toFixed(1)]);
+    PRICES.forEach(function (p, i) { L.push(['KAU 월평균(가상 샘플)', p[0], p[1], '원/tCO2eq', i ? PRICES[i - 1][1] : '']); });
+    var text = '\uFEFF' + L.map(function (r) {
+      return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n');
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    a.href = url;
+    a.download = '탄소비용_가상샘플.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setSay(state.cost == null ? '파일을 만들었습니다. 금액 칸은 "계산 불가"로 적었습니다.' : '계산·부문·월별 가격 ' + (L.length - 1) + '행을 저장했습니다.');
+  });
+
+  // 인쇄할 때는 월별 표를 펼침
+  var det = document.querySelector('details'), wasOpen = false;
+  window.addEventListener('beforeprint', function () { wasOpen = det.open; det.open = true; });
+  window.addEventListener('afterprint', function () { det.open = wasOpen; });
+  compute();
+  window.__dash = { costAt: costAt, fmtCostBig: fmtCostBig, delta: delta };
+})();
+</script>
+</body>
+</html>

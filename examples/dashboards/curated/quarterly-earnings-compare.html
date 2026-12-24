@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가상 회사 분기 실적 비교</title>
+<style>
+:root{
+  --bg:#F7F5F0;
+  --paper:#FBFAF7;
+  --ink:#1B1F24;
+  --ink-2:#464B53;
+  --ink-3:#5D626A;
+  --line:#DCD8CE;
+  --line-strong:#1B1F24;
+  --accent:#1D5B6A;
+  --accent-soft:#E3ECEC;
+  --good:#1C6B45;
+  --bad:#A2302A;
+  --hover:#EFECE5;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.55;word-break:keep-all}
+.num,td.n,th.n,select,svg text{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.page{max-width:1200px;margin:0 auto;padding:0 32px 40px}
+.mast{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding:24px 0 12px;border-bottom:2px solid var(--line-strong)}
+.mast h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.01em}
+.mast .meta{color:var(--ink-2);font-size:13px}
+.tag{display:inline-block;padding:0 6px;margin-left:6px;border:1px solid var(--ink-3);font-size:12px;font-weight:500;color:var(--ink-2);vertical-align:2px;white-space:nowrap}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px 0;border-bottom:1px solid var(--line)}
+.controls .lab{font-size:13px;color:var(--ink-2);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13.5px;border-radius:4px;white-space:nowrap}
+.chip input:checked + span{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.chip input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.chip input:disabled + span{color:var(--ink-3);border-style:dashed;cursor:not-allowed}
+.limit{font-size:12.5px;color:var(--ink-3)}
+.qsel{display:flex;align-items:center;gap:8px}
+select{font:inherit;font-size:14px;min-height:40px;padding:0 8px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:4px;min-width:0;max-width:100%}
+.acts{display:flex;gap:8px;margin-left:auto}
+button{font:inherit;font-size:13.5px;min-height:40px;padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--hover)}
+.status{font-size:12.5px;color:var(--ink-2);min-height:1em}
+
+/* 위계: 히어로 1개 + 보조 지표 목록 */
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 40px;padding:24px 0;border-bottom:1px solid var(--line)}
+.hero .k{font-size:14px;color:var(--ink-2);font-weight:600}
+.hero .v{font-size:56px;font-weight:700;line-height:1.1;letter-spacing:-0.02em;margin:8px 0 6px;white-space:nowrap}
+.hero .v small{font-size:20px;font-weight:600;margin-left:4px;letter-spacing:0}
+.hero .d{font-size:14px;color:var(--ink-2)}
+.hero .m{margin-top:12px;font-size:14px;color:var(--ink-2)}
+.hero .m b{color:var(--ink);font-size:16px}
+.stats{margin:0;display:grid;grid-template-columns:auto 1fr;align-content:start;gap:0 16px}
+.stats dt,.stats dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+.stats dt{font-size:13px;color:var(--ink-2)}
+.stats dd{text-align:right;white-space:nowrap}
+.stats dd .val{font-size:16px;font-weight:600}
+.stats dd .sub{display:block;font-size:12.5px;color:var(--ink-3);white-space:normal}
+.up{color:var(--good)} .down{color:var(--bad)} .flat{color:var(--ink-3)}
+.hb{font-weight:600}
+.hb.good{color:var(--good)} .hb.bad{color:var(--bad)} .hb.mid{color:var(--ink-2)}
+.empty-note{color:var(--ink-2);font-size:14px}
+
+.charts{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 40px;border-bottom:1px solid var(--line)}
+.chart{padding:18px 0 12px;min-width:0;border-radius:4px}
+.chart h2{margin:0;font-size:14px;font-weight:700}
+.chart .sub{font-size:12.5px;color:var(--ink-2);margin:2px 0 6px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--font);font-size:11px;fill:var(--ink-3)}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .zero{stroke:var(--ink-2);stroke-width:1}
+svg .ln{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg .ln.main{stroke:var(--accent);stroke-width:2.5}
+svg text.lab{fill:var(--ink);font-weight:700;font-size:12px}
+svg rect.hit{fill:transparent;cursor:pointer}
+svg rect.hit:hover{fill:var(--hover);fill-opacity:.6}
+svg rect.hit.ro{cursor:default}
+svg rect.hit.ro:hover{fill:transparent}
+.legend{font-size:12.5px;color:var(--ink-3);margin:8px 0 0}
+
+h2.t{font-size:15px;margin:28px 0 8px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--ink-2);padding:8px 12px 8px 0;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th.n,td.n{text-align:right}
+tbody tr[data-id]{cursor:pointer}
+tbody tr[data-id]:hover td{background:var(--hover)}
+tbody tr.focus td{background:var(--accent-soft)}
+tbody tr.focus td.co{border-left-color:var(--accent)}
+td.co{font-weight:600;padding-left:8px;border-left:3px solid transparent}
+td.co small{display:block;font-weight:400;color:var(--ink-3);font-size:12px}
+td small{color:var(--ink-3)}
+.foot{margin-top:16px;font-size:12.5px;color:var(--ink-3);max-width:80ch}
+.foot p{margin:0 0 4px}
+
+@media (max-width:900px){
+  .page{padding:0 16px 32px}
+  .top,.charts{grid-template-columns:minmax(0,1fr)}
+  .stats{margin-top:16px}
+  .chart + .chart{border-top:1px solid var(--line)}
+  .hero .v{font-size:44px}
+  .acts{margin-left:0}
+}
+@media (max-width:420px){
+  .hero .v{font-size:38px}
+  .hero .v small{font-size:16px}
+}
+@media print{
+  html,body{background:var(--paper)}
+  .controls,.acts{display:none}
+  .page{max-width:none;padding:0}
+  .tablewrap{overflow:visible}
+  tbody tr.focus td{background:transparent}
+  a{color:var(--ink);text-decoration:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="fake-data" role="note" style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다</div>
+<div class="page">
+  <header class="mast">
+    <h1>가상 회사 분기 실적 비교 <span class="tag">가상 샘플</span></h1>
+    <div class="meta"><span class="nw">연결 기준</span> · <span class="nw">단위 억원</span> · <span class="nw" id="asOf"></span></div>
+  </header>
+
+  <div class="controls">
+    <span class="lab" id="coLab">비교 종목</span>
+    <div class="chips" id="chips" role="group" aria-labelledby="coLab"></div>
+    <span class="limit" id="limitNote" aria-live="polite"></span>
+    <div class="qsel"><label class="lab" for="q">분기</label><select id="q"></select></div>
+    <div class="acts">
+      <button type="button" id="csvBtn" aria-label="비교표를 CSV 파일로 내려받기">CSV 내려받기</button>
+      <button type="button" id="printBtn" aria-label="인쇄용 화면으로 인쇄">인쇄</button>
+    </div>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <section class="top" aria-live="polite">
+    <div class="hero">
+      <div class="k" id="kOpLab">영업이익</div>
+      <div class="v num" id="kOp">—</div>
+      <div class="d" id="kOpD"></div>
+      <div class="m" id="kMargin"></div>
+    </div>
+    <dl class="stats" id="stats">
+      <dt>매출액</dt><dd><span class="val num" id="kRev">—</span><span class="sub" id="kRevD"></span></dd>
+      <dt>당기순이익</dt><dd><span class="val num" id="kNi">—</span><span class="sub" id="kNiD"></span></dd>
+      <dt>부채비율</dt><dd><span class="val num" id="kDebt">—</span><span class="sub"><span id="debtBadge" class="hb mid"></span> <span id="debtAvg"></span></span></dd>
+      <dt>유동비율</dt><dd><span class="val num" id="kCur">—</span></dd>
+    </dl>
+  </section>
+
+  <section class="charts">
+    <div class="chart" id="c2box" tabindex="0" role="group" aria-labelledby="c2t" aria-describedby="chartHelp">
+      <h2 id="c2t">영업이익</h2>
+      <div class="sub" id="c2s">8분기 · 억원</div>
+      <div id="c2"></div>
+    </div>
+    <div class="chart" id="c1box" tabindex="0" role="group" aria-labelledby="c1t" aria-describedby="chartHelp">
+      <h2 id="c1t">매출액</h2>
+      <div class="sub" id="c1s">8분기 · 억원</div>
+      <div id="c1"></div>
+    </div>
+  </section>
+  <p class="legend" id="chartHelp">선 끝 값이 고른 분기이고, 위 숫자와 같습니다. 그래프의 분기를 누르거나, 그래프에 초점을 둔 채 좌우 화살표 키로 분기를 바꿉니다.</p>
+
+  <h2 class="t" id="tTitle">종목별 실적</h2>
+  <div class="tablewrap">
+  <table id="cmp">
+    <thead><tr>
+      <th scope="col">종목</th><th scope="col" class="n">매출액</th><th scope="col" class="n">전년 대비</th><th scope="col" class="n">영업이익</th><th scope="col" class="n">전년 대비</th><th scope="col" class="n">영업이익률</th><th scope="col" class="n">당기순이익</th><th scope="col" class="n">부채비율</th><th scope="col">업종 내 건전성</th><th scope="col">공시일(가정)</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <div class="foot">
+    <p>회사명과 수치는 모두 가상입니다. 실데이터를 넣을 때 참고할 기관은 전자공시시스템(dart.fss.or.kr)과 한국거래소(kind.krx.co.kr)입니다.</p>
+    <p>증감은 전년 같은 분기 대비입니다. 초록은 개선, 빨강은 악화이고 부채비율은 낮을수록 개선입니다. 두 배 이상 늘면 %가 아닌 배수로 적습니다.</p>
+    <p>업종 내 건전성은 부채비율이 업종 평균보다 15% 이상 낮으면 상위, 15% 이상 높으면 하위입니다.</p>
+    <p>4Q 값은 사업보고서 연간 실적에서 3분기 누적을 뺀 분기 값이라고 가정했습니다. 기준일보다 늦은 분기는 고를 수 없습니다.</p>
+    <p><b>2026-12-24 기준, 신고 전 원문 확인.</b> 공시일은 샘플용 가정일입니다. 12월 결산법인의 법정 제출기한은 분기·반기보고서가 기간 경과 후 45일 이내(05-15, 08-14, 11-14), 사업보고서가 사업연도 경과 후 90일 이내(다음 해 03-31, 그해가 윤년이면 03-30)입니다(자본시장법 제159조·제160조). 4Q의 03-19는 기한이 아니라 기한 안의 가정일입니다.</p>
+    <p>연결재무제표 기준 법인이 최초 사업연도와 그다음 사업연도에 분기·반기보고서를 60일 이내에 낼 수 있는 경우와 사업보고서 연장 신고는 반영하지 않았습니다. 기한이 휴일이면 다음 영업일로 밀리는지는 근거 규정을 확인하지 못해 날짜를 옮기지 않았습니다(가정).</p>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var MAX_PICK = 5;
+
+/* 공시 여부를 가르는 기준일. 실제 날짜를 쓰면 샘플 기간이 지나 낡은 분기를 최근으로 보여 주므로 고정한다 */
+var SAMPLE_DATE = '2026-12-20';
+function baseDate(){
+  if (typeof window.__TODAY__ === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(window.__TODAY__)) return window.__TODAY__;
+  return SAMPLE_DATE;
+}
+var TODAY = baseDate();
+
+/* 18분기(2022 2Q ~ 2026 3Q) */
+var ALL = [];
+(function(){ var y = 2022, q = 2; for (var k = 0; k < 18; k++){ ALL.push({y:y, q:q, i:k-6}); q++; if (q > 4){ q = 1; y++; } } })();
+var PRE = 6;   /* ALL[k].i = k - PRE */
+function qLabel(o){ return String(o.y).slice(2) + '년 ' + o.q + 'Q'; }
+function reportOf(o){
+  var names = {1:'1분기보고서', 2:'반기보고서', 3:'3분기보고서', 4:'사업보고서'};
+  var date = o.q === 4 ? (o.y+1) + '-03-19' : o.q === 1 ? o.y + '-05-15' : o.q === 2 ? o.y + '-08-14' : o.y + '-11-14';
+  return {name:names[o.q], date:date};
+}
+function rng(seed){ var s = seed >>> 0; return function(){ s = (s*1664525 + 1013904223) >>> 0; return s/4294967296; }; }
+
+var COMPANIES = [
+  {id:'HG', name:'한결전자부품', sector:'전자부품', base:4200, margin:0.082, growth:0.025, debt:96,  cur:168, seed:11, sectorDebt:110},
+  {id:'NR', name:'누리온바이오', sector:'바이오',   base:610,  margin:-0.04, growth:0.06,  debt:58,  cur:240, seed:23, sectorDebt:72,  turn:true},
+  {id:'SH', name:'서하켐텍',     sector:'화학',     base:7800, margin:0.061, growth:-0.012,debt:142, cur:121, seed:37, sectorDebt:118},
+  {id:'DO', name:'다온푸드',     sector:'음식료',   base:3100, margin:0.054, growth:0.012, debt:121, cur:109, seed:41, sectorDebt:124},
+  {id:'GR', name:'가람이앤씨',   sector:'건설',     base:9600, margin:0.031, growth:-0.02, debt:236, cur:131, seed:53, sectorDebt:178, slump:true},
+  {id:'SB', name:'새봄소프트웨어',sector:'소프트웨어',base:1450,margin:0.121, growth:0.035, debt:44,  cur:205, seed:67, sectorDebt:63},
+  {id:'DJ', name:'동진정밀기계', sector:'기계',     base:2650, margin:0.072, growth:0.018, debt:104, cur:146, seed:79, sectorDebt:101}
+];
+
+function gen(c, qo, i, r){
+  var season = [0, -0.04, 0.01, 0.02, 0.06][qo.q];
+  var rev = c.base * Math.pow(1 + c.growth, i) * (1 + season + (r()-0.5)*0.06);
+  var m = c.margin + (r()-0.5)*0.02;
+  if (c.turn) m = -0.09 + i*0.014;           /* 적자 → 흑자전환 */
+  if (c.slump) m = 0.045 - i*0.0045;          /* 마진 축소 → 적자전환 */
+  var op = rev * m;
+  var ni = op * (0.72 + (r()-0.5)*0.1) + (c.turn && op < 0 ? op*0.1 : 0);
+  var debt = c.debt + (i-11)*1.6*(c.slump ? 3 : 1) + (r()-0.5)*4;
+  var cur = c.cur + (r()-0.5)*8;
+  return {rev:Math.round(rev), op:Math.round(op), ni:Math.round(ni), debt:Math.round(debt*10)/10, cur:Math.round(cur)};
+}
+COMPANIES.forEach(function(c){
+  var r = rng(c.seed), r0 = rng(c.seed + 1000), s = new Array(ALL.length);
+  for (var k = PRE; k < ALL.length; k++) s[k] = gen(c, ALL[k], ALL[k].i, r);
+  for (k = 0; k < PRE; k++) s[k] = gen(c, ALL[k], ALL[k].i, r0);               /* 차트 앞부분용 과거 분기 */
+  c.series = s;
+});
+
+/* 기준일까지 공시된 최근 분기. 8분기 창 + 전년 비교에 14분기가 필요해 최소 k=14 */
+var latestK = 14;
+for (var k = 0; k < ALL.length; k++) if (reportOf(ALL[k]).date <= TODAY) latestK = Math.max(latestK, k);
+var START = latestK - 7;
+var VIEW = ALL.slice(START, latestK + 1);   /* 고를 수 있는 8분기 */
+var state = {selected:['HG','SH','DO','GR','SB'], focus:'HG', qi:7};
+
+function fmt(n){ return Math.round(n).toLocaleString('ko-KR').replace('-', '−'); }
+function pct(n){ return (Math.round(n*10)/10).toFixed(1).replace('-', '−'); }
+function marginOf(p){ return p && p.rev > 0 ? p.op / p.rev * 100 : null; }
+function pctTxt(v){ return v == null ? '—' : pct(v) + '%'; }
+function ppTxt(cur, prev){
+  if (cur == null || prev == null) return '비교 불가';
+  var d = Math.round((cur - prev)*10)/10;
+  if (d === 0) return '변동 없음';
+  return (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '%p';
+}
+
+/* 회계 증감 표기: 부호 전환은 말로, 두 배 이상은 배수로 */
+function delta(cur, prev, invert){
+  if (prev == null || cur == null || isNaN(prev) || isNaN(cur)) return {t:'비교 불가', c:'flat'};
+  if (prev < 0 || cur < 0){
+    if (prev >= 0) return {t:'적자전환', c:'down'};
+    if (cur > 0) return {t:'흑자전환', c:'up'};
+    if (cur === 0) return {t:'적자해소', c:'up'};
+    if (cur === prev) return {t:'적자지속', c:'flat'};
+    return cur < prev ? {t:'적자확대', c:'down'} : {t:'적자축소', c:'up'};
+  }
+  if (prev === 0) return cur === 0 ? {t:'—', c:'flat'} : {t:'신규', c:'flat'};
+  var p = (cur - prev) / prev * 100;
+  if (Math.abs(p) < 0.05) return {t:'0.0%', c:'flat'};
+  var upGood = invert ? 'down' : 'up';
+  if (p >= 900) return {t:'10배+', c:upGood};
+  if (p >= 100) return {t:'▲ ' + (Math.round(cur/prev*10)/10).toFixed(1) + '배', c:upGood};
+  var good = invert ? p < 0 : p > 0;
+  return {t:(p > 0 ? '▲ ' : '▼ ') + pct(Math.abs(p)) + '%', c:good ? 'up' : 'down'};
+}
+function healthBadge(debt, avg){
+  if (debt <= avg*0.85) return {t:'상위', c:'good'};
+  if (debt >= avg*1.15) return {t:'하위', c:'bad'};
+  return {t:'평균', c:'mid'};
+}
+function byId(id){ for (var i = 0; i < COMPANIES.length; i++) if (COMPANIES[i].id === id) return COMPANIES[i]; return null; }
+function point(c, qi){ return c.series[START + qi]; }
+function prevYear(c, qi){ return c.series[START + qi - 4]; }
+
+function niceStep(range, n){
+  var raw = range / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/mag;
+  var s = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+  return s*mag;
+}
+function ticks(min, max, withZero){
+  var lo = withZero === false ? min : Math.min(0, min), hi = withZero === false ? max : Math.max(0, max);
+  if (hi === lo){ hi = lo + 1; }
+  var st = niceStep(hi - lo, 4);
+  var a = Math.floor(lo/st)*st, b = Math.ceil(hi/st)*st, out = [];
+  for (var v = a; v <= b + st/2; v += st) out.push(Math.round(v*1000)/1000);
+  return out;
+}
+
+/* 선 차트: 고른 분기에서 끝나는 8분기, 점 없음, 마지막 값만 라벨 */
+function lineChart(el, values, labels, clickQ, opt){
+  var cw = el.clientWidth || 0, W = cw >= 320 ? Math.min(560, Math.round(cw)) : 560;
+  var H = opt.small ? 200 : 240, L = 52, R = 64, T = 16, B = 26;
+  var tk = ticks(Math.min.apply(null, values), Math.max.apply(null, values), opt.withZero);
+  var lo = tk[0], hi = tk[tk.length-1];
+  var y = function(v){ return T + (hi - v) / (hi - lo) * (H - T - B); };
+  var n = values.length, step = (W - L - R) / (n - 1);
+  var x = function(i){ return L + i*step; };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + opt.name + ' ' + labels[0] + '부터 ' + labels[n-1] + '까지, 마지막 ' + fmt(values[n-1]) + '억원">';
+  tk.forEach(function(v){
+    s += '<line class="' + (v === 0 ? 'zero' : 'grid') + '" x1="' + L + '" x2="' + (W-R+8) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/>';
+    s += '<text x="' + (L-8) + '" y="' + (y(v)+4).toFixed(1) + '" text-anchor="end">' + fmt(v) + '</text>';
+  });
+  values.forEach(function(v, i){
+    if (i % 2 === (n-1) % 2) s += '<text x="' + x(i).toFixed(1) + '" y="' + (H-8) + '" text-anchor="middle">' + labels[i] + '</text>';
+  });
+  var d = values.map(function(v, i){ return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+  s += '<path class="ln' + (opt.main ? ' main' : '') + '" d="' + d + '"/>';
+  var last = values[n-1];
+  s += '<text class="lab" data-val="' + last + '" x="' + (x(n-1) + 8).toFixed(1) + '" y="' + (y(last) + 4).toFixed(1) + '" text-anchor="start">' + fmt(last) + '</text>';
+  values.forEach(function(v, i){
+    var q = clickQ[i], ro = q == null;
+    s += '<rect class="hit' + (ro ? ' ro' : '') + '"' + (ro ? '' : ' data-q="' + q + '"') + ' x="' + (x(i) - step/2).toFixed(1) + '" y="' + T + '" width="' + step.toFixed(1) + '" height="' + (H-T-B) + '"><title>' + labels[i] + ' ' + fmt(v) + '억원' + (ro ? ' (선택 범위 밖)' : '') + '</title></rect>';
+  });
+  s += '</svg>';
+  el.innerHTML = s;
+  el.querySelectorAll('rect.hit[data-q]').forEach(function(r){
+    r.addEventListener('click', function(){ setQ(+r.getAttribute('data-q')); });
+  });
+}
+
+function setQ(qi){
+  qi = Math.max(0, Math.min(VIEW.length - 1, qi));
+  if (qi === state.qi) return;
+  state.qi = qi; document.getElementById('q').value = String(qi); render();
+}
+function setDelta(id, d, prevText){
+  document.getElementById(id).innerHTML = '<span class="' + d.c + '">' + d.t + '</span> <span class="flat nw">전년 같은 분기 ' + prevText + '</span>';
+}
+function setText(id, t){ document.getElementById(id).textContent = t; }
+
+/* CSV 텍스트(테스트용으로 분리) */
+function csvCell(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function rowData(c, qi){
+  var p = point(c, qi), pp = prevYear(c, qi), rep = reportOf(VIEW[qi]), m = marginOf(p);
+  return {c:c, p:p, pp:pp, rep:rep, m:m, dr:delta(p.rev, pp.rev), dop:delta(p.op, pp.op), hb:healthBadge(p.debt, c.sectorDebt)};
+}
+function csvText(){
+  var qo = VIEW[state.qi];
+  var head = ['분기','종목','업종','매출액(억원)','매출 전년 대비','영업이익(억원)','영업이익 전년 대비','영업이익률(%)','당기순이익(억원)','부채비율(%)','업종 평균 부채비율(%)','업종 내 건전성','공시일(가정)','보고서'];
+  var lines = [head.map(csvCell).join(',')];
+  state.selected.forEach(function(id){
+    var r = rowData(byId(id), state.qi);
+    lines.push([qLabel(qo), r.c.name, r.c.sector, r.p.rev, r.dr.t, r.p.op, r.dop.t, r.m == null ? '' : pct(r.m).replace('−','-'), r.p.ni, r.p.debt, r.c.sectorDebt, r.hb.t, r.rep.date, r.rep.name].map(csvCell).join(','));
+  });
+  return lines.join('\r\n') + '\r\n';
+}
+function downloadCSV(){
+  if (!state.selected.length){ setText('status', '고른 종목이 없어 내려받을 내용이 없습니다.'); return; }
+  var name = 'quarterly-earnings-' + VIEW[state.qi].y + 'Q' + VIEW[state.qi].q + '.csv';
+  try {
+    var blob = new Blob(['\ufeff' + csvText()], {type:'text/csv;charset=utf-8'});
+    var url = (window.URL && URL.createObjectURL) ? URL.createObjectURL(blob) : null;
+    if (!url){ setText('status', '이 브라우저에서는 파일을 만들 수 없습니다.'); return; }
+    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+    setText('status', name + ' 파일을 만들었습니다(' + state.selected.length + '개 종목).');
+  } catch (e){ setText('status', 'CSV를 만들지 못했습니다.'); }
+}
+
+function clearFocusView(){
+  setText('kOpLab', '영업이익');
+  document.getElementById('kOp').textContent = '—';
+  document.getElementById('kOpD').innerHTML = '<span class="empty-note">위에서 종목을 하나 이상 고르면 실적이 나옵니다.</span>';
+  ['kMargin','kRevD','kNiD','debtAvg'].forEach(function(id){ setText(id, ''); });
+  ['kRev','kNi','kDebt','kCur'].forEach(function(id){ setText(id, '—'); });
+  var b = document.getElementById('debtBadge'); b.className = 'hb mid'; b.textContent = '';
+  setText('c1t', '매출액'); setText('c2t', '영업이익');
+  document.getElementById('c1').innerHTML = ''; document.getElementById('c2').innerHTML = '';
+}
+
+function render(){
+  var qi = state.qi, qo = VIEW[qi], ql = qLabel(qo);
+  if (state.selected.indexOf(state.focus) < 0) state.focus = state.selected[0] || null;
+  var f = byId(state.focus);
+
+  if (f){
+    var r = rowData(f, qi), p = r.p, pp = r.pp, pm = marginOf(pp);
+    setText('kOpLab', f.name + ' · ' + ql + ' 영업이익');
+    document.getElementById('kOp').innerHTML = fmt(p.op) + '<small>억원</small>';
+    setDelta('kOpD', r.dop, fmt(pp.op) + '억원');
+    document.getElementById('kMargin').innerHTML = '영업이익률 <b class="num">' + pctTxt(r.m) + '</b> <span class="nw">(전년 ' + pctTxt(pm) + ', ' + ppTxt(r.m, pm) + ')</span>';
+    document.getElementById('kRev').innerHTML = fmt(p.rev) + '억원';
+    document.getElementById('kRevD').innerHTML = '<span class="' + r.dr.c + '">' + r.dr.t + '</span> · 전년 ' + fmt(pp.rev);
+    var dn = delta(p.ni, pp.ni);
+    document.getElementById('kNi').innerHTML = fmt(p.ni) + '억원';
+    document.getElementById('kNiD').innerHTML = '<span class="' + dn.c + '">' + dn.t + '</span> · 전년 ' + fmt(pp.ni);
+    setText('kDebt', pct(p.debt) + '%');
+    var b = document.getElementById('debtBadge'); b.className = 'hb ' + r.hb.c; b.textContent = '건전성 ' + r.hb.t;
+    setText('debtAvg', '(' + f.sector + ' 업종 ' + f.sectorDebt + '%)');
+    setText('kCur', p.cur + '%');
+
+    /* 고른 분기에서 끝나는 8분기 창 */
+    var ks = [], labels = [], clickQ = [];
+    for (var j = 7; j >= 0; j--){ var kk = START + qi - j; ks.push(kk); labels.push(qLabel(ALL[kk])); var vq = kk - START; clickQ.push(vq >= 0 && vq < VIEW.length ? vq : null); }
+    var revs = ks.map(function(kk){ return f.series[kk].rev; });
+    var ops = ks.map(function(kk){ return f.series[kk].op; });
+    setText('c1t', f.name + ' 매출액'); setText('c2t', f.name + ' 영업이익');
+    setText('c1s', labels[0] + '~' + labels[7] + ' · 억원'); setText('c2s', labels[0] + '~' + labels[7] + ' · 억원');
+    lineChart(document.getElementById('c2'), ops, labels, clickQ, {name:'영업이익', main:true, withZero:true});
+    lineChart(document.getElementById('c1'), revs, labels, clickQ, {name:'매출액', small:true, withZero:false});
+  } else {
+    clearFocusView();
+  }
+
+  setText('tTitle', ql + ' 종목별 실적 · ' + state.selected.length + '개 종목');
+  var rows = state.selected.map(function(id){
+    var r = rowData(byId(id), qi), c = r.c, p = r.p;
+    return '<tr data-id="' + c.id + '" tabindex="0" aria-label="' + c.name + ' 실적을 위에 표시"' + (c.id === state.focus ? ' class="focus" aria-current="true"' : '') + '>' +
+      '<td class="co">' + c.name + '<small>' + c.sector + '</small></td>' +
+      '<td class="n num">' + fmt(p.rev) + '</td><td class="n ' + r.dr.c + '">' + r.dr.t + '</td>' +
+      '<td class="n num">' + fmt(p.op) + '</td><td class="n ' + r.dop.c + '">' + r.dop.t + '</td>' +
+      '<td class="n num">' + pctTxt(r.m) + '</td>' +
+      '<td class="n num">' + fmt(p.ni) + '</td>' +
+      '<td class="n num">' + pct(p.debt) + '%</td>' +
+      '<td><span class="hb ' + r.hb.c + '">' + r.hb.t + '</span> <small class="num">평균 ' + c.sectorDebt + '%</small></td>' +
+      '<td class="num">' + r.rep.date + '<small> ' + r.rep.name + '</small></td></tr>';
+  }).join('');
+  document.getElementById('rows').innerHTML = rows || '<tr><td colspan="10" class="flat">비교할 종목을 하나 이상 고르세요.</td></tr>';
+  document.querySelectorAll('#rows tr[data-id]').forEach(function(tr){
+    var go = function(){ state.focus = tr.getAttribute('data-id'); render(); var t = document.querySelector('#rows tr[data-id="' + state.focus + '"]'); if (t && t.focus) t.focus(); };
+    tr.addEventListener('click', function(e){ if (e.target.closest('a')) return; go(); });
+    tr.addEventListener('keydown', function(e){ if (e.target.closest('a')) return; if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+  });
+
+  document.querySelectorAll('#chips input').forEach(function(cb){
+    cb.checked = state.selected.indexOf(cb.value) >= 0;
+    cb.disabled = !cb.checked && state.selected.length >= MAX_PICK;
+  });
+  setText('limitNote', state.selected.length >= MAX_PICK ? MAX_PICK + '개까지 고를 수 있습니다' : (MAX_PICK - state.selected.length) + '개 더 고를 수 있습니다');
+  document.getElementById('csvBtn').disabled = !state.selected.length;
+}
+
+var chips = document.getElementById('chips');
+chips.innerHTML = COMPANIES.map(function(c){
+  return '<label class="chip"><input type="checkbox" value="' + c.id + '"><span>' + c.name + '</span></label>';
+}).join('');
+chips.addEventListener('change', function(e){
+  var cb = e.target; if (!cb.matches('input')) return;
+  var i = state.selected.indexOf(cb.value);
+  if (cb.checked && i < 0 && state.selected.length < MAX_PICK) state.selected.push(cb.value);
+  if (!cb.checked && i >= 0) state.selected.splice(i, 1);
+  setText('status', '');
+  render();
+});
+var sel = document.getElementById('q');
+sel.innerHTML = VIEW.map(function(o, i){ var r = reportOf(o); return '<option value="' + i + '">' + qLabel(o) + ' · ' + r.name + ' (' + r.date + ')</option>'; }).join('');
+sel.value = String(state.qi);
+sel.addEventListener('change', function(){ state.qi = +sel.value; render(); });
+
+['c1box','c2box'].forEach(function(id){
+  document.getElementById(id).addEventListener('keydown', function(e){
+    var m = {ArrowLeft:-1, ArrowRight:1}[e.key];
+    if (m){ e.preventDefault(); setQ(state.qi + m); }
+    else if (e.key === 'Home'){ e.preventDefault(); setQ(0); }
+    else if (e.key === 'End'){ e.preventDefault(); setQ(VIEW.length - 1); }
+  });
+});
+document.getElementById('csvBtn').addEventListener('click', downloadCSV);
+var rzT = null, lastW = window.innerWidth;
+window.addEventListener('resize', function(){ if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rzT); rzT = setTimeout(render, 150); });
+document.getElementById('printBtn').addEventListener('click', function(){ if (typeof window.print === 'function'){ try { window.print(); } catch (e) {} } });
+
+document.getElementById('asOf').textContent = '샘플 기준일 ' + TODAY + ' · 최근 분기 ' + qLabel(VIEW[VIEW.length-1]);
+
+window.Dash = {state:state, render:render, COMPANIES:COMPANIES, VIEW:VIEW, ALL:ALL, START:START, TODAY:TODAY, point:point, prevYear:prevYear, delta:delta, healthBadge:healthBadge, ticks:ticks, marginOf:marginOf, ppTxt:ppTxt, csvText:csvText, downloadCSV:downloadCSV, setQ:setQ};
+render();
+})();
+</script>
+</body>
+</html>

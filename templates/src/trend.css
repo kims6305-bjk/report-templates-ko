@@ -1,0 +1,6 @@
+@page{size:A4 landscape;margin:14mm}
+.spark{display:block}
+.spark .line{stroke-width:1.8}
+.spark .end{fill:var(--main)}
+tr.on>*{background:var(--main-soft)}
+tbody tr.on th{box-shadow:inset 4px 0 0 var(--main)}

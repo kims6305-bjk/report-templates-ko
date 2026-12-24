@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선물환 헤지 손익 시뮬레이터</title>
+<style>
+:root{
+  --ink:#17181A;--slip:#1F2023;--rule:#3B3D41;--edge:#7C7F85;
+  --text:#ECEAE4;--sub:#B0AFAA;--line2:#CFCDC6;--amber:#F2A93B;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+input,select{min-width:0}
+[hidden]{display:none!important}
+html{color-scheme:dark}
+body{margin:0;background:var(--ink);color:var(--text);font:400 15px/1.6 var(--font);font-variant-numeric:tabular-nums;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{max-width:1120px;margin:0 auto;padding:24px 24px 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:16px}
+h1{font-size:20px;font-weight:600;line-height:1.4;margin:0}
+h2{font-size:16px;font-weight:600;line-height:1.5;margin:0}
+p{margin:0}
+.sub{color:var(--sub);font-size:13px}
+.nw{white-space:nowrap}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* 전표 */
+.slip{background:var(--slip);border:1px solid var(--rule)}
+.cells{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1.2fr}
+.cell{min-width:0;padding:12px 16px 12px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.cell:nth-child(4n){border-right:0}
+.cell>label,.cell>.lab{display:block;font-size:13px;color:var(--sub);line-height:20px}
+.cell input:not([type=range]),.cell select,.spot input,.spot select{width:100%;height:40px;background:transparent;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:0 4px;font-size:18px}
+.cell select option,.spot select option{background:var(--slip);color:var(--text)}
+input[aria-invalid=true]{border-bottom:2px solid var(--text)!important}
+.err{font-size:13px;line-height:20px;margin-top:4px}
+.err:empty{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--edge);height:40px}
+.seg button{background:transparent;border:0;cursor:pointer;padding:0;min-height:38px;color:var(--sub)}
+.seg button+button{border-left:1px solid var(--edge)}
+.seg button[aria-pressed=true]{background:var(--text);color:var(--ink);font-weight:600}
+.ratio{display:grid;grid-template-columns:minmax(0,1fr) 64px 16px;gap:8px;align-items:center}
+.ratio input:not([type=range]){text-align:right}
+.deal{padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px}
+.deal span span{color:var(--sub);margin-right:8px}
+
+/* 절취선 아래: 비교 */
+.cmp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;padding:32px 0;border-bottom:1px solid var(--rule);align-items:center}
+.big{font-size:88px;font-weight:600;line-height:1.1;letter-spacing:-.03em;color:var(--amber);white-space:nowrap;margin:4px 0 8px}
+.big small{font-size:.4em;font-weight:500;letter-spacing:0;margin-left:4px}
+.lead{font-size:18px}
+.exact{font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 0 8px 16px;text-align:right;white-space:nowrap;font-weight:400;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th,tbody th{color:var(--sub)}
+.sum th,.sum td{color:var(--text);font-weight:600;border-bottom-color:var(--edge)}
+.cmp tbody tr:last-child>*{border-bottom:0}
+
+/* 곡선 + 슬라이더 */
+.curve{padding-top:24px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 24px;margin-bottom:16px}
+.spot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.spot label{display:block;font-size:13px;color:var(--sub);line-height:20px}
+.spot .f1{width:120px}.spot .f2{width:96px}
+.btn{height:40px;padding:0 12px;background:transparent;border:1px solid var(--edge);border-radius:2px;cursor:pointer;font-size:14px;white-space:nowrap}
+.btn:hover,.seg button:hover,.pick:hover{color:var(--amber)}
+.seg button[aria-pressed=true]:hover{color:var(--ink)}
+.btn:disabled{color:var(--sub);border-color:var(--rule);cursor:default}
+.plot{position:relative}
+.plot svg{display:block;width:100%;overflow:visible;cursor:crosshair}
+.plot input{position:absolute;margin:0}
+svg text{font-family:var(--font);font-size:12px;fill:var(--sub)}
+svg .t{fill:var(--text)}svg .a{fill:var(--amber)}
+.empty{padding:48px 0;color:var(--sub)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:40px;width:100%;margin:0;cursor:ew-resize}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:2px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:28px;margin-top:-13px;background:var(--text);border:0;border-radius:2px}
+input[type=range]::-moz-range-thumb{width:16px;height:28px;background:var(--text);border:0;border-radius:2px}
+.bands{margin-top:24px}
+.bands td{padding-top:0;padding-bottom:0;height:40px}
+.bands caption{text-align:left;color:var(--sub);font-size:13px;padding-bottom:8px}
+.pick{height:40px;min-width:88px;text-align:left;padding:0;background:none;border:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px}
+footer{margin-top:24px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;justify-content:space-between}
+footer p{max-width:720px}
+.copy{display:flex;align-items:center;gap:12px}
+
+@media(max-width:860px){
+  .cells{grid-template-columns:1fr 1fr}
+  .cell:nth-child(2n){border-right:0}
+  .cmp{grid-template-columns:minmax(0,1fr)}
+  .big{font-size:64px}
+}
+@media(max-width:520px){
+  main{padding:16px 16px 40px}
+  .cell{padding:8px 12px 12px}
+  .cell.w{grid-column:1/-1;border-right:0}
+  .cell input:not([type=range]),.cell select,.spot input,.spot select{font-size:16px}
+  .deal{padding:12px}
+  .cmp{padding:24px 0}
+  .big{font-size:48px}
+  .lead{font-size:16px}
+  th,td{padding-left:8px}
+}
+.virtual-data{margin:0 0 16px;padding:8px 12px;border:2px solid currentColor;font-size:15px;font-weight:700;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>선물환 헤지 손익 시뮬레이터</h1>
+  <p class="sub">가상 샘플로 채운 전표입니다. 값을 바꿔 쓰세요.</p>
+</header>
+<p class="virtual-data" role="note">가상 데이터 · 환율과 계약 금액은 모두 지어낸 값이며 고시 환율이 아닙니다</p>
+
+<section class="slip" aria-label="계약 입력">
+  <div class="cells">
+    <div class="cell w"><span class="lab" id="sideLab">포지션</span>
+      <div class="seg" role="group" aria-labelledby="sideLab"><button type="button" id="rec" aria-pressed="true">외화채권</button><button type="button" id="pay" aria-pressed="false">외화채무</button></div></div>
+    <div class="cell"><label for="ccy">통화</label><select id="ccy"><option>USD</option><option>EUR</option><option>JPY</option><option>CNH</option></select></div>
+    <div class="cell"><label for="amt">외화 금액</label><input id="amt" inputmode="decimal" autocomplete="off" aria-describedby="amtE"><p class="err" id="amtE"></p></div>
+    <div class="cell"><label for="fwd">계약환율 <span class="nw u"></span></label><input id="fwd" inputmode="decimal" autocomplete="off" aria-describedby="fwdE"><p class="err" id="fwdE"></p></div>
+    <div class="cell"><label for="book">거래일 환율 <span class="nw u"></span></label><input id="book" inputmode="decimal" autocomplete="off" aria-describedby="bookE"><p class="err" id="bookE"></p></div>
+    <div class="cell"><label for="d0">거래일</label><input id="d0" type="date" value="2026-12-23"></div>
+    <div class="cell"><label for="d1">만기일</label><input id="d1" type="date" value="2027-03-23" aria-describedby="d1E"><p class="err" id="d1E"></p></div>
+    <div class="cell w"><label for="hr">헤지 비율</label>
+      <div class="ratio"><input id="hrS" type="range" min="0" max="100" step="5" value="80" aria-label="헤지 비율 슬라이더"><input id="hr" inputmode="decimal" autocomplete="off" value="80" aria-describedby="hrE"><span>%</span></div><p class="err" id="hrE"></p></div>
+  </div>
+  <div class="deal" id="deal"></div>
+</section>
+
+<section class="cmp" aria-label="시나리오 비교">
+  <div>
+    <p class="lead" id="lead"></p>
+    <p class="big" id="big"></p>
+    <p class="exact" id="exact"></p>
+    <p class="sub" id="sens"></p>
+  </div>
+  <div class="scroll" tabindex="0" role="region" aria-label="헤지와 무헤지 금액 비교표"><table id="led"></table></div>
+</section>
+
+<section class="curve" aria-label="손익 곡선">
+  <div class="top">
+    <div><h2>만기 환율별 환차손익</h2><p class="sub">장부금액(거래일 환율 기준)과 만기 결제액의 차이</p></div>
+    <div class="spot">
+      <div class="f1"><label for="spot">만기 현물환율</label><input id="spot" inputmode="decimal" autocomplete="off" aria-describedby="spotE"></div>
+      <button class="btn" type="button" id="toK">계약환율에 맞추기</button>
+      <div class="f2"><label for="wid">표시 범위</label><select id="wid"><option value="5">±5%</option><option value="10" selected>±10%</option><option value="20">±20%</option></select></div>
+    </div>
+  </div>
+  <p class="err" id="spotE"></p>
+  <div class="plot" id="plot"><svg id="svg" role="img" aria-label="손익 곡선"></svg><input id="spotS" type="range" aria-label="만기 현물환율 시나리오"></div>
+  <p class="empty" id="empty" hidden>입력값을 고치면 곡선이 다시 나옵니다.</p>
+  <div class="bands scroll" id="bandsW" tabindex="0" role="region" aria-label="환율 구간별 손익표"><table id="bands"></table></div>
+</section>
+
+<footer>
+  <p class="sub">참고용 계산입니다(<span class="nw">2026년 12월</span> 작성). 만기에 전액 실물 결제한다고 보고, 결산일 평가손익·위험회피회계 적용 효과·은행 수수료·세금은 넣지 않았습니다.</p>
+  <div class="copy"><span class="sub" id="copied" role="status"></span><button class="btn" type="button" id="copy">결과 복사</button></div>
+</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var MINUS='\u2212';
+// 통화별 가상 환율: f 계약환율, b 거래일 환율, s 만기 현물환율, u 고시 단위
+var C={USD:{u:1,f:1385,b:1392,s:1340,a:1000000},EUR:{u:1,f:1612,b:1608,s:1570,a:800000},JPY:{u:100,f:936,b:928,s:905,a:120000000},CNH:{u:1,f:194.5,b:195.2,s:189,a:6000000}};
+var st={dir:1,ccy:'USD',h:80,w:10,lo:0,hi:0},last=null;
+
+function nf(v,d,m){return v.toLocaleString('en-US',{minimumFractionDigits:m||0,maximumFractionDigits:d})}
+function rate(v){return nf(v,4,2)}
+function sgn(v){return v>0?'+':v<0?MINUS:''}
+function comp(v){var a=Math.abs(v);
+  if(a>=1e12)return[nf(a/1e12,2),'조'];
+  if(a>=1e8)return[nf(a/1e8,2),'억'];
+  if(a>=1e4)return[nf(a/1e4,a<1e6?1:0),'만'];
+  return[nf(a,0),'']}
+function short(v){var c=comp(v);return sgn(v)+c[0]+c[1]}
+function won(v,s){return(s?sgn(v):v<0?MINUS:'')+nf(Math.abs(v),0)}
+function parse(t){t=String(t).replace(/[,\s]/g,'');return/^[-−]?(\d+\.?\d*|\.\d+)$/.test(t)?+t.replace('−','-'):NaN}
+// 쉼표가 세 자리마다 있는지. 고치는 중에는 보지 않고 칸을 떠날 때 본다
+function grouped(t){t=String(t).replace(/\s/g,'');return t.indexOf(',')<0||/^[-−]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(t)}
+function nice(x){var p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p}
+function fix(v){return+v.toFixed(6)}
+function z(v){return v===0?0:v}
+
+// 한 시나리오의 금액. 곡선·큰 숫자·표가 모두 이 함수를 쓴다.
+function calc(m,S){
+  var q=m.a/m.u,un=Math.round(q*S),bk=Math.round(q*m.b);
+  var diff=z(m.h===1?st.dir*(Math.round(q*m.f)-un):Math.round(st.dir*q*m.h*(m.f-S)));   // 유리 +, 불리 −. 100% 헤지는 현물 환전이 0원
+  var hd=un+st.dir*diff,fw=Math.round(q*m.h*m.f);
+  return{S:S,un:un,hd:hd,fw:fw,sp:hd-fw,bk:bk,diff:diff,pu:z(st.dir*(un-bk)),ph:z(st.dir*(hd-bk))}
+}
+function field(id,lo,hi,name){
+  var e=$(id),v=parse(e.value),msg='';
+  if(e.value.trim()==='')msg=name+' 입력 필요';
+  else if(isNaN(v))msg='숫자만 입력';
+  else if(!e._typing&&!grouped(e.value))msg='쉼표 위치 확인';
+  else if(v<lo||v>hi)msg=nf(lo,2)+'~'+nf(hi,0)+' 범위로 입력';
+  e.setAttribute('aria-invalid',msg?'true':'false');$(id+'E').textContent=msg;
+  return msg?null:v
+}
+function read(){
+  var a=field('amt',1,1e10,'금액'),f=field('fwd',1,1e6,'계약환율'),b=field('book',1,1e6,'거래일 환율'),s=field('spot',1,1e6,'만기 현물환율'),h=field('hr',0,100,'헤지 비율');
+  if(a===null||f===null||b===null||s===null||h===null)return null;
+  // 원화가 9,007조원(2^53)을 넘으면 1원 단위가 틀린다. 여유를 두고 막는다
+  if(a/C[st.ccy].u*Math.max(f,b,s)>4e15){$('amt').setAttribute('aria-invalid','true');$('amtE').textContent='금액×환율은 4,000조원까지';return null}
+  return{a:a,f:f,b:b,s:s,h:h/100,u:C[st.ccy].u}
+}
+function days(){
+  var a=$('d0').value,b=$('d1').value,n=(Date.parse(b)-Date.parse(a))/864e5,msg='';
+  if(!a||!b||isNaN(n))msg='거래일과 만기일 입력 필요';else if(n<=0)msg='거래일보다 뒤로 입력';
+  $('d1E').textContent=msg;$('d1').setAttribute('aria-invalid',msg?'true':'false');
+  return msg?null:Math.round(n)
+}
+// 축 범위. 슬라이더를 끄는 동안에는 바꾸지 않는다.
+function range(m){
+  var lo=Math.min(m.f*(1-st.w/100),m.b,m.s),hi=Math.max(m.f*(1+st.w/100),m.b,m.s),g=nice((hi-lo)/20);
+  st.lo=fix(Math.max(1,Math.floor(lo/g+1e-9)*g));st.hi=fix(Math.min(1e6,Math.ceil(hi/g-1e-9)*g));
+  st.step=Math.max(.01,Math.pow(10,Math.floor(Math.log10(m.f)))/2000);
+  var r=$('spotS');r.min=st.lo;r.max=st.hi;r.step=fix(st.step)
+}
+function unitTxt(){return'원/'+(C[st.ccy].u>1?C[st.ccy].u:'')+st.ccy}
+
+function render(keep){
+  var m=read(),n=days(),u=unitTxt(),rec=st.dir>0,act=rec?'수령':'지급';
+  document.querySelectorAll('.u').forEach(function(e){e.textContent=u});
+  $('rec').setAttribute('aria-pressed',rec);$('pay').setAttribute('aria-pressed',!rec);
+  $('plot').hidden=$('bandsW').hidden=!m;$('empty').hidden=!!m;$('copy').disabled=!m;$('copied').textContent='';
+  last=null;
+  if(!m){
+    $('deal').textContent='표시된 칸을 고치면 다시 계산합니다.';
+    $('lead').textContent='계산 대기';$('big').textContent='—';$('exact').textContent=$('sens').textContent='';$('led').innerHTML='';return
+  }
+  if(!keep||m.s<st.lo||m.s>st.hi)range(m);
+  var r=calc(m,m.s),q=m.a*m.h;
+  var ann=n?(m.f/m.b-1)*365/n*100:null;
+  $('deal').innerHTML=[
+    m.h?['선물환',(rec?'매도 ':'매수 ')+st.ccy+' '+nf(q,2)]:['선물환','계약 없음'],
+    ['약정 원화',won(r.fw)+'원'],
+    ['만기까지',n?nf(n,0)+'일':'확인 필요'],
+    ['거래일 환율 대비',n?(sgn(+ann.toFixed(2))+nf(Math.abs(ann),2,2)+'% (연율)'):'확인 필요']
+  ].map(function(x){return'<span class="nw"><span>'+x[0]+'</span>'+x[1]+'</span>'}).join('');
+
+  var d=r.diff,c=comp(d);
+  var why=!d?(m.h?'헤지해도 결과가 같습니다':'헤지하지 않아 차이가 없습니다'):
+    rec?(d>0?'헤지하면 더 받습니다':'헤지하면 덜 받습니다'):(d>0?'헤지하면 덜 냅니다':'헤지하면 더 냅니다');
+  $('lead').textContent=why;
+  $('big').innerHTML=sgn(d)+c[0]+'<small>'+c[1]+'원</small>';
+  $('exact').innerHTML='환차손익 차이(헤지 '+MINUS+' 무헤지) <span class="nw">'+won(d,1)+'원</span>, <span class="nw">만기 '+rate(m.s)+'원</span>일 때';
+  var per=Math.round(q/m.u);
+  $('sens').innerHTML=m.h?'계약환율 <span class="nw">'+rate(m.f)+'원</span>보다 '+(rec?'낮으면':'높으면')+' 헤지가 유리하고, 환율 <span class="nw">1원</span>마다 <span class="nw">'+short(per).replace('+','')+'원</span>씩 벌어집니다.':'';
+
+  $('led').innerHTML='<thead><tr><th scope="col">단위 원</th><th scope="col">헤지 '+nf(m.h*100,2)+'%</th><th scope="col">무헤지</th></tr></thead><tbody>'+
+    [['선물환 이행',won(r.fw),'0'],['현물 환전',won(r.sp),won(r.un)],['만기 '+act+'액',won(r.hd),won(r.un),1],['장부금액',won(r.bk),won(r.bk)],['환차손익',won(r.ph,1),won(r.pu,1),1]]
+    .map(function(x){return'<tr'+(x[3]?' class="sum"':'')+'><th scope="row">'+x[0]+'</th><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>'}).join('')+'</tbody>';
+
+  last={m:m,r:r,why:why,act:act,n:n};
+  draw();
+  $('spotS').value=m.s;$('spotS').setAttribute('aria-valuetext',rate(m.s)+'원, 차이 '+short(d)+'원');
+}
+
+function ticks(lo,hi,n){var s=nice((hi-lo)/n),a=[],i=Math.ceil(lo/s-1e-9);for(;i*s<=hi+s*1e-6;i++)a.push(fix(i*s));return a}
+
+function draw(){
+  if(!last)return;
+  var m=last.m,W=Math.max(280,$('plot').clientWidth||800),nar=W<560;
+  var L=nar?52:64,R=nar?72:96,T=48,H=nar?224:288,B=T+H,pw=W-L-R,full=B+64;
+  // 곡선용 배열: 축 양 끝 + 현재 시나리오. 현재 값은 큰 숫자와 같은 calc 결과다.
+  var pts=[calc(m,st.lo),last.r,calc(m,st.hi)].sort(function(a,b){return a.S-b.S}),end=pts[2];
+  var all=[0];pts.forEach(function(p){all.push(p.pu,p.ph)});
+  var lo=Math.min.apply(0,all),hi=Math.max.apply(0,all);if(hi-lo<10){hi+=5;lo-=5}
+  var ys=nice((hi-lo)/(nar?4:5));lo=Math.floor(lo/ys)*ys;hi=Math.ceil(hi/ys)*ys;
+  var X=function(v){return L+(v-st.lo)/(st.hi-st.lo)*pw},Y=function(v){return T+(hi-v)/(hi-lo)*(H-24)};
+  var mx=Math.max(-lo,hi),un=mx>=1e12?[1e12,'조원']:mx>=1e8?[1e8,'억원']:mx>=1e4?[1e4,'만원']:[1,'원'];
+  var o='',f=function(v){return v.toFixed(1)};
+  var ln=function(x1,y1,x2,y2,c,w,e){o+='<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" stroke="var(--'+c+')" stroke-width="'+w+'"'+(e||'')+'/>'};
+  var tx=function(x,y,s,a,c){o+='<text x="'+f(x)+'" y="'+f(y)+'" text-anchor="'+a+'"'+(c?' class="'+c+'"':'')+'>'+s+'</text>'};
+  var cx=function(x,s){var h=s.length*3.8+4;return Math.min(Math.max(x,L+h),W-h)};
+  for(var i=Math.round(lo/ys);i<=Math.round(hi/ys);i++){var v=i*ys;ln(L,Y(v),L+pw,Y(v),i?'rule':'edge',1);tx(L-8,Y(v)+4,(v<0?MINUS:'')+nf(Math.abs(v)/un[0],2),'end')}
+  tx(L-8,T-16,un[1],'end');
+  ticks(st.lo,st.hi,Math.max(2,Math.floor(pw/Math.max(56,nf(st.hi,2).length*8+8)))).forEach(function(v){ln(X(v),B+16,X(v),B+20,'edge',1);tx(X(v),B+36,nf(v,2),'middle')});
+  tx(L+pw/2,B+56,'만기 현물환율('+unitTxt()+')','middle');
+  // 계약환율 기준선
+  var kt='계약환율 '+rate(m.f);ln(X(m.f),20,X(m.f),B,'edge',1,' stroke-dasharray="4 4"');tx(cx(X(m.f),kt),12,kt,'middle');
+  // 현재 시나리오
+  var r=last.r,x=X(r.S),stx='현물 '+rate(r.S)+', 차이 '+short(r.diff)+'원',hx=cx(x,stx);
+  o+='<rect x="'+f(hx-stx.length*3.8-4)+'" y="20" width="'+f(stx.length*7.6+8)+'" height="16" fill="var(--ink)"/>';
+  tx(hx,32,stx,'middle','t');
+  ln(x,40,x,B,'text',1);
+  var path=function(k){return pts.map(function(p,j){return(j?'L':'M')+f(X(p.S))+' '+f(Y(p[k]))}).join('')};
+  o+='<path id="cu" d="'+path('pu')+'" fill="none" stroke="var(--line2)" stroke-width="2"/><path id="ch" d="'+path('ph')+'" fill="none" stroke="var(--amber)" stroke-width="3"/>';
+  // 두 곡선 사이 간격 = 큰 숫자
+  o+='<line id="gap" x1="'+f(x)+'" x2="'+f(x)+'" y1="'+f(Y(r.pu))+'" y2="'+f(Y(r.ph))+'" stroke="var(--amber)" stroke-width="6"/>';
+  // 오른쪽 끝 값 라벨
+  var a=Y(end.ph),b=Y(end.pu),up=end.ph>=end.pu;
+  if(Math.abs(a-b)<36){var mid=Math.min(Math.max((a+b)/2,T+22),B-30);a=mid+(up?-18:18);b=mid+(up?18:-18)}
+  [[a,'헤지',end.ph,'a'],[b,'무헤지',end.pu,'t']].forEach(function(q){tx(L+pw+8,q[0]-2,q[1],'start',q[3]);tx(L+pw+8,q[0]+13,short(q[2]),'start',q[3])});
+  var s=$('svg');s.setAttribute('viewBox','0 0 '+W+' '+full);s.style.height=full+'px';s.innerHTML=o;
+  s.setAttribute('aria-label','만기 현물환율 '+rate(st.lo)+'원에서 '+rate(st.hi)+'원까지의 환차손익. 현재 '+rate(r.S)+'원에서 헤지 '+short(r.ph)+'원, 무헤지 '+short(r.pu)+'원.');
+  var g=$('spotS').style;g.left=(L-8)+'px';g.width=(pw+16)+'px';g.top=(B-20)+'px';
+  geo={L:L,pw:pw,W:W};
+  bands(m)
+}
+var geo=null,bandKey='';
+function bands(m){
+  var key=JSON.stringify([m.a,m.f,m.b,m.h,m.u,st.dir,st.lo,st.hi]);if(key===bandKey)return;bandKey=key;
+  $('bands').innerHTML='<caption>환율을 누르면 위 곡선이 그 시나리오로 이동합니다.</caption><thead><tr><th scope="col">현물환율</th><th scope="col">헤지 손익</th><th scope="col">무헤지 손익</th><th scope="col">차이</th></tr></thead><tbody>'+
+  ticks(st.lo,st.hi,6).map(function(v){var r=calc(m,v);return'<tr><td><button type="button" class="pick" data-s="'+v+'">'+rate(v)+'</button></td><td>'+short(r.ph)+'</td><td>'+short(r.pu)+'</td><td>'+short(r.diff)+'</td></tr>'}).join('')+'</tbody>'
+}
+
+function setSpot(v){v=fix(Math.min(st.hi,Math.max(st.lo,v)));C[st.ccy].s=v;$('spot').value=rate(v);render(true)}
+function load(){var c=C[st.ccy];$('amt').value=nf(c.a,2);$('fwd').value=rate(c.f);$('book').value=rate(c.b);$('spot').value=rate(c.s)}
+
+[['amt','a'],['fwd','f'],['book','b'],['spot','s']].forEach(function(p){
+  $(p[0]).addEventListener('input',function(){this._typing=true;var v=parse(this.value);if(!isNaN(v)&&v>0)C[st.ccy][p[1]]=v;render()});
+  $(p[0]).addEventListener('change',function(){this._typing=false;var v=parse(this.value);
+    if(!isNaN(v)&&grouped(this.value)){this.value=(v<0?MINUS:'')+(p[1]==='a'?nf(Math.abs(v),2):rate(Math.abs(v)));v=parse(this.value);if(v>0)C[st.ccy][p[1]]=v}
+    render()})   // 화면에 보이는 반올림 값으로 다시 계산한다
+});
+$('hr').addEventListener('input',function(){var v=parse(this.value);if(v>=0&&v<=100)$('hrS').value=v;render(true)});
+$('hrS').addEventListener('input',function(){$('hr').value=this.value;render(true)});
+$('d0').addEventListener('input',function(){render(true)});$('d1').addEventListener('input',function(){render(true)});
+$('rec').addEventListener('click',function(){st.dir=1;render(true)});$('pay').addEventListener('click',function(){st.dir=-1;render(true)});
+$('ccy').addEventListener('change',function(){st.ccy=this.value;load();render()});
+$('wid').addEventListener('change',function(){st.w=+this.value;render()});
+$('spotS').addEventListener('input',function(){setSpot(+this.value)});
+$('spotS').addEventListener('keydown',function(e){
+  var d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!d||!last)return;
+  e.preventDefault();setSpot(last.m.s+d*st.step*(e.shiftKey?20:2))
+});
+$('toK').addEventListener('click',function(){var v=parse($('fwd').value);if(v>0){C[st.ccy].s=v;$('spot').value=rate(v);render()}});
+$('svg').addEventListener('click',function(e){
+  if(!geo)return;var b=this.getBoundingClientRect(),x=(e.clientX-b.left)*geo.W/b.width;
+  if(x<geo.L||x>geo.L+geo.pw)return;
+  var v=st.lo+(x-geo.L)/geo.pw*(st.hi-st.lo);setSpot(Math.round(v/st.step)*st.step)
+});
+$('bands').addEventListener('click',function(e){var b=e.target.closest('.pick');if(b)setSpot(+b.dataset.s)});
+$('copy').addEventListener('click',function(){
+  if(!last)return;var m=last.m,r=last.r;
+  var t=['선물환 헤지 비교(참고용)',(st.dir>0?'외화채권 ':'외화채무 ')+st.ccy+' '+nf(m.a,2)+', 헤지 '+nf(m.h*100,2)+'%, 만기일 '+($('d1').value||'미입력'),
+    '계약환율 '+rate(m.f)+' / 만기 현물환율 '+rate(m.s)+' ('+unitTxt()+')','헤지 '+last.act+'액 '+won(r.hd)+'원','무헤지 '+last.act+'액 '+won(r.un)+'원','환차손익 차이 '+won(r.diff,1)+'원 ('+last.why+')'].join('\n');
+  var ok=function(){$('copied').textContent='복사했습니다'},old=function(){
+    var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var y=false;try{y=document.execCommand('copy')}catch(e){}a.remove();$('copied').textContent=y?'복사했습니다':'복사 권한이 없습니다'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old()
+});
+load();render();
+if(window.ResizeObserver)new ResizeObserver(function(){draw()}).observe($('plot'));else window.addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>

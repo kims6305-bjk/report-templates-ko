@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 프롬프트 비용·토큰 예산 계산기</title>
+<style>
+:root{
+  --bg:#ffffff; --ink:#111111; --ink2:#555555; --ink3:#666666;
+  --line:#e3e3e3; --line2:#cfcfcf; --page:#f6f6f6;
+  --acc:#1f4fd1; --acc-soft:#eef2fc; --bar:#8f8f8f; --field:#808080;
+  --warn:#b42318;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px;line-height:1.5;word-break:keep-all;font-variant-numeric:tabular-nums;
+}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 24px 48px;background:var(--bg);min-height:100vh;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px}
+h1{font-size:19px;margin:0;letter-spacing:-.01em}
+.tag{font-size:13px;color:var(--ink2)}
+.tag span,.nw{white-space:nowrap}
+.sec{border-bottom:1px solid var(--line);padding:24px 0}
+.sec.top{border-bottom:0;padding-bottom:0}
+.sec-h{font-size:13px;color:var(--ink2);margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec-h h2{font-size:16px;line-height:1.4;margin:0;color:var(--ink);font-weight:600}
+/* inputs row */
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr) minmax(0,1.25fr);border:1px solid var(--line2)}
+.f{min-width:0;padding:8px 12px;border-right:1px solid var(--line)}
+.f:last-child{border-right:0}
+.f label{display:block;font-size:13px;color:var(--ink2);white-space:nowrap}
+.f input{width:100%;min-height:40px;border:0;border-bottom:1px solid var(--field);padding:4px 0;font:inherit;font-size:17px;font-weight:600;
+  color:var(--ink);background:transparent;font-variant-numeric:tabular-nums;border-radius:0}
+.f input:focus{outline:none;border-bottom:2px solid var(--acc);padding-bottom:3px}
+.f input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.f .u{font-size:12px;color:var(--ink3);white-space:nowrap}
+.err{display:block;font-size:12px;color:var(--warn);margin-top:4px}
+.err:empty{display:none}
+input[aria-invalid="true"]{border-color:var(--warn)!important}
+/* hero */
+.hero{display:grid;grid-template-columns:1.6fr 1fr 1fr;border:1px solid var(--line2)}
+.hero>div{min-width:0;padding:16px;border-right:1px solid var(--line)}
+.hero>div:last-child{border-right:0}
+.k{font-size:13px;color:var(--ink2);white-space:nowrap}
+.big{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.05;color:var(--acc);white-space:nowrap}
+.big.long{font-size:40px}
+.bud-line{font-size:16px;font-weight:600;margin-top:12px}
+.bud-line:empty{display:none}
+.big.hold small{display:none}
+.big small{font-size:20px;font-weight:600;margin-left:4px}
+.mid{font-size:22px;font-weight:600;white-space:nowrap;margin-top:8px}
+.note{font-size:13px;color:var(--ink2);margin-top:4px}
+.over{color:var(--warn)}
+/* table */
+table{width:100%;border-collapse:collapse;border:1px solid var(--line2)}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;font-weight:500;color:var(--ink2);border-bottom:1px solid var(--ink);background:var(--bg)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+td.p input{width:104px;min-height:40px;text-align:right;border:1px solid var(--field);padding:4px 8px;font:inherit;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:0}
+td.p input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+tr.best td{background:var(--acc-soft)}
+tr.best td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.badge[hidden]{display:none}
+.badge{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:var(--acc);border:1px solid var(--acc);padding:0 5px;white-space:nowrap}
+.mname{font-weight:600}
+td.m{font-weight:600}
+tr.best td.m{color:var(--acc)}
+.tw{overflow-x:auto}
+.tw:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.act{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+button{min-height:40px;padding:8px 16px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:0;cursor:pointer}
+button:hover{background:var(--page)}
+.st{font-size:13px;color:var(--ink2)}
+/* chart */
+svg{display:block;width:100%;height:auto}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.ax{stroke:var(--line);stroke-width:1}
+.ax0{stroke:var(--ink);stroke-width:1}
+.tick{fill:var(--ink3);font-size:12px}
+.lab{fill:var(--ink);font-size:13px;font-weight:600}
+.val{fill:var(--ink);font-size:13px}
+.b{fill:var(--bar)}
+.b.best{fill:var(--acc)}
+.bud{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:4 3}
+.budt{fill:var(--warn);font-size:12px}
+footer{font-size:13px;color:var(--ink3);padding-top:14px;line-height:1.7}
+@media (max-width:760px){
+  .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .f{border-bottom:1px solid var(--line)}
+  .f:nth-child(2n){border-right:0}
+  .f:last-child{grid-column:1/-1;border-bottom:0}
+  .f input,td.p input{font-size:16px}
+  .hero{grid-template-columns:1fr 1fr}
+  .hero>div:first-child{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line)}
+  .big{font-size:40px}
+  .big.long{font-size:28px}
+  .wrap{padding:20px 14px 40px}
+}
+@media (max-width:420px){
+  .hero>div{padding:12px}
+  .mid{font-size:19px}
+  th,td{padding:8px}
+}
+@media print{
+  html,body{background:var(--bg)}
+  .wrap{border:0;padding:0;max-width:none}
+  .act{display:none}
+  .sec{break-inside:avoid;padding:12px 0}
+  .tw{overflow:visible}
+  th:first-child,td:first-child{position:static}
+  svg,tr.best td{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+.virtual-data{margin:12px 0 0;padding:8px 12px;border:2px solid currentColor;font-size:15px;font-weight:700;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>AI 프롬프트 비용·토큰 예산 계산기</h1>
+  <span class="tag"><span>단가는 가상 샘플이며 실제 단가가 아닙니다</span> · <span>원화 기준 · 한 달 30일</span></span>
+</header>
+<p class="virtual-data" role="note">가상 데이터 · 모델 이름, 단가, 사용량은 모두 지어낸 값입니다</p>
+
+<section class="sec top" aria-label="계산 결과">
+  <div class="hero" aria-live="polite">
+    <div>
+      <div class="k" id="heroK">월 비용 · 최저 모델</div>
+      <div class="big" id="heroBig"><span id="heroMonth">0</span><small>원</small></div>
+      <div class="bud-line" id="heroBud"></div>
+      <div class="note" id="heroNote"></div>
+    </div>
+    <div>
+      <div class="k">건당 비용</div>
+      <div class="mid" id="heroPer">0원</div>
+      <div class="note" id="heroDay"></div>
+    </div>
+    <div>
+      <div class="k">예산 소진 예상일</div>
+      <div class="mid" id="heroDate">-</div>
+      <div class="note" id="heroDays"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-in">
+  <div class="sec-h"><h2 id="h-in">사용량 입력</h2><span>값을 바꾸면 바로 다시 계산합니다</span></div>
+  <div class="row">
+    <div class="f"><label for="inTok">입력 토큰 / 건</label><input id="inTok" type="number" min="0" max="10000000" aria-describedby="e-inTok" step="100" value="2000" inputmode="numeric"><span class="u">tokens</span><span class="err" id="e-inTok"></span></div>
+    <div class="f"><label for="outTok">출력 토큰 / 건</label><input id="outTok" type="number" min="0" max="10000000" aria-describedby="e-outTok" step="100" value="600" inputmode="numeric"><span class="u">tokens</span><span class="err" id="e-outTok"></span></div>
+    <div class="f"><label for="calls">일 호출 수</label><input id="calls" type="number" min="0" max="100000000" aria-describedby="e-calls" step="100" value="5000" inputmode="numeric"><span class="u">건 / 일</span><span class="err" id="e-calls"></span></div>
+    <div class="f"><label for="budget">예산</label><input id="budget" type="number" min="0" max="1000000000000" aria-describedby="e-budget" step="10000" value="1000000" inputmode="numeric"><span class="u">원</span><span class="err" id="e-budget"></span></div>
+    <div class="f"><label for="start">시작일</label><input id="start" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="e-start"><span class="u">예산 집행 시작</span><span class="err" id="e-start"></span></div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-cmp">
+  <div class="sec-h"><h2 id="h-cmp">모델 비교</h2><span>단가 칸은 직접 고칠 수 있습니다 (원 / 100만 토큰)</span></div>
+  <div class="tw" tabindex="0" role="region" aria-label="모델 비교 표">
+  <table>
+    <thead><tr><th scope="col">모델</th><th scope="col">입력 단가</th><th scope="col">출력 단가</th><th scope="col">건당</th><th scope="col">일 비용</th><th scope="col">월 비용</th><th scope="col">소진 예상일</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  </div>
+  <span class="err" id="e-price" role="status"></span>
+  <div class="act"><button type="button" id="csv">CSV 저장</button><span class="st" id="csvSt" role="status"></span></div>
+</section>
+
+<section class="sec" aria-labelledby="h-fit">
+  <div class="sec-h"><h2 id="h-fit">예산에 맞는 사용량</h2><span id="fitCap"></span></div>
+  <div class="tw" tabindex="0" role="region" aria-label="예산에 맞는 사용량 표">
+  <table>
+    <thead><tr><th scope="col">모델</th><th scope="col">하루 최대 호출</th><th scope="col">현재 호출과 차이</th><th scope="col">건당 출력 토큰 상한</th></tr></thead>
+    <tbody id="fitBody"></tbody>
+  </table>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-ch">
+  <div class="sec-h"><h2 id="h-ch">월 비용 비교</h2><span id="chCap"></span></div>
+  <div id="chart"></div>
+</section>
+
+<footer>
+  계산식: 건당 = 입력 토큰 ÷ 1,000,000 × 입력 단가 + 출력 토큰 ÷ 1,000,000 × 출력 단가 · 월 비용 = 건당 × 일 호출 수 × 30<br>
+  소진 예상일 = 시작일 + (⌈예산 ÷ 일 비용⌉ − 1)일. 예산을 마지막으로 쓰는 날입니다<br>
+  하루 최대 호출 = ⌊예산 ÷ (건당 × 30)⌋ · 출력 토큰 상한은 입력 토큰과 일 호출 수를 그대로 둘 때의 값입니다.
+</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var DAYS = 30;
+  var models = [
+    {id:'A', inP:3000, outP:15000},
+    {id:'B', inP:1000, outP:20000},
+    {id:'C', inP:5000, outP:5000}
+  ];
+  var $ = function(id){ return document.getElementById(id); };
+  var won = function(n){ return Math.round(n).toLocaleString('ko-KR'); };
+  // 1원 미만은 유효숫자 3자리, 1조 이상은 조·경 단위로 줄인다
+  var wonD = function(n){
+    if (n >= 1e12) return shortWon(n);
+    if (n > 0 && n < 1) return n.toLocaleString('ko-KR',{maximumSignificantDigits:3});
+    return n < 100 ? n.toLocaleString('ko-KR',{maximumFractionDigits:2}) : won(n);
+  };
+  var MAXP = 1e8, MAXDAYS = 36500;
+  function check(inp, max){
+    var s = String(inp.value).trim(), v = parseFloat(s), bad = inp.validity && inp.validity.badInput;
+    if (bad || (s !== '' && !isFinite(v))) return {v:null, msg:'숫자로 입력하세요.'};
+    if (s === '') return inp.id === 'budget' ? {v:0, msg:''} : {v:null, msg:'비어 있습니다.'};
+    if (v < 0) return {v:null, msg:'0 이상으로 입력하세요.'};
+    if (v > max) return {v:null, msg:shortWon(max) + ' 이하로 입력하세요.'};
+    return {v:v, msg:''};
+  }
+  function mark(inp, bad){ if (bad) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); }
+  var num = function(inp){
+    var c = check(inp, +inp.getAttribute('max'));
+    $('e-' + inp.id).textContent = c.msg; mark(inp, c.msg);
+    return c.v;
+  };
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function parseYmd(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    if (!m || +m[1] < 2000 || +m[1] > 2099) return null;
+    var d = new Date(+m[1], +m[2]-1, +m[3]); return d.getMonth() === +m[2]-1 ? d : null;
+  }
+  function addDays(d, n){ var r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate() + n); return r; }
+
+  function calc(m, p){
+    // 100만 배한 값으로 계산하고 마지막에 한 번만 나눈다
+    var unit = p.inTok * m.inP + p.outTok * m.outP, B = p.budget * 1e6;
+    var per = unit / 1e6, day = unit * p.calls / 1e6, month = unit * p.calls * DAYS / 1e6;
+    var days = null, date = null;
+    if (day > 0 && p.budget > 0){
+      // 1e-9는 소수 단가의 오차 몫. 딱 떨어지면 마지막으로 쓴 날이 소진일이다
+      var x = B / (unit * p.calls);
+      days = Math.floor(x + 1e-9);
+      if (days <= MAXDAYS) date = addDays(p.start, Math.max(0, Math.ceil(x - 1e-9) - 1));
+    }
+    var maxCalls = unit > 0 && p.budget > 0 ? Math.floor(B / (unit * DAYS) + 1e-9) : null;
+    var room = p.budget > 0 && p.calls > 0 && m.outP > 0 ? (B / (p.calls * DAYS) - p.inTok * m.inP) / m.outP : null;
+    return {per:per, day:day, month:month, days:days, date:date, maxCalls:maxCalls, room:room};
+  }
+  function dateText(res, p){
+    if (!(p.budget > 0)) return '예산 미입력';
+    if (res.days === null) return '소진 없음';
+    return res.date ? ymd(res.date) : '100년 이상';
+  }
+
+  function niceStep(max, n){
+    var raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+  }
+  function shortWon(v){
+    if (v >= 1e16) return (v/1e16).toLocaleString('ko-KR',{maximumFractionDigits:1}) + '경';
+    if (v >= 1e12) return (v/1e12).toLocaleString('ko-KR',{maximumFractionDigits:1}) + '조';
+    if (v >= 1e8) return (v/1e8).toLocaleString('ko-KR',{maximumFractionDigits:1}) + '억';
+    if (v >= 1e4) return (v/1e4).toLocaleString('ko-KR',{maximumFractionDigits:1}) + '만';
+    if (v > 0 && v < 100) return v.toLocaleString('ko-KR',{maximumSignificantDigits:2});
+    return won(v);
+  }
+  var NS = (function(){ var d = document.createElement('div'); d.innerHTML = '<svg></svg>'; return d.firstChild.namespaceURI; })();
+  function el(tag, attrs, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // 화면 폭 그대로 그려 글자 크기를 유지한다. 예산이 월 비용의 3배를 넘으면 막대가 안 보이므로 축에서 뺀다.
+  function budgetInAxis(rows, budget){
+    var m = rows.reduce(function(a, r){ return Math.max(a, r.res.month); }, 0);
+    return budget > 0 && (m <= 0 || budget <= m * 3);
+  }
+  function drawChart(rows, low, budget, W){
+    var longest = rows.reduce(function(a, r){ return Math.max(a, wonD(r.res.month).length); }, 0);
+    if (!budgetInAxis(rows, budget)) budget = 0;
+    var L = 60, R = Math.max(36, longest * 8 + 26), T = 28, rowH = 44, H = T + rowH * rows.length + 28;
+    var maxV = Math.max(budget, rows.reduce(function(a, r){ return Math.max(a, r.res.month); }, 0));
+    var svg = el('svg', {viewBox:'0 0 ' + W + ' ' + H, role:'img', width:W, height:H, 'aria-label':'모델별 월 비용 막대 차트. ' + rows.map(function(r){ return '모델 ' + r.m.id + ' ' + wonD(r.res.month) + '원'; }).join(', ')});
+    if (!rows.some(function(r){ return r.res.month > 0; })){ svg.appendChild(el('text', {x:0, y:T+20, 'class':'tick'}, '사용량을 입력하면 막대가 그려집니다')); return svg; }
+    var step = niceStep(maxV, W < 560 ? 2 : 4), top = Math.ceil(maxV / step) * step, pw = W - L - R;
+    var x = function(v){ return L + v / top * pw; };
+    for (var t = 0; t <= top + step/2; t += step){
+      svg.appendChild(el('line', {x1:x(t), x2:x(t), y1:T-6, y2:H-24, 'class': t === 0 ? 'ax0' : 'ax'}));
+      svg.appendChild(el('text', {x:x(t), y:H-8, 'text-anchor':'middle', 'class':'tick'}, shortWon(t)));
+    }
+    rows.forEach(function(r, i){
+      var y = T + i * rowH + 8, bh = 24;
+      svg.appendChild(el('text', {x:L-12, y:y+bh/2+5, 'text-anchor':'end', 'class':'lab'}, '모델 ' + r.m.id));
+      svg.appendChild(el('rect', {x:L, y:y, width:Math.max(1, x(r.res.month) - L), height:bh, 'class': low[i] ? 'b best' : 'b'}));
+      svg.appendChild(el('text', {x:x(r.res.month)+8, y:y+bh/2+4, 'class':'val'}, wonD(r.res.month) + '원'));
+    });
+    if (budget > 0){
+      svg.appendChild(el('line', {x1:x(budget), x2:x(budget), y1:T-10, y2:H-24, 'class':'bud'}));
+      var bt = '예산 ' + shortWon(budget), half = bt.length * 5;
+      svg.appendChild(el('text', {x:Math.min(W - half, Math.max(half, x(budget))), y:T-14, 'text-anchor':'middle', 'class':'budt'}, bt));
+    }
+    return svg;
+  }
+
+  // 표는 한 번만 만들고 값만 바꾼다. 단가를 지우거나 소수점을 찍는 중에도 입력이 유지된다.
+  function buildRows(){
+    $('tbody').innerHTML = models.map(function(m, i){
+      var inp = function(k, t){ return '<td class="p"><input type="number" min="0" max="' + MAXP + '" step="100" inputmode="decimal" data-k="' + k + '" data-i="' + i + '" value="' + m[k] + '" aria-label="모델 ' + m.id + ' ' + t + '"></td>'; };
+      return '<tr id="r' + i + '"><td><span class="mname">모델 ' + m.id + '</span><span class="badge" id="bd' + i + '">최저가</span></td>' +
+        inp('inP', '입력 단가') + inp('outP', '출력 단가') +
+        '<td id="per' + i + '"></td><td id="day' + i + '"></td><td class="m" id="mon' + i + '"></td><td id="dt' + i + '"></td></tr>';
+    }).join('');
+  }
+  var cnt = function(n){ return n >= 1e12 ? shortWon(n) : Math.floor(n).toLocaleString('ko-KR'); };
+  function fitText(res, p, m){
+    if (!(p.budget > 0)) return ['-', '-', '-', false];
+    var diff = res.maxCalls === null ? null : res.maxCalls - p.calls, room = res.room, a, b, c;
+    a = res.maxCalls === null ? '제한 없음' : cnt(res.maxCalls) + '건';
+    b = diff === null ? '-' : diff < 0 ? cnt(Math.ceil(-diff)) + '건 줄여야 함' : cnt(diff) + '건 여유';
+    c = !(p.calls > 0) ? '-' : p.inTok * m.inP * p.calls * DAYS > p.budget * 1e6 ? '입력 비용만으로 초과' : room === null ? '제한 없음' : cnt(room) + '토큰';
+    return [a, b, c, diff !== null && diff < 0];
+  }
+  var last = null;
+  function paintChart(){
+    if (!last) return;
+    var c = $('chart'), W = Math.max(280, Math.round(c.clientWidth || 960));
+    c.textContent = ''; c.appendChild(drawChart(last.rows, last.low, last.p.budget, W));
+  }
+
+  // 틀린 칸이 있으면 이전 결과를 지우고 기다린다
+  function hold(){
+    last = null;
+    models.forEach(function(m, i){
+      $('r' + i).className = ''; $('bd' + i).hidden = true;
+      ['per','day','mon','dt'].forEach(function(k){ $(k + i).textContent = '—'; });
+    });
+    ['heroNote','heroDay','heroDays','fitCap','fitBody','chart','chCap','csvSt'].forEach(function(id){ $(id).textContent = ''; });
+    ['heroMonth','heroPer','heroDate'].forEach(function(id){ $(id).textContent = '—'; });
+    $('heroK').textContent = '월 비용'; $('heroBig').className = 'big hold';
+    $('heroBud').className = 'bud-line over'; $('heroBud').textContent = '표시된 칸을 고치면 다시 계산합니다';
+  }
+  function render(){
+    var p = {inTok:num($('inTok')), outTok:num($('outTok')), calls:num($('calls')), budget:num($('budget')),
+             start:parseYmd($('start').value)};
+    $('e-start').textContent = p.start ? '' : '2000~2099년 날짜를 입력하세요.';
+    mark($('start'), !p.start);
+    var bad = [p.inTok, p.outTok, p.calls, p.budget, p.start].concat(models.map(function(m){ return m.inP; }), models.map(function(m){ return m.outP; })).some(function(v){ return v === null; });
+    $('csv').disabled = bad;
+    if (bad){ hold(); return; }
+    p.start = new Date(p.start.getFullYear(), p.start.getMonth(), p.start.getDate());
+    var rows = models.map(function(m){ return {m:m, res:calc(m, p)}; });
+    var bestIdx = 0;
+    rows.forEach(function(r, i){ if (r.res.month < rows[bestIdx].res.month) bestIdx = i; });
+    var best = rows[bestIdx], worst = rows.reduce(function(a, r){ return r.res.month > a.res.month ? r : a; }, rows[0]);
+    var same = worst.res.month === best.res.month;
+    var low = rows.map(function(r){ return !same && r.res.month === best.res.month; });
+    last = {rows:rows, low:low, p:p};
+
+    // table
+    rows.forEach(function(r, i){
+      $('r' + i).className = low[i] ? 'best' : '';
+      $('bd' + i).hidden = !low[i];
+      $('per' + i).textContent = wonD(r.res.per) + '원';
+      $('day' + i).textContent = wonD(r.res.day) + '원';
+      $('mon' + i).textContent = wonD(r.res.month) + '원';
+      $('dt' + i).textContent = dateText(r.res, p);
+    });
+
+    // 예산 역산
+    $('fitCap').textContent = p.budget > 0 ? '예산 안에서 30일을 채우는 값' : '예산을 넣으면 계산합니다';
+    $('fitBody').innerHTML = rows.map(function(r){ var f = fitText(r.res, p, r.m);
+      return '<tr><td><span class="mname">모델 ' + r.m.id + '</span></td><td class="m">' + f[0] + '</td><td' + (f[3] ? ' class="over"' : '') + '>' + f[1] + '</td><td>' + f[2] + '</td></tr>';
+    }).join('');
+
+    // hero
+    $('heroK').textContent = same ? '월 비용 · 세 모델 동일' : '월 비용 · 최저가 모델 ' + models.filter(function(m, i){ return low[i]; }).map(function(m){ return m.id; }).join('·');
+    var mt = wonD(best.res.month), over = best.res.month - p.budget, hb = $('heroBud');
+    $('heroMonth').textContent = mt;
+    $('heroBig').className = mt.length > 11 ? 'big long' : 'big';
+    hb.className = over > 0 ? 'bud-line over' : 'bud-line';
+    hb.textContent = !(p.budget > 0) ? '' : over > 0 ? '예산보다 ' + wonD(over) + '원 초과' : over === 0 ? '예산과 같음' : '예산에서 ' + wonD(-over) + '원 남음';
+    var gap = worst.res.month - best.res.month;
+    $('heroNote').textContent = gap > 0 ? '가장 비싼 모델 ' + worst.m.id + '보다 월 ' + wonD(gap) + '원 적음' : '세 모델 월 비용이 같습니다';
+    $('heroPer').textContent = wonD(best.res.per) + '원';
+    $('heroDay').textContent = '하루 ' + wonD(best.res.day) + '원';
+    var hd = $('heroDays'); hd.className = 'note';
+    if (best.res.days !== null){
+      var dn = best.res.days > MAXDAYS ? '36,500일 넘게' : best.res.days.toLocaleString('ko-KR') + '일';
+      $('heroDate').textContent = dateText(best.res, p);
+      if (best.res.days >= DAYS){ hd.textContent = dn + ' 사용 · 예산 내 월 사용 가능'; }
+      else { hd.textContent = dn + ' 사용 · 한 달 안에 소진'; hd.className = 'note over'; }
+    } else {
+      $('heroDate').textContent = '-';
+      hd.textContent = p.budget > 0 ? '일 비용이 0원입니다' : '예산을 입력하세요';
+    }
+
+    // chart
+    paintChart();
+    $('chCap').textContent = !(p.budget > 0) ? '' : !worst.res.month ? '' : budgetInAxis(rows, p.budget) ? '점선은 예산 ' + wonD(p.budget) + '원' : '예산 ' + wonD(p.budget) + '원은 막대의 3배를 넘어 축에서 제외';
+    $('csvSt').textContent = '';
+  }
+
+  function csvText(){
+    var p = last.p, cell = function(v){ v = v == null ? '' : typeof v === 'number' ? String(+v.toFixed(6)) : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var out = [['단가는 가상 샘플'], ['입력 토큰/건', p.inTok], ['출력 토큰/건', p.outTok], ['일 호출 수', p.calls], ['예산(원)', p.budget], ['시작일', ymd(p.start)], [],
+      ['모델','입력 단가(원/100만 토큰)','출력 단가(원/100만 토큰)','건당(원)','일 비용(원)','월 비용(원)','소진 예상일','하루 최대 호출(건)','건당 출력 토큰 상한']];
+    last.rows.forEach(function(r){ var s = r.res, f = fitText(s, p, r.m);
+      out.push(['모델 ' + r.m.id, r.m.inP, r.m.outP, s.per, s.day, s.month, dateText(s, p), s.maxCalls === null ? f[0] : s.maxCalls, /토큰$/.test(f[2]) ? Math.floor(s.room) : f[2]]);
+    });
+    return '\ufeff' + out.map(function(r){ return r.map(cell).join(','); }).join('\r\n');
+  }
+  $('csv').addEventListener('click', function(){
+    var a = document.createElement('a'), u = URL.createObjectURL(new Blob([csvText()], {type:'text/csv;charset=utf-8'}));
+    a.href = u; a.download = 'prompt-cost-' + ymd(last.p.start) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 1000);
+    $('csvSt').textContent = a.download + ' 저장';
+  });
+
+  $('start').value = ymd(new Date());
+  buildRows();
+  ['inTok','outTok','calls','budget','start'].forEach(function(id){ $(id).addEventListener('input', render); });
+  $('tbody').addEventListener('input', function(e){
+    var t = e.target; if (!t.dataset || !t.dataset.k) return;
+    var c = check(t, MAXP); models[+t.dataset.i][t.dataset.k] = c.v; mark(t, c.msg);
+    var bad = [];
+    document.querySelectorAll('#tbody input').forEach(function(n){ var m = check(n, MAXP).msg; if (m) bad.push(n.getAttribute('aria-label') + ': ' + m); });
+    $('e-price').textContent = bad.join(' ');
+    render();
+  });
+  render();
+  if (window.ResizeObserver) new ResizeObserver(function(){ var w = Math.max(280, Math.round($('chart').clientWidth)); var s = $('chart').firstChild; if (s && +s.getAttribute('width') !== w) paintChart(); }).observe($('chart'));
+  else window.addEventListener('resize', paintChart);
+})();
+</script>
+</body>
+</html>

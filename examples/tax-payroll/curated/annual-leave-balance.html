@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연차 발생·소멸 및 연차수당 계산기 v2</title>
+<style>
+:root {
+  --ink: #141F38;
+  --text: #1C2430;
+  --muted: #5C6675;
+  --steel: #3E5470;
+  --paper: #FAF9F6;
+  --surface: #FFFFFF;
+  --line: #E4E1D8;
+  --accent: #B84A10;
+  --bad: #B3382F;
+  --good: #1E7A55;
+  --font: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.page { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+h1, h2 { color: var(--ink); margin: 0; letter-spacing: 0; }
+h1 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+h2 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; margin-bottom: 8px; }
+p { margin: 0; }
+.num, .date { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muted { color: var(--muted); }
+.small { font-size: 0.8125rem; }
+
+/* 머리 */
+.masthead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; padding-bottom: 16px; border-bottom: 1px solid var(--ink); }
+.masthead p { color: var(--muted); font-size: 0.8125rem; }
+
+/* 입력 줄 */
+.inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px 24px; padding: 16px 0 24px; border-bottom: 1px solid var(--line); align-items: start; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 0.8125rem; font-weight: 600; color: var(--steel); }
+.field input {
+  font: inherit; font-variant-numeric: tabular-nums; color: var(--text);
+  background: var(--surface); border: 1px solid #80868E; border-radius: 6px;
+  min-height: 44px; padding: 8px; width: 100%; min-width: 0;
+}
+.field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.field input[aria-invalid="true"] { border-color: var(--bad); }
+.hint { font-size: 0.8125rem; color: var(--muted); min-height: 1.3em; }
+.err { font-size: 0.8125rem; color: var(--bad); min-height: 1.3em; }
+.err:empty { display: none; }
+.warn { color: var(--bad); font-size: 0.8125rem; }
+.warn:empty { display: none; }
+.reset-row { display: flex; align-items: flex-end; }
+button {
+  font: inherit; color: var(--ink); background: transparent; border: 1px solid #80868E;
+  border-radius: 6px; min-height: 44px; padding: 8px 16px; cursor: pointer; white-space: nowrap;
+}
+button:hover { border-color: var(--steel); }
+button:active { background: var(--line); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 핵심 숫자 */
+.lead { padding: 40px 0 24px; border-bottom: 1px solid var(--line); }
+.lead-label { font-size: 0.875rem; color: var(--steel); }
+.lead-big { font-size: clamp(2.75rem, 9vw, 4.5rem); font-weight: 700; line-height: 1.1; color: var(--accent); margin: 8px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lead-sub { font-size: 1rem; color: var(--ink); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-top: 16px; }
+.facts div { display: flex; flex-direction: column; min-width: 0; }
+.facts dt { font-size: 0.8125rem; color: var(--muted); }
+.facts dd { margin: 0; font-size: 1.0625rem; font-weight: 600; color: var(--ink); }
+.facts dl { margin: 0; }
+
+/* 본문 2단 */
+.body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 24px; }
+@media (min-width: 900px) {
+  .body { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 64px; }
+}
+section + section { margin-top: 40px; }
+
+/* 표 */
+.tbl-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { border-bottom: 1px solid var(--ink); color: var(--ink); font-weight: 600; font-size: 0.8125rem; white-space: nowrap; }
+td.r, th.r { text-align: right; }
+tbody th { font-weight: 400; color: var(--steel); }
+.compare td { font-size: 1rem; }
+.compare tr.rem td { font-weight: 700; color: var(--ink); }
+.compare .note { display: block; font-size: 0.8125rem; color: var(--muted); font-weight: 400; }
+.timeline td { font-size: 0.875rem; }
+.timeline tr.gone td { color: var(--muted); }
+.timeline tr.live td.st { font-weight: 600; color: var(--ink); }
+.timeline tr.today td { border-bottom: 1px solid var(--ink); color: var(--ink); font-weight: 600; font-size: 0.8125rem; padding-top: 16px; }
+.tenure td, .tenure th { font-size: 0.875rem; }
+.tenure tr.cur td, .tenure tr.cur th { color: var(--ink); font-weight: 700; }
+.tenure .mark { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.caption { font-size: 0.8125rem; color: var(--muted); margin-top: 8px; }
+.caption.range { margin: 0 0 8px; }
+
+/* 가정 */
+.rules { margin: 0; padding: 0 0 0 16px; font-size: 0.8125rem; color: var(--text); }
+.rules li + li { margin-top: 8px; }
+
+/* v2 */
+.reset-row { gap: 8px; flex-wrap: wrap; }
+.tl-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; }
+.tl-bar .caption.range { margin: 0; }
+.tlf { display: inline-flex; border: 1px solid #80868E; border-radius: 6px; overflow: hidden; margin: 0; padding: 0; }
+.tlf legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tlf label { position: relative; }
+.tlf input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.tlf span { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 12px; font-size: 0.8125rem; cursor: pointer; border-right: 1px solid #80868E; white-space: nowrap; }
+.tlf label:last-child span { border-right: 0; }
+.tlf input:checked + span { background: var(--ink); color: #fff; font-weight: 600; }
+.tlf input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tl-count { font-size: 0.8125rem; color: var(--muted); }
+@media (max-width: 480px) {
+  .page { padding: 16px 12px 48px; }
+  .inputs { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .reset-row { grid-column: 1 / -1; }
+  .reset-row button { flex: 1; }
+  .lead { padding: 24px 0 16px; }
+  .facts { flex-direction: column; gap: 8px; }
+  th, td { padding: 8px 10px 8px 0; }
+  .timeline th:nth-child(2), .timeline td:nth-child(2) { display: none; }
+  .timeline tr.today td { display: table-cell; }
+  .tlf { width: 100%; }
+  .tlf label { flex: 1; }
+  .tlf span { width: 100%; justify-content: center; padding: 6px 4px; }
+}
+@media print {
+  .reset-row, .tlf { display: none; }
+  .body { display: block; }
+  body { background: #fff; }
+  section { break-inside: avoid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+.demo-note{margin:0;padding:10px 16px;background:var(--ink);color:var(--paper);font-size:14px;line-height:1.5;text-align:center;word-break:keep-all}
+.demo-note b{margin-right:6px;font-size:16px}
+</style>
+</head>
+<body>
+<p class="demo-note" role="note"><b>가상 데이터</b>화면의 이름과 숫자는 모두 지어낸 값입니다. 법령·요율은 2026-12-24 기준, 신고 전 원문 확인.</p>
+<div class="page">
+  <header class="masthead">
+    <h1>연차 발생·소멸 계산기</h1>
+    <p>입력 기본값은 가상 샘플 수치입니다 · 근로기준법 제60조, 2026-12-24 기준, 신고 전 원문 확인</p>
+  </header>
+
+  <form class="inputs" id="form" novalidate onsubmit="return false">
+    <div class="field">
+      <label for="hire">입사일</label>
+      <input id="hire" type="date" value="2025-08-18" aria-describedby="hire-err">
+      <span class="err" id="hire-err" role="alert"></span>
+    </div>
+    <div class="field">
+      <label for="asof">기준일</label>
+      <input id="asof" type="date" value="2026-12-15" aria-describedby="asof-err">
+      <span class="err" id="asof-err" role="alert"></span>
+    </div>
+    <div class="field">
+      <label for="used">사용 연차 (일)</label>
+      <input id="used" type="number" min="0" step="0.5" value="3" inputmode="decimal" aria-describedby="used-err used-warn">
+      <span class="err" id="used-err" role="alert"></span>
+      <span class="warn" id="used-warn" role="status"></span>
+    </div>
+    <div class="field">
+      <label for="wage">1일 통상임금 (원)</label>
+      <input id="wage" type="text" value="128,000" inputmode="numeric" autocomplete="off" aria-describedby="wage-err">
+      <span class="err" id="wage-err" role="alert"></span>
+    </div>
+    <div class="reset-row">
+      <button type="button" id="reset">샘플값으로 되돌리기</button>
+      <button type="button" id="csv">CSV 내려받기</button>
+      <button type="button" id="print">인쇄</button>
+    </div>
+  </form>
+
+  <section class="lead" aria-labelledby="lead-label">
+    <p class="lead-label" id="lead-label">기준일 잔여 연차 차이 (회계연도 기준 − 입사일 기준)</p>
+    <p class="lead-big" id="hero-diff">—</p>
+    <p class="lead-sub" id="hero-sub">—</p>
+    <dl class="facts">
+      <div><dt>근속</dt><dd id="tenure" class="num">—</dd></div>
+      <div><dt>수당 추정 차이 (회계연도 − 입사일)</dt><dd id="pay-diff" class="num">—</dd></div>
+      <div><dt>가장 먼저 소멸</dt><dd id="first-exp">—</dd></div>
+    </dl>
+  </section>
+
+  <div class="body">
+    <div class="main">
+      <section aria-labelledby="cmp-h">
+        <h2 id="cmp-h">두 기준 대조</h2>
+        <div class="tbl-wrap">
+          <table class="compare">
+            <thead>
+              <tr><th scope="col">항목</th><th scope="col" class="r">입사일 기준</th><th scope="col" class="r">회계연도 기준</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">입사 후 누적 발생</th><td class="r num" id="h-cum">—</td><td class="r num" id="f-cum">—</td></tr>
+              <tr><th scope="row">기준일 사용 가능 발생분</th><td class="r num" id="h-avail">—</td><td class="r num" id="f-avail">—</td></tr>
+              <tr><th scope="row">사용</th><td class="r num" id="h-used">—</td><td class="r num" id="f-used">—</td></tr>
+              <tr class="rem"><th scope="row">잔여</th><td class="r num" id="h-rem">—</td><td class="r num" id="f-rem">—</td></tr>
+              <tr><th scope="row">가장 가까운 소멸 예정일</th><td class="r" id="h-exp">—</td><td class="r" id="f-exp">—</td></tr>
+              <tr><th scope="row">미사용 수당 추정액</th><td class="r num" id="h-pay">—</td><td class="r num" id="f-pay">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption">사용 연차는 소멸일이 빠른 발생분부터 차감합니다. 수당 = 잔여일수 × 1일 통상임금, 원 단위 반올림.</p>
+      </section>
+
+      <section aria-labelledby="tl-h">
+        <h2 id="tl-h">발생·소멸 타임라인</h2>
+        <div class="tl-bar">
+          <p class="caption range" id="tl-range">—</p>
+          <fieldset class="tlf" id="tlf">
+            <legend>타임라인에 보일 기준</legend>
+            <label><input type="radio" name="tlf" value="all" checked><span>전체</span></label>
+            <label><input type="radio" name="tlf" value="hire"><span>입사일 기준</span></label>
+            <label><input type="radio" name="tlf" value="fiscal"><span>회계연도 기준</span></label>
+          </fieldset>
+        </div>
+        <p class="tl-count" id="tl-count" aria-live="polite"></p>
+        <div class="tbl-wrap">
+          <table class="timeline">
+            <thead>
+              <tr><th scope="col">발생일</th><th scope="col">기준</th><th scope="col">구분</th><th scope="col" class="r">일수</th><th scope="col">소멸 예정일</th><th scope="col">기준일 상태</th></tr>
+            </thead>
+            <tbody id="tl"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section aria-labelledby="tn-h">
+        <h2 id="tn-h">근속연수별 발생 일수</h2>
+        <div class="tbl-wrap">
+          <table class="tenure">
+            <thead><tr><th scope="col">근속연수</th><th scope="col" class="r">발생 일수</th><th scope="col">현재 구간</th></tr></thead>
+            <tbody id="tn"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="as-h">
+        <h2 id="as-h">계산 가정</h2>
+        <ul class="rules">
+          <li>모든 기간 출근율 80% 이상, 개근으로 봅니다. 결근·휴직은 반영하지 않습니다.</li>
+          <li>1년 미만: 입사 후 1개월 개근마다 1일, 최대 11일. 입사일의 매월 같은 날 발생(없는 날은 그 달 말일), 입사 1년이 되는 날의 전날 일괄 소멸.</li>
+          <li>입사일 기준: 입사 n주년에도 근로관계가 있으면 그날 15일 + (n−1)÷2(소수 버림)일, 최대 25일. 발생일 1년 뒤의 전날 소멸. 회사 책임으로 쓰지 못한 연차는 소멸하지 않지만 반영하지 않았습니다.</li>
+          <li>회계연도(1/1~12/31) 기준의 입사연도 비례 연차는 법정 산식이 아니라 실무 가정입니다. 고용노동부 답변에는 365로 나눈 예시와 연간 소정근로일수로 나누는 산식이 함께 있고, 윤년에 366으로 나누는 근거는 확인하지 못했습니다.</li>
+          <li>회계연도 기준 계산: 입사 다음 해 1/1에 15일 × 입사연도 재직일수 ÷ 입사연도 일수(365, 윤년 366). 소수 둘째 자리에서 반올림한 값을 수당에도 그대로 씁니다. 그다음 해부터는 입사연도를 1년으로 산입해 (해당연도 − 입사연도)년 근속으로 보고, 12/31 소멸.</li>
+          <li>퇴직 시 회계연도 기준 일수가 입사일 기준으로 계산한 일수보다 적으면 차이를 연차수당으로 정산해야 합니다(고용노동부 행정해석). 반대로 회계연도 기준이 더 많으면, 퇴사 때 입사일 기준으로 다시 계산한다는 규정이 있어야 입사일 기준으로 정산할 수 있습니다.</li>
+          <li>제외 항목: 연차 사용촉진에 따른 수당 면제, 퇴직 시 정산 금액, 단체협약·취업규칙상 추가 휴가.</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var DEF = { hire: "2025-08-18", asof: "2026-12-15", used: "3", wage: "128,000" };
+  var $ = function (id) { return document.getElementById(id); };
+  var DASH = "—";
+
+  /* 날짜: UTC 일련번호로만 계산 */
+  function dim(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function parseDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1950 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) return null;
+    return { y: y, m: mo, d: d };
+  }
+  function dn(o) { return Math.round(Date.UTC(o.y, o.m - 1, o.d) / 864e5); }
+  function fromDn(n) { var t = new Date(n * 864e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+  function addMonths(o, k) {
+    var t = o.m - 1 + k;
+    var y = o.y + Math.floor(t / 12);
+    var m = ((t % 12) + 12) % 12 + 1;
+    return { y: y, m: m, d: Math.min(o.d, dim(y, m)) };
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDate(n) { var o = fromDn(n); return o.y + "-" + pad(o.m) + "-" + pad(o.d); }
+  function r1(x) { var v = Math.round(x * 10) / 10; return v === 0 ? 0 : v; }
+  function fmtNum(x) { var v = r1(x); return (v % 1 === 0 ? String(v) : v.toFixed(1)); }
+  function fmtDays(x) { return fmtNum(x) + "일"; }
+  function fmtWon(x) {
+    var v = Math.round(x); if (v === 0) v = 0;
+    var s = String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (v < 0 ? "-" : "") + s + "원";
+  }
+  function dateSpan(n) { return '<span class="date">' + fmtDate(n) + "</span>"; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function annual(n) { return Math.min(25, 15 + Math.floor((n - 1) / 2)); }
+
+  /* 발생 일정 */
+  function schedule(hire, horizon) {
+    var common = [], byHire = [], byFiscal = [];
+    var firstExp = dn(addMonths(hire, 12)) - 1;
+    for (var i = 1; i <= 11; i++) {
+      var a = dn(addMonths(hire, i));
+      if (a > horizon) break;
+      common.push({ date: a, days: 1, exp: firstExp, basis: "공통", kind: "1년 미만 " + i + "개월 개근" });
+    }
+    for (var n = 1; ; n++) {
+      var ad = addMonths(hire, 12 * n), an = dn(ad);
+      if (an > horizon) break;
+      byHire.push({ date: an, days: annual(n), exp: dn(addMonths(hire, 12 * (n + 1))) - 1, basis: "입사일", kind: "근속 " + n + "년" });
+    }
+    var worked = dn({ y: hire.y, m: 12, d: 31 }) - dn(hire) + 1;
+    // v2: 윤년 입사(2024·2028 등)는 366일로 나눔
+    var yearDays = dn({ y: hire.y, m: 12, d: 31 }) - dn({ y: hire.y, m: 1, d: 1 }) + 1;
+    var prop = r1(15 * worked / yearDays);
+    for (var y = hire.y + 1; ; y++) {
+      var fd = dn({ y: y, m: 1, d: 1 });
+      if (fd > horizon) break;
+      var k = y - hire.y;
+      byFiscal.push({
+        date: fd,
+        days: k === 1 ? prop : annual(k),
+        exp: dn({ y: y, m: 12, d: 31 }),
+        basis: "회계연도",
+        kind: k === 1 ? "입사연도 비례 (재직 " + worked + "일)" : "회계연도 근속 " + k + "년"
+      });
+    }
+    return { common: common, byHire: byHire, byFiscal: byFiscal };
+  }
+
+  function calcBasis(list, asOf, used) {
+    var cum = 0, avail = [];
+    list.forEach(function (e) {
+      if (e.date <= asOf) {
+        cum += e.days;
+        if (e.exp >= asOf) avail.push(e);
+      }
+    });
+    avail.sort(function (a, b) { return a.exp - b.exp || a.date - b.date; });
+    var av = r1(avail.reduce(function (s, e) { return s + e.days; }, 0));
+    var res = { cum: r1(cum), avail: av, used: used, rem: null, over: false, nearExp: null, nearRem: 0 };
+    if (used === null) return res;
+    var left = used, rems = [];
+    avail.forEach(function (e) {
+      var take = Math.min(left, e.days);
+      left = r1(left - take);
+      rems.push({ exp: e.exp, rem: r1(e.days - take) });
+    });
+    res.over = used > av;
+    res.rem = res.over ? 0 : r1(av - used);
+    rems.forEach(function (x) {
+      if (x.rem > 0 && (res.nearExp === null || x.exp < res.nearExp)) res.nearExp = x.exp;
+    });
+    if (res.nearExp !== null) {
+      res.nearRem = r1(rems.filter(function (x) { return x.exp === res.nearExp; }).reduce(function (s, x) { return s + x.rem; }, 0));
+    }
+    return res;
+  }
+
+  function setErr(id, msg) {
+    var el = $(id);
+    $(id + "-err").textContent = msg || "";
+    if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+  }
+
+  function readInputs() {
+    var hire = parseDate($("hire").value);
+    var asOf = parseDate($("asof").value);
+    setErr("hire", hire ? "" : "입사일이 필요합니다 (1950~2100년)");
+    if (!asOf) setErr("asof", "기준일이 필요합니다 (1950~2100년)");
+    else if (hire && dn(asOf) < dn(hire)) { setErr("asof", "기준일이 입사일보다 빠릅니다"); asOf = null; }
+    else setErr("asof", "");
+
+    var us = $("used").value.trim(), used = null;
+    if (us === "" || !isFinite(Number(us)) || Number(us) < 0) setErr("used", "0 이상 숫자가 필요합니다");
+    else if (Math.abs(Number(us) * 10 - Math.round(Number(us) * 10)) > 1e-9) setErr("used", "0.1일 단위까지만 넣을 수 있습니다");
+    else { used = r1(Number(us)); setErr("used", ""); }
+
+    var ws = $("wage").value.replace(/[,\s원]/g, ""), wage = null;
+    if (ws === "" || !/^\d+(\.\d+)?$/.test(ws)) setErr("wage", "0 이상 금액이 필요합니다");
+    else if (Number(ws) > 100000000) setErr("wage", "1억 원 이하로 넣어 주세요");
+    else { wage = Number(ws); setErr("wage", ""); }
+    return { hire: hire, asOf: asOf, used: used, wage: wage };
+  }
+
+  function setText(id, v) { $(id).textContent = v; }
+
+  function renderTenure(n) {
+    var rows = [["1년 미만", "월 1일 (최대 11일)", 0]];
+    for (var a = 1; a <= 19; a += 2) rows.push([a + "·" + (a + 1) + "년", annual(a) + "일", a]);
+    rows.push(["21년 이상", "25일", 21]);
+    var cur = n === null ? -1 : (n === 0 ? 0 : (n >= 21 ? 21 : (n % 2 === 1 ? n : n - 1)));
+    $("tn").innerHTML = rows.map(function (r) {
+      var on = r[2] === cur;
+      return '<tr' + (on ? ' class="cur"' : "") + '><th scope="row" class="num">' + r[0] + '</th><td class="r num">' + r[1] +
+        '</td><td>' + (on ? '<span class="mark">현재</span>' : "") + "</td></tr>";
+    }).join("");
+  }
+
+  function render() {
+    var v = readInputs();
+    var cells = ["h-cum", "f-cum", "h-avail", "f-avail", "h-used", "f-used", "h-rem", "f-rem", "h-exp", "f-exp", "h-pay", "f-pay",
+      "hero-diff", "hero-sub", "tenure", "pay-diff", "first-exp"];
+    $("used-warn").textContent = "";
+    if (!v.hire || !v.asOf) {
+      last = null; setText("tl-count", "");
+      cells.forEach(function (id) { setText(id, DASH); });
+      setText("tl-range", DASH);
+      $("tl").innerHTML = '<tr><td colspan="6" class="muted">입사일과 기준일이 올바르면 표가 채워집니다.</td></tr>';
+      renderTenure(null);
+      return;
+    }
+    var asOf = dn(v.asOf), horizon = dn(addMonths(v.asOf, 12));
+    var s = schedule(v.hire, horizon);
+    var H = calcBasis(s.common.concat(s.byHire), asOf, v.used);
+    var F = calcBasis(s.common.concat(s.byFiscal), asOf, v.used);
+
+    var months = (v.asOf.y - v.hire.y) * 12 + (v.asOf.m - v.hire.m);
+    if (dn(addMonths(v.hire, months)) > asOf) months--;
+    var years = Math.floor(months / 12);
+    setText("tenure", years + "년 " + (months % 12) + "개월");
+    renderTenure(years);
+
+    setText("h-cum", fmtDays(H.cum)); setText("f-cum", fmtDays(F.cum));
+    setText("h-avail", fmtDays(H.avail)); setText("f-avail", fmtDays(F.avail));
+
+    function expCell(id, R) {
+      if (R.rem === null) { setText(id, DASH); return; }
+      if (R.nearExp === null) { $(id).innerHTML = DASH + '<span class="note">잔여 없음</span>'; return; }
+      $(id).innerHTML = dateSpan(R.nearExp) + '<span class="note num">D-' + (R.nearExp - asOf) + " · " + fmtDays(R.nearRem) + " 소멸</span>";
+    }
+    [["h", H], ["f", F]].forEach(function (p) {
+      var k = p[0], R = p[1];
+      if (R.rem === null) {
+        setText(k + "-used", DASH); setText(k + "-rem", DASH); setText(k + "-pay", DASH);
+      } else {
+        setText(k + "-used", fmtDays(R.used));
+        $(k + "-rem").innerHTML = fmtDays(R.rem) + (R.over ? '<span class="note">사용분 초과, 0일로 고정</span>' : "");
+        setText(k + "-pay", v.wage === null ? DASH : fmtWon(R.rem * v.wage));
+      }
+      expCell(k + "-exp", R);
+    });
+
+    var warn = [];
+    if (H.over) warn.push("입사일 기준 " + fmtDays(H.avail));
+    if (F.over) warn.push("회계연도 기준 " + fmtDays(F.avail));
+    if (warn.length) setText("used-warn", "주의: 사용 연차가 사용 가능분(" + warn.join(", ") + ")보다 많아 잔여를 0일로 둡니다");
+
+    if (H.rem === null) {
+      setText("hero-diff", DASH); setText("hero-sub", "사용 연차를 넣으면 잔여 차이가 나옵니다");
+      setText("pay-diff", DASH); setText("first-exp", DASH);
+    } else {
+      var d = r1(F.rem - H.rem);
+      setText("hero-diff", d === 0 ? "0일" : (d > 0 ? "▲ " : "▼ ") + fmtDays(Math.abs(d)));
+      setText("hero-sub", d === 0
+        ? "두 기준 모두 잔여 " + fmtDays(H.rem) + "로 같습니다"
+        : "회계연도 기준 잔여 " + fmtDays(F.rem) + " (입사일 기준 잔여 " + fmtDays(H.rem) + " 대비)");
+      if (v.wage === null) setText("pay-diff", DASH);
+      else {
+        var pd = Math.round(F.rem * v.wage) - Math.round(H.rem * v.wage);
+        setText("pay-diff", pd === 0 ? "0원" : (pd > 0 ? "▲ " : "▼ ") + fmtWon(Math.abs(pd)));
+      }
+      var cand = [["입사일 기준", H], ["회계연도 기준", F]].filter(function (p) { return p[1].nearExp !== null; })
+        .sort(function (a, b) { return a[1].nearExp - b[1].nearExp; });
+      if (!cand.length) setText("first-exp", "잔여 없음");
+      else $("first-exp").innerHTML = dateSpan(cand[0][1].nearExp) + ' <span class="small muted">' + cand[0][0] + " " +
+        '<span class="num">' + fmtDays(cand[0][1].nearRem) + "</span></span>";
+    }
+
+    /* 타임라인 */
+    setText("tl-range", "");
+    $("tl-range").innerHTML = dateSpan(dn(v.hire)) + "부터 기준일 1년 뒤 " + dateSpan(horizon) + "까지";
+    var tlf = (document.querySelector('input[name="tlf"]:checked') || { value: "all" }).value;
+    var pool = tlf === "hire" ? s.common.concat(s.byHire) : (tlf === "fiscal" ? s.common.concat(s.byFiscal) : s.common.concat(s.byHire, s.byFiscal));
+    var all = pool.sort(function (a, b) {
+      return a.date - b.date || (a.basis === "회계연도") - (b.basis === "회계연도");
+    });
+    var html = [], todayDone = false;
+    all.forEach(function (e) {
+      if (!todayDone && e.date > asOf) {
+        html.push('<tr class="today"><td colspan="6">기준일 ' + dateSpan(asOf) + "</td></tr>");
+        todayDone = true;
+      }
+      var st, cls;
+      if (e.date > asOf) { st = "발생 예정"; cls = "future"; }
+      else if (e.exp < asOf) { st = "소멸"; cls = "gone"; }
+      else { st = "사용 가능"; cls = "live"; }
+      html.push('<tr class="' + cls + '"><td>' + dateSpan(e.date) + "</td><td>" + e.basis + "</td><td>" + esc(e.kind) +
+        '</td><td class="r num">' + fmtDays(e.days) + "</td><td>" + dateSpan(e.exp) + '</td><td class="st">' + st + "</td></tr>");
+    });
+    if (!todayDone) html.push('<tr class="today"><td colspan="6">기준일 ' + dateSpan(asOf) + "</td></tr>");
+    $("tl").innerHTML = html.join("");
+    var liveN = all.filter(function (e) { return e.date <= asOf && e.exp >= asOf; }).length;
+    setText("tl-count", "발생 " + all.length + "건 중 기준일에 쓸 수 있는 발생분 " + liveN + "건");
+    last = { v: v, asOf: asOf, H: H, F: F, rows: all, tlf: tlf };
+  }
+
+  var last = null;
+  function csvText() {
+    if (!last) return null;
+    var q = function (x) { x = String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    var H = last.H, F = last.F, w = last.v.wage, L = [];
+    L.push(["입사일", fmtDate(dn(last.v.hire)), "기준일", fmtDate(last.asOf)]);
+    L.push([]);
+    L.push(["항목", "입사일 기준", "회계연도 기준"]);
+    L.push(["입사 후 누적 발생(일)", H.cum, F.cum]);
+    L.push(["기준일 사용 가능 발생분(일)", H.avail, F.avail]);
+    L.push(["사용(일)", H.used == null ? "" : H.used, F.used == null ? "" : F.used]);
+    L.push(["잔여(일)", H.rem == null ? "" : H.rem, F.rem == null ? "" : F.rem]);
+    L.push(["가장 가까운 소멸 예정일", H.nearExp == null ? "" : fmtDate(H.nearExp), F.nearExp == null ? "" : fmtDate(F.nearExp)]);
+    L.push(["미사용 수당 추정액(원)", H.rem == null || w == null ? "" : Math.round(H.rem * w), F.rem == null || w == null ? "" : Math.round(F.rem * w)]);
+    L.push([]);
+    L.push(["발생일", "기준", "구분", "일수", "소멸 예정일", "기준일 상태"]);
+    last.rows.forEach(function (e) {
+      var st = e.date > last.asOf ? "발생 예정" : (e.exp < last.asOf ? "소멸" : "사용 가능");
+      L.push([fmtDate(e.date), e.basis, e.kind, e.days, fmtDate(e.exp), st]);
+    });
+    L.push([]);
+    L.push(["가상 샘플 또는 직접 입력값 기준 추정. 2026-12-24 기준, 신고 전 원문 확인. 입사연도 비례는 실무 가정"]);
+    return "\ufeff" + L.map(function (r) { return r.map(q).join(","); }).join("\r\n");
+  }
+  $("csv").addEventListener("click", function () {
+    var t = csvText(); if (!t) { setText("hero-sub", "입사일과 기준일을 고친 뒤 내려받을 수 있습니다"); return; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/csv;charset=utf-8" }));
+    a.download = "연차_" + fmtDate(last.asOf) + ".csv"; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  });
+  $("print").addEventListener("click", function () { window.print(); });
+  $("tlf").addEventListener("change", render);
+  window.__leave = { schedule: schedule, calcBasis: calcBasis, parseDate: parseDate, dn: dn, addMonths: addMonths, csvText: csvText };
+
+  ["hire", "asof", "used", "wage"].forEach(function (id) {
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+  $("wage").addEventListener("blur", function () {
+    var ws = this.value.replace(/[,\s원]/g, "");
+    if (/^\d+$/.test(ws)) this.value = String(Number(ws)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  });
+  $("reset").addEventListener("click", function () {
+    Object.keys(DEF).forEach(function (k) { $(k).value = DEF[k]; });
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

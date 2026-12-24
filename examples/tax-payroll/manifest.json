@@ -1,0 +1,800 @@
+[
+ {
+  "slug": "defined-benefit-sensitivity",
+  "title": "퇴직급여·확정급여채무 민감도 미리보기",
+  "topic": "결산·회계",
+  "shape": "compare",
+  "description": "할인율과 임금상승률을 함께 움직여 확정급여채무가 얼마나 변하는지 히트맵으로 보여 준다.",
+  "fixed": [
+   "맨 위에 \"가상 데이터\" 표시 추가",
+   "잘못된 입력일 때 이전 금액이 남던 것을 비우고 안내",
+   "입력 상한(채무·근속) 검사와 듀레이션 안내 문구 수정",
+   "사라진 칸을 선택했을 때 표에 선택 표시가 빠지던 문제",
+   "차이가 0일 때 볼록성 문구 생략",
+   "좁은 화면에서 표가 페이지를 밀어내던 격자 수정"
+  ],
+  "law_constants": []
+ },
+ {
+  "slug": "bad-debt-vat-credit",
+  "title": "부가가치세 대손세액공제 회수·변제 시뮬레이터",
+  "topic": "자금·채권",
+  "shape": "cashflow",
+  "description": "못 받은 채권의 부가세 공제와 나중에 회수했을 때의 재납부를 신고기간별로 보여 준다.",
+  "fixed": [
+   "맨 위에 \"가상 데이터\" 표시 추가",
+   "신고기한 이월에 공휴일·대체공휴일·노동절 반영, 공휴일 미확인 연도 표시",
+   "2019년 이전 대손 확정분의 공제 기한을 5년으로 계산",
+   "법령·요율 안내를 \"2026-12-24 기준, 신고 전 원문 확인\"으로 변경"
+  ],
+  "law_constants": [
+   {
+    "name": "부가가치세 포함 금액 중 세액 비율",
+    "value": "10/110",
+    "basis": "부가가치세법 제45조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=900328928&chrClsCd=010202"
+   },
+   {
+    "name": "공제 시기",
+    "value": "대손이 확정된 날이 속한 과세기간의 확정신고",
+    "basis": "부가가치세법 제45조, 시행령 제87조 제4항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=900328928&chrClsCd=010202"
+   },
+   {
+    "name": "회수 시 재납부 시기",
+    "value": "회수일이 속한 과세기간의 매출세액에 가산",
+    "basis": "부가가치세법 제45조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=900328928&chrClsCd=010202"
+   },
+   {
+    "name": "대손 확정 기한",
+    "value": "공급일부터 10년이 지난 날이 속한 과세기간의 확정신고기한",
+    "basis": "부가가치세법 시행령 제87조 제2항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=1000088366&chrClsCd=010202"
+   },
+   {
+    "name": "2020년 전 확정분의 종전 기한 안내",
+    "value": "2019-12-31 이전 확정분 5년, 그 뒤 10년",
+    "basis": "대통령령 제30397호 부칙 제5조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsRvsDocListP.do?lsId=003666&chrClsCd=010202&lsRvsGubun=all"
+   },
+   {
+    "name": "과세기간",
+    "value": "1기 1~6월, 2기 7~12월",
+    "basis": "부가가치세법 제5조 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7693"
+   },
+   {
+    "name": "확정신고기한",
+    "value": "7월 25일, 다음 해 1월 25일. 토·일·공휴일·대체공휴일·노동절이면 다음 날, 연속되면 계속 이월",
+    "basis": "부가가치세법 제49조 제1항, 국세기본법 제5조 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1000225862"
+   },
+   {
+    "name": "내장 공휴일",
+    "value": "2026-01-01, 2026-02-16, 2026-02-17, 2026-02-18, 2026-03-01, 2026-03-02, 2026-05-01, 2026-05-05, 2026-05-24, 2026-05-25, 2026-06-03, 2026-06-06, 2026-07-17, 2026-08-15, 2026-08-17, 2026-09-24, 2026-09-25, 2026-09-26, 2026-10-03, 2026-10-05, 2026-10-09, 2026-12-25, 2027-01-01, 2027-02-06, 2027-02-07, 2027-02-08, 2027-02-09, 2027-03-01, 2027-05-01, 2027-05-03, 2027-05-05, 2027-05-13, 2027-06-06, 2027-07-17, 2027-07-19, 2027-08-15, 2027-08-16, 2027-09-14, 2027-09-15, 2027-09-16, 2027-10-03, 2027-10-04, 2027-10-09, 2027-10-11, 2027-12-25, 2027-12-27",
+    "basis": "관공서의 공휴일에 관한 규정 제3조, 한국천문연구원 달력자료 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.mpm.go.kr/mpm/comm/newsPress/newsPressRelease?cntId=4250&mode=view"
+   }
+  ]
+ },
+ {
+  "slug": "parental-leave-benefit",
+  "title": "육아휴직 급여·육아기 근로시간 단축 급여 계산기",
+  "topic": "급여·인사",
+  "shape": "cashflow",
+  "description": "육아휴직 급여의 월별 흐름과 근로시간 단축 급여를 통상임금 하나로 비교한다.",
+  "fixed": [
+   "맨 위에 \"가상 데이터\" 표시 추가",
+   "단축 급여 하한의 적용 순서를 가정으로 표시",
+   "단축 후 근무시간 근거를 남녀고용평등법으로 정정, 단축 전 범위는 계산기 입력 범위로 표시",
+   "장애아동 요건과 시행일 문구 정정",
+   "법령·요율 안내를 \"2026-12-24 기준, 신고 전 원문 확인\"으로 변경"
+  ],
+  "law_constants": [
+   {
+    "name": "휴직 1~3개월째",
+    "value": "통상임금 100%, 월 상한 2,500,000원",
+    "basis": "고용보험법 시행령 제95조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=1000954744&chrClsCd=010202"
+   },
+   {
+    "name": "휴직 4~6개월째",
+    "value": "통상임금 100%, 월 상한 2,000,000원",
+    "basis": "고용보험법 시행령 제95조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=1000954744&chrClsCd=010202"
+   },
+   {
+    "name": "휴직 7개월째부터",
+    "value": "통상임금 80%, 월 상한 1,600,000원",
+    "basis": "고용보험법 시행령 제95조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=1000954744&chrClsCd=010202"
+   },
+   {
+    "name": "육아휴직 급여 월 하한",
+    "value": "700,000원",
+    "basis": "고용보험법 시행령 제95조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=1000954744&chrClsCd=010202"
+   },
+   {
+    "name": "단축 처음 주 10시간분",
+    "value": "통상임금 100%, 월 상한 2,500,000원",
+    "basis": "고용보험법 시행령 제104조의2",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010102&lsId=002249"
+   },
+   {
+    "name": "단축 나머지 시간분",
+    "value": "통상임금 80%, 월 상한 1,600,000원",
+    "basis": "고용보험법 시행령 제104조의2",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010102&lsId=002249"
+   },
+   {
+    "name": "단축 급여 월 하한",
+    "value": "500,000원",
+    "basis": "고용보험법 시행령 제104조의2",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://m.work24.go.kr/cm/c/f/1100/selecSimulate13.do?currentPageNo=1&recordCountPerPage=10&upprSystClId=SC00000245&systClId=SC00000252&systId=SI00000397&systCnntId=CI00001582"
+   },
+   {
+    "name": "단축 후 근무시간 범위",
+    "value": "주 15~35시간",
+    "basis": "남녀고용평등법 제19조의2 제3항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1010788203"
+   },
+   {
+    "name": "최대 휴직 개월",
+    "value": "18개월(12개월 초과는 같은 자녀로 부모 각각 3개월 이상 휴직, 한부모, 고용노동부령으로 정하는 장애아동 부모)",
+    "basis": "남녀고용평등법 제19조 제2항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=%EB%82%A8%EB%85%80%EA%B3%A0%EC%9A%A9%ED%8F%89%EB%93%B1%EA%B3%BC+%EC%9D%BC%E3%86%8D%EA%B0%80%EC%A0%95+%EC%96%91%EB%A6%BD+%EC%A7%80%EC%9B%90%EC%97%90+%EA%B4%80%ED%95%9C+%EB%B2%95%EB%A5%A0&joLnkStr=%EC%A0%9C19%EC%A1%B0%EC%99%80+%EC%A0%9C19%EC%A1%B0%EC%9D%982&lsId=000130&mode=2&joNo=001900000%5E001900000%5E001902000&chrClsCd=010202&print=print"
+   },
+   {
+    "name": "단축 전 근무시간 범위",
+    "value": "주 16~40시간",
+    "basis": "법정 요건이 아닌 계산기 입력 범위",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.moel.go.kr/minwon/fastcounsel/fastcounselView.do?inetDcssMngId=202601191037517790087"
+   },
+   {
+    "name": "화면에 적힌 시행일",
+    "value": "시행령 전체 현행본 2026-09-18, 단축 급여 상한 2026-01-01부터",
+    "basis": "고용보험법 시행령",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsRvsDocListP.do?lsId=002249&chrClsCd=010202&lsRvsGubun=all"
+   },
+   {
+    "name": "단축 급여 하한 적용 순서",
+    "value": "줄인 시간 비율을 곱하기 전에 적용",
+    "basis": "화면의 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://m.work24.go.kr/cm/c/f/1100/selecSimulate13.do?currentPageNo=1&recordCountPerPage=10&upprSystClId=SC00000245&systClId=SC00000252&systId=SI00000397&systCnntId=CI00001582"
+   }
+  ]
+ },
+ {
+  "slug": "night-holiday-premium",
+  "title": "야간·휴일근로 수당 월별 정산 미리보기 v2",
+  "topic": "급여·인사",
+  "shape": "calculator",
+  "description": "근무 시각을 넣으면 연장·야간·휴일 가산수당을 일자별과 그룹별로 정산한다.",
+  "fixed": [
+   "맨 위에 \"가상 데이터\" 표시 추가",
+   "이전 지적 7건을 다시 돌려 모두 고쳐져 있음을 확인하고 회귀 테스트로 고정",
+   "가산율이 법정 최저선임을 표시, 하루 8시간 근거와 18세 미만 기준 안내",
+   "5인 미만 사업장 예외가 원문 미확인임을 표시",
+   "법령·요율 안내를 \"2026-12-24 기준, 신고 전 원문 확인\"으로 변경"
+  ],
+  "law_constants": [
+   {
+    "name": "연장 가산율",
+    "value": "50%",
+    "basis": "근로기준법 제56조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1007688483"
+   },
+   {
+    "name": "야간 가산율",
+    "value": "50%",
+    "basis": "근로기준법 제56조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1007688483"
+   },
+   {
+    "name": "휴일 8시간까지",
+    "value": "50%",
+    "basis": "근로기준법 제56조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1007688483"
+   },
+   {
+    "name": "휴일 8시간 초과분",
+    "value": "100%",
+    "basis": "근로기준법 제56조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1007688483"
+   },
+   {
+    "name": "야간 시간대",
+    "value": "22:00~06:00",
+    "basis": "근로기준법 제56조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1007688483"
+   },
+   {
+    "name": "하루 기준 근로시간",
+    "value": "8시간",
+    "basis": "근로기준법 제50조 제2항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=900552087&chrClsCd=010202"
+   },
+   {
+    "name": "반영하지 않은 기준(안내 문구)",
+    "value": "주 40시간 초과 연장, 5인 미만 사업장 예외",
+    "basis": "근로기준법 제50조 제1항, 시행령 제7조·별표 1(별표 원문 미확인)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=900552087&chrClsCd=010202"
+   }
+  ]
+ },
+ {
+  "slug": "annual-leave-balance",
+  "title": "연차 발생·소멸 및 연차수당 계산기 v2",
+  "topic": "급여·인사",
+  "shape": "compare",
+  "description": "입사일 기준과 회계연도 기준의 연차 잔여일과 소멸일을 나란히 비교한다.",
+  "fixed": [
+   "맨 위에 \"가상 데이터\" 표시 추가",
+   "2월 29일 입사자의 연차가 다음 발생 전날(2월 28일) 0일이 되던 문제",
+   "사용 연차 0.04가 0으로, 1.25가 1.3으로 몰래 반올림되던 것을 오류로 안내",
+   "1일 통상임금 상한 검사",
+   "내부 디자인 이름이 적힌 주석 삭제",
+   "입사연도 비례 연차가 법정 산식이 아닌 실무 가정임을 표시, 윤년 366 근거 미확인 표시",
+   "퇴직 정산과 소멸 예외 안내 추가",
+   "법령·요율 안내를 \"2026-12-24 기준, 신고 전 원문 확인\"으로 변경"
+  ],
+  "law_constants": [
+   {
+    "name": "1년 미만 월 개근 연차",
+    "value": "1개월마다 1일, 최대 11일, 입사 1년 전날 소멸",
+    "basis": "근로기준법 제60조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=900195417"
+   },
+   {
+    "name": "1년 이상 기본 연차",
+    "value": "15일(출근율 80% 이상)",
+    "basis": "근로기준법 제60조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=286771&efYd=20261210&chrClsCd=010202"
+   },
+   {
+    "name": "근속 가산",
+    "value": "(근속연수−1)÷2일, 소수 버림",
+    "basis": "근로기준법 제60조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=286771&efYd=20261210&chrClsCd=010202"
+   },
+   {
+    "name": "연차 상한",
+    "value": "25일",
+    "basis": "근로기준법 제60조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=286771&efYd=20261210&chrClsCd=010202"
+   },
+   {
+    "name": "소멸 시점",
+    "value": "발생 후 1년(회계연도 기준은 12월 31일)",
+    "basis": "근로기준법 제60조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.moel.go.kr/minwon/fastcounsel/fastcounselView.do?inetDcssMngId=202512040525472060348"
+   },
+   {
+    "name": "입사연도 비례 연차",
+    "value": "15일 × 재직일수 ÷ 365(윤년 366)",
+    "basis": "화면의 실무 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.moel.go.kr/minwon/fastcounsel/fastcounselView.do?inetDcssMngId=202012170913033231000"
+   },
+   {
+    "name": "퇴직 시 입사일 기준보다 적으면 정산",
+    "value": "차이 정산",
+    "basis": "고용노동부 행정해석(화면 표기)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.moel.go.kr/minwon/fastcounsel/fastcounselView.do?inetDcssMngId=202401051453292451000"
+   }
+  ]
+ },
+ {
+  "slug": "corporate-tax-interim",
+  "title": "법인세 중간예납 미리보기 계산기",
+  "topic": "세무·신고",
+  "shape": "calculator",
+  "description": "직전연도 기준과 가결산 중 어느 쪽 중간예납세액이 적은지 비교하고 분납 일정을 낸다.",
+  "fixed": [
+   "맨 위에 \"가상 데이터\" 표시 추가",
+   "연간 산출세액 줄에 가산세가 포함됨을 표시",
+   "모두 비우기가 시작일과 월수를 남기던 문제",
+   "세율이 잘못됐을 때 처음 세율로 계산하던 것을 미정으로 변경",
+   "빈 공제·가산세 칸에 \"비우면 0원으로 계산\" 안내",
+   "공휴일이 없는 연도를 \"공휴일 미확인 연도\"로 표시, 읽지 못한 공휴일 입력을 알림",
+   "소규모법인 세율, 토지등양도소득 제외, 6개월 이하 사업연도, 근거 조문 안내 추가",
+   "법령·요율 안내를 \"2026-12-24 기준, 신고 전 원문 확인\"으로 변경"
+  ],
+  "law_constants": [
+   {
+    "name": "2억원 이하 법인세율",
+    "value": "10%",
+    "basis": "화면의 2026-01-01 이후 개시 사업연도 가정",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6567&cntntsId=7993"
+   },
+   {
+    "name": "2억 초과 200억원 이하",
+    "value": "20%",
+    "basis": "화면의 2026-01-01 이후 개시 사업연도 가정",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6567&cntntsId=7993"
+   },
+   {
+    "name": "200억 초과 3,000억원 이하",
+    "value": "22%",
+    "basis": "화면의 2026-01-01 이후 개시 사업연도 가정",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6567&cntntsId=7993"
+   },
+   {
+    "name": "3,000억원 초과",
+    "value": "25%",
+    "basis": "화면의 2026-01-01 이후 개시 사업연도 가정",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6567&cntntsId=7993"
+   },
+   {
+    "name": "직전연도 기준",
+    "value": "(산출세액+가산세−공제·기납부) × 6 ÷ 월수. 산출세액에서 토지등양도소득·미환류소득 법인세 제외",
+    "basis": "법인세법 제63조의2",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6567&cntntsId=7993"
+   },
+   {
+    "name": "가결산",
+    "value": "6개월 과세표준 × 2에 세율 적용 후 절반",
+    "basis": "법인세법 제63조의2",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6567&cntntsId=7993"
+   },
+   {
+    "name": "소액 면제",
+    "value": "직전 중소기업이고 직전연도 기준액 50만원 미만",
+    "basis": "법인세법 제63조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=법인세법&joNo=006300000&mode=2"
+   },
+   {
+    "name": "최초 사업연도",
+    "value": "의무 없음(합병·분할 설립 제외)",
+    "basis": "법인세법 제63조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=법인세법&joNo=006300000&mode=2"
+   },
+   {
+    "name": "가결산만 가능",
+    "value": "직전 산출세액 없음, 또는 중소기업이 아닌 공시대상기업집단 소속",
+    "basis": "법인세법 제63조의2",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=법인세법&joNo=006302000&mode=2"
+   },
+   {
+    "name": "예납기간과 납부기한",
+    "value": "시작일부터 6개월, 끝난 뒤 2개월",
+    "basis": "법인세법 제63조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=법인세법&joNo=006300000&mode=2"
+   },
+   {
+    "name": "분납",
+    "value": "1,000만원 초과분, 2,000만원 초과 시 절반까지",
+    "basis": "법인세법 제63조 제4항, 제64조 제2항, 시행령 제101조 제2항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=법인세법시행령&joNo=010100000&mode=2"
+   },
+   {
+    "name": "분납기한",
+    "value": "1개월, 중소기업 2개월",
+    "basis": "법인세법 제63조 제4항, 제64조 제2항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=법인세법&joNo=006400000&mode=2"
+   },
+   {
+    "name": "끝수",
+    "value": "10원 미만 버림",
+    "basis": "국고금 관리법 제47조 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=국고금관리법&joNo=004700000&mode=2"
+   },
+   {
+    "name": "내장 공휴일",
+    "value": "2026-01-01, 2026-02-16, 2026-02-17, 2026-02-18, 2026-03-01, 2026-03-02, 2026-05-01, 2026-05-05, 2026-05-24, 2026-05-25, 2026-06-03, 2026-06-06, 2026-07-17, 2026-08-15, 2026-08-17, 2026-09-24, 2026-09-25, 2026-09-26, 2026-10-03, 2026-10-05, 2026-10-09, 2026-12-25, 2027-01-01, 2027-02-06, 2027-02-07, 2027-02-08, 2027-02-09, 2027-03-01, 2027-05-01, 2027-05-03, 2027-05-05, 2027-05-13, 2027-06-06, 2027-07-17, 2027-07-19, 2027-08-15, 2027-08-16, 2027-09-14, 2027-09-15, 2027-09-16, 2027-10-03, 2027-10-04, 2027-10-09, 2027-10-11, 2027-12-25, 2027-12-27",
+    "basis": "관공서의 공휴일에 관한 규정 제3조, 한국천문연구원 달력자료 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.mpm.go.kr/mpm/comm/newsPress/newsPressRelease?cntId=4250&mode=view"
+   },
+   {
+    "name": "소규모법인 세율 안내",
+    "value": "200억원 이하 전체 20%",
+    "basis": "법인세법 제60조의2 제1항 제1호",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6567&cntntsId=7993"
+   },
+   {
+    "name": "사업연도 6개월 이하 안내",
+    "value": "중간예납 의무 없음",
+    "basis": "법인세법 제63조 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=법인세법&joNo=006300000&mode=2"
+   }
+  ]
+ },
+ {
+  "slug": "local-tax-schedule",
+  "title": "지방세 정기분 납부 일정·가산세 미리보기 v2",
+  "topic": "세무·신고",
+  "shape": "checklist",
+  "description": "사업장별 지방세 고지의 납부기한과 늦게 낼 때 붙는 가산세를 한 표로 관리한다.",
+  "fixed": [
+   "맨 위에 \"가상 데이터\" 표시 추가",
+   "이전 지적 9건을 다시 돌려 모두 고쳐져 있음을 확인하고 회귀 테스트로 고정",
+   "휴일 이월에 공휴일·대체공휴일·노동절 반영, 연속 휴일은 계속 이월",
+   "지역자원시설세를 건축물·선박과 주택으로 나누고 주택분 9월 30일 추가",
+   "공휴일 미확인 연도 표시",
+   "45만원 기준을 고지서별·세목별 세액으로 표기, 끝수 가정과 주택·자동차세 예외 안내",
+   "법령·요율 안내를 \"2026-12-24 기준, 신고 전 원문 확인\"으로 변경"
+  ],
+  "law_constants": [
+   {
+    "name": "고지분 기본 가산",
+    "value": "3%",
+    "basis": "지방세기본법 제55조, 시행령 제34조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLawLinkInfo.do?lsJoLnkSeq=1000226909&chrClsCd=010202"
+   },
+   {
+    "name": "고지분 월 가산",
+    "value": "1개월마다 0.66%, 최대 60개월",
+    "basis": "지방세기본법 제55조, 시행령 제34조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=지방세기본법시행령&lsClsCd=L&joNo=003400000&mode=4&chrClsCd=010202"
+   },
+   {
+    "name": "월 가산 적용 기준",
+    "value": "고지서별·세목별 세액 45만원 이상",
+    "basis": "지방세기본법 제55조, 시행령 제34조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLawLinkInfo.do?lsJoLnkSeq=1000226909&chrClsCd=010202"
+   },
+   {
+    "name": "신고납부분 가산",
+    "value": "하루 0.022%, 세액의 75%까지",
+    "basis": "지방세기본법 제55조, 시행령 제34조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=지방세기본법시행령&lsClsCd=L&joNo=003400000&mode=4&chrClsCd=010202"
+   },
+   {
+    "name": "재산세(건축물) 기한",
+    "value": "7월 31일",
+    "basis": "지방세법 제115조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=지방세법&lsClsCd=L&joNo=011500000&mode=4&chrClsCd=010202"
+   },
+   {
+    "name": "재산세(토지) 기한",
+    "value": "9월 30일",
+    "basis": "지방세법 제115조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=지방세법&lsClsCd=L&joNo=011500000&mode=4&chrClsCd=010202"
+   },
+   {
+    "name": "재산세(주택) 기한",
+    "value": "7월 31일, 9월 30일",
+    "basis": "지방세법 제115조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=지방세법&lsClsCd=L&joNo=011500000&mode=4&chrClsCd=010202"
+   },
+   {
+    "name": "주민세(사업소분) 기한",
+    "value": "8월 31일, 신고납부",
+    "basis": "지방세법 제83조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=지방세법&lsClsCd=L&joNo=008300000&mode=4&chrClsCd=010202"
+   },
+   {
+    "name": "자동차세 기한",
+    "value": "6월 30일, 12월 31일",
+    "basis": "지방세법 제128조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.wetax.go.kr/tcp/loi/J030104M01.do"
+   },
+   {
+    "name": "지역자원시설세(소방분) 기한",
+    "value": "건축물·선박 7월 31일, 주택의 건축물 부분 7월 31일과 9월 30일",
+    "basis": "지방세법 제147조 제2항, 제115조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=지방세법&lsClsCd=L&joNo=014700000&mode=4&chrClsCd=010202",
+    "previous": {
+     "value": "7월 31일",
+     "verdict": "틀림"
+    }
+   },
+   {
+    "name": "휴일 이월",
+    "value": "토·일·공휴일·대체공휴일·노동절이면 다음 날, 연속되면 계속 이월",
+    "basis": "지방세기본법 제24조 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=지방세기본법&lsClsCd=L&joNo=002400000&mode=4&chrClsCd=010202",
+    "previous": {
+     "value": "토·일이면 월요일(공휴일 미반영)",
+     "verdict": "틀림"
+    }
+   },
+   {
+    "name": "월 계산",
+    "value": "기한 다음 날부터, 해당일 없으면 말일",
+    "basis": "지방세기본법 제23조, 민법 제160조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=민법&lsClsCd=L&joNo=016000000&mode=4&chrClsCd=010202"
+   },
+   {
+    "name": "끝수",
+    "value": "10원 미만 버림",
+    "basis": "화면의 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=국고금관리법&lsClsCd=L&joNo=004700000&mode=4&chrClsCd=010202"
+   },
+   {
+    "name": "내장 공휴일",
+    "value": "2026-01-01, 2026-02-16, 2026-02-17, 2026-02-18, 2026-03-01, 2026-03-02, 2026-05-01, 2026-05-05, 2026-05-24, 2026-05-25, 2026-06-03, 2026-06-06, 2026-07-17, 2026-08-15, 2026-08-17, 2026-09-24, 2026-09-25, 2026-09-26, 2026-10-03, 2026-10-05, 2026-10-09, 2026-12-25, 2027-01-01, 2027-02-06, 2027-02-07, 2027-02-08, 2027-02-09, 2027-03-01, 2027-05-01, 2027-05-03, 2027-05-05, 2027-05-13, 2027-06-06, 2027-07-17, 2027-07-19, 2027-08-15, 2027-08-16, 2027-09-14, 2027-09-15, 2027-09-16, 2027-10-03, 2027-10-04, 2027-10-09, 2027-10-11, 2027-12-25, 2027-12-27",
+    "basis": "관공서의 공휴일에 관한 규정 제3조, 한국천문연구원 달력자료 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.mpm.go.kr/mpm/comm/newsPress/newsPressRelease?cntId=4250&mode=view"
+   }
+  ]
+ },
+ {
+  "slug": "withholding-tax-deadline",
+  "title": "원천세 기한 장부 — 신고·납부 기한과 가산세 미리보기",
+  "topic": "세무·신고",
+  "shape": "checklist",
+  "description": "지급월과 소득 종류로 원천세 신고·납부와 지급명세서 기한, 지연 가산세를 보여 준다.",
+  "fixed": [
+   "맨 위에 \"가상 데이터\" 표시 추가",
+   "소수로 넣은 세액을 몰래 버리던 것을 오류로 안내",
+   "외부 사이트 링크와 주소 복사 단추 제거, 출처를 \"확인할 기관\"으로 변경",
+   "공휴일 목록에 2027-05-03, 2027-07-19 추가, 확정되지 않은 2028년 날짜 삭제 후 \"공휴일 미확인 연도\"로 표시",
+   "고지서 납부기한 뒤 가산세를 하루 0.022%에서 월 0.67%로 변경, 150만원 미만 제외",
+   "2027년 전 기한은 납부일 전날까지, 2027년 기한부터 납부일까지 일수 계산",
+   "근로자의 날을 노동절로 바꾸고 기타소득 예외 등 안내 추가",
+   "법령·요율 안내를 \"2026-12-24 기준, 신고 전 원문 확인\"으로 변경"
+  ],
+  "law_constants": [
+   {
+    "name": "신고·납부 기한",
+    "value": "지급월 다음 달 10일",
+    "basis": "소득세법 제128조 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=소득세법&mode=10&datClsCd=010102&joNo=012800000&chrClsCd=010202"
+   },
+   {
+    "name": "반기납부 기한",
+    "value": "7월 10일, 다음 해 1월 10일",
+    "basis": "소득세법 제128조 제2항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=소득세법&mode=10&datClsCd=010102&joNo=012800000&chrClsCd=010202"
+   },
+   {
+    "name": "사업소득 간이지급명세서",
+    "value": "다음 달 말일",
+    "basis": "소득세법 제164조의3",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40349&cntntsId=238925"
+   },
+   {
+    "name": "근로소득 간이지급명세서",
+    "value": "2027년 지급분부터 다음 달 말일, 2026년은 7월 말일·다음 해 1월 말일",
+    "basis": "소득세법 제164조의3",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40678&cntntsId=239032"
+   },
+   {
+    "name": "연간 지급명세서",
+    "value": "근로·사업·퇴직 다음 해 3월 10일, 기타 다음 해 2월 말일",
+    "basis": "소득세법 제164조 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=12242&cntntsId=8631"
+   },
+   {
+    "name": "납부지연 기본분",
+    "value": "3%",
+    "basis": "국세기본법 제47조의5 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=900035395&chrClsCd=010202"
+   },
+   {
+    "name": "일 이자율",
+    "value": "고지 전 구간 0.022%(10만분의 22)",
+    "basis": "국세기본법 시행령 제27조의4",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=국세기본법 시행령&mode=10&datClsCd=010102&joNo=002704000&chrClsCd=010202"
+   },
+   {
+    "name": "고지 전 한도",
+    "value": "10%(기본분 3% 포함)",
+    "basis": "국세기본법 제47조의5 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=국세기본법&lsId=38139&mode=10&datClsCd=010102&joNo=004705000&chrClsCd=010202"
+   },
+   {
+    "name": "전체 한도",
+    "value": "50%",
+    "basis": "국세기본법 제47조의5 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=국세기본법&lsId=38139&mode=10&datClsCd=010102&joNo=004705000&chrClsCd=010202"
+   },
+   {
+    "name": "고지일부터 고지서 납부기한까지",
+    "value": "일수분은 고지일 전날까지, 월 단위분은 고지서 납부기한 다음 날부터",
+    "basis": "국세기본법 제47조의5 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=900035395&chrClsCd=010202"
+   },
+   {
+    "name": "휴일 이월",
+    "value": "토·일·공휴일·대체공휴일·노동절이면 다음 날, 연속되면 계속 이월",
+    "basis": "국세기본법 제5조 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=국세기본법&lsId=38139&mode=10&datClsCd=010102&joNo=000500000&chrClsCd=010202"
+   },
+   {
+    "name": "내장 공휴일",
+    "value": "2026-01-01, 2026-02-16, 2026-02-17, 2026-02-18, 2026-03-01, 2026-03-02, 2026-05-01, 2026-05-05, 2026-05-24, 2026-05-25, 2026-06-03, 2026-06-06, 2026-07-17, 2026-08-15, 2026-08-17, 2026-09-24, 2026-09-25, 2026-09-26, 2026-10-03, 2026-10-05, 2026-10-09, 2026-12-25, 2027-01-01, 2027-02-06, 2027-02-07, 2027-02-08, 2027-02-09, 2027-03-01, 2027-05-01, 2027-05-03, 2027-05-05, 2027-05-13, 2027-06-06, 2027-07-17, 2027-07-19, 2027-08-15, 2027-08-16, 2027-09-14, 2027-09-15, 2027-09-16, 2027-10-03, 2027-10-04, 2027-10-09, 2027-10-11, 2027-12-25, 2027-12-27",
+    "basis": "관공서의 공휴일에 관한 규정 제3조, 한국천문연구원 달력자료 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://m.korea.kr/briefing/pressReleaseView.do?newsId=156768474",
+    "previous": {
+     "value": "2026-01-01, 2026-02-16, 2026-02-17, 2026-02-18, 2026-03-01, 2026-03-02, 2026-05-01, 2026-05-05, 2026-05-24, 2026-05-25, 2026-06-03, 2026-06-06, 2026-07-17, 2026-08-15, 2026-08-17, 2026-09-24, 2026-09-25, 2026-09-26, 2026-10-03, 2026-10-05, 2026-10-09, 2026-12-25, 2028-01-01, 2028-01-26, 2028-01-27, 2028-01-28, 2028-03-01, 2027-01-01, 2027-02-06, 2027-02-07, 2027-02-08, 2027-02-09, 2027-03-01, 2027-05-01, 2027-05-05, 2027-05-13, 2027-06-06, 2027-07-17, 2027-08-15, 2027-08-16, 2027-09-14, 2027-09-15, 2027-09-16, 2027-10-03, 2027-10-04, 2027-10-09, 2027-10-11, 2027-12-25, 2027-12-27",
+     "verdict": "틀림"
+    }
+   },
+   {
+    "name": "고지서 납부기한 뒤 월 가산",
+    "value": "1개월마다 0.67%(1만분의 67), 2026-07-01 시행",
+    "basis": "국세기본법 시행령 제27조의4",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=국세기본법 시행령&mode=10&datClsCd=010102&joNo=002704000&chrClsCd=010202"
+   },
+   {
+    "name": "월 가산 적용 기준",
+    "value": "고지서별·세목별 세액 150만원 이상",
+    "basis": "의뢰인 대조 결과 메모(조문 번호 없음)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=국세기본법 시행령&mode=10&datClsCd=010102&joNo=002704000&chrClsCd=010202"
+   },
+   {
+    "name": "일수 마지막 날",
+    "value": "법정납부기한이 2027-01-01 이후면 납부일까지, 그 전이면 납부일 전날까지",
+    "basis": "국세기본법 제47조의5 제1항, 법률 제22143호",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=900035395&chrClsCd=010202"
+   },
+   {
+    "name": "월 가산의 개월 수",
+    "value": "1개월이 다 차야 한 달로 계산",
+    "basis": "화면의 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=국세기본법 시행령&mode=10&datClsCd=010102&joNo=002704000&chrClsCd=010202"
+   },
+   {
+    "name": "고지서 납부기한이 2026-06-30 이전인 경우",
+    "value": "월 0.67% 적용으로 가정하고 경고",
+    "basis": "경과규정 원문 미확인",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=국세기본법 시행령&mode=10&datClsCd=010102&joNo=002704000&chrClsCd=010202"
+   }
+  ]
+ }
+]

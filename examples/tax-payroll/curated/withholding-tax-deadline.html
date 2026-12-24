@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원천세 기한 장부 — 신고·납부 기한과 가산세 미리보기</title>
+<style>
+:root{
+  --paper:#f5f0e6;
+  --paper-2:#ede6d8;
+  --ink:#1d1b18;
+  --ink-2:#4a453d;
+  --ink-3:#5f584d;
+  --rule:#cfc5b2;
+  --rule-strong:#1d1b18;
+  --accent:#a84312;
+  --bad:#a3271f;
+  --focus:#1d1b18;
+  --serif:"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang",serif;
+  --sans:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Nanum Gothic",sans-serif;
+  --mono:"SFMono-Regular","D2Coding","Consolas",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 24px 64px}
+.num,.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
+.num{font-feature-settings:"tnum"}
+
+/* masthead */
+.mast{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+  border-bottom:3px double var(--rule-strong);padding-bottom:12px;flex-wrap:wrap}
+.mast h1{font-family:var(--serif);font-weight:700;font-size:30px;letter-spacing:-.01em;margin:0;line-height:1.2}
+.mast p{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.stamp{font-size:12px;border:1px solid var(--ink);padding:4px 8px;white-space:nowrap}
+
+/* input ledger */
+.ledger{display:grid;grid-template-columns:168px minmax(0,1fr) 176px 176px;border-bottom:1px solid var(--rule)}
+.field{min-width:0;padding:12px 16px 12px 0;border-right:1px solid var(--rule)}
+.field + .field{padding-left:16px}
+.field:last-child{border-right:0}
+.field>label,.field .lab{display:block;font-size:13px;color:var(--ink-2);margin-bottom:4px}
+input[type=month],input[type=date],input[type=number],input[type=text]{
+  font:inherit;font-variant-numeric:tabular-nums;color:var(--ink);background:transparent;
+  border:0;border-bottom:1px solid var(--ink);padding:8px 0;min-height:40px;width:100%;min-width:0;border-radius:0}
+input[aria-invalid=true]{border-bottom:2px solid var(--bad)}
+.err{font-size:13px;line-height:1.4;color:var(--bad);margin:4px 0 0}
+.err:empty{display:none}
+.warn{font-size:14px;color:var(--bad);margin:8px 0 0}
+.warn:empty{display:none}
+input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,pre:focus-visible,.tw:focus-visible,.seg input:focus-visible + span,.switch input:focus-visible + span{
+  outline:2px solid var(--focus);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--ink);width:max-content;max-width:100%}
+.seg label{margin:0;cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;align-items:center;min-height:40px;padding:4px 16px;font-size:14px;color:var(--ink);border-right:1px solid var(--ink)}
+.seg label:last-child span{border-right:0}
+.seg input:checked + span{background:var(--ink);color:var(--paper)}
+.unit{position:relative}
+span.unit{display:inline-block}
+.unit input{padding-right:22px}
+.unit::after{content:"원";position:absolute;right:0;bottom:10px;font-size:13px;color:var(--ink-3)}
+.unit.pct::after{content:"%/일"}
+.unit.pct input{padding-right:40px}
+
+.opts{display:flex;flex-wrap:wrap;gap:8px 28px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;position:relative;min-height:40px}
+.switch input{position:absolute;opacity:0}
+.switch span{display:inline-flex;align-items:center;gap:8px}
+.switch span{position:relative}
+.switch span::before{content:"";width:28px;height:14px;border:1px solid var(--ink);border-radius:8px;flex:none}
+.switch span::after{content:"";position:absolute;left:3px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--ink);transition:transform .15s ease-out}
+.switch input:checked + span::before{background:var(--ink)}
+.switch input:checked + span::after{transform:translateX(14px);background:var(--paper)}
+.opts .rate{display:inline-flex;align-items:center;gap:8px}
+.opts .rate input{width:104px}
+.opts .hint{font-size:12px;color:var(--ink-3)}
+.notice{border-bottom:1px solid var(--rule);font-size:14px}
+.notice summary{cursor:pointer;padding:9px 0;min-height:40px}
+.notice .row{display:grid;grid-template-columns:176px 176px minmax(0,1fr);gap:0 16px;padding:0 0 12px}
+.notice .row p{margin:0;font-size:13px;color:var(--ink-2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;padding:28px 0 8px}
+.eyebrow{font-size:14px;color:var(--ink-2);margin:0 0 4px}
+.big{font-family:var(--serif);color:var(--accent);font-weight:700;font-size:56px;line-height:1.05;margin:0;
+  letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big small{font-size:24px;font-weight:400;margin-left:6px;color:var(--accent)}
+.shiftnote{margin:10px 0 0;font-size:14px;color:var(--ink-2)}
+.shiftnote s{color:var(--ink-3)}
+.dcount{margin:4px 0 0;font-size:14px;color:var(--ink-2)}
+.heropen{margin:16px 0 0;border-top:1px solid var(--ink);padding-top:12px;font-size:14px;color:var(--ink-2)}
+.heropen b{display:block;font-family:var(--serif);font-size:24px;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums}
+.side{min-width:0}
+.side dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:20px;row-gap:0}
+.side dt,.side dd{margin:0;padding:9px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.side dt{color:var(--ink-3)}
+.side dd{font-variant-numeric:tabular-nums}
+.side dd .orig{color:var(--ink-3);font-size:13px;margin-left:6px}
+
+/* timeline */
+.tl-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:28px;border-top:1px solid var(--ink);padding-top:10px;gap:12px;flex-wrap:wrap}
+h2{font-family:var(--serif);font-size:20px;margin:0;font-weight:700}
+.legend{font-size:12px;color:var(--ink-3);display:flex;gap:16px;flex-wrap:wrap}
+.legend i{display:inline-block;width:0;height:12px;border-left:2px solid var(--ink);vertical-align:-2px;margin-right:6px}
+.legend i.dash{border-left:2px dashed var(--ink-3)}
+.legend i.pay{border-left:2px dotted var(--ink)}
+.timeline{position:relative;margin-top:14px}
+.lane{display:grid;grid-template-columns:132px 1fr;align-items:stretch;border-bottom:1px solid var(--rule)}
+.lane-name{font-size:13px;padding:22px 12px 22px 0;color:var(--ink-2);line-height:1.35}
+.lane-name b{display:block;color:var(--ink);font-weight:600;font-size:14px}
+.track{position:relative;height:86px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--ink-3)}
+.mark{position:absolute;top:22px;bottom:22px;border-left:2px solid var(--ink)}
+.mark.orig{border-left:2px dashed var(--ink-3)}
+.mark.key{border-left-color:var(--accent);border-left-width:3px}
+.mark.muted{border-left-color:var(--ink-3)}
+.mlabel{position:absolute;z-index:1;background:var(--paper);padding:0 2px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2;transform:translateX(-50%)}
+.mlabel.up{top:2px}
+.mlabel.dn{bottom:2px}
+.mlabel.key{color:var(--accent);font-weight:700}
+.mlabel.mut{color:var(--ink-3)}
+.mlabel.l{transform:none}
+.mlabel.r{transform:translateX(-100%)}
+.span{position:absolute;top:calc(50% - 4px);height:8px;background:var(--paper-2);border:1px solid var(--ink-3)}
+.axis{display:grid;grid-template-columns:132px 1fr}
+.axis .ticks{position:relative;height:26px}
+.tick{position:absolute;top:0;font-size:12px;color:var(--ink-3);white-space:nowrap;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.tick::before{content:"";position:absolute;left:50%;top:-6px;height:5px;border-left:1px solid var(--ink-3)}
+.payline{position:absolute;top:0;bottom:0;border-left:2px dotted var(--ink)}
+.compare{font-size:14px;margin:10px 0 0;color:var(--ink-2)}
+
+/* penalty */
+.pen{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;margin-top:28px;border-top:1px solid var(--ink);padding-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{padding:9px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+td.v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:16px}
+th{font-weight:400;color:var(--ink-2)}
+tr.total th,tr.total td{border-top:2px solid var(--ink);border-bottom:3px double var(--ink);font-weight:700;color:var(--ink);font-size:16px}
+th .formula{display:block;color:var(--ink-3);font-size:12px;line-height:1.4;font-weight:400;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+#whatIf thead th{font-size:12px;color:var(--ink-3);padding:4px 0}
+#whatIf .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:12px}
+#whatIf tbody th{white-space:nowrap;font-variant-numeric:tabular-nums}
+#whatIf .tag{font-size:12px;margin-left:8px;color:var(--ink-3)}
+#whatIf tr.now th,#whatIf tr.now td{font-weight:700;color:var(--ink);border-bottom-color:var(--ink)}
+#whatIf tr.now .tag{color:var(--ink)}
+.ontime{font-size:14px;margin:10px 0 0}
+.notes{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;margin-top:36px;border-top:1px solid var(--ink);padding-top:12px;font-size:14px;color:var(--ink-2)}
+.notes h3{font-family:var(--serif);font-size:16px;margin:0 0 8px;color:var(--ink)}
+.notes .yr{margin:0 0 8px}
+.notes .yr b{font-size:13px;color:var(--ink)}
+.notes ol,.notes ul{margin:0;padding-left:18px}
+.notes li{margin:4px 0}
+.hol{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.hol span{white-space:nowrap}
+
+/* copy */
+.out{margin-top:36px;border-top:1px solid var(--ink);padding-top:10px}
+.out-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;min-height:40px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:8px 16px;cursor:pointer;border-radius:0}
+button:hover{background:var(--paper);color:var(--ink)}
+button.ghost{background:transparent;color:var(--ink);padding:8px 12px;font-size:13px}
+button.ghost:hover{background:var(--ink);color:var(--paper)}
+pre{font-family:var(--mono);font-size:12.5px;background:var(--paper-2);border-left:2px solid var(--ink);padding:12px 14px;
+  overflow-x:auto;margin:10px 0 0;white-space:pre;line-height:1.55}
+.status{font-size:13px;color:var(--ink-2);min-height:1.2em}
+.foot{margin-top:36px;padding-top:12px;border-top:3px double var(--ink);font-size:12.5px;color:var(--ink-2);display:flex;gap:10px 24px;flex-wrap:wrap;align-items:center}
+.foot a{color:var(--ink);display:inline-flex;align-items:center;min-height:40px;white-space:nowrap}
+.acts{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:860px){
+  .ledger{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .field{border-right:0;border-bottom:1px solid var(--rule);padding-left:0!important}
+  .field:nth-child(odd){padding-right:12px}
+  .hero,.pen,.notes{grid-template-columns:minmax(0,1fr);gap:24px}
+  .big{font-size:48px}
+}
+@media (max-width:560px){
+  .wrap{padding:20px 16px 48px}
+  .mast h1{font-size:24px}
+  .ledger,.notice .row{grid-template-columns:minmax(0,1fr);gap:0}
+  .field:nth-child(odd){padding-right:0}
+  input[type=month],input[type=date],input[type=text]{font-size:16px}
+  .big{font-size:44px}
+  .big small{font-size:20px}
+  .side dl{column-gap:12px}
+  .notice .row .field+.field,.notice .row p{margin-top:8px}
+  .lane,.axis{grid-template-columns:minmax(0,1fr)}
+  .lane-name{padding:10px 0 0}
+  .lane-name b{display:inline;margin-right:6px}
+  .axis .pad{display:none}
+  .track{margin:0 28px}
+  .axis .ticks{margin:0 28px}
+}
+@media (prefers-reduced-motion:reduce){.switch span::after{transition:none}}
+.demo-note{margin:0;padding:10px 16px;background:var(--ink);color:var(--paper);font-size:14px;line-height:1.5;text-align:center;word-break:keep-all}
+.demo-note b{margin-right:6px;font-size:16px}
+</style>
+</head>
+<body>
+<p class="demo-note" role="note"><b>가상 데이터</b>화면의 이름과 숫자는 모두 지어낸 값입니다. 법령·요율은 2026-12-24 기준, 신고 전 원문 확인.</p>
+<div class="wrap">
+
+<header class="mast">
+  <div>
+    <h1>원천세 기한 장부</h1>
+    <p>지급월과 소득 종류로 신고·납부 기한, 지급명세서 기한, 늦게 낼 때의 가산세를 계산합니다.</p>
+  </div>
+  <span class="stamp">가상 샘플 · 계산 예시</span>
+</header>
+
+<section class="ledger" aria-label="입력">
+  <div class="field">
+    <label for="ym">지급연월</label>
+    <input id="ym" type="month" min="2026-01" max="2027-12" value="2027-09" placeholder="2027-09" aria-describedby="ymErr">
+    <p class="err" id="ymErr" role="alert"></p>
+  </div>
+  <div class="field">
+    <span class="lab" id="typeLab">소득 종류</span>
+    <div class="seg" role="radiogroup" aria-labelledby="typeLab">
+      <label><input type="radio" name="type" value="근로"><span>근로</span></label>
+      <label><input type="radio" name="type" value="사업" checked><span>사업</span></label>
+      <label><input type="radio" name="type" value="기타"><span>기타</span></label>
+      <label><input type="radio" name="type" value="퇴직"><span>퇴직</span></label>
+    </div>
+  </div>
+  <div class="field">
+    <label for="tax">원천세액</label>
+    <div class="unit"><input id="tax" type="text" inputmode="numeric" value="840,000" autocomplete="off" aria-describedby="taxErr"></div>
+    <p class="err" id="taxErr" role="alert"></p>
+  </div>
+  <div class="field">
+    <label for="pay">실제(예정) 납부일</label>
+    <input id="pay" type="date" min="2026-01-01" max="2034-12-31" value="2027-10-20" placeholder="2027-10-20" aria-describedby="payErr">
+    <p class="err" id="payErr" role="alert"></p>
+  </div>
+</section>
+
+<div class="opts">
+  <label class="switch"><input id="half" type="checkbox"><span>반기납부 대상 (승인 사업장)</span></label>
+  <label class="switch"><input id="basic" type="checkbox" checked><span>기본분 3%와 한도 적용</span></label>
+  <span class="rate"><label for="rate">일 이자율</label><span class="unit pct"><input id="rate" type="text" inputmode="decimal" value="0.022" autocomplete="off" aria-describedby="rateHint rateErr"></span><span class="nowrap hint" id="rateHint">고지 전 구간, 기본값은 10만분의 22</span></span>
+  <p class="err" id="rateErr" role="alert" style="align-self:center"></p>
+</div>
+
+<details class="notice" id="noticeBox">
+  <summary>납부고지서를 받은 뒤 내는 경우</summary>
+  <div class="row">
+    <div class="field"><label for="notice">납부고지일</label>
+      <input id="notice" type="date" min="2026-01-01" max="2034-12-31" placeholder="2028-02-01" aria-describedby="noticeErr">
+      <p class="err" id="noticeErr" role="alert"></p></div>
+    <div class="field"><label for="due">고지서의 납부기한</label>
+      <input id="due" type="date" min="2026-01-01" max="2034-12-31" placeholder="2028-02-29" aria-describedby="dueErr">
+      <p class="err" id="dueErr" role="alert"></p></div>
+    <p>하루 0.022%는 고지일 전날까지만 붙습니다. 고지서 납부기한이 지나면 1개월마다 0.67%가 붙고, 고지서의 세액이 150만원 미만이면 이 월 단위분은 없습니다. 기본분과 고지 전 일수분의 합은 세액의 10%, 전체는 50%가 한도입니다.</p>
+  </div>
+</details>
+
+<section class="hero" aria-label="기한과 가산세 결과" aria-live="polite">
+  <div>
+    <p class="eyebrow" id="heroEyebrow">신고·납부 기한</p>
+    <p class="big" id="heroDate">—</p>
+    <p class="shiftnote" id="heroShift"></p>
+    <p class="dcount" id="heroCount"></p>
+    <p class="heropen" id="heroPen"></p>
+  </div>
+  <div class="side">
+    <dl id="sideList"></dl>
+  </div>
+</section>
+
+<section class="pen">
+  <div>
+    <h2>납부지연가산세 추정</h2>
+    <div class="tw"><table id="penTable" aria-describedby="penNote"></table></div>
+    <p class="ontime" id="penNote"></p>
+    <p class="warn" id="penWarn"></p>
+  </div>
+  <div>
+    <h2>며칠 늦으면 얼마인가</h2>
+    <div class="tw"><table id="whatIf"></table></div>
+    <p class="ontime" id="capNote"></p>
+  </div>
+</section>
+
+<div class="tl-head">
+  <h2>기한 타임라인</h2>
+  <div class="legend" aria-hidden="true">
+    <span><i></i>적용 기한</span><span><i class="dash"></i>원래 날짜(휴일)</span><span><i class="pay"></i><span id="payLegend">납부일</span></span>
+  </div>
+</div>
+<div class="timeline" id="timeline" role="img" aria-labelledby="timelineText"></div>
+<p class="sr" id="timelineText"></p>
+<p class="compare" id="compareLine"></p>
+
+<section class="notes" aria-label="계산 규칙">
+  <div>
+    <h3>계산 규칙 (2026-12-24 기준, 참고용)</h3>
+    <ol>
+      <li>신고·납부: 지급월 다음 달 10일.</li>
+      <li>반기납부: 1~6월 지급분은 7월 10일, 7~12월 지급분은 다음 해 1월 10일. 승인이나 지정을 받은 곳만 해당하고, 법인세법에 따라 처분된 상여·배당·기타소득 등은 제외됩니다.</li>
+      <li>간이지급명세서: 사업은 지급월 다음 달 말일. 근로는 2027년 지급분부터 다음 달 말일, 2026년 지급분은 7월 말일과 다음 해 1월 말일. 2027년 근로 지급분은 종전 반기 기한까지 내면 미제출 가산세가 면제됩니다. 연말정산 사업소득과 휴업·폐업·해산의 예외는 반영하지 않았습니다.</li>
+      <li>지급명세서(연간): 근로·사업·퇴직은 다음 해 3월 10일, 기타는 다음 해 2월 말일. 기타소득 중 종교인소득과 봉사료는 3월 10일이라 화면의 날짜와 다릅니다. 인적용역 기타소득의 간이지급명세서는 표시하지 않습니다.</li>
+      <li>기한이 토·일요일, 공휴일·대체공휴일, 노동절이면 다음 날로 미루고, 그날도 쉬는 날이면 계속 미룹니다.</li>
+      <li>고지 전 가산세 = 미납세액 × 3% + 미납세액 × 일 이자율 × 일수. 항목마다 원 미만을 버립니다. 일수는 기한 다음 날부터 세며, 기한이 2027년 1월 1일 이후면 납부일까지, 그 전이면 납부일 전날까지입니다(법률 제22143호 개정).</li>
+      <li>고지서 납부기한 뒤 = 미납세액 × 0.67% × 지난 개월 수. 1개월이 다 차야 한 달로 세는 것은 가정입니다. 고지서 납부기한이 2026년 6월 30일 이전인 경우의 경과규정은 확인하지 못했습니다.</li>
+      <li>지방소득세 특별징수분은 지방자치단체에 따로 신고·납부하며 위 금액에 없습니다.</li>
+    </ol>
+  </div>
+  <div>
+    <h3>기한 계산에 넣은 휴일</h3>
+    <div id="holList"></div>
+    <p style="margin:8px 0 0">2028년부터는 공휴일 미확인 연도라 토·일만 반영하고 그 사실을 표시합니다. 이후 지정되는 임시공휴일과 이자율은 국세청 공지로 확인하세요. 신고 대행이나 세무 자문이 아닙니다.</p>
+  </div>
+</section>
+
+<section class="out">
+  <div class="out-head">
+    <h2>복사용 텍스트</h2>
+    <div class="acts"><span class="status" id="copyStatus" role="status"></span><button id="copyBtn" type="button">표로 복사</button><button id="csvBtn" class="ghost" type="button">CSV 저장</button></div>
+  </div>
+  <pre id="outText" tabindex="0" aria-label="복사용 텍스트"></pre>
+</section>
+
+<footer class="foot">
+  <span>실제 신고 때 확인할 기관: 국세청</span>
+</footer>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- 순수 계산부 (node 테스트 가능) ---------- */
+var DAY = 86400000;
+function dn(y,m,d){ return Math.round(Date.UTC(y,m-1,d)/DAY); }
+function ymd(n){ var t=new Date(n*DAY); return {y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate(), w:t.getUTCDay()}; }
+function iso(n){ var o=ymd(n); return o.y+"-"+pad(o.m)+"-"+pad(o.d); }
+function pad(x){ return (x<10?"0":"")+x; }
+function lastDay(y,m){ return dn(y,m+1,1)-1; }   // Date.UTC가 월 넘침을 정규화
+var WD = ["일","월","화","수","목","금","토"];
+
+var HOLIDAYS_2026 = [
+  ["2026-01-01","신정"],["2026-02-16","설 연휴"],["2026-02-17","설날"],["2026-02-18","설 연휴"],
+  ["2026-03-01","삼일절"],["2026-03-02","대체공휴일(삼일절)"],["2026-05-01","노동절"],["2026-05-05","어린이날"],
+  ["2026-05-24","부처님오신날"],["2026-05-25","대체공휴일(부처님오신날)"],["2026-06-03","지방선거일"],["2026-06-06","현충일"],
+  ["2026-07-17","제헌절"],["2026-08-15","광복절"],["2026-08-17","대체공휴일(광복절)"],
+  ["2026-09-24","추석 연휴"],["2026-09-25","추석"],["2026-09-26","추석 연휴"],["2026-10-03","개천절"],
+  ["2026-10-05","대체공휴일(개천절)"],["2026-10-09","한글날"],["2026-12-25","성탄절"]
+];
+var HOLIDAYS_2027 = [
+  ["2027-01-01","신정"],["2027-02-06","설 연휴"],["2027-02-07","설날"],["2027-02-08","설 연휴"],
+  ["2027-02-09","대체공휴일(설)"],["2027-03-01","삼일절"],["2027-05-01","노동절"],["2027-05-03","대체공휴일(노동절)"],["2027-05-05","어린이날"],
+  ["2027-05-13","부처님오신날"],["2027-06-06","현충일"],["2027-07-17","제헌절"],["2027-07-19","대체공휴일(제헌절)"],["2027-08-15","광복절"],
+  ["2027-08-16","대체공휴일(광복절)"],["2027-09-14","추석 연휴"],["2027-09-15","추석"],
+  ["2027-09-16","추석 연휴"],["2027-10-03","개천절"],["2027-10-04","대체공휴일(개천절)"],
+  ["2027-10-09","한글날"],["2027-10-11","대체공휴일(한글날)"],["2027-12-25","성탄절"],
+  ["2027-12-27","대체공휴일(성탄절)"]
+];
+var HOL = {}, HOL_YEARS = {2026:1, 2027:1};   // 이 밖은 공휴일 미확인 연도
+HOLIDAYS_2026.concat(HOLIDAYS_2027).forEach(function(h){ var p=h[0].split("-"); HOL[dn(+p[0],+p[1],+p[2])]=h[1]; });
+
+function offReason(n){
+  if (HOL[n]) return HOL[n];
+  var w = ymd(n).w;
+  if (w===0) return "일요일";
+  if (w===6) return "토요일";
+  return null;
+}
+function shift(n){
+  var cur=n, reasons=[];
+  while (offReason(cur)){ reasons.push(fmtShort(cur)+" "+offReason(cur)); cur++; }
+  return {orig:n, date:cur, moved:cur!==n, reasons:reasons, unknown:!HOL_YEARS[ymd(n).y]||!HOL_YEARS[ymd(cur).y]};
+}
+function fmtShort(n){ var o=ymd(n); return o.m+"/"+o.d; }
+function fmtFull(n){ var o=ymd(n); return o.y+"년 "+o.m+"월 "+o.d+"일("+WD[o.w]+")"; }
+function fmtMD(n){ var o=ymd(n); return o.m+"월 "+o.d+"일("+WD[o.w]+")"; }
+
+function computeDeadlines(y,m,type){
+  var monthly = shift(dn(y,m+1,10));                       // M+1월 10일
+  var half = shift(m<=6 ? dn(y,7,10) : dn(y+1,1,10));       // 반기
+  var annual = shift(type==="기타" ? lastDay(y+1,2) : dn(y+1,3,10));
+  // 근로소득 간이지급명세서는 2027년 지급분부터 매월, 그 전은 반기 제출
+  var halfSimple = type==="근로" && y<2027;
+  var simple = halfSimple ? shift(m<=6 ? lastDay(y,7) : lastDay(y+1,1))
+             : (type==="근로"||type==="사업") ? shift(lastDay(y,m+1)) : null;
+  return {halfSimple:halfSimple, monthly:monthly, half:half, annual:annual, simple:simple,
+          statement: simple || annual,
+          statementName: simple ? "간이지급명세서" : "지급명세서(연간)"};
+}
+
+// 세액 × 일수 × 이자율(%)을 정수로 계산해 소수 오차로 1원이 빠지는 일을 막는다
+function dailyAmt(tax, days, ratePct){
+  return Number(BigInt(tax) * BigInt(days) * BigInt(Math.round(ratePct*1e6)) / BigInt(1e8));
+}
+// 법률 제22143호: 기한이 2027-01-01 이후면 납부일까지, 그 전이면 납부일 전날까지 센다
+var LAW27 = dn(2027,1,1), MONTH_MIN = 1500000;
+function skipPayDay(limit){ return limit>=LAW27 ? 0 : 1; }
+// 고지서 납부기한 다음 날부터 k개월이 끝나는 날 (해당일이 없으면 말일)
+function monthEnd(due, k){
+  var s=ymd(due+1), last=lastDay(s.y,s.m+k);
+  return s.d>ymd(last).d ? last : dn(s.y,s.m+k,s.d)-1;
+}
+function monthsAfter(due, payDate){
+  var end=payDate-skipPayDay(due), k=0;
+  while (end>=monthEnd(due,k+1)) k++;
+  return k;
+}
+// notice: 납부고지일, due: 고지서 납부기한 (없으면 null)
+function computePenalty(tax, deadline, payDate, ratePct, withBasic, notice, due){
+  tax = Math.max(0, Math.floor(tax||0));
+  var after = notice!=null && due!=null && payDate>=notice;
+  var d1 = Math.max(0, after ? notice-1-deadline : payDate-deadline-skipPayDay(deadline));  // 고지일부터는 제외
+  var months = after && payDate>due ? monthsAfter(due,payDate) : 0, small = tax<MONTH_MIN;
+  var late = payDate>deadline;
+  var daily1 = dailyAmt(tax,d1,ratePct), monthly = small ? 0 : Number(BigInt(tax)*BigInt(67*months)/BigInt(10000));
+  var basic = 0, cap = null, cap50 = null, capped = false, capped50 = false, total = daily1+monthly;
+  if (withBasic && late){
+    basic = Math.floor(tax * 3 / 100);
+    cap = Math.floor(tax * 10 / 100);
+    cap50 = Math.floor(tax * 50 / 100);
+    var pre = basic + daily1;
+    if (pre > cap){ pre = cap; capped = true; }
+    total = pre + monthly;
+    if (total > cap50){ total = cap50; capped50 = true; }
+  }
+  return {days:d1, after:after, daily:daily1, months:months, monthly:monthly, small:small,
+          basic:basic, cap:cap, cap50:cap50, capped:capped, capped50:capped50, total:total};
+}
+// 고지 전 10% 한도에 처음 닿는 지연일수
+function capDay(tax, ratePct, deadline){
+  if (!(tax>=100) || !(ratePct>0)) return null;
+  var room = Math.floor(tax*10/100) - Math.floor(tax*3/100);
+  for (var d=1; d<=3650; d++) if (dailyAmt(tax,d,ratePct)>=room) return d+skipPayDay(deadline);
+  return null;
+}
+
+var api = {dn:dn, iso:iso, shift:shift, computeDeadlines:computeDeadlines, computePenalty:computePenalty, capDay:capDay, monthsAfter:monthsAfter, fmtFull:fmtFull, holidays:HOLIDAYS_2026.concat(HOLIDAYS_2027).map(function(h){return h[0];})};
+if (typeof module!=="undefined" && module.exports){ module.exports = api; }
+if (typeof document==="undefined") return;
+window.__calc = api;
+
+/* ---------- 화면 ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var won = function(v){ return v.toLocaleString("ko-KR")+"원"; };
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function readTax(){
+  var t=$("tax").value.replace(/[,\s원]/g,"");
+  if (t==="") return {err:"세액을 입력하세요."};
+  if (/^-/.test(t)) return {err:"0원 이상으로 입력하세요."};
+  if (!/^\d+(\.\d+)?$/.test(t)) return {err:"숫자만 입력하세요."};
+  if (+t>1e12) return {err:"1조원 이하로 입력하세요."};
+  if (+t%1) return {err:"원 단위 정수로 입력하세요."};
+  return {v:Math.floor(+t)};
+}
+function readRate(){
+  var t=$("rate").value.replace(/[\s%]/g,"");
+  if (!/^(\d+(\.\d{0,6})?|\.\d{1,6})$/.test(t) || +t>1) return {err:"0~1 사이 숫자로 입력하세요."};
+  return {v:+t};
+}
+function readDate(id){
+  var t=$(id).value.trim(); if (t==="") return {v:null};
+  var p=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  var n=p?dn(+p[1],+p[2],+p[3]):null;
+  if (n===null || iso(n)!==t || +p[1]<2026 || +p[1]>2034) return {v:null, err:"2026~2034년의 실제 날짜로 입력하세요."};
+  return {v:n};
+}
+function setErr(id, msg){
+  var e=$(id+"Err"); if (e.textContent!==(msg||"")) e.textContent=msg||"";
+  if (msg) $(id).setAttribute("aria-invalid","true"); else $(id).removeAttribute("aria-invalid");
+}
+function todayDn(){ var t=new Date(); return dn(t.getFullYear(),t.getMonth()+1,t.getDate()); }
+
+$("holList").innerHTML = [["2026",HOLIDAYS_2026],["2027",HOLIDAYS_2027]].map(function(g){
+  return "<div class=\"yr\"><b class=\"num\">"+g[0]+"년</b><div class=\"hol\">"+g[1].map(function(h){
+    var p=h[0].split("-"); return "<span>"+(+p[1])+"/"+(+p[2])+" "+esc(h[1])+"</span>"; }).join("")+"</div></div>"; }).join("");
+
+var lastYm = "2027-09", lastRows = [];
+var lastText = "";
+
+function render(){
+  var ymv = $("ym").value.trim();
+  var ymOk = /^202[67]-(0[1-9]|1[0-2])$/.test(ymv);
+  if (ymOk) lastYm = ymv;
+  setErr("ym", ymOk ? "" : "2026-01~2027-12로 입력하세요. 지금은 "+lastYm+" 결과입니다.");
+  var y = +lastYm.slice(0,4), m = +lastYm.slice(5,7);
+  var type = document.querySelector('input[name=type]:checked').value;
+  var half = $("half").checked, withBasic = $("basic").checked;
+  var T = readTax(), Rt = readRate(), Pd = readDate("pay"), Nt = readDate("notice"), Du = readDate("due");
+  setErr("tax", T.err); setErr("rate", Rt.err); setErr("pay", Pd.err);
+  var tax = T.v, rate = Rt.v, payDn = Pd.v;
+
+  var D = computeDeadlines(y,m,type);
+  var eff = half ? D.half : D.monthly;
+  var effName = half ? "반기납부 기한" : "신고·납부 기한";
+
+  /* 고지 입력 검증 */
+  var nErr = Nt.err, dErr = Du.err;
+  if (!nErr && Nt.v!==null && Nt.v<=eff.date) nErr = "적용 기한 뒤의 날짜여야 합니다.";
+  if (!nErr && Nt.v===null && Du.v!==null) nErr = "고지일도 입력하세요.";
+  if (!dErr && Nt.v!==null && Du.v===null) dErr = "고지서의 납부기한도 입력하세요.";
+  if (!dErr && Nt.v!==null && Du.v!==null && Du.v<Nt.v) dErr = "고지일보다 빠를 수 없습니다.";
+  setErr("notice", nErr); setErr("due", dErr);
+  var nOk = !nErr && !dErr;
+  var P = (payDn!==null && !T.err && !Rt.err && nOk) ? computePenalty(tax, eff.date, payDn, rate, withBasic, Nt.v, Du.v) : null;
+
+  /* hero */
+  $("heroEyebrow").textContent = y+"년 "+m+"월 지급 "+type+"소득 · "+effName;
+  var eo = ymd(eff.date);
+  $("heroDate").innerHTML = eo.y+"."+pad(eo.m)+"."+pad(eo.d)+"<small>("+WD[eo.w]+")</small>";
+  $("heroShift").innerHTML = eff.moved
+    ? "원래 <s class=\"nowrap\">"+fmtMD(eff.orig)+"</s> → 다음 영업일로 이동<br>건너뛴 날: "+eff.reasons.map(function(r){return "<span class=\"nowrap\">"+esc(r)+"</span>";}).join(", ")
+    : (eff.unknown?"토·일요일과":"휴일과")+" 겹치지 않아 그대로 <span class=\"nowrap\">"+fmtMD(eff.orig)+"</span>입니다.";
+  if (eff.unknown) $("heroShift").innerHTML += "<br><b>공휴일 미확인 연도</b>라 토·일만 반영했습니다.";
+  var left = eff.date - todayDn();
+  $("heroCount").innerHTML = left>0 ? "오늘부터 <b class=\"num\">"+left+"일</b> 남았습니다."
+    : left===0 ? "<b>오늘이 기한입니다.</b>" : "기한이 <b class=\"num\">"+(-left)+"일</b> 지났습니다.";
+
+  $("heroPen").innerHTML = !P ? (T.err||Rt.err||Pd.err||!nOk ? "입력값을 고치면 가산세를 계산합니다." : "납부일을 넣으면 가산세를 계산합니다.")
+    : payDn<=eff.date ? "<b>가산세 0원</b><span class=\"nowrap\">"+fmtMD(payDn)+"</span> 납부는 기한 안입니다."
+    : "<b class=\"nowrap\">가산세 "+won(P.total)+"</b><span class=\"nowrap\">"+fmtMD(payDn)+"</span>에 내면 <span class=\"nowrap\">"+(payDn-eff.date)+"일</span> 늦습니다.";
+
+  function row(label, s){
+    return "<dt>"+label+"</dt><dd><span class=\"nowrap\">"+fmtFull(s.date)+"</span>"+
+      (s.moved?"<span class=\"orig nowrap\">원래 "+fmtMD(s.orig)+"</span>":"")+(s.unknown?"<span class=\"orig nowrap\">공휴일 미확인 연도</span>":"")+"</dd>";
+  }
+  var side = "";
+  side += row(half?"매월 납부였다면":"신고·납부", D.monthly);
+  side += row(half?"반기납부 (적용)":"반기납부였다면", D.half);
+  if (D.simple) side += row("간이지급명세서", D.simple);
+  side += row("지급명세서(연간)", D.annual);
+  $("sideList").innerHTML = side;
+
+  /* timeline */
+  var lanes = [
+    {name:"신고·납부", sub:"다음 달 10일", s:D.monthly, key:!half},
+    {name:D.statementName, sub: D.halfSimple ? (m<=6?"1~6월분 → 7월 말일":"7~12월분 → 1월 말일") : D.simple? "다음 달 말일" : (type==="기타"?"다음 해 2월 말일":"다음 해 3월 10일"), s:D.statement, key:false},
+    {name:"반기납부 비교", sub:(m<=6?"1~6월분 → 7월 10일":"7~12월분 → 1월 10일"), s:D.half, key:half, cmp:D.monthly}
+  ];
+  var start = dn(y,m,1);
+  var lastDl = Math.max(D.monthly.date, D.statement.date, D.half.date);
+  var payOut = payDn!==null && (payDn<start || payDn>lastDl+180);   // 먼 납부일이 축을 찌그러뜨리지 않게
+  var end = Math.max(lastDl, payOut?0:(payDn||0)) + 6;
+  var trackW = Math.max(200, ($("timeline").clientWidth||900) - (window.innerWidth<=560?56:132));
+  $("payLegend").textContent = payDn===null ? "납부일" : "납부일 "+iso(payDn)+(payOut?" (축 밖)":"");
+  var span = end - start;
+  var pct = function(n){ return ((n-start)/span*100).toFixed(2)+"%"; };
+  function edge(n){ var p=(n-start)/span; return p<0.08?" l":(p>0.92?" r":""); }
+  var html = "";
+  lanes.forEach(function(L){
+    var s=L.s, t="";
+    if (L.key && payDn && payDn>s.date){
+      t += "<div class=\"span\" style=\"left:"+pct(s.date)+";width:"+((Math.min(payDn,end)-s.date)/span*100).toFixed(2)+"%\"></div>";
+    }
+    if (L.cmp && L.cmp.date!==s.date){
+      t += "<div class=\"mark muted\" style=\"left:"+pct(L.cmp.date)+"\"></div>";
+      if (Math.abs(s.orig-L.cmp.date)/span*trackW > 96)
+        t += "<div class=\"mlabel dn mut"+edge(L.cmp.date)+"\" style=\"left:"+pct(L.cmp.date)+"\">매월 "+fmtShort(L.cmp.date)+"</div>";
+    }
+    if (payDn!==null && !payOut) t += "<div class=\"payline\" style=\"left:"+pct(payDn)+"\"></div>";
+    if (s.moved){
+      t += "<div class=\"mark orig\" style=\"left:"+pct(s.orig)+"\"></div>";
+      t += "<div class=\"mlabel dn mut"+edge(s.orig)+"\" style=\"left:"+pct(s.orig)+"\">원래 "+fmtShort(s.orig)+"</div>";
+    }
+    t += "<div class=\"mark"+(L.key?" key":"")+"\" style=\"left:"+pct(s.date)+"\"></div>";
+    t += "<div class=\"mlabel up"+(L.key?" key":"")+edge(s.date)+"\" style=\"left:"+pct(s.date)+"\">"+fmtMD(s.date)+"</div>";
+    html += "<div class=\"lane\"><div class=\"lane-name\"><b>"+esc(L.name)+"</b>"+esc(L.sub)+"</div><div class=\"track\">"+t+"</div></div>";
+  });
+  // 축: 월 눈금
+  var months = [], cy=y, cm=m;
+  while (dn(cy,cm,1) <= end){ months.push([cy,cm]); cm++; if(cm>12){cm=1;cy++;} }
+  var step = Math.max(1, Math.ceil(48/(trackW/(span/30.4)))), prevY = null;
+  var ticks = months.map(function(a,i){
+    if (i%step) return "";
+    var lab = a[0]!==prevY ? (String(a[0]).slice(2)+"."+pad(a[1])) : (a[1]+"월"); prevY = a[0];
+    return "<span class=\"tick\" style=\"left:"+pct(dn(a[0],a[1],1))+"\">"+lab+"</span>";
+  }).join("");
+  html += "<div class=\"axis\"><div class=\"pad\"></div><div class=\"ticks\">"+ticks+"</div></div>";
+  $("timeline").innerHTML = html;
+  $("timelineText").textContent = lanes.map(function(L){ return L.name+" "+fmtFull(L.s.date)+(L.s.moved?" (원래 "+fmtFull(L.s.orig)+")":""); }).join(". ")+(payDn!==null?". 납부일 "+fmtFull(payDn):"");
+  var gap = D.half.date - D.monthly.date;
+  $("compareLine").innerHTML = half && gap===0
+    ? "반기의 마지막 달이라 매월 납부와 기한이 같습니다."
+    : half ? "반기납부를 적용해 기한이 매월 납부보다 <b class=\"num\">"+gap+"일</b> 늦은 <span class=\"nowrap\">"+fmtFull(D.half.date)+"</span>입니다."
+    : (gap>0 ? "반기납부 승인 사업장이라면 <span class=\"nowrap\">"+fmtFull(D.half.date)+"</span>까지 <b class=\"num\">"+gap+"일</b> 늦출 수 있습니다."
+             : "이 지급월은 반기 말 달이라 반기납부를 해도 기한이 같습니다.");
+
+  /* penalty */
+  function tr(name, f, v){ return "<tr><th scope=\"row\">"+name+(f?"<span class=\"formula\">"+f+"</span>":"")+"</th><td class=\"v\">"+v+"</td></tr>"; }
+  function calc(d){ return tax.toLocaleString("ko-KR")+" × "+rate+"% × "+d+"일"; }
+  var t = tr("적용 기한","",fmtFull(eff.date)) + tr("납부일","",payDn!==null?fmtFull(payDn):"입력 필요")
+        + tr("원천세액","",T.err?"입력 필요":won(tax));
+  if (P){
+    t += tr("일수 가산 대상", P.after?"기한 다음 날 ~ 고지일 전날":skipPayDay(eff.date)?"기한 다음 날 ~ 납부일 전날":"기한 다음 날 ~ 납부일", P.days+"일");
+    if (P.after){
+      t += tr("일수 가산분, 고지 전", calc(P.days), won(P.daily));
+      t += tr("월 가산분, 고지서 기한 뒤", P.small?"세액 150만원 미만이라 적용하지 않음":tax.toLocaleString("ko-KR")+" × 0.67% × "+P.months+"개월", won(P.monthly));
+    } else t += tr("일수 가산분", calc(P.days), won(P.daily));
+    if (withBasic){
+      t += tr("기본분 3%", "하루만 늦어도 전액 부과", won(P.basic));
+      t += tr(P.after?"한도 10% (고지 전)":"한도 10%", P.capped?"한도 적용됨":"한도 이내", P.cap!==null?won(P.cap):"해당 없음");
+      if (P.after) t += tr("한도 50% (전체)", P.capped50?"한도 적용됨":"한도 이내", won(P.cap50));
+    }
+    t += "<tr class=\"total\"><th scope=\"row\">가산세 추정액</th><td class=\"v\">"+won(P.total)+"</td></tr>";
+  }
+  $("penTable").innerHTML = t;
+  $("penNote").innerHTML = !P ? "" : payDn<=eff.date ? "기한까지 내면 세액만 납부합니다."
+    : "세액을 더해 낼 돈은 <b class=\"num\">"+won(tax+P.total)+"</b>입니다.";
+  $("penWarn").textContent = payDn!==null && payDn<start ? "납부일이 지급월보다 앞섭니다. 연도를 확인하세요."
+    : P && !withBasic && payDn>eff.date ? "기본분 3%와 한도를 뺀 금액이라 실제 고지액과 다릅니다."
+    : P && P.after && !P.small && Du.v<=dn(2026,6,30) && payDn>Du.v ? "고지서 납부기한이 2026-06-30 이전이면 경과규정을 확인하지 못했습니다. 월 0.67%를 적용한 가정입니다." : "";
+
+  /* 지연일수별 (고지 전 기준) */
+  lastRows = [];
+  if (!T.err && !Rt.err){
+    var cd = withBasic ? capDay(tax, rate, eff.date) : null, now = payDn!==null && payDn>eff.date ? payDn-eff.date : null;
+    var ds = [1,7,30,90,180,365];
+    if (now!==null && !(P && P.after) && ds.indexOf(now)<0) ds.push(now);
+    if (cd!==null && ds.indexOf(cd)<0) ds.push(cd);
+    ds.sort(function(a,b){ return a-b; });
+    lastRows = ds.map(function(d){
+      return {d:d, date:eff.date+d, total:computePenalty(tax,eff.date,eff.date+d,rate,withBasic).total,
+              now:d===now && !(P && P.after), cap:d===cd};
+    });
+    $("capNote").innerHTML = cd!==null ? "<span class=\"nowrap\">"+cd+"일째</span>에 10% 한도 <span class=\"nowrap\">"+won(Math.floor(tax*10/100))+"</span>에 닿고, 고지 전에는 더 늘지 않습니다." : "";
+  } else $("capNote").textContent = "";
+  $("whatIf").innerHTML = lastRows.length ? "<thead><tr><th scope=\"col\">지연</th><th scope=\"col\" class=\"v\">납부일</th><th scope=\"col\" class=\"v\">가산세</th></tr></thead><tbody>"+
+    lastRows.map(function(r){
+      return "<tr"+(r.now?" class=\"now\"":"")+"><th scope=\"row\">"+r.d+"일"+(r.now?"<span class=\"tag\">입력</span>":"")+(r.cap?"<span class=\"tag\">한도</span>":"")+
+        "</th><td class=\"v\">"+iso(r.date)+"</td><td class=\"v\">"+won(r.total)+"</td></tr>"; }).join("")+"</tbody>"
+    : "<tbody><tr><td>세액과 이자율을 확인하세요.</td></tr></tbody>";
+
+  /* copy text */
+  var L2 = [];
+  L2.push("원천세 기한 미리보기 (참고용 추정, 2026-12-24 기준, 신고 전 원문 확인)");
+  L2.push("항목\t날짜/금액\t비고");
+  L2.push("지급연월\t"+y+"-"+pad(m)+"\t"+type+"소득"+(half?", 반기납부":""));
+  function cl(name,s){ L2.push(name+"\t"+iso(s.date)+"("+WD[ymd(s.date).w]+")\t"+(s.moved?"원래 "+iso(s.orig)+", "+s.reasons.join("·"):"")+(s.unknown?(s.moved?", ":"")+"공휴일 미확인 연도, 토·일만 반영":"")); }
+  cl("신고·납부 기한", D.monthly);
+  cl("반기납부 기한", D.half);
+  if (D.simple) cl("간이지급명세서", D.simple);
+  cl("지급명세서(연간)", D.annual);
+  L2.push("적용 기한\t"+iso(eff.date)+"\t"+effName);
+  if (P){
+    L2.push("납부일\t"+iso(payDn)+"\t기한 뒤 "+Math.max(0,payDn-eff.date)+"일");
+    L2.push("원천세액\t"+tax+"\t");
+    if (P.after) L2.push("납부고지일\t"+iso(Nt.v)+"\t고지서 납부기한 "+iso(Du.v));
+    L2.push("일수 가산분\t"+P.daily+"\t일 "+rate+"% × "+P.days+"일");
+    if (P.after) L2.push("월 가산분\t"+P.monthly+"\t"+(P.small?"150만원 미만 제외":"월 0.67% × "+P.months+"개월"));
+    if (withBasic){ L2.push("기본분 3%\t"+P.basic+"\t한도 10% "+P.cap+(P.capped?" 적용":"")+(P.after?", 한도 50% "+P.cap50+(P.capped50?" 적용":""):"")); }
+    L2.push("가산세 추정액\t"+P.total+"\t원 단위 미만 버림");
+  }
+  lastText = L2.join("\n");
+  $("outText").textContent = lastText;
+}
+
+function copyText(text, statusEl){
+  function done(ok){ statusEl.textContent = ok ? "복사했습니다." : "복사하지 못했습니다. 텍스트를 직접 선택하세요."; setTimeout(function(){ statusEl.textContent=""; }, 2500); }
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly","");
+    ta.style.position="fixed"; ta.style.top="-1000px"; document.body.appendChild(ta); ta.select();
+    var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta); done(ok);
+  }
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+  } else fallback();
+}
+
+$("copyBtn").addEventListener("click", function(){ copyText(lastText, $("copyStatus")); });
+$("csvBtn").addEventListener("click", function(){
+  var rows = lastText.split("\n").map(function(l){ return l.split("\t"); });
+  if (lastRows.length){
+    rows.push([], ["지연일수","납부일","가산세(고지 전 기준)"]);
+    lastRows.forEach(function(r){ rows.push([r.d, iso(r.date), r.total]); });
+  }
+  var csv = "\ufeff"+rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\r\n");
+  var u = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})), a = document.createElement("a");
+  a.href = u; a.download = "원천세_가산세_"+lastYm+".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(u); }, 1000);
+  $("copyStatus").textContent = "CSV를 저장했습니다."; setTimeout(function(){ $("copyStatus").textContent=""; }, 2500);
+});
+$("tax").addEventListener("blur", function(){ var r=readTax(); if (!r.err) this.value = r.v.toLocaleString("ko-KR"); });
+var seenW = window.innerWidth;
+window.addEventListener("resize", function(){ if (window.innerWidth!==seenW){ seenW = window.innerWidth; render(); } });
+["ym","tax","pay","half","basic","rate","notice","due"].forEach(function(id){
+  $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+Array.prototype.forEach.call(document.querySelectorAll('input[name=type]'), function(r){ r.addEventListener("change", render); });
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국세 세수·재정수지</title>
+<style>
+:root{
+  --paper:#FAF9F6; --line:#E4E1D8; --line-2:#EFECE5;
+  --ink:#141F38; --ink-2:#4A5568; --ink-3:#5B6475; --edge:#7F8694;
+  --amber:#B84A10; --amber-soft:#F6E9DF;
+  --up:#1E7A55; --down:#B3382F;
+  --g1:#3E5470; --g2:#6B7C93; --g3:#98A4B4; --g4:#C3CAD4; --white:#FFFFFF;
+  --s1:#22344F; --s2:#3E5470; --s3:#566A84; --s4:#6B7C93; --s5:#8290A3; --s6:#98A4B4; --s7:#A9B3C1; --s8:#B9C2CD; --s9:#CBD1DA;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font);word-break:keep-all}
+.num,.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.url{display:inline-block;padding:12px 0;white-space:nowrap;color:var(--ink-2);text-underline-offset:3px}
+.url:hover{color:var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 28px 40px}
+.mast{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.mast h1{margin:0;font-size:20px;font-weight:600;letter-spacing:0}
+.mast .meta{font-size:13px;color:var(--ink-2)}
+.sample{color:var(--ink);font-weight:600}
+/* hero */
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;padding:24px 0;border-bottom:1px solid var(--line)}
+.hero .lab{font-size:14px;color:var(--ink-2)}
+.hero .big{font-size:72px;line-height:1.05;font-weight:600;margin:4px 0 8px;letter-spacing:-0.01em}
+.hero .big small{font-size:22px;font-weight:500;margin-left:4px}
+.hero .chg{font-size:14px}
+.pace{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.pace label{display:block;font-size:14px;color:var(--ink-2);margin-bottom:4px}
+.pace .in{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pace input{font:inherit;font-size:16px;font-variant-numeric:tabular-nums;width:120px;height:40px;padding:0 12px;text-align:right;color:var(--ink);background:var(--white);border:1px solid var(--edge);border-radius:6px}
+.pace input[aria-invalid=true]{border-color:var(--down)}
+.pace .res{margin-left:auto;font-size:14px;color:var(--ink-2)}
+.pace .res b{font-size:24px;font-weight:600;color:var(--ink);margin-left:8px}
+.track{position:relative;height:8px;margin:12px 0 8px;background:var(--line)}
+.track i{position:absolute;left:0;top:0;bottom:0;background:var(--amber)}
+.track u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}
+.pace p{margin:0;font-size:14px;color:var(--ink-2)}
+.pace p.err{color:var(--down)}
+.subs{list-style:none;margin:0;padding:0}
+.subs li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:20px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
+.subs li:last-child{border-bottom:1px solid var(--line)}
+.subs .k{font-size:15px}
+.subs .k .s{display:block;font-size:12px;color:var(--ink-3)}
+.subs .v{font-size:24px;font-weight:600}
+.subs .v small{font-size:13px;font-weight:400;margin-left:2px}
+.subs .d{font-size:14px;min-width:80px;text-align:right}
+.upc{color:var(--up)} .dnc{color:var(--down)} .flat{color:var(--ink-3)}
+.legend-line{font-size:13px;color:var(--ink-3);padding-top:8px}
+/* sections */
+.row{display:grid;gap:40px;padding:24px 0;border-bottom:1px solid var(--line)}
+.r1{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+h2{font-size:17px;line-height:1.4;font-weight:600;margin:0 0 4px}
+h2 .unit{font-size:13px;font-weight:400;color:var(--ink-3)}
+.cap{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.now{color:var(--amber);font-weight:600} .was{color:var(--ink-3)}
+svg{display:block;width:100%;height:auto}
+svg text{font-size:12px;fill:var(--ink-3);font-variant-numeric:tabular-nums}
+svg text.mid{font-size:18px;font-weight:600;fill:var(--ink)}
+svg text.last{font-size:13px;font-weight:600;fill:var(--amber)}
+.grid{stroke:var(--line);stroke-width:1} .zero{stroke:var(--ink);stroke-width:1}
+.l25{fill:none;stroke:var(--s5);stroke-width:1.5} .l26{fill:none;stroke:var(--amber);stroke-width:2.5;stroke-linejoin:round}
+.pick{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+.b0{fill:var(--s5)} .b1{fill:var(--amber)} .sl{stroke:var(--paper);stroke-width:1.5}
+#cum{cursor:pointer}
+/* month explorer */
+.mon{margin-top:8px}
+.mon label{font-size:14px;color:var(--ink-2)}
+.mon output{font-weight:600;color:var(--ink);margin-left:4px}
+.mon input{display:block;width:100%;height:40px;margin:0;accent-color:var(--ink);cursor:pointer}
+.mon dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:4px 0 0;font-size:14px}
+.mon dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:8px 0;border-top:1px solid var(--line)}
+.mon dt{color:var(--ink-2)} .mon dd{margin:0;font-weight:600}
+.mon dd span{font-weight:400;color:var(--ink-2);margin-left:8px}
+.warn{color:var(--down);font-size:14px;margin:8px 0 0}
+.src{font-size:12px;color:var(--ink-3);margin-top:4px}
+.donutwrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center}
+.shares{list-style:none;margin:0;padding:0;font-size:14px}
+.shares li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line-2)}
+.shares li i{width:10px;height:10px;border-radius:2px;display:block}
+.shares li.tot{border-bottom:0;border-top:1px solid var(--ink);margin-top:4px;padding-top:8px;font-weight:600}
+.c1{fill:var(--s1);background:var(--s1)}
+.c2{fill:var(--s2);background:var(--s2)}
+.c3{fill:var(--s3);background:var(--s3)}
+.c4{fill:var(--s4);background:var(--s4)}
+.c5{fill:var(--s5);background:var(--s5)}
+.c6{fill:var(--s6);background:var(--s6)}
+.c7{fill:var(--s7);background:var(--s7)}
+.c8{fill:var(--s8);background:var(--s8)}
+.c9{fill:var(--s9);background:var(--s9)}
+/* table */
+.tblhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.sortbar{display:flex;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.sortbar button{font:inherit;font-size:14px;border:0;background:var(--white);color:var(--ink);padding:8px 16px;min-height:40px;cursor:pointer}
+.sortbar button+button{border-left:1px solid var(--edge)}
+.sortbar button[aria-pressed=true]{background:var(--ink);color:var(--white)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sortbar button:focus-visible{outline-offset:-4px}
+.sortbar button[aria-pressed=true]:focus-visible{outline-color:var(--white)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:500;font-size:13px;color:var(--ink-2);text-align:left;padding:8px 12px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+th.n,td.n{text-align:right}
+td .bar{display:inline-block;height:8px;background:var(--s5);border-radius:1px;vertical-align:middle;margin-right:8px}
+tr.lead td .bar{background:var(--s1)}
+tfoot td{border-top:1px solid var(--ink);border-bottom:0;font-weight:600}
+.foot{padding-top:20px;font-size:13px;color:var(--ink-2)}
+.foot ol{margin:8px 0 0;padding-left:20px}
+.foot li{margin:0}
+@media (max-width:900px){
+  .top,.r1,.r2{grid-template-columns:minmax(0,1fr);gap:24px}
+  .hero .big{font-size:56px}
+  .donutwrap{grid-template-columns:160px minmax(0,1fr)}
+  .wrap{padding:16px 16px 32px}
+}
+@media (max-width:480px){
+  .donutwrap{grid-template-columns:minmax(0,1fr)} .donutwrap svg{max-width:200px;margin:0 auto}
+  .subs li{gap:12px} .subs .v{font-size:20px} .subs .d{min-width:68px}
+  .mon dl{grid-template-columns:minmax(0,1fr)}
+  .tblhead>div{width:100%} .sortbar button{flex:1;padding:8px}
+  th,td{padding:8px} td .bar{display:none}
+}
+</style>
+</head>
+<body>
+<div class="fake-data" role="note" style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다</div>
+<div class="wrap">
+  <div class="mast">
+    <h1>국세 세수·재정수지</h1>
+    <div class="meta"><span class="sample">가상 샘플</span> · 기준 <span class="num">2026년 1~10월</span> 누계 · 단위 조원 · 전년 동기 대비</div>
+  </div>
+
+  <section class="top" aria-label="세수 요약">
+    <div class="hero">
+      <div class="lab">총국세 수입</div>
+      <div class="big num" id="kTotal">—</div>
+      <div class="chg" id="kTotalChg"></div>
+      <div class="pace">
+        <label for="budget"><span class="num">2026년</span> 국세 예산, 조원 (가정값, 수정 가능)</label>
+        <div class="in"><input id="budget" type="text" inputmode="decimal" autocomplete="off" value="360.0" aria-describedby="paceMsg"><span class="res">진도율<b class="num" id="paceRate">—</b></span></div>
+        <div class="track" id="paceBar" role="img" aria-label="예산 대비 진도율"></div>
+        <p id="paceMsg" role="status"></p>
+      </div>
+    </div>
+    <div>
+      <ul class="subs" id="kSubs" aria-label="주요 세목"></ul>
+      <div class="legend-line">녹색 ▲ 전년 동기보다 증가, 적색 ▼ 감소</div>
+    </div>
+  </section>
+
+  <section class="row r1">
+    <div>
+      <h2>세목별 비중</h2>
+      <p class="cap"><span class="num">12시</span> 방향부터 큰 순서</p>
+      <div class="donutwrap">
+        <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="세목별 비중 도넛차트"></svg>
+        <ul class="shares" id="shares"></ul>
+      </div>
+      <div class="src">실데이터를 넣을 때 참고할 기관: 국세청 국세통계 <span class="num">tasis.nts.go.kr</span></div>
+    </div>
+    <div>
+      <h2>월별 누적 세수</h2>
+      <p class="cap" id="cumCap"></p>
+      <svg id="cum" role="img" aria-label="월별 누적 세수 꺾은선차트"></svg>
+      <div class="mon">
+        <label for="month">비교할 달<output id="monthOut" for="month" class="num"></output></label>
+        <input id="month" type="range" min="1" max="10" step="1" value="10">
+        <dl id="monthDl" aria-live="polite"></dl>
+        <p class="warn" id="tie" hidden></p>
+      </div>
+      <div class="src">실데이터를 넣을 때 참고할 기관: 기획재정부 월간 재정동향 <span class="num">www.moef.go.kr</span></div>
+    </div>
+  </section>
+
+  <section class="row r2">
+    <div>
+      <h2>관리재정수지 <span class="num unit">GDP 대비 %</span></h2>
+      <p class="cap" id="balCap"></p>
+      <svg id="bal" role="img" aria-label="관리재정수지 비율 막대차트"></svg>
+      <div class="src">실데이터를 넣을 때 참고할 기관: e-나라지표 <span class="num">www.index.go.kr</span></div>
+    </div>
+    <div>
+      <h2>국가채무 비율 <span class="num unit">GDP 대비 %</span></h2>
+      <p class="cap" id="debtCap"></p>
+      <svg id="debt" role="img" aria-label="국가채무 비율 막대차트"></svg>
+      <div class="src">실데이터를 넣을 때 참고할 기관: e-나라지표 <span class="num">www.index.go.kr</span></div>
+    </div>
+  </section>
+
+  <section class="row" style="grid-template-columns:minmax(0,1fr)">
+    <div>
+      <div class="tblhead">
+        <div><h2>세목별 수입</h2><p class="cap" style="margin:0">1~10월 누계, 조원</p></div>
+        <div class="sortbar" role="group" aria-label="표 정렬">
+          <button type="button" data-sort="base" aria-pressed="true">기본</button>
+          <button type="button" data-sort="amount" aria-pressed="false">금액순</button>
+          <button type="button" data-sort="yoy" aria-pressed="false">증감순</button>
+        </div>
+      </div>
+      <div class="tw" tabindex="0" role="region" aria-label="세목별 수입 표">
+        <table>
+          <thead><tr><th scope="col">세목</th><th scope="col" class="n" id="thAmt" aria-sort="none">금액</th><th scope="col" class="n">비중</th><th scope="col" class="n">전년 동기</th><th scope="col" class="n" id="thYoy" aria-sort="none">증감률</th></tr></thead>
+          <tbody id="tb"></tbody>
+          <tfoot id="tf"></tfoot>
+        </table>
+      </div>
+      <div class="src">실데이터를 넣을 때 참고할 기관: 국세청 국세통계 <span class="num">tasis.nts.go.kr</span> · 기획재정부 <span class="num">www.moef.go.kr</span></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    모든 수치는 화면 구성을 보여주기 위해 지어낸 값이며 실제 통계가 아닙니다. 아래는 실데이터를 넣을 때 참고할 기관입니다. 비중은 소수 첫째 자리에서 반올림합니다. 실제 값으로 바꿀 때는 스크립트의 <span class="num">DATA</span> 객체만 같은 구조로 교체하면 됩니다.
+    <ol>
+      <li>국세청 국세통계 <span class="num">tasis.nts.go.kr</span> — 세목별 징수 실적</li>
+      <li>기획재정부 재정통계·월간 재정동향 <span class="num">www.moef.go.kr</span> — 월별 누적 세수</li>
+      <li>e-나라지표 <span class="num">www.index.go.kr</span> — 관리재정수지·국가채무 비율</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+"use strict";
+var DATA = {
+  period:'2026년 1~10월',
+  items:[ // tax_item, amount(조원), prev(전년 동기)
+    {tax_item:'소득세', amount:98.4, prev:91.2, sub:'근로·종합·양도'},
+    {tax_item:'법인세', amount:72.6, prev:79.8, sub:'중간예납 포함'},
+    {tax_item:'부가가치세', amount:70.2, prev:66.5, sub:'수입분 포함'},
+    {tax_item:'교통·에너지·환경세', amount:12.0, prev:11.4},
+    {tax_item:'상속·증여세', amount:11.8, prev:10.9},
+    {tax_item:'개별소비세', amount:7.6, prev:7.4},
+    {tax_item:'관세', amount:6.0, prev:6.3},
+    {tax_item:'증권거래세', amount:4.2, prev:5.1},
+    {tax_item:'기타', amount:9.6, prev:9.1}
+  ],
+  monthly2026:[31.2, 52.4, 86.9, 120.6, 152.3, 181.0, 210.8, 233.1, 265.5, 292.4],
+  monthly2025:[30.6, 50.9, 88.4, 118.2, 149.0, 177.3, 207.1, 229.0, 260.2, 287.7],
+  balance:{years:[2020,2021,2022,2023,2024,2025,2026], v:[-5.8,-4.4,-5.4,-3.9,-4.1,-4.2,-3.8]},
+  debt:{years:[2020,2021,2022,2023,2024,2025,2026], v:[43.6,46.9,49.4,50.4,47.2,48.4,49.8]}
+};
+var Model = {
+  r1:function(x){ return Math.round(x*10)/10; },
+  total:function(d){ return Model.r1(d.items.reduce(function(s,i){return s+i.amount;},0)); },
+  prevTotal:function(d){ return Model.r1(d.items.reduce(function(s,i){return s+i.prev;},0)); },
+  yoy:function(a,p){ return p > 0 ? Math.round((a/p-1)*1000)/10 : null; },
+  shares:function(d){ var t = Model.total(d); return d.items.map(function(i){ return {name:i.tax_item, share:t > 0 ? Math.round(i.amount/t*1000)/10 : null}; }); },
+  scale:function(vals){ // 0을 포함하는 1·2·5 단위 눈금
+    var lo = Math.min.apply(null, vals.concat(0)), hi = Math.max.apply(null, vals.concat(0)), raw = ((hi-lo) || 1)/4;
+    var p = Math.pow(10, Math.floor(Math.log(raw)/Math.LN10)), step = [1,2,5,10].filter(function(m){ return m*p >= raw*0.9999; })[0]*p;
+    var a = Math.floor(lo/step+1e-9), b = Math.ceil(hi/step-1e-9), t = [];
+    if (a === b) b = a+1;
+    for (var k=a; k<=b; k++) t.push(Math.round(k*step*1e6)/1e6);
+    return t;
+  },
+  month:function(d, i){ var a = d.monthly2026, b = d.monthly2025;
+    return {cum:a[i], prev:b[i], diff:Model.r1(a[i]-b[i]), one:Model.r1(a[i]-(i ? a[i-1] : 0)), onePrev:Model.r1(b[i]-(i ? b[i-1] : 0))}; },
+  behind:function(d){ return d.monthly2026.map(function(v,i){ return i; }).filter(function(i){ return Model.month(d,i).diff < 0; }); },
+  pace:function(total, budget, months){ var left = Model.r1(budget-total);
+    return {rate:Math.round(total/budget*1000)/10, elapsed:Math.round(months/12*1000)/10, left:left, need:months < 12 ? Model.r1(left/(12-months)) : null, avg:Model.r1(total/months)}; },
+  sorted:function(d, key){
+    var rows = d.items.map(function(i, idx){ return {i:i, idx:idx, yoy:Model.yoy(i.amount,i.prev)}; });
+    if (key === 'amount') rows.sort(function(a,b){ return b.i.amount - a.i.amount; });
+    else if (key === 'yoy') rows.sort(function(a,b){ return (b.yoy === null ? -Infinity : b.yoy) > (a.yoy === null ? -Infinity : a.yoy) ? 1 : a.yoy === b.yoy ? 0 : -1; });
+    else rows.sort(function(a,b){ return a.idx - b.idx; });
+    return rows;
+  }
+};
+if (typeof document !== 'undefined') (function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var f1 = function(x){ var s = Math.abs(x).toFixed(1).replace(/\B(?=(\d{3})+\.)/g, ','); return (x<0 && s!=='0.0'?'−':'') + s; };
+  var sg = function(x){ return x > 0 ? '+'+f1(x) : x < 0 ? f1(x) : '0.0'; };
+  var pc = function(x){ return x === null ? '—' : x.toFixed(1)+'%'; };
+  var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  function chg(y){
+    if (y === null) return '<span class="flat">비교 불가</span>';
+    if (y === 0) return '<span class="flat num">0.0%</span>';
+    return y > 0 ? '<span class="upc num">▲ '+y.toFixed(1)+'%</span>' : '<span class="dnc num">▼ '+Math.abs(y).toFixed(1)+'%</span>';
+  }
+  var T = Model.total(DATA), P = Model.prevTotal(DATA);
+  // KPI
+  $('kTotal').innerHTML = f1(T) + '<small>조원</small>';
+  $('kTotalChg').innerHTML = chg(Model.yoy(T,P)) + ' <span class="flat">전년 동기 <span class="num">'+f1(P)+'조원</span>, 차이 <span class="num">'+sg(Model.r1(T-P))+'조원</span></span>';
+  $('kSubs').innerHTML = DATA.items.slice(0,3).map(function(i){
+    return '<li><span class="k">'+esc(i.tax_item)+'<span class="s">'+esc(i.sub||'')+'</span></span><span class="v num">'+f1(i.amount)+'<small>조원</small></span><span class="d">'+chg(Model.yoy(i.amount,i.prev))+'</span></li>';
+  }).join('');
+  // donut
+  var sh = Model.shares(DATA);
+  var order = sh.map(function(s,i){ return {s:s, i:i}; }).sort(function(a,b){ return b.s.share - a.s.share; });
+  var R=80, r=52, cx=100, cy=100, ang=-Math.PI/2, svg='';
+  order.forEach(function(o, k){
+    o.cls = 'c'+Math.min(k+1, 9);
+    var a2 = ang + (T > 0 ? Math.min(DATA.items[o.i].amount / T, 0.9999) : 0) * Math.PI*2, large = (a2-ang) > Math.PI ? 1 : 0;
+    var p = function(rad, a){ return (cx+rad*Math.cos(a)).toFixed(2)+','+(cy+rad*Math.sin(a)).toFixed(2); };
+    svg += '<path d="M'+p(R,ang)+' A'+R+','+R+' 0 '+large+' 1 '+p(R,a2)+' L'+p(r,a2)+' A'+r+','+r+' 0 '+large+' 0 '+p(r,ang)+'Z" class="sl '+o.cls+'"><title>'+esc(o.s.name)+' '+pc(o.s.share)+'</title></path>';
+    ang = a2;
+  });
+  var shareSum = T > 0 ? Model.r1(sh.reduce(function(s,x){ return s + x.share; }, 0)) : null;
+  svg += '<text x="100" y="96" text-anchor="middle" >합계</text><text x="100" y="116" text-anchor="middle" class="mid">'+pc(shareSum)+'</text>';
+  $('donut').innerHTML = svg;
+  $('shares').innerHTML = order.map(function(o){ return '<li><i class="'+o.cls+'"></i><span>'+esc(o.s.name)+'</span><span class="num">'+pc(o.s.share)+'</span></li>'; }).join('') +
+    '<li class="tot"><i></i><span>합계</span><span class="num" id="shareSum">'+pc(shareSum)+'</span></li>';
+  // 차트는 컨테이너 폭 그대로 그려 글자가 줄지 않게 한다
+  function frame(el, H){ var W = Math.max(260, Math.round(el.clientWidth || el.getBoundingClientRect().width || 640)); el.setAttribute('viewBox', '0 0 '+W+' '+H); return W; }
+  function gridLine(t, L, x2, yy){ return '<line x1="'+L+'" x2="'+x2+'" y1="'+yy.toFixed(1)+'" y2="'+yy.toFixed(1)+'" class="'+(t===0?'zero':'grid')+'"/><text x="'+(L-8)+'" y="'+(yy+4).toFixed(1)+'" text-anchor="end">'+(t<0?'−':'')+Math.abs(t).toLocaleString('en')+'</text>'; }
+  // cumulative line
+  var A = DATA.monthly2026, N = A.length, sel = N-1, geo = null;
+  function cum(){
+    var el = $('cum'), H=280, W=frame(el,H), L=44, Rr=56, Tt=28, B=28, b=DATA.monthly2025, tk=Model.scale(A.concat(b)), lo=tk[0], hi=tk[tk.length-1];
+    var gap = (W-L-Rr)/Math.max(1,N-1), x = function(i){ return L + i*gap; }, y = function(v){ return Tt + (H-Tt-B)*(hi-v)/(hi-lo); };
+    var s = tk.map(function(t){ return gridLine(t, L, W-Rr, y(t)); }).join('') + '<text x="'+(L-8)+'" y="12" text-anchor="end">조원</text>';
+    var every = gap < 32 ? 3 : 1;
+    for (var i=0;i<N;i++) if ((N-1-i) % every === 0) s += '<text x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+(i+1)+'월</text>';
+    var line = function(arr){ return arr.map(function(v,i){ return x(i).toFixed(1)+','+y(v).toFixed(1); }).join(' '); };
+    s += '<line id="pick" class="pick" x1="'+x(sel).toFixed(1)+'" x2="'+x(sel).toFixed(1)+'" y1="'+(Tt-8)+'" y2="'+(H-B)+'"/>';
+    s += '<polyline class="l25" points="'+line(b)+'"/><polyline class="l26" points="'+line(A)+'"/>';
+    var ya = y(A[N-1]), yb = y(b[N-1]), m = (ya+yb)/2, d = Math.max(8, Math.abs(ya-yb)/2), up = ya <= yb ? -1 : 1;
+    s += '<text x="'+(W-Rr+8)+'" y="'+(m+up*d+4).toFixed(1)+'" class="last" id="cumLast">'+f1(A[N-1])+'</text>';
+    s += '<text x="'+(W-Rr+8)+'" y="'+(m-up*d+4).toFixed(1)+'">'+f1(b[N-1])+'</text>';
+    el.innerHTML = s; geo = {W:W, L:L, gap:gap};
+  }
+  function month(i){
+    sel = Math.max(0, Math.min(N-1, i));
+    var m = Model.month(DATA, sel), mm = (sel+1)+'월';
+    $('month').value = String(sel+1); $('month').setAttribute('aria-valuetext', mm);
+    $('monthOut').textContent = mm;
+    var cell = function(k, v, sub){ return '<div><dt>'+k+'</dt><dd class="num">'+v+'<span>'+sub+'</span></dd></div>'; };
+    $('monthDl').innerHTML = cell('누계', f1(m.cum), '전년 '+f1(m.prev)) + cell('누계 차이', sg(m.diff), m.prev > 0 ? chg(Model.yoy(m.cum, m.prev)) : '비교 불가') +
+      cell(mm+' 한 달', f1(m.one), '전년 '+f1(m.onePrev)) + cell('한 달 차이', sg(Model.r1(m.one-m.onePrev)), m.onePrev > 0 ? chg(Model.yoy(m.one, m.onePrev)) : '비교 불가');
+    cum();
+  }
+  (function(){
+    var bh = Model.behind(DATA), last = Model.month(DATA, N-1).diff;
+    $('cumCap').innerHTML = '<span class="now">2026년</span> 대 <span class="was">2025년</span> · '+N+'월 누계 차이 <span class="num">'+sg(last)+'조원</span>' +
+      (bh.length && bh.length < N ? ' · 누계가 전년보다 적었던 달은 <span class="num">'+bh.map(function(i){ return (i+1)+'월'; }).join(', ')+'</span>' : '');
+    var off = Model.r1(T - A[N-1]);
+    if (off !== 0){ $('tie').hidden = false; $('tie').textContent = '세목 합계 '+f1(T)+'조원과 '+N+'월 누계 '+f1(A[N-1])+'조원이 다릅니다. DATA를 확인하십시오.'; }
+    $('month').setAttribute('max', String(N));
+    $('month').addEventListener('input', function(e){ month(+e.target.value - 1); });
+    $('cum').addEventListener('click', function(e){
+      var r = $('cum').getBoundingClientRect(); month(Math.round(((e.clientX - r.left) * geo.W / r.width - geo.L) / geo.gap));
+    });
+  })();
+  // bars
+  function bars(id, data){
+    var el=$(id), H=220, W=frame(el,H), L=40, R=8, T=24, B=36, n=data.v.length, bw=(W-L-R)/n, tk=Model.scale(data.v), lo=tk[0], hi=tk[tk.length-1];
+    var y = function(v){ return T + (H-T-B)*(hi - v)/(hi - lo); }, s = tk.map(function(t){ return gridLine(t, L, W-R, y(t)); }).join('');
+    data.v.forEach(function(v,i){
+      var x0 = L + i*bw + bw*0.22, w = bw*0.56, ya = y(Math.max(v,0)), yb = y(Math.min(v,0)), last = i===n-1, mid = (L+i*bw+bw/2).toFixed(1);
+      s += '<rect x="'+x0.toFixed(1)+'" y="'+ya.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(yb-ya).toFixed(1)+'" class="'+(last?'b1':'b0')+'"><title>'+data.years[i]+'년 '+f1(v)+'%</title></rect>';
+      s += '<text x="'+mid+'" y="'+(H-8)+'" text-anchor="middle">'+data.years[i]+'</text>';
+      if (last) s += '<text x="'+mid+'" y="'+(v<0 ? yb+16 : ya-8).toFixed(1)+'" text-anchor="middle" class="last">'+f1(v)+'</text>';
+    });
+    el.innerHTML = s;
+  }
+  function trend(data, word){ // 부호와 방향은 값에서 정한다
+    var n = data.v.length, v = data.v[n-1], p = data.v[n-2], d = Model.r1(v-p), y = data.years[n-1], u = function(x){ return '<span class="num">'+x+'</span>'; };
+    return u(y+'년 '+f1(v)+'%') + ' · ' + data.years[n-2] + '년보다 ' + (d === 0 ? '변동 없음' : u(f1(Math.abs(d))+'%p') + ' ' + word(v, p, d));
+  }
+  var bal = DATA.balance, allNeg = bal.v.every(function(v){ return v < 0; });
+  $('balCap').innerHTML = trend(bal, function(v, p, d){ return p < 0 && v >= 0 ? '올라 적자 해소' : p >= 0 && v < 0 ? '내려 적자 전환' : v < 0 ? (d > 0 ? '적자 축소' : '적자 확대') : (d > 0 ? '흑자 확대' : '흑자 축소'); }) + (allNeg ? ' · '+bal.years[0]+'년부터 매년 적자' : '');
+  $('debtCap').innerHTML = trend(DATA.debt, function(v, p, d){ return d > 0 ? '상승' : '하락'; });
+  function drawBars(){ bars('bal', bal); bars('debt', DATA.debt); }
+  month(N-1); drawBars();
+  var lastW = window.innerWidth;
+  window.addEventListener('resize', function(){ if (window.innerWidth !== lastW){ lastW = window.innerWidth; cum(); drawBars(); } });
+  // budget pace
+  function pace(){
+    var raw = $('budget').value.trim(), v = /^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(raw) ? +raw.replace(/,/g,'') : NaN, ok = v >= 1 && v <= 9999;
+    $('budget').setAttribute('aria-invalid', ok ? 'false' : 'true'); $('paceMsg').className = ok ? '' : 'err';
+    if (!ok){
+      $('paceRate').textContent = '—'; $('paceBar').innerHTML = ''; $('paceBar').setAttribute('aria-label', '예산 대비 진도율 계산 안 됨');
+      $('paceMsg').textContent = raw === '' ? '예산을 입력하십시오.' : '1 이상 9,999 이하의 숫자로 입력하십시오.'; return;
+    }
+    var q = Model.pace(T, v, N), u = function(x){ return '<span class="num">'+x+'</span>'; };
+    $('paceRate').textContent = pc(q.rate);
+    $('paceBar').innerHTML = '<i style="width:'+Math.max(0, Math.min(100, q.rate))+'%"></i><u style="left:'+q.elapsed+'%"></u>';
+    $('paceBar').setAttribute('aria-label', '예산 대비 진도율 '+pc(q.rate)+', 기간 경과율 '+pc(q.elapsed));
+    $('paceMsg').innerHTML = '세로선은 기간 경과율 '+u(pc(q.elapsed))+'. ' + (q.left === 0 ? '예산과 같습니다.' : q.left < 0 ? '예산보다 '+u(f1(-q.left)+'조원')+' 더 걷혔습니다.' :
+      '남은 '+u(f1(q.left)+'조원')+(q.need === null ? '이 덜 걷혔습니다.' : '을 채우려면 월 '+u(f1(q.need)+'조원')+'이 필요합니다. '+N+'월까지는 월평균 '+u(f1(q.avg)+'조원')+'입니다.'));
+  }
+  $('budget').addEventListener('input', pace); pace();
+  // table
+  var maxAmt = Math.max.apply(null, DATA.items.map(function(i){ return i.amount; }));
+  function table(key){
+    var rows = Model.sorted(DATA, key);
+    $('tb').innerHTML = rows.map(function(r){
+      var share = T > 0 ? Math.round(r.i.amount/T*1000)/10 : null;
+      return '<tr class="'+(r.i.amount===maxAmt?'lead':'')+'"><td><span class="bar" style="width:'+(maxAmt > 0 ? Math.max(0, Math.round(r.i.amount/maxAmt*80)) : 0)+'px"></span>'+esc(r.i.tax_item)+'</td><td class="n">'+f1(r.i.amount)+'</td><td class="n">'+pc(share)+'</td><td class="n">'+f1(r.i.prev)+'</td><td class="n">'+chg(r.yoy)+'</td></tr>';
+    }).join('');
+    $('tf').innerHTML = '<tr><td>합계</td><td class="n">'+f1(T)+'</td><td class="n">'+pc(shareSum)+'</td><td class="n">'+f1(P)+'</td><td class="n">'+chg(Model.yoy(T,P))+'</td></tr>';
+    $('thAmt').setAttribute('aria-sort', key==='amount'?'descending':'none');
+    $('thYoy').setAttribute('aria-sort', key==='yoy'?'descending':'none');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sort]'), function(b){ b.setAttribute('aria-pressed', b.dataset.sort===key?'true':'false'); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sort]'), function(b){ b.addEventListener('click', function(){ table(b.dataset.sort); }); });
+  table('base');
+})();
+</script>
+</body>
+</html>

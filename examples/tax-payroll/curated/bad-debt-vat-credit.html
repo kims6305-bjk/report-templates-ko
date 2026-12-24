@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부가가치세 대손세액공제 회수·변제 시뮬레이터</title>
+<style>
+:root{--paper:#e8ede9;--field:#f6f9f7;--ink:#1a2421;--sub:#4a5852;--line:#aab7b0;--rule:#1a2421;--edge:#6b7a73;--accent:#0d5055;--on-accent:#f6f9f7;--bad:#98281d}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.page{max-width:1200px;margin:0 auto;padding:28px 32px 56px}
+h1,h2,h3,p,dl,dd,ul{margin:0}
+button,input,select,textarea{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+.n{white-space:nowrap}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:12px;border-bottom:3px solid var(--rule)}
+.head h1{font-size:21px;font-weight:600;line-height:1.35}
+.head p{color:var(--sub);font-size:14px}
+.acts{display:flex;gap:8px}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--edge);border-radius:2px;background:transparent;cursor:pointer;white-space:nowrap;font-size:14px}
+.btn:hover{border-color:var(--ink);background:var(--field)}
+.btn:disabled{color:var(--sub);border-style:dashed;cursor:not-allowed;background:transparent}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.main:hover{background:var(--ink);border-color:var(--ink)}
+.sheet{display:grid;grid-template-columns:minmax(0,384px) minmax(0,1fr);grid-template-areas:"form net" "form out";grid-template-rows:auto 1fr}
+.form{grid-area:form;border-right:1px solid var(--rule);padding:20px 28px 28px 0}
+.net{grid-area:net;padding:20px 0 24px 32px}
+.out{grid-area:out;padding:0 0 28px 32px}
+h2{font-size:15px;font-weight:600;line-height:1.5}
+/* 채권 목록 */
+.claims{list-style:none;padding:0;margin:8px 0 0;border-top:1px solid var(--rule)}
+.claims li{border-bottom:1px solid var(--line)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:100%;min-height:44px;align-items:center;padding:6px 10px;border:0;border-left:4px solid transparent;background:transparent;text-align:left;cursor:pointer}
+.pick:hover{background:var(--field)}
+.pick[aria-pressed=true]{border-left-color:var(--accent);background:var(--field);font-weight:600}
+.pick .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick .st{color:var(--bad);font-weight:600}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* 입력 칸 */
+.fields{margin-top:22px;border-top:1px solid var(--rule)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 184px;gap:2px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.f label{font-size:14px;line-height:1.4}
+.f label small{display:block;color:var(--sub);font-size:13px}
+.f input{width:100%;min-width:0}
+input[type=text],input[type=date],select{height:42px;padding:0 10px;border:1px solid var(--edge);border-radius:2px;background:var(--field)}
+.amt{text-align:right}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+.msg{grid-column:1/-1;font-size:13px;line-height:1.5}
+.msg:empty{display:none}
+.bad{color:var(--bad);font-weight:600}
+.note{color:var(--sub)}
+.link{min-height:40px;padding:0;border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px;font-weight:400}
+.rec{padding:12px 0 14px;border-bottom:1px solid var(--line)}
+.rec .f{border:0;padding:4px 0}
+.rech{display:flex;justify-content:space-between;align-items:center;min-height:40px}
+.rech h3{font-size:14px;font-weight:600}
+.sl{padding:2px 0 0}
+.sl input{display:block;width:100%;height:40px;margin:0;accent-color:var(--accent);cursor:pointer}
+.sl input:disabled{cursor:not-allowed}
+.sl div{display:flex;justify-content:space-between;gap:8px;color:var(--sub);font-size:13px}
+.pay{margin-top:6px;font-size:14px}
+.warn{margin-top:12px;padding:10px 12px;border:2px solid var(--bad);color:var(--bad);font-size:14px;font-weight:600}
+/* 순공제액 */
+.net h2{color:var(--sub);font-weight:400}
+.big{margin:2px 0 14px;font-size:64px;font-weight:600;line-height:1.1;letter-spacing:-.02em;color:var(--accent);white-space:nowrap}
+.big span{font-size:.42em;margin-left:.15em;letter-spacing:0}
+.big.l{font-size:52px}
+.eq{display:flex;gap:16px;align-items:flex-start;border-top:1px solid var(--rule);padding-top:10px}
+.eq div{white-space:nowrap}
+.eq .k{display:block;font-size:13px;color:var(--sub)}
+.eq .x{display:block;font-size:20px;line-height:1.4}
+.eq .op{padding-top:20px;font-size:20px;line-height:1.4;color:var(--sub)}
+.chk{margin-top:10px;font-size:14px}
+/* 시기별 표 */
+.out .cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-bottom:8px}
+.out .cap p{color:var(--sub);font-size:13px}
+.scroll{overflow-x:auto;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;text-align:right;white-space:nowrap;font-weight:400;vertical-align:top}
+th:first-child{text-align:left;padding-left:4px;position:sticky;left:0;background:var(--paper)}
+th:last-child,td:last-child{padding-right:4px}
+thead th{font-size:13px;color:var(--sub);border-bottom:1px solid var(--rule);vertical-align:bottom}
+.per th,.per td{border-top:1px solid var(--edge);font-weight:600}
+tbody:first-of-type .per th,tbody:first-of-type .per td{border-top:0}
+.per small{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.sub th,.sub td{color:var(--sub);padding-top:3px;padding-bottom:7px;font-size:13px}
+.sub th{padding-left:16px;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.sub th:first-child{padding-left:16px}
+tfoot th,tfoot td{border-top:1px solid var(--rule);font-weight:600}
+.empty{padding:20px 4px;color:var(--sub);text-align:left}
+/* 메모 */
+.memo{margin-top:24px}
+.memobar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.memobar label{font-size:14px}
+textarea{display:block;width:100%;height:172px;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:var(--field);font-size:13px;line-height:1.6;resize:vertical}
+.done{font-size:14px;min-height:22px}
+/* 계산 근거 */
+.basis{border-top:3px solid var(--rule);padding-top:16px}
+.basis dl{display:grid;grid-template-columns:148px minmax(0,1fr);margin-top:8px;border-top:1px solid var(--line)}
+.basis dt,.basis dd{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.basis dt{color:var(--sub)}
+.calc{display:block;white-space:nowrap}
+.foot{margin-top:14px;color:var(--sub);font-size:13px}
+@media (max-width:1040px){.sheet{grid-template-columns:minmax(0,340px) minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr) 164px}.form{padding-right:20px}.net,.out{padding-left:20px}.big{font-size:52px}.big.l{font-size:40px}.eq.l{flex-direction:column;gap:2px}.eq.l div{display:flex;justify-content:space-between;width:100%;max-width:340px;align-items:baseline}.eq.l .op{display:none}.eq.l div:nth-child(3) .x::before{content:"− "}.eq.l div:nth-child(5) .x::before{content:"= "}}
+@media (max-width:820px){
+.page{padding:18px 16px 40px}
+.sheet{grid-template-columns:minmax(0,1fr);grid-template-areas:"net" "form" "out"}
+.net{padding:14px 0 20px}
+.form{padding:18px 0 24px;border-right:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.out{padding:20px 0 28px}
+.big{font-size:44px}.big.l{font-size:31px}
+.eq{gap:8px}.eq .x,.eq .op{font-size:17px}
+input[type=text],input[type=date],select{font-size:16px;padding:0 8px}
+}
+@media (max-width:480px){.basis dl{display:block}.basis dt{border:0;padding-bottom:0}.basis dd{padding-top:2px}.calc{white-space:normal}.sub th{max-width:136px}.f{grid-template-columns:minmax(0,1fr) 160px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@page{size:A4 landscape;margin:11mm}
+@media print{
+:root{--paper:#fff;--field:#fff}
+body{font-size:12px}
+.page{padding:0;max-width:none}
+.form,.memo,.acts{display:none}
+.sheet{display:block}
+.net,.out{padding:8px 0}
+.big{font-size:36px;margin-bottom:6px}
+.scroll{overflow:visible}
+th,td{padding-top:3px;padding-bottom:3px}
+tbody,.basis dl{break-inside:avoid}
+}
+.demo-note{margin:0;padding:10px 16px;background:var(--ink);color:var(--paper);font-size:14px;line-height:1.5;text-align:center;word-break:keep-all}
+.demo-note b{margin-right:6px;font-size:16px}
+</style>
+</head>
+<body>
+<p class="demo-note" role="note"><b>가상 데이터</b>화면의 이름과 숫자는 모두 지어낸 값입니다. 법령·요율은 2026-12-24 기준, 신고 전 원문 확인.</p>
+<main class="page">
+<header class="head">
+<div><h1>부가가치세 대손세액공제 회수·변제 시뮬레이터</h1>
+<p>처음 보이는 거래처와 금액은 가상 샘플입니다. 입력값은 이 브라우저 밖으로 나가지 않습니다.</p></div>
+<div class="acts"><button class="btn" id="print" type="button">결과 인쇄</button><button class="btn" id="reset" type="button">샘플로 초기화</button></div>
+</header>
+<div class="sheet">
+<section class="net" aria-labelledby="nett">
+<h2 id="nett">순공제액 <span id="scope"></span></h2>
+<p class="big" id="net" aria-live="polite"></p>
+<div class="eq" id="eq">
+<div><span class="k">공제</span><span class="x" id="eDed"></span></div><div class="op">−</div>
+<div><span class="k">재납부</span><span class="x" id="ePay"></span></div><div class="op">=</div>
+<div><span class="k">순효과</span><span class="x" id="eNet"></span></div>
+</div>
+<p class="chk" id="chk" hidden></p>
+</section>
+<section class="form" aria-labelledby="formt">
+<h2 id="formt">대손 확정 채권</h2>
+<ul class="claims" id="claims"></ul>
+<div class="row2"><button class="btn" id="addC" type="button">채권 추가</button><button class="btn" id="delC" type="button">선택한 채권 삭제</button></div>
+<div class="fields">
+<div class="f"><label for="nm">거래처</label><input type="text" id="nm" maxlength="20" autocomplete="off"></div>
+<div class="f"><label for="amt">① 채권액 <small>부가세 포함, 원</small></label><input class="amt" type="text" inputmode="numeric" id="amt" autocomplete="off" aria-describedby="amtM"><p class="msg bad" id="amtM"></p></div>
+<div class="f"><label for="vat">② 부가세액 <small>① × 10/110, 원</small></label><input class="amt" type="text" inputmode="numeric" id="vat" autocomplete="off" aria-describedby="vatM"><p class="msg" id="vatM"></p>
+<div class="msg" id="vatFix" hidden><button class="link" type="button" id="fixVat">②를 10/110로 다시 계산</button></div>
+<div class="msg" id="amtFix" hidden><button class="link" type="button" id="fixAmt">①에 부가세를 더해 고치기</button></div></div>
+<div class="f"><label for="sup">③ 공급일</label><input type="date" id="sup" min="1990-01-01" max="2100-12-31" aria-describedby="supM"><p class="msg" id="supM"></p></div>
+<div class="f"><label for="bad">④ 대손 확정일</label><input type="date" id="bad" min="1990-01-01" max="2100-12-31" aria-describedby="badM"><p class="msg" id="badM"></p></div>
+</div>
+<div id="recs"></div>
+<div id="warn" role="alert"></div>
+<div class="row2"><button class="btn" id="addR" type="button">회수 추가</button></div>
+</section>
+<section class="out">
+<div class="cap"><h2 id="tabt">신고기간별 반영액</h2><p>단위 원. 공제는 매출세액에서 빼고 재납부는 더합니다.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="tabt"></div>
+<div class="memo">
+<h2>신고 반영 메모</h2>
+<div class="memobar"><label for="mper">신고기간</label><select id="mper"></select><button class="btn main" id="copy" type="button">메모 복사</button><span class="done" id="done" role="status"></span></div>
+<textarea id="memo" readonly aria-label="복사할 메모 내용"></textarea>
+</div>
+</section>
+</div>
+<section class="basis" aria-labelledby="bt">
+<h2 id="bt">계산 근거: <span id="bn"></span></h2>
+<dl id="basis"></dl>
+<p class="foot">국세청 서식이 아닌 참고용 계산표입니다. 대손 사유 해당 여부는 판정하지 않으므로 신고 전에 현행 법령과 세무 전문가의 확인을 받아야 합니다.</p>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),MAX=1000000000000;
+const fmt=n=>Math.abs(n).toLocaleString('en-US'),sg=n=>(n<0?'−':'')+fmt(n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=s=>'<span class="n">'+s+'</span>';
+const SAMPLE=()=>[
+{name:'거래처 A',amt:'33,000,000',vat:'3,000,000',auto:true,sup:'2024-03-15',bad:'2025-05-20',rec:[{amt:'11,000,000',date:'2026-03-10'}]},
+{name:'거래처 B',amt:'8,800,000',vat:'800,000',auto:true,sup:'2023-09-05',bad:'2025-11-12',rec:[{amt:'2,200,000',date:'2026-09-18'}]},
+{name:'거래처 C',amt:'5,500,000',vat:'500,000',auto:true,sup:'2024-11-20',bad:'2026-08-31',rec:[{amt:'0',date:''}]}];
+let S={list:SAMPLE(),sel:0};
+/* 입력 해석: 빈칸·음수·문자·0을 서로 다르게 돌려준다 */
+function num(s){
+ s=String(s).replace(/[\s,원]/g,'');
+ if(s==='')return{e:'금액을 입력해야 합니다.'};
+ if(/^[-−]/.test(s))return{e:'음수는 넣을 수 없습니다.'};
+ if(!/^\d+$/.test(s))return{e:'원 단위 숫자만 넣습니다.'};
+ const v=Number(s);
+ return v>MAX?{e:'1조 원까지 계산합니다.'}:{v};
+}
+const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&s>='1990-01-01'&&s<='2100-12-31';
+/* 공휴일·대체공휴일·노동절. 여기 없는 연도는 '공휴일 미확인 연도'로 알린다 */
+const HOLIDAYS=['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02','2026-05-01','2026-05-05','2026-05-24','2026-05-25','2026-06-03','2026-06-06','2026-07-17','2026-08-15','2026-08-17','2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25',
+'2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01','2027-05-01','2027-05-03','2027-05-05','2027-05-13','2027-06-06','2027-07-17','2027-07-19','2027-08-15','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27'];
+/* 쉬는 날이면 다음 날로, 연속되면 계속 미룬다 (국세기본법 제5조) */
+function offShift(s){const t=new Date(s+'T00:00:00Z'),iso=()=>t.toISOString().slice(0,10),known=()=>/^202[67]/.test(iso());let unk=!known();
+ while(t.getUTCDay()%6===0||HOLIDAYS.includes(iso()))t.setUTCDate(t.getUTCDate()+1);
+ return{day:iso(),unk:unk||!known()}}
+const UNK='공휴일 미확인 연도';
+/* 과세기간과 확정신고기한 */
+function per(d){const y=+d.slice(0,4),h=+d.slice(5,7)<=6?1:2;return mk(y,h)}
+function mk(y,h){
+ const t=offShift(h===1?y+'-07-25':(y+1)+'-01-25');
+ return{key:y+'-'+h,name:y+'년 '+h+'기 확정',due:t.day,unk:t.unk};
+}
+/* 2019-12-31 이전 확정분은 5년, 그 뒤는 10년 (대통령령 제30397호 부칙 제5조) */
+function limit(sup,bad){const yrs=bad&&bad<'2020-01-01'?5:10,y=+sup.slice(0,4)+yrs;return{yrs,day:(sup.slice(5)==='02-29'?y+'-02-28':y+sup.slice(4)),p:per(y+sup.slice(4)),edge:/-(06-30|12-31)$/.test(sup)}}
+const mulDiv=(a,b,c)=>Number(BigInt(a)*BigInt(b)/BigInt(c));
+function evalClaim(c){
+ const r={ok:false,m:{amt:'',vat:'',sup:'',bad:''},note:{vat:'',sup:'',bad:''},rec:c.rec.map(()=>({amt:'',date:''})),ev:[],ded:0,pay:0,over:0,expired:false,vatFix:false,amtFix:false};
+ const a=num(c.amt),v=num(c.vat);
+ if(a.e)r.m.amt=a.e;else if(a.v===0)r.m.amt='채권액은 0보다 커야 합니다.';
+ if(v.e)r.m.vat=v.e;
+ const base=a.v>0?Math.floor(a.v/11):null;
+ if(base!==null){
+  r.base=base;r.vatFix=!c.auto&&v.v!==base;
+  if(!v.e&&v.v>base+1){r.m.vat='채권액의 10/110인 '+fmt(base)+'원을 넘습니다.';
+   if(Math.abs(v.v-a.v/10)<=1){r.m.vat+=' ①에 공급가액을 넣은 것으로 보입니다.';r.amtFix=true}}
+  else if(!v.e&&v.v<base)r.note.vat='10/110보다 '+fmt(base-v.v)+'원 적습니다. 면세분이 섞인 채권으로 보고 회수액에도 ②÷① 비율을 씁니다.';
+ }
+ if(!c.bad)r.m.bad='대손 확정일을 입력해야 합니다.';else if(!okDate(c.bad))r.m.bad='1990~2100년 날짜만 넣습니다.';
+ else if(c.bad<'2020-01-01')r.note.bad='2019년 이전 확정분이라 10년이 아닌 종전 5년 기한으로 계산합니다(대통령령 제30397호 부칙 제5조). 더 앞선 개정 연혁은 확인하지 않았습니다.';
+ if(!c.sup)r.note.sup='비어 있어 공제 기한을 확인하지 못했습니다.';
+ else if(!okDate(c.sup))r.m.sup='1990~2100년 날짜만 넣습니다.';
+ else{
+  r.lim=limit(c.sup,r.m.bad?'':c.bad);
+  if(!r.m.bad){
+   if(c.bad<c.sup)r.m.sup='대손 확정일보다 늦습니다.';
+   else if(c.bad>r.lim.p.due){r.expired=true;r.note.sup='';r.m.exp='공제 기한 '+r.lim.p.due+'이 지난 뒤 확정되어 공제액을 0원으로 봅니다.'+(r.lim.p.unk?' '+UNK+'라 기한은 토·일만 반영했습니다.':'')+(r.lim.edge?' '+r.lim.yrs+'년이 되는 날이 과세기간 말일이라 기한은 세무서 확인이 필요합니다.':'')}
+  }
+ }
+ const rs=c.rec.map((x,i)=>{const q=num(x.amt),e=r.rec[i];
+  if(q.e){e.amt=q.e;return null}
+  if(q.v===0)return{i,v:0,d:x.date};
+  if(!x.date)e.date='회수일을 입력해야 합니다.';else if(!okDate(x.date))e.date='1990~2100년 날짜만 넣습니다.';
+  else if(!r.m.bad&&x.date<c.bad)e.date='대손 확정일 전에 받은 돈은 회수액이 아니라 ①에서 뺍니다.';
+  return{i,v:q.v,d:x.date}});
+ r.sum=rs.reduce((s,x)=>s+(x?x.v:0),0);
+ if(a.v>0&&r.sum>a.v)r.over=r.sum-a.v;
+ if(r.m.amt||r.m.vat||r.m.sup||r.m.bad||r.rec.some(e=>e.amt||e.date))return r;
+ r.ok=true;r.a=a.v;r.v=v.v;r.rp=c.rec.map(()=>0);
+ if(r.expired)return r;
+ r.ded=v.v;
+ r.ev.push({p:per(c.bad),d:c.bad,k:'대손',base:a.v,ded:v.v,pay:0});
+ let cum=0,paid=0;
+ rs.filter(x=>x.v>0).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.i-y.i).forEach(x=>{
+  cum+=x.v;const t=mulDiv(Math.min(cum,a.v),v.v,a.v),p=t-paid;paid=t;r.rp[x.i]=p;
+  r.ev.push({p:per(x.d),d:x.d,k:'회수',base:x.v,ded:0,pay:p,capped:cum>a.v});
+ });
+ r.pay=paid;return r;
+}
+function evalAll(){
+ const rs=S.list.map(evalClaim),map={};let ded=0,pay=0,cnt=0;
+ rs.forEach((r,i)=>{if(!r.ok)return;cnt++;ded+=r.ded;pay+=r.pay;
+  r.ev.forEach(e=>{const g=map[e.p.key]=map[e.p.key]||{p:e.p,ev:[],ded:0,pay:0};g.ev.push({...e,name:label(i)});g.ded+=e.ded;g.pay+=e.pay})});
+ let cum=0;const gs=Object.keys(map).sort().map(k=>map[k]);
+ gs.forEach(g=>{g.ev.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);g.net=g.ded-g.pay;cum+=g.net;g.cum=cum});
+ return{rs,gs,ded,pay,net:ded-pay,cnt};
+}
+const label=i=>S.list[i].name.trim()||'이름 없는 채권 '+(i+1);
+let R;
+function setInv(el,bad){el.setAttribute('aria-invalid',bad?'true':'false')}
+function msg(id,bad,note){const m=$(id);m.className='msg '+(bad?'bad':'note');m.textContent=bad||note||''}
+/* 숫자만 다시 쓰는 갱신: 입력칸은 다시 만들지 않는다 */
+function update(){
+ R=evalAll();const c=S.list[S.sel],r=R.rs[S.sel],any=R.cnt>0;
+ $('scope').textContent=any?'채권 '+R.cnt+'건 합계':'';
+ $('net').innerHTML=any?fmt(R.net)+'<span>원</span>':'계산 전';
+ const long=fmt(R.ded).length>10;
+ $('net').className='big'+(fmt(R.net).length>11?' l':'');$('eq').className='eq'+(long?' l':'');
+ $('eDed').textContent=any?fmt(R.ded):'미입력';$('ePay').textContent=any?fmt(R.pay):'미입력';$('eNet').textContent=any?fmt(R.net):'미입력';
+ const ex=R.rs.map((x,i)=>x.ok?-1:i).filter(i=>i>=0),ov=R.rs.map((x,i)=>x.over?i:-1).filter(i=>i>=0),b=[];
+ if(ex.length)b.push('합계에서 뺀 채권: '+ex.map(label).join(', '));
+ if(ov.length)b.push('초과 회수 확인: '+ov.map(label).join(', '));
+ $('chk').hidden=!b.length;$('chk').className='chk bad';$('chk').textContent=b.join(' / ');
+ S.list.forEach((x,i)=>{const e=$('pick'+i),q=R.rs[i];if(!e)return;
+  e.querySelector('.nm').textContent=label(i);const t=e.querySelector('.v');
+  t.className='v n'+(q.ok&&!q.over&&!q.expired?'':' st');t.textContent=!q.ok?'입력 확인':q.expired?'기한 지남':q.over?'초과 회수':fmt(q.ded-q.pay)+'원'});
+ msg('amtM',r.m.amt);setInv($('amt'),r.m.amt);
+ msg('vatM',r.m.vat,r.note.vat);setInv($('vat'),r.m.vat);
+ $('vatFix').hidden=!r.vatFix||r.amtFix;$('amtFix').hidden=!r.amtFix;
+ msg('supM',r.m.sup||r.m.exp,r.note.sup||(r.lim?r.lim.p.due+'까지 대손이 확정되어야 공제합니다.'+(r.lim.p.unk?' '+UNK+'라 토·일만 반영한 날짜입니다.':''):''));setInv($('sup'),r.m.sup);
+ msg('badM',r.m.bad,r.note.bad);setInv($('bad'),r.m.bad);
+ const a=num(c.amt);
+ c.rec.forEach((x,i)=>{const e=r.rec[i],q=num(x.amt),s=$('rs'+i),can=a.v>0;
+  msg('raM'+i,e.amt);setInv($('ra'+i),e.amt);msg('rdM'+i,e.date);setInv($('rd'+i),e.date);
+  s.disabled=!can;const pc=can&&!q.e?q.v/a.v*100:0;
+  if(document.activeElement!==s)s.value=String(Math.min(100,Math.round(pc)));
+  const pt=q.e?'회수액 확인 필요':(pc>0&&pc<0.1?'0.1% 미만':(Math.round(pc*10)/10).toLocaleString('en-US')+'%');
+  $('rp'+i).textContent=can?pt:'①을 먼저 입력';s.setAttribute('aria-valuetext',q.e?pt:fmt(q.v)+'원, 채권액의 '+pt);
+  $('rr'+i).innerHTML=r.ok?(q.v>0&&!r.expired?'⑧ 재납부 <b class="n">'+fmt(r.rp[i])+'원</b>, '+N(per(x.date).name+'신고'):r.expired?'공제받은 세액이 없어 재납부도 0원입니다.':'재납부할 세액이 없습니다.'):''});
+ $('warn').innerHTML=r.over?'<p class="warn">경고: 회수액이 채권액보다 '+N(fmt(r.over)+'원')+' 많습니다. '+(r.ok?'재납부는 채권액까지만 계산했습니다.':'')+'</p>':'';
+ $('addR').disabled=c.rec.length>=4;$('delC').disabled=S.list.length<2;$('addC').disabled=S.list.length>=10;
+ table();memoSel();basis(c,r);
+}
+const dash='<span aria-label="해당 없음">–</span>';
+function table(){
+ let h='<table><thead><tr><th scope="col">신고기간</th><th scope="col">대손·회수 금액</th><th scope="col">⑦ 공제</th><th scope="col">⑧ 재납부</th><th scope="col">⑦−⑧</th><th scope="col">누적 순공제</th></tr></thead>';
+ if(!R.gs.length)h+='<tbody><tr><td class="empty" colspan="6">공제나 재납부가 있는 신고기간이 없습니다.</td></tr></tbody>';
+ R.gs.forEach(g=>{h+='<tbody><tr class="per"><th scope="rowgroup">'+g.p.name+'<small>기한 '+g.p.due+(g.p.unk?'<br>'+UNK:'')+'</small></th><td></td><td>'+(g.ded?fmt(g.ded):dash)+'</td><td>'+(g.pay?fmt(g.pay):dash)+'</td><td>'+sg(g.net)+'</td><td>'+sg(g.cum)+'</td></tr>'+
+  g.ev.map(e=>'<tr class="sub"><th scope="row">'+esc(e.name)+'<br>'+e.k+' '+e.d+'</th><td>'+fmt(e.base)+'</td><td>'+(e.k==='대손'?fmt(e.ded):'')+'</td><td>'+(e.k==='회수'?fmt(e.pay):'')+'</td><td></td><td></td></tr>').join('')+'</tbody>'});
+ if(R.gs.length)h+='<tfoot><tr><th scope="row">합계</th><td></td><td>'+fmt(R.ded)+'</td><td>'+fmt(R.pay)+'</td><td>'+sg(R.net)+'</td><td>'+sg(R.gs[R.gs.length-1].cum)+'</td></tr></tfoot>';
+ document.querySelector('.scroll').innerHTML=h+'</table>';
+}
+let mkey='all',opts='';
+function memoSel(){
+ const s=$('mper'),o=['all',...R.gs.map(g=>g.p.key)];if(!o.includes(mkey))mkey='all';
+ const h='<option value="all">전체 기간</option>'+R.gs.map(g=>'<option value="'+g.p.key+'">'+g.p.name+'</option>').join('');
+ if(h!==opts){s.innerHTML=h;opts=h}
+ s.value=mkey;$('memo').value=memo();$('copy').disabled=!R.gs.length;$('done').textContent='';
+}
+function memo(){
+ const gs=R.gs.filter(g=>mkey==='all'||g.p.key===mkey);if(!gs.length)return'복사할 신고기간이 없습니다.';
+ const L=['대손세액 가감 반영 메모 (단위: 원)'];
+ gs.forEach(g=>{L.push('',g.p.name+'신고 / 기한 '+g.p.due+(g.p.unk?' ('+UNK+', 토·일만 반영)':''));
+  g.ev.forEach(e=>L.push('- '+e.name+' '+e.k+' '+e.d+': '+(e.k==='대손'?'대손금액 ':'회수액 ')+fmt(e.base)+', '+(e.k==='대손'?'공제 '+fmt(e.ded)+' (매출세액에서 뺌)':'재납부 '+fmt(e.pay)+' (매출세액에 더함'+(e.capped?', 채권액 초과분 제외':'')+')')));
+  L.push('  공제 '+fmt(g.ded)+' / 재납부 '+fmt(g.pay)+' / 공제−재납부 '+sg(g.net)+' / 누적 순공제 '+sg(g.cum))});
+ if(mkey==='all')L.push('','합계: 공제 '+fmt(R.ded)+' − 재납부 '+fmt(R.pay)+' = 순공제 '+fmt(R.net));
+ return L.join('\n');
+}
+function basis(c,r){
+ $('bn').textContent=label(S.sel);
+ const std=r.ok&&(r.v===r.base||r.v===r.base+1),q=t=>'<span class="calc">'+t+'</span>';
+ const a=[];
+ a.push(['⑦ 공제세액',(r.ok&&!r.expired?q(std?'① '+fmt(r.a)+' × 10/110 = '+fmt(r.ded)+'원':'② 부가세액 '+fmt(r.ded)+'원'):q(r.ok?'기한이 지나 0원':'입력을 마치면 계산합니다.'))+'대손이 확정된 날이 속한 과세기간의 확정신고에서 공제합니다. 부가가치세법 제45조, 시행령 제87조 제4항.']);
+ let t='';
+ if(r.ok&&!r.expired)r.ev.filter(e=>e.k==='회수').forEach(e=>{t+=q(e.capped?'회수액 '+fmt(e.base)+' 중 채권액 안의 금액만 반영 = '+fmt(e.pay)+'원':'⑤ '+fmt(e.base)+' × '+(std?'10/110':fmt(r.v)+'/'+fmt(r.a))+' = '+fmt(e.pay)+'원')});
+ a.push(['⑧ 재납부세액',t+'⑤ 회수액은 부가세가 포함된 입금액으로 봅니다. 회수일이 속한 과세기간의 매출세액에 더합니다. 부가가치세법 제45조.']);
+ a.push(['공제 기한',(r.lim?q('공급일부터 '+r.lim.yrs+'년: '+r.lim.day+' → '+r.lim.p.name+'신고기한 '+r.lim.p.due):q('공급일을 넣으면 기한을 계산합니다.'))+'부가가치세법 시행령 제87조 제2항. 2019년 이전 확정분은 5년(대통령령 제30397호 부칙 제5조).']);
+ a.push(['끝수와 날짜','원 미만은 버리고, 여러 번 회수하면 누적액으로 계산해 전액 회수 시 재납부 합계가 공제액과 같습니다. 신고기한이 토·일요일, 공휴일·대체공휴일, 노동절이면 다음 날로, 연속되면 계속 옮깁니다(국세기본법 제5조). 공휴일은 2026·2027년만 넣었고, 다른 해는 '+UNK+'로 표시하고 토·일만 반영합니다.']);
+ a.push(['기준 시점','2026-12-24 기준, 신고 전 원문 확인. 일반과세자 기준이며 예정신고, 간이과세, 신규·폐업은 다루지 않습니다.']);
+ $('basis').innerHTML=a.map(x=>'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>').join('');
+}
+function structure(){
+ const c=S.list[S.sel];
+ $('claims').innerHTML=S.list.map((x,i)=>'<li><button type="button" class="pick" id="pick'+i+'" data-i="'+i+'" aria-pressed="'+(i===S.sel)+'"><span class="nm"></span><span class="v n"></span></button></li>').join('');
+ $('nm').value=c.name;$('amt').value=c.amt;$('vat').value=c.vat;$('sup').value=c.sup;$('bad').value=c.bad;
+ $('recs').innerHTML=c.rec.map((x,i)=>{const k=c.rec.length>1?' '+(i+1)+'차':'';return '<div class="rec" role="group" aria-label="회수'+k+'"><div class="rech"><h3>회수·변제'+k+'</h3>'+(c.rec.length>1?'<button type="button" class="link" data-del="'+i+'" aria-label="회수'+k+' 삭제">삭제</button>':'')+'</div>'+
+ '<div class="f"><label for="ra'+i+'">⑤ 회수액 <small>부가세 포함, 원</small></label><input class="amt" type="text" inputmode="numeric" id="ra'+i+'" data-ra="'+i+'" autocomplete="off" aria-describedby="raM'+i+'" value="'+esc(x.amt)+'"><p class="msg" id="raM'+i+'"></p></div>'+
+ '<div class="sl"><input type="range" id="rs'+i+'" data-rs="'+i+'" min="0" max="100" step="1" value="0" aria-label="회수액'+k+' 비율"><div><span>채권액 대비</span><span class="n" id="rp'+i+'"></span></div></div>'+
+ '<div class="f"><label for="rd'+i+'">⑥ 회수일</label><input type="date" id="rd'+i+'" data-rd="'+i+'" min="1990-01-01" max="2100-12-31" aria-describedby="rdM'+i+'" value="'+esc(x.date)+'"><p class="msg" id="rdM'+i+'"></p></div>'+
+ '<p class="pay" id="rr'+i+'"></p></div>'}).join('');
+ update();
+}
+const cur=()=>S.list[S.sel];
+function autoVat(c){const a=num(c.amt);if(c.auto){c.vat=a.v>0?fmt(Math.floor(a.v/11)):'';$('vat').value=c.vat}}
+$('nm').addEventListener('input',e=>{cur().name=e.target.value;update()});
+$('amt').addEventListener('input',e=>{const c=cur();c.amt=e.target.value;autoVat(c);update()});
+$('vat').addEventListener('input',e=>{const c=cur();c.vat=e.target.value;c.auto=false;update()});
+$('sup').addEventListener('input',e=>{cur().sup=e.target.value;update()});
+$('bad').addEventListener('input',e=>{cur().bad=e.target.value;update()});
+$('fixVat').addEventListener('click',()=>{const c=cur();c.auto=true;autoVat(c);update();$('vat').focus()});
+$('fixAmt').addEventListener('click',()=>{const c=cur();c.amt=fmt(num(c.amt).v+num(c.vat).v);c.auto=true;$('amt').value=c.amt;autoVat(c);update();$('amt').focus()});
+$('recs').addEventListener('input',e=>{const t=e.target,c=cur();
+ if(t.dataset.ra!==undefined)c.rec[+t.dataset.ra].amt=t.value;
+ else if(t.dataset.rd!==undefined)c.rec[+t.dataset.rd].date=t.value;
+ else if(t.dataset.rs!==undefined){const i=+t.dataset.rs,a=num(c.amt);if(!(a.v>0))return;c.rec[i].amt=fmt(mulDiv(a.v,Math.round(+t.value),100));$('ra'+i).value=c.rec[i].amt}
+ update()});
+/* 칸을 벗어날 때만 쉼표를 넣는다 */
+document.addEventListener('focusout',e=>{const t=e.target,c=cur();if(!t.classList||!t.classList.contains('amt'))return;
+ const q=num(t.value);if(q.e)return;const s=fmt(q.v);t.value=s;if(t.id==='amt')c.amt=s;else if(t.id==='vat')c.vat=s;else if(t.dataset.ra!==undefined&&c.rec[+t.dataset.ra])c.rec[+t.dataset.ra].amt=s});
+$('recs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;cur().rec.splice(+b.dataset.del,1);structure();$('addR').focus()});
+$('claims').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;S.sel=+b.dataset.i;structure();$('pick'+S.sel).focus()});
+$('addC').addEventListener('click',()=>{S.list.push({name:'',amt:'',vat:'',auto:true,sup:'',bad:'',rec:[{amt:'0',date:''}]});S.sel=S.list.length-1;structure();$('nm').focus()});
+$('delC').addEventListener('click',()=>{if(S.list.length<2||!confirm(label(S.sel)+' 채권을 삭제합니다.'))return;S.list.splice(S.sel,1);S.sel=Math.min(S.sel,S.list.length-1);structure();$('pick'+S.sel).focus()});
+$('addR').addEventListener('click',()=>{const c=cur();if(c.rec.length>=4)return;c.rec.push({amt:'0',date:''});structure();$('ra'+(c.rec.length-1)).focus()});
+$('reset').addEventListener('click',()=>{if(!confirm('입력한 내용을 지우고 가상 샘플 3건으로 되돌립니다.'))return;S={list:SAMPLE(),sel:0};mkey='all';structure()});
+$('print').addEventListener('click',()=>window.print());
+$('mper').addEventListener('change',e=>{mkey=e.target.value;$('memo').value=memo();$('done').textContent=''});
+$('copy').addEventListener('click',()=>{
+ const t=$('memo').value,ok=()=>{$('done').className='done';$('done').textContent='복사했습니다.'};
+ const old=()=>{const m=$('memo');m.focus();m.select();let y=false;try{y=document.execCommand('copy')}catch(e){}
+  if(y)ok();else{$('done').className='done bad';$('done').textContent='복사가 막혔습니다. 선택된 글을 직접 복사해야 합니다.'}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();
+});
+structure();
+</script>
+</body>
+</html>

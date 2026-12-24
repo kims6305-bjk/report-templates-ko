@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>직무분리(SoD) 권한 충돌 점검기</title>
+<!-- 디자인: 감사 조서 그리드. 흰/쿨그레이 + 검은 헤어라인, 강조색은 옥스블러드 1개(충돌 표시 전용). -->
+<style>
+:root {
+  --paper: #ffffff;
+  --paper-2: #f4f5f7;
+  --ink: #16181b;
+  --ink-2: #4a5058;
+  --ink-3: #5a6067;
+  --ctl: #7c828a;
+  --rule: #16181b;
+  --grid: #d3d7dc;
+  --grid-soft: #e6e8eb;
+  --ox: #6e1423;
+  --ox-tint: #f7ecee;
+  --ox-tint-2: #efd9dd;
+  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --cell: 44px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+}
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--s6) var(--s5) var(--s7);
+}
+.paper {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+h1, h2, h3 { font-weight: 600; margin: 0; letter-spacing: 0; }
+h1 { font-size: 24px; line-height: 1.3; }
+h1 .ver { font-size: 13px; font-weight: 400; color: var(--ink-3); }
+h2 { font-size: 16px; }
+p { margin: 0; }
+.nw { white-space: nowrap; }
+.muted { color: var(--ink-3); }
+
+/* 조서 머리 */
+.wp-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border-bottom: 1px solid var(--rule);
+}
+.wp-title { padding: var(--s5); }
+.wp-title .ref { font-size: 13px; color: var(--ink-3); margin-bottom: var(--s1); }
+.wp-meta {
+  border-left: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: stretch;
+  font-size: 13px;
+  min-width: 260px;
+}
+.wp-meta dt, .wp-meta dd {
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--grid);
+  display: flex;
+  align-items: center;
+}
+.wp-meta dt { color: var(--ink-3); border-right: 1px solid var(--grid); }
+.wp-meta dd { white-space: nowrap; }
+.wp-meta dt:nth-last-of-type(1), .wp-meta dd:last-of-type { border-bottom: 0; }
+
+/* 요약 */
+.summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--s6);
+  align-items: end;
+  padding: var(--s5);
+  border-bottom: 1px solid var(--rule);
+}
+.hero { display: flex; align-items: baseline; gap: var(--s2); }
+.hero-label { font-size: 14px; color: var(--ink-2); align-self: flex-start; padding-top: var(--s3); }
+.hero-num {
+  font-size: 88px;
+  line-height: 0.9;
+  font-weight: 600;
+  color: var(--ox);
+  white-space: nowrap;
+}
+.hero-num.zero { color: var(--ink); }
+.hero-unit { font-size: 20px; font-weight: 500; }
+.people { padding-bottom: var(--s1); }
+.people .line1 { font-size: 15px; }
+.people .line1 strong { font-weight: 600; }
+.people .line2 { font-size: 13px; color: var(--ink-3); margin-top: var(--s1); }
+.people .line0 { font-size: 18px; font-weight: 600; line-height: 1.4; margin-bottom: var(--s1); }
+.grade-rule {
+  font-size: 13px;
+  color: var(--ink-2);
+  border: 1px solid var(--grid);
+  padding: var(--s2) var(--s3);
+  justify-self: end;
+}
+.grade-rule b { font-weight: 600; }
+
+/* 본문 2단 */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.sheet { padding: var(--s5); min-width: 0; }
+.rules { padding: var(--s5); border-left: 1px solid var(--rule); min-width: 0; }
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  margin-bottom: var(--s3);
+}
+.sec-head p { font-size: 13px; color: var(--ink-3); }
+
+button {
+  font: inherit;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover { background: var(--paper-2); }
+button:active { background: var(--grid-soft); }
+button.primary { background: var(--ink); color: var(--paper); }
+button.primary:hover { background: var(--ink-2); }
+button.quiet { border-color: var(--ctl); color: var(--ink-2); padding: 0 var(--s3); font-size: 13px; }
+button:disabled { color: var(--ink-3); border-color: var(--grid); background: var(--paper-2); cursor: default; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 매트릭스 */
+.matrix-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  -webkit-overflow-scrolling: touch;
+}
+table { border-collapse: collapse; }
+#matrix { width: 100%; min-width: max-content; }
+#matrix th, #matrix td {
+  border: 1px solid var(--grid);
+  padding: 0;
+  text-align: center;
+}
+#matrix thead th {
+  border-bottom: 1px solid var(--rule);
+  vertical-align: bottom;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink-2);
+  background: var(--paper);
+}
+#matrix thead th.perm { width: var(--cell); padding: var(--s3) 0 var(--s2); }
+.vh {
+  writing-mode: vertical-rl;
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+#matrix .who {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--paper);
+  text-align: left;
+  padding: 0 var(--s3);
+  min-width: 168px;
+  border-right: 1px solid var(--rule);
+  font-weight: 400;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#matrix thead .who { z-index: 2; vertical-align: bottom; padding-bottom: var(--s2); }
+#matrix .who .dept { color: var(--ink-3); }
+#matrix th.cnt, #matrix td.cnt, #matrix th.grd, #matrix td.grd {
+  padding: 0 var(--s3);
+  white-space: nowrap;
+  font-size: 13px;
+}
+#matrix td.cnt { text-align: right; font-size: 14px; }
+#matrix th.cnt, #matrix td.cnt { border-left: 1px solid var(--rule); }
+#matrix tbody tr { height: var(--cell); }
+#matrix tbody tr.has-conflict > * { background: var(--ox-tint); }
+#matrix tbody tr.has-conflict .who { font-weight: 600; }
+#matrix tbody tr.has-conflict .who .dept { font-weight: 400; }
+td.grd .g-high { color: var(--ox); font-weight: 600; }
+td.grd .g-warn { color: var(--ox); }
+td.grd .g-none { color: var(--ink-3); }
+td.cell { position: relative; width: var(--cell); }
+td.cell label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cell);
+  height: var(--cell);
+  cursor: pointer;
+}
+td.cell input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+td.cell .mark {
+  width: 18px; height: 18px;
+  border: 1px solid var(--ctl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--paper);
+  background: var(--paper);
+}
+td.cell input:checked + .mark { background: var(--ink); border-color: var(--ink); }
+td.cell input:checked + .mark::after { content: "\2713"; }
+td.cell input:focus-visible + .mark { outline: 2px solid var(--ink); outline-offset: 2px; }
+td.cell:hover .mark { border-color: var(--ink-2); }
+td.cell.violation { outline: 2px solid var(--ox); outline-offset: -4px; }
+td.cell.violation input:checked + .mark { background: var(--ox); border-color: var(--ox); }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  margin-top: var(--s3);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.legend span { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; }
+.sw { width: 18px; height: 18px; display: inline-block; border: 1px solid var(--grid); }
+.sw.on { background: var(--ink); border-color: var(--ink); }
+.sw.bad { outline: 2px solid var(--ox); outline-offset: -1px; background: var(--ox); border-color: var(--ox); }
+.sw.band { background: var(--ox-tint); border-color: var(--ox-tint-2); width: 28px; }
+
+/* 최소 회수안 */
+.plan { margin-top: var(--s6); }
+#planList { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+#planList li {
+  display: grid;
+  grid-template-columns: 168px 76px minmax(0, 1fr);
+  gap: var(--s2) var(--s3);
+  align-items: center;
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--grid);
+  font-size: 14px;
+}
+#planList .gain { font-size: 13px; color: var(--ink-2); text-align: right; white-space: nowrap; }
+#planList li.first .plan-who, #planList li.first .gain { font-weight: 600; color: var(--ink); }
+.opts { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; min-width: 0; }
+.opts button { white-space: normal; text-align: left; }
+.opts .or, .plan-note { font-size: 13px; color: var(--ink-3); }
+.plan-note { margin-top: var(--s2); }
+
+/* 규칙 */
+#ruleList { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+#ruleList li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s1) var(--s3);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--grid);
+}
+.pair { font-size: 14px; font-weight: 500; }
+.pair .x { color: var(--ink-3); padding: 0 var(--s1); font-weight: 400; }
+.rec { grid-column: 1 / 2; font-size: 13px; color: var(--ink-2); }
+.hits { font-size: 13px; white-space: nowrap; color: var(--ink-3); }
+.hits.on { color: var(--ox); }
+#ruleList li button { grid-row: 1 / 3; grid-column: 2; align-self: center; }
+#ruleForm {
+  margin-top: var(--s4);
+  display: grid;
+  gap: var(--s2);
+}
+#ruleForm .row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s2); align-items: end; }
+#ruleForm .row > div { min-width: 0; }
+#ruleForm .row .x { color: var(--ink-3); line-height: 40px; }
+#ruleForm label.lbl { display: block; font-size: 13px; color: var(--ink-2); }
+.form-lead { font-size: 14px; font-weight: 500; }
+select, input[type="text"] {
+  font: inherit;
+  font-size: 14px;
+  min-height: 40px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 var(--s2);
+  border: 1px solid var(--ctl);
+  border-radius: 2px;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+select:focus-visible, input[type="text"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; border-color: var(--ink); }
+#ruleErr { font-size: 13px; color: var(--ox); min-height: 20px; }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--ox); }
+
+/* 충돌 목록 */
+.findings { border-top: 1px solid var(--rule); padding: var(--s5); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+#copyStatus { font-size: 13px; color: var(--ink-2); }
+#conflictTable { width: 100%; border-top: 1px solid var(--rule); }
+#conflictTable th, #conflictTable td {
+  text-align: left;
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--grid);
+  vertical-align: top;
+  font-size: 14px;
+}
+#conflictTable thead th {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+#conflictTable td.nw-cell { white-space: nowrap; }
+#conflictTable td .g-high { color: var(--ox); font-weight: 600; }
+#conflictTable td .g-warn { color: var(--ox); }
+#conflictTable .num-col { width: 40px; color: var(--ink-3); text-align: right; }
+.empty {
+  padding: var(--s5) 0;
+  border-bottom: 1px solid var(--grid);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+#fallbackText {
+  width: 100%;
+  min-height: 120px;
+  margin-top: var(--s3);
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--grid);
+  padding: var(--s2);
+}
+.foot {
+  padding: var(--s3) var(--s5);
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 1080px) {
+  .body { grid-template-columns: 1fr; }
+  .rules { border-left: 0; border-top: 1px solid var(--rule); }
+}
+@media (max-width: 760px) {
+  .page { padding: 0; }
+  .paper { border-left: 0; border-right: 0; }
+  .wp-head { grid-template-columns: 1fr; }
+  .wp-meta { border-left: 0; border-top: 1px solid var(--grid); min-width: 0; grid-template-columns: auto 1fr; }
+  .wp-title, .summary, .sheet, .rules, .findings { padding: var(--s4); }
+  .summary { grid-template-columns: 1fr; gap: var(--s3); align-items: start; }
+  .grade-rule { justify-self: start; }
+  .hero-num { font-size: 72px; }
+  #planList li { grid-template-columns: minmax(0, 1fr) auto; }
+  #planList .opts { grid-column: 1 / -1; }
+  select, input[type="text"] { font-size: 16px; }
+  h1 { font-size: 20px; }
+  #matrix .who { min-width: 132px; padding: 0 var(--s2); font-size: 13px; }
+  #conflictTable thead { display: none; }
+  #conflictTable, #conflictTable tbody, #conflictTable tr, #conflictTable td { display: block; width: 100%; }
+  #conflictTable tr { border-bottom: 1px solid var(--grid); padding: var(--s2) 0; }
+  #conflictTable td { border: 0; padding: var(--s1) 0; }
+  #conflictTable td.num-col { display: none; }
+  #conflictTable td[data-label]::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 72px;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@page { size: A4 landscape; margin: 12mm; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: var(--paper); font-size: 12px; }
+  .page { padding: 0; max-width: none; }
+  .actions, #ruleForm, #ruleList button, #fallbackText, .key-hint { display: none !important; }
+  .body { display: block; }
+  .rules { border-left: 0; border-top: 1px solid var(--rule); }
+  .matrix-wrap { overflow: visible; }
+  #matrix { --cell: 28px; }
+  .opts button { border: 0; padding: 0; min-height: 0; }
+  tr, #ruleList li, #planList li { break-inside: avoid; }
+  thead { display: table-header-group; }
+}
+.virtual-data{margin:16px 24px;padding:8px 12px;border:2px solid currentColor;font-size:15px;font-weight:700;line-height:1.5}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="paper">
+    <header class="wp-head">
+      <div class="wp-title">
+        <p class="ref">내부통제 조서 · 직무분리 점검</p>
+        <h1>직무분리(SoD) 권한 충돌 점검기</h1>
+      </div>
+      <dl class="wp-meta">
+        <dt>점검일</dt><dd id="today">2026-12-16</dd>
+        <dt>자료</dt><dd>가상 샘플 (실명·회사 자료 없음)</dd>
+        <dt>범위</dt><dd><span id="peopleCount">8</span>명 × 권한 <span id="permCount">10</span>종</dd>
+      </dl>
+    </header>
+    <p class="virtual-data" role="note">가상 데이터 · 담당자, 부서, 권한은 모두 지어낸 값입니다</p>
+
+    <section class="summary" aria-label="점검 요약">
+      <div class="hero">
+        <span class="hero-num" id="totalConflicts">0</span>
+        <span class="hero-unit" id="heroUnit">건</span>
+        <span class="hero-label">권한 충돌</span>
+      </div>
+      <div class="people" aria-live="polite">
+        <p class="line0" id="nextStep"></p>
+        <p class="line1">위험 담당자 <strong class="nw" id="riskPeople">0명</strong></p>
+        <p class="line2 nw" id="gradeBreak">높음 0 · 주의 0 · 없음 0</p>
+      </div>
+      <p class="grade-rule">위험 등급: 충돌 <b class="nw">0건</b> 없음 · <b class="nw">1건</b> 주의 · <b class="nw">2건 이상</b> 높음</p>
+    </section>
+
+    <div class="body">
+      <section class="sheet" aria-labelledby="mxTitle">
+        <div class="sec-head">
+          <h2 id="mxTitle">담당자 × 권한</h2>
+          <div class="actions">
+            <button type="button" class="quiet" id="undoBtn" disabled>실행 취소</button>
+            <button type="button" class="quiet" id="resetBtn">샘플 초기화</button>
+          </div>
+        </div>
+        <div class="matrix-wrap">
+          <table id="matrix" aria-describedby="mxLegend"></table>
+        </div>
+        <div class="legend" id="mxLegend">
+          <span><i class="sw on" aria-hidden="true"></i>권한 있음 (칸을 눌러 부여·회수)</span>
+          <span><i class="sw bad" aria-hidden="true"></i>규칙 위반 권한</span>
+          <span><i class="sw band" aria-hidden="true"></i>충돌 담당자 행</span>
+          <span class="key-hint">방향키로 칸 이동, 스페이스로 부여·회수</span>
+        </div>
+        <section class="plan" aria-labelledby="planTitle">
+          <div class="sec-head">
+            <h2 id="planTitle">최소 회수안</h2>
+            <p id="planLead"></p>
+          </div>
+          <ul id="planList"></ul>
+          <p class="plan-note" id="planNote">누르면 권한표에서 바로 회수됩니다. 어느 쪽을 남길지는 실제 담당 업무를 보고 정하세요.</p>
+        </section>
+      </section>
+
+      <aside class="rules" aria-labelledby="ruleTitle">
+        <div class="sec-head">
+          <h2 id="ruleTitle">충돌 규칙 <span class="nw" id="ruleCount">0개</span></h2>
+        </div>
+        <ul id="ruleList"></ul>
+        <form id="ruleForm" novalidate>
+          <p class="form-lead">한 사람이 같이 가지면 안 되는 두 권한</p>
+          <div class="row">
+            <div><label class="lbl" for="ruleA">권한 A</label><select id="ruleA" aria-describedby="ruleErr"></select></div>
+            <span class="x" aria-hidden="true">×</span>
+            <div><label class="lbl" for="ruleB">권한 B</label><select id="ruleB" aria-describedby="ruleErr"></select></div>
+          </div>
+          <p id="ruleErr" role="alert"></p>
+          <div><label class="lbl" for="ruleRec">권고 조치 (비우면 기본 문구, 100자까지)</label>
+          <input type="text" id="ruleRec" maxlength="100"></div>
+          <div><button type="submit" class="primary" id="ruleAdd">규칙 추가</button></div>
+        </form>
+      </aside>
+    </div>
+
+    <section class="findings" aria-labelledby="fdTitle">
+      <div class="sec-head">
+        <h2 id="fdTitle">충돌 목록과 권고 조치</h2>
+        <div class="actions">
+          <button type="button" id="copyBtn">표 복사 (TSV)</button>
+          <button type="button" id="csvBtn">CSV 내려받기</button>
+          <button type="button" id="printBtn">조서 인쇄</button>
+          <span id="copyStatus" aria-live="polite"></span>
+        </div>
+      </div>
+      <div id="conflictOut"></div>
+      <textarea id="fallbackText" readonly hidden aria-label="복사할 표 텍스트"></textarea>
+    </section>
+
+    <p class="foot">담당자·부서·권한은 모두 가상 샘플입니다. 입력은 저장하거나 전송하지 않습니다. 결과는 참고용이며, 보완통제가 있으면 판단이 달라질 수 있습니다.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var PERMS = [
+    { id: 'pr', name: '구매 요청', short: '구매요청' },
+    { id: 'pa', name: '구매 승인', short: '구매승인' },
+    { id: 'gr', name: '입고 확인', short: '입고확인' },
+    { id: 'vm', name: '거래처 마스터 변경', short: '거래처마스터' },
+    { id: 'iv', name: '매입 송장 등록', short: '송장등록' },
+    { id: 'py', name: '지급 실행', short: '지급실행' },
+    { id: 'je', name: '전표 입력', short: '전표입력' },
+    { id: 'ja', name: '전표 승인', short: '전표승인' },
+    { id: 'hm', name: '급여 마스터 변경', short: '급여마스터' },
+    { id: 'hp', name: '급여 지급', short: '급여지급' }
+  ];
+  var PERM_BY_ID = {};
+  PERMS.forEach(function (p) { PERM_BY_ID[p.id] = p; });
+
+  var SAMPLE_PEOPLE = [
+    { id: 'A', dept: '구매팀', perms: ['pr', 'pa'] },
+    { id: 'B', dept: '구매팀장', perms: ['pa', 'vm', 'py'] },
+    { id: 'C', dept: '자금팀', perms: ['py', 'hp'] },
+    { id: 'D', dept: '회계팀', perms: ['iv', 'je', 'ja'] },
+    { id: 'E', dept: '회계팀장', perms: ['iv', 'ja'] },
+    { id: 'F', dept: '인사팀', perms: ['hm', 'hp'] },
+    { id: 'G', dept: '물류팀', perms: ['gr', 'iv'] },
+    { id: 'H', dept: '총무팀', perms: ['pr', 'gr'] }
+  ];
+
+  var SAMPLE_RULES = [
+    { a: 'pr', b: 'pa', rec: '요청자 계정에서 구매 승인 권한 회수, 승인은 구매팀장만' },
+    { a: 'pa', b: 'py', rec: '지급 실행을 자금팀으로 이관, 승인자 계정의 지급 권한 회수' },
+    { a: 'vm', b: 'py', rec: '거래처 계좌 변경은 마스터 관리자만, 지급 담당자 변경 권한 회수' },
+    { a: 'gr', b: 'iv', rec: '입고 확인은 창고, 송장 등록은 회계로 나눠 3-way 매칭 유지' },
+    { a: 'je', b: 'ja', rec: '본인 입력 전표 자기 승인 차단 설정, 승인 권한은 팀장에게만' },
+    { a: 'hm', b: 'hp', rec: '급여 마스터 변경은 인사팀, 급여 지급은 자금팀으로 분리' }
+  ];
+
+  var state = { people: [], rules: [] };
+
+  function todayKST() {
+    if (typeof window.__TODAY__ === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(window.__TODAY__)) return window.__TODAY__;
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+
+  function personLabel(p) { return '담당자 ' + p.id + ' (' + p.dept + ')'; }
+
+  function loadSample() {
+    state.people = SAMPLE_PEOPLE.map(function (p) {
+      var set = {};
+      p.perms.forEach(function (k) { set[k] = true; });
+      return { id: p.id, dept: p.dept, perms: set };
+    });
+    state.rules = SAMPLE_RULES.map(function (r) { return { a: r.a, b: r.b, rec: r.rec }; });
+  }
+
+  function defaultRec(a, b) {
+    return PERM_BY_ID[a].name + '·' + PERM_BY_ID[b].name + ' 중 하나 회수, 회수 전까지 월 1회 사후 검토 기록';
+  }
+
+  function pairKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
+
+  function gradeOf(n) { return n >= 2 ? '높음' : (n === 1 ? '주의' : '없음'); }
+  function gradeClass(n) { return n >= 2 ? 'g-high' : (n === 1 ? 'g-warn' : 'g-none'); }
+
+  // 결과: { conflicts:[{person,a,b,rec,ruleIndex}], perPerson:{id:n}, violations:{id:{permId:[ruleIdx]}} }
+  function computeConflicts(people, rules) {
+    var conflicts = [], perPerson = {}, violations = {};
+    people.forEach(function (p) {
+      perPerson[p.id] = 0;
+      violations[p.id] = {};
+      rules.forEach(function (r, i) {
+        if (p.perms[r.a] && p.perms[r.b]) {
+          perPerson[p.id] += 1;
+          conflicts.push({ person: p, a: r.a, b: r.b, rec: r.rec, ruleIndex: i });
+          (violations[p.id][r.a] = violations[p.id][r.a] || []).push(i);
+          (violations[p.id][r.b] = violations[p.id][r.b] || []).push(i);
+        }
+      });
+    });
+    return { conflicts: conflicts, perPerson: perPerson, violations: violations };
+  }
+
+  function rows(result) {
+    return result.conflicts.map(function (c) {
+      var n = result.perPerson[c.person.id];
+      return [personLabel(c.person), PERM_BY_ID[c.a].name, PERM_BY_ID[c.b].name, gradeOf(n), c.rec];
+    });
+  }
+  var HEAD = ['담당자', '권한 A', '권한 B', '위험 등급', '권고 조치'];
+
+  // 충돌을 0건으로 만드는 최소 권한 집합(동률이면 전부). 관련 권한은 최대 10종이라 전수 탐색한다.
+  function minRevoke(person, rules) {
+    var hit = rules.filter(function (r) { return person.perms[r.a] && person.perms[r.b]; });
+    if (!hit.length) return { size: 0, conflicts: 0, options: [] };
+    var ids = PERMS.map(function (p) { return p.id; }).filter(function (k) {
+      return hit.some(function (r) { return r.a === k || r.b === k; });
+    });
+    var best = ids.length + 1, options = [];
+    for (var m = 1; m < (1 << ids.length); m++) {
+      var pick = ids.filter(function (k, i) { return m & (1 << i); });
+      if (pick.length > best) continue;
+      if (!hit.every(function (r) { return pick.indexOf(r.a) >= 0 || pick.indexOf(r.b) >= 0; })) continue;
+      if (pick.length < best) { best = pick.length; options = []; }
+      options.push(pick);
+    }
+    return { size: best, conflicts: hit.length, options: options };
+  }
+
+  function buildPlan() {
+    return state.people.map(function (p, i) {
+      var r = minRevoke(p, state.rules);
+      return { person: p, order: i, size: r.size, conflicts: r.conflicts, options: r.options };
+    }).filter(function (x) { return x.size > 0; }).sort(function (x, y) {
+      return y.conflicts / y.size - x.conflicts / x.size || y.conflicts - x.conflicts || x.order - y.order;
+    });
+  }
+
+  // 엑셀이 수식으로 실행하지 않도록 = + - @ 로 시작하는 칸 앞에 ' 를 붙인다
+  function safeCell(v) {
+    var s = String(v);
+    return /^\s*[=+\-@]/.test(s) ? "'" + s : s;
+  }
+
+  function buildTSV(result) {
+    var clean = function (v) { return safeCell(String(v).replace(/[\t\r\n]+/g, ' ')); };
+    return [HEAD].concat(rows(result)).map(function (r) { return r.map(clean).join('\t'); }).join('\n');
+  }
+  function buildCSV(result) {
+    var esc = function (v) {
+      var s = safeCell(v);
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    return [HEAD].concat(rows(result)).map(function (r) { return r.map(esc).join(','); }).join('\r\n');
+  }
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---------- 매트릭스 ----------
+  var matrix = document.getElementById('matrix');
+
+  function buildMatrix() {
+    matrix.textContent = '';
+    var thead = el('thead'), hr = el('tr');
+    hr.appendChild(el('th', { scope: 'col', 'class': 'who' }, '담당자'));
+    PERMS.forEach(function (p) {
+      var th = el('th', { scope: 'col', 'class': 'perm', title: p.name });
+      th.appendChild(el('span', { 'class': 'vh' }, p.short));
+      hr.appendChild(th);
+    });
+    hr.appendChild(el('th', { scope: 'col', 'class': 'cnt' }, '충돌'));
+    hr.appendChild(el('th', { scope: 'col', 'class': 'grd' }, '등급'));
+    thead.appendChild(hr);
+    var tbody = el('tbody');
+    state.people.forEach(function (p) {
+      var tr = el('tr', { 'data-person': p.id });
+      var th = el('th', { scope: 'row', 'class': 'who' });
+      th.appendChild(document.createTextNode('담당자 ' + p.id + ' '));
+      th.appendChild(el('span', { 'class': 'dept' }, '(' + p.dept + ')'));
+      tr.appendChild(th);
+      PERMS.forEach(function (k) {
+        var td = el('td', { 'class': 'cell', 'data-perm': k.id });
+        var lab = el('label');
+        var inp = el('input', { type: 'checkbox', 'data-person': p.id, 'data-perm': k.id,
+          'aria-label': '담당자 ' + p.id + ' ' + k.name });
+        inp.checked = !!p.perms[k.id];
+        lab.appendChild(inp);
+        lab.appendChild(el('span', { 'class': 'mark', 'aria-hidden': 'true' }));
+        td.appendChild(lab);
+        tr.appendChild(td);
+      });
+      tr.appendChild(el('td', { 'class': 'cnt' }, '0'));
+      tr.appendChild(el('td', { 'class': 'grd' }));
+      tbody.appendChild(tr);
+    });
+    matrix.appendChild(thead);
+    matrix.appendChild(tbody);
+  }
+
+  function updateMatrix(result) {
+    state.people.forEach(function (p) {
+      var tr = matrix.querySelector('tr[data-person="' + p.id + '"]');
+      var n = result.perPerson[p.id];
+      tr.classList.toggle('has-conflict', n > 0);
+      var judged = state.rules.length > 0;
+      tr.querySelector('td.cnt').textContent = judged ? String(n) : '—';
+      var g = tr.querySelector('td.grd');
+      g.textContent = '';
+      g.appendChild(el('span', { 'class': gradeClass(n) }, judged ? gradeOf(n) : '—'));
+      var v = result.violations[p.id];
+      Array.prototype.forEach.call(tr.querySelectorAll('td.cell'), function (td) {
+        var k = td.getAttribute('data-perm');
+        var hit = v[k];
+        td.classList.toggle('violation', !!hit);
+        if (hit) {
+          td.title = '충돌: ' + hit.map(function (i) {
+            var r = state.rules[i];
+            return PERM_BY_ID[r.a].name + ' × ' + PERM_BY_ID[r.b].name;
+          }).join(', ');
+        } else {
+          td.title = PERM_BY_ID[k].name;
+        }
+      });
+    });
+  }
+
+  // ---------- 규칙 ----------
+  var ruleList = document.getElementById('ruleList');
+  function renderRules(result) {
+    ruleList.textContent = '';
+    var hitCount = state.rules.map(function () { return 0; });
+    result.conflicts.forEach(function (c) { hitCount[c.ruleIndex] += 1; });
+    state.rules.forEach(function (r, i) {
+      var li = el('li', { 'data-rule': pairKey(r.a, r.b) });
+      var pair = el('p', { 'class': 'pair' });
+      pair.appendChild(document.createTextNode(PERM_BY_ID[r.a].name));
+      pair.appendChild(el('span', { 'class': 'x', 'aria-hidden': 'true' }, '×'));
+      pair.appendChild(document.createTextNode(PERM_BY_ID[r.b].name + ' '));
+      pair.appendChild(el('span', { 'class': 'hits' + (hitCount[i] ? ' on' : '') }, hitCount[i] + '명 위반'));
+      li.appendChild(pair);
+      li.appendChild(el('p', { 'class': 'rec' }, r.rec));
+      var btn = el('button', { type: 'button', 'class': 'quiet', 'data-remove': String(i),
+        'aria-label': '규칙 삭제: ' + PERM_BY_ID[r.a].name + ' × ' + PERM_BY_ID[r.b].name }, '삭제');
+      li.appendChild(btn);
+      ruleList.appendChild(li);
+    });
+    document.getElementById('ruleCount').textContent = state.rules.length + '개';
+  }
+
+  function fillSelects() {
+    ['ruleA', 'ruleB'].forEach(function (id, j) {
+      var s = document.getElementById(id);
+      s.textContent = '';
+      PERMS.forEach(function (p) { s.appendChild(el('option', { value: p.id }, p.name)); });
+      s.value = PERMS[j === 0 ? 2 : 5].id;
+    });
+  }
+
+  function addRule(a, b, rec) {
+    if (!PERM_BY_ID[a] || !PERM_BY_ID[b]) return '권한을 고르세요.';
+    if (a === b) return '서로 다른 두 권한을 고르세요.';
+    var key = pairKey(a, b);
+    for (var i = 0; i < state.rules.length; i++) {
+      var r = state.rules[i];
+      if (pairKey(r.a, r.b) === key) return '이미 있는 규칙입니다: ' + PERM_BY_ID[r.a].name + ' × ' + PERM_BY_ID[r.b].name;
+    }
+    var text = (rec || '').trim();
+    state.rules.push({ a: a, b: b, rec: text || defaultRec(a, b) });
+    return '';
+  }
+
+  function removeRule(i) {
+    if (i >= 0 && i < state.rules.length) state.rules.splice(i, 1);
+  }
+
+  // ---------- 최소 회수안 ----------
+  var planList = document.getElementById('planList');
+  var MAX_OPTIONS = 4;
+  function permNames(pick) { return pick.map(function (k) { return PERM_BY_ID[k].name; }).join(' + '); }
+
+  function renderPlan(result) {
+    var plan = buildPlan(), total = result.conflicts.length;
+    var sum = plan.reduce(function (s, x) { return s + x.size; }, 0);
+    var lead = document.getElementById('planLead'), next = document.getElementById('nextStep');
+    planList.textContent = '';
+    planList.hidden = !plan.length;
+    document.getElementById('planNote').hidden = !plan.length;
+    if (!state.rules.length) {
+      lead.textContent = '규칙이 있어야 계산합니다';
+      next.textContent = '판정 불가: 충돌 규칙이 0개입니다';
+      return;
+    }
+    if (!plan.length) {
+      lead.textContent = '회수할 권한 없음';
+      next.textContent = '규칙 ' + state.rules.length + '개를 어긴 담당자가 없습니다';
+      return;
+    }
+    next.textContent = '권한 ' + sum + '개를 회수하면 0건';
+    var f = plan[0];
+    lead.textContent = '담당자 ' + f.person.id + '부터: 권한 ' + f.size + '개 회수로 ' + total + '건 → ' + (total - f.conflicts) + '건';
+    plan.forEach(function (x, i) {
+      var li = el('li', { 'data-plan': x.person.id, 'class': i === 0 ? 'first' : '' });
+      li.appendChild(el('span', { 'class': 'plan-who nw' }, personLabel(x.person)));
+      li.appendChild(el('span', { 'class': 'gain' }, x.conflicts + '건 해소'));
+      var box = el('div', { 'class': 'opts' });
+      x.options.slice(0, MAX_OPTIONS).forEach(function (pick, j) {
+        if (j) box.appendChild(el('span', { 'class': 'or' }, '또는'));
+        box.appendChild(el('button', { type: 'button', 'class': 'quiet', 'data-revoke': x.person.id + ':' + pick.join(','),
+          'aria-label': '담당자 ' + x.person.id + ' ' + permNames(pick) + ' 회수' }, permNames(pick) + ' 회수'));
+      });
+      if (x.options.length > MAX_OPTIONS) {
+        box.appendChild(el('span', { 'class': 'or nw' }, '외 ' + (x.options.length - MAX_OPTIONS) + '안'));
+      }
+      li.appendChild(box);
+      planList.appendChild(li);
+    });
+  }
+
+  // ---------- 충돌 목록 ----------
+  var out = document.getElementById('conflictOut');
+  function renderConflicts(result) {
+    out.textContent = '';
+    if (!state.rules.length) {
+      out.appendChild(el('p', { 'class': 'empty', id: 'emptyNote' },
+        '점검 기준이 없습니다. 규칙을 1개 이상 추가하거나 실행 취소를 누르세요.'));
+      return;
+    }
+    if (!result.conflicts.length) {
+      out.appendChild(el('p', { 'class': 'empty', id: 'emptyNote' },
+        '충돌 0건. 규칙 ' + state.rules.length + '개 기준으로 모든 담당자의 권한이 분리되어 있습니다.'));
+      return;
+    }
+    // role을 직접 적어 두어 모바일에서 display:block이 돼도 표로 읽힌다
+    var t = el('table', { id: 'conflictTable', role: 'table', 'aria-labelledby': 'fdTitle' });
+    var thead = el('thead', { role: 'rowgroup' }), hr = el('tr', { role: 'row' });
+    hr.appendChild(el('th', { scope: 'col', role: 'columnheader', 'class': 'num-col' }, '번호'));
+    HEAD.forEach(function (h) { hr.appendChild(el('th', { scope: 'col', role: 'columnheader' }, h)); });
+    thead.appendChild(hr);
+    var tb = el('tbody');
+    result.conflicts.forEach(function (c, i) {
+      var n = result.perPerson[c.person.id];
+      var tr = el('tr', { 'data-person': c.person.id, 'data-pair': pairKey(c.a, c.b) });
+      tr.appendChild(el('td', { 'class': 'num-col' }, String(i + 1)));
+      tr.appendChild(el('td', { 'class': 'nw-cell', 'data-label': '담당자' }, personLabel(c.person)));
+      tr.appendChild(el('td', { 'class': 'nw-cell', 'data-label': '권한 A' }, PERM_BY_ID[c.a].name));
+      tr.appendChild(el('td', { 'class': 'nw-cell', 'data-label': '권한 B' }, PERM_BY_ID[c.b].name));
+      var g = el('td', { 'class': 'nw-cell', 'data-label': '위험 등급' });
+      g.appendChild(el('span', { 'class': gradeClass(n) }, gradeOf(n)));
+      tr.appendChild(g);
+      tr.appendChild(el('td', { 'data-label': '권고 조치' }, c.rec));
+      tr.setAttribute('role', 'row');
+      Array.prototype.forEach.call(tr.children, function (td) { td.setAttribute('role', 'cell'); });
+      tb.appendChild(tr);
+    });
+    tb.setAttribute('role', 'rowgroup');
+    t.appendChild(thead);
+    t.appendChild(tb);
+    out.appendChild(t);
+  }
+
+  function renderSummary(result) {
+    var total = result.conflicts.length;
+    var high = 0, warn = 0, none = 0;
+    state.people.forEach(function (p) {
+      var n = result.perPerson[p.id];
+      if (n >= 2) high++; else if (n === 1) warn++; else none++;
+    });
+    var tn = document.getElementById('totalConflicts');
+    var judged = state.rules.length > 0;
+    tn.textContent = judged ? String(total) : '—';
+    tn.classList.toggle('zero', total === 0);
+    document.getElementById('heroUnit').hidden = !judged;
+    document.getElementById('riskPeople').textContent = judged ? (high + warn) + '명' : '—';
+    document.getElementById('gradeBreak').textContent = !judged ? '등급 산정 안 함' : '높음 ' + high + ' · 주의 ' + warn + ' · 없음 ' + none;
+  }
+
+  var lastResult = null;
+  function update() {
+    lastResult = computeConflicts(state.people, state.rules);
+    updateMatrix(lastResult);
+    renderRules(lastResult);
+    renderConflicts(lastResult);
+    renderSummary(lastResult);
+    renderPlan(lastResult);
+    document.getElementById('copyStatus').textContent = '';
+    // 권한이 바뀌면 이전에 띄운 복사용 표는 낡은 값이므로 닫는다
+    fallback.hidden = true;
+    fallback.value = '';
+    undoBtn.disabled = !history.length;
+    // 규칙이 없으면 판정한 것이 없으므로 빈 표를 '충돌 0건'처럼 내보내지 않는다
+    document.getElementById('copyBtn').disabled = document.getElementById('csvBtn').disabled = !state.rules.length;
+    return lastResult;
+  }
+
+  // ---------- 실행 취소 ----------
+  var fallback = document.getElementById('fallbackText');
+  var undoBtn = document.getElementById('undoBtn');
+  var resetBtn = document.getElementById('resetBtn');
+  var history = [];
+  function remember() {
+    history.push(JSON.stringify(state));
+    if (history.length > 50) history.shift();
+  }
+  function clearRuleError() {
+    document.getElementById('ruleErr').textContent = '';
+    ['ruleA', 'ruleB'].forEach(function (id) { document.getElementById(id).setAttribute('aria-invalid', 'false'); });
+  }
+  undoBtn.addEventListener('click', function () {
+    if (!history.length) return;
+    var prev = JSON.parse(history.pop());
+    state.people = prev.people;
+    state.rules = prev.rules;
+    clearRuleError();
+    buildMatrix();
+    update();
+    if (undoBtn.disabled) resetBtn.focus();
+  });
+
+  // ---------- 이벤트 ----------
+  matrix.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type !== 'checkbox') return;
+    var p = null;
+    state.people.forEach(function (x) { if (x.id === t.getAttribute('data-person')) p = x; });
+    if (!p) return;
+    var k = t.getAttribute('data-perm');
+    remember();
+    if (t.checked) p.perms[k] = true; else delete p.perms[k];
+    update();
+  });
+
+  matrix.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (!t || t.type !== 'checkbox' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var r = 0, c = 0;
+    state.people.forEach(function (x, i) { if (x.id === t.getAttribute('data-person')) r = i; });
+    PERMS.forEach(function (x, i) { if (x.id === t.getAttribute('data-perm')) c = i; });
+    if (e.key === 'ArrowRight') c++;
+    else if (e.key === 'ArrowLeft') c--;
+    else if (e.key === 'ArrowDown') r++;
+    else if (e.key === 'ArrowUp') r--;
+    else if (e.key === 'Home') c = 0;
+    else if (e.key === 'End') c = PERMS.length - 1;
+    else return;
+    e.preventDefault();
+    r = Math.max(0, Math.min(state.people.length - 1, r));
+    c = Math.max(0, Math.min(PERMS.length - 1, c));
+    matrix.querySelector('input[data-person="' + state.people[r].id + '"][data-perm="' + PERMS[c].id + '"]').focus();
+  });
+
+  planList.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-revoke]') : null;
+    if (!b) return;
+    var parts = b.getAttribute('data-revoke').split(':');
+    var p = state.people.filter(function (x) { return x.id === parts[0]; })[0];
+    if (!p) return;
+    remember();
+    parts[1].split(',').forEach(function (k) {
+      delete p.perms[k];
+      matrix.querySelector('input[data-person="' + p.id + '"][data-perm="' + k + '"]').checked = false;
+    });
+    update();
+    (planList.querySelector('button') || undoBtn).focus();
+  });
+
+  ruleList.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-remove]') : null;
+    if (!b) return;
+    var idx = Number(b.getAttribute('data-remove'));
+    remember();
+    removeRule(idx);
+    clearRuleError();
+    update();
+    var left = ruleList.querySelectorAll('button[data-remove]');
+    (left[Math.min(idx, left.length - 1)] || document.getElementById('ruleA')).focus();
+  });
+
+  var form = document.getElementById('ruleForm');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = document.getElementById('ruleA'), b = document.getElementById('ruleB');
+    var rec = document.getElementById('ruleRec');
+    remember();
+    var err = addRule(a.value, b.value, rec.value.slice(0, 100));
+    if (err) history.pop();
+    var errEl = document.getElementById('ruleErr');
+    errEl.textContent = err;
+    a.setAttribute('aria-invalid', err ? 'true' : 'false');
+    b.setAttribute('aria-invalid', err ? 'true' : 'false');
+    if (!err) { rec.value = ''; update(); }
+  });
+  ['ruleA', 'ruleB'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', clearRuleError);
+  });
+
+  resetBtn.addEventListener('click', function () {
+    remember();
+    loadSample();
+    buildMatrix();
+    fillSelects();
+    document.getElementById('ruleRec').value = '';
+    clearRuleError();
+    update();
+  });
+
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    var text = buildTSV(lastResult);
+    var status = document.getElementById('copyStatus');
+    var n = lastResult.conflicts.length;
+    function showFallback() {
+      fallback.hidden = false;
+      fallback.value = text;
+      try { fallback.focus(); fallback.select(); } catch (e2) { /* 무시 */ }
+      status.textContent = '클립보드를 쓸 수 없어 아래 칸에 표를 넣었습니다. 선택된 상태에서 복사하세요.';
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(function () {
+          fallback.hidden = true;
+          status.textContent = '충돌 ' + n + '행 복사됨 (머리글 포함)';
+        }, showFallback);
+      } else {
+        showFallback();
+      }
+    } catch (e) { showFallback(); }
+  });
+
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    var csv = '﻿' + buildCSV(lastResult);
+    var name = 'sod-conflicts-' + todayKST() + '.csv';
+    var a = document.createElement('a');
+    a.download = name;
+    var url = null;
+    try {
+      if (typeof Blob === 'function' && window.URL && typeof URL.createObjectURL === 'function') {
+        url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      }
+    } catch (e) { url = null; }
+    a.href = url || ('data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    try { a.click(); } catch (e) { /* 무시 */ }
+    document.body.removeChild(a);
+    if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    document.getElementById('copyStatus').textContent = name + ' 생성 (' + lastResult.conflicts.length + '행)';
+  });
+
+  // ---------- 시작 ----------
+  document.getElementById('today').textContent = todayKST();
+  document.getElementById('peopleCount').textContent = String(SAMPLE_PEOPLE.length);
+  document.getElementById('permCount').textContent = String(PERMS.length);
+  loadSample();
+  buildMatrix();
+  fillSelects();
+  update();
+
+  window.SoD = {
+    PERMS: PERMS,
+    state: state,
+    computeConflicts: computeConflicts,
+    minRevoke: minRevoke,
+    buildTSV: buildTSV,
+    buildCSV: buildCSV,
+    current: function () { return lastResult; },
+    todayKST: todayKST
+  };
+})();
+</script>
+</body>
+</html>

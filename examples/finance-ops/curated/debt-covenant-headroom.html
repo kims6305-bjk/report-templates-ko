@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차입약정 재무비율 여유액 점검</title>
+<style>
+:root{
+  --bg:#E9ECEC; --pane:#F7F8F8; --ink:#13181B; --mute:#5A6368; --line:#CED4D6; --line2:#DFE3E4;
+  --acc:#0E6B6B; --acc-soft:#D5E7E6; --bad:#B3382F; --bad-soft:#F6E2DF; --good:#17694A; --edge:#7C868B; --field:#FFFFFF;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);word-break:keep-all}
+.t{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar h1{font-size:17px;font-weight:600;margin:0}
+.bar .meta{font-size:14px;color:var(--mute);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;border:1px solid var(--line);padding:1px 6px;border-radius:2px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr) 330px}
+aside.list{border-right:1px solid var(--line);padding:16px 0}
+aside.list h2,.side h2{font-size:14px;font-weight:600;color:var(--mute);margin:0 16px 8px;letter-spacing:0}
+.cv{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:12px 16px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.cv:hover{background:var(--pane)}
+.cv[aria-pressed="true"]{background:var(--pane);border-left-color:var(--acc)}
+.cv .nm{font-weight:600;font-size:15px;display:block}
+.cv .rw{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);margin-top:2px}
+.st{font-size:14px;font-weight:600;white-space:nowrap}
+.st.ok{color:var(--good)} .st.bad{color:var(--bad)} .st.na{color:var(--ink)}
+main{padding:22px 28px;min-width:0}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 48px;padding:24px 24px 22px;border-bottom:1px solid var(--ink)}
+.hero h2{font-size:22px;font-weight:600;line-height:1.35;margin:0 0 14px}
+.hero h2.neg{color:var(--bad)}
+.hero .lbl{font-size:14px;color:var(--mute)}
+.big{font-size:60px;font-weight:600;line-height:1;margin-top:6px}
+.big.long{font-size:36px}
+.big small{font-size:20px;font-weight:500;margin-left:4px}
+.big.neg{color:var(--bad)}
+.hero .bind{font-size:14px;min-width:0}
+.bind h3{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.bind ul{list-style:none;margin:0;padding:0}
+.bind li{border-top:1px solid var(--line);padding:7px 0}
+.ord{display:grid;grid-template-columns:124px minmax(0,1fr) minmax(104px,max-content);gap:12px;align-items:center}
+.ord .t{text-align:right}
+.ord i{display:block;height:6px;background:var(--edge);min-width:2px}
+.ord.first{font-weight:600}
+.ord.first i{background:var(--acc)}
+.bind p{margin:0;padding:8px 0 0;border-top:1px solid var(--line)}
+.scn{font-size:14px;color:var(--mute);margin:12px 0 0}
+.btn{font:inherit;font-size:14px;color:var(--ink);border:1px solid var(--ink);background:transparent;padding:8px 12px;border-radius:2px;cursor:pointer;min-height:40px}
+.btn:hover{color:var(--acc);border-color:var(--acc)}
+.btn[aria-disabled="true"]{color:var(--mute);border-color:var(--line);cursor:default}
+#applyCap{margin-top:14px}
+.err{font-size:13px;line-height:1.4;color:var(--bad)}
+.err:empty,.note:empty{display:none}
+.note{font-size:13px;color:var(--ink);margin:4px 0 0}
+input[aria-invalid="true"]{border-color:var(--bad)}
+.scroll{overflow-x:auto}
+.mini{display:none}
+.sel{margin-top:0}
+.sel h2{font-size:18px;font-weight:600;margin:0 0 2px}
+.sel .def{font-size:14px;color:var(--mute)}
+.gauge{margin:18px 0 6px}
+.gauge svg{width:100%;height:72px;display:block}
+.fields{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0}
+.fields .fld,.base .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fields label{font-size:14px;color:var(--mute)}
+.fields .wide{flex:1 1 220px}
+input,textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:2px;padding:6px 8px;min-height:40px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.scroll:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input.n{width:120px;text-align:right;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:64px;resize:vertical}
+.hist{margin-top:20px}
+.hist svg{width:100%;height:190px;display:block}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--ink)}
+td.bad{color:var(--bad);font-weight:600}
+.side{border-left:1px solid var(--line);padding:16px 0;background:var(--pane)}
+.sl{padding:10px 16px}
+.sl .top{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.exact{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
+.sl output{font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:40px;padding:0;border:0;background:none}
+.base{padding:6px 16px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.base label{font-size:14px;color:var(--mute)}
+.base input{width:100%;text-align:right;font-variant-numeric:tabular-nums}
+.rev{margin:8px 16px 0;border-top:1px solid var(--line);padding-top:12px}
+.rev table td,.rev table th{padding:6px 4px}
+.rev .note{color:var(--mute);margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;padding:16px}
+.foot{font-size:14px;color:var(--mute);margin-top:26px;border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:1100px){
+  .grid{grid-template-columns:230px minmax(0,1fr)}
+  .side{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding-top:0}
+  .mini{display:flex;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:1;background:var(--pane);border-bottom:1px solid var(--ink);padding:10px 16px;margin-bottom:12px;font-size:14px}
+  .mini b{font-weight:600}
+  .hero{gap:20px 32px}
+}
+@media (max-width:720px){
+  .grid,.hero{grid-template-columns:minmax(0,1fr)}
+  .bar{padding:12px 16px}
+  .hero{padding:18px 16px}
+  .hero h2{font-size:20px}
+  aside.list{border-right:0;border-bottom:1px solid var(--line)}
+  .cv{padding:9px 16px}
+  .big{font-size:48px} .big.long{font-size:30px}
+  .ord{grid-template-columns:120px minmax(0,1fr) minmax(88px,max-content);gap:8px}
+  main{padding:18px 16px}
+  th,td{padding:6px 4px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.virtual-data{margin:12px 24px;padding:8px 12px;border:2px solid currentColor;font-size:15px;font-weight:700;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>차입약정 재무비율 여유액 점검</h1>
+  <div class="meta"><span class="tag">가상 샘플 4건</span><span class="t">단위 억원</span><span>기준일 <span class="t" id="asOf">2026-12-31</span></span></div>
+</div>
+<p class="virtual-data" role="note">가상 데이터 · 약정, 대주, 재무수치는 모두 지어낸 값입니다</p>
+<section class="hero" aria-label="판정">
+  <div>
+    <div aria-live="polite">
+      <h2 id="verdict"></h2>
+      <div class="lbl">위반 없이 더 빌릴 수 있는 금액</div>
+      <div class="big t" id="bigHead">0<small>억원</small></div>
+    </div>
+    <button type="button" class="btn" id="applyCap">이 금액을 빌린 상태로 보기</button>
+    <p class="scn" id="scnTxt"></p>
+  </div>
+  <div class="bind" id="bindTxt"></div>
+</section>
+<div class="grid">
+  <aside class="list" aria-label="약정 목록">
+    <h2>약정</h2>
+    <div id="cvList"></div>
+  </aside>
+  <main>
+    <section class="sel" aria-labelledby="selName">
+      <h2 id="selName"></h2>
+      <div class="def" id="selDef"></div>
+      <div class="def" id="selCalc"></div>
+      <div class="gauge" id="gauge"></div>
+      <div class="fields">
+        <div class="fld"><label for="limIn" id="limLbl">기준값</label><input class="n" id="limIn" inputmode="decimal" autocomplete="off" aria-describedby="e_limIn"><span class="err" id="e_limIn"></span></div>
+        <div class="fld"><label for="dateIn">측정일</label><input type="date" id="dateIn"></div>
+        <div class="fld wide"><label for="memoIn">만기·금리 인상 조건 메모</label><textarea id="memoIn"></textarea></div>
+      </div>
+      <div class="hist">
+        <div class="def">측정일별 이력 · 마지막 값은 시나리오 · 과거 값도 지금 기준값으로 판정</div>
+        <div id="chart"></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="측정일별 이력 표"><table id="histTable"></table></div>
+      </div>
+    </section>
+    <p class="foot">약정 4건과 재무수치는 가상 샘플이며 실제 계약 조건이 아닙니다. 새로 빌린 돈은 투자에 쓰여 현금으로 남지 않고, 상환은 보유 현금이 아닌 다른 재원으로 한다고 가정합니다. 메모에 적은 가산금리 조건은 계산에 넣지 않습니다. 입력값은 브라우저 밖으로 나가지 않습니다. 자금을 집행하기 전에 계약서 원문의 비율 정의와 최신 수치를 대조하십시오.</p>
+  </main>
+  <aside class="side" aria-label="시나리오와 기준 재무수치">
+    <div class="mini" id="mini" aria-hidden="true"></div>
+    <h2>시나리오</h2>
+    <div class="sl"><div class="top"><label for="sRev">매출 변동</label><output id="oRev" for="sRev" class="t"></output></div><input type="range" id="sRev" min="-30" max="20" step="1"></div>
+    <div class="sl"><div class="top"><label for="sEb">EBITDA 추가 변동</label><output id="oEb" for="sEb" class="t"></output></div><input type="range" id="sEb" min="-50" max="30" step="1"></div>
+    <div class="sl"><div class="top"><label for="sDebt">차입금 증감</label><output id="oDebt" for="sDebt" class="t"></output></div><input type="range" id="sDebt" min="-600" max="1600" step="10">
+      <div class="exact"><label for="nDebt">직접 입력 (억원)</label><input class="n" id="nDebt" inputmode="text" autocomplete="off" aria-describedby="e_nDebt debtNote"></div>
+      <span class="err" id="e_nDebt"></span><p class="note" id="debtNote"></p></div>
+    <div class="sl"><div class="top"><label for="sRate">금리 변동</label><output id="oRate" for="sRate" class="t"></output></div><input type="range" id="sRate" min="-100" max="300" step="25"><p class="note" id="rateNote"></p></div>
+    <h2 style="margin-top:12px">기준 재무수치</h2>
+    <div class="base">
+      <div class="fld"><label for="bRev">매출</label><input id="bRev" inputmode="decimal" autocomplete="off" aria-describedby="e_bRev"><span class="err" id="e_bRev"></span></div>
+      <div class="fld"><label for="bEb">EBITDA</label><input id="bEb" inputmode="text" autocomplete="off" aria-describedby="e_bEb"><span class="err" id="e_bEb"></span></div>
+      <div class="fld"><label for="bCm">공헌이익률 %</label><input id="bCm" inputmode="text" autocomplete="off" aria-describedby="e_bCm"><span class="err" id="e_bCm"></span></div>
+      <div class="fld"><label for="bDebt">차입금</label><input id="bDebt" inputmode="decimal" autocomplete="off" aria-describedby="e_bDebt"><span class="err" id="e_bDebt"></span></div>
+      <div class="fld"><label for="bCash">현금</label><input id="bCash" inputmode="decimal" autocomplete="off" aria-describedby="e_bCash"><span class="err" id="e_bCash"></span></div>
+      <div class="fld"><label for="bRate">평균금리 %</label><input id="bRate" inputmode="decimal" autocomplete="off" aria-describedby="e_bRate"><span class="err" id="e_bRate"></span></div>
+      <div class="fld"><label for="bLiab">총부채</label><input id="bLiab" inputmode="decimal" autocomplete="off" aria-describedby="e_bLiab"><span class="err" id="e_bLiab"></span></div>
+      <div class="fld"><label for="bEq">자기자본</label><input id="bEq" inputmode="text" autocomplete="off" aria-describedby="e_bEq"><span class="err" id="e_bEq"></span></div>
+    </div>
+    <p class="note" id="liabNote" style="margin:0 16px 8px"></p>
+    <div class="rev">
+      <h2 style="margin:0 0 4px">위반까지 역산</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="위반까지 역산 표"><table id="revTable"></table></div>
+      <p class="note">0.1억원 아래는 내림합니다. 음수는 준수하려면 갚거나 늘려야 할 금액, ‘없음’은 상환만으로 풀 수 없는 위반입니다.</p>
+    </div>
+    <div class="acts"><button type="button" class="btn" id="csv">점검 결과 CSV 저장</button><button type="button" class="btn" id="reset">샘플로 되돌리기</button></div>
+  </aside>
+</div>
+<script>
+"use strict";
+function sample(){
+  return {
+    base:{rev:4800,eb:620,cm:25,debt:1850,cash:320,rate:4.6,liab:3400,eq:2050},
+    sc:{rev:0,eb:0,debt:0,rate:0},
+    sel:0,
+    cov:[
+      {id:"lev",name:"순차입금/EBITDA",unit:"배",dir:"max",limit:3.5,date:"2026-12-31",lender:"신디케이트론 A",memo:"2029-06 만기. 3.0배 초과 시 가산금리 +25bp",
+        hist:[["2025-12",2.41],["2026-03",2.38],["2026-06",2.55],["2026-09",2.47]]},
+      {id:"icr",name:"이자보상배율",unit:"배",dir:"min",limit:3.0,date:"2026-12-31",lender:"사모사채 B",memo:"2028-03 만기. 위반 시 기한이익 상실 협의",
+        hist:[["2025-12",8.6],["2026-03",8.2],["2026-06",7.7],["2026-09",7.9]]},
+      {id:"dr",name:"부채비율",unit:"%",dir:"max",limit:200,date:"2026-12-31",lender:"시설자금 C",memo:"2030-12 만기. 분기 말 연결 기준",
+        hist:[["2025-12",171],["2026-03",168],["2026-06",172],["2026-09",169]]},
+      {id:"meb",name:"최소 EBITDA",unit:"억원",dir:"min",limit:450,date:"2026-12-31",lender:"운영자금 D",memo:"2027-09 만기. 연환산 기준, 직전 4분기 합",
+        hist:[["2025-12",585],["2026-03",598],["2026-06",603],["2026-09",611]]}
+    ]
+  };
+}
+/* 시나리오 반영 재무수치. 미입력은 NaN으로 흘려 보내고 0으로 바꾸지 않는다 */
+function scenario(s){
+  var b=s.base, c=s.sc;
+  var dRev=b.rev*c.rev/100;
+  var eb=b.eb+Math.abs(b.eb)*c.eb/100+dRev*b.cm/100;
+  var add=c.debt<0?Math.max(c.debt,-b.debt):c.debt;            /* 상환은 차입금 잔액까지 */
+  var debt=b.debt+add;
+  var rate=Math.max(0,b.rate+c.rate/100)/100;
+  return {rev:b.rev+dRev,eb:snap(eb,b.eb),add:add,debt:debt,cash:b.cash,rate:rate,interest:debt*rate,liab:b.liab+add,eq:b.eq};
+}
+/* 소수 오차로 생긴 티끌만 0으로 본다 */
+function snap(x,scale){ return Math.abs(x)<=1e-9*Math.max(1,Math.abs(scale)||0)?0:x; }
+function ratio(id,f){
+  if(id==="lev") return f.eb>0?(f.debt-f.cash)/f.eb:f.eb<=0?Infinity:NaN;
+  if(id==="icr") return f.interest>0?f.eb/f.interest:NaN;
+  if(id==="dr") return f.eq>0?f.liab/f.eq*100:f.eq<=0?Infinity:NaN;
+  if(id==="meb") return f.eb;
+}
+/* 판정과 여유액을 같은 식(slack)에서 뽑는다.
+   state: ok 준수 | bad 위반 | unk 판정 불가(이자 0) | miss 입력 확인
+   debt·eb: 숫자 | null 이 약정과 무관 | "none" 차입·상환으로 풀 수 없음 | "unk" 정할 수 없음 | NaN 미입력 */
+function headroom(cv,f){
+  var L=cv.limit, need={lev:[f.eb,f.debt,f.cash],icr:[f.eb,f.debt,f.rate],dr:[f.liab,f.eq],meb:[f.eb]}[cv.id];
+  if(!(L>0||(cv.id==="meb"&&L===0))||!need.every(isFinite)) return {state:"miss",debt:cv.id==="meb"?null:NaN,eb:cv.id==="dr"?null:NaN};
+  var k, net=f.debt-f.cash;
+  if(cv.id==="lev"){
+    var eh=f.eb-Math.max(0,net/L);
+    if(f.eb<=0) return {state:"bad",debt:"none",eb:eh};
+    k=snap(L*f.eb-net,L*f.eb);
+    return {state:k<0?"bad":"ok",debt:-k>f.debt?"none":k,eb:snap(eh,f.eb)};
+  }
+  if(cv.id==="icr"){
+    if(f.interest<=0) return {state:"unk",debt:f.rate>0?(f.eb>0?f.eb/(L*f.rate)-f.debt:"none"):"unk",eb:"unk"};
+    k=snap(f.eb-L*f.interest,f.eb);
+    return {state:k<0?"bad":"ok",debt:f.eb>0?k/(L*f.rate):"none",eb:k};
+  }
+  if(cv.id==="dr"){
+    if(f.eq<=0) return {state:"bad",debt:"none",eb:null};
+    k=snap(L*f.eq/100-f.liab,f.liab);
+    return {state:k<0?"bad":"ok",debt:-k>f.debt?"none":k,eb:null};
+  }
+  k=snap(f.eb-L,L);
+  return {state:k<0?"bad":"ok",debt:null,eb:k};
+}
+/* 0.1억원 단위 내림: 여유는 작게, 부족액은 크게 */
+function floor1(v){ var n=v*10; return Math.floor(n+1e-9*Math.max(1,Math.abs(n)))/10+0; }
+function evaluate(s){
+  var f=scenario(s);
+  var rows=s.cov.map(function(cv){
+    var h=headroom(cv,f);
+    return {cv:cv,value:h.state==="miss"?NaN:ratio(cv.id,f),state:h.state,ok:h.state==="ok",head:h};
+  });
+  var by=function(k){return rows.filter(function(r){return typeof r.head[k]==="number"&&isFinite(r.head[k])}).sort(function(a,b){return a.head[k]-b.head[k]})};
+  var st=function(x){return rows.filter(function(r){return r.state===x})};
+  var order=by("debt"), ebOrder=by("eb"), bad=st("bad"), miss=st("miss");
+  var cap=bad.length?0:miss.length||!order.length?NaN:Math.max(0,floor1(order[0].head.debt));
+  return {f:f,rows:rows,order:order,bad:bad,miss:miss,unk:st("unk"),cap:cap,
+    bind:order.filter(function(r){return Math.abs(r.head.debt-order[0].head.debt)<1e-6}),bindEb:ebOrder[0]};
+}
+/* 숫자 읽기: {v} 또는 {err} */
+function parseNum(raw,lo,hi){
+  var t=String(raw).trim().replace(/[−–]/g,"-");
+  if(t==="") return {v:NaN,err:"미입력"};
+  if(!/^[+-]?(\d{1,3}(,\d{3})+(\.\d*)?|\d+\.?\d*|\.\d+)$/.test(t)) return {v:NaN,err:"숫자가 아닙니다"};
+  var n=+t.replace(/,/g,"");
+  if(lo!=null&&n<lo) return {v:NaN,err:lo===0?"음수는 쓸 수 없습니다":lo.toLocaleString("ko-KR")+" 이상"};
+  if(hi!=null&&n>hi) return {v:NaN,err:hi.toLocaleString("ko-KR")+" 이하"};
+  return {v:n+0,err:""};
+}
+function niceTicks(lo,hi,n){
+  var span=hi-lo||1, step=Math.pow(10,Math.floor(Math.log10(span/n))), err=span/n/step;
+  if(err>=7.5)step*=10;else if(err>=3.5)step*=5;else if(err>=1.5)step*=2;
+  var t=[],a=Math.floor(lo/step)*step;for(var x=a;x<=hi+step*0.5;x+=step)t.push(+x.toFixed(10)+0);return t;
+}
+if(typeof module!=="undefined") module.exports={sample:sample,scenario:scenario,ratio:ratio,headroom:headroom,evaluate:evaluate,niceTicks:niceTicks,floor1:floor1,parseNum:parseNum};
+
+if(typeof document!=="undefined"){
+  var S=sample(), $=function(i){return document.getElementById(i)};
+  var STATE={ok:"준수",bad:"위반",unk:"판정 불가",miss:"입력 확인"}, CLS={ok:"ok",bad:"bad",unk:"na",miss:"bad"};
+  var JOSA={lev:"가",icr:"이",dr:"이",meb:"가"}, EUL={lev:"를",icr:"을",dr:"을",meb:"를"};
+  function neg(t){return t.replace("-","−")}
+  function num(v,min,max){return neg((Object.is(+v.toFixed(max),-0)?0:v).toLocaleString("ko-KR",{minimumFractionDigits:min,maximumFractionDigits:max}))}
+  function unit(u){return u==="억원"?"억":u}
+  function fl(v,u){return isFinite(v)?num(v,u==="배"?2:0,4)+unit(u):"미입력"}
+  /* 반올림 때문에 기준과 같아 보이면 달라질 때까지 자릿수를 늘린다 */
+  function fv(v,u,L){
+    var d=u==="배"?2:0;
+    if(L!=null) while(d<6&&Math.abs(v-L)>1e-9*Math.max(1,L)&&+v.toFixed(d)===+L.toFixed(d)) d++;
+    return num(v,d,d)+unit(u);
+  }
+  function val(r){
+    if(r.state==="miss") return "—";
+    if(r.state==="unk") return "이자 0";
+    if(!isFinite(r.value)) return r.cv.id==="dr"?"자본잠식":"EBITDA 0 이하";
+    return fv(r.value,r.cv.unit,r.cv.limit);
+  }
+  function money(v){return v===null?"—":v==="none"?"없음":v==="unk"?"판정 불가":isFinite(v)?num(floor1(v),1,1):"입력 확인"}
+  function amt(v){return num(v,0,1)}
+  function sign(v,u,d){return (v>0?"+":"")+num(v,0,d||0)+u}
+  function lim(cv){return fl(cv.limit,cv.unit)+(cv.dir==="max"?" 이하":" 이상")}
+  function T(t){return '<span class="t">'+t+'</span>'}
+  function put(id,html){var e=$(id);if(e._h!==html){e._h=html;e.innerHTML=html}}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  var MAX=1e8;
+  var baseKeys={bRev:["rev",0,MAX,"매출"],bEb:["eb",-MAX,MAX,"EBITDA"],bCm:["cm",-100,100,"공헌이익률"],bDebt:["debt",0,MAX,"차입금"],bCash:["cash",0,MAX,"현금"],bRate:["rate",0,100,"평균금리"],bLiab:["liab",0,MAX,"총부채"],bEq:["eq",-MAX,MAX,"자기자본"]};
+  var errs={};
+  function mark(id,msg){errs[id]=msg;$("e_"+id).textContent=msg;if(msg)$(id).setAttribute("aria-invalid","true");else $(id).removeAttribute("aria-invalid")}
+  function fillInputs(){
+    Object.keys(baseKeys).forEach(function(k){$(k).value=S.base[baseKeys[k][0]];mark(k,"")});
+    $("sRev").value=S.sc.rev;$("sEb").value=S.sc.eb;$("sRate").value=S.sc.rate;fillDebt();fillCov();
+  }
+  function fillDebt(){$("sDebt").value=S.sc.debt;$("nDebt").value=S.sc.debt;mark("nDebt","")}
+  function fillCov(){
+    var cv=S.cov[S.sel];$("limIn").value=cv.raw!=null?cv.raw:cv.limit;$("dateIn").value=cv.date;$("memoIn").value=cv.memo;
+    $("limLbl").textContent="기준값 ("+cv.unit+")";mark("limIn",cv.raw!=null?parseLim(cv.raw).err:"");
+  }
+  function parseLim(raw){var p=parseNum(raw,0,MAX);if(p.v===0&&S.cov[S.sel].id!=="meb")return {v:NaN,err:"0보다 커야 합니다"};return p}
+  function width(id){return Math.max(240,Math.round($(id).clientWidth||640))}
+  function dec(t){var s=t.length>1?Math.abs(t[1]-t[0]):1;return Math.max(0,Math.min(6,-Math.floor(Math.log10(s)+1e-9)))}
+  function tl(t,ticks,u){var d=dec(ticks);if(u==="배")d=Math.max(1,d);return num(t,d,d)}
+  function txt(x,y,a,t,c,w){return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="12" text-anchor="'+a+'" fill="var(--'+c+')"'+(w?' font-weight="600"':'')+' style="font-variant-numeric:tabular-nums">'+t+'</text>'}
+  function gaugeSvg(r){
+    var cv=r.cv;
+    if(!isFinite(cv.limit)) return "";
+    var has=isFinite(r.value), v=has?r.value:0, W=width("gauge");
+    var top=Math.max(cv.limit*1.6,v*1.1)||1, ticks=niceTicks(0,top,Math.max(2,Math.min(5,Math.floor(W/(num(top,0,0).length*8+28))))), hi=ticks[ticks.length-1];
+    var x=function(a){return 12+(W-24)*Math.max(0,Math.min(a,hi))/hi}, lx=x(cv.limit), half=(fl(cv.limit,cv.unit).length*7.5+30)/2;
+    var s='<svg viewBox="0 0 '+W+' 72" role="img" aria-label="'+cv.name+' 현재 '+val(r)+', 기준 '+lim(cv)+'">';
+    s+='<rect x="12" y="26" width="'+(W-24)+'" height="14" fill="var(--line2)"/>';
+    s+=cv.dir==="max"?'<rect x="'+lx+'" y="26" width="'+(x(hi)-lx)+'" height="14" fill="var(--bad-soft)"/>':'<rect x="12" y="26" width="'+(lx-12)+'" height="14" fill="var(--bad-soft)"/>';
+    if(has) s+='<rect x="12" y="29" width="'+(x(v)-12)+'" height="8" fill="var(--'+(r.state==="bad"?"bad":"acc")+')"/>';
+    s+='<line x1="'+lx+'" x2="'+lx+'" y1="18" y2="46" stroke="var(--ink)" stroke-width="2"/>'+txt(Math.max(half,Math.min(W-half,lx)),13,"middle","기준 "+fl(cv.limit,cv.unit),"ink");
+    ticks.forEach(function(t,i){s+=txt(i===0?12:i===ticks.length-1?W-12:x(t),62,i===0?"start":i===ticks.length-1?"end":"middle",tl(t,ticks,cv.unit),"mute")});
+    return s+'</svg>';
+  }
+  function chartSvg(r){
+    var cv=r.cv, has=isFinite(r.value), pts=cv.hist.map(function(h){return [h[0],h[1]]}).concat([["현재",has?r.value:NaN]]);
+    var vals=pts.map(function(p){return p[1]}).concat([cv.limit]).filter(isFinite);
+    var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals), pad=(hi-lo)*0.15||1;
+    var ticks=niceTicks(lo>=0?Math.max(0,lo-pad):lo-pad,hi+pad,4); lo=ticks[0]; hi=ticks[ticks.length-1];
+    var lab=val(r), W=width("chart"), H=190, T0=16, B=26;
+    var L=Math.max.apply(null,ticks.map(function(t){return tl(t,ticks,cv.unit).length}))*7+14, R=Math.max(44,Math.min(96,lab.length*8+10));
+    L=Math.max(L,30);
+    var X=function(i){return L+(W-L-R)*i/(pts.length-1)}, Y=function(v){return T0+(H-T0-B)*(1-(v-lo)/(hi-lo))};
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cv.name+' 측정일별 추이, 현재 '+lab+'">';
+    ticks.forEach(function(t){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="var(--line)"/>'+txt(L-6,Y(t)+4,"end",tl(t,ticks,cv.unit),"mute")});
+    var ly=isFinite(cv.limit)?Y(cv.limit):null, vy=has?Y(r.value):H/2;
+    if(ly!==null) s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+ly+'" y2="'+ly+'" stroke="var(--ink)" stroke-dasharray="4 3"/>';
+    /* 기준 글자와 마지막 값이 겹치면 값을 16px 떼어 놓는다 */
+    if(ly!==null&&Math.abs(vy-ly)<16) vy=vy<=ly&&ly-16>=10||ly+16>H-B?ly-16:ly+16;
+    if(ly!==null) s+=txt(W-R+6,ly+4,"start","기준","mute");
+    s+='<path d="'+pts.filter(function(p){return isFinite(p[1])}).map(function(p,i){return (i?"L":"M")+X(i).toFixed(1)+" "+Y(p[1]).toFixed(1)}).join(" ")+'" fill="none" stroke="var(--acc)" stroke-width="2"/>';
+    pts.forEach(function(p,i){s+=txt(X(i),H-8,"middle",p[0],"mute")});
+    s+=has?txt(W-R+6,vy+4,"start",lab,r.state==="bad"?"bad":"ink",1):txt(W-R-4,T0+2,"end","현재: "+lab,"ink",1);
+    return s+'</svg>';
+  }
+  function calc(r,f){
+    var n=function(v){return num(v,0,2)};
+    if(r.state==="miss") return "";
+    return {lev:"(차입금 "+n(f.debt)+" − 현금 "+n(f.cash)+") ÷ EBITDA "+n(f.eb),
+      icr:"EBITDA "+n(f.eb)+" ÷ 이자 "+n(f.interest)+" (차입금 "+n(f.debt)+" × "+num(f.rate*100,0,3)+"%)",
+      dr:"총부채 "+n(f.liab)+" ÷ 자기자본 "+n(f.eq),
+      meb:"기준 EBITDA에 매출·EBITDA 변동을 더한 값"}[r.cv.id];
+  }
+  /* 위반 한 건을 푸는 데 필요한 금액 */
+  function cure(r,f){
+    var a=[],d=r.head.debt,e=r.head.eb;
+    if(typeof d==="number") a.push(T(amt(-floor1(d))+"억원")+" 상환");
+    if(typeof e==="number") a.push(e<0?"EBITDA "+T(amt(-floor1(e))+"억원")+" 증가":"EBITDA 흑자 전환");
+    if(!a.length) return f.eq<=0?"자기자본이 0 이하라 상환만으로 풀 수 없음":"차입금을 모두 갚아도 기준을 넘음";
+    return "준수하려면 "+a.join(" 또는 ");
+  }
+  function names(rs){return rs.map(function(r){return r.cv.name}).join(", ")}
+  function missList(){
+    var a=Object.keys(baseKeys).filter(function(k){return errs[k]}).map(function(k){return baseKeys[k][3]});
+    if(errs.nDebt) a.push("차입금 증감");
+    S.cov.forEach(function(c){if(!isFinite(c.limit))a.push(c.name+" 기준값")});
+    return a.join(", ");
+  }
+  function renderHero(E){
+    var v,html="",cap=E.cap,last=E.bind.length?E.bind[E.bind.length-1].cv.id:"";
+    if(E.bad.length){
+      v=E.bad.length===1?E.bad[0].cv.name+EUL[E.bad[0].cv.id]+" 이미 위반했습니다":E.bad.length+"건을 이미 위반했습니다: "+names(E.bad);
+      html='<h3>위반한 약정</h3><ul>'+E.bad.map(function(r){return '<li><b>'+r.cv.name+'</b> '+T(val(r))+' · 기준 '+T(lim(r.cv))+'<br>'+cure(r,E.f)+'</li>'}).join("")+'</ul>';
+    }else if(E.miss.length){
+      v="입력을 고치면 계산합니다";
+    }else{
+      v=cap>0?"더 빌리면 "+names(E.bind)+JOSA[last]+" 가장 먼저 위반됩니다":names(E.bind)+JOSA[last]+" 한도에 닿아 더 빌릴 수 없습니다";
+      var mx=E.order[E.order.length-1].head.debt;
+      html='<h3>차입을 늘릴 때 걸리는 순서</h3><ul>'+E.order.map(function(r){return '<li class="ord'+(E.bind.indexOf(r)>=0?" first":"")+'"><span>'+r.cv.name+'</span><i style="width:'+(mx>0?(r.head.debt/mx*100).toFixed(1):0)+'%"></i>'+T(amt(floor1(r.head.debt))+"억원")+'</li>'}).join("")+'</ul>';
+      var e=floor1(E.bindEb.head.eb);
+      html+='<p>'+(e>0?'차입이 그대로면 EBITDA 감소는 '+T(amt(e)+"억원")+'까지 버팁니다. 더 줄면 '+E.bindEb.cv.name+' 위반입니다.':'EBITDA가 조금만 줄어도 '+E.bindEb.cv.name+' 위반입니다.')+'</p>';
+    }
+    if(E.miss.length) html+='<p class="err">확인할 입력: '+missList()+'</p>';
+    if(E.unk.length) html+='<p>지금은 이자비용이 0이라 이자보상배율을 판정하지 않았습니다. 무이자일 때의 처리는 계약서 조항을 따르십시오.</p>';
+    put("verdict",v);$("verdict").className=E.bad.length?"neg":"";
+    var c=isFinite(cap)?amt(cap):"—";
+    put("bigHead",c+(isFinite(cap)?'<small>억원</small>':""));
+    $("bigHead").className="big t"+(E.bad.length?" neg":"")+(c.length>7?" long":"");
+    $("applyCap").setAttribute("aria-disabled",cap>0?"false":"true");
+    put("bindTxt",html);
+    var s=S.sc,a=[];
+    if(s.rev)a.push("매출 "+T(sign(s.rev,"%")));if(s.eb)a.push("EBITDA "+T(sign(s.eb,"%")));
+    if(E.f.add)a.push("차입금 "+T(sign(E.f.add,"억원",1)));if(s.rate)a.push("금리 "+T(sign(s.rate,"bp")));
+    put("scnTxt",a.length?"시나리오 반영: "+a.join(" · "):"시나리오 변동 없음");
+    put("mini",'<span>추가 차입 <b class="t">'+c+(isFinite(cap)?"억원":"")+'</b></span><span>'+(E.bad.length?'<b class="st bad">위반 '+E.bad.length+'건</b>':E.miss.length?"입력 확인":E.bind[0].cv.name)+'</span>');
+  }
+  function drawCharts(sel){put("gauge",gaugeSvg(sel));put("chart",chartSvg(sel))}
+  $("cvList").innerHTML=S.cov.map(function(c,i){return '<button type="button" class="cv" data-i="'+i+'"><span class="nm">'+c.name+'</span><span class="rw"><span class="t"></span><span class="st"></span></span></button>'}).join("");
+  var cvBtns=$("cvList").querySelectorAll(".cv"), lastE;
+  function render(){
+    var E=lastE=evaluate(S), sel=E.rows[S.sel], f=E.f;
+    /* 버튼은 다시 만들지 않는다: 키보드 포커스 유지 */
+    E.rows.forEach(function(r,i){
+      var b=cvBtns[i],t=b.querySelector(".t"),s=b.querySelector(".st");
+      b.setAttribute("aria-pressed",String(i===S.sel));
+      t.textContent=val(r)+" / "+(r.cv.dir==="max"?"≤ ":"≥ ")+fl(r.cv.limit,r.cv.unit);
+      s.textContent=STATE[r.state];s.className="st "+CLS[r.state];
+    });
+    renderHero(E);
+    $("selName").textContent=sel.cv.name+" · "+sel.cv.lender;
+    put("selDef",'현재 <b class="t">'+val(sel)+'</b> · 기준 '+T(lim(sel.cv))+' · <span class="st '+CLS[sel.state]+'">'+STATE[sel.state]+'</span>');
+    $("selCalc").textContent=calc(sel,f);
+    drawCharts(sel);
+    var row=function(d,v,st){return '<tr><td>'+d+'</td><td>'+v+'</td><td>'+fl(sel.cv.limit,sel.cv.unit)+'</td><td class="'+(st==="bad"||st==="miss"?"bad":"")+'">'+STATE[st]+'</td></tr>'};
+    put("histTable",'<thead><tr><th scope="col">측정일</th><th scope="col">값</th><th scope="col">기준</th><th scope="col">판정</th></tr></thead><tbody>'+sel.cv.hist.map(function(x){
+      var L=sel.cv.limit;return row(x[0],fv(x[1],sel.cv.unit,isFinite(L)?L:null),!isFinite(L)?"miss":(sel.cv.dir==="max"?x[1]<=L:x[1]>=L)?"ok":"bad");
+    }).join("")+row(esc(sel.cv.date||"측정일 미입력")+" 시나리오",val(sel),sel.state)+'</tbody>');
+    var cell=function(v){return '<td class="'+(v==="none"||v<0||v!==v?"bad":"")+'">'+money(v)+'</td>'};
+    put("revTable",'<thead><tr><th scope="col">약정</th><th scope="col">차입 여유</th><th scope="col">EBITDA 여유</th></tr></thead><tbody>'+E.rows.map(function(r){return '<tr><td>'+r.cv.name+'</td>'+cell(r.head.debt)+(r.state==="bad"&&r.head.eb===0?'<td class="bad">흑자 전환</td>':cell(r.head.eb))+'</tr>'}).join("")+'</tbody>');
+    $("oRev").textContent=sign(S.sc.rev,"%");
+    $("oEb").textContent=sign(S.sc.eb,"%");
+    $("oDebt").textContent=isFinite(f.add)?sign(f.add,"억원",1):"입력 확인";
+    $("oRate").textContent=sign(S.sc.rate,"bp");
+    $("sDebt").setAttribute("aria-valuetext",$("oDebt").textContent);
+    put("debtNote",S.sc.debt<f.add?"차입금 잔액 "+T(amt(S.base.debt)+"억원")+"까지만 상환으로 계산합니다.":"");
+    put("rateNote",S.base.rate+S.sc.rate/100<0?"금리가 0% 밑으로 내려가 0%로 계산합니다.":"");
+    put("liabNote",S.base.liab<S.base.debt?"총부채가 차입금보다 작습니다. 총부채에는 차입금이 들어 있어야 합니다.":"");
+    $("asOf").textContent=sel.cv.date||"미입력";
+  }
+  $("cvList").addEventListener("click",function(e){var b=e.target.closest(".cv");if(!b)return;S.sel=+b.dataset.i;fillCov();render();});
+  [["sRev","rev"],["sEb","eb"],["sRate","rate"]].forEach(function(p){$(p[0]).addEventListener("input",function(e){S.sc[p[1]]=+e.target.value;render();})});
+  function setDebt(v){S.sc.debt=v;fillDebt();render()}
+  $("sDebt").addEventListener("input",function(e){setDebt(Math.max(+e.target.value,isFinite(S.base.debt)?-S.base.debt:-Infinity)+0)});
+  $("nDebt").addEventListener("input",function(e){var p=parseNum(e.target.value,-MAX,MAX);mark("nDebt",p.err);S.sc.debt=p.v;if(!p.err)$("sDebt").value=p.v;render()});
+  $("applyCap").addEventListener("click",function(){if(lastE.cap>0)setDebt(+(lastE.f.add+lastE.cap).toFixed(4))});
+  Object.keys(baseKeys).forEach(function(k){$(k).addEventListener("input",function(e){var d=baseKeys[k],p=parseNum(e.target.value,d[1],d[2]);mark(k,p.err);S.base[d[0]]=p.v;render()})});
+  $("limIn").addEventListener("input",function(e){var p=parseLim(e.target.value),cv=S.cov[S.sel];mark("limIn",p.err);cv.raw=e.target.value;cv.limit=p.v;render()});
+  $("dateIn").addEventListener("input",function(e){S.cov[S.sel].date=e.target.value;render();});
+  $("memoIn").addEventListener("input",function(e){S.cov[S.sel].memo=e.target.value;});
+  function csvText(){
+    /* 수식으로 읽힐 글자로 시작하는 메모는 작은따옴표를 붙인다 */
+    var q=function(v){if(typeof v==="number")return isFinite(v)?String(+v.toFixed(6)+0):"";v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+    var h=function(v){return typeof v==="number"&&isFinite(v)?floor1(v):v===null?"해당 없음":money(v)};
+    var E=lastE,b=S.base,out=[["구분","가상 샘플 기반 약정 점검"],["추가 차입 가능액(억원)",isFinite(E.cap)?E.cap:"입력 확인"],[],["약정","대주","측정일","현재값","단위","조건","기준값","판정","차입 여유(억원)","EBITDA 여유(억원)","메모"]];
+    E.rows.forEach(function(r){out.push([r.cv.name,r.cv.lender,r.cv.date||"미입력",isFinite(r.value)?r.value:val(r),r.cv.unit,r.cv.dir==="max"?"이하":"이상",isFinite(r.cv.limit)?r.cv.limit:"미입력",STATE[r.state],h(r.head.debt),h(r.head.eb),r.cv.memo])});
+    out.push([],["기준 재무수치","값"]);
+    Object.keys(baseKeys).forEach(function(k){var v=b[baseKeys[k][0]];out.push([$(k).labels&&$(k).labels[0]?$(k).labels[0].textContent:baseKeys[k][3],isFinite(v)?v:"입력 확인"])});
+    out.push([],["시나리오","값"],["매출 변동 %",S.sc.rev],["EBITDA 추가 변동 %",S.sc.eb],["차입금 증감(억원)",isFinite(E.f.add)?E.f.add:"입력 확인"],["금리 변동 bp",S.sc.rate]);
+    return "\ufeff"+out.map(function(r){return r.map(q).join(",")}).join("\r\n");
+  }
+  $("csv").addEventListener("click",function(){
+    var u=URL.createObjectURL(new Blob([csvText()],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
+    a.href=u;a.download="차입약정-점검결과.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+  });
+  $("reset").onclick=function(){S=sample();fillInputs();render();};
+  fillInputs();render();
+  if(typeof ResizeObserver!=="undefined"){var lastW=0;new ResizeObserver(function(){var w=$("gauge").clientWidth;if(w!==lastW){lastW=w;drawCharts(lastE.rows[S.sel])}}).observe($("gauge"));}
+}
+</script>
+</body>
+</html>

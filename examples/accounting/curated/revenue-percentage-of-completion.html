@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>진행률 수익인식 계산기</title>
+<style>
+:root{
+  --concrete:#c7c6c1;
+  --slab:#d6d5d0;
+  --steel:#3a3a38;
+  --ink:#111110;
+  --rule:#1b1b1a;
+  --faint:#8d8c87;
+  --yellow:#f2c230;
+  --loss:#9f1f18;
+  --paper:#efeee9;
+  --on-ink:#f1f0ea;
+  --on-ink-2:#bdbcb6;
+  --track:#2c2c2a;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--concrete);
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.5;
+  word-break:keep-all;overflow-wrap:break-word;
+  font-variant-numeric:tabular-nums;
+}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+@media (max-width:560px){.wrap{padding:20px 12px 48px}}
+
+header.top{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-bottom:6px solid var(--ink);padding-bottom:10px;margin-bottom:24px;
+}
+h1{
+  margin:0;font-size:clamp(26px,4vw,40px);font-weight:900;letter-spacing:-.045em;line-height:1.05;
+}
+.tag{
+  font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--loss);
+  border:2px solid var(--ink);padding:3px 8px;background:var(--slab);white-space:nowrap;
+}
+.sub{margin:6px 0 0;font-size:14px;color:var(--steel);font-weight:600}
+
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;align-items:start}
+.grid > *{min-width:0}
+@media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+h2{
+  margin:0 0 12px;font-size:18px;font-weight:900;letter-spacing:-.02em;
+  display:flex;align-items:center;gap:8px;
+}
+h2 .no{background:var(--ink);color:var(--concrete);padding:1px 7px;font-size:12px;letter-spacing:0}
+
+/* inputs */
+form.inputs{background:var(--slab);border:2px solid var(--ink);padding:16px 16px 8px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:14px;font-weight:800;margin-bottom:4px}
+.field .hint{display:block;font-size:12px;color:var(--steel);font-weight:500;margin-top:4px}
+.field .err{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--loss)}
+.field .err:empty{display:none}
+.inbox{display:flex;align-items:stretch;border:2px solid var(--ink);background:var(--paper)}
+.inbox input{
+  flex:1;min-width:0;border:0;background:transparent;padding:9px 10px;
+  font:inherit;font-size:17px;font-weight:700;text-align:right;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.inbox input:focus{outline:none}
+.inbox:focus-within{background:var(--yellow);outline:3px solid var(--ink);outline-offset:0}
+.inbox.bad{border-color:var(--loss)}
+.inbox .unit{padding:9px 10px;font-size:13px;font-weight:700;border-left:2px solid var(--ink);background:var(--slab);white-space:nowrap}
+.divider{border-top:2px solid var(--faint);margin:16px 0 12px;padding-top:12px;font-size:13px;font-weight:800;color:var(--steel)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.mini{display:none}
+@media (max-width:960px){
+  .mini{
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;position:sticky;top:0;z-index:1;
+    margin:0 -16px 12px;padding:8px 16px;background:var(--ink);color:var(--on-ink);font-size:14px;font-weight:700;
+  }
+}
+button{
+  font:inherit;font-size:13px;font-weight:800;border:2px solid var(--ink);background:transparent;color:var(--ink);
+  padding:8px 12px;min-height:44px;cursor:pointer;
+}
+button:hover{background:var(--ink);color:var(--concrete)}
+button:focus-visible,.tablewrap:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{border-color:var(--faint);color:var(--steel);cursor:not-allowed}
+button:disabled:hover{background:transparent;color:var(--steel)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+
+/* hero */
+.hero{border:2px solid var(--ink);background:var(--ink);color:var(--on-ink);padding:20px}
+.hero .lab{font-size:14px;font-weight:700;color:var(--on-ink-2)}
+.big{
+  font-size:clamp(64px,10vw,124px);font-weight:900;letter-spacing:-.06em;line-height:1;margin:4px 0 12px;
+  white-space:nowrap;
+}
+.big small{font-size:.42em;letter-spacing:-.02em;margin-left:4px}
+.bar{height:24px;background:var(--track);border:2px solid var(--on-ink);position:relative}
+.bar i{display:block;height:100%;background:var(--yellow);width:0}
+.bar b{position:absolute;top:0;bottom:0;width:2px;background:var(--on-ink);opacity:.35}
+.barscale{display:flex;justify-content:space-between;font-size:12px;color:var(--on-ink-2);margin-top:4px;font-weight:700}
+.heroline{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--faint);font-size:14px;color:var(--on-ink-2);container-type:inline-size}
+.heroline b{display:block;color:var(--on-ink);font-weight:900;font-size:clamp(20px,8cqi,36px);line-height:1.2;letter-spacing:-.04em}
+
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0;border:2px solid var(--ink);border-top:0}
+.loss:not([hidden]) + .pair{margin-top:12px;border-top:2px solid var(--ink)}
+@media (max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}}
+.fig{padding:16px;background:var(--slab);container-type:inline-size}
+.fig + .fig{border-left:2px solid var(--ink)}
+@media (max-width:560px){.fig + .fig{border-left:0;border-top:2px solid var(--ink)}}
+.fig .lab{font-size:14px;font-weight:700;min-height:28px}
+.fig .val{font-size:clamp(16px,9cqi,24px);font-weight:900;letter-spacing:-.04em;margin-top:4px;white-space:nowrap}
+.fig .note{font-size:13px;color:var(--steel);margin-top:4px}
+.verdict{
+  display:inline-block;background:var(--yellow);color:var(--ink);font-weight:900;font-size:14px;
+  padding:0 8px;border:2px solid var(--ink);letter-spacing:-.01em;
+}
+.verdict.zero{background:transparent}
+
+.loss{
+  margin-top:12px;border:3px solid var(--loss);background:var(--paper);padding:12px 16px;font-size:14px;container-type:inline-size;
+}
+.loss p{margin:0}
+.loss b{color:var(--loss)}
+.loss .prov{font-size:clamp(18px,9cqi,28px);font-weight:900;letter-spacing:-.04em;line-height:1.3;margin:4px 0;white-space:nowrap}
+[hidden]{display:none!important}
+
+/* compare */
+.compare{margin-top:24px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);background:var(--slab)}
+@media (max-width:560px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.cmp > div{padding:12px 16px}
+.cmp > div + div:not(.catch){border-left:2px solid var(--ink)}
+@media (max-width:560px){.cmp > div + div:not(.catch){border-left:0;border-top:2px solid var(--ink)}}
+.cmp .h{font-size:14px;font-weight:800;margin-bottom:4px}
+.cmp dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:14px}
+.cmp dt{color:var(--steel)}
+.cmp dd{margin:0;text-align:right;font-weight:800;white-space:nowrap}
+.cmp .catch{grid-column:1/-1;border-left:0;border-top:2px solid var(--ink)}
+.cmp .catch .v{font-size:20px;font-weight:900;letter-spacing:-.04em;white-space:nowrap}
+.cmp .catch .n{font-size:13px;color:var(--steel);margin-top:4px}
+
+/* steps */
+.steps{margin-top:32px}
+.tablewrap{overflow-x:auto;border:2px solid var(--ink);background:var(--slab)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+.steps table{min-width:880px}
+.journal{margin-top:32px}
+.journal table{min-width:600px}
+.journal td.f{color:var(--ink);font-size:14px}
+.sec{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-bottom:12px}
+.sec h2{margin:0}
+thead th{
+  background:var(--ink);color:var(--on-ink);text-align:left;font-weight:700;font-size:13px;padding:8px 12px;white-space:nowrap;
+}
+tbody td{padding:8px 12px;border-top:1px solid var(--faint);vertical-align:top}
+tbody tr:first-child td{border-top:0}
+td.k{font-weight:700;white-space:nowrap;width:1%}
+td.f{color:var(--steel);font-size:14px}
+td.s{font-size:14px}
+td.r{text-align:right;font-weight:800;white-space:nowrap;width:1%}
+tr.mark td.r span{background:var(--yellow);padding:1px 6px;border:2px solid var(--ink)}
+.foot{margin-top:20px;font-size:13px;color:var(--steel);border-top:2px solid var(--ink);padding-top:12px}
+@media (max-width:960px){.inbox input{padding:12px 8px}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:none;font-size:12px}
+  .wrap{padding:0;max-width:none}
+  .btnrow,.tools,.mini,.field .hint{display:none}
+  .grid{grid-template-columns:230px minmax(0,1fr);gap:12px}
+  form.inputs,.fig,.cmp,.tablewrap,.loss,.inbox{background:none}
+  .hero,.hero .lab,.heroline,.heroline b,.barscale{background:none;color:var(--ink)}
+  .big{font-size:56px}
+  .bar{background:none;border-color:var(--ink)}
+  .bar i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  thead th{background:none;color:var(--ink);border-bottom:2px solid var(--ink)}
+  .tablewrap{overflow:visible}
+  .steps table,.journal table{min-width:0;font-size:11px}
+  td.f,td.s,.journal td.f{font-size:11px}
+  .hero,.pair,.loss,.cmp,tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>진행률 수익인식 계산기</h1>
+      <p class="sub">원가기준 투입법 · 결산 조정액 검토용</p>
+    </div>
+    <span class="tag">가상 데이터 · 예시 계약 2건</span>
+  </header>
+
+  <div class="grid">
+    <form class="inputs" id="f" autocomplete="off" onsubmit="return false">
+      <h2><span class="no">01</span>계약 입력</h2>
+      <div class="mini" aria-hidden="true"><span class="num" id="miniPct"></span><span class="num" id="miniRev"></span></div>
+      <div class="field">
+        <label for="contract">총계약금액</label>
+        <div class="inbox"><input id="contract" type="text" inputmode="numeric" aria-describedby="contract-hint contract-err"><span class="unit">원</span></div>
+        <p class="err" id="contract-err" role="alert"></p>
+        <span class="hint" id="contract-hint">모든 칸에 12억 5,000만처럼 한글 단위를 입력하거나 붙여 넣을 수 있습니다</span>
+      </div>
+      <div class="field">
+        <label for="estNew">예정총원가 (당기말 추정)</label>
+        <div class="inbox"><input id="estNew" type="text" inputmode="numeric" aria-describedby="estNew-err"><span class="unit">원</span></div>
+        <p class="err" id="estNew-err" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="cost">누적발생원가</label>
+        <div class="inbox"><input id="cost" type="text" inputmode="numeric" aria-describedby="cost-hint cost-err"><span class="unit">원</span></div>
+        <p class="err" id="cost-err" role="alert"></p>
+        <span class="hint" id="cost-hint">착공일부터 당기말까지 발생한 계약원가 합계. 계약가격에 반영되지 않은 예상 밖의 낭비(재료원가·노무원가 등)처럼 수행 정도를 나타내지 못하는 원가는 넣지 말고, 예정총원가에서도 함께 뺍니다(1115호 B19).</span>
+      </div>
+      <div class="field">
+        <label for="prevRev">전기말 누적수익</label>
+        <div class="inbox"><input id="prevRev" type="text" inputmode="numeric" aria-describedby="prevRev-err"><span class="unit">원</span></div>
+        <p class="err" id="prevRev-err" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="billed">기청구액 (누적)</label>
+        <div class="inbox"><input id="billed" type="text" inputmode="numeric" aria-describedby="billed-err"><span class="unit">원</span></div>
+        <p class="err" id="billed-err" role="alert"></p>
+      </div>
+
+      <div class="divider">예정총원가 변경 비교</div>
+      <div class="field">
+        <label for="estOld">변경 전 예정총원가</label>
+        <div class="inbox"><input id="estOld" type="text" inputmode="numeric" aria-describedby="estOld-hint estOld-err"><span class="unit">원</span></div>
+        <p class="err" id="estOld-err" role="alert"></p>
+        <span class="hint" id="estOld-hint">변경이 없으면 비워 두거나 당기말 추정과 같은 금액을 넣으세요</span>
+      </div>
+      <div class="divider">손실계약</div>
+      <div class="field">
+        <label for="prevProv">전기말 손실충당부채</label>
+        <div class="inbox"><input id="prevProv" type="text" inputmode="numeric" aria-describedby="prevProv-err"><span class="unit">원</span></div>
+        <p class="err" id="prevProv-err" role="alert"></p>
+      </div>
+      <div class="btnrow">
+        <button type="button" id="reset">샘플 값으로</button>
+        <button type="button" id="sampleLoss">손실계약 샘플</button>
+        <button type="button" id="clear">모두 지우기</button>
+      </div>
+    </form>
+
+    <section aria-label="계산 결과">
+      <div class="hero">
+        <div class="lab">진행률 · 누적발생원가 ÷ 예정총원가</div>
+        <div class="big num" id="pct">0<small>%</small></div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="진행률" id="barwrap"><i id="bar"></i><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b></div>
+        <div class="barscale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        <p class="heroline" id="heroline"></p>
+      </div>
+      <div class="loss" id="loss" hidden></div>
+      <div class="pair">
+        <div class="fig">
+          <div class="lab">누적수익</div>
+          <div class="val num" id="cumRev">0원</div>
+          <div class="note" id="cumNote"></div>
+        </div>
+        <div class="fig">
+          <div class="lab">청구 대비 판정 <span class="verdict" id="verdict">-</span></div>
+          <div class="val num" id="caVal">0원</div>
+          <div class="note" id="caNote"></div>
+        </div>
+      </div>
+      <div class="compare">
+        <h2><span class="no">02</span>예정총원가 변경 비교</h2>
+        <div class="cmp">
+          <div>
+            <div class="h">변경 전 추정</div>
+            <dl>
+              <dt>예정총원가</dt><dd id="oEst">-</dd>
+              <dt>진행률</dt><dd id="oPct">-</dd>
+              <dt>누적수익</dt><dd id="oRev">-</dd>
+            </dl>
+          </div>
+          <div>
+            <div class="h">변경 후 추정</div>
+            <dl>
+              <dt>예정총원가</dt><dd id="nEst">-</dd>
+              <dt>진행률</dt><dd id="nPct">-</dd>
+              <dt>누적수익</dt><dd id="nRev">-</dd>
+            </dl>
+          </div>
+          <div class="catch">
+            <div class="h">누적효과 (변경 후 − 변경 전)</div>
+            <div class="v" id="catchV">0원</div>
+            <div class="n" id="catchN"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="journal" aria-labelledby="jh">
+    <div class="sec">
+      <h2 id="jh"><span class="no">03</span>결산 분개 초안</h2>
+      <div class="tools">
+        <button type="button" id="csv">CSV 저장</button>
+        <button type="button" id="print">인쇄</button>
+      </div>
+    </div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="결산 분개 초안 표">
+      <table>
+        <thead><tr><th scope="col">구분</th><th scope="col">차변</th><th scope="col">대변</th><th scope="col" style="text-align:right">금액</th></tr></thead>
+        <tbody id="journal"></tbody>
+      </table>
+    </div>
+    <p class="foot">당기 발생원가와 청구 분개는 이미 끝났다고 보고, 청구액은 계약자산·계약부채에서 대체한 것으로 계산합니다. 계정명은 회사 계정과목에 맞춰 바꿔 씁니다.</p>
+  </section>
+
+  <section class="steps">
+    <h2><span class="no">04</span>계산 과정</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="계산 과정 표">
+      <table>
+        <thead><tr><th scope="col">단계</th><th scope="col">산식</th><th scope="col">대입</th><th scope="col" style="text-align:right">결과</th></tr></thead>
+        <tbody id="steps"></tbody>
+      </table>
+    </div>
+    <p class="foot">원 단위 미만은 반올림합니다. 수익은 반올림하기 전 진행률로 계산하므로, 표시된 진행률을 곱한 값과 차이가 날 수 있습니다. 진행률은 100%를 넘지 않게 자릅니다. 손실충당부채는 계약을 끝까지 이행한다고 보고 계산합니다. 회피 불가능한 원가는 이행원가와, 이행하지 못할 때 지급할 보상금·위약금 중 적은 금액입니다. 보상금·위약금이 남은 손실보다 작으면 그 금액으로 바꿔야 합니다(제1037호 문단 68). <strong>2026-12-24 기준, 신고 전 원문 확인.</strong> 근거는 K-IFRS 제1115호·제1037호·제1008호이고, 민간 사이트에 실린 전문과 대조했습니다. 2026-01-01 뒤의 개정 여부는 확인하지 못했습니다. 참고용이며 회계처리 판단을 대신하지 않습니다.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SAMPLE = {
+    contract: 1200000000,
+    estNew:    960000000,
+    estOld:    900000000,
+    cost:      540000000,
+    prevRev:   420000000,
+    billed:    600000000,
+    prevProv:          0
+  };
+  var SAMPLE_LOSS = {
+    contract: 1200000000,
+    estNew:   1300000000,
+    estOld:   1150000000,
+    cost:      650000000,
+    prevRev:   420000000,
+    billed:    550000000,
+    prevProv:          0
+  };
+
+  function progress(cost, est){
+    if (!(est > 0)) return 0;
+    var p = cost / est;
+    if (p < 0) p = 0;
+    return p > 1 ? 1 : p;
+  }
+
+  /* a × b ÷ c 를 정수로 계산해 마지막에 한 번만 반올림한다 */
+  function mulDiv(a, b, c){ a = BigInt(a); b = BigInt(b); c = BigInt(c); return Number((2n * a * b + c) / (2n * c)); }
+
+  function calc(v){
+    var pNew = progress(v.cost, v.estNew);
+    var estOld = v.estOld > 0 ? v.estOld : v.estNew;
+    var pOld = progress(v.cost, estOld);
+    var cumRev = v.estNew > 0 ? mulDiv(v.contract, Math.min(v.cost, v.estNew), v.estNew) : 0;
+    var cumRevOld = estOld > 0 ? mulDiv(v.contract, Math.min(v.cost, estOld), estOld) : 0;
+    var periodRev = cumRev - v.prevRev;
+    var diff = cumRev - v.billed;
+    var position = diff > 0 ? "asset" : (diff < 0 ? "liability" : "none");
+    /* 이미 쓴 원가가 추정을 넘었으면 실제 원가가 최소 총원가다 */
+    var estLoss = Math.max(v.estNew, v.cost);
+    var lossAmt = Math.max(0, estLoss - v.contract);
+    /* 남은 손실 = 총예상손실 - 지금까지 손익에 들어간 손실(누적원가 - 누적수익) */
+    var recognized = v.cost - cumRev;
+    var provision = lossAmt > 0 ? Math.max(0, lossAmt - recognized) : 0;
+    return {
+      pct: pNew,
+      capped: v.estNew > 0 && v.cost > v.estNew,
+      cumRev: cumRev,
+      periodRev: periodRev,
+      position: position,
+      positionAmt: Math.abs(diff),
+      pctOld: pOld,
+      estOld: estOld,
+      cumRevOld: cumRevOld,
+      catchUp: cumRev - cumRevOld,
+      estChanged: estOld !== v.estNew,
+      loss: lossAmt > 0,
+      lossAmt: lossAmt,
+      estLoss: estLoss,
+      recognized: recognized,
+      provision: provision,
+      provChange: provision - (v.prevProv || 0)
+    };
+  }
+
+  /* 숫자, 쉼표, 원, 조·억·만 단위만 받는다. 반환: {value} | {error} | {empty:true} */
+  function parseAmount(s){
+    var t = String(s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 65248); })
+      .replace(/[\s,，]/g, "").replace(/원$/, "");
+    if (t === "") return { empty: true, value: 0 };
+    if (/^[-−–△▲(]/.test(t)) return { error: "0원 이상으로 입력하세요" };
+    var m = /^(?:(\d+(?:\.\d+)?)조)?(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)만)?(\d+(?:\.\d+)?)?$/.exec(t);
+    if (!m) return { error: "숫자로 입력하세요. 예: 1,200,000,000 또는 12억" };
+    var x = Math.round((+m[1] || 0) * 1e12 + (+m[2] || 0) * 1e8 + (+m[3] || 0) * 1e4 + (+m[4] || 0));
+    if (x > 999999999999999) return { error: "999조 원까지 입력할 수 있습니다" };
+    return { value: x };
+  }
+
+  var api = { calc: calc, progress: progress, SAMPLE: SAMPLE, SAMPLE_LOSS: SAMPLE_LOSS, parseAmount: parseAmount };
+  if (typeof module !== "undefined" && module.exports) { module.exports = api; }
+  if (typeof document === "undefined") return;
+
+  /* ---------- UI ---------- */
+  var KEYS = ["contract","estNew","cost","prevRev","billed","estOld","prevProv"];
+  /* 빈칸을 0원으로 넘기지 않는다. 변경 전 예정총원가만 비워 둘 수 있다 */
+  var NEED = { contract: "총계약금액", estNew: "예정총원가", cost: "누적발생원가", prevRev: "전기말 누적수익", billed: "기청구액", prevProv: "전기말 손실충당부채" };
+  var POSITIVE = { contract: 1, estNew: 1, estOld: 1 };
+  var last = null;
+  var el = function(id){ return document.getElementById(id); };
+  var nf = new Intl.NumberFormat("ko-KR");
+
+  function won(n){ return nf.format(Math.round(n)) + "원"; }
+  function signed(n){ return (n > 0 ? "+" : n < 0 ? "−" : "") + nf.format(Math.abs(Math.round(n))) + "원"; }
+  /* 100% 미만인데 반올림으로 100.00%가 되면 99.99%로 적는다 */
+  function pctNum(p){ var t = (p * 100).toFixed(2); return p < 1 && t === "100.00" ? "99.99" : t; }
+  function pct(p){ return pctNum(p) + "%"; }
+  function read(){
+    var v = {}, bad = [], missing = [];
+    KEYS.forEach(function(k){
+      var a = parseAmount(el(k).value), input = el(k);
+      if (!a.error && !a.empty && a.value === 0 && POSITIVE[k]) a = { error: "0보다 큰 금액을 입력하세요" };
+      if (a.error) bad.push(k);
+      else if (a.empty && NEED[k]) missing.push(NEED[k]);
+      if (el(k + "-err").textContent !== (a.error || "")) el(k + "-err").textContent = a.error || "";
+      input.parentNode.classList.toggle("bad", !!a.error);
+      if (a.error) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+      v[k] = a.value || 0;
+    });
+    return { v: v, bad: bad, missing: missing };
+  }
+  function fill(obj){
+    KEYS.forEach(function(k){ el(k).value = obj[k] === undefined ? "" : nf.format(obj[k]); });
+  }
+  function esc(s){ return String(s).replace(/[&<>]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }); }
+  function n(s){ return '<span class="num">' + esc(s) + '</span>'; }
+
+  /* 입력이 틀렸거나 모자라면 앞선 결과를 남기지 않고 모두 비운다 */
+  function blank(msg){
+    last = null;
+    el("pct").textContent = "—";
+    el("bar").style.width = "0%";
+    el("barwrap").removeAttribute("aria-valuenow");
+    el("barwrap").setAttribute("aria-valuetext", "계산 전");
+    el("heroline").textContent = msg;
+    ["cumRev","caVal","oEst","oPct","oRev","nEst","nPct","nRev","catchV"].forEach(function(id){ el(id).textContent = "—"; });
+    ["cumNote","caNote","catchN","steps","journal","miniRev"].forEach(function(id){ el(id).textContent = ""; });
+    el("miniPct").textContent = "계산 전";
+    el("verdict").textContent = "계산 전";
+    el("verdict").className = "verdict zero";
+    el("loss").hidden = true; el("loss").textContent = "";
+    ["steps","journal"].forEach(function(id){ el(id).innerHTML = '<tr><td colspan="4">입력을 마치면 표시됩니다</td></tr>'; });
+    el("csv").disabled = el("print").disabled = true;
+  }
+
+  function journals(r){
+    var out = [];
+    var ca = "계약자산·계약부채", rev = "계약수익", exp = "손실충당부채전입액", prov = "손실충당부채";
+    if (r.periodRev !== 0) out.push(r.periodRev > 0
+      ? ["당기 수익 인식", ca, rev, r.periodRev] : ["누적수익 감소분 취소", rev, ca, -r.periodRev]);
+    if (r.provChange !== 0) out.push(r.provChange > 0
+      ? ["손실충당부채 전입", exp, prov, r.provChange] : ["손실충당부채 환입·사용", prov, exp, -r.provChange]);
+    return out;
+  }
+
+  function render(){
+    var inp = read();
+    if (inp.bad.length) return blank("표시된 입력칸을 고치면 다시 계산합니다");
+    if (inp.missing.length) return blank("빈칸을 채우면 계산합니다(없으면 0): " + inp.missing.join(", "));
+    var v = inp.v;
+    var r = calc(v);
+    var posLabel = r.position === "asset" ? "계약자산" : r.position === "liability" ? "계약부채" : "잔액 없음";
+
+    var p100 = pctNum(r.pct);
+    el("pct").innerHTML = esc(p100) + "<small>%</small>";
+    el("bar").style.width = p100 + "%";
+    el("barwrap").setAttribute("aria-valuenow", p100);
+    el("barwrap").removeAttribute("aria-valuetext");
+    el("heroline").innerHTML = "당기 인식 수익 <b>" + n(signed(r.periodRev)) + "</b>" +
+      (r.capped ? "누적원가가 예정총원가를 " + n(won(v.cost - v.estNew)) + " 넘어 100%로 자름. 예정총원가를 다시 추정해야 합니다."
+        : r.periodRev < 0 ? "전기말까지 인식한 수익이 당기말 누적수익보다 많음" : "");
+    el("miniPct").textContent = "진행률 " + pct(r.pct);
+    el("miniRev").textContent = "당기 " + signed(r.periodRev);
+
+    el("cumRev").textContent = won(r.cumRev);
+    el("cumNote").innerHTML = n(won(v.contract)) + " × " + n(pct(r.pct));
+
+    var vd = el("verdict");
+    vd.textContent = posLabel;
+    vd.className = "verdict" + (r.position === "none" ? " zero" : "");
+    el("caVal").textContent = won(r.positionAmt);
+    el("caNote").innerHTML = r.position === "asset"
+      ? "누적수익이 청구액 " + n(won(v.billed)) + "보다 많음"
+      : r.position === "liability"
+        ? "청구액 " + n(won(v.billed)) + "이 누적수익보다 많음"
+        : "청구액과 누적수익이 같음";
+
+    var loss = el("loss");
+    if (r.loss) {
+      loss.hidden = false;
+      loss.innerHTML = "<p><b>손실계약</b> · " + (r.capped ? "누적발생원가" : "예정총원가") + "가 총계약금액보다 " + n(won(r.lossAmt)) +
+        " 많습니다. 당기말 손실충당부채</p>" +
+        '<p class="prov">' + esc(won(r.provision)) + "</p><p>" +
+        (r.provision > 0 ? "남은 공사·용역에서 날 손실입니다. " : "손실이 이미 모두 손익에 들어가 남은 금액이 없습니다. ") +
+        "전기말 잔액 대비 " + n(signed(r.provChange)) + "</p>";
+    } else { loss.hidden = true; loss.textContent = ""; }
+
+    el("oEst").textContent = won(r.estOld);
+    el("oPct").textContent = pct(r.pctOld);
+    el("oRev").textContent = won(r.cumRevOld);
+    el("nEst").textContent = won(v.estNew);
+    el("nPct").textContent = pct(r.pct);
+    el("nRev").textContent = won(r.cumRev);
+    el("catchV").textContent = signed(r.catchUp);
+    el("catchN").textContent = r.estChanged
+      ? "진행률 변경은 회계추정치의 변경으로 보아 전기를 소급 재작성하지 않고, 누적 조정분을 변경한 기간의 수익에 반영(제1115호 문단 43, 제1008호 문단 36)"
+      : "예정총원가 변경 없음";
+
+    var rows = [
+      ["진행률", "누적발생원가 ÷ 예정총원가 (최대 100%)",
+        n(won(v.cost)) + " ÷ " + n(won(v.estNew)) + (r.capped ? " → 100%로 자름" : ""),
+        pct(r.pct), false],
+      ["누적수익", "총계약금액 × 진행률",
+        n(won(v.contract)) + " × " + n(pct(r.pct)), won(r.cumRev), false],
+      ["당기 인식 수익", "누적수익 − 전기말 누적수익",
+        n(won(r.cumRev)) + " − " + n(won(v.prevRev)), signed(r.periodRev), false],
+      [posLabel, "누적수익 − 기청구액 (＋면 계약자산, −면 계약부채)",
+        n(won(r.cumRev)) + " − " + n(won(v.billed)) + " = " + n(signed(r.cumRev - v.billed)),
+        won(r.positionAmt), r.position !== "none"],
+      ["변경 전 누적수익", "총계약금액 × (누적발생원가 ÷ 변경 전 예정총원가)",
+        n(won(v.contract)) + " × (" + n(won(v.cost)) + " ÷ " + n(won(r.estOld)) + ") = " + n(won(v.contract)) + " × " + n(pct(r.pctOld)),
+        won(r.cumRevOld), false],
+      ["누적효과", "변경 후 누적수익 − 변경 전 누적수익",
+        n(won(r.cumRev)) + " − " + n(won(r.cumRevOld)), signed(r.catchUp), false],
+      ["손실계약 여부", r.capped ? "누적발생원가 > 총계약금액 ? (예정총원가를 넘어 실제 원가로 비교)" : "예정총원가 > 총계약금액 ?",
+        n(won(r.estLoss)) + (r.loss ? " > " : " ≤ ") + n(won(v.contract)),
+        r.loss ? "손실 " + won(r.lossAmt) : "해당 없음", false],
+      ["당기말 손실충당부채", "총예상손실 − (누적발생원가 − 누적수익)",
+        r.loss ? n(won(r.lossAmt)) + " − (" + n(won(v.cost)) + " − " + n(won(r.cumRev)) + ")" : "손실계약이 아니므로 0원",
+        won(r.provision), false],
+      ["충당부채 당기 변동", "당기말 − 전기말 손실충당부채",
+        n(won(r.provision)) + " − " + n(won(v.prevProv)), signed(r.provChange), false]
+    ];
+    el("steps").innerHTML = rows.map(function(row, i){
+      return '<tr' + (row[4] ? ' class="mark"' : '') + '>' +
+        '<td class="k">' + (i + 1) + '. ' + esc(row[0]) + '</td>' +
+        '<td class="f">' + esc(row[1]) + '</td>' +
+        '<td class="s">' + row[2] + '</td>' +
+        '<td class="r"><span>' + esc(row[3]) + '</span></td></tr>';
+    }).join("");
+
+    var js = journals(r);
+    el("journal").innerHTML = js.length ? js.map(function(j){
+      return '<tr><td class="k">' + esc(j[0]) + '</td><td class="f">' + esc(j[1]) + '</td><td class="f">' + esc(j[2]) +
+        '</td><td class="r">' + esc(won(j[3])) + '</td></tr>';
+    }).join("") : '<tr><td colspan="4">당기에 반영할 금액이 없습니다</td></tr>';
+    last = { v: v, r: r, posLabel: posLabel, js: js };
+    el("csv").disabled = el("print").disabled = false;
+  }
+
+  function csvText(d){
+    var v = d.v, r = d.r;
+    var rows = [["구분","항목","값","단위"]];
+    var add = function(a, b, c, u){ rows.push([a, b, c, u || "원"]); };
+    add("입력","총계약금액",v.contract); add("입력","예정총원가(당기말 추정)",v.estNew); add("입력","누적발생원가",v.cost);
+    add("입력","전기말 누적수익",v.prevRev); add("입력","기청구액(누적)",v.billed);
+    add("입력","변경 전 예정총원가",r.estOld); add("입력","전기말 손실충당부채",v.prevProv);
+    add("결과","진행률",(r.pct * 100).toFixed(4),"%"); add("결과","누적수익",r.cumRev); add("결과","당기 인식 수익",r.periodRev);
+    add("결과",d.posLabel,r.positionAmt);
+    add("결과","변경 전 진행률",(r.pctOld * 100).toFixed(4),"%"); add("결과","변경 전 누적수익",r.cumRevOld); add("결과","누적효과",r.catchUp);
+    add("결과","총예상손실",r.lossAmt); add("결과","당기말 손실충당부채",r.provision); add("결과","충당부채 당기 변동",r.provChange);
+    d.js.forEach(function(j){ add("분개", j[0] + ": (차) " + j[1] + " / (대) " + j[2], j[3]); });
+    return "\uFEFF" + rows.map(function(a){
+      return a.map(function(c){ c = String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(",");
+    }).join("\r\n") + "\r\n";
+  }
+
+  KEYS.forEach(function(k){
+    var input = el(k);
+    /* 한글 조합 중에는 오류를 띄우지 않는다 */
+    input.addEventListener("input", function(e){ if (!e.isComposing) render(); });
+    input.addEventListener("compositionend", render);
+    input.addEventListener("blur", function(){
+      var a = parseAmount(input.value);
+      if (!a.error) input.value = a.empty ? "" : nf.format(a.value);
+    });
+  });
+  el("reset").addEventListener("click", function(){ fill(SAMPLE); render(); });
+  el("sampleLoss").addEventListener("click", function(){ fill(SAMPLE_LOSS); render(); });
+  el("csv").addEventListener("click", function(){
+    if (!last) return;
+    var url = URL.createObjectURL(new Blob([csvText(last)], { type: "text/csv;charset=utf-8" }));
+    var a = document.createElement("a");
+    a.href = url; a.download = "진행률_수익인식.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  });
+  el("print").addEventListener("click", function(){ if (last) window.print(); });
+  el("clear").addEventListener("click", function(){ fill({}); render(); });
+
+  fill(SAMPLE);
+  render();
+  window.__revcalc = api;
+})();
+</script>
+</body>
+</html>

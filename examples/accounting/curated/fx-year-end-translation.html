@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>외화채권·채무 기말 환산 손익 계산기 (K-IFRS 1021)</title>
+<style>
+:root{
+  --paper:#F5F4F0; --sheet:#FCFCFA; --ink:#1B1B1A; --ink-2:#45443F; --muted:#64625B;
+  --rule:#D8D6CF; --rule-2:#E7E5DF; --acc:#1F4E8C; --acc-soft:#E3EAF3;
+  --good:#1D6B47; --bad:#A6302A; --bad-soft:#F7E7E4;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all}
+.num,td,th{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 64px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-0.01em}
+.top p{margin:0;font-size:13px;color:var(--muted)}
+.demo{display:inline-block;margin-right:6px;padding:1px 8px;border:1px solid var(--bad);color:var(--bad)}
+/* 환율 띠 */
+.rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:1px solid var(--rule);margin-top:0}
+.rates .f{padding:12px 16px 12px 0}
+.rates .f+.f{padding-left:16px;border-left:1px solid var(--rule-2)}
+label{display:block;font-size:13px;color:var(--ink-2);font-weight:600;margin-bottom:5px}
+input,select{font:inherit;color:var(--ink);padding:8px 10px;border:1px solid #9C9A92;border-radius:3px;background:#fff;min-height:40px;width:100%}
+input[type=number]{text-align:right}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[aria-invalid="true"]{border-color:var(--bad);background:var(--bad-soft)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+/* 핵심 숫자 */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0;margin-top:22px;border-bottom:1px solid var(--rule)}
+.hero .main{padding:0 28px 20px 0;border-right:1px solid var(--rule)}
+.hero .lab{margin:0;font-size:14px;color:var(--ink-2)}
+.hero .big{margin:2px 0 4px;font-size:54px;line-height:1.08;font-weight:700;letter-spacing:-0.02em;white-space:nowrap}
+.hero .big small{font-size:20px;font-weight:600;margin-left:4px;color:var(--ink-2)}
+.hero .why{margin:0;font-size:14px;color:var(--ink-2)}
+.hero dl{margin:0;padding:0 0 16px 24px;display:grid;grid-template-columns:1fr auto;gap:0}
+.hero dt,.hero dd{margin:0;padding:8px 0;border-bottom:1px solid var(--rule-2);font-size:14px}
+.hero dt{color:var(--ink-2)}
+.hero dd{text-align:right;font-weight:600;white-space:nowrap}
+.hero dl > :nth-last-child(-n+2){border-bottom:0}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+/* 섹션 */
+section.blk{margin-top:30px}
+h2{margin:0 0 10px;font-size:16px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font-size:13px;font-weight:400;color:var(--muted)}
+.tbl{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--rule-2);text-align:right;white-space:nowrap}
+th{font-size:13px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--ink);background:var(--sheet);position:sticky;top:0}
+td.l,th.l{text-align:left}
+td.w{white-space:normal;min-width:150px}
+tfoot td{font-weight:700;border-top:1px solid var(--ink);border-bottom:0}
+tr.err td{background:var(--bad-soft)}
+tr.err td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+#items td{padding:4px}
+#items input,#items select{min-width:84px;min-height:36px;padding:5px 7px}
+#items input[data-k="name"]{min-width:150px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+button{font:inherit;font-size:14px;min-height:40px;padding:8px 14px;border-radius:3px;cursor:pointer;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:600}
+button.sec{background:transparent;color:var(--acc)}
+button.del{background:transparent;color:var(--bad);border-color:#C9A39E;font-weight:500;min-height:36px;padding:4px 10px}
+#msg{font-size:13px;color:var(--ink-2)}
+details{margin-top:32px;border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:3px;font-weight:600;font-size:12.5px}
+.badge.pass{color:var(--good);background:#E3EFE8}
+.badge.fail{color:var(--bad);background:var(--bad-soft)}
+footer{margin-top:22px;font-size:13px;color:var(--muted)}
+@media (max-width:860px){
+  .wrap{padding:16px 12px 48px}
+  .rates{grid-template-columns:1fr 1fr}
+  .rates .f:nth-child(3){padding-left:0;border-left:0}
+  .rates .f{padding:10px 10px 10px 0}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero .main{border-right:0;border-bottom:1px solid var(--rule);padding-right:0}
+  .hero .big{font-size:clamp(26px,9vw,40px)}
+  .hero dl{padding-left:0}
+  .tools button{flex:1 1 140px}
+}
+@media print{
+  body{background:#fff;font-size:12px}
+  .rates input{border:0;padding:0;min-height:0}
+  .tools,details,#items .del{display:none}
+  .hero .big{font-size:32px}
+  .tbl{border:0;overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>외화채권·채무 기말 환산 손익</h1>
+    <p><strong class="demo">가상 데이터</strong> 환율·거래처 모두 예시 · K-IFRS 1021 화폐성 항목 마감환율 환산</p>
+  </header>
+
+  <section class="rates" aria-label="기말 정보">
+    <div class="f"><label for="ye">보고기간 말</label><input id="ye" type="date" value="2026-12-31"></div>
+    <div class="f"><label for="cr_USD">USD 기말환율 <span class="nw">(원/1달러)</span></label><input id="cr_USD" type="number" step="0.01" min="0" inputmode="decimal" value="1350"></div>
+    <div class="f"><label for="cr_EUR">EUR 기말환율 <span class="nw">(원/1유로)</span></label><input id="cr_EUR" type="number" step="0.01" min="0" inputmode="decimal" value="1450"></div>
+    <div class="f"><label for="cr_JPY">JPY 기말환율 <span class="nw">(원/100엔)</span></label><input id="cr_JPY" type="number" step="0.01" min="0" inputmode="decimal" value="950"></div>
+  </section>
+  <p class="note">엔화는 100엔당 환율로 넣습니다. 전기 이월 항목은 장부환율에 전기말 환율을 넣으면 당기분만 계산됩니다.</p>
+
+  <section class="hero" aria-live="polite">
+    <div class="main">
+      <p class="lab">기말 수정분개 대상 · 외화환산손익(순)</p>
+      <p class="big num" id="hNet">0<small>원</small></p>
+      <p class="why" id="hWhy"></p>
+    </div>
+    <dl id="hList"></dl>
+  </section>
+
+  <section class="blk">
+    <h2>외화 항목 <small>가상 거래처 · 빨간 줄은 합계에서 빠진 행</small></h2>
+    <div class="tbl"><table id="items" aria-label="외화 항목 입력"></table></div>
+    <div class="tools">
+      <button type="button" id="add">행 추가</button>
+      <button type="button" class="sec" id="reset">샘플값으로</button>
+      <button type="button" class="sec" id="csv">결과 CSV 저장</button>
+      <span id="msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2>항목별 결과</h2>
+    <div class="tbl"><table id="result" aria-label="항목별 환산 결과"></table></div>
+  </section>
+
+  <section class="blk">
+    <h2>결산 분개 <small>이익·손실은 상계하지 않은 총액</small></h2>
+    <div class="tbl"><table id="je" aria-label="기말 환산 분개"></table></div>
+    <p class="note">실현손익(외환차손익)은 결제 때 이미 들어갔어야 하므로 대사용으로만 보여 주고, 분개는 미실현(외화환산손익)만 만듭니다.</p>
+  </section>
+
+  <details id="selftest"></details>
+  <footer>모든 거래처·환율·금액은 가상 데이터입니다. 실데이터를 넣을 때 참고할 기관: 서울외국환중개(환율 고시). <strong>2026-12-24 기준, 신고 전 원문 확인.</strong> 보고기간 말 마감환율 환산은 K-IFRS 1021의 바탕인 국제기준 IAS 21 원문(문단 23)과 대조했고, 국문 원문은 열지 못했습니다.</footer>
+</div>
+<script>
+"use strict";
+// ---------- 계산 로직 (DOM 없이 동작) ----------
+var UNIT = {USD:1, EUR:1, JPY:100};
+function round(x){ return Math.round(Number(x.toPrecision(15))); } // 이진 오차로 .5가 내려가지 않게
+function invalid(v){ return v === null || v === "" || (typeof v === "number" && isNaN(v)); } // 빈칸·숫자가 아닌 값
+// item: {type:'AR'|'AP', name, cur, fc, bookRate, tDate, settledFc, settleRate, sDate}
+// ye(선택): 보고기간 말 "YYYY-MM-DD". 결제일이 그 뒤면 기말에는 미결제로 보고 전액 환산
+function evalItem(it, closing, ye){
+  var u = UNIT[it.cur] || 1, s = it.type === "AP" ? -1 : 1;
+  var settled = +it.settledFc || 0, fc = +it.fc || 0, book = +it.bookRate || 0;
+  var errors = [], warns = [], excluded = false;
+  if (ye === ""){ errors.push("보고기간 말을 넣으십시오"); excluded = true; }
+  if (invalid(it.fc)){ errors.push("외화금액이 비었거나 숫자가 아닙니다"); excluded = true; }
+  if (typeof it.settledFc === "number" && isNaN(it.settledFc)){ errors.push("결제 외화액이 숫자가 아닙니다"); excluded = true; }
+  if (ye && it.tDate && it.tDate > ye){ errors.push("거래일이 보고기간 말 이후입니다"); excluded = true; }
+  if (settled > 0 && it.tDate && it.sDate && it.sDate < it.tDate){ errors.push("결제일이 거래일보다 빠릅니다"); excluded = true; }
+  if (settled > 0 && it.sDate === "") warns.push("결제일이 없어 기말 전에 결제한 것으로 계산");
+  var afterYE = !!(it.sDate && ye && it.sDate > ye && settled > 0);
+  if (afterYE){ warns.push("결제일이 보고기간 말 이후 → 기말 미결제로 전액 환산"); settled = 0; }
+  if (fc < 0 || settled < 0){ errors.push("음수 금액"); excluded = true; }
+  if (settled > fc){ errors.push("결제액이 외화금액보다 큽니다"); excluded = true; }
+  if (settled > 0 && !(+it.settleRate > 0)){ errors.push("결제일 환율이 없습니다"); excluded = true; }
+  if (fc > 0 && !(book > 0)){ errors.push("장부환율이 없습니다"); excluded = true; }
+  var cr = +closing[it.cur] || 0;
+  var remain = fc - settled;
+  if (remain > 0 && !(cr > 0)){ errors.push(it.cur + " 기말환율이 없습니다"); excluded = true; }
+  if (excluded){
+    return {realized:0, unrealized:0, remain:remain, bookKRW:0, closingKRW:0, errors:errors, warns:warns, excluded:true};
+  }
+  var realized = settled > 0 ? round(s * (it.settleRate - book) * settled / u) : 0;
+  var bookKRW = round(remain * book / u), closingKRW = round(remain * cr / u);
+  var unrealized = s * (closingKRW - bookKRW) || 0; // 표의 두 원화 금액 차이와 항상 같게
+  return {
+    realized: realized, unrealized: unrealized, remain: remain,
+    bookKRW: bookKRW,           // 환산 전 장부금액(잔액)
+    closingKRW: closingKRW,     // 기말 환산액
+    errors: errors, warns: warns, excluded: false
+  };
+}
+function evalAll(items, closing, ye){
+  var t = {realGain:0, realLoss:0, unGain:0, unLoss:0, arKRW:0, apKRW:0, excluded:0};
+  var rows = items.map(function(it){
+    var r = evalItem(it, closing, ye);
+    if (r.excluded){ t.excluded++; return r; }
+    if (r.realized >= 0) t.realGain += r.realized; else t.realLoss += -r.realized;
+    if (r.unrealized >= 0) t.unGain += r.unrealized; else t.unLoss += -r.unrealized;
+    if (it.type === "AR") t.arKRW += r.closingKRW; else t.apKRW += r.closingKRW;
+    return r;
+  });
+  t.realizedNet = t.realGain - t.realLoss;
+  t.unrealizedNet = t.unGain - t.unLoss;
+  t.net = t.realizedNet + t.unrealizedNet;
+  return {rows:rows, totals:t};
+}
+function journal(items, rows){
+  var arUp = 0, arDn = 0, apUp = 0, apDn = 0;
+  rows.forEach(function(r, i){ if (r.excluded) return; var u = r.unrealized; if (items[i].type==="AR"){ if (u>0) arUp+=u; else arDn-=u; } else { if (u>0) apDn+=u; else apUp-=u; } });
+  var je = [];
+  if (arUp) je.push(["외화매출채권", arUp, "외화환산이익", arUp]);
+  if (arDn) je.push(["외화환산손실", arDn, "외화매출채권", arDn]);
+  if (apUp) je.push(["외화환산손실", apUp, "외화매입채무", apUp]);
+  if (apDn) je.push(["외화매입채무", apDn, "외화환산이익", apDn]);
+  return je;
+}
+var SAMPLE_CLOSING = {USD:1350, EUR:1450, JPY:950};
+function sampleItems(){ return [
+  {type:"AR", name:"(가상) 한빛무역 LA", cur:"USD", fc:10000,  bookRate:1300, tDate:"2026-11-15", settledFc:0,      settleRate:0,   sDate:""},
+  {type:"AP", name:"(가상) 블루오션 Inc.", cur:"USD", fc:5000,   bookRate:1320, tDate:"2026-12-02", settledFc:0,      settleRate:0,   sDate:""},
+  {type:"AR", name:"(가상) 노르트 GmbH",  cur:"EUR", fc:2000,   bookRate:1420, tDate:"2026-10-20", settledFc:2000,   settleRate:1400, sDate:"2026-12-10"},
+  {type:"AP", name:"(가상) 사쿠라상사",    cur:"JPY", fc:1000000,bookRate:920,  tDate:"2026-09-30", settledFc:600000, settleRate:900, sDate:"2026-11-30"}
+]; }
+
+// ---------- 자체검사 (손계산 값과 대조) ----------
+function runSelfTests(){
+  var out = [];
+  function T(name, expected, actual){ out.push({name:name, expected:expected, actual:actual, pass:expected===actual}); }
+  var R = evalAll(sampleItems(), SAMPLE_CLOSING), r = R.rows, t = R.totals;
+  T("A 미결제 USD채권 미실현 = 10,000×(1,350−1,300)", 500000, r[0].unrealized);
+  T("A 기말 환산액 = 10,000×1,350", 13500000, r[0].closingKRW);
+  T("B 미결제 USD채무 미실현 = −5,000×(1,350−1,320)", -150000, r[1].unrealized);
+  T("C 전액결제 EUR채권 실현 = 2,000×(1,400−1,420)", -40000, r[2].realized);
+  T("C 전액결제 후 미실현 = 0", 0, r[2].unrealized);
+  T("D 엔화채무 일부결제 실현 = (920−900)×600,000÷100", 120000, r[3].realized);
+  T("D 엔화채무 잔액 미실현 = (920−950)×400,000÷100", -120000, r[3].unrealized);
+  T("합계 실현손익 = −40,000+120,000", 80000, t.realizedNet);
+  T("합계 미실현손익 = 500,000−150,000−120,000", 230000, t.unrealizedNet);
+  T("외화환산손실 총액 = 150,000+120,000", 270000, t.unLoss);
+  // 경계값
+  var e = evalItem({type:"AR", cur:"USD", fc:1000, bookRate:1300, settledFc:1000, settleRate:1340, sDate:"2027-01-05"}, SAMPLE_CLOSING, "2026-12-31");
+  T("E 기말 후 결제 → 실현 0", 0, e.realized);
+  T("E 기말 후 결제 → 전액 미실현 = 1,000×(1,350−1,300)", 50000, e.unrealized);
+  var f = evalAll([{type:"AR", cur:"USD", fc:1000, bookRate:0, settledFc:0, settleRate:0}].concat(sampleItems()), SAMPLE_CLOSING);
+  T("F 장부환율 0 행은 합계 제외 → 미실현 합계 그대로", 230000, f.totals.unrealizedNet);
+  T("F 제외 행 수", 1, f.totals.excluded);
+  var g = evalItem({type:"AP", cur:"EUR", fc:100, bookRate:1400, settledFc:150, settleRate:1410}, SAMPLE_CLOSING);
+  T("G 결제액 > 외화금액 → 실현 0(제외)", 0, g.realized);
+  return out;
+}
+
+// ---------- 화면 ----------
+if (typeof document !== "undefined"){
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(x){ return Math.round(x).toLocaleString("ko-KR"); };
+  var fcy = function(x){ return isNaN(x) ? "-" : Number(x).toLocaleString("ko-KR", {maximumFractionDigits:2}); }; // 외화는 센트까지
+  var sgn = function(v){ v = Math.round(v); return (v>0 ? "+" : v<0 ? "−" : "") + Math.abs(v).toLocaleString("ko-KR"); };
+  var sfmt = function(x){ var v = Math.round(x); return '<span class="nw ' + (v>0 ? "pos" : v<0 ? "neg" : "") + '">' + sgn(v) + '</span>'; };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var items = sampleItems();
+  var LBL = {type:"구분", name:"거래처", cur:"통화", fc:"외화금액", tDate:"거래일", bookRate:"장부환율", settledFc:"결제 외화액", sDate:"결제일", settleRate:"결제일 환율"};
+  function renderTests(){
+    var res = runSelfTests(), ok = res.every(function(r){ return r.pass; });
+    var passN = res.filter(function(r){ return r.pass; }).length;
+    var h = '<summary>자체검사 ' + (ok ? "PASS" : "FAIL") + ' (' + passN + '/' + res.length + ') · 손계산 대조</summary><div class="tbl" style="margin-top:10px"><table><thead><tr><th class="l">검사 항목</th><th>기대값</th><th>계산값</th><th>결과</th></tr></thead><tbody>';
+    res.forEach(function(r){ h += '<tr><td class="l">' + r.name + '</td><td>' + fmt(r.expected) + '</td><td>' + fmt(r.actual) + '</td><td><span class="badge ' + (r.pass ? "pass" : "fail") + '">' + (r.pass ? "PASS" : "FAIL") + '</span></td></tr>'; });
+    $("selftest").innerHTML = h + '</tbody></table></div>';
+    if (!ok) $("selftest").open = true;
+  }
+  function cell(i, key, type, extra){
+    var v = items[i][key]; v = (v === 0 && key !== "fc") ? "" : v;
+    return '<td><input data-i="' + i + '" data-k="' + key + '" type="' + type + '" value="' + esc(v) + '" aria-label="' + (i+1) + '행 ' + LBL[key] + '"' + (extra||"") + '></td>';
+  }
+  function renderItems(){
+    var h = '<thead><tr><th class="l">구분</th><th class="l">거래처</th><th class="l">통화</th><th>외화금액</th><th class="l">거래일</th><th>장부환율</th><th>결제 외화액</th><th class="l">결제일</th><th>결제일 환율</th><th><span class="nw">행 삭제</span></th></tr></thead><tbody>';
+    items.forEach(function(it, i){
+      h += '<tr>' +
+        '<td><select data-i="' + i + '" data-k="type" aria-label="' + (i+1) + '행 구분"><option value="AR"' + (it.type==="AR"?" selected":"") + '>채권</option><option value="AP"' + (it.type==="AP"?" selected":"") + '>채무</option></select></td>' +
+        cell(i, "name", "text") +
+        '<td><select data-i="' + i + '" data-k="cur" aria-label="' + (i+1) + '행 통화">' + ["USD","EUR","JPY"].map(function(c){ return '<option' + (it.cur===c?" selected":"") + '>' + c + '</option>'; }).join("") + '</select></td>' +
+        cell(i, "fc", "number", ' min="0" inputmode="decimal"') + cell(i, "tDate", "date") + cell(i, "bookRate", "number", ' step="0.01" min="0" inputmode="decimal"') +
+        cell(i, "settledFc", "number", ' min="0" inputmode="decimal"') + cell(i, "sDate", "date") + cell(i, "settleRate", "number", ' step="0.01" min="0" inputmode="decimal"') +
+        '<td><button type="button" class="del" data-del="' + i + '" aria-label="' + (i+1) + '행 ' + esc(it.name) + ' 삭제">삭제</button></td></tr>';
+    });
+    $("items").innerHTML = h + '</tbody>';
+  }
+  function closing(){ return {USD:+$("cr_USD").value||0, EUR:+$("cr_EUR").value||0, JPY:+$("cr_JPY").value||0}; }
+  var lastR = null;
+  function markInvalid(R){
+    var cr = closing(), ye = $("ye").value;
+    $("ye").setAttribute("aria-invalid", String(!ye));
+    ["USD","EUR","JPY"].forEach(function(c){ $("cr_"+c).setAttribute("aria-invalid", String(!(cr[c] > 0))); });
+    R.rows.forEach(function(r, i){
+      var row = $("items").tBodies[0] && $("items").tBodies[0].rows[i]; if (!row) return;
+      row.className = r.excluded ? "err" : "";
+      var it = items[i];
+      var bad = {fc: invalid(it.fc) || +it.fc < 0, tDate: !!(ye && it.tDate > ye), sDate: +it.settledFc > 0 && !!it.sDate && !!it.tDate && it.sDate < it.tDate, bookRate: +it.fc > 0 && !(+it.bookRate > 0), settledFc: isNaN(+it.settledFc) || +it.settledFc > +it.fc || +it.settledFc < 0, settleRate: +it.settledFc > 0 && !(+it.settleRate > 0)};
+      Array.prototype.forEach.call(row.querySelectorAll("input[data-k]"), function(el){ var k = el.getAttribute("data-k"); el.setAttribute("aria-invalid", String(!!bad[k])); });
+    });
+  }
+  function calc(){
+    var ye = $("ye").value, cr = closing();
+    var R = evalAll(items, cr, ye), t = R.totals; lastR = R;
+    var h = '<thead><tr><th class="l">구분</th><th class="l">거래처</th><th class="l">통화</th><th>장부환율</th><th>결제환율</th><th>기말환율</th><th>실현손익</th><th>기말 잔액(외화)</th><th>환산 전 장부금액</th><th>기말 환산액</th><th>미실현손익</th><th class="l">확인</th></tr></thead><tbody>';
+    R.rows.forEach(function(r, i){
+      var it = items[i], msgs = r.errors.concat(r.warns);
+      h += '<tr class="' + (r.excluded ? "err" : "") + '"><td class="l">' + (it.type==="AR"?"채권":"채무") + '</td><td class="l">' + esc(it.name) + '</td><td class="l">' + it.cur + (it.cur==="JPY"?"(100엔)":"") + '</td><td>' + (it.bookRate || "-") + '</td><td>' + (it.settledFc>0 && !(it.sDate && ye && it.sDate > ye) ? it.settleRate : "-") + '</td><td>' + (cr[it.cur] || "-") + '</td><td>' + sfmt(r.realized) + '</td><td>' + fcy(r.remain) + '</td><td>' + fmt(r.bookKRW) + '</td><td>' + fmt(r.closingKRW) + '</td><td>' + sfmt(r.unrealized) + '</td><td class="l w">' + (msgs.length ? esc(msgs.join(" · ")) + (r.excluded ? " (합계 제외)" : "") : "정상") + '</td></tr>';
+    });
+    h += '</tbody><tfoot><tr><td class="l" colspan="6">합계' + (t.excluded ? ' (제외 ' + t.excluded + '행)' : '') + '</td><td>' + sfmt(t.realizedNet) + '</td><td></td><td></td><td></td><td>' + sfmt(t.unrealizedNet) + '</td><td></td></tr></tfoot>';
+    $("result").innerHTML = h;
+
+    // 핵심 숫자 + 보조 목록
+    var v = Math.round(t.unrealizedNet);
+    $("hNet").className = "big num " + (v>0 ? "pos" : v<0 ? "neg" : "");
+    $("hNet").innerHTML = sgn(v) + '<small>원</small>';
+    var counted = items.length - t.excluded;
+    $("hWhy").innerHTML = '환산이익 <b class="nw">' + fmt(t.unGain) + '원</b> − 환산손실 <b class="nw">' + fmt(t.unLoss) + '원</b> · ' + counted + '개 항목' + (t.excluded ? ', <span class="neg">' + t.excluded + '개 입력 오류로 제외</span>' : '');
+    function dd(a, b){ return '<dt>' + a + '</dt><dd class="num">' + b + '</dd>'; }
+    $("hList").innerHTML = dd("실현 외환차익", fmt(t.realGain) + "원") + dd("실현 외환차손", fmt(t.realLoss) + "원") +
+      dd("순 외환손익(실현+미실현)", sfmt(t.net) + "원") + dd("기말 외화채권", fmt(t.arKRW) + "원") + dd("기말 외화채무", fmt(t.apKRW) + "원");
+
+    var je = journal(items, R.rows);
+    var jh = '<thead><tr><th class="l">차변</th><th>금액</th><th class="l">대변</th><th>금액</th></tr></thead><tbody>';
+    je.forEach(function(j){ jh += '<tr><td class="l">' + j[0] + '</td><td>' + fmt(j[1]) + '</td><td class="l">' + j[2] + '</td><td>' + fmt(j[3]) + '</td></tr>'; });
+    if (!je.length) jh += '<tr><td class="l" colspan="4">기말 환산 분개 없음</td></tr>';
+    $("je").innerHTML = jh + '</tbody>';
+    markInvalid(R);
+  }
+  function toCsv(){
+    var R = lastR, ye = $("ye").value, q = function(s){ s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+    var nm = function(s){ return /^\s*[=+\-@]/.test(s) ? "'" + s : s; }; // 거래처명이 엑셀 수식으로 실행되지 않게
+    var L = [["보고기간 말", ye, "USD", $("cr_USD").value, "EUR", $("cr_EUR").value, "JPY(100엔)", $("cr_JPY").value].map(q).join(",")];
+    L.push(["구분","거래처","통화","외화금액","장부환율","결제 외화액","결제일","결제일 환율","실현손익","기말 잔액(외화)","환산 전 장부금액","기말 환산액","미실현손익","확인"].join(","));
+    R.rows.forEach(function(r, i){ var it = items[i];
+      L.push([it.type==="AR"?"채권":"채무", nm(it.name), it.cur, it.fc === null ? "" : it.fc, it.bookRate, it.settledFc, it.sDate, it.settleRate, r.realized, r.remain, r.bookKRW, r.closingKRW, r.unrealized, r.errors.concat(r.warns).join(" / ") || "정상"].map(q).join(","));
+    });
+    L.push(""); L.push("차변,금액,대변,금액");
+    journal(items, R.rows).forEach(function(j){ L.push(j.map(q).join(",")); });
+    return "\uFEFF" + L.join("\r\n");
+  }
+  $("csv").addEventListener("click", function(){
+    var blob = new Blob([toCsv()], {type:"text/csv;charset=utf-8"}), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "외화환산_" + ($("ye").value || "기말") + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    $("msg").textContent = a.download + " 저장 (" + items.length + "행)";
+  });
+  $("items").addEventListener("input", function(e){
+    var el = e.target, i = el.getAttribute("data-i"), k = el.getAttribute("data-k"); if (i === null || el.tagName === "SELECT") return;
+    // 빈칸: 외화금액은 오류로 알리고, 결제 칸은 결제 없음(0)으로 본다. 숫자가 아닌 글자는 NaN으로 남긴다
+    var badNum = el.validity && el.validity.badInput;
+    items[+i][k] = el.type !== "number" ? el.value : badNum ? NaN : el.value === "" ? (k === "fc" ? null : 0) : +el.value; calc();
+  });
+  $("items").addEventListener("change", function(e){ if (e.target.tagName === "SELECT"){ var el = e.target; items[+el.getAttribute("data-i")][el.getAttribute("data-k")] = el.value; calc(); } });
+  $("items").addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-del]"); if (!b) return;
+    var d = +b.getAttribute("data-del"), nm = items[d].name; items.splice(d, 1); renderItems(); calc();
+    $("msg").textContent = nm + " 행을 지웠습니다";
+    var next = $("items").querySelector('[data-del="' + Math.min(d, items.length-1) + '"]') || $("add"); next.focus();
+  });
+  $("add").addEventListener("click", function(){
+    items.push({type:"AR", name:"(가상) 신규 거래처", cur:"USD", fc:null, bookRate:0, tDate:"", settledFc:0, settleRate:0, sDate:""});
+    renderItems(); calc();
+    var ins = $("items").querySelectorAll('input[data-k="name"]'); ins[ins.length-1].focus();
+  });
+  $("reset").addEventListener("click", function(){ items = sampleItems(); $("cr_USD").value = 1350; $("cr_EUR").value = 1450; $("cr_JPY").value = 950; $("ye").value = "2026-12-31"; renderItems(); calc(); $("msg").textContent = "샘플 4건으로 되돌렸습니다"; });
+  ["ye","cr_USD","cr_EUR","cr_JPY"].forEach(function(id){ $(id).addEventListener("input", calc); });
+  renderTests(); renderItems(); calc();
+}
+if (typeof module !== "undefined") module.exports = {evalItem:evalItem, evalAll:evalAll, journal:journal, runSelfTests:runSelfTests, sampleItems:sampleItems};
+</script>
+</body>
+</html>

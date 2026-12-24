@@ -1,0 +1,401 @@
+[
+ {
+  "slug": "carbon-cost-calculator",
+  "title": "온실가스 배출·탄소가격 대시보드",
+  "topic": "경제·산업 통계",
+  "shape": "calculator",
+  "description": "배출량·무상할당량·가격을 넣어 배출권 매입 비용을 어림하고 부문별 배출과 가격 추이를 함께 본다.",
+  "fixed": [
+   "무상할당량 빈칸을 0으로 계산하던 것을 오류로 막음",
+   "화면 맨 위에 가상 데이터 표시 추가",
+   "출처·기준일 표기를 \"참고할 기관\"으로 바꿈",
+   "내부 버전·디자인 메모 삭제",
+   "배출권 환산에 근거 조문과 거래 최소 단위를 적고, 소수 수량이면 가정임을 알림",
+   "이월·차입·상쇄 제도가 없는 것처럼 읽히던 문구 수정, 한도 미확인 표시",
+   "배출부채 설명을 보고기간 말 최선의 추정치로 고치고 기준서 본문 미확인 표시",
+   "2026-12-24 기준 안내 추가"
+  ],
+  "law_constants": [
+   {
+    "name": "배출권 환산",
+    "value": "1 배출권 = 1 tCO2eq, 거래 최소 단위",
+    "basis": "1 이산화탄소상당량톤(tCO2-eq) = 1 배출권이며 배출권 거래의 최소 단위(배출권거래법 시행령 제31조 제3항, 대통령령 제36804호, 2026-11-10 시행)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=78674&chrClsCd=010202"
+   },
+   {
+    "name": "배출부채 측정 설명",
+    "value": "보유 배출권 장부금액 + 초과 배출량은 보고기간 말 현재 최선의 추정치(예: 시장가격). 화면에 미확인으로 표시",
+    "basis": "현행 기준서 본문 미확인. 2014-12-19 제정 당시 안내 자료로는 보유 배출권의 장부금액 + 보유 수량 초과 배출량은 보고기간 말 현재 최선의 추정치(예: 배출권의 시장가격)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.samili.com/tax/checkview.asp?searchword=&method=title&sdiv=B&bbsNo=29510&page=36"
+   },
+   {
+    "name": "이월·차입·상쇄배출권",
+    "value": "제도는 있으나 계산에 반영하지 않음(가정). 한도 미확인으로 표시",
+    "basis": "이월과 차입은 현행 제도에 있음(배출권거래법 제28조, 법률 제21071호, 2026-04-29 시행). 주무관청 승인이 필요하고, 차입은 같은 계획기간 내 다른 이행연도 배출권의 일부만 가능. 상쇄배출권은 법 제29조·시행령 제47조에 근거가 있으나 law.go.kr 현행 원문은 열지 못함",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW//lsLawLinkInfo.do?lsJoLnkSeq=900329538&chrClsCd=010202"
+   }
+  ]
+ },
+ {
+  "slug": "health-insurance-reserve-forecast",
+  "title": "건강보험·장기요양 재정 대시보드",
+  "topic": "경제·산업 통계",
+  "shape": "cashflow",
+  "description": "수입·지출 증가율 가정으로 적립금이 언제 바닥나는지 연도별로 계산한다.",
+  "fixed": [
+   "증가율이 잘못되면 직전 값으로 전망하고 CSV에도 넣던 것을 멈춤",
+   "\"1 2\"를 12로 읽던 입력 처리 수정",
+   "보험료율을 2026-12-24에 원문과 대조한 값으로 표시",
+   "화면 맨 위에 가상 데이터 표시 추가",
+   "출처·기준일 표기를 \"참고할 기관\"으로 바꿈",
+   "2026년 요율(7.19%, 13.14%) 추가, 2025년 값이 현재 요율로 읽히지 않게 안내",
+   "2023년 이후 장기요양은 곱한 값 대신 소득 대비 기준 요율로 표시",
+   "2027년 요율은 미확인으로 안내"
+  ],
+  "law_constants": [
+   {
+    "name": "건강보험료율 2016년(직장가입자)",
+    "value": "6.12%",
+    "basis": "6.12% (2016년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "건강보험료율 2017년(직장가입자)",
+    "value": "6.12%",
+    "basis": "6.12% (2017년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "건강보험료율 2018년(직장가입자)",
+    "value": "6.24%",
+    "basis": "6.24% (2018년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "건강보험료율 2019년(직장가입자)",
+    "value": "6.46%",
+    "basis": "6.46% (2019년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "건강보험료율 2020년(직장가입자)",
+    "value": "6.67%",
+    "basis": "6.67% (2020년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "건강보험료율 2021년(직장가입자)",
+    "value": "6.86%",
+    "basis": "6.86% (2021년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "건강보험료율 2022년(직장가입자)",
+    "value": "6.99%",
+    "basis": "6.99% (2022년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "건강보험료율 2023년(직장가입자)",
+    "value": "7.09%",
+    "basis": "7.09% (2023년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "건강보험료율 2024년(직장가입자)",
+    "value": "7.09%",
+    "basis": "7.09% (2024년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "건강보험료율 2025년(직장가입자)",
+    "value": "7.09%",
+    "basis": "7.09% (2025년 적용분). 오늘(2026-12-24) 현행은 2026년 요율 7.19%",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.mohw.go.kr/board.es?mid=a10503000000&bid=0027&list_no=1483034&act=view"
+   },
+   {
+    "name": "장기요양보험료율 2016년(건강보험료 대비)",
+    "value": "6.55%",
+    "basis": "6.55% (2016년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.korea.kr/briefing/actuallyView.do?newsId=148893180"
+   },
+   {
+    "name": "장기요양보험료율 2017년(건강보험료 대비)",
+    "value": "6.55%",
+    "basis": "6.55% (2017년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://mohw.go.kr/board.es?act=view&bid=0027&cg_code=&list_no=342741&mid=a10503010100&tag="
+   },
+   {
+    "name": "장기요양보험료율 2018년(건강보험료 대비)",
+    "value": "7.38%",
+    "basis": "7.38% (2018년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://mohw.go.kr/board.es?act=view&bid=0027&cg_code=&list_no=342741&mid=a10503010100&tag="
+   },
+   {
+    "name": "장기요양보험료율 2019년(건강보험료 대비)",
+    "value": "8.51%",
+    "basis": "8.51% (2019년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "장기요양보험료율 2020년(건강보험료 대비)",
+    "value": "10.25%",
+    "basis": "10.25% (2020년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "장기요양보험료율 2021년(건강보험료 대비)",
+    "value": "11.52%",
+    "basis": "11.52% (2021년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "장기요양보험료율 2022년(건강보험료 대비)",
+    "value": "12.27%",
+    "basis": "12.27% (2022년 적용분)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/policy/wbhada01800m01.do"
+   },
+   {
+    "name": "장기요양보험료율 2023년(건강보험료 대비)",
+    "value": "12.81% (기준 요율은 소득 대비 0.9082%)",
+    "basis": "12.81% (2023년 적용분, 소득 대비 0.9082%)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://mohw.go.kr/board.es?mid=a10503010100&bid=0027&tag=&act=view&list_no=1478747&cg_code="
+   },
+   {
+    "name": "장기요양보험료율 2024년(건강보험료 대비)",
+    "value": "12.95% (기준 요율은 소득 대비 0.9182%)",
+    "basis": "12.95% (2024년 적용분, 소득 대비 0.9182%)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://mohw.go.kr/board.es?mid=a10503010100&bid=0027&tag=&act=view&list_no=1478747&cg_code="
+   },
+   {
+    "name": "장기요양보험료율 2025년(건강보험료 대비)",
+    "value": "12.95% (기준 요율은 소득 대비 0.9182%)",
+    "basis": "12.95% (2025년 적용분, 소득 대비 0.9182%). 오늘(2026-12-24) 현행은 2026년 요율 13.14%(소득 대비 0.9448%)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1483484&tag=&nPage=1"
+   },
+   {
+    "name": "건강보험료율 2026년(직장가입자)",
+    "value": "7.19%",
+    "basis": "2026년 적용분. lawcheck 2025년 항목 note의 공단 공지",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.nhis.or.kr/nhis/together/wbhaea01000m01.do?mode=view&articleNo=11008009"
+   },
+   {
+    "name": "장기요양보험료율 2026년(건강보험료 대비)",
+    "value": "13.14% (기준 요율은 소득 대비 0.9448%)",
+    "basis": "2026년 적용분. lawcheck 2025년 항목 note의 보건복지부 보도자료",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1487817"
+   },
+   {
+    "name": "건강보험료율 2027년(직장가입자)",
+    "value": "7.19% 동결 의결. 안내 문구에만 있고 표에는 없음",
+    "basis": "검색 결과로만 확인, 원문 미열람. 주소는 2025년 값의 근거 자료이며 2027년 원문이 아님",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.mohw.go.kr/board.es?mid=a10503000000&bid=0027&list_no=1483034&act=view"
+   },
+   {
+    "name": "장기요양보험료율 2027년(소득 대비)",
+    "value": "0.9994%. 안내 문구에만 있고 표에는 없음",
+    "basis": "2026-12-22 국무회의 의결, 2027-01-01 시행 예정. 관보 공포 여부 미확인",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1493144"
+   }
+  ]
+ },
+ {
+  "slug": "national-tax-budget-progress",
+  "title": "국세 세수·재정수지",
+  "topic": "세무·신고",
+  "shape": "plan-actual",
+  "description": "세목별 세수를 전년과 견주고 예산 대비 진도율과 남은 달의 필요액을 계산한다.",
+  "fixed": [
+   "0.5% 미만 증감을 ±0%로 감추던 표기 수정",
+   "예산과 세수가 같을 때 \"0.0조원 더 걷혔습니다\"로 나오던 문구 수정",
+   "\"36,0\" 같은 잘못된 쉼표를 360으로 읽던 것 수정",
+   "화면 맨 위에 가상 데이터 표시 추가",
+   "출처·기준일 표기를 \"참고할 기관\"으로 바꿈(본예산 기준 표기 삭제)"
+  ],
+  "law_constants": []
+ },
+ {
+  "slug": "quarterly-earnings-compare",
+  "title": "가상 회사 분기 실적 비교",
+  "topic": "공시·내부통제",
+  "shape": "compare",
+  "description": "가상 회사 일곱 곳 가운데 다섯 곳까지 골라 분기 매출·이익·부채비율을 전년 같은 분기와 견준다.",
+  "fixed": [
+   "가상 회사에 실제 공시 사이트의 \"원문\" 링크가 붙어 있던 열 삭제",
+   "제목의 \"DART 공시 기준\" 삭제",
+   "0.5% 미만 증감을 ±0%로 감추던 표기 수정",
+   "오늘 날짜에 따라 \"최근 분기\"가 달라지던 것을 샘플 기준일로 고정",
+   "공시일을 가정일로 표시",
+   "화면 맨 위에 가상 데이터 표시 추가",
+   "법정 제출기한(45일, 90일)을 적고 03-19가 기한이 아닌 가정일임을 표시",
+   "휴일 이월을 반영하지 않은 가정임을 표시",
+   "CSV의 공시일 열에도 가정 표시"
+  ],
+  "law_constants": [
+   {
+    "name": "1분기보고서 공시일",
+    "value": "05-15",
+    "basis": "분기 경과 후 45일 이내. 12월 결산법인 1분기(3/31 종료)의 기한은 05-15",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/lsLawLinkInfo.do?lsJoLnkSeq=1001156357&chrClsCd=010202"
+   },
+   {
+    "name": "반기보고서 공시일",
+    "value": "08-14",
+    "basis": "반기 경과 후 45일 이내. 12월 결산법인 반기(6/30 종료)의 기한은 08-14",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/lsLawLinkInfo.do?lsJoLnkSeq=1001156357&chrClsCd=010202"
+   },
+   {
+    "name": "3분기보고서 공시일",
+    "value": "11-14",
+    "basis": "분기 경과 후 45일 이내. 12월 결산법인 3분기(9/30 종료)의 기한은 11-14",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/lsLawLinkInfo.do?lsJoLnkSeq=1001156357&chrClsCd=010202"
+   },
+   {
+    "name": "사업보고서 공시일",
+    "value": "다음 해 03-19 (기한이 아닌 샘플 가정일)",
+    "basis": "사업연도 경과 후 90일 이내. 12월 결산법인의 기한은 다음 해 03-31(다음 해가 윤년이면 03-30)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=1000911679&chrClsCd=010202"
+   },
+   {
+    "name": "분기·반기보고서 법정 제출기한",
+    "value": "기간 경과 후 45일 이내. 일부 연결 기준 법인 60일은 문구로만 안내",
+    "basis": "자본시장법 제160조(법률 제21908호), 12월 결산 전제",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/lsLawLinkInfo.do?lsJoLnkSeq=1001156357&chrClsCd=010202"
+   },
+   {
+    "name": "사업보고서 법정 제출기한",
+    "value": "사업연도 경과 후 90일 이내. 다음 해 03-31, 윤년 03-30",
+    "basis": "자본시장법 제159조 제1항(법률 제21908호), 12월 결산 전제",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=1000911679&chrClsCd=010202"
+   },
+   {
+    "name": "제출기한의 휴일 이월",
+    "value": "반영하지 않음(가정)",
+    "basis": "근거 규정을 열어 확인하지 않음. 주소는 기한 조문",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/lsLawLinkInfo.do?lsJoLnkSeq=1001156357&chrClsCd=010202"
+   }
+  ]
+ },
+ {
+  "slug": "power-mix-reserve-margin",
+  "title": "전력 수급·신재생 발전 비중",
+  "topic": "경제·산업 통계",
+  "shape": "other",
+  "description": "전원별 발전량과 최대전력·공급능력을 고쳐 가며 신재생 비중과 공급예비율을 본다.",
+  "fixed": [
+   "잘못된 입력을 직전 값으로 계산하던 것을 멈추고 결과를 비움",
+   "\"1,2,3\"을 123으로 읽던 쉼표 처리 수정",
+   "화면 맨 위에 가상 데이터 표시 추가",
+   "출처·기준일 표기를 \"참고할 기관\"으로 바꿈"
+  ],
+  "law_constants": []
+ },
+ {
+  "slug": "tourism-receipts-breakdown",
+  "title": "관광·외래객 동향 대시보드",
+  "topic": "경제·산업 통계",
+  "shape": "trend",
+  "description": "관광수입 증감을 인원 몫과 1인당 지출 몫으로 나누고 국적별 비중을 본다.",
+  "fixed": [
+   "화면 맨 위에 가상 데이터 표시 추가",
+   "출처·기준일 표기를 \"참고할 기관\"으로 바꿈",
+   "내부 버전·디자인 메모 삭제"
+  ],
+  "law_constants": []
+ },
+ {
+  "slug": "semiconductor-export-trend",
+  "title": "반도체·디스플레이 수출 동향",
+  "topic": "경제·산업 통계",
+  "shape": "trend",
+  "description": "다섯 품목의 월별 수출액과 24개월 증감 칸, 수출국 비중을 기준 월별로 본다.",
+  "fixed": [
+   "화면 맨 위에 가상 데이터 표시 추가",
+   "출처·기준일 표기를 \"참고할 기관\"으로 바꿈, 외부 링크 삭제",
+   "\"지난해와 같음\"을 비교 대상에 맞게 \"1년 전 같은 달과 같음\"으로 고침"
+  ],
+  "law_constants": []
+ },
+ {
+  "slug": "regional-population-jobs-compare",
+  "title": "지역별 인구·사업체·고용 대시보드",
+  "topic": "경제·산업 통계",
+  "shape": "compare",
+  "description": "시도를 골라 인구·사업체·취업자 합계와 사업체 1곳당 인구를 비교한다.",
+  "fixed": [
+   "인천이 빠지는데 \"광역시만\"이던 단추를 \"비수도권 광역시만\"으로 고침",
+   "사업체·인구가 0이면 Infinity가 나오던 비율을 —로 처리",
+   "화면 맨 위에 가상 데이터 표시 추가",
+   "출처·기준일 표기를 \"참고할 기관\"으로 바꿈"
+  ],
+  "law_constants": []
+ }
+]

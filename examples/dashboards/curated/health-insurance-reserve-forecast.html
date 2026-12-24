@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>건강보험·장기요양 재정 대시보드</title>
+<style>
+:root{
+  --paper:#FBFAF6;
+  --ink:#1E2328;
+  --ink-2:#4F5761;
+  --muted:#626973;
+  --rule:#E5E1D7;
+  --rule-strong:#C9C3B6;
+  --teal:#35706D;
+  --teal-soft:#E6EFEE;
+  --neutral-bar:#8F8778;
+  --control:#857E70;
+  --surplus:#1E7A55;
+  --deficit:#B3382F;
+  --focus:#35706D;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  word-break:keep-all;overflow-wrap:break-word;
+}
+.num,.nw{white-space:nowrap}
+.num,table,svg text{font-variant-numeric:tabular-nums}
+main{max-width:800px;margin:0 auto;padding:64px 40px 96px}
+header.doc{display:grid;grid-template-columns:56px 1fr;gap:0 32px;padding-bottom:40px}
+header.doc .kicker{grid-column:2;margin:0 0 8px;color:var(--ink-2);font-size:14px}
+.tag{display:inline-block;padding:0 8px;border:1px solid var(--rule-strong);border-radius:4px;font-size:13px;line-height:22px;color:var(--ink);margin-right:8px}
+h1{grid-column:2;margin:0;font-size:32px;line-height:1.3;font-weight:700;letter-spacing:-0.02em}
+header.doc .lede{grid-column:2;margin:16px 0 0;color:var(--ink-2);max-width:36em}
+
+.sec{display:grid;grid-template-columns:56px 1fr;gap:0 32px;padding:40px 0;border-top:1px solid var(--rule)}
+.sec>.no{margin:0;padding-top:4px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:0.02em}
+.sec>.body{min-width:0}
+h2{margin:0 0 8px;font-size:20px;line-height:1.4;font-weight:700;letter-spacing:-0.01em}
+.basis{margin:0 0 24px;color:var(--muted);font-size:14px}
+
+.picker{display:flex;align-items:center;gap:12px;margin:0 0 24px}
+.picker label{font-size:14px;color:var(--ink-2)}
+select{
+  font:inherit;font-size:16px;color:var(--ink);background-color:var(--paper);
+  border:1px solid var(--control);border-radius:6px;padding:8px 12px;min-height:44px;cursor:pointer;
+}
+select:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,.chart:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.step{
+  font:inherit;font-size:14px;color:var(--ink-2);background:transparent;border:1px solid var(--control);
+  border-radius:6px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer;
+}
+.step:hover:not(:disabled){border-color:var(--ink);color:var(--ink)}
+.step:disabled{color:var(--muted);border-color:var(--rule);cursor:not-allowed}
+
+.big{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+.big .val{font-size:64px;line-height:1.1;font-weight:700;letter-spacing:-0.02em;white-space:nowrap}
+.big .val small{font-size:24px;font-weight:600;margin-left:4px;letter-spacing:0}
+.big .word{font-size:18px;font-weight:600}
+.surplus{color:var(--surplus)}
+.deficit{color:var(--deficit)}
+.even{color:var(--ink-2)}
+.delta{margin:8px 0 0;color:var(--ink-2)}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 40px;margin:32px 0 0;padding:16px 0 0;border-top:1px solid var(--rule)}
+.facts div{min-width:0}
+.facts dt{font-size:13px;color:var(--muted)}
+.facts dd{margin:0;font-size:20px;font-weight:600;white-space:nowrap}
+.facts dd .sub{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+
+figure{margin:0}
+.chart{width:100%;overflow:hidden}
+.chart svg{display:block;width:100%;height:auto}
+svg text{font-family:inherit;fill:var(--ink-2);font-size:12px}
+svg .unit{fill:var(--muted);font-size:12px}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .axis{stroke:var(--rule-strong);stroke-width:1}
+svg .bar-in{fill:var(--teal)}
+svg .bar-out{fill:var(--neutral-bar)}
+svg .band{fill:var(--teal-soft)}
+svg .line.fc{stroke-dasharray:6 5}
+svg .hit{fill:transparent;cursor:pointer}
+svg .ann{fill:var(--ink);font-size:13px;font-weight:600;stroke:var(--paper);stroke-width:4;paint-order:stroke;stroke-linejoin:round}
+svg .yr-sel{fill:var(--ink);font-weight:700}
+svg .line{fill:none;stroke:var(--teal);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+svg .guide{stroke:var(--rule-strong);stroke-width:1;stroke-dasharray:3 3}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-2)}
+.legend li{display:flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px}
+.sw.in{background:var(--teal)}
+.sw.out{background:var(--neutral-bar)}
+.sw.ln{width:24px;height:0;border-radius:0;border-top:3px solid var(--teal)}
+.sw.fc{border-top-style:dashed}
+.assume{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;margin:0 0 8px}
+.assume .f{min-width:0}
+.assume label{display:block;font-size:14px;color:var(--ink-2)}
+.assume input{
+  font:inherit;font-size:16px;width:112px;min-height:44px;padding:8px 12px;text-align:right;color:var(--ink);
+  background:var(--paper);border:1px solid var(--control);border-radius:6px;font-variant-numeric:tabular-nums;
+}
+.assume input[aria-invalid="true"]{border:2px solid var(--deficit)}
+.hint{margin:0 0 24px;font-size:14px;color:var(--muted)}
+.hint.err{color:var(--deficit);font-weight:600}
+#fcTable{margin-top:24px}
+.out-row{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+figcaption{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.figline{margin:0 0 16px;font-size:18px}
+.figline strong{font-weight:700}
+
+.tbl{width:100%;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--rule-strong);white-space:nowrap}
+td.r,th.r{text-align:right}
+td.r{white-space:nowrap}
+tr.sel td{background:var(--teal-soft);font-weight:600}
+td a{color:var(--teal);text-underline-offset:3px;white-space:nowrap}
+td a:hover{color:var(--ink)}
+th .sm{display:none}
+.note{margin:16px 0 0;font-size:14px;color:var(--muted)}
+footer{margin-top:16px;padding-top:24px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
+
+@media (max-width:640px){
+  main{padding:40px 16px 64px}
+  header.doc,.sec{grid-template-columns:1fr;gap:0}
+  header.doc .kicker,h1,header.doc .lede{grid-column:1}
+  h1{font-size:26px}
+  .sec>.no{padding:0 0 4px}
+  .big .val{font-size:48px}
+  .facts{grid-template-columns:1fr 1fr;gap:16px 24px}
+  .facts div:last-child{grid-column:1/-1}
+  th,td{padding:8px 6px}
+  table{font-size:14px}
+  .picker select{flex:1;min-width:0}
+  .assume .f{flex:1 1 128px}
+  .assume input{width:100%}
+  th .lg{display:none}
+  th .sm{display:inline}
+}
+@media print{
+  body{font-size:14px;background:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{max-width:none;padding:0}
+  .sec{padding:24px 0}
+  .step,.out-row,.keyhint{display:none}
+  figure,tr,.facts,.big{break-inside:avoid}
+  h2,.basis{break-after:avoid}
+  .tbl{overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="fake-data" role="note" style="background:#1E2328;color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;text-align:center"><b>가상 데이터</b> · 이 화면의 통계·실적 숫자는 모두 지어낸 값이며 실제 발표 자료가 아닙니다. 05 보험료율만 공개 원문과 대조한 값입니다</div>
+<main>
+  <header class="doc">
+    <p class="kicker"><span class="tag">가상 샘플</span><span class="nw">2016–2025년</span></p>
+    <h1>건강보험·장기요양 재정 대시보드</h1>
+    <p class="lede">건강보험 수입·지출과 적립금, 장기요양 수급자 수 10년 치입니다. 연도를 고르면 숫자와 차트가 함께 바뀝니다.</p>
+  </header>
+
+  <section class="sec" id="s1" aria-labelledby="h-s1">
+    <p class="no">01</p>
+    <div class="body">
+      <h2 id="h-s1">건강보험 당기수지</h2>
+      <p class="basis">단위 조원 · 수입 − 지출</p>
+      <div class="picker">
+        <label for="year">연도</label>
+        <button type="button" class="step" id="prev" aria-label="이전 연도">이전</button>
+        <select id="year"></select>
+        <button type="button" class="step" id="next" aria-label="다음 연도">다음</button>
+      </div>
+      <p class="big" aria-live="polite">
+        <span class="val" id="balance" data-k="balance"></span>
+        <span class="word" id="balanceWord" data-k="balanceWord"></span>
+      </p>
+      <p class="delta" data-k="delta"></p>
+      <dl class="facts">
+        <div><dt>수입</dt><dd class="num" data-k="income"></dd></div>
+        <div><dt>지출</dt><dd class="num" data-k="expense"></dd></div>
+        <div><dt>누적 적립금(연말)</dt><dd class="num"><span data-k="reserve"></span><span class="sub" data-k="months"></span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec" id="s2" aria-labelledby="h-s2">
+    <p class="no">02</p>
+    <div class="body">
+      <h2 id="h-s2">연도별 수입과 지출</h2>
+      <p class="basis">단위 조원 · 막대를 누르면 그 연도로 바뀝니다<span class="keyhint"> · 키보드는 차트에서 <span class="nw">← →</span></span></p>
+      <figure>
+        <div class="chart" id="barWrap" tabindex="0" role="group" aria-label="연도 선택 차트. 좌우 화살표로 연도 이동, Home은 첫 해, End는 마지막 해"><svg id="barChart" role="img" aria-label="연도별 수입과 지출 막대"></svg></div>
+        <ul class="legend"><li><span class="sw in"></span>수입(왼쪽)</li><li><span class="sw out"></span>지출(오른쪽)</li></ul>
+        <figcaption id="barDesc"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" id="s6" aria-labelledby="h-s6">
+    <p class="no">03</p>
+    <div class="body">
+      <h2 id="h-s6">적립금 소진 시점</h2>
+      <p class="basis">단위 조원 · 연말 잔액 · <span class="nw">2026년</span> 이후는 아래 증가율을 해마다 똑같이 적용한 계산값</p>
+      <div class="assume">
+        <div class="f"><label for="gIn">수입 증가율(연 %)</label><input id="gIn" type="text" autocomplete="off" aria-describedby="gMsg"></div>
+        <div class="f"><label for="gOut">지출 증가율(연 %)</label><input id="gOut" type="text" autocomplete="off" aria-describedby="gMsg"></div>
+        <button type="button" class="step" id="gReset">기본값</button>
+      </div>
+      <p class="hint" id="gMsg" aria-live="polite"></p>
+      <p class="figline" id="fcLine" aria-live="polite"></p>
+      <figure>
+        <div class="chart" id="resWrap"><svg id="resChart" role="img" aria-label="연말 적립금 꺾은선"></svg></div>
+        <ul class="legend"><li><span class="sw ln"></span>샘플 잔액</li><li><span class="sw ln fc"></span>가정에 따른 전망</li></ul>
+      </figure>
+      <div class="tbl">
+        <table id="fcTable">
+          <thead><tr><th>전망</th><th class="r">수입</th><th class="r">지출</th><th class="r">수지</th><th class="r">적립금</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="s3" aria-labelledby="h-s3">
+    <p class="no">04</p>
+    <div class="body">
+      <h2 id="h-s3">장기요양 수급자 수</h2>
+      <p class="basis">단위 만명 · 연말 등급 인정자 기준(서비스 이용자 수와 다름)</p>
+      <p class="figline" data-k="careLine"></p>
+      <figure>
+        <div class="chart" id="lineWrap"><svg id="lineChart" role="img" aria-label="장기요양 수급자 수 꺾은선"></svg></div>
+        <figcaption id="lineDesc"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" id="s4" aria-labelledby="h-s4">
+    <p class="no">05</p>
+    <div class="body">
+      <h2 id="h-s4">보험료율 변동 이력</h2>
+      <p class="basis">직장가입자 기준 · 장기요양은 건강보험료에 곱하는 비율 · 소득 대비는 2022년까지 두 요율을 곱한 환산값, 2023년부터 기준 요율 · 위 03 전망은 요율 변경을 반영하지 않은 가정입니다</p>
+      <div class="tbl">
+        <table id="rateTable">
+          <thead><tr><th>연도</th><th class="r"><span class="lg">건강보험료율</span><span class="sm">건강보험</span></th><th class="r"><span class="lg">장기요양(건보료 대비)</span><span class="sm">장기요양</span></th><th class="r"><span class="lg">장기요양(소득 대비)</span><span class="sm">소득 대비</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" data-k="rateNote" aria-live="polite"></p>
+      <p class="note" id="lawNote"><b>2026-12-24 기준, 신고 전 원문 확인.</b> 이날 적용되는 요율은 2026년 건강보험 7.19%, 장기요양 13.14%(소득 대비 0.9448%)입니다. 2025년 이전 값은 그해 적용분이므로 현재 요율로 쓰지 마십시오. 2027년은 건강보험 7.19% 동결, 장기요양 소득 대비 0.9994% 인상안이 의결된 것으로 조사됐으나 공포 여부를 확인하지 못해 표에 넣지 않았습니다(미확인).</p>
+    </div>
+  </section>
+
+  <section class="sec" id="s5" aria-labelledby="h-s5">
+    <p class="no">06</p>
+    <div class="body">
+      <h2 id="h-s5">참고할 기관과 내려받기</h2>
+      <p class="basis">실데이터를 넣을 때 참고할 기관입니다. 보험료율을 뺀 화면의 숫자는 이 기관이 발표한 값이 아닙니다</p>
+      <div class="tbl">
+        <table id="sourceTable">
+          <thead><tr><th>항목</th><th>기관</th><th>주소</th></tr></thead>
+          <tbody>
+            <tr><td>건강보험 수입·지출·적립금</td><td>국민건강보험공단</td><td><span class="nw">www.nhis.or.kr</span></td></tr>
+            <tr><td>장기요양 수급자 수</td><td>국민건강보험공단</td><td><span class="nw">www.nhis.or.kr</span></td></tr>
+            <tr><td>보험료율</td><td>국민건강보험공단, 보건복지부</td><td><span class="nw">www.nhis.or.kr</span>, <span class="nw">www.mohw.go.kr</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="out-row">
+        <button type="button" class="step" id="csv">CSV 내려받기</button>
+        <button type="button" class="step" id="print">인쇄</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>참고용 화면이며 실제 재정 통계와 다릅니다. 보고나 의사결정에는 위 기관의 공표 자료를 쓰십시오.</footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  // 가상 샘플. 금액은 0.1조원 단위 정수, 수급자는 0.1만명 단위 정수.
+  var YEARS = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+  var INCOME = [557, 580, 621, 681, 734, 805, 881, 924, 969, 1003];
+  var EXPENSE = [526, 573, 623, 709, 737, 777, 845, 883, 952, 1018];
+  var RESERVE_BASE = 170; // 2015년 말 누적 적립금
+  var CARE = [520, 585, 671, 772, 858, 959, 1019, 1098, 1163, 1224];
+  // 보험료율은 2026-12-24에 공개 원문과 대조한 값. 0.01% 단위 정수(부동소수 오차 방지). 앞쪽 순서는 YEARS와 같다.
+  var RATE_YEARS = YEARS.concat([2026]);
+  var RATE_HEALTH = [612, 612, 624, 646, 667, 686, 699, 709, 709, 709, 719];
+  var RATE_LTC = [655, 655, 738, 851, 1025, 1152, 1227, 1281, 1295, 1295, 1314];
+  // 2023년부터는 소득 대비 요율이 기준(0.0001% 단위 정수)이고 건강보험료 대비 비율이 환산값이다.
+  var RATE_LTC_INCOME = [null, null, null, null, null, null, null, 9082, 9182, 9182, 9448];
+
+  var BALANCE = YEARS.map(function (_, i) { return INCOME[i] - EXPENSE[i]; });
+  var RESERVE = [];
+  BALANCE.reduce(function (acc, b) { var v = acc + b; RESERVE.push(v); return v; }, RESERVE_BASE);
+
+  var MINUS = '−';
+  function t1(n) { return (Math.abs(n) / 10).toFixed(1); }
+  function plain(n) { return (n < 0 ? MINUS : '') + t1(n); }
+  function signed(n) { return n > 0 ? '+' + t1(n) : n < 0 ? MINUS + t1(n) : '0.0'; }
+  function pct2(n) { return (n / 100).toFixed(2) + '%'; }
+  function incomeRate(i) { return (RATE_LTC_INCOME[i] === null ? RATE_HEALTH[i] * RATE_LTC[i] / 1e6 : RATE_LTC_INCOME[i] / 1e4).toFixed(4) + '%'; }
+
+  // 회계 증감 표기: 전기 → 당기 (흑자전환·적자전환·적자확대·적자축소…)
+  function balanceChange(prev, cur) {
+    if (prev === null || prev === undefined) return '전년 자료 없음';
+    if (prev < 0 && cur > 0) return '흑자전환';
+    if (prev >= 0 && cur < 0) return '적자전환';
+    if (prev < 0 && cur < 0) return cur < prev ? '적자확대' : cur > prev ? '적자축소' : '적자지속';
+    if (prev < 0 && cur === 0) return '적자해소';
+    if (cur === 0) return prev === 0 ? '수지 균형 유지' : '흑자 소멸';
+    if (prev === 0) return '흑자 발생';
+    if (cur > prev) return '흑자확대';
+    if (cur < prev) return '흑자축소';
+    return '흑자 유지';
+  }
+
+  function niceStep(max, maxTicks) {
+    var raw = max / maxTicks;
+    var p = Math.pow(10, Math.floor(Math.log10(raw)));
+    var cands = [1, 2, 5, 10];
+    for (var k = 0; k < cands.length; k++) { if (max / (cands[k] * p) <= maxTicks) return cands[k] * p; }
+    return 10 * p;
+  }
+  function ticksFor(maxVal) { // maxVal: 실제 값(정수 아님 가능)
+    var step = niceStep(maxVal, 7);
+    var top = Math.ceil(maxVal / step) * step;
+    if (top === maxVal) top += step;
+    var out = [];
+    for (var v = 0; v <= top + 1e-9; v += step) out.push(Math.round(v * 1000) / 1000);
+    return out;
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); }
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function widthOf(wrap) {
+    var w = wrap.clientWidth || 0;
+    if (!w) return 640;
+    return Math.max(240, Math.min(720, w));
+  }
+  function yearLabel(y, gw) { return gw >= 44 ? String(y) : '’' + String(y).slice(2); }
+
+  var LAST = YEARS.length - 1, HORIZON = 10, G_MIN = -20, G_MAX = 30;
+  function cagr(a) { return ((Math.pow(a[LAST] / a[LAST - 3], 1 / 3) - 1) * 100).toFixed(1); } // 최근 3년 연평균
+  var G_DEF = { gIn: cagr(INCOME), gOut: cagr(EXPENSE) };
+  var state = { idx: LAST, gIn: Number(G_DEF.gIn), gOut: Number(G_DEF.gOut), bad: false };
+
+  function money(n) { return (n < 0 ? MINUS : '') + (Math.abs(n) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function parseRate(s) {
+    var t = String(s).replace(/[−–]/g, '-').trim().replace(/\s*%$/, '');
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)) return null;
+    var v = Number(t);
+    return v >= G_MIN && v <= G_MAX ? v : null;
+  }
+  // 연도별 수입·지출을 0.1조원으로 반올림한 뒤 정수로 더해 표의 합이 맞게 한다. 소진된 해에서 멈춘다.
+  function forecast(gIn, gOut) {
+    var rows = [], bal = RESERVE[LAST];
+    for (var k = 1; k <= HORIZON; k++) {
+      var a = Math.round(INCOME[LAST] * Math.pow(1 + gIn / 100, k));
+      var b = Math.round(EXPENSE[LAST] * Math.pow(1 + gOut / 100, k));
+      bal += a - b;
+      rows.push({ year: YEARS[LAST] + k, income: a, expense: b, balance: a - b, reserve: bal });
+      if (bal <= 0) break;
+    }
+    return rows;
+  }
+
+  function drawBars() {
+    var svg = document.getElementById('barChart');
+    var W = widthOf(document.getElementById('barWrap'));
+    var H = 300, pad = { l: 40, r: 8, t: 40, b: 30 };
+    var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    var maxV = Math.max.apply(null, INCOME.concat(EXPENSE)) / 10;
+    var ticks = ticksFor(maxV), top = ticks[ticks.length - 1];
+    var y = function (v) { return pad.t + ph - (v / top) * ph; };
+    clear(svg);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.appendChild(el('text', { x: 0, y: 14, 'class': 'unit', 'data-unit': '조원' }, '조원'));
+    ticks.forEach(function (t) {
+      svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: y(t), y2: y(t), 'class': t === 0 ? 'axis' : 'grid' }));
+      svg.appendChild(el('text', { x: pad.l - 8, y: y(t) + 4, 'text-anchor': 'end', 'class': 'tick' }, String(t)));
+    });
+    var gw = pw / YEARS.length;
+    var bw = Math.max(5, Math.min(16, gw * 0.3));
+    svg.appendChild(el('rect', { x: pad.l + gw * state.idx, y: pad.t, width: gw, height: ph, 'class': 'band', 'data-year': YEARS[state.idx] }));
+    YEARS.forEach(function (yr, i) {
+      var cx = pad.l + gw * (i + 0.5);
+      var g = el('g', { 'class': 'grp' + (i === state.idx ? ' sel' : ' dim'), 'data-year': yr });
+      var vi = INCOME[i] / 10, vo = EXPENSE[i] / 10;
+      g.appendChild(el('rect', { x: cx - bw - 1, y: y(vi), width: bw, height: y(0) - y(vi), 'class': 'bar-in', 'data-v': t1(INCOME[i]) }));
+      g.appendChild(el('rect', { x: cx + 1, y: y(vo), width: bw, height: y(0) - y(vo), 'class': 'bar-out', 'data-v': t1(EXPENSE[i]) }));
+      svg.appendChild(g);
+      svg.appendChild(el('text', { x: cx, y: H - 8, 'text-anchor': 'middle', 'class': i === state.idx ? 'yr yr-sel' : 'yr' }, yearLabel(yr, gw)));
+      var hit = el('rect', { x: cx - gw / 2, y: pad.t, width: gw, height: ph, 'class': 'hit', 'data-year': yr });
+      hit.addEventListener('click', function () { select(i); });
+      svg.appendChild(hit);
+    });
+    // 선택 연도만 값 라벨(카드 숫자와 같은 값)
+    var i0 = state.idx, cx0 = pad.l + gw * (i0 + 0.5);
+    var label = '수입 ' + t1(INCOME[i0]) + ' · 지출 ' + t1(EXPENSE[i0]);
+    var half = label.length * 3.6;
+    var ax = Math.max(pad.l + half, Math.min(W - pad.r - half, cx0));
+    var ann = el('text', { x: ax, y: pad.t - 14, 'text-anchor': 'middle', 'class': 'ann', 'data-in': t1(INCOME[i0]), 'data-out': t1(EXPENSE[i0]) }, label);
+    svg.appendChild(ann);
+    var red = YEARS.filter(function (_, i) { return BALANCE[i] < 0; });
+    document.getElementById('barDesc').textContent = '지출이 수입보다 많았던 해: ' + red.join(', ') + '년';
+    svg.setAttribute('aria-label',
+      YEARS[0] + '–' + YEARS[YEARS.length - 1] + '년 수입·지출 막대. ' + YEARS[i0] + '년 수입 ' + t1(INCOME[i0]) + '조원, 지출 ' + t1(EXPENSE[i0]) + '조원.');
+  }
+
+  function drawLine() {
+    var svg = document.getElementById('lineChart');
+    var W = widthOf(document.getElementById('lineWrap'));
+    var H = 240, pad = { l: 40, r: 16, t: 32, b: 30 };
+    var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    var maxV = Math.max.apply(null, CARE) / 10;
+    var ticks = ticksFor(maxV), top = ticks[ticks.length - 1];
+    var y = function (v) { return pad.t + ph - (v / top) * ph; };
+    var gw = pw / YEARS.length;
+    var x = function (i) { return pad.l + gw * (i + 0.5); };
+    clear(svg);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.appendChild(el('text', { x: 0, y: 14, 'class': 'unit', 'data-unit': '만명' }, '만명'));
+    ticks.forEach(function (t) {
+      svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: y(t), y2: y(t), 'class': t === 0 ? 'axis' : 'grid' }));
+      svg.appendChild(el('text', { x: pad.l - 8, y: y(t) + 4, 'text-anchor': 'end', 'class': 'tick' }, String(t)));
+    });
+    YEARS.forEach(function (yr, i) {
+      svg.appendChild(el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'class': i === state.idx ? 'yr yr-sel' : 'yr' }, yearLabel(yr, gw)));
+    });
+    svg.appendChild(el('line', { x1: x(state.idx), x2: x(state.idx), y1: pad.t, y2: y(0), 'class': 'guide', 'data-year': YEARS[state.idx] }));
+    var d = CARE.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v / 10).toFixed(1); }).join(' ');
+    svg.appendChild(el('path', { d: d, 'class': 'line', 'data-last': t1(CARE[CARE.length - 1]) }));
+    var li = CARE.length - 1;
+    svg.appendChild(el('text', { x: x(li), y: y(CARE[li] / 10) - 12, 'text-anchor': 'end', 'class': 'ann', 'data-v': t1(CARE[li]) }, t1(CARE[li]) + '만명'));
+    document.getElementById('lineDesc').textContent =
+      YEARS[0] + '–' + YEARS[li] + '년 사이 한 해 평균 ' + ((CARE[li] - CARE[0]) / 10 / li).toFixed(1) + '만명씩 늘었습니다';
+    svg.setAttribute('aria-label', '장기요양 수급자 수 꺾은선. ' + YEARS[0] + '년 ' + t1(CARE[0]) + '만명에서 ' + YEARS[li] + '년 ' + t1(CARE[li]) + '만명.');
+  }
+
+  function drawReserve() {
+    if (state.bad) { // 잘못된 가정으로는 아무것도 그리지 않는다
+      clear(document.getElementById('resChart'));
+      document.getElementById('resChart').setAttribute('aria-label', '전망 계산 안 됨');
+      document.getElementById('fcLine').textContent = '전망 —';
+      clear(document.querySelector('#fcTable tbody'));
+      return;
+    }
+    var fc = forecast(state.gIn, state.gOut), end = fc[fc.length - 1], gone = end.reserve <= 0;
+    var years = YEARS.concat(fc.map(function (r) { return r.year; }));
+    var vals = RESERVE.concat(fc.map(function (r) { return r.reserve; })).map(function (v) { return v / 10; });
+    var n = years.length, li = n - 1;
+    var svg = document.getElementById('resChart');
+    var W = widthOf(document.getElementById('resWrap'));
+    var H = 260, pad = { l: 48, r: 8, t: 32, b: 48 };
+    var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b, gw = pw / n;
+    var lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max.apply(null, vals);
+    var step = niceStep(hi - lo, 6);
+    var from = Math.floor(lo / step) * step, to = Math.ceil(hi / step) * step;
+    var y = function (v) { return pad.t + ph - (v - from) / (to - from) * ph; };
+    var x = function (i) { return pad.l + gw * (i + 0.5); };
+    clear(svg);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.appendChild(el('text', { x: 0, y: 14, 'class': 'unit', 'data-unit': '조원' }, '조원'));
+    for (var v = from; v <= to + step / 2; v += step) {
+      var tv = Math.round(v * 1000) / 1000;
+      svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: y(tv), y2: y(tv), 'class': tv === 0 ? 'axis' : 'grid' }));
+      svg.appendChild(el('text', { x: pad.l - 8, y: y(tv) + 4, 'text-anchor': 'end', 'class': 'tick' }, (tv < 0 ? MINUS : '') + Math.abs(tv).toLocaleString('en-US')));
+    }
+    // 연도 라벨: 마지막 해와 선택 연도를 먼저 놓고, 32px 이상 떨어진 해만 더 적는다
+    var placed = [], order = [li, state.idx, 0];
+    for (var i = li; i >= 0; i--) order.push(i);
+    order.forEach(function (i) {
+      if (placed.some(function (p) { return Math.abs(x(p) - x(i)) < 32; })) return;
+      placed.push(i);
+      svg.appendChild(el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'class': i === state.idx ? 'yr yr-sel' : 'yr' }, yearLabel(years[i], gw)));
+    });
+    svg.appendChild(el('line', { x1: x(state.idx), x2: x(state.idx), y1: pad.t, y2: pad.t + ph, 'class': 'guide', 'data-year': YEARS[state.idx] }));
+    var path = function (a, b) {
+      var d = [];
+      for (var i = a; i <= b; i++) d.push((i > a ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(vals[i]).toFixed(1));
+      return d.join(' ');
+    };
+    svg.appendChild(el('path', { d: path(0, LAST), 'class': 'line' }));
+    svg.appendChild(el('path', { d: path(LAST, li), 'class': 'line fc' }));
+    var falling = vals[li] < vals[li - 1];
+    svg.appendChild(el('text', { x: W - pad.r, y: y(vals[li]) + (falling ? 20 : -12), 'text-anchor': 'end', 'class': 'ann', 'data-v': money(end.reserve) }, money(end.reserve) + '조원'));
+    svg.setAttribute('aria-label', '연말 적립금 꺾은선. ' + YEARS[LAST] + '년 ' + plain(RESERVE[LAST]) + '조원, 전망 ' + end.year + '년 ' + money(end.reserve) + '조원.');
+
+    var line = document.getElementById('fcLine');
+    line.textContent = '';
+    var st = document.createElement('strong');
+    st.textContent = gone ? end.year + '년 소진' : end.year + '년까지 소진 없음';
+    st.className = 'nw' + (gone ? ' deficit' : '');
+    line.appendChild(st);
+    line.appendChild(document.createTextNode(gone
+      ? ' · ' + YEARS[LAST] + '년 말 ' + plain(RESERVE[LAST]) + '조원이 ' + fc.length + '년 만에 바닥납니다'
+      : ' · ' + YEARS[LAST] + '년 말 ' + plain(RESERVE[LAST]) + '조원에서 출발'));
+
+    var tb = document.querySelector('#fcTable tbody');
+    clear(tb);
+    fc.forEach(function (r) {
+      var tr = document.createElement('tr');
+      [String(r.year), money(r.income), money(r.expense), (r.balance > 0 ? '+' : '') + money(r.balance), money(r.reserve)].forEach(function (t, c) {
+        var td = document.createElement('td');
+        td.textContent = t;
+        if (c) td.className = 'r';
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  }
+
+  function readRates() {
+    var bad = [];
+    [['gIn', '수입'], ['gOut', '지출']].forEach(function (f) {
+      var inp = document.getElementById(f[0]), v = parseRate(inp.value);
+      inp.setAttribute('aria-invalid', v === null ? 'true' : 'false');
+      if (v === null) bad.push(f[1]); else state[f[0]] = v;
+    });
+    var msg = document.getElementById('gMsg');
+    msg.className = bad.length ? 'hint err' : 'hint';
+    msg.textContent = bad.length
+      ? bad.join('·') + ' 증가율에 ' + MINUS + '20부터 30 사이 숫자를 넣으십시오. 고칠 때까지 전망을 계산하지 않습니다.'
+      : '기본값은 ' + YEARS[LAST - 3] + '–' + YEARS[LAST] + '년 연평균 증가율(수입 ' + G_DEF.gIn + '%, 지출 ' + G_DEF.gOut + '%)';
+    state.bad = bad.length > 0;
+    drawReserve();
+  }
+  function resetRates() {
+    document.getElementById('gIn').value = G_DEF.gIn;
+    document.getElementById('gOut').value = G_DEF.gOut;
+    readRates();
+  }
+
+  function csvText() {
+    var d1 = function (n) { return (n / 10).toFixed(1); };
+    var rows = [['구분', '연도', '수입(조원)', '지출(조원)', '당기수지(조원)', '연말 적립금(조원)', '장기요양 수급자(만명)', '건강보험료율(% 실제 요율)', '장기요양 비율(건보료 대비 % 실제 요율)', '장기요양(소득 대비 %)']];
+    YEARS.forEach(function (y, i) {
+      rows.push(['가상 샘플', y, d1(INCOME[i]), d1(EXPENSE[i]), d1(BALANCE[i]), d1(RESERVE[i]), d1(CARE[i]), (RATE_HEALTH[i] / 100).toFixed(2), (RATE_LTC[i] / 100).toFixed(2), incomeRate(i).replace('%', '')]);
+    });
+    for (var k = YEARS.length; k < RATE_YEARS.length; k++) rows.push(['보험료율만', RATE_YEARS[k], '', '', '', '', '', (RATE_HEALTH[k] / 100).toFixed(2), (RATE_LTC[k] / 100).toFixed(2), incomeRate(k).replace('%', '')]);
+    var tag = '전망(수입 ' + state.gIn + '% 지출 ' + state.gOut + '%)';
+    if (state.bad) rows.push(['전망 계산 안 됨(증가율 입력 오류)', '', '', '', '', '', '', '', '', '']);
+    else forecast(state.gIn, state.gOut).forEach(function (r) {
+      rows.push([tag, r.year, d1(r.income), d1(r.expense), d1(r.balance), d1(r.reserve), '', '', '', '']);
+    });
+    return '\uFEFF' + rows.map(function (r) { return r.join(','); }).join('\r\n') + '\r\n';
+  }
+  function saveCsv() {
+    var url = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = '건강보험_장기요양_재정_샘플.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function drawTable() {
+    var tb = document.querySelector('#rateTable tbody');
+    clear(tb);
+    for (var i = RATE_YEARS.length - 1; i >= 0; i--) {
+      var tr = document.createElement('tr');
+      tr.setAttribute('data-year', RATE_YEARS[i]);
+      if (i === state.idx) { tr.className = 'sel'; tr.setAttribute('aria-current', 'true'); }
+      [[String(RATE_YEARS[i]), ''], [pct2(RATE_HEALTH[i]), 'r'], [pct2(RATE_LTC[i]), 'r'], [incomeRate(i), 'r']].forEach(function (c) {
+        var td = document.createElement('td');
+        td.textContent = c[0];
+        if (c[1]) td.className = c[1];
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    }
+  }
+
+  function setText(k, v) { var n = document.querySelector('[data-k="' + k + '"]'); if (n) n.textContent = v; }
+
+  function drawKpi() {
+    var i = state.idx, b = BALANCE[i];
+    var bal = document.getElementById('balance');
+    bal.textContent = '';
+    bal.appendChild(document.createTextNode(signed(b)));
+    var sm = document.createElement('small'); sm.textContent = '조원'; bal.appendChild(sm);
+    var cls = b > 0 ? 'surplus' : b < 0 ? 'deficit' : 'even';
+    bal.className = 'val ' + cls;
+    var word = document.getElementById('balanceWord');
+    word.textContent = b > 0 ? '흑자' : b < 0 ? '적자' : '수지 균형';
+    word.className = 'word ' + cls;
+    var prev = i > 0 ? BALANCE[i - 1] : null;
+    var ch = balanceChange(prev, b);
+    setText('delta', prev === null ? YEARS[i] + '년 · ' + ch : YEARS[i] + '년 ' + ch + ' · ' + YEARS[i - 1] + '년 ' + signed(prev) + '조원');
+    setText('income', t1(INCOME[i]) + '조원');
+    setText('expense', t1(EXPENSE[i]) + '조원');
+    setText('reserve', plain(RESERVE[i]) + '조원');
+    setText('months', '월평균 지출의 ' + (RESERVE[i] * 12 / EXPENSE[i]).toFixed(1) + '개월분');
+    var careTxt = YEARS[i] + '년 ' + t1(CARE[i]) + '만명';
+    setText('careLine', i === 0 ? careTxt + ' · 비교 기준 연도' : careTxt + ' · ' + YEARS[0] + '년의 ' + (CARE[i] / CARE[0]).toFixed(1) + '배');
+    var step = i === 0 ? 0 : RATE_HEALTH[i] - RATE_HEALTH[i - 1];
+    setText('rateNote', YEARS[i] + '년 장기요양 ' + (RATE_LTC_INCOME[i] === null
+      ? '소득 대비 환산: ' + pct2(RATE_HEALTH[i]) + ' × ' + pct2(RATE_LTC[i]) + ' = ' + incomeRate(i)
+      : '기준 요율은 소득 대비 ' + incomeRate(i) + ', 건강보험료 대비로는 ' + incomeRate(i) + ' ÷ ' + pct2(RATE_HEALTH[i]) + ' ≒ ' + pct2(RATE_LTC[i])) +
+      (i === 0 ? '' : ' · 건강보험료율은 전년' + (step === 0 ? '과 같음' : ' 대비 ' + (step > 0 ? '+' : MINUS) + (Math.abs(step) / 100).toFixed(2) + '%p')));
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === YEARS.length - 1;
+  }
+
+  function render() {
+    document.getElementById('year').value = String(YEARS[state.idx]);
+    drawKpi(); drawBars(); drawReserve(); drawLine(); drawTable();
+  }
+  function select(i) {
+    if (i < 0 || i >= YEARS.length) return;
+    state.idx = i; render();
+  }
+
+  var sel = document.getElementById('year');
+  for (var i = YEARS.length - 1; i >= 0; i--) {
+    var o = document.createElement('option'); o.value = String(YEARS[i]); o.textContent = YEARS[i] + '년'; sel.appendChild(o);
+  }
+  sel.addEventListener('change', function () { select(YEARS.indexOf(Number(sel.value))); });
+  document.getElementById('prev').addEventListener('click', function () { select(state.idx - 1); });
+  document.getElementById('next').addEventListener('click', function () { select(state.idx + 1); });
+  document.getElementById('barWrap').addEventListener('keydown', function (e) {
+    var to = { ArrowLeft: state.idx - 1, ArrowRight: state.idx + 1, Home: 0, End: LAST }[e.key];
+    if (to === undefined || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); select(to);
+  });
+  ['gIn', 'gOut'].forEach(function (id) { document.getElementById(id).addEventListener('input', readRates); });
+  document.getElementById('gReset').addEventListener('click', resetRates);
+  document.getElementById('csv').addEventListener('click', saveCsv);
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+  var rt = null;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { drawBars(); drawReserve(); drawLine(); }, 120); });
+
+  window.__dash = { balanceChange: balanceChange, ticksFor: ticksFor, forecast: forecast, csvText: csvText };
+  resetRates();
+  render();
+})();
+</script>
+</body>
+</html>

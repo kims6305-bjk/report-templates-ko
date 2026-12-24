@@ -1,0 +1,7 @@
+@page{size:A4;margin:14mm}
+.equation{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.equation dt{font-size:13px;color:var(--muted)}
+.equation i{font-style:normal;font-weight:700;color:var(--ink)}
+.equation dd{font-size:22px;font-weight:700}
+.equation .result{border-bottom:3px double var(--ink)}
+@media (max-width:480px){.equation{display:block}.equation div{display:flex;justify-content:space-between;align-items:baseline}.equation .result{border-top:1px solid var(--ink)}.equation dd{font-size:19px}}

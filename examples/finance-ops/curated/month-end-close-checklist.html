@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>월결산 체크리스트 대시보드</title>
+<!-- 디자인: 그래파이트+옅은 회색 바탕, 강조색은 시그널 앰버 하나. 빨강은 '지연'에만 쓴다. -->
+<style>
+:root{
+  --bg:#ECEDEF;--surface:#F6F6F7;--ink:#1E2125;--ink2:#4B5159;--line:#D3D6DA;--track:#D9DCE0;
+  --amber:#C26A06;--amber-ink:#8A4A00;--amber-bg:#F7EBDA;--red:#A8261B;--red-bg:#F6E3E0;--white:#FFFFFF;--field:#80868E;--ink-hover:#33383E;
+  --r:6px;--fs-cap:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.top h1{margin:0;font-size:17px;font-weight:600}
+.top .sub{color:var(--ink2);font-size:13px}
+.tag{font-size:var(--fs-cap);color:var(--ink2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.nw{white-space:nowrap}
+
+/* 히어로: 숫자 하나만 크게 */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding:28px 0 22px;border-bottom:1px solid var(--line)}
+.hero .lab{font-size:14px;color:var(--ink2);margin:0}
+.hero .big{font-size:72px;line-height:1;font-weight:600;letter-spacing:0;margin:8px 0 10px;white-space:nowrap}
+.hero .big small{font-size:22px;font-weight:500;color:var(--ink2);margin-left:6px}
+.hero .line{margin:0;font-size:15px}
+.hero .pace{display:inline-block;margin-top:8px;background:var(--amber-bg);color:var(--amber-ink);border-radius:4px;padding:2px 8px;font-weight:600}
+.stats{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-content:start;font-size:14px}
+.stats dt{color:var(--ink2)}
+.stats dd{margin:0;font-weight:600}
+.neg{color:var(--red)}
+
+/* 설정 */
+.ctl{padding:16px 0;border-bottom:1px solid var(--line)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
+.fields .wide{grid-column:span 2}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2)}
+input,select{font:inherit;font-size:15px;color:var(--ink);background:var(--white);border:1px solid var(--field);border-radius:4px;padding:8px 10px;min-height:44px;width:100%}
+input[aria-invalid="true"]{border-color:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border-radius:4px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{background:var(--white)}
+button.pri{background:var(--ink);color:var(--white)}
+button.pri:hover{background:var(--ink-hover)}
+:focus-visible{outline:3px solid var(--amber-ink);outline-offset:2px}
+.ctlh{margin:0 0 10px;font-size:15px;font-weight:600}
+.msg{min-height:1.4em;margin:8px 0 0;font-size:13px;color:var(--ink2)}
+.msg.err{color:var(--red)}
+.hint{font-size:var(--fs-cap);color:var(--ink2);margin:6px 0 0}
+#copyOut{display:none;width:100%;margin-top:8px;min-height:64px;font:inherit;font-size:13px;padding:8px;border:1px solid var(--field);border-radius:4px;background:var(--white);color:var(--ink)}
+
+/* 진행률 */
+.sec{padding:20px 0;border-bottom:1px solid var(--line)}
+.sec h2{margin:0 0 4px;font-size:15px;font-weight:600}
+.sec .cap{margin:0 0 14px;font-size:13px;color:var(--ink2)}
+.charts{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:center}
+.charts svg{display:block}
+#bars svg{max-width:440px;width:100%}
+svg .trk{fill:var(--track)}
+svg .ring{stroke:var(--track)}
+svg .arc{stroke:var(--amber)}
+svg .bar{fill:var(--ink2)}
+svg .t1{fill:var(--ink);font-size:14px}
+svg .t2{fill:var(--ink2);font-size:13px}
+svg .tl{fill:var(--red);font-size:13px}
+svg .tb{fill:var(--ink);font-size:30px;font-weight:600}
+
+/* 표 */
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);max-height:560px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:middle}
+th{position:sticky;top:0;background:var(--bg);color:var(--ink2);font-weight:600;font-size:13px;border-bottom:1px solid var(--ink2);z-index:1}
+td.n,th.n{text-align:right}
+td.task{white-space:normal;min-width:11em}
+tr.late td{background:var(--red-bg)}
+tr.late td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+td select{min-height:36px;padding:4px 8px;width:auto}
+.dd{font-weight:600}
+.dd.late{color:var(--red)}
+.dd.today{color:var(--amber-ink)}
+.note-late{color:var(--red);font-weight:600}
+.note-today{color:var(--amber-ink);font-weight:600}
+.note-wk{color:var(--ink2)}
+.muted{color:var(--ink2)}
+
+/* 자체검사 */
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-size:14px;color:var(--ink2);min-height:44px;display:flex;align-items:center}
+#selftest table{font-size:13px;margin-top:8px}
+#selftest td.res{font-weight:600}
+#selftest td.fail{color:var(--red)}
+#selftest td.task{min-width:16em}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;gap:16px}
+  .hero .big{font-size:56px}
+  .charts{grid-template-columns:1fr;gap:16px}
+  .fields .wide{grid-column:auto}
+}
+@media print{
+  body{background:var(--white)}
+  .ctl,.btns,details{display:none}
+  .tablebox{max-height:none;overflow:visible;border:0}
+  th{position:static}
+  td select{border:0;appearance:none;padding:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.law-note{margin:8px 0 0;font-size:13px;line-height:1.5}
+.law-note:empty{display:none}
+#holWarn{font-weight:700}
+.virtual-data{margin:12px 0 0;padding:8px 12px;border:2px solid currentColor;font-size:15px;font-weight:700;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>월결산 체크리스트 · 2026년 12월 결산</h1>
+    <span class="sub">담당자는 가상 인물 <span class="tag">가상 샘플</span></span>
+  </header>
+  <p class="virtual-data" role="note">가상 데이터 · 결산 항목, 담당자, 기한은 모두 지어낸 값입니다</p>
+  <p class="law-note">영업일은 2026~2027년 공휴일 목록으로 셉니다. <strong>2026-12-24 기준, 신고 전 원문 확인</strong></p>
+  <p class="law-note" id="holWarn" role="status"></p>
+
+  <section class="hero" aria-labelledby="heroLab">
+    <div>
+      <p class="lab" id="heroLab">마감까지 남은 항목</p>
+      <p class="big" id="heroNum" aria-live="polite">–</p>
+      <p class="line" id="heroLine"></p>
+      <span class="pace" id="heroPace"></span>
+    </div>
+    <dl class="stats" id="kpis" aria-label="지표"></dl>
+  </section>
+
+  <section class="ctl" aria-labelledby="ctlHead">
+    <h2 id="ctlHead" class="ctlh">기준 설정과 필터</h2>
+    <div class="fields">
+      <label for="base">기준일<input id="base" type="date" value="2027-01-06"></label>
+      <label for="close">결산 마감일<input id="close" type="date" value="2027-01-13"></label>
+      <label for="fOwner">담당<select id="fOwner"></select></label>
+      <label for="fStatus">상태(표에만 적용)<select id="fStatus"><option value="">전체</option><option>완료</option><option>진행중</option><option>대기</option><option value="지연">지연(기한 경과·미완료)</option></select></label>
+      <label for="hol" class="wide">추가 휴일(쉼표로 구분, 주말·공휴일은 자동 제외)<input id="hol" type="text" inputmode="numeric" value="" placeholder="예: 2027-01-04" autocomplete="off"></label>
+    </div>
+    <div class="btns">
+      <button type="button" id="today" aria-label="기준일을 한국 시간 오늘로 바꾸기">기준일을 오늘로</button>
+      <button type="button" id="reset" aria-label="샘플 상태와 날짜로 되돌리고 저장 내용 지우기">샘플값으로</button>
+      <button type="button" class="pri" id="csv" aria-label="표에 보이는 항목을 CSV 파일로 내려받기">CSV 내려받기</button>
+      <button type="button" id="copy" aria-label="현황 요약 한 줄을 클립보드에 복사">요약 복사</button>
+      <button type="button" id="print" aria-label="인쇄용 화면으로 인쇄">인쇄</button>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <textarea id="copyOut" readonly aria-label="복사할 요약 문장"></textarea>
+    <p class="hint">공휴일·대체공휴일·노동절(주말 제외): <span id="holList"></span>. 음력 명절과 일부 대체공휴일은 규정에 따라 셈한 가정이며 확정 공고와 대조하지 못했습니다. 회사 휴무일과 임시공휴일은 추가 휴일에 넣으세요. 표에서 바꾼 상태는 이 브라우저에 저장되고, '샘플값으로'를 누르면 지워집니다.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="chHead">
+    <h2 id="chHead">진행률</h2>
+    <p class="cap" id="chCap"></p>
+    <div class="charts"><div id="donut"></div><div id="bars"></div></div>
+  </section>
+
+  <section class="sec" aria-labelledby="lsHead">
+    <h2 id="lsHead">체크리스트</h2>
+    <p class="cap" id="lsCap"></p>
+    <div class="tablebox" tabindex="0" role="region" aria-label="체크리스트 표, 가로로 스크롤할 수 있음"><table id="list"></table></div>
+  </section>
+
+  <details id="testBox">
+    <summary id="testSum">자체검사</summary>
+    <div id="selftest"></div>
+  </details>
+</div>
+<script>
+"use strict";
+// ---------- 계산 로직 (DOM 없이 동작) ----------
+var STATUSES = ["완료", "진행중", "대기"];
+var SAMPLE_BASE = "2027-01-06", SAMPLE_CLOSE = "2027-01-13", SAMPLE_HOL = "";
+function sampleTasks(){ return [
+  {id:1,  task:"현금·예금 잔액 대사",       owner:"박지은", due:"2027-01-03", status:"완료"},
+  {id:2,  task:"매출 cut-off 검토",          owner:"이도현", due:"2027-01-04", status:"완료"},
+  {id:3,  task:"매입채무 거래처 조회",        owner:"이도현", due:"2027-01-05", status:"진행중"},
+  {id:4,  task:"재고 실사 차이 반영",         owner:"최서연", due:"2027-01-05", status:"완료"},
+  {id:5,  task:"감가상각비 계상",             owner:"박지은", due:"2027-01-06", status:"완료"},
+  {id:6,  task:"외화 화폐성항목 환산",        owner:"박지은", due:"2027-01-06", status:"진행중"},
+  {id:7,  task:"대손충당금·충당부채 검토",     owner:"최서연", due:"2027-01-07", status:"대기"},
+  {id:8,  task:"리스 회계처리(사용권자산)",    owner:"정민호", due:"2027-01-07", status:"진행중"},
+  {id:9,  task:"미지급비용 계상",             owner:"정민호", due:"2027-01-04", status:"대기"},
+  {id:10, task:"법인세비용 추정",             owner:"김하늘", due:"2027-01-09", status:"대기"},
+  {id:11, task:"연결 내부거래 제거",          owner:"김하늘", due:"2027-01-10", status:"대기"},
+  {id:12, task:"재무제표 초안",              owner:"김하늘", due:"2027-01-12", status:"대기"},
+  {id:13, task:"주석 초안 작성",             owner:"최서연", due:"2027-01-13", status:"대기"},
+  {id:14, task:"감사인 PBC 자료 제출",        owner:"정민호", due:"2027-01-08", status:"진행중"}
+]; }
+// 주말이 아닌 공휴일·대체공휴일·노동절. 없는 연도는 "공휴일 미확인 연도"로 알린다
+var HOLIDAYS = {
+  2026: "01-01 02-16 02-17 02-18 03-02 05-01 05-05 05-25 06-03 07-17 08-17 09-24 09-25 10-05 10-09 12-25",
+  2027: "01-01 02-08 02-09 03-01 05-03 05-05 05-13 07-19 08-16 09-14 09-15 09-16 10-04 10-11 12-27"
+};
+function isHoliday(ymd){ return (" " + (HOLIDAYS[ymd.slice(0,4)] || "") + " ").indexOf(" " + ymd.slice(5) + " ") >= 0; }
+// 두 날짜(순서 무관) 사이에서 공휴일 목록이 없는 연도
+function unknownYears(a, b){
+  var y = Math.min(+a.slice(0,4), +b.slice(0,4)), end = Math.max(+a.slice(0,4), +b.slice(0,4)), out = [];
+  for (; y <= end; y++) if (!HOLIDAYS[y]) out.push(y);
+  return out;
+}
+// 연도가 많으면 앞의 셋만 적는다
+function yearText(ys){ return ys.slice(0, 3).join("·") + (ys.length > 3 ? " 등 " + ys.length + "개 연도" : "년"); }
+function holidayText(){ return Object.keys(HOLIDAYS).map(function(y){ return y + "년 " + HOLIDAYS[y].split(" ").map(function(d){ return +d.slice(0,2) + "/" + +d.slice(3); }).join(", "); }).join(" · "); }
+function validDate(s){
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  var y = +s.slice(0,4), m = +s.slice(5,7), d = +s.slice(8,10), t = new Date(Date.UTC(y, m-1, d));
+  return y >= 2000 && y <= 2099 && t.getUTCFullYear() === y && t.getUTCMonth() === m-1 && t.getUTCDate() === d;
+}
+function dayNum(s){ return Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)) / 86400000; }
+function dnStr(n){ return new Date(n*86400000).toISOString().slice(0,10); }
+function dDiff(due, base){ return dayNum(due) - dayNum(base); }
+function dLabel(due, base){ var d = dDiff(due, base); return d === 0 ? "D-day" : d > 0 ? "D-" + d : "D+" + (-d); }
+function isLate(t, base){ return t.status !== "완료" && dDiff(t.due, base) < 0; }
+var WD = ["일","월","화","수","목","금","토"];
+function weekday(s){ return (((dayNum(s) % 7) + 7 + 4) % 7); }        // 1970-01-01 = 목(4)
+function wdName(s){ return WD[weekday(s)]; }
+// 추가 휴일 문자열 → {set, bad}. 공휴일 목록은 isBizDn이 따로 뺀다
+function parseHolidays(text){
+  var set = {}, bad = [];
+  String(text || "").split(/[\s,]+/).forEach(function(p){ if (!p) return; if (validDate(p)) set[dayNum(p)] = true; else bad.push(p); });
+  return {set:set, bad:bad};
+}
+function isBizDn(n, hol){ var w = ((n % 7) + 7 + 4) % 7; return w !== 0 && w !== 6 && !isHoliday(dnStr(n)) && !(hol && hol[n]); }
+function isBiz(s, hol){ return isBizDn(dayNum(s), hol); }
+// 영업일 차이: to가 뒤면 (from, to] 안의 영업일 수, 앞이면 (to, from] 안의 영업일 수에 음수
+function bizDiff(from, to, hol){
+  var a = dayNum(from), b = dayNum(to), n = 0, d;
+  if (b >= a){ for (d = a+1; d <= b; d++) if (isBizDn(d, hol)) n++; return n; }
+  for (d = b+1; d <= a; d++) if (isBizDn(d, hol)) n++;
+  return -n;
+}
+function prevBiz(s, hol){ var n = dayNum(s) - 1; while (!isBizDn(n, hol)) n--; return dnStr(n); }
+function applyFilter(tasks, base, owner, status){
+  return tasks.filter(function(t){
+    if (owner && t.owner !== owner) return false;
+    if (status === "지연") return isLate(t, base);
+    if (status && t.status !== status) return false;
+    return true;
+  });
+}
+function pct1(a, b){ return b ? Math.round(a/b*1000)/10 : 0; }
+function summarize(tasks, base){
+  var done = tasks.filter(function(t){ return t.status === "완료"; }).length;
+  var late = tasks.filter(function(t){ return isLate(t, base); });
+  return {total:tasks.length, done:done, inprog:tasks.filter(function(t){ return t.status === "진행중"; }).length,
+          wait:tasks.filter(function(t){ return t.status === "대기"; }).length, late:late.length, lateIds:late.map(function(t){ return t.id; }),
+          remain:tasks.length - done, pct:pct1(done, tasks.length)};
+}
+function byOwner(tasks, base){
+  var names = [], map = {};
+  tasks.forEach(function(t){ if (!map[t.owner]){ map[t.owner] = []; names.push(t.owner); } map[t.owner].push(t); });
+  return names.map(function(n){ var s = summarize(map[n], base); return {owner:n, total:s.total, done:s.done, late:s.late, pct:s.pct}; });
+}
+// 마감까지 남은 영업일과 하루 처리량
+function closeInfo(tasks, base, close, hol){
+  var s = summarize(tasks, base), biz = bizDiff(base, close, hol), cal = dDiff(close, base);
+  var pace = biz > 0 ? Math.ceil(s.remain * 10 / biz - 1e-9) / 10 : null;   // 내리면 마감을 못 맞추므로 올림
+  return {remain:s.remain, biz:biz, cal:cal, pace:pace, closeBiz:isBiz(close, hol)};
+}
+var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); };
+var BAR_MAX = 300;   // 진행률 100%일 때 막대 길이(px)
+function barsSvg(rows){
+  var rh = 46, W = BAR_MAX + 20, H = Math.max(rows.length*rh, 30);
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="담당자별 진행률">';
+  if (!rows.length) return s + '<text class="t2" x="0" y="20">해당 담당자 없음</text></svg>';
+  rows.forEach(function(r, i){
+    var y = i*rh, w = Math.round(BAR_MAX*r.pct/100*10)/10;
+    s += '<text class="t1" x="0" y="' + (y+15) + '">' + esc(r.owner) + '</text>';
+    s += '<text class="' + (r.late ? "tl" : "t2") + '" x="' + BAR_MAX + '" y="' + (y+15) + '" text-anchor="end">' + r.pct + '% (' + r.done + '/' + r.total + ')' + (r.late ? ' · 지연 ' + r.late : '') + '</text>';
+    s += '<rect class="trk" x="0" y="' + (y+22) + '" width="' + BAR_MAX + '" height="10" rx="2"/>';
+    s += '<rect class="bar" data-owner="' + esc(r.owner) + '" data-pct="' + r.pct + '" x="0" y="' + (y+22) + '" width="' + w + '" height="10" rx="2"/>';
+  });
+  return s + '</svg>';
+}
+function donutSvg(s){
+  var R = 70, C = 2*Math.PI*R, f = s.total ? s.done/s.total : 0;
+  return '<svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="진행률 ' + s.pct + '퍼센트, 완료 ' + s.done + ' / ' + s.total + '">' +
+    '<circle class="ring" cx="100" cy="100" r="' + R + '" fill="none" stroke-width="18"/>' +
+    '<circle id="donutArc" class="arc" cx="100" cy="100" r="' + R + '" fill="none" stroke-width="18" stroke-dasharray="' + (C*f).toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(-90 100 100)"/>' +
+    '<text id="donutPct" class="tb" x="100" y="104" text-anchor="middle">' + s.pct + '%</text>' +
+    '<text class="t2" x="100" y="128" text-anchor="middle">완료 ' + s.done + ' / ' + s.total + '</text></svg>';
+}
+// 표 행 하나의 비고 문구. 공휴일 목록이 없는 연도가 끼면 그 사실을 붙인다
+function rowNote(t, base, hol){
+  var r = dueNote(t, base, hol);
+  if (t.status !== "완료" && unknownYears(base, t.due).length) r.text += (r.text ? " · " : "") + "공휴일 미확인 연도";
+  return r;
+}
+function dueNote(t, base, hol){
+  var d = dDiff(t.due, base);
+  if (isLate(t, base)) return {cls:"note-late", text:"지연 " + (-d) + "일(영업일 " + (-bizDiff(base, t.due, hol)) + "일)"};
+  if (t.status === "완료") return {cls:"muted", text:"완료"};
+  if (d === 0) return {cls:"note-today", text:"오늘 기한"};
+  if (!isBiz(t.due, hol)) return {cls:"note-wk", text:(weekday(t.due) === 0 || weekday(t.due) === 6 ? wdName(t.due) + "요일" : "공휴일") + " 기한 · 직전 영업일 " + prevBiz(t.due, hol).slice(5)};
+  return {cls:"", text:""};
+}
+function sortRows(view, base){
+  return view.slice().sort(function(a, b){ return (isLate(b, base) - isLate(a, base)) || (a.due < b.due ? -1 : a.due > b.due ? 1 : a.id - b.id); });
+}
+// CSV(엑셀용 BOM은 다운로드 때 붙임)
+function csvCell(v){ v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function buildCsv(rows, base, hol){
+  var out = [["번호","결산 항목","담당","기한","요일","D-day","남은 영업일","상태","비고"].join(",")];
+  rows.forEach(function(t){
+    out.push([t.id, t.task, t.owner, t.due, wdName(t.due), t.status === "완료" ? "-" : dLabel(t.due, base),
+              t.status === "완료" ? "-" : bizDiff(base, t.due, hol), t.status, rowNote(t, base, hol).text].map(csvCell).join(","));
+  });
+  return out.join("\r\n");
+}
+function buildSummary(tasks, base, close, hol){
+  var s = summarize(tasks, base), c = closeInfo(tasks, base, close, hol);
+  return base + "(" + wdName(base) + ") 기준 월결산: 남은 항목 " + s.remain + "건/" + s.total + "건, 진행률 " + s.pct + "%, 지연 " + s.late + "건" +
+    (s.late ? "(" + s.lateIds.join("·") + "번)" : "") + ". 마감 " + close + "(" + wdName(close) + ")까지 영업일 " + c.biz + "일" +
+    (c.pace !== null ? ", 하루 " + c.pace.toFixed(1) + "건씩 끝내야 합니다." : ".") +
+    (unknownYears(base, close).length ? " (" + yearText(unknownYears(base, close)) + "은 공휴일 미확인 연도)" : "");
+}
+// KST 오늘. window.__TODAY__ 로 주입 가능
+function todayKST(){
+  if (typeof window !== "undefined" && validDate(window.__TODAY__)) return window.__TODAY__;
+  return new Date(Date.now() + 9*3600000).toISOString().slice(0,10);
+}
+var STORE_KEY = "closecal-v2-status";
+function loadSaved(tasks){
+  try {
+    var raw = window.localStorage.getItem(STORE_KEY); if (!raw) return tasks;
+    var m = JSON.parse(raw);
+    tasks.forEach(function(t){ if (m && STATUSES.indexOf(m[t.id]) >= 0) t.status = m[t.id]; });
+  } catch (e) {}
+  return tasks;
+}
+function saveStatuses(tasks){
+  try { var m = {}; tasks.forEach(function(t){ m[t.id] = t.status; }); window.localStorage.setItem(STORE_KEY, JSON.stringify(m)); return true; } catch (e) { return false; }
+}
+function clearSaved(){ try { window.localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+// ---------- 자체검사 (손계산 값과 대조) ----------
+function runSelfTests(){
+  var out = [];
+  function T(name, expected, actual){ out.push({name:name, expected:expected, actual:actual, pass:expected===actual}); }
+  var base = SAMPLE_BASE, tasks = sampleTasks(), s = summarize(tasks, base), hol = parseHolidays(SAMPLE_HOL).set;
+  T("전체 항목 수", 14, s.total);
+  T("완료 항목 수(1·2·4·5번)", 4, s.done);
+  T("전체 진행률 = 4÷14 = 28.57% → 28.6", 28.6, s.pct);
+  T("지연 건수(3번 1/5 기한·9번 1/4 기한, 미완료)", 2, s.late);
+  T("지연 항목 번호", "3,9", s.lateIds.join(","));
+  T("PBC 제출 1/8 vs 기준 1/6 = D-2", "D-2", dLabel("2027-01-08", base));
+  T("미지급비용 1/4 vs 기준 1/6 = D+2", "D+2", dLabel("2027-01-04", base));
+  T("외화환산 1/6 = D-day, 지연 아님", "D-day/false", dLabel("2027-01-06", base) + "/" + isLate(tasks[5], base));
+  T("결산 마감 1/13 = D-7", "D-7", dLabel("2027-01-13", base));
+  var pj = byOwner(tasks, base).filter(function(r){ return r.owner === "박지은"; })[0];
+  T("박지은 진행률 = 2÷3 = 66.7%", 66.7, pj.pct);
+  T("필터: 이도현 + 지연 = 1건", 1, applyFilter(tasks, base, "이도현", "지연").length);
+  var m = barsSvg(byOwner(tasks, base)).match(/data-owner="박지은" data-pct="66.7" x="0" y="\d+" width="([\d.]+)"/);
+  T("SVG 막대 길이 = 300px×66.7% = 200.1", "200.1", m ? m[1] : "없음");
+  T("1/6(수)→1/13(수) 영업일 = 1/7·1/8·1/11·1/12·1/13 = 5", 5, bizDiff(base, "2027-01-13", hol));
+  T("1/9는 토요일, 1/10은 일요일", "토/일", wdName("2027-01-09") + "/" + wdName("2027-01-10"));
+  T("남은 항목 10건 ÷ 영업일 5일 = 하루 2.0건", 2, closeInfo(tasks, base, "2027-01-13", hol).pace);
+  T("미지급비용 1/4 기한, 기준 1/6 = 영업일 2일 지연(1/5·1/6)", -2, bizDiff(base, "2027-01-04", hol));
+  T("법인세비용 1/9(토) 기한 → 직전 영업일 1/8(금)", "2027-01-08", prevBiz("2027-01-09", hol));
+  T("1/12를 공휴일로 넣으면 1/6→1/13 영업일 = 4", 4, bizDiff(base, "2027-01-13", parseHolidays("2027-01-12").set));
+  T("1월 1일(금) 포함: 12/31(목)→1/4(월) 영업일 = 1", 1, bizDiff("2026-12-31", "2027-01-04", hol));
+  T("잘못된 날짜 2027-02-30 거르기", false, validDate("2027-02-30"));
+  return out;
+}
+
+// ---------- 화면 ----------
+if (typeof document !== "undefined"){
+  var $ = function(id){ return document.getElementById(id); };
+  var tasks = loadSaved(sampleTasks());
+  var show = function(x){ return typeof x === "number" ? x.toLocaleString("ko-KR") : String(x); };
+  var lastView = [];
+  function say(text, err){ var el = $("msg"); el.textContent = text; el.className = "msg" + (err ? " err" : ""); }
+  function renderTests(){
+    var res = runSelfTests(), ok = res.every(function(r){ return r.pass; });
+    var passN = res.filter(function(r){ return r.pass; }).length;
+    $("testSum").textContent = "자체검사 " + (ok ? "PASS" : "FAIL") + " " + passN + "/" + res.length + " · 손계산 대조, 기준일 " + SAMPLE_BASE;
+    var h = '<table><thead><tr><th>검사 항목</th><th class="n">손계산 기대값</th><th class="n">계산값</th><th>결과</th></tr></thead><tbody>';
+    res.forEach(function(r){ h += '<tr><td class="task">' + esc(r.name) + '</td><td class="n">' + esc(show(r.expected)) + '</td><td class="n">' + esc(show(r.actual)) + '</td><td class="res ' + (r.pass ? "" : "fail") + '">' + (r.pass ? "PASS" : "FAIL") + '</td></tr>'; });
+    $("selftest").innerHTML = h + '</tbody></table>';
+    if (!ok) $("testBox").open = true;
+  }
+  function owners(){
+    var cur = $("fOwner").value, names = [];
+    tasks.forEach(function(t){ if (names.indexOf(t.owner) < 0) names.push(t.owner); });
+    $("fOwner").innerHTML = '<option value="">전체</option>' + names.map(function(n){ return '<option' + (n===cur?" selected":"") + '>' + esc(n) + '</option>'; }).join("");
+  }
+  // 입력 검증: 틀린 값이 하나라도 있으면 계산하지 않고 이유를 알린다
+  function readInputs(){
+    var errs = [], base = $("base").value, close = $("close").value, hp = parseHolidays($("hol").value);
+    $("base").setAttribute("aria-invalid", validDate(base) ? "false" : "true");
+    $("close").setAttribute("aria-invalid", validDate(close) ? "false" : "true");
+    $("hol").setAttribute("aria-invalid", hp.bad.length ? "true" : "false");
+    if (!validDate(base))errs.push("기준일에 2000~2099년 날짜를 넣으세요.");
+    if (!validDate(close))errs.push("결산 마감일에 2000~2099년 날짜를 넣으세요.");
+    if (hp.bad.length) errs.push("추가 휴일에서 날짜가 아닌 값을 고치세요(예: 2027-01-01): " + hp.bad.join(", "));
+    return {base:base, close:close, hol:hp.set, errs:errs};
+  }
+  // 틀린 입력이 있으면 이전 결과를 남기지 않는다
+  function hold(errs){
+    lastView = [];
+    ["heroLine","kpis","chCap","donut","bars","lsCap","list"].forEach(function(id){ $(id).innerHTML = ""; });
+    $("holWarn").textContent = ""; $("heroNum").textContent = "—"; $("heroPace").textContent = "입력을 고치면 다시 계산합니다";
+    say(errs.join(" "), true);
+  }
+  function render(){
+    var inp = readInputs(), base = inp.base, close = inp.close, hol = inp.hol;
+    $("csv").disabled = $("copy").disabled = inp.errs.length > 0;
+    if (inp.errs.length){ hold(inp.errs); return; }
+    var owner = $("fOwner").value, status = $("fStatus").value;
+    var all = summarize(tasks, base), c = closeInfo(tasks, base, close, hol);
+    var scope = applyFilter(tasks, base, owner, "");            // 차트: 담당 필터만
+    var view = applyFilter(tasks, base, owner, status);         // 표: 담당+상태
+    var vs = summarize(view, base), ss = summarize(scope, base);
+    lastView = sortRows(view, base);
+    var msgs = [], unk = unknownYears(base, close);
+    tasks.forEach(function(t){ unknownYears(base, t.due).forEach(function(y){ if (unk.indexOf(y) < 0) unk.push(y); }); });
+    $("holWarn").textContent = unk.length ? yearText(unk.sort()) + "은 공휴일 미확인 연도입니다. 주말과 직접 넣은 휴일만 빼고 셌으니 확정 공고를 보고 추가 휴일에 넣으세요." : "";
+    if (dayNum(close) < dayNum(base)) msgs.push("마감일(" + close + ")이 기준일보다 앞섭니다. 날짜를 확인하세요.");
+
+    // 히어로
+    $("heroNum").innerHTML = all.remain + '<small>건 / ' + all.total + '건</small>';
+    var closeTxt = '마감 <span class="nw">' + close + '(' + wdName(close) + ')</span> · ';
+    if (c.cal < 0) closeTxt += '<span class="neg nw">마감 ' + (-c.cal) + '일 지남</span>';
+    else if (c.cal === 0) closeTxt += '<span class="nw">오늘 마감</span>';
+    else closeTxt += '<span class="nw">영업일 ' + c.biz + '일 남음</span> <span class="muted nw">(달력 ' + dLabel(close, base) + ')</span>';
+    if (!c.closeBiz) closeTxt += ' · <span class="nw">마감일이 휴일</span>';
+    $("heroLine").innerHTML = closeTxt;
+    $("heroPace").textContent = all.remain === 0 ? "모든 항목 완료" : c.pace !== null ? "하루 " + c.pace.toFixed(1) + "건씩 끝내야 마감에 맞습니다" : "남은 영업일이 없어 오늘 안에 " + all.remain + "건을 끝내야 합니다";
+
+    // 지표(원본 5개 유지)
+    var k = function(a, b, cls){ return '<dt>' + a + '</dt><dd class="' + (cls||"") + '">' + b + '</dd>'; };
+    $("kpis").innerHTML =
+      k("결산 마감", dLabel(close, base) + ' · 영업일 ' + c.biz + '일') +
+      k("전체 진행률", all.pct + "% (" + all.done + "/" + all.total + ")") +
+      k("진행중 / 대기", all.inprog + " / " + all.wait) +
+      k("지연", all.late + "건" + (all.late ? " (" + all.lateIds.join("·") + "번)" : ""), all.late ? "neg" : "") +
+      k("현재 필터 결과", vs.total + "건 · 진행률 " + vs.pct + "%");
+
+    // 차트(담당 필터만 따름 → 담당 '전체'면 도넛 = 전체 진행률)
+    $("chCap").textContent = (owner ? owner + " 담당 " : "전체 ") + ss.total + "건 기준";
+    $("donut").innerHTML = donutSvg(ss);
+    $("bars").innerHTML = barsSvg(byOwner(scope, base));
+
+    // 표
+    $("lsCap").textContent = "표시 " + vs.total + "건 · 지연 먼저, 그다음 기한 순 · 영업일은 기준일 다음 날부터 셈";
+    var h = '<thead><tr><th class="n">번호</th><th>결산 항목</th><th>담당</th><th>기한</th><th>D-day</th><th class="n">영업일</th><th>상태</th><th>비고</th></tr></thead><tbody>';
+    lastView.forEach(function(t){
+      var late = isLate(t, base), d = dDiff(t.due, base), note = rowNote(t, base, hol), done = t.status === "완료";
+      h += '<tr class="' + (late ? "late" : "") + '" data-id="' + t.id + '"><td class="n">' + t.id + '</td><td class="task">' + esc(t.task) + '</td><td>' + esc(t.owner) + '</td>' +
+        '<td>' + t.due + ' <span class="muted">' + wdName(t.due) + '</span></td>' +
+        '<td><span class="dd ' + (late ? "late" : (d === 0 && !done) ? "today" : "") + '">' + (done ? "-" : dLabel(t.due, base)) + '</span></td>' +
+        '<td class="n">' + (done ? "-" : bizDiff(base, t.due, hol)) + '</td>' +
+        '<td><select data-id="' + t.id + '" aria-label="' + t.id + '번 ' + esc(t.task) + ' 상태">' + STATUSES.map(function(s){ return '<option' + (s===t.status?" selected":"") + '>' + s + '</option>'; }).join("") + '</select></td>' +
+        '<td class="' + note.cls + '">' + esc(note.text) + '</td></tr>';
+    });
+    if (!lastView.length) h += '<tr><td colspan="8">조건에 맞는 항목이 없습니다. 담당이나 상태 필터를 바꿔 보세요.</td></tr>';
+    $("list").innerHTML = h + '</tbody>';
+    say(msgs.join(" "), msgs.length > 0);
+    return {base:base, close:close, hol:hol};
+  }
+  $("list").addEventListener("change", function(e){
+    var id = e.target.getAttribute("data-id"); if (!id) return;
+    tasks.forEach(function(t){ if (t.id === +id) t.status = e.target.value; });
+    var saved = saveStatuses(tasks); render();
+    if (!saved) say("이 브라우저에서는 저장할 수 없어 새로고침하면 샘플 상태로 돌아갑니다.");
+  });
+  ["base","close","fOwner","fStatus","hol"].forEach(function(id){ $(id).addEventListener("change", render); });
+  $("today").addEventListener("click", function(){ $("base").value = todayKST(); render(); });
+  $("reset").addEventListener("click", function(){ tasks = sampleTasks(); clearSaved(); $("base").value = SAMPLE_BASE; $("close").value = SAMPLE_CLOSE; $("hol").value = SAMPLE_HOL; $("fOwner").value = ""; $("fStatus").value = ""; owners(); render(); say("샘플 상태와 날짜로 되돌렸습니다."); });
+  $("csv").addEventListener("click", function(){
+    var r = readInputs(), text = buildCsv(lastView, r.base, r.hol);
+    try {
+      var blob = new Blob(["\uFEFF" + text], {type:"text/csv;charset=utf-8"}), url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = "월결산체크리스트_" + r.base + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      say("CSV " + lastView.length + "건을 내려받았습니다.");
+    } catch (e) { say("이 브라우저에서는 파일을 만들 수 없습니다.", true); }
+  });
+  $("copy").addEventListener("click", function(){
+    var r = readInputs(), text = buildSummary(tasks, r.base, r.close, r.hol), box = $("copyOut");
+    function fallback(){ box.value = text; box.style.display = "block"; box.focus(); box.select(); say("클립보드를 쓸 수 없어 아래 칸에 요약을 띄웠습니다. 직접 복사하세요."); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ box.style.display = "none"; say("요약을 복사했습니다."); }, fallback);
+    } else fallback();
+  });
+  $("print").addEventListener("click", function(){ if (typeof window.print === "function") { try { window.print(); } catch (e) {} } });
+  $("holList").textContent = holidayText();
+  renderTests(); owners(); render();
+}
+</script>
+</body>
+</html>

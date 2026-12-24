@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사채 유효이자율 상각표</title>
+<style>
+:root{
+  --bg:#ECE9E1;--paper:#F7F5EF;--ink:#24221D;--muted:#5C574C;--line:#CFC9BB;--edge:#8A8374;
+  --accent:#0F5C5C;--bad:#98291C;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--font);word-break:keep-all;-webkit-text-size-adjust:100%}
+.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto;padding:24px;display:grid;grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"head head" "form hero" "form detail";gap:24px 48px}
+main>*{min-width:0}
+header{grid-area:head;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;border-bottom:4px double var(--ink);padding-bottom:12px}
+h1{margin:0;font-size:20px;font-weight:600;line-height:1.4}
+header p{margin:0;color:var(--muted);font-size:13px}
+.demo{display:inline-block;margin-right:6px;padding:1px 8px;border:1px solid var(--bad);color:var(--bad);font-weight:600}
+h2{margin:0;font-size:15px;font-weight:600}
+
+/* 증권 지면: 이중 테두리 */
+form{grid-area:form;align-self:start;background:var(--paper);border:1px solid var(--edge);outline:1px solid var(--edge);outline-offset:-6px;padding:24px 20px}
+.f{margin-top:16px}
+.f label,.f .lb{display:block;font-size:13px;color:var(--muted)}
+.in{display:flex;align-items:center;border-bottom:1px solid var(--ink)}
+.in input{flex:1;min-width:0;width:100%;height:44px;border:0;border-radius:0;background:transparent;color:var(--ink);font:500 17px/1 var(--font);font-variant-numeric:tabular-nums;text-align:right;padding:0 6px 0 0}
+.in span{color:var(--muted);font-size:13px}
+.h{margin:4px 0 0;min-height:20px;font-size:12px;line-height:20px;color:var(--muted);text-align:right}
+.bad .in{border-bottom:2px solid var(--bad)}
+.bad .h{color:var(--bad);text-align:left}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;border:1px solid var(--ink)}
+button{min-height:44px;font:500 14px/1.2 var(--font);color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:0;padding:0 14px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--line)}
+button:active{background:var(--edge)}
+button:disabled{color:var(--muted);border-color:var(--line);background:transparent;cursor:not-allowed}
+.seg button{border:0;padding:0 4px}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#reset{width:100%;margin-top:24px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.in input:focus-visible{outline-offset:0}
+
+.hero{grid-area:hero;display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:16px 40px;align-items:end}
+.hero>*{min-width:0}
+.big{margin:0;color:var(--accent);font-size:clamp(60px,10vw,112px);font-weight:500;line-height:1;letter-spacing:-.04em}
+.big small{font-size:.45em;font-weight:400;letter-spacing:0;margin-left:.08em}
+.hero h2 span{font-weight:400;color:var(--muted)}
+.say{margin:12px 0 0;max-width:36em}
+dl{margin:0;font-size:13px}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+dt{color:var(--muted)}dd{margin:0;text-align:right}
+#stale{grid-column:1/-1;margin:0;padding:8px 12px;border:1px solid var(--bad);color:var(--bad);font-size:14px}
+.stale .big{color:var(--muted)}
+.stale .say,.stale #facts,.stale .detail{opacity:.45}
+
+.detail{grid-area:detail}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px}
+#read{margin:0;font-size:13px;color:var(--muted);min-height:21px}
+#chart{margin-top:8px;border-top:1px solid var(--ink)}
+svg{display:block;touch-action:pan-y}
+svg text{font:400 12px var(--font);fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .end{fill:var(--accent);font-weight:600;font-size:13px}
+.grid{stroke:var(--line)}.par{stroke:var(--ink);stroke-dasharray:5 4}.cv{stroke:var(--accent);stroke-width:2.5;fill:none;stroke-linejoin:round}.cur{stroke:var(--edge)}
+.tt{margin-top:32px}
+.act{display:flex;align-items:center;gap:12px}
+#msg{font-size:13px;color:var(--muted)}
+.box{margin-top:12px;overflow:auto;max-height:640px;border-top:1px solid var(--ink);border-bottom:4px double var(--ink)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 0 5px 16px;text-align:right;white-space:nowrap;font-weight:400;border-bottom:1px dashed var(--line)}
+thead th{position:sticky;top:0;z-index:2;background:var(--bg);color:var(--muted);border-bottom:1px solid var(--ink)}
+th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;padding-left:0}
+thead th:first-child{z-index:3}
+tbody td:last-child{font-weight:600}
+tbody tr:hover>*{background:var(--paper)}
+tbody tr:last-child>*{border-bottom:1px solid var(--ink)}
+tfoot>tr>*{border-bottom:0;font-weight:600}
+.note{margin:12px 0 0;font-size:13px;color:var(--muted)}
+#manual{width:100%;height:120px;margin-top:12px;font:400 12px/1.5 var(--font);color:var(--ink);background:var(--paper);border:1px solid var(--edge)}
+@media(max-width:1120px){.hero{grid-template-columns:minmax(0,1fr)}main{column-gap:32px}}
+@media(max-width:760px){
+  main{padding:16px;gap:24px;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "hero" "form" "detail"}
+  .big{font-size:clamp(56px,18vw,96px)}
+  th,td{padding-left:12px}
+}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+  <h1>사채 유효이자율 상각표</h1>
+  <p><strong class="demo">가상 데이터</strong> 실제 사채가 아닌 예시 조건 · 단위 원</p>
+</header>
+
+<form id="form" novalidate>
+  <h2>발행 조건</h2>
+  <div class="f"><label for="face">액면금액</label><div class="in"><input id="face" inputmode="numeric" autocomplete="off" aria-describedby="face-h"><span>원</span></div><p class="h" id="face-h"></p></div>
+  <div class="f"><label for="issue">발행금액 (사채발행비 차감 후)</label><div class="in"><input id="issue" inputmode="numeric" autocomplete="off" aria-describedby="issue-h"><span>원</span></div><p class="h" id="issue-h"></p></div>
+  <div class="f"><label for="rate">표시이자율 (연)</label><div class="in"><input id="rate" inputmode="decimal" autocomplete="off" aria-describedby="rate-h"><span>%</span></div><p class="h" id="rate-h"></p></div>
+  <div class="f"><label for="years">만기</label><div class="in"><input id="years" inputmode="decimal" autocomplete="off" aria-describedby="years-h"><span>년</span></div><p class="h" id="years-h"></p></div>
+  <div class="f"><span class="lb" id="fq">이자 지급</span><div class="seg" role="group" aria-labelledby="fq">
+    <button type="button" data-m="1">연 1회</button><button type="button" data-m="2">연 2회</button><button type="button" data-m="4">연 4회</button></div></div>
+  <button type="button" id="reset">샘플 초기화</button>
+</form>
+
+<section class="hero" aria-labelledby="eir-t">
+  <p id="stale" role="status" hidden></p>
+  <div>
+    <h2 id="eir-t">유효이자율 <span class="n" id="basis"></span></h2>
+    <p class="big n"><span id="eir"></span><small>%</small></p>
+    <p class="say" id="say"></p>
+  </div>
+  <dl id="facts"></dl>
+</section>
+
+<section class="detail">
+  <div class="top"><h2>장부금액 추이 <span class="n" id="unit"></span></h2><p id="read"></p></div>
+  <div id="chart"></div>
+  <div class="top tt"><h2>상각표</h2><div class="act"><span id="msg" role="status"></span><button type="button" id="csv">CSV 복사</button></div></div>
+  <textarea id="manual" aria-label="직접 복사할 CSV" readonly hidden></textarea>
+  <div class="box" tabindex="0" role="region" aria-label="회차별 상각표">
+    <table><thead><tr><th scope="col">회차</th><th scope="col">경과</th><th scope="col">이자비용</th><th scope="col">현금이자</th><th scope="col">상각액</th><th scope="col">기말 장부금액</th></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table>
+  </div>
+  <p class="note" id="check"></p>
+  <p class="note" id="round"></p>
+  <p class="note"><strong>2026-12-24 기준, 신고 전 원문 확인.</strong> 유효이자율은 사채발행비 등 거래원가를 차감한 순발행금액과 추정 미래현금흐름의 현재가치를 일치시키는 이자율로 계산한다. K-IFRS 제1109호 국문 원문은 확인하지 못해, 국제기준 IFRS 9의 정의에 맞춘 가정이다. 당기손익-공정가치로 측정하는 사채와 전환권·조기상환권이 붙은 사채는 다루지 않는 참고용 계산이다. 입력값은 저장하거나 전송하지 않는다.</p>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const SAMPLE={face:10000000000,issue:9562000000,rate:4,years:5,m:2};
+const IDS=['face','issue','rate','years'];
+let m=SAMPLE.m,cur=null;
+
+/* 표기 */
+const fix=(x,d=0)=>{const s=Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});return (x<0&&/[1-9]/.test(s)?'−':'')+s};
+const won=x=>`<span class="n">${fix(x)}원</span>`;
+const yr=y=>String(+y.toFixed(2))+'년';
+const han=x=>{const p=[];for(const[u,v]of[['조',1e12],['억',1e8],['만',1e4],['',1]]){const q=Math.floor(x/v);if(q)p.push(fix(q)+u);x-=q*v}return p.join(' ')+'원'};
+const round=x=>Math.sign(x)*Math.round(Math.abs(x));
+
+/* 계산: 현재가치는 r에 대해 단조감소라 이분법이 항상 하나의 해로 모인다(r>-1) */
+function pv(r,c,F,n){let v=F;for(let i=0;i<n;i++)v=(v+c)/(1+r);return v}
+function solve(P,c,F,n){
+  if(P===F)return c/F;
+  let lo=-.9,hi=1;while(pv(hi,c,F,n)>P)hi*=2;
+  for(let i=0;i<200;i++){const x=(lo+hi)/2;if(x===lo||x===hi)break;if(pv(x,c,F,n)>P)lo=x;else hi=x}
+  return (lo+hi)/2;
+}
+/* 회차당 현금이자. 1,000,500 × 4.1% 같은 값이 이진 오차로 .5 아래로 내려가지 않게 정수로 나눈다 */
+function coupon(face,rate,m){const a=BigInt(face)*BigInt(Math.round(rate*1000)),b=100000n*BigInt(m);return Number((2n*a+b)/(2n*b))}
+/* 장부금액 = 남은 현금흐름의 현재가치. 회차마다 새로 구하므로 반올림이 다음 회차로 쌓이지 않는다 */
+function build(o){
+  const n=Math.round(o.years*o.m),cash=coupon(o.face,o.rate,o.m),r=solve(o.issue,cash,o.face,n);
+  let cv=o.issue;const rows=[];
+  for(let t=1;t<=n;t++){
+    const next=t===n?o.face:round(pv(r,cash,o.face,n-t)),am=next-cv;
+    rows.push({t,y:t/o.m,open:cv,int:cash+am,cash,am,cv:cv+=am});
+  }
+  const sum=k=>rows.reduce((a,x)=>a+x[k],0);
+  return {...o,n,r,nom:r*o.m*100,ear:(Math.pow(1+r,o.m)-1)*100,rows,tInt:sum('int'),tCash:sum('cash'),tAm:sum('am'),diff:o.face-o.issue};
+}
+
+/* 입력 검사 */
+function read(){
+  const o={m},e={},raw=k=>$(k).value.replace(/[,\s]/g,'');
+  for(const k of['face','issue']){const v=raw(k);if(!v)e[k]='금액을 입력하세요';else if(!/^\d+$/.test(v))e[k]='원 단위 숫자만 입력하세요';else o[k]=+v}
+  if(!e.face&&(o.face<1e6||o.face>1e14))e.face='100만원~100조원 사이로 입력하세요';
+  if(!e.issue&&!e.face&&(o.issue<o.face*.5||o.issue>o.face*2))e.issue='액면의 50~200% 사이로 입력하세요';
+  const c=raw('rate');if(!c)e.rate='이자율을 입력하세요';else if(!/^\d+(\.\d{0,3})?$/.test(c)||+c>30)e.rate='0~30%, 소수 셋째 자리까지';else o.rate=+c;
+  const y=raw('years'),step=1/m;if(!y)e.years='만기를 입력하세요';else if(!/^\d+(\.\d*)?$/.test(y)||+y<=0||+y>30)e.years='30년 이내로 입력하세요';else if(!Number.isInteger(+y*m))e.years=`연 ${m}회 지급이면 ${step}년 단위`;else o.years=+y;
+  return{o,e};
+}
+function hints({o,e}){
+  const h={face:()=>han(o.face),issue:()=>o.face?`액면의 ${fix(o.issue/o.face*100,2)}%`:'',rate:()=>o.face?`회차당 ${fix(coupon(o.face,o.rate,m))}원`:'',years:()=>`이자 ${o.years*m}회`};
+  for(const k of IDS){const bad=!!e[k],el=$(k);el.closest('.f').classList.toggle('bad',bad);el.setAttribute('aria-invalid',String(bad));$(k+'-h').innerHTML=bad?e[k]:`<span class="n">${h[k]()}</span>`}
+}
+
+function update(){
+  const x=read();hints(x);
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===m)));
+  const bad=IDS.filter(k=>x.e[k]);
+  $('app').classList.toggle('stale',!!bad.length);$('stale').hidden=!bad.length;$('csv').disabled=!!bad.length;
+  $('msg').textContent='';$('manual').hidden=true;
+  if(bad.length){$('stale').textContent=`${bad.map(k=>({face:'액면금액',issue:'발행금액',rate:'표시이자율',years:'만기'})[k]).join(', ')} 입력을 고치기 전까지 직전 결과가 남는다.`;return}
+  cur=build(x.o);render();
+}
+
+function render(){
+  const d=cur,rows=d.rows,kind=d.diff>0?'할인':d.diff<0?'할증':'액면';
+  $('basis').textContent=`연, 기간율 × ${d.m}`;
+  $('eir').textContent=fix(d.nom,3);
+  const gap=+d.nom.toFixed(3)-d.rate,g=Math.abs(gap)<.0005?'표시이자율과 소수 셋째 자리까지 같다':`표시이자율 <span class="n">${fix(d.rate,3)}%</span>보다 <span class="n">${fix(Math.abs(gap),3)}%p</span> ${gap>0?'높다':'낮다'}`;
+  $('say').innerHTML=d.diff===0?`액면 발행. 상각할 차금이 없어 장부금액이 ${won(d.face)}에 머문다.`
+    :`${kind} 발행. ${g}. <span class="n">${yr(d.years)}</span> 동안 이자비용이 현금이자보다 ${won(Math.abs(d.diff))} ${d.diff>0?'많다':'적다'}.`;
+  const f=[['기간율 (1회분)',fix(d.r*100,5)+'%'],['연 실효율 (복리)',fix(d.ear,3)+'%'],[kind==='액면'?'발행차금':`사채${kind}발행차금`,fix(Math.abs(d.diff))+'원'],['이자비용 합계',fix(d.tInt)+'원'],['현금이자 합계',fix(d.tCash)+'원']];
+  $('facts').innerHTML=f.map(([a,b])=>`<div><dt>${a}</dt><dd class="n">${b}</dd></div>`).join('');
+  $('rows').innerHTML=`<tr><th scope="row">발행</th><td>0년</td><td>—</td><td>—</td><td>—</td><td>${fix(d.issue)}</td></tr>`+
+    rows.map(r=>`<tr><th scope="row">${r.t}</th><td>${yr(r.y)}</td><td>${fix(r.int)}</td><td>${fix(r.cash)}</td><td>${fix(r.am)}</td><td>${fix(r.cv)}</td></tr>`).join('');
+  $('foot').innerHTML=`<tr><th scope="row">합계</th><td></td><td>${fix(d.tInt)}</td><td>${fix(d.tCash)}</td><td>${fix(d.tAm)}</td><td></td></tr>`;
+  $('check').innerHTML=`대조: 상각액 합계 ${won(d.tAm)} ${d.tAm===d.diff?'=':'≠'} 액면금액 − 발행금액 ${won(d.diff)}`;
+  $('round').textContent='장부금액은 회차마다 남은 현금흐름의 현재가치를 원 단위로 반올림한 값이다. 상각액은 그 차이라서 이자비용이 기초 장부금액 × 기간율과 1원 다를 수 있다.';
+  draw();
+}
+
+/* 차트 */
+function nice(span,k){const raw=span/k,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const s of[1,2,2.5,5,10])if(s*p>=raw*(1-1e-9))return s*p}
+function draw(){
+  const d=cur;if(!d)return;
+  const W=Math.max(260,Math.floor($('chart').clientWidth)),H=W<520?230:270,pts=[d.issue,...d.rows.map(r=>r.cv)];
+  const [un,uv]=d.face>=1e8?['억원',1e8]:['만원',1e4];
+  let lo=Math.min(d.issue,d.face)/uv,hi=Math.max(d.issue,d.face)/uv;const min=d.face/uv*.005;
+  if(hi-lo<min){const c=min-(hi-lo);if(d.diff<0)hi+=c;else lo-=c}
+  const st=nice(hi-lo,4),a=Math.floor(lo/st+1e-9),b=Math.ceil(hi/st-1e-9),dec=[0,1,2,3,4,5,6].find(k=>Math.abs(+st.toFixed(k)-st)<st*1e-6)??6;
+  const tick=[];for(let i=a;i<=b;i++)tick.push(i*st);
+  const lab=tick.map(t=>fix(t,dec)),L=Math.max(...lab.map(s=>s.length))*7+12,R=12,T=30,B=54;
+  const X=t=>L+(W-L-R)*t/d.n,Y=v=>T+(H-T-B)*(1-(v/uv-a*st)/((b-a)*st));
+  const f=v=>v.toFixed(1),max=W<520?5:10,ys=[.25,.5,1,2,5,10].find(s=>d.years/s<=max);
+  let s='';
+  tick.forEach((t,i)=>{const y=f(Y(t*uv));s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="yt" x="${L-8}" y="${+y+4}" text-anchor="end">${lab[i]}</text>`});
+  for(let y=0;y<=d.years+1e-9;y+=ys)s+=`<text x="${f(X(y*d.m))}" y="${H-10}" text-anchor="${y===0?'start':y>=d.years-1e-9?'end':'middle'}">${yr(y)}</text>`;
+  const fy=Y(d.face),ly=d.diff<0?fy+19:fy-9;
+  s+=`<path class="cv" d="${pts.map((v,i)=>(i?'L':'M')+f(X(i))+' '+f(Y(v))).join('')}"/>`;
+  s+=`<line class="par" x1="${L}" x2="${W-R}" y1="${f(fy)}" y2="${f(fy)}"/><text x="${L}" y="${f(ly)}">액면</text>`;
+  s+=`<text class="end" id="end" x="${W-R}" y="${f(ly)}" text-anchor="end">만기 ${fix(pts[d.n])}원</text><line class="cur" id="cur" y1="${T}" y2="${H-B}" visibility="hidden"/>`;
+  $('chart').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="장부금액이 발행 시 ${fix(d.issue)}원에서 ${yr(d.years)} 뒤 만기에 ${fix(pts[d.n])}원이 되는 선 그래프. 점선은 액면금액.">${s}</svg>`;
+  $('unit').textContent=`(${un})`;
+  const idle=()=>{$('read').innerHTML=`발행 ${won(d.issue)}`;$('cur').setAttribute('visibility','hidden')};idle();
+  const svg=$('chart').querySelector('svg');
+  svg.onpointermove=e=>{const i=Math.max(0,Math.min(d.n,Math.round((e.clientX-svg.getBoundingClientRect().left-L)/(W-L-R)*d.n)));
+    const c=$('cur');c.setAttribute('x1',f(X(i)));c.setAttribute('x2',f(X(i)));c.setAttribute('visibility','visible');$('read').innerHTML=`${i?i+'회차':'발행'} ${won(pts[i])}`};
+  svg.onpointerleave=idle;
+}
+
+/* CSV */
+function csvText(){return ['회차,경과연수,기초장부금액,이자비용,현금이자,상각액,기말장부금액',...cur.rows.map(r=>[r.t,r.y,r.open,r.int,r.cash,r.am,r.cv].join(',')),['합계','','',cur.tInt,cur.tCash,cur.tAm,''].join(',')].join('\n')}
+$('csv').onclick=async()=>{
+  const t=csvText(),n=cur.n;
+  try{await navigator.clipboard.writeText(t);$('msg').textContent=`${n}회차와 합계를 복사했다`}
+  catch(_){const a=$('manual');a.value=t;a.hidden=false;a.focus();a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+    $('msg').textContent=ok?`${n}회차와 합계를 복사했다`:'복사가 막혔다. 아래 칸에서 직접 복사';if(ok)a.hidden=true}
+};
+
+function load(){m=SAMPLE.m;$('face').value=fix(SAMPLE.face);$('issue').value=fix(SAMPLE.issue);$('rate').value=SAMPLE.rate.toFixed(2);$('years').value=SAMPLE.years;update()}
+IDS.forEach(k=>$(k).addEventListener('input',update));
+['face','issue'].forEach(k=>$(k).addEventListener('blur',()=>{const v=$(k).value.replace(/[,\s]/g,'');if(/^\d+$/.test(v))$(k).value=fix(+v)}));
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=+b.dataset.m;update()});
+$('form').onsubmit=e=>e.preventDefault();
+$('reset').onclick=load;
+load();
+let w=$('chart').clientWidth;
+new ResizeObserver(()=>{const x=$('chart').clientWidth;if(x!==w){w=x;draw()}}).observe($('chart'));
+</script>
+</body>
+</html>

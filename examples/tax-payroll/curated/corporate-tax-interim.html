@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>법인세 중간예납 미리보기 계산기</title>
+<style>
+:root{
+  --desk:#dedbd3; --paper:#f5f3ed; --cell:#e9e5dc; --field:#fcfbf8;
+  --ink:#24241f; --sub:#55534b; --line:#c6c1b5; --rule:#45433c; --edge:#7b776c;
+  --teal:#0f5e63; --on-teal:#f7fbfa; --bad:#9c2a20;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 15px/1.6 var(--font);word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+.sheet{max-width:800px;margin:32px auto;background:var(--paper);border:1px solid var(--rule);padding:32px 40px 40px}
+h1,h2,p,dl,dd,fieldset{margin:0;padding:0;border:0}
+h1{font-size:22px;line-height:1.35;font-weight:700}
+h2{font-size:17px;line-height:1.4;font-weight:700}
+.nw{white-space:nowrap}
+.sub{color:var(--sub);font-size:13px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding-bottom:12px;border-bottom:2px solid var(--rule)}
+
+/* 납부서 상단 */
+.slip{padding:24px 0 28px}
+.slip .label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;font-size:15px;font-weight:600}
+.slip .label .sub{font-weight:400}
+.amount{margin:4px 0 8px;color:var(--teal);font-weight:700;font-size:64px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.amount small{font-size:.44em;font-weight:600;letter-spacing:0;margin-left:4px}
+.amount.open{color:var(--sub)}
+.amount.long{font-size:44px}
+.amount.xlong{font-size:30px}
+.facts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule)}
+.facts>div{display:grid;grid-template-columns:88px 1fr;min-width:0}
+.facts>div:nth-child(even){border-left:1px solid var(--line)}
+.facts>div:nth-child(n+3){border-top:1px solid var(--line)}
+.facts dt{background:var(--cell);padding:8px 12px;font-size:13px;line-height:24px;color:var(--sub)}
+.facts dd{padding:8px 12px;line-height:24px;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.alert{margin-top:12px;color:var(--bad);font-size:14px;font-weight:600}
+.alert:empty,.why:empty,#even:empty,#split:empty,#shift:empty{display:none}
+.why{max-width:60ch;margin-bottom:16px;font-size:15px}
+section{border-top:1px dashed var(--edge);padding:24px 0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:16px}
+
+/* 입력란 */
+.basic{display:grid;grid-template-columns:1.2fr 1fr;gap:12px 24px;margin-bottom:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.pair>*,.basic>*{min-width:0}
+legend{padding:0 0 8px;font-weight:700;font-size:15px}
+.ledger{border-top:1px solid var(--rule)}
+.f{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.f label,.basic label.t{font-size:14px;line-height:1.4}
+.basic label.t{display:block;margin-bottom:4px}
+.f .hint{grid-column:2;text-align:right;font-size:12px;line-height:16px;color:var(--sub);white-space:nowrap}
+.f .hint:empty{display:none}
+.f .hint.err,.basic .hint{color:var(--bad);font-weight:600;font-size:12px;line-height:16px;white-space:normal}
+.basic .hint{display:block;margin-top:4px}.basic .hint:empty{display:none}
+input[type=text],input[type=date],textarea{width:100%;min-width:0;height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:2px;background:var(--field);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
+.num{text-align:right}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+textarea{height:136px;padding:8px 12px;resize:vertical;line-height:1.6}
+.ck{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px}
+.ck input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--teal)}
+.ck:has(input:disabled){color:var(--sub);cursor:not-allowed}
+.checks{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}
+button{height:40px;padding:0 16px;border:1px solid var(--edge);border-radius:2px;background:transparent;color:var(--ink);font:600 14px/1 var(--font);cursor:pointer;white-space:nowrap}
+button:hover{background:var(--cell)}
+button.main{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+button.main:hover{background:var(--ink);border-color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* 표 */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;border-top:2px solid var(--rule);border-bottom:1px solid var(--rule)}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:baseline}
+th{font-weight:600;font-size:14px}
+thead th{background:var(--cell);line-height:1.5}
+th:first-child{text-align:left;font-weight:400}
+.cmp th+td,.cmp th+th{border-left:1px solid var(--line)}
+.cmp td+td{border-left:1px solid var(--line)}
+.cmp .due td,.cmp .due th{font-weight:700;font-size:16px;border-top:1px solid var(--rule)}
+.cmp .due .on{color:var(--teal)}
+.cmp .gap td,.cmp .gap th{font-weight:600;background:var(--cell)}
+thead .state{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.cmp thead .on{border-top:4px solid var(--teal)}
+thead .on .state{color:var(--teal);font-weight:700}
+.modes{display:flex;flex-wrap:wrap;gap:0 16px}
+.note{margin-top:12px;font-size:14px}
+.pay td:nth-child(2),.pay th:nth-child(2){text-align:left}
+.pay td:first-child{text-align:left;font-weight:600}
+
+details summary{min-height:40px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"열기";font-size:13px;font-weight:400;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+details[open] summary::after{content:"닫기"}
+.assume{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:8px}
+.assume>*{min-width:0}
+.rate input{width:88px}
+.rate td,.rate th{padding:4px 8px}
+.rate td:first-child{text-align:left}
+.foot{border-top:1px solid var(--rule);padding-top:16px}
+.foot p+p{margin-top:4px}
+@media (max-width:680px){
+  .sheet{margin:0;border:0;padding:20px 16px 32px}
+  .amount{font-size:46px}.amount.long{font-size:32px}.amount.xlong{font-size:22px}
+  .facts,.pair,.basic,.assume{grid-template-columns:minmax(0,1fr)}
+  .facts>div:nth-child(even){border-left:0}
+  .facts>div+div{border-top:1px solid var(--line)}
+  input[type=text],input[type=date],textarea{font-size:16px}
+  .cmp th,.cmp td{padding:8px;font-size:14px}
+  .cmp th:first-child{white-space:normal;min-width:80px}
+  .pay th,.pay td{padding:8px 4px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none;animation:none}}
+@media print{
+  body{background:none}.sheet{border:0;margin:0;max-width:none;padding:0}
+  .btns,.modes,details:not([open]){display:none}section,.slip{break-inside:avoid}.scroll{overflow:visible}
+}
+.demo-note{margin:0;padding:10px 16px;background:var(--ink);color:var(--paper);font-size:14px;line-height:1.5;text-align:center;word-break:keep-all}
+.demo-note b{margin-right:6px;font-size:16px}
+</style>
+</head>
+<body>
+<p class="demo-note" role="note"><b>가상 데이터</b>화면의 이름과 숫자는 모두 지어낸 값입니다. 법령·요율은 2026-12-24 기준, 신고 전 원문 확인.</p>
+<main class="sheet">
+  <header class="top">
+    <h1>법인세 중간예납 미리보기</h1>
+    <span class="sub">참고용 추정, 신고 서식 아님</span>
+  </header>
+
+  <div class="slip">
+    <div aria-live="polite" aria-atomic="true">
+      <div class="label"><span id="amtLabel">이번에 낼 중간예납세액</span><span class="sub" id="sampleTag"></span></div>
+      <div class="amount" id="amount"></div>
+      <p class="why" id="why"></p>
+    </div>
+    <dl class="facts">
+      <div><dt>납부기한</dt><dd class="nw" id="dueTop"></dd></div>
+      <div><dt>계산 방식</dt><dd id="methodTop"></dd></div>
+      <div><dt>법인명</dt><dd id="nameTop"></dd></div>
+      <div><dt>예납기간</dt><dd class="nw" id="termTop"></dd></div>
+    </dl>
+    <p class="alert" id="alert" role="status"></p>
+  </div>
+
+  <section aria-labelledby="h-in">
+    <div class="head">
+      <h2 id="h-in">입력 <span class="sub">단위: 원</span></h2>
+      <div class="btns"><button type="button" id="reset">샘플 값</button><button type="button" id="clear">모두 비우기</button></div>
+    </div>
+    <div class="basic">
+      <div><label class="t" for="name">법인명</label><input type="text" id="name" maxlength="40" autocomplete="off"></div>
+      <div><label class="t" for="start">올해 사업연도 시작일</label><input type="date" id="start" aria-describedby="startH"><span class="hint" id="startH"></span></div>
+    </div>
+    <div class="pair">
+      <fieldset>
+        <legend>직전 사업연도 (확정 세액)</legend>
+        <div class="ledger" id="ledPrev"></div>
+      </fieldset>
+      <fieldset>
+        <legend>올해 상반기 (가결산)</legend>
+        <div class="ledger" id="ledHalf"></div>
+      </fieldset>
+    </div>
+    <p class="note sub">산출세액에는 토지등양도소득·미환류소득에 대한 법인세를 빼고 넣으세요.</p>
+    <div class="checks">
+      <label class="ck"><input type="checkbox" id="sme">직전 사업연도 중소기업</label>
+      <label class="ck"><input type="checkbox" id="group"><span>공시대상기업집단 소속 <span class="sub">(직전 사업연도 종료일 현재)</span></span></label>
+      <label class="ck"><input type="checkbox" id="first"><span>올해 신설, 최초 사업연도 <span class="sub">(합병·분할 설립 제외)</span></span></label>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-cmp">
+    <div class="head">
+      <h2 id="h-cmp">방식별 비교</h2>
+      <div class="modes" role="radiogroup" aria-label="납부에 쓸 방식">
+        <label class="ck"><input type="radio" name="mode" id="mAuto" value="auto">적은 쪽</label>
+        <label class="ck"><input type="radio" name="mode" id="mPrev" value="prev">직전연도 기준</label>
+        <label class="ck"><input type="radio" name="mode" id="mHalf" value="half">가결산</label>
+      </div>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="방식별 비교 표">
+      <table class="cmp">
+        <thead><tr><th scope="col">단계</th><th scope="col" id="thPrev">직전연도 기준<span class="state" id="stPrev"></span></th><th scope="col" id="thHalf">가결산<span class="state" id="stHalf"></span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">연간 산출세액<br><span class="sub">직전은 가산세 포함</span></th><td id="p1"></td><td id="h1"></td></tr>
+          <tr><th scope="row">6개월분</th><td id="p2"></td><td id="h2"></td></tr>
+          <tr><th scope="row">공제·기납부 차감</th><td id="p3"></td><td id="h3"></td></tr>
+          <tr class="due"><th scope="row">중간예납세액</th><td id="p4"></td><td id="h4"></td></tr>
+          <tr class="gap"><th scope="row">두 방식의 차이</th><td colspan="2" id="gap"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" id="even"></p>
+    <p class="note sub" id="formula"></p>
+  </section>
+
+  <section aria-labelledby="h-due">
+    <div class="head"><h2 id="h-due">납부 일정</h2><div class="btns"><button type="button" class="main" id="copy">일정 복사</button><button type="button" id="csv">CSV 저장</button><button type="button" id="print">인쇄</button></div></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="납부 일정 표">
+      <table class="pay">
+        <thead><tr><th scope="col">구분</th><th scope="col">기한</th><th scope="col">금액</th></tr></thead>
+        <tbody id="sched"></tbody>
+      </table>
+    </div>
+    <p class="note" id="split"></p>
+    <p class="note sub" id="shift"></p>
+    <p class="note sub" id="copied" role="status"></p>
+  </section>
+
+  <section>
+    <details id="assume">
+      <summary>세율과 공휴일 가정</summary>
+      <p class="sub">2026년 1월 1일 이후 개시한 사업연도의 일반 법인세율입니다(2026-12-24 기준, 신고 전 원문 확인). 법인세법 제60조의2 제1항 제1호의 소규모법인은 200억원 이하 전체가 20%이므로 첫 구간 세율을 20으로 고치세요.</p>
+      <div class="assume">
+        <div>
+          <table class="rate">
+            <thead><tr><th scope="col">과세표준</th><th scope="col">상한(억원)</th><th scope="col">세율(%)</th></tr></thead>
+            <tbody id="rates"></tbody>
+          </table>
+          <p class="alert" id="rateErr"></p>
+        </div>
+        <div>
+          <label for="hol" class="sub">공휴일(한 줄에 하나, 예: 2027-08-16)</label>
+          <textarea id="hol" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <footer class="foot sub">
+    <p>샘플의 법인명과 금액은 지어낸 값입니다. 입력한 값은 저장되지 않습니다.</p>
+    <p>근거: 법인세법 제63조, 제63조의2, 분납은 제64조 제2항과 시행령 제101조 제2항, 10원 미만 버림은 국고금 관리법 제47조 제1항. 분납액의 끝수 처리는 확인하지 못한 가정입니다.</p>
+    <p>사업연도가 6개월 이하인 법인은 중간예납 의무가 없습니다. 휴업으로 상반기 수입이 없는 법인, 청산법인, 이자소득만 있는 비영리법인도 면제지만 여기서는 가리지 않습니다. 직전 법인세액 미확정, 분할신설 뒤 첫 사업연도, 일정한 합병 뒤 첫 사업연도처럼 가결산만 쓰는 다른 사유도 가리지 않습니다. 최저한세, 토지등양도소득 법인세, 미환류소득 법인세, 연결납세, 직권 기한 연장은 계산에 넣지 않았습니다.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var MAX=1e15;
+var PREV=[['pTax','산출세액'],['pPen','가산세'],['pCr','공제·감면세액'],['pWh','원천납부세액'],['pOc','수시부과세액'],['pMon','사업연도 월수']];
+var HALF=[['hBase','6개월 과세표준'],['hCr','공제·감면세액'],['hWh','원천납부세액'],['hOc','수시부과세액']];
+var LABEL={};
+var SAMPLE={name:'가온정밀(가상)',start:'2027-01-01',pTax:187340000,pPen:1260000,pCr:24500000,pWh:3720000,pOc:0,pMon:12,hBase:412000000,hCr:9800000,hWh:1950000,hOc:0};
+var RATES=[[2,10],[200,20],[3000,22],[null,25]];
+var HOLI=['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02','2026-05-01','2026-05-05','2026-05-24','2026-05-25','2026-06-03','2026-06-06','2026-07-17','2026-08-15','2026-08-17','2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25',
+'2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01','2027-05-01','2027-05-03','2027-05-05','2027-05-13','2027-06-06','2027-07-17','2027-07-19','2027-08-15','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27'];
+
+function field(a){
+  LABEL[a[0]]=a[1];
+  return '<div class="f"><label for="'+a[0]+'">'+a[1]+'</label><input type="text" class="num" inputmode="'+(a[0]==='hBase'?'text':'numeric')+'" autocomplete="off" id="'+a[0]+'" aria-describedby="'+a[0]+'H"><span class="hint" id="'+a[0]+'H"></span></div>';
+}
+$('ledPrev').innerHTML=PREV.map(field).join('');
+$('ledHalf').innerHTML=HALF.map(field).join('');
+$('rates').innerHTML=RATES.map(function(r,i){
+  var lab=i===0?'첫 구간':i===3?'그 초과':'다음 구간';
+  return '<tr><td>'+lab+'</td><td>'+(r[0]===null?'없음':'<input type="text" class="num" inputmode="decimal" id="cap'+i+'" aria-label="'+(i+1)+'구간 상한(억원)">')+'</td><td><input type="text" class="num" inputmode="decimal" id="rt'+i+'" aria-label="'+(i+1)+'구간 세율(%)"></td></tr>';
+}).join('');
+
+/* 숫자 */
+function comma(n){return String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function won(n){n=Math.round(n)||0;return (n<0?'−':'')+comma(n)}
+function minus(n){n=Math.round(n)||0;return n===0?'0':(n>0?'−':'+')+comma(n)}
+function floor10(n){return n>0?Math.floor((n+1e-6)/10)*10:0}
+function clean(s){return String(s).replace(/[,\s원]/g,'').replace(/^[−–]/,'-')}
+function read(id){
+  var s=clean($(id).value),neg=id==='hBase',err='',v=0;
+  if(s!==''){
+    if(!/^-?\d+(\.\d*)?$/.test(s))err='숫자만 입력하세요';
+    else{v=id==='pMon'?Math.ceil(Number(s)):Math.trunc(Number(s));
+      if(Math.abs(v)>=MAX)err='1,000조원 미만으로 입력하세요';
+      else if(v<0&&!neg)err='0 이상으로 입력하세요';
+      else if(id==='pMon'&&(v<1||v>12))err='1~12 사이로 입력하세요';}
+  }
+  if(err||(id==='pMon'&&s===''))v=id==='pMon'?12:0;
+  return{v:v||0,err:err,blank:s===''};
+}
+function korean(n){
+  if(Math.abs(n)<10000)return '';
+  var a=Math.abs(n),u=[[1e12,'조'],[1e8,'억'],[1e4,'만']],o=[];
+  u.forEach(function(x){var q=Math.floor(a/x[0]);if(q){o.push(comma(q)+x[1]);a-=q*x[0]}});
+  return (n<0?'결손 ':'')+o.join(' ')+(a?' '+comma(a):'')+'원';
+}
+
+/* 세율 */
+function readRates(){
+  var t=[],last=0,ok=true;
+  RATES.forEach(function(r,i){
+    var c=r[0]===null?Infinity:Number(clean($('cap'+i).value)||NaN)*1e8,p=Number(clean($('rt'+i).value)||NaN);
+    var cb=!(c>last)||(r[0]!==null&&!isFinite(c)),pb=!(p>=0&&p<=100);
+    if(r[0]!==null)$('cap'+i).setAttribute('aria-invalid',cb);
+    $('rt'+i).setAttribute('aria-invalid',pb);
+    if(cb||pb)ok=false;
+    last=c;t.push([c,p/100]);
+  });
+  $('rateErr').textContent=ok?'':'상한은 앞 구간보다 크게, 세율은 0~100으로 적으세요. 고칠 때까지 가결산 세액은 비워 둡니다.';
+  return ok?t:RATES.map(function(r){return[r[0]===null?Infinity:r[0]*1e8,r[1]/100]});
+}
+function tax(base,t){
+  var s=0,lo=0;
+  t.forEach(function(b){if(base>lo)s+=(Math.min(base,b[0])-lo)*b[1];lo=b[0]});
+  return s;
+}
+function halfTax(base,ded,t){return floor10(tax(Math.max(0,base)*2,t)/2-ded)}
+/* (순액 × 6 ÷ 월수)에서 10원 미만을 버린다. 나머지 연산이라 소수 오차가 없다 */
+function prevTax(net,mon){var n=net*6;return n>0?(n-n%(10*mon))/mon:0}
+/* 가결산이 직전연도 기준보다 많아지는 가장 작은 상반기 과세표준(원 단위) */
+function breakEven(prev,ded,t){
+  var lo=0,hi=MAX-1;
+  if(halfTax(hi,ded,t)<=prev)return null;
+  while(hi-lo>1){var m=Math.floor((lo+hi)/2);if(halfTax(m,ded,t)>prev)hi=m;else lo=m}
+  return hi;
+}
+
+/* 날짜: 역에 따른 월수 계산, 전부 UTC */
+var DAY=864e5;
+function toDate(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return null;var d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return iso(d)===s&&+m[1]>=1990&&+m[1]<=2100?d:null}
+function iso(d){return d.toISOString().slice(0,10)}
+function add(d,n){return new Date(d.getTime()+n*DAY)}
+function endAfter(start,months){
+  var y=start.getUTCFullYear(),m=start.getUTCMonth()+months,day=start.getUTCDate();
+  var lastDay=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  return day>lastDay?new Date(Date.UTC(y,m,lastDay)):new Date(Date.UTC(y,m,day-1));
+}
+function ko(d,noYear){return (noYear?'':d.getUTCFullYear()+'년 ')+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일'}
+function dow(d){return '일월화수목금토'[d.getUTCDay()]}
+function holidays(){var o={},y={},bad=[];$('hol').value.split(/[\s,]+/).forEach(function(s){if(toDate(s)){o[s]=1;y[s.slice(0,4)]=1}else if(s)bad.push(s)});return{set:o,years:y,bad:bad}}
+function open(d,h){while(d.getUTCDay()%6===0||h.set[iso(d)])d=add(d,1);return d}
+
+var last=null,picked='auto',monNote='',sample=false;
+function calc(){
+  var v={},bad=[],blank={},err={p:false,h:false};
+  PREV.concat(HALF).forEach(function(a){
+    var r=read(a[0]),h=$(a[0]+'H');v[a[0]]=r.v;
+    var isP=a[0][0]==='p';blank[a[0]]=r.blank;
+    $(a[0]).setAttribute('aria-invalid',!!r.err);
+    h.textContent=r.err||(a[0]==='pMon'?(r.blank?'비우면 12개월로 계산':monText()||monNote):r.blank&&a[0]!=='pTax'&&a[0]!=='hBase'?'비우면 0원으로 계산':korean(r.v));
+    h.className='hint'+(r.err?' err':'');
+    if(r.err){bad.push((isP?'직전 ':'상반기 ')+a[1]);err[isP?'p':'h']=true}
+  });
+  var t=readRates(),sme=$('sme').checked,group=$('group').checked,first=$('first').checked;
+  if($('rateErr').textContent)err.h=true;
+  var hasPrev=!blank.pTax&&!err.p,hasHalf=!blank.hBase&&!err.h;
+
+  var p1=v.pTax+v.pPen,k=6/v.pMon,p2=p1*k,p3=(v.pCr+v.pWh+v.pOc)*k,prev=prevTax(p1-v.pCr-v.pWh-v.pOc,v.pMon);
+  var ann=Math.max(0,v.hBase)*2,h1=tax(ann,t),h2=h1/2,h3=v.hCr+v.hWh+v.hOc,half=halfTax(v.hBase,h3,t);
+
+  /* 판정: 면제 → 가결산만 가능 → 고른 방식 순서로 본다. 모르는 값은 0으로 치지 않고 '미정'으로 둔다 */
+  var noPrev=hasPrev&&v.pTax===0,small=hasPrev&&sme&&prev<500000,exempt=first||small;
+  var forced=!exempt&&(noPrev||(group&&!sme)),mode=forced?'half':picked,use='',partial=false;
+  if(!exempt){
+    if(mode==='prev')use=hasPrev?'prev':'';
+    else if(mode==='half')use=hasHalf?'half':'';
+    else if(hasPrev&&hasHalf)use=half<prev?'half':'prev';
+    else if(!err.p&&!err.h&&(hasPrev||hasHalf)){use=hasPrev?'prev':'half';partial=true}
+  }
+  $('mAuto').disabled=$('mPrev').disabled=forced||exempt;$('mHalf').disabled=exempt;
+  $(mode==='half'?'mHalf':mode==='prev'?'mPrev':'mAuto').checked=true;
+  var open_=!exempt&&!use,pay=use==='half'?half:use==='prev'?prev:0;
+  var NAME={prev:'직전연도 기준',half:'가결산'};
+
+  var s=exempt?'면제':open_?'미정':comma(pay),am=$('amount');
+  am.textContent=s;
+  if(!open_){var sm=document.createElement('small');sm.textContent=exempt?' 납부 0원':'원';am.appendChild(sm)}
+  am.className='amount'+(open_?' open':s.length>15?' xlong':s.length>11?' long':'');
+  $('amtLabel').textContent=exempt||open_?'이번 중간예납':partial?NAME[use]+'으로 계산한 세액':'이번에 낼 중간예납세액';
+  $('sampleTag').textContent=sample?'가상 샘플 값':'';
+  $('nameTop').textContent=$('name').value.trim()||'미입력';
+  $('methodTop').textContent=exempt?'신고·납부 의무 없음':open_?'미정':NAME[use]+(partial?' (비교 전)':'');
+  var need=[];
+  if(mode!=='half'&&blank.pTax&&!err.p)need.push('직전 산출세액');
+  if(mode!=='prev'&&blank.hBase&&!err.h)need.push('상반기 과세표준');
+  $('why').textContent=first?'합병·분할 없이 새로 설립한 법인은 최초 사업연도에 중간예납 의무가 없습니다.':
+    small?'직전 사업연도 중소기업이고 직전연도 기준액이 '+comma(prev)+'원이라 50만원 미만 면제에 해당합니다.':
+    forced?(noPrev?'직전연도 산출세액이 없어 가결산만 쓸 수 있습니다.':'중소기업이 아닌 공시대상기업집단 소속 법인은 가결산만 쓸 수 있습니다.')+(open_&&blank.hBase?' 상반기 과세표준을 넣으세요.':''):
+    open_?(need.length?need.join('이나 ')+(need.length>1?'을 넣으면 계산합니다.':'을 넣어야 계산됩니다.'):'입력 오류를 고치면 계산합니다.'):
+    partial&&use==='prev'?'가결산 과세표준은 아직 미입력입니다. 넣으면 두 방식을 비교합니다.':
+    partial?'직전 산출세액은 아직 미입력입니다. 결손 등으로 없었다면 0을 넣고, 올해 신설했다면 아래 신설 칸을 선택하세요.':
+    sme&&!hasPrev?'직전 산출세액을 몰라 50만원 미만 면제인지는 판정하지 못했습니다.':
+    v.hBase<0&&use==='half'?'상반기가 결손이라 가결산 세액은 0원입니다. 0원이어도 신고는 해야 합니다.':'';
+  var al=[];
+  if(bad.length)al.push('입력 확인: '+bad.join(', ')+'. 고칠 때까지 그 방식의 세액은 비워 둡니다.');
+  if($('rateErr').textContent)al.push('세율 표에 잘못된 칸이 있어 가결산 세액을 계산하지 않았습니다.');
+  var st=toDate($('start').value);
+  if(st&&st.getUTCFullYear()<2026)al.push('2026년 전에 시작한 사업연도입니다. 아래 세율 표를 그해 세율로 고치세요.');
+  $('alert').textContent=al.join(' ');
+
+  /* 비교 표 */
+  var pv=hasPrev?[won(p1),won(p2),minus(p3),won(prev)]:[err.p?'입력 오류':'미입력','–','–','미정'];
+  var hv=hasHalf?[won(h1),won(h2),minus(h3),won(half)]:[err.h?'입력 오류':'미입력','–','–','미정'];
+  pv.forEach(function(x,i){$('p'+(i+1)).textContent=x;$('h'+(i+1)).textContent=hv[i]});
+  [['Prev','p4','prev',forced],['Half','h4','half',false]].forEach(function(x){
+    var on=use===x[2];
+    $('th'+x[0]).className=on?'on':'';$(x[1]).className=on?'on':'';
+    $('st'+x[0]).textContent=on?'이 방식으로 납부':exempt||open_?'':x[3]?'쓸 수 없음':(x[2]==='prev'?hasPrev:hasHalf)?'비교용':'비교 전';
+  });
+  var g=Math.abs(prev-half);
+  $('gap').textContent=noPrev?'비교할 직전연도 세액 없음':!hasPrev||!hasHalf?'두 쪽을 다 입력하면 계산':g===0?'0원, 두 방식이 같음':(half<prev?'가결산이 ':'직전연도 기준이 ')+comma(g)+'원 적음';
+  var ev='',edge=null;
+  if(!forced&&!exempt&&hasPrev&&!err.h&&prev>0){
+    edge=breakEven(prev,h3,t);
+    if(edge!==null)ev='상반기 과세표준 <span class="nw">'+comma(edge)+'원</span>부터는 직전연도 기준이 더 적습니다. 가결산은 기한까지 신고·납부해야 인정되고, 놓치면 직전연도 기준으로 돌아갑니다.';
+  }
+  $('even').innerHTML=ev;
+  $('formula').textContent='직전연도 기준: (산출세액 + 가산세 − 공제 등) × 6 ÷ '+(err.p?'월수':v.pMon)+'. 가결산: 과세표준 '+(hasHalf?comma(Math.max(0,v.hBase))+'원 ':'')+'× 2에 세율을 적용하고 절반에서 상반기 공제 등을 뺍니다. 10원 미만은 버립니다.';
+
+  /* 기한 */
+  var h=holidays(),rows=[],splitMax=pay>2e7?floor10(pay/2):pay>1e7?pay-1e7:0,sh='';
+  $('start').setAttribute('aria-invalid',!st&&!exempt);$('startH').textContent=st||exempt?'':'1990~2100년 사이 날짜를 넣어야 기한이 나옵니다.';
+  if(!st){
+    $('dueTop').textContent=exempt?'해당 없음':'시작일 필요';$('termTop').textContent='시작일 필요';
+  }else{
+    var te=endAfter(st,6),raw=endAfter(add(te,1),2),due=open(raw,h);
+    var mon=sme?2:1,raw2=endAfter(add(due,1),mon),due2=open(raw2,h);
+    $('dueTop').textContent=exempt?'해당 없음':ko(due)+' ('+dow(due)+')';
+    $('termTop').textContent=iso(st).replace(/-/g,'.')+' ~ '+(iso(te).slice(0,4)===iso(st).slice(0,4)?iso(te).slice(5):iso(te)).replace(/-/g,'.');
+    if(!exempt){
+    var moved=[];
+    if(+raw!==+due)moved.push(ko(raw,true)+'('+dow(raw)+') → '+ko(due,true)+'('+dow(due)+')');
+    if(splitMax&&+raw2!==+due2)moved.push(ko(raw2,true)+'('+dow(raw2)+') → '+ko(due2,true)+'('+dow(due2)+')');
+    if(moved.length)sh='휴일이라 다음 영업일로 옮긴 기한: '+moved.join(', ')+'. ';
+    var miss=[due,splitMax?due2:due].map(function(d){return String(d.getUTCFullYear())}).filter(function(y,i,a){return !h.years[y]&&a.indexOf(y)===i});
+    if(miss.length)sh+='공휴일 미확인 연도('+miss.join('·')+'년)라 토·일만 반영했습니다. 아래 가정에서 그해 공휴일을 모두 넣으세요. ';
+    if(h.bad.length)sh+='공휴일 목록에서 읽지 못한 값: '+h.bad.slice(0,3).join(', ')+(h.bad.length>3?' 등 '+h.bad.length+'개':'')+'.';
+    rows.push([splitMax?'1차':'전액',due,open_?null:pay-splitMax]);
+    if(splitMax)rows.push(['2차(분납)',due2,splitMax]);
+    }
+  }
+  $('sched').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+ko(r[1])+' ('+dow(r[1])+')</td><td>'+amt(r[2])+'</td></tr>'}).join('')||'<tr><td colspan="3">'+(exempt?'면제라 신고·납부 일정이 없습니다.':'시작일 미입력')+'</td></tr>';
+  $('split').textContent=exempt?'':open_?'세액이 정해지면 분납 여부가 나옵니다.':!splitMax?(pay>0?'분납 불가: 세액이 1,000만원을 넘어야 나눠 낼 수 있습니다.':'나눠 낼 세액이 없습니다.'):
+    '분납 가능: '+(pay>2e7?'2,000만원을 넘어 절반까지':'1,000만원을 넘는 금액을')+' '+(sme?'2개월(올해도 중소기업인 경우)':'1개월')+' 뒤로 미룰 수 있습니다. 표는 최대로 미룬 경우입니다.';
+  $('shift').textContent=sh;
+  $('copied').textContent='';
+  last={rows:rows,pay:pay,exempt:exempt,open:open_,pv:pv,hv:hv,edge:edge};
+}
+
+function amt(n){return n===null?'미정':comma(n)+'원'}
+function monText(){var s=clean($('pMon').value);return /\.\d*[1-9]/.test(s)?s+'개월 → '+Math.ceil(Number(s))+'개월로 올림':''}
+function setAll(o){
+  monNote='';
+  $('name').value=o.name||'';$('start').value=o.start||'';
+  PREV.concat(HALF).forEach(function(a){var x=o[a[0]];$(a[0]).value=x===undefined?'':comma(x)});
+}
+function reset(){
+  setAll(SAMPLE);$('sme').checked=true;$('group').checked=$('first').checked=false;picked='auto';sample=true;
+  RATES.forEach(function(r,i){if(r[0]!==null)$('cap'+i).value=comma(r[0]);$('rt'+i).value=r[1]});
+  $('hol').value=HOLI.join('\n');calc();
+}
+function pretty(e){
+  var id=e.target.id;if(!LABEL[id])return;
+  var r=read(id);if(id==='pMon'&&!r.err)monNote=monText();
+  if(!r.err&&!r.blank)e.target.value=(r.v<0?'-':'')+comma(r.v);
+}
+document.addEventListener('input',function(e){if(e.target.name==='mode')picked=e.target.value;else sample=false;if(e.target.id==='pMon')monNote='';calc()});
+document.addEventListener('change',function(e){pretty(e);calc()});
+$('reset').addEventListener('click',reset);
+$('clear').addEventListener('click',function(){setAll({});$('sme').checked=$('group').checked=$('first').checked=false;picked='auto';sample=false;calc();$('pTax').focus()});
+$('copy').addEventListener('click',function(){
+  if(!last.rows.length&&!last.exempt){$('copied').textContent='사업연도 시작일이 없어 복사할 일정이 없습니다.';return}
+  var txt=[$('nameTop').textContent+' 법인세 중간예납(추정)','방식: '+$('methodTop').textContent,'세액: '+(last.exempt?'면제(0원)':last.open?'미정':comma(last.pay)+'원')]
+    .concat(last.rows.map(function(r){return r[0]+': '+iso(r[1])+' ('+dow(r[1])+') '+amt(r[2])})).join('\n');
+  var ok=function(){$('copied').textContent=last.exempt?'면제 판정을 복사했습니다.':'세액과 기한을 복사했습니다.'},no=function(){
+    var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.focus();a.select();
+    var done=false;try{done=document.execCommand('copy')}catch(e){}a.remove();$('copy').focus();
+    if(done)ok();else $('copied').textContent='복사가 막혀 있습니다. 표를 직접 선택해 복사하세요.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,no);else no();
+});
+/* CSV: 엑셀에서 한글이 깨지지 않게 BOM을 붙이고, 수식으로 읽힐 글자는 따옴표로 막는다 */
+function cell(x){x=String(x);if(/^[=+\-@\t\r]/.test(x)&&!/^-?\d+$/.test(x))x="'"+x;return /[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
+function raw(x){return x.replace(/−/,'-').replace(/^\+/,'').replace(/,/g,'')}
+$('csv').addEventListener('click',function(){
+  var L=[['법인세 중간예납 미리보기(추정)'],['법인명',$('nameTop').textContent],['예납기간',$('termTop').textContent],['계산 방식',$('methodTop').textContent],
+    ['중간예납세액(원)',last.exempt?0:last.open?'미정':last.pay],['판정 근거',$('why').textContent||'두 방식 비교'],[],['단계','직전연도 기준(원)','가결산(원)']];
+  ['연간 산출세액(직전은 가산세 포함)','6개월분','공제·기납부 차감','중간예납세액'].forEach(function(n,i){L.push([n,raw(last.pv[i]),raw(last.hv[i])])});
+  L.push([],['구분','기한','금액(원)']);
+  last.rows.forEach(function(r){L.push([r[0],iso(r[1]),r[2]===null?'미정':r[2]])});
+  if($('shift').textContent)L.push(['기한 참고',$('shift').textContent]);
+  L.push(['2026-12-24 기준, 신고 전 원문 확인']);
+  if(!last.rows.length)L.push([last.exempt?'면제':'시작일 미입력']);
+  var url=URL.createObjectURL(new Blob(['\ufeff'+L.map(function(x){return x.map(cell).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  var a=document.createElement('a');a.href=url;a.download='중간예납_미리보기_'+($('start').value||'시작일없음')+'.csv';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  $('copied').textContent='비교표와 납부 일정을 CSV로 저장했습니다.';
+});
+$('print').addEventListener('click',function(){window.print()});
+window.__calc={tax:tax,halfTax:halfTax,prevTax:prevTax,breakEven:breakEven,endAfter:endAfter,holidays:HOLI};
+reset();
+})();
+</script>
+</body>
+</html>

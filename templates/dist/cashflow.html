@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-apcuqwunw5f2GleouxGSCQvqZG2J4QAHdCFjo3GCMO4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수입·지출·잔액 흐름</title>
+<style id="app-style">
+:root{--ink:#17282b;--muted:#50605f;--rule:#c6cfcb;--ground:#eef1ee;--paper:#ffffff;--main:#0b5f59;--main-soft:#dcebe7;--neg:#9a3412;--neg-soft:#fbe9df;--note:#fff4c2;--note-ink:#4a3a00;--focus:#0a4fb3;--prog:#9fcfc6;--wait:#d9dfdc;--etc:#c9b98a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+button,input,textarea,select,.file{font:inherit;color:var(--ink);background:var(--paper);border:1px solid #71807e;border-radius:3px;padding:8px 11px;min-height:42px}
+button,.file{cursor:pointer;font-weight:600}
+button:hover,.file:hover{background:var(--main-soft)}
+button.primary{background:var(--main);border-color:var(--main);color:var(--paper)}
+button.primary:hover{background:#084a45}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input[type=file]{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0}
+.row{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+/* 숨긴 파일 입력칸에 초점이 가면 옆의 이름표에 테두리를 보인다 */
+.row:has(input[type=file]:focus-visible) .file{outline:3px solid var(--focus);outline-offset:2px}
+
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--rule)}
+.kind{font-weight:700}
+.privacy{color:var(--muted);font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.live{flex-basis:100%;font-size:13px;color:var(--main);font-weight:600}
+.live:empty{display:none}
+
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;max-width:1400px;margin:0 auto;padding:24px;align-items:start}
+.panel summary{cursor:pointer;font-size:16px;font-weight:700;padding:8px 0}
+.panel details:not([open])>summary::after{content:" · 펼쳐서 표 바꾸기";font-size:13px;color:var(--main)}
+.panel section{margin-top:18px;border-top:1px solid var(--rule);padding-top:18px}
+.panel h2{font-size:16px;margin-bottom:6px}
+::placeholder{color:var(--muted);opacity:1}
+.panel label:not(.file){display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.panel input:not([type=file]),.panel textarea{width:100%}
+#paste{font:13px/1.5 ui-monospace,Consolas,"Malgun Gothic",monospace;resize:vertical}
+#desc{resize:vertical}
+.pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px}
+.help{font-size:13px;color:var(--muted)}
+.error{margin-top:10px;padding:10px 12px;background:var(--neg-soft);border:2px solid var(--neg);color:#6d230b;font-size:14px}
+.error li{margin-top:6px;padding-left:12px;text-indent:-12px}
+.error li::before{content:"· "}
+
+.sheet{background:var(--paper);border-top:4px solid var(--ink);padding:28px 32px 36px;min-width:0}
+.sample{background:var(--note);color:var(--note-ink);border:2px dashed #7a6200;padding:8px 12px;margin-bottom:18px;font-size:14px}
+.sample b{font-size:17px;margin-right:6px}
+h1{font-size:28px;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:2px 18px;color:var(--muted);font-size:14px;margin-top:6px}
+.todo{color:var(--neg);font-weight:700}
+.desc{margin-top:12px;max-width:68ch;white-space:pre-line}
+#summary{margin:20px 0 0;padding:14px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+.lead{font-size:18px;font-variant-numeric:tabular-nums}
+.lead strong{font-size:22px}
+.tail{display:inline-block;margin-left:14px;color:var(--main);font-weight:700}
+.warn,.tail.warn{color:var(--neg)}
+.view{margin-top:16px;font-size:14px}
+.view label{font-weight:600;margin-right:6px}
+.view select{max-width:100%}
+.chart{margin-top:16px}
+.chart svg{display:block;overflow:visible}
+.chart h3{font-size:16px;margin-bottom:8px;border-bottom:1px solid var(--rule);padding-bottom:4px}
+.legend{font-size:13px;color:var(--muted);margin-top:8px}
+.sw{display:inline-block;width:14px;height:12px;margin:0 5px 0 8px;vertical-align:-1px;border:1px solid var(--main)}
+.sw:first-child{margin-left:0}
+.sw-main{background:var(--main)}
+.sw-neg{border-color:var(--neg);background:repeating-linear-gradient(135deg,var(--neg) 0 3px,var(--neg-soft) 3px 5px)}
+.sw-bad{border-color:var(--neg);background:var(--neg)}
+.sw-out{border-color:var(--neg);background:var(--neg-soft)}
+.sw-mark{width:0;border:0;border-left:3px solid var(--ink)}
+
+svg text{fill:var(--ink);font-family:inherit;font-variant-numeric:tabular-nums}
+.name,.val,.axis-title{font-size:13px}
+.val,.axis-title{font-weight:600}
+/* 눈금선이나 꺾은선 위에 놓여도 읽히게 종이색 테두리를 두른다 */
+svg .val{paint-order:stroke;stroke:var(--paper);stroke-width:4;stroke-linejoin:round}
+svg .tick{font-size:13px;fill:var(--muted)}
+.grid{stroke:#dde3e0;fill:none}
+.zero{stroke:#50605f;fill:none}
+.line{stroke:var(--main);stroke-width:2.5;fill:none;stroke-linejoin:round}
+.dot{fill:var(--main);stroke:var(--main);stroke-width:2}
+.dot.neg{fill:var(--paper);stroke:var(--neg)}
+.bar{fill:var(--main)}
+/* 빗금은 다섯 템플릿 모두에서 음수라는 뜻으로만 쓴다 */
+.bar-neg{fill:url(#hatch)}
+.bar-bad{fill:var(--neg)}
+.bar-out{fill:var(--neg-soft);stroke:var(--neg);stroke-width:1.5}
+.defs{position:absolute}
+.h-bg{fill:var(--neg-soft)}
+.h-fg{fill:var(--neg)}
+.marker-gap{stroke:var(--paper);stroke-width:8;fill:none}
+.marker{stroke:var(--ink);stroke-width:3;fill:none}
+
+.table{margin-top:24px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+thead th{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);font-size:13px;vertical-align:bottom;min-width:72px}
+tbody th{font-weight:600;min-width:120px;max-width:260px}
+.r{text-align:right}
+td.r{white-space:nowrap}
+td.neg,td.bad,.tag.bad{color:var(--neg)}
+td.good,.tag.good{color:var(--main)}
+td.good,td.bad,.tag{font-weight:600}
+thead th:first-child,tbody th{position:sticky;left:0;background:var(--paper)}
+.total>*{border-top:1px solid var(--ink);border-bottom:3px double var(--ink);font-weight:700}
+.sub{color:var(--muted);font-weight:400;font-size:13px}
+.mark{display:inline-block;border:1px solid currentColor;border-radius:2px;padding:0 4px;font-size:12px;font-weight:700;margin-left:4px}
+.notes{margin-top:16px;font-size:13px;color:var(--muted)}
+.notes li::before{content:"참고 "; font-weight:700;color:var(--ink)}
+
+@media (max-width:900px){
+.layout{grid-template-columns:minmax(0,1fr);padding:14px;gap:16px}
+.topbar{padding:10px 14px}
+.actions{margin-left:0}
+.sheet{padding:18px 14px 26px}
+h1{font-size:23px}
+input,textarea,select,#paste{font-size:16px}
+}
+@media (max-width:480px){
+.actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+.actions button{padding:8px 6px;font-size:14px}
+.tail{display:block;margin-left:0}
+tbody th{max-width:150px}
+}
+@media print{
+body{background:none;font-size:11pt}
+.topbar,.panel,.view,.todo{display:none!important}
+.layout{display:block;padding:0;max-width:none}
+.sheet{padding:0;border-top-width:3px}
+.table{overflow:visible}
+table{font-size:9pt}
+th,td{padding:4px 6px}
+thead th:first-child,tbody th{position:static}
+tr,.chart section,.chart svg{break-inside:avoid}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@page{size:A4;margin:14mm}
+.equation{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.equation dt{font-size:13px;color:var(--muted)}
+.equation i{font-style:normal;font-weight:700;color:var(--ink)}
+.equation dd{font-size:22px;font-weight:700}
+.equation .result{border-bottom:3px double var(--ink)}
+@media (max-width:480px){.equation{display:block}.equation div{display:flex;justify-content:space-between;align-items:baseline}.equation .result{border-top:1px solid var(--ink)}.equation dd{font-size:19px}}
+</style>
+</head>
+<body>
+<noscript>이 문서는 자바스크립트가 켜져 있어야 보입니다.</noscript>
+<div id="app">
+<header class="topbar">
+<p class="kind">수입·지출·잔액 흐름</p>
+<p class="privacy">입력한 자료는 이 파일 안에서만 계산되고 밖으로 나가지 않습니다.</p>
+<div class="actions">
+<button type="button" id="save-html" data-testid="save-html" class="primary">내용 담아 HTML로 저장</button>
+<button type="button" id="export-csv" data-testid="export-csv">CSV 내보내기</button>
+<button type="button" id="print" data-testid="print">인쇄</button>
+<button type="button" id="reset" data-testid="reset">샘플로 되돌리기</button>
+</div>
+<p class="live" id="status" role="status" data-testid="status"></p>
+</header>
+<div class="layout">
+<div class="panel">
+<details id="paste-box" open>
+<summary id="paste-toggle">1. 표 붙여넣기</summary>
+<p class="help" id="paste-help">머리글이 기간, 수입, 지출인 표를 붙여넣고 기초잔액을 넣으세요. 기말잔액은 기초 + 수입 − 지출로 계산합니다.</p>
+<label for="paste">엑셀에서 복사한 표</label>
+<textarea id="paste" data-testid="paste" rows="7" wrap="off" spellcheck="false" autocomplete="off" aria-describedby="paste-help error" placeholder="여기를 누르고 Ctrl+V (맥은 ⌘V)"></textarea>
+<div class="row"><button type="button" id="apply" data-testid="apply" class="primary">표 적용</button>
+<label class="file" for="file">CSV 파일 열기</label><input type="file" id="file" data-testid="file" accept=".csv,.tsv,.txt,text/csv"></div>
+</details>
+<div id="error" data-testid="error" class="error" role="alert" hidden></div>
+<section>
+<h2>2. 제목과 단위</h2>
+<label for="title">제목</label><input id="title" data-testid="title" type="text" autocomplete="off">
+<div class="pair"><div><label for="unit">단위</label><input id="unit" data-testid="unit" type="text" autocomplete="off" placeholder="예: 백만원"></div>
+<div><label for="asOf">기준일</label><input id="asOf" data-testid="as-of" type="date" max="9999-12-31"></div></div>
+<label for="input">기초잔액</label><input id="input" data-testid="opening" type="text" inputmode="text" autocomplete="off" placeholder="예: 1,200">
+<label for="source">출처</label><input id="source" data-testid="source" type="text" autocomplete="off">
+<label for="desc">설명</label><textarea id="desc" data-testid="desc" rows="3"></textarea>
+</section>
+</div>
+<main class="sheet">
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="h-bg" width="6" height="6"/><rect class="h-fg" width="4" height="6"/></pattern></defs></svg>
+<p class="sample" id="sample-badge" data-testid="sample-badge" hidden><b>가상 데이터</b> 모양을 보여 주는 샘플입니다. 내 표를 적용하면 이 표시가 사라집니다.</p>
+<h1 id="out-title" data-testid="out-title"></h1>
+<p class="meta" id="out-meta" data-testid="out-meta"></p>
+<p class="desc" id="out-desc" data-testid="out-desc"></p>
+<div id="summary" data-testid="summary"></div>
+
+<div id="chart" data-testid="chart" class="chart"></div>
+<div id="table" data-testid="table" class="table" role="region" aria-label="표. 좌우로 넘겨 볼 수 있습니다." tabindex="0"></div>
+<ul id="notes" data-testid="notes" class="notes"></ul>
+</main>
+</div>
+</div>
+<script type="application/json" id="app-state">null</script>
+<script id="app-script">
+/* 공용 순수 함수: 숫자·표 해석, 계산, 이스케이프, CSV, 저장 파일, SVG 도우미 */
+(function (root) {
+  'use strict';
+
+  // ───────── 안전한 HTML ─────────
+  const ENT = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' };
+  const esc = (s) => String(s).replace(/[&<>"'`]/g, (c) => ENT[c]);
+  class Safe {
+    constructor(s) { this.s = s; }
+    toString() { return this.s; }
+  }
+  const put = (v) =>
+    v instanceof Safe ? v.s : Array.isArray(v) ? v.map(put).join('') : v == null || v === false ? '' : esc(v);
+  /** 끼워 넣는 값은 모두 자동 이스케이프된다. 예외는 html`` 결과뿐이다. */
+  const html = (parts, ...vals) =>
+    new Safe(parts.reduce((out, p, i) => out + p + (i < vals.length ? put(vals[i]) : ''), ''));
+
+  // ───────── 숫자 ─────────
+  const MAX = Number.MAX_SAFE_INTEGER;
+  const toAscii = (s) =>
+    s.replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\uFFE6/g, '₩');
+
+  /** 결과: {kind:'blank'} | {kind:'num', value, pct, dec, dash?} | {kind:'bad', hint} */
+  function parseNumber(raw) {
+    let s = toAscii(String(raw == null ? '' : raw))
+      .replace(/[\s\u200B\uFEFF]+/g, ' ')
+      .trim()
+      .replace(/[\u2212\u2013\u2014]/g, '-');
+    if (s === '') return { kind: 'blank' };
+    if (s === '-') return { kind: 'num', value: 0, pct: false, dec: 0, dash: true };
+    const bad = (hint) => ({ kind: 'bad', hint });
+    if (/^#+$/.test(s)) return bad('엑셀에서 열 너비를 넓힌 뒤 다시 복사하세요');
+    if (/^#/.test(s)) return bad('엑셀 오류값입니다. 엑셀에서 먼저 고쳐 주세요');
+    if (/^[-+]?\d(\.\d+)?E[-+]?\d+$/i.test(s)) return bad('엑셀에서 셀 서식을 숫자로 바꾼 뒤 다시 복사하세요');
+
+    let neg = false;
+    s = s.replace(/^[₩\\] ?/, '');
+    const paren = /^\( ?(.+?) ?\)$/.exec(s);
+    const sign = /^([△▲+-]) ?(.+)$/.exec(s);
+    if (paren) { neg = true; s = paren[1]; }
+    else if (sign) { neg = sign[1] !== '+'; s = sign[2]; }
+    s = s.replace(/^[₩\\] ?/, '');
+
+    const m = /^(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?( ?%)?$/.exec(s);
+    if (!m || (m[1] === undefined && m[2] === undefined)) return bad('숫자로 읽을 수 없습니다');
+    const abs = Number((m[1] || '0').replace(/,/g, '') + (m[2] ? '.' + m[2] : ''));
+    if (abs > MAX) return bad('너무 큰 수입니다. 단위를 천원·백만원으로 줄여 주세요');
+    return { kind: 'num', value: neg && abs !== 0 ? -abs : abs, pct: !!m[3], dec: Math.min(6, (m[2] || '').length) };
+  }
+
+  /** 0.1+0.2 같은 이진 소수 찌꺼기를 없앤다. 1조 단위 정수도 그대로 둔다. */
+  const clean = (x) => Number(x.toFixed(6)) || 0;
+  const sum = (xs) => clean(xs.reduce((a, b) => a + (b == null ? 0 : b), 0));
+
+  function plain(v, dec) {
+    const s = Math.abs(v).toFixed(dec || 0);
+    return (v < 0 && Number(s) !== 0 ? '-' : '') + s;
+  }
+  function fmt(v, dec, o) {
+    o = o || {};
+    if (v == null) return '–';
+    const p = plain(v, dec);
+    const neg = p[0] === '-';
+    const [i, f] = p.replace('-', '').split('.');
+    const body = i.replace(/\B(?=(\d{3})+$)/g, ',') + (f ? '.' + f : '');
+    return (neg ? '-' : o.sign && Number(p) !== 0 ? '+' : '') + body + (o.suffix || '');
+  }
+  /** 축 눈금용: 10억 이상이면 조·억으로 줄인다. */
+  function short(v, dec, o) {
+    const a = Math.abs(v);
+    if (a < 1e9) return fmt(v, dec, o);
+    const [d, u] = a >= 1e12 ? [1e12, '조'] : [1e8, '억'];
+    const q = v / d;
+    return fmt(q, Number.isInteger(q) ? 0 : Math.abs(q) < 10 ? 2 : 1) + u;
+  }
+
+  /** 증감률. 분모가 양수일 때만 비율을 낸다. */
+  function growth(prev, cur) {
+    if (prev == null || cur == null) return { kind: 'none', label: '–' };
+    if (prev < 0 && cur > 0) return { kind: 'turn', label: '흑자전환' };
+    if (prev > 0 && cur < 0) return { kind: 'turn', label: '적자전환' };
+    if (prev < 0 && cur < 0) return { kind: 'na', label: '비교 불가(적자지속)' };
+    if (prev <= 0) return { kind: 'na', label: '비교 불가' };
+    return { kind: 'pct', value: round1(((cur - prev) / prev) * 100) };
+  }
+  const round1 = (x) => (Math.sign(x) * Math.round(Math.abs(x) * 10 + 1e-7)) / 10 || 0;
+  const growthText = (g) => (g.kind === 'pct' ? fmt(g.value, 1, { sign: true, suffix: '%' }) : g.label);
+
+  // ───────── 표 ─────────
+  const normalizeText = (t) => String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\0/g, '');
+
+  /** 따옴표 밖에 탭이 하나라도 있으면 엑셀 붙여넣기(TSV), 없으면 CSV. */
+  function detectDelim(text) {
+    let start = true;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (start && c === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end === text.length || /[\t,\n]/.test(text[q.end]))) { i = q.end - 1; start = false; continue; }
+      }
+      if (c === '\t') return '\t';
+      start = c === ',' || c === '\n';
+    }
+    return ',';
+  }
+  function readQuoted(text, i) {
+    let val = '';
+    for (let j = i + 1; ;) {
+      const k = text.indexOf('"', j);
+      if (k < 0) return null;
+      val += text.slice(j, k);
+      if (text[k + 1] !== '"') return { val, end: k + 1 };
+      val += '"';
+      j = k + 2;
+    }
+  }
+  /** 엑셀은 줄바꿈·탭이 든 칸만 따옴표로 감싼다. TSV에서 짝이 안 맞는 따옴표는 글자로 본다. */
+  function splitRecords(text, d) {
+    const rows = [];
+    const errors = [];
+    const n = text.length;
+    let row = [];
+    let i = 0;
+    for (;;) {
+      let val = null;
+      if (text[i] === '"') {
+        const q = readQuoted(text, i);
+        if (q && (q.end >= n || text[q.end] === d || text[q.end] === '\n')) { val = q.val; i = q.end; }
+        else if (d === ',') {
+          errors.push(err(rows.length + 1, row.length + 1, '', '따옴표(")의 짝이 맞지 않습니다'));
+          return { rows, errors };
+        }
+      }
+      if (val === null) {
+        let j = i;
+        while (j < n && text[j] !== d && text[j] !== '\n') j++;
+        val = text.slice(i, j);
+        i = j;
+      }
+      row.push(val);
+      if (i >= n) { rows.push(row); break; }
+      if (text[i] === d) { i++; continue; }
+      rows.push(row);
+      row = [];
+      if (++i >= n) break;
+    }
+    return { rows, errors };
+  }
+
+  const err = (row, col, name, message, value) => ({ row, col, name, message, value });
+  function errorText(e) {
+    if (!e.row) return e.message;
+    const v = e.value == null ? '' : ` “${cut(oneLine(e.value), 24)}”`;
+    return `${e.row}행 ${e.col}열${e.name ? `(${cut(e.name, 16)})` : ''}${v}: ${e.message}`;
+  }
+  const oneLine = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const cut = (s, n) => { const a = [...s]; return a.length > n ? a.slice(0, n - 1).join('') + '…' : s; };
+
+  const LIMIT_ROWS = 2000;
+  const LIMIT_COLS = 200;
+  /** 머리글 + 본문. 행·열 번호는 붙여넣은 표의 왼쪽 위를 1행 1열로 센다. */
+  function readGrid(input) {
+    const text = normalizeText(input);
+    const fail = (message) => ({ errors: [{ message }] });
+    if (!text.trim()) return fail('붙여넣은 표가 없습니다. 엑셀에서 머리글까지 함께 복사해 붙여넣으세요.');
+    const { rows: recs, errors } = splitRecords(text, detectDelim(text));
+    if (errors.length) return { errors };
+    const all = recs.map((cells, i) => ({ no: i + 1, cells })).filter((r) => r.cells.some((c) => c.trim() !== ''));
+    const [head, ...rows] = all;
+    if (!rows.length) return fail('머리글 아래에 자료가 없습니다. 첫 줄은 머리글, 둘째 줄부터 자료여야 합니다.');
+    if (rows.length > LIMIT_ROWS) return fail(`자료가 ${fmt(rows.length)}행입니다. ${fmt(LIMIT_ROWS)}행까지 넣을 수 있습니다.`);
+    const width = Math.max(...all.slice(0, LIMIT_ROWS + 1).map((r) => r.cells.length));
+    if (width > LIMIT_COLS) return fail(`열이 ${width}개입니다. ${LIMIT_COLS}개까지 넣을 수 있습니다.`);
+    const cols = [];
+    for (let c = 0; c < width; c++) {
+      const name = oneLine(head.cells[c]);
+      const first = rows.find((r) => (r.cells[c] || '').trim() !== '');
+      if (!name && !first) continue;
+      if (!name && cols.length) {
+        return { errors: [err(first.no, c + 1, '', '이 열에 머리글이 없습니다. 머리글을 넣거나 값을 지워 주세요', first.cells[c])] };
+      }
+      cols.push({ i: c, name });
+    }
+    if (cols.length < 2) return fail('열이 하나뿐입니다. 엑셀에서 표 전체를 선택해 복사했는지 확인하세요.');
+    return { errors: [], cols, rows, headNo: head.no };
+  }
+
+  const UNIT = /^(?:단위 ?: ?(.+)|((?:조|천억|백억|십억|억|천만|백만|십만|만|천)?(?:원|달러|불|엔|유로|위안|명|개|건|주|톤|대)|%p?|인|배|회|점|일|개월|년|시간|분|평|㎡|m²|kg|t|km|kWh|MWh|GWh|USD|KRW|EUR|JPY))$/;
+  /** "인원(명)" → {name:"인원", unit:"명"}. 단위로 볼 수 없는 괄호는 이름에 남긴다. */
+  function splitUnit(label) {
+    const s = oneLine(label);
+    const m = /^(.+?) ?[(（[]([^()（）[\]]+)[)）\]]$/.exec(s);
+    const u = m && UNIT.exec(toAscii(m[2]).trim());
+    return u ? { name: m[1], unit: u[1] || u[2] } : { name: s, unit: '' };
+  }
+
+  /** 한 줄(또는 한 열)의 숫자. %와 일반 숫자가 섞이면 오류. cells: [{raw,row,col,name}] */
+  function parseSeries(cells, unit) {
+    const errors = [];
+    const dashes = [];
+    const values = [];
+    let pct = unit === '%' ? true : null;
+    let dec = 0;
+    for (const c of cells) {
+      const p = parseNumber(c.raw);
+      if (p.kind === 'bad') { errors.push(err(c.row, c.col, c.name, p.hint, c.raw)); values.push(null); continue; }
+      if (p.kind === 'blank') { values.push(null); continue; }
+      if (p.dash) dashes.push(`${c.row}행 ${c.col}열`);
+      else if (unit !== '%' || p.pct) {
+        if (pct === null) pct = p.pct;
+        if (pct !== p.pct || (p.pct && unit && unit !== '%')) {
+          errors.push(err(c.row, c.col, c.name, '% 값과 일반 숫자가 섞여 있습니다. 한쪽으로 맞춰 주세요', c.raw));
+        }
+      }
+      dec = Math.max(dec, p.dec);
+      values.push(p.value);
+    }
+    return { errors, dashes, values, pct: !!pct, dec };
+  }
+  const dashNotice = (d) =>
+    d.length ? [`“-” 표시 ${d.length}칸은 0으로 읽었습니다(${d.slice(0, 5).join(', ')}${d.length > 5 ? ' 등' : ''}). 자료가 없는 칸이면 비워 주세요.`] : [];
+
+  const key = (s) => toAscii(oneLine(s)).replace(/[([].*?[)\]]/g, '').replace(/\s/g, '').toLowerCase();
+  /** 머리글 이름으로 열 찾기. spec: [{key,label,names,required,first}] first=못 찾으면 첫 열 */
+  function findCols(grid, spec) {
+    const map = {};
+    const errors = [];
+    const used = new Set();
+    for (const s of spec) {
+      const hits = grid.cols.filter((c) => !used.has(c) && s.names.includes(key(c.name)));
+      if (hits.length > 1 && !s.first) errors.push(err(grid.headNo, hits[1].i + 1, hits[1].name, `“${s.label}” 열이 두 개입니다. 하나만 남겨 주세요`));
+      if (hits[0]) { map[s.key] = hits[0]; used.add(hits[0]); }
+    }
+    for (const s of spec) {
+      if (map[s.key]) continue;
+      if (s.first && !used.has(grid.cols[0])) { map[s.key] = grid.cols[0]; used.add(grid.cols[0]); }
+      else if (s.required) errors.push({ message: `“${s.label}” 열을 찾지 못했습니다. 첫 줄 머리글에 ${s.label}(이)라고 적어 주세요.` });
+    }
+    const unused = grid.cols.filter((c) => !used.has(c)).map((c) => c.name);
+    const notices = unused.length ? [`쓰지 않은 열: ${unused.map((n) => cut(n, 16)).join(', ')}`] : [];
+    return { map, errors, notices };
+  }
+  /** 금액 열들의 머리글 단위. 서로 다르면 오류. */
+  function amountUnit(cols, metaUnit) {
+    const units = [...new Set(cols.map((c) => splitUnit(c.name).unit).filter(Boolean))];
+    if (units.length > 1) return { errors: [{ message: `금액 열의 단위가 서로 다릅니다(${units.join(', ')}). 같은 단위로 맞춰 주세요.` }], notices: [], unit: '' };
+    const unit = metaUnit || units[0] || '';
+    const notices = units[0] && metaUnit && units[0] !== metaUnit ? [`머리글의 단위(${units[0]})와 입력한 단위(${metaUnit})가 다릅니다. 확인해 주세요.`] : [];
+    return { errors: [], notices, unit };
+  }
+  const cell = (r, col) => ({ raw: r.cells[col.i] || '', row: r.no, col: col.i + 1, name: col.name });
+  const isTotal = (name) => /(합계|총계|소계|누계)$|^계$/.test(oneLine(name).replace(/\s/g, ''));
+
+  /** 기간 이름이 확실히 최신→과거 순이면 true */
+  function isDescending(names) {
+    const terms = { 당기: 0, 전기: -1, 전전기: -2, 당년: 0, 전년: -1, 전전년: -2, 당월: 0, 전월: -1 };
+    const keys = names.map((n) => {
+      const s = toAscii(n).replace(/\s/g, '').replace(/^(\d)Q'?(\d{2,4})$/i, '$2.$1');
+      if (s in terms) return [terms[s]];
+      return (s.match(/\d+/g) || []).map(Number);
+    });
+    if (keys.length < 2 || keys.some((k) => !k.length || k.length !== keys[0].length)) return false;
+    const cmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+    return keys.every((k, i) => i === 0 || cmp(keys[i - 1], k) > 0);
+  }
+
+  // ───────── 날짜 ─────────
+  function makeDate(y, m, d) {
+    const t = Date.UTC(y, m - 1, d);
+    const x = new Date(t);
+    if (x.getUTCFullYear() !== y || x.getUTCMonth() !== m - 1 || x.getUTCDate() !== d) return null;
+    return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  /** 결과: {iso, noYear?} 또는 null. 연도가 없으면 year를 쓴다. */
+  function parseDate(raw, year) {
+    const s = toAscii(oneLine(raw)).replace(/ ?\([일월화수목금토]\)$/, '').replace(/ \d{1,2}:\d{2}(:\d{2})?$/, '').trim();
+    let m;
+    const out = (y, mo, d, noYear) => { const iso = makeDate(+y, +mo, +d); return iso ? { iso, noYear: !!noYear } : null; };
+    if ((m = /^(\d{4}) ?[-./] ?(\d{1,2}) ?[-./] ?(\d{1,2})\.?$/.exec(s))) return out(m[1], m[2], m[3]);
+    if ((m = /^(\d{4})년 ?(\d{1,2})월 ?(\d{1,2})일$/.exec(s))) return out(m[1], m[2], m[3]);
+    if ((m = /^(\d{4})(\d{2})(\d{2})$/.exec(s))) return out(m[1], m[2], m[3]);
+    if ((m = /^(\d{2}) ?[-.] ?(\d{1,2}) ?[-.] ?(\d{1,2})\.?$/.exec(s))) return out('20' + m[1], m[2], m[3]);
+    if ((m = /^(\d{1,2})월 ?(\d{1,2})일$/.exec(s) || /^(\d{1,2})[/](\d{1,2})$/.exec(s)) && year) return out(year, m[1], m[2], true);
+    return null;
+  }
+  const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+
+  // ───────── 파일 ─────────
+  /** UTF-16(BOM) → UTF-8 → CP949 순서로 읽는다. */
+  function decodeBytes(buf) {
+    const b = new Uint8Array(buf);
+    if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b);
+    for (const enc of ['utf-8', 'euc-kr']) { // 웹 표준의 euc-kr은 CP949 전체를 포함한다
+      try { return new TextDecoder(enc, { fatal: true }).decode(b); } catch (e) { /* 다음 인코딩 */ }
+    }
+    throw new Error('파일의 글자를 읽을 수 없습니다. 엑셀에서 “CSV UTF-8”로 다시 저장해 주세요. 엑셀 파일(xlsx)은 표를 복사해 붙여넣으세요.');
+  }
+  const fileName = (s) => cut(oneLine(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^[. ]+|[. ]+$/g, ''), 60) || '문서';
+
+  // ───────── 표 모델: 화면과 CSV가 같은 칸을 쓴다 ─────────
+  const txt = (v, o) => Object.assign({ t: 'text', v: v == null ? '' : String(v) }, o);
+  const num = (v, dec, o) => Object.assign({ t: 'num', v, dec: dec || 0 }, o);
+  const rate = (g) => (g.kind === 'pct' ? num(g.value, 1, { suffix: '%', sign: true }) : txt(g.kind === 'none' ? '' : g.label, { dash: g.kind === 'none', right: true }));
+
+  function csvCell(c) {
+    if (c.t === 'num') return c.v == null ? '' : plain(c.v, c.dec) + (c.suffix === '%' ? '%' : '');
+    let s = c.csv != null ? c.csv : c.v;
+    if (/^[\s\u200B\uFEFF]*[=+\-@＝＋－＠]/.test(s) || /^[\t\r\n]/.test(s)) s = "'" + s;
+    return /[",\r\n\t]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCsv(tbl) {
+    const keep = tbl.head.map((h, i) => (h.noCsv ? -1 : i)).filter((i) => i >= 0);
+    const line = (cells) => keep.map((i) => csvCell(cells[i])).join(',');
+    return '\uFEFF' + [line(tbl.head.map((h) => txt(h.csv || h.label))), ...tbl.rows.map((r) => line(r.cells))].join('\r\n') + '\r\n';
+  }
+  function renderTable(tbl, caption) {
+    const isR = (c) => c.t === 'num' || c.right;
+    const body = (c) => {
+      if (c.html) return c.html;
+      const s = c.t === 'num' ? fmt(c.v, c.dec, c) : c.dash ? '–' : c.v;
+      return html`${s}${c.sub ? html` <small class="sub">${c.sub}</small>` : ''}${c.mark ? html` <small class="mark">${c.mark}</small>` : ''}`;
+    };
+    const cls = (c) => [isR(c) ? 'r' : '', c.t === 'num' && c.v < 0 ? 'neg' : '', c.cls || ''].filter(Boolean).join(' ');
+    return html`<table><caption>${caption}</caption><thead><tr>${tbl.head.map((h) =>
+      html`<th scope="col" class="${h.right ? 'r' : ''}">${h.label}${h.sub ? html` <small class="sub">${h.sub}</small>` : ''}</th>`)}</tr></thead><tbody>${tbl.rows.map((r) =>
+      html`<tr class="${r.cls || ''}">${r.cells.map((c, i) => i === 0
+        ? html`<th scope="row" class="${cls(c)}">${body(c)}</th>`
+        : html`<td class="${cls(c)}" data-label="${tbl.head[i].label}">${body(c)}</td>`)}</tr>`)}</tbody></table>`;
+  }
+
+  // ───────── SVG 도우미 ─────────
+  const textWidth = (s, fs) => [...String(s)].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e7f ? 1 : 0.6), 0) * fs;
+  function fit(s, max, fs) {
+    if (textWidth(s, fs) <= max) return s;
+    const a = [...s];
+    while (a.length > 1 && textWidth(a.join('') + '…', fs) > max) a.pop();
+    return a.join('') + '…';
+  }
+  /** 0을 항상 포함하는 눈금 */
+  function scale(values, count) {
+    const xs = values.filter((v) => v != null);
+    const lo = Math.min(0, ...xs);
+    const hi = Math.max(0, ...xs);
+    if (lo === hi) return { lo: 0, hi: 1, ticks: [0], dec: 0 };
+    const rough = (hi - lo) / (count || 4);
+    const p = Math.pow(10, Math.floor(Math.log10(rough)));
+    const step = [1, 2, 2.5, 5, 10].map((k) => k * p).find((k) => k >= rough * 0.999);
+    const a = Math.floor(lo / step + 1e-9);
+    const b = Math.ceil(hi / step - 1e-9);
+    const ticks = [];
+    for (let i = a; i <= b; i++) ticks.push(Number((i * step).toPrecision(12)));
+    const dec = Math.max(...ticks.map((t) => (String(t).split('.')[1] || '').length));
+    return { lo: ticks[0], hi: ticks[ticks.length - 1], ticks, dec: Math.min(6, dec) };
+  }
+  const px = (n) => Math.round(n * 10) / 10;
+
+  /** 이름을 최대 두 줄로. 되도록 띄어쓰기에서 나누고, 그래도 길면 줄인다. */
+  function wrap2(s, max, fs) {
+    if (textWidth(s, fs) <= max) return [s];
+    const a = [...s];
+    let n = 1;
+    while (n < a.length && textWidth(a.slice(0, n + 1).join(''), fs) <= max) n++;
+    const sp = a.slice(0, n + 1).lastIndexOf(' ');
+    if (sp > 0) n = sp;
+    return [a.slice(0, n).join(''), fit(a.slice(n).join('').trim(), max, fs)];
+  }
+
+  /**
+   * 가로 막대. rows: [{name,value,text,cls,marker}]
+   * 이름 열 | 막대 영역 | 값 열로 나눠 서로 겹치지 않는다.
+   * o.basis: 여러 묶음이 같은 축척과 열 너비를 쓰도록 기준으로 삼을 전체 행
+   */
+  function hbars(rows, o) {
+    const W = Math.max(240, o.width);
+    const fs = 13;
+    const basis = o.basis || rows;
+    const nameMax = Math.min(W * 0.33, Math.max(...basis.map((r) => textWidth(r.name, fs))));
+    const valueMax = Math.min(W * 0.45, Math.max(...basis.map((r) => textWidth(r.text, fs))));
+    const x0 = nameMax + 12;
+    const x1 = W - valueMax - 12;
+    const s = scale(basis.flatMap((r) => [r.value, r.marker]));
+    const x = (v) => x0 + ((v - s.lo) / (s.hi - s.lo)) * (x1 - x0);
+    const names = rows.map((r) => wrap2(r.name, nameMax, fs));
+    const rowH = names.some((n) => n.length > 1) ? 40 : 30;
+    const barH = 14;
+    const H = rows.length * rowH + 4;
+    return html`<svg viewBox="0 0 ${px(W)} ${H}" width="100%" role="img" aria-label="${o.label}"><path class="zero" d="M${px(x(0))} 0V${H}"/>${rows.map((r, i) => {
+      const mid = i * rowH + 2 + rowH / 2;
+      const y = mid - barH / 2;
+      const a = r.value == null ? 0 : Math.min(x(0), x(r.value));
+      const w = r.value == null ? 0 : Math.abs(x(r.value) - x(0));
+      const mark = r.marker == null ? '' : `M${px(x(r.marker))} ${y - 5}V${y + barH + 5}`;
+      return html`<g><title>${r.name}: ${r.text}</title>
+${names[i].map((t, k, l) => html`<text class="name" x="0" y="${mid + 5 + (k - (l.length - 1) / 2) * 16}">${t}</text>`)}
+${r.value == null ? '' : html`<rect class="${r.cls || (r.value < 0 ? 'bar-neg' : 'bar')}" x="${px(a)}" y="${y}" width="${px(Math.max(w, r.value ? 1 : 0))}" height="${barH}"/>`}
+${mark ? html`<path class="marker-gap" d="${mark}"/><path class="marker" d="${mark}"/>` : ''}
+<text class="val" x="${px(W)}" y="${mid + 5}" text-anchor="end">${fit(r.text, valueMax, fs)}</text></g>`;
+    })}</svg>`;
+  }
+
+  const TICK = 13; // base.css의 .tick 글자 크기와 같아야 한다
+  /** 가로축 이름표: 겹치지 않을 만큼만 */
+  function xLabels(names, xs, slot, y, W) {
+    const fs = TICK;
+    const max = Math.max(slot - 6, 64);
+    const shown = names.map((n) => fit(n, max, fs));
+    const step = Math.max(1, Math.ceil((Math.max(...shown.map((n) => textWidth(n, fs))) + 8) / slot));
+    const last = names.length - 1;
+    return shown.map((n, i) => {
+      if ((last - i) % step) return '';
+      const half = textWidth(n, fs) / 2;
+      return html`<text class="tick" x="${px(Math.max(half, Math.min(W - half, xs[i])))}" y="${y}" text-anchor="middle">${n}</text>`;
+    });
+  }
+  function yAxis(s, y, x0, x1) {
+    return s.ticks.map((t) => html`<path class="${t === 0 ? 'zero' : 'grid'}" d="M${px(x0)} ${px(y(t))}H${px(x1)}"/><text class="tick" x="${px(x0 - 8)}" y="${px(y(t) + 4)}" text-anchor="end">${short(t, s.dec)}</text>`);
+  }
+  const axisWidth = (s) => Math.max(...s.ticks.map((t) => textWidth(short(t, s.dec), TICK))) + 12;
+  /** 빈칸에서 끊어지는 선 */
+  function linePath(xs, values, y) {
+    let d = '';
+    values.forEach((v, i) => { if (v != null) d += (i && values[i - 1] != null ? 'L' : 'M') + px(xs[i]) + ' ' + px(y(v)); });
+    return d;
+  }
+
+  // ───────── 상태·저장 ─────────
+  const META = ['title', 'unit', 'asOf', 'source', 'desc'];
+  const sampleState = (T) => ({ v: 1, template: T.id, sample: true, text: T.sample.text, meta: Object.assign({}, T.sample.meta), input: T.sample.input || '', view: '' });
+
+  /** 샘플에서 처음 벗어날 때, 손대지 않은 샘플 단위·잔액 등이 사용자 표에 남지 않게 비운다. */
+  function nextState(T, state, text, today) {
+    const next = Object.assign({}, state, { text: normalizeText(text), sample: false, meta: Object.assign({}, state.meta) });
+    if (!state.sample) return next;
+    next.view = '';
+    for (const k of META) if (next.meta[k] === T.sample.meta[k]) next.meta[k] = '';
+    if (!next.meta.title) next.meta.title = T.name;
+    if (T.needsDate && !next.meta.asOf) next.meta.asOf = today;
+    if (next.input === (T.sample.input || '')) next.input = '';
+    return next;
+  }
+  function evaluate(T, state) {
+    const grid = readGrid(state.text);
+    if (grid.errors.length) return { errors: grid.errors };
+    const r = T.compute(grid, state);
+    return r.errors.length ? { errors: r.errors } : { errors: [], model: r.model, notices: r.notices };
+  }
+  function validState(T, s) {
+    const str = (v) => typeof v === 'string';
+    return !!s && s.v === 1 && s.template === T.id && typeof s.sample === 'boolean' && str(s.text) && str(s.input) && str(s.view) &&
+      !!s.meta && META.every((k) => str(s.meta[k]));
+  }
+  const embedJson = (v) => JSON.stringify(v).replace(/[<>&\u2028\u2029]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+
+  /** 빌드와 "내용 담아 저장"이 함께 쓰는 유일한 파일 조립기 */
+  function buildPage(p) {
+    return `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${esc(p.csp).replace(/&#39;/g, "'")}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.title)}</title>
+<style id="app-style">${p.css}</style>
+</head>
+<body>
+<noscript>이 문서는 자바스크립트가 켜져 있어야 보입니다.</noscript>
+<div id="app">${p.shell}</div>
+<script type="application/json" id="app-state">${embedJson(p.state)}<\/script>
+<script id="app-script">${p.js}<\/script>
+</body>
+</html>
+`;
+  }
+
+  root.TplCore = {
+    html, esc, Safe, parseNumber, clean, sum, plain, fmt, short, growth, growthText, round1,
+    normalizeText, detectDelim, splitRecords, readGrid, splitUnit, parseSeries, dashNotice, findCols, amountUnit, cell, isTotal, isDescending,
+    err, errorText, oneLine, cut, parseDate, daysBetween, decodeBytes, fileName,
+    txt, num, rate, toCsv, renderTable, textWidth, fit, scale, px, hbars, xLabels, yAxis, axisWidth, linePath,
+    META, sampleState, nextState, evaluate, validState, embedJson, buildPage,
+  };
+  if (typeof module === 'object' && module.exports) module.exports = root.TplCore;
+})(globalThis);
+/* 수입·지출·잔액: 기말 = 기초 + 수입 - 지출 */
+(function (root) {
+  'use strict';
+  const C = root.TplCore || require('./core.js');
+  const { html, fmt } = C;
+
+  const T = {
+    id: 'cashflow',
+    name: '수입·지출·잔액 흐름',
+    guide: '머리글이 기간, 수입, 지출인 표를 붙여넣고 기초잔액을 넣으세요. 기말잔액은 기초 + 수입 − 지출로 계산합니다.',
+    inputLabel: '기초잔액',
+    sample: {
+      text: ['기간\t수입\t지출', '1월\t820\t760', '2월\t640\t890', '3월\t910\t1,240', '4월\t580\t930', '5월\t1,460\t850', '6월\t1,120\t790'].join('\n'),
+      input: '600',
+      meta: { title: '가상상사 상반기 자금 흐름', unit: '백만원', asOf: '2026-06-30', source: '가상 자금일보', desc: '4월에 잔액이 0 아래로 내려갔다가 5월 입금으로 회복했습니다.' },
+    },
+    compute(grid, state) {
+      const f = C.findCols(grid, [
+        { key: 'period', label: '기간', names: ['기간', '월', '연월', '년월', '일자', '날짜', '연도', '년도', '분기', '주차'], first: true },
+        { key: 'inn', label: '수입', names: ['수입', '수입액', '수입금액', '입금', '입금액', '유입', '현금유입'], required: true },
+        { key: 'out', label: '지출', names: ['지출', '지출액', '지출금액', '출금', '출금액', '유출', '현금유출'], required: true },
+      ]);
+      if (f.errors.length) return { errors: f.errors };
+      const u = C.amountUnit([f.map.inn, f.map.out], state.meta.unit);
+      const errors = [...u.errors];
+      const notices = [...f.notices, ...u.notices];
+      const dashes = [];
+      const o = C.parseNumber(state.input);
+      if (o.kind === 'bad' || o.pct) errors.push({ message: `기초잔액 “${C.cut(state.input, 24)}”: ${o.hint || '금액으로 적어 주세요'}` });
+      if (o.kind === 'blank') notices.push('기초잔액을 아직 넣지 않아 0으로 계산했습니다. 기초잔액 칸에 금액을 넣어 주세요.');
+
+      let rows = grid.rows.map((r) => {
+        const p = C.cell(r, f.map.period);
+        const name = C.oneLine(p.raw);
+        if (!name) errors.push(C.err(p.row, p.col, p.name, '기간이 비어 있습니다'));
+        const get = (col) => {
+          const s = C.parseSeries([C.cell(r, col)], '');
+          errors.push(...s.errors);
+          dashes.push(...s.dashes);
+          if (s.pct) errors.push(C.err(r.no, col.i + 1, col.name, '%가 아니라 금액이어야 합니다', r.cells[col.i]));
+          return { v: s.values[0], dec: s.dec };
+        };
+        const a = get(f.map.inn);
+        const b = get(f.map.out);
+        return { name, inn: a.v, out: b.v, dec: Math.max(a.dec, b.dec) };
+      });
+      if (errors.length) return { errors };
+      const all = rows.length;
+      rows = rows.filter((r) => !C.isTotal(r.name));
+      if (rows.length < all) notices.push(`합계 행 ${all - rows.length}개는 두 번 더하지 않도록 뺐습니다.`);
+      if (!rows.length) return { errors: [{ message: '합계 행만 있고 기간별 자료가 없습니다.' }] };
+      if (C.isDescending(rows.map((r) => r.name))) {
+        rows.reverse();
+        notices.push('기간이 최신→과거 순서여서 과거→최신으로 바꿔 계산했습니다.');
+      }
+      const blanks = rows.reduce((n, r) => n + (r.inn == null) + (r.out == null), 0);
+      if (blanks) notices.push(`금액이 빈 ${blanks}칸은 오간 돈이 없는 것으로 보고 잔액을 계산했습니다.`);
+      if (rows.some((r) => r.out < 0)) notices.push('지출에 음수가 있습니다. 환불처럼 잔액을 늘리는 금액으로 계산했습니다. 지출은 양수로 적는 것이 맞는지 확인해 주세요.');
+
+      const opening = o.kind === 'num' ? o.value : 0;
+      let bal = opening;
+      for (const r of rows) {
+        r.open = bal;
+        r.net = C.sum([r.inn, r.out == null ? null : -r.out]);
+        bal = r.close = C.clean(bal + r.net);
+      }
+      const model = {
+        rows, opening, closing: bal, unit: u.unit, dec: Math.max(o.dec || 0, ...rows.map((r) => r.dec)),
+        totalIn: C.sum(rows.map((r) => r.inn)), totalOut: C.sum(rows.map((r) => r.out)), firstShort: rows.find((r) => r.close < 0) || null,
+      };
+      return { errors: [], model, notices: [...notices, ...C.dashNotice(dashes)] };
+    },
+    summary(m) {
+      const f = (v) => fmt(v, m.dec);
+      const low = m.rows.reduce((a, b) => (b.close < a.close ? b : a));
+      return html`<dl class="equation"><div><dt>기초잔액</dt><dd>${f(m.opening)}</dd></div><div><dt><i>+</i> 수입</dt><dd>${f(m.totalIn)}</dd></div><div><dt><i>−</i> 지출</dt><dd>${f(m.totalOut)}</dd></div><div class="result"><dt><i>=</i> 기말잔액</dt><dd>${f(m.closing)}</dd></div></dl>
+<p class="lead ${m.firstShort ? 'warn' : ''}">${m.firstShort ? html`<b>잔액 부족:</b> ${m.firstShort.name}에 처음 0 아래로 내려갑니다. ` : ''}가장 낮은 잔액은 ${low.name} <strong>${f(low.close)}</strong></p>`;
+    },
+    chart(m, state, width) {
+      const W = Math.max(280, width);
+      const top = W < 560 ? 170 : 210;
+      const bot = W < 560 ? 150 : 180;
+      const base = top + 26; // 아래 그래프의 시작. 위 그래프의 눈금·최저 글자와 제목이 붙지 않게 띄운다
+      const H = base + bot + 34;
+      const s1 = C.scale([m.opening, ...m.rows.map((r) => r.close)]);
+      const s2 = C.scale(m.rows.flatMap((r) => [r.inn, r.out == null ? null : -r.out]));
+      const x0 = Math.max(C.axisWidth(s1), C.axisWidth(s2));
+      const x1 = W - 10;
+      const y1 = (v) => top - 14 - ((v - s1.lo) / (s1.hi - s1.lo)) * (top - 52);
+      const y2 = (v) => base + bot - 6 - ((v - s2.lo) / (s2.hi - s2.lo)) * (bot - 42);
+      const slot = (x1 - x0) / m.rows.length;
+      const xs = m.rows.map((_, i) => x0 + slot * (i + 0.5));
+      const bw = Math.min(26, slot * 0.36);
+      const bar = (v, x, cls, t) => (v == null ? '' : html`<rect class="${cls}" x="${C.px(x)}" y="${C.px(Math.min(y2(0), y2(v)))}" width="${C.px(bw)}" height="${C.px(Math.abs(y2(v) - y2(0)))}"><title>${t}</title></rect>`);
+      const f = (v) => fmt(v, m.dec);
+      // 최저 잔액은 점 아래, 마지막 잔액은 점 위에 적어 둘이 겹치지 않는다
+      const end = m.rows.length - 1;
+      const low = m.rows.reduce((k, r, i) => (r.close < m.rows[k].close ? i : k), 0);
+      const mark = (i, t, dy, cls) => {
+        const half = C.textWidth(t, 13) / 2;
+        return html`<text class="val ${cls}" x="${C.px(Math.max(x0 + half, Math.min(W - half, xs[i])))}" y="${C.px(y1(m.rows[i].close) + dy)}" text-anchor="middle">${t}</text>`;
+      };
+      return html`<svg viewBox="0 0 ${C.px(W)} ${H}" width="100%" role="img" aria-label="위는 기말잔액 꺾은선, 아래는 수입과 지출 막대. 값은 아래 표에 있습니다.">
+<text class="axis-title" x="0" y="14">기말잔액</text>${C.yAxis(s1, y1, x0, x1)}
+<path class="line" d="${C.linePath([x0, ...xs], [m.opening, ...m.rows.map((r) => r.close)], y1)}"/>${m.rows.map((r, i) => html`<circle class="${r.close < 0 ? 'dot neg' : 'dot'}" cx="${C.px(xs[i])}" cy="${C.px(y1(r.close))}" r="4"><title>${r.name} 기말잔액 ${f(r.close)}</title></circle>`)}
+${mark(low, `최저 ${C.short(m.rows[low].close, m.dec)}`, 20, 'low')}${low === end ? '' : mark(end, C.short(m.rows[end].close, m.dec), -9, '')}
+<text class="axis-title" x="0" y="${base + 14}">수입(위) · 지출(아래)</text>${C.yAxis(s2, y2, x0, x1)}
+${m.rows.map((r, i) => [bar(r.inn, xs[i] - bw - 1, 'bar', `${r.name} 수입 ${f(r.inn)}`), bar(r.out == null ? null : -r.out, xs[i] + 1, 'bar-out', `${r.name} 지출 ${f(r.out)}`)])}
+${C.xLabels(m.rows.map((r) => r.name), xs, slot, H - 10, W)}</svg>
+<p class="legend"><span class="sw sw-main"></span>수입 <span class="sw sw-out"></span>지출(옅은 색) · 속이 빈 점은 잔액이 음수 · 단위: ${m.unit || '미입력'}</p>`;
+    },
+    table(m) {
+      const n = (v, o) => C.num(v, m.dec, o);
+      return {
+        head: [{ label: '기간' }, ...['기초잔액', '수입', '지출', '순증감', '기말잔액'].map((label) => ({ label, right: true, csv: m.unit && (label === '수입' || label === '지출') ? `${label}(${m.unit})` : label }))],
+        rows: [...m.rows.map((r) => ({ cells: [C.txt(r.name), n(r.open), n(r.inn), n(r.out), n(r.net, { sign: true }), n(r.close, { mark: r.close < 0 ? '부족' : '' })] })),
+          { cls: 'total', cells: [C.txt('합계'), n(m.opening), n(m.totalIn), n(m.totalOut), n(C.clean(m.totalIn - m.totalOut), { sign: true }), n(m.closing)] }],
+      };
+    },
+  };
+  root.TplPage = T;
+  if (typeof module === 'object' && module.exports) module.exports = T;
+})(globalThis);
+/* 화면 연결. 계산과 문자열 조립은 core.js와 템플릿이 맡는다. */
+(function (root) {
+  'use strict';
+  const C = root.TplCore;
+  const T = root.TplPage;
+  const doc = root.document;
+  const $ = (id) => doc.getElementById(id);
+  const { html } = C;
+
+  // 화면을 건드리기 전의 깨끗한 조각을 잡아 둔다. 저장 파일은 이것으로 다시 조립한다.
+  const pieces = {
+    css: $('app-style').textContent,
+    js: $('app-script').textContent,
+    shell: $('app').innerHTML,
+    csp: doc.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),
+  };
+
+  let state;
+  let result;
+  let dirty = false;
+
+  const say = (msg) => { $('status').textContent = msg; };
+  const put = (id, safe) => { $(id).innerHTML = String(safe); };
+  const today = () => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  };
+
+  function showErrors(errors) {
+    const box = $('error');
+    box.hidden = !errors.length;
+    $('paste').setAttribute('aria-invalid', String(errors.length > 0));
+    if (!errors.length) { box.innerHTML = ''; return; }
+    $('paste-box').open = true;
+    put('error', html`<p><b>고칠 곳 ${errors.length}군데.</b> 오른쪽(아래) 화면은 직전 정상 상태 그대로입니다.</p><ul>${errors.slice(0, 8).map((e) => html`<li>${C.errorText(e)}</li>`)}</ul>${errors.length > 8 ? html`<p>외 ${errors.length - 8}건</p>` : ''}`);
+  }
+
+  /** 새 상태를 계산해 보고 성공할 때만 화면에 반영한다. */
+  function commit(next, keepErrors) {
+    const r = C.evaluate(T, next);
+    // 제목만 고쳤는데 아직 안 고친 표 오류가 사라지면 안 된다
+    if (r.errors.length || !keepErrors) showErrors(r.errors);
+    if (r.errors.length) return false;
+    state = next;
+    result = r;
+    render();
+    return true;
+  }
+
+  function drawChart() {
+    put('chart', T.chart(result.model, state, $('chart').clientWidth || 900));
+  }
+  function render() {
+    const m = state.meta;
+    $('sample-badge').hidden = !state.sample;
+    $('out-title').textContent = m.title || T.name;
+    doc.title = m.title || T.name;
+    const unit = m.unit || result.model.unit || '';
+    put('out-meta', [
+      T.needsDate ? '' : unit ? html`<span>단위: ${unit}</span>` : T.id === 'compare' ? '' : html`<span class="todo">단위를 넣어 주세요</span>`,
+      m.asOf ? html`<span>기준일: ${m.asOf}</span>` : '',
+      m.source ? html`<span>출처: ${m.source}</span>` : '',
+    ].join(''));
+    $('out-desc').textContent = m.desc;
+    $('out-desc').hidden = !m.desc;
+    put('summary', T.summary(result.model, state));
+    if (T.view) {
+      const opts = T.viewOptions(result.model);
+      const now = opts.some((o) => o.value === state.view) ? state.view : opts[0].value;
+      put('view', html`${opts.map((o) => html`<option value="${o.value}">${C.cut(o.label, 40)}</option>`)}`);
+      $('view').value = now;
+    }
+    drawChart();
+    put('table', C.renderTable(T.table(result.model, state), m.title || T.name));
+    $('notes').hidden = !result.notices.length;
+    put('notes', html`${result.notices.map((n) => html`<li>${n}</li>`)}`);
+  }
+  /** 입력칸을 상태에 맞춘다. */
+  function fill() {
+    for (const k of C.META) $(k).value = state.meta[k];
+    if (T.inputLabel) $('input').value = state.input;
+    $('paste').value = state.sample ? '' : state.text;
+    // 내 표가 들어 있으면 접고, 샘플이거나 고칠 오류가 있으면 펼친다
+    $('paste-box').open = state.sample || !$('error').hidden;
+  }
+
+  const touched = () => { dirty = true; };
+  const withMeta = (k, v) => Object.assign({}, state, { meta: Object.assign({}, state.meta, { [k]: v }) });
+
+  function apply() {
+    const text = C.normalizeText($('paste').value);
+    // 아직 반영되지 않은 입력칸(오류로 거부된 값 포함)도 함께 읽는다
+    let base = Object.assign({}, state, { meta: Object.assign({}, state.meta) });
+    for (const k of C.META) base.meta[k] = $(k).value;
+    if (T.inputLabel) base.input = $('input').value;
+    if (!text.trim() && state.sample) { showErrors(C.readGrid('').errors); return; }
+    if (!commit(C.nextState(T, base, text, today()))) { say('적용하지 못했습니다. 고칠 곳을 확인하세요.'); return; }
+    touched();
+    fill();
+    $('paste-toggle').focus(); // 방금 누른 단추가 접히면서 초점을 잃지 않게
+    say(`표를 적용했습니다. 자료 ${C.readGrid(state.text).rows.length}행.`);
+  }
+
+  async function openFile(file) {
+    if (!file) return;
+    try {
+      if (file.size > 5e6) throw new Error('파일이 5MB를 넘습니다. 필요한 표만 남겨 다시 저장해 주세요.');
+      $('paste').value = C.normalizeText(C.decodeBytes(await file.arrayBuffer()));
+      apply();
+    } catch (e) {
+      showErrors([{ message: e.message }]);
+    }
+  }
+
+  function download(name, text, type) {
+    const url = root.URL.createObjectURL(new root.Blob([text], { type }));
+    const a = doc.createElement('a');
+    a.href = url;
+    a.download = name;
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    root.setTimeout(() => root.URL.revokeObjectURL(url), 10000);
+  }
+  const baseName = () => (state.sample ? '샘플_' : '') + (state.meta.title || T.name);
+  const pending = () => {
+    const t = C.normalizeText($('paste').value);
+    return t.trim() !== '' && t !== state.text ? ' 붙여넣고 아직 적용하지 않은 표는 들어 있지 않습니다.' : '';
+  };
+
+  $('apply').addEventListener('click', apply);
+  $('paste').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); apply(); } });
+  // 이미 적용한 표 뒤에 새 표가 덧붙어 두 배가 되는 일을 막는다
+  $('paste').addEventListener('paste', () => { if (!state.sample && C.normalizeText($('paste').value) === state.text) $('paste').select(); });
+  $('file').addEventListener('change', async () => { await openFile($('file').files[0]); $('file').value = ''; });
+  for (const k of C.META) {
+    $(k).addEventListener(k === 'asOf' ? 'change' : 'input', () => { if (commit(withMeta(k, $(k).value), !(k === 'asOf' && T.needsDate))) touched(); });
+  }
+  if (T.inputLabel) $('input').addEventListener('change', () => { if (commit(Object.assign({}, state, { input: $('input').value }))) touched(); });
+  if (T.view) $('view').addEventListener('change', () => { if (commit(Object.assign({}, state, { view: $('view').value }))) touched(); });
+
+  $('save-html').addEventListener('click', () => {
+    download(C.fileName(baseName()) + '.html', C.buildPage(Object.assign({}, pieces, { title: state.meta.title || T.name, state })), 'text/html;charset=utf-8');
+    dirty = false;
+    say('저장 파일을 만들었습니다. 내려받기 폴더를 확인하세요.' + pending());
+  });
+  $('export-csv').addEventListener('click', () => {
+    download(C.fileName(baseName()) + '.csv', C.toCsv(T.table(result.model, state)), 'text/csv;charset=utf-8');
+    say('CSV 파일을 만들었습니다. 내려받기 폴더를 확인하세요.' + pending());
+  });
+  $('print').addEventListener('click', () => root.print());
+  $('reset').addEventListener('click', () => {
+    if (!state.sample && !root.confirm('넣은 표와 제목을 지우고 샘플로 되돌릴까요? 필요하면 먼저 HTML로 저장하세요.')) return;
+    commit(C.sampleState(T));
+    fill();
+    dirty = false;
+    say('샘플로 되돌렸습니다.');
+  });
+
+  let timer;
+  root.addEventListener('resize', () => { root.clearTimeout(timer); timer = root.setTimeout(drawChart, 120); });
+  root.addEventListener('beforeunload', (e) => { if (dirty && !state.sample) e.preventDefault(); });
+
+  // 시작: 저장된 내용이 있으면 복원, 없으면 샘플
+  let saved = null;
+  let broken = false;
+  try { saved = JSON.parse($('app-state').textContent); } catch (e) { broken = true; }
+  if (saved && !C.validState(T, saved)) { saved = null; broken = true; }
+  if (!saved || !commit(saved)) {
+    const errors = saved ? C.evaluate(T, saved).errors : broken ? [{ message: '저장된 내용이 손상되어 읽지 못했습니다. 샘플을 대신 보여 줍니다.' }] : [];
+    commit(C.sampleState(T));
+    showErrors(errors);
+  }
+  fill();
+})(globalThis);
+</script>
+</body>
+</html>

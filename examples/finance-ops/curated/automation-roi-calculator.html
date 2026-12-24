@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>업무 자동화 ROI·회수기간 계산기</title>
+<style>
+:root{--bg:#ecede9;--field:#f7f7f4;--ink:#1e201b;--sub:#55594f;--rule:#c6c9bf;--mid:#777c6f;--olive:#4b5715;--bad:#96291d}
+*{box-sizing:border-box}
+html{scroll-padding:16px 0 150px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.page{max-width:960px;margin:0 auto;padding:40px 32px 64px}
+h1,h2,p,dl,dd,dt,figure{margin:0}
+h1{font-size:22px;font-weight:600;line-height:1.35}
+h2{font-size:16px;font-weight:600}
+.nw,.num{white-space:nowrap}
+.num,input,td,dd{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 32px;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.samples{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;font-size:14px}
+.samples span{color:var(--sub)}
+button{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer;min-height:40px}
+.samples button{padding:0 2px;border-bottom:2px solid transparent}
+.samples button:hover{border-color:var(--mid)}
+.samples button[aria-pressed=true]{border-color:var(--olive);color:var(--olive);font-weight:600}
+:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+
+.clause{display:grid;grid-template-columns:112px minmax(0,1fr);border-bottom:1px solid var(--rule);padding:12px 0}
+.clause h2{font-size:14px;font-weight:400;color:var(--sub);line-height:48px}
+.say{font-size:18px;line-height:48px}
+.blank{position:relative;white-space:nowrap}
+.blank input{font:inherit;font-weight:600;line-height:24px;height:40px;color:var(--olive);background:var(--field);border:0;border-bottom:2px solid var(--olive);border-radius:0;padding:0 6px;margin:0 3px 0 0;text-align:right;max-width:100%;vertical-align:middle}
+.blank input#name{text-align:left;width:15em;max-width:calc(100% - 4em)}
+.blank input[aria-invalid=true]{border-bottom-color:var(--bad);color:var(--bad);outline:1px solid var(--bad)}
+.blank input[aria-invalid=true]:focus-visible{outline:2px solid var(--bad)}
+.err{color:var(--bad);font-size:14px;padding-bottom:4px}
+.err:empty{display:none}
+
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 56px;padding:40px 0 48px}
+.pay{background:var(--bg)}
+.big{font-size:104px;font-weight:600;line-height:1.05;letter-spacing:-.04em;color:var(--olive);white-space:nowrap;margin:4px 0 0 -4px}
+.big small{font-size:32px;letter-spacing:-.01em;margin-left:6px}
+.big.none,.big.long{font-size:76px}
+.big.none{color:var(--bad)}
+.big.wait{color:var(--mid)}
+.why{grid-column:1;margin-top:16px;display:grid;gap:8px;align-content:start;font-size:15px}
+.why p+p{color:var(--sub)}
+.led{grid-column:2;grid-row:1/3;align-self:start}
+.led div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.led dd{text-align:right;white-space:nowrap}
+.led .calc{color:var(--sub);font-size:13px;display:block}
+.led .tot{border-bottom-color:var(--ink);font-weight:600}
+.led .tot.main dd{font-size:24px;line-height:1.2}
+.led .tot.main{align-items:end}
+
+.cum{border-top:2px solid var(--ink);padding-top:24px}
+.cumhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px}
+.cumhead .num{font-size:24px;font-weight:600}
+.cap{color:var(--sub);font-size:14px;margin-top:4px}
+#chart{margin-top:16px;min-height:240px}
+#chart svg{display:block;width:100%;height:auto}
+#chart text{font-size:13px;fill:var(--sub);font-variant-numeric:tabular-nums}
+#chart text.last{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+#chart text.k{fill:var(--ink);font-weight:600}
+.empty{padding:88px 0;text-align:center;color:var(--sub);border:1px dashed var(--mid)}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 56px;margin-top:24px;align-items:start}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 0 8px 16px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule);font-weight:400}
+th:first-child{text-align:left;padding-left:0;white-space:normal;min-width:88px}
+thead th{color:var(--sub);font-size:13px;border-bottom-color:var(--ink)}
+tfoot th,tfoot td{font-weight:600;border-bottom:0}
+.below .say{font-size:16px}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:40px}
+.act button{padding:0 18px;border:1px solid var(--ink)}
+.act button.go{background:var(--olive);border-color:var(--olive);color:var(--bg);font-weight:600}
+.act button:hover{border-color:var(--olive);color:var(--olive)}
+.act button.go:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.act button:disabled{background:none;color:var(--sub);border:1px dashed var(--mid);cursor:not-allowed}
+.act p{font-size:14px}
+textarea{width:100%;height:150px;margin-top:12px;font:inherit;font-size:14px;padding:12px;color:var(--ink);background:var(--field);border:1px solid var(--mid)}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--rule);font-size:13px;color:var(--sub);display:grid;gap:4px;max-width:68ch}
+
+@media screen and (max-width:860px){
+.page{padding:24px 20px 48px}
+.clause{grid-template-columns:1fr}
+.clause h2{line-height:24px}
+.say{font-size:17px}
+.head,.below{grid-template-columns:minmax(0,1fr)}
+.head{padding:0 0 40px}
+.led{grid-column:1;grid-row:auto;margin-top:24px}
+.pay{padding:12px 0 8px}
+.big{font-size:64px;margin-left:-2px}
+.big small{font-size:24px}
+.big.none,.big.long{font-size:48px}
+}
+/* 좁은 화면: 입력하는 동안 회수기간이 아래쪽에 붙어 있다 */
+@media screen and (max-width:860px) and (min-height:560px){
+.head{display:contents}
+.pay{position:sticky;bottom:0;border-top:1px solid var(--ink);z-index:1}
+.pay{margin:0 -20px;padding:12px 20px 8px}
+.calcbox{display:flex;flex-direction:column;padding-bottom:40px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{
+@page{size:A4;margin:14mm}
+.page{padding:0;max-width:none}
+.samples button:not([aria-pressed=true]),.act,textarea{display:none}
+.pay{position:static}
+.say{line-height:36px}.clause{padding:4px 0}.clause h2{line-height:36px}
+.head{padding:20px 0}.big{font-size:72px}.big.none,.big.long{font-size:52px}
+.cum{break-inside:avoid}
+body,.blank input{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+.virtual-data{margin:12px 0 0;padding:8px 12px;border:2px solid currentColor;font-size:15px;font-weight:700;line-height:1.5}
+</style>
+</head>
+<body>
+<main class="page">
+<header>
+  <h1>업무 자동화 제안서: 비용을 언제 회수하는가</h1>
+  <div class="samples" role="group" aria-label="가상 샘플 고르기">
+    <span id="mode">가상 샘플</span>
+    <button type="button" data-s="0" aria-pressed="true">전표 대사</button>
+    <button type="button" data-s="1" aria-pressed="false">실적 취합</button>
+    <button type="button" data-s="2" aria-pressed="false">계약서 정리</button>
+  </div>
+</header>
+<p class="virtual-data" role="note">가상 데이터 · 업무, 인건비, 비용은 모두 지어낸 값입니다</p>
+
+<div class="calcbox">
+<section class="clause" aria-labelledby="c1"><h2 id="c1">업무</h2><div>
+  <p class="say">대상은 <span class="blank"><label class="sr" for="name">업무 이름</label><input id="name" type="text" maxlength="40" autocomplete="off">입니다.</span>
+  이 업무는 한 달에 <span class="blank"><label class="sr" for="cnt">한 달 횟수(번)</label><input id="cnt" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e1">번,</span>
+  한 번에 <span class="blank"><label class="sr" for="min">1회 소요시간(분)</label><input id="min" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e1">분씩</span>
+  <span class="blank"><label class="sr" for="ppl">담당 인원(명)</label><input id="ppl" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e1">명이</span> 각자 합니다.
+  자동화하면 이 시간의 <span class="blank"><label class="sr" for="cut">시간 감소율(%)</label><input id="cut" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e1">%가</span> 줄어듭니다.</p>
+  <p class="err" id="e1"></p></div></section>
+<section class="clause" aria-labelledby="c2"><h2 id="c2">인건비</h2><div>
+  <p class="say">담당자의 한 시간은 회사 비용으로 <span class="blank"><label class="sr" for="wage">시간당 인건비(원)</label><input id="wage" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e2">원입니다.</span></p>
+  <p class="err" id="e2"></p></div></section>
+<section class="clause" aria-labelledby="c3"><h2 id="c3">오류 재작업</h2><div>
+  <p class="say">오류는 한 달에 <span class="blank"><label class="sr" for="ecnt">월 오류 건수(건)</label><input id="ecnt" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e3">건</span> 나고,
+  한 건을 바로잡는 데 <span class="blank"><label class="sr" for="ecost">건당 재작업비(원)</label><input id="ecost" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e3">원이</span> 듭니다.
+  자동화하면 오류의 <span class="blank"><label class="sr" for="ecut">오류 감소율(%)</label><input id="ecut" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e3">%가</span> 없어집니다.</p>
+  <p class="err" id="e3"></p></div></section>
+<section class="clause" aria-labelledby="c4"><h2 id="c4">자동화 비용</h2><div>
+  <p class="say">만들 때 한 번 <span class="blank"><label class="sr" for="build">구축비(원)</label><input id="build" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e4">원,</span>
+  쓰는 동안 매달 <span class="blank"><label class="sr" for="run">월 운영비(원)</label><input id="run" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e4">원이</span> 듭니다.</p>
+  <p class="err" id="e4"></p></div></section>
+
+<div class="head">
+  <div class="pay"><h2>회수기간</h2><p class="big" id="pay"></p></div>
+  <div class="why"><p id="why"></p><p id="margin"></p></div>
+  <dl class="led" aria-label="연간 절감액 계산">
+    <div><dt>업무시간 절감<span class="calc" id="lhrs"></span></dt><dd id="lab"></dd></div>
+    <div><dt>재작업비 절감<span class="calc" id="lerr"></span></dt><dd id="err"></dd></div>
+    <div class="tot main"><dt>연간 절감액</dt><dd id="gross"></dd></div>
+    <div><dt>연간 운영비</dt><dd id="oper"></dd></div>
+    <div class="tot"><dt>운영비를 뺀 연간 순절감액</dt><dd id="net"></dd></div>
+  </dl>
+</div>
+</div>
+
+<section class="cum" aria-labelledby="ch">
+  <div class="cumhead"><h2 id="ch">3년 누적 순효과</h2><p class="num" id="cum36"></p></div>
+  <p class="cap" id="cap"></p>
+  <p class="cap" id="roi"></p>
+  <div id="chart"></div>
+  <div class="below">
+    <div>
+      <p class="say">시작하고 <span class="blank"><label class="sr" for="at">확인할 개월 수(1~36)</label><input id="at" type="text" inputmode="numeric" autocomplete="off" value="18" aria-describedby="e5">개월이</span> 지나면 누적 순효과는 <strong class="num" id="atv"></strong>입니다.</p>
+      <p class="err" id="e5"></p>
+    </div>
+    <div class="tw" tabindex="0" role="region" aria-label="연차별 순효과 표"><table>
+      <thead><tr><th scope="col">기간</th><th scope="col">그해 순효과</th><th scope="col">연말 누적</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1년차 <span class="nw">(구축비 포함)</span></th><td id="y1"></td><td id="t1"></td></tr>
+        <tr><th scope="row">2년차</th><td id="y2"></td><td id="t2"></td></tr>
+        <tr><th scope="row">3년차</th><td id="y3"></td><td id="t3"></td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">합계</th><td id="ysum"></td><td></td></tr></tfoot>
+    </table></div>
+  </div>
+</section>
+
+<div class="act">
+  <button type="button" class="go" id="copy">제안 문구 복사</button>
+  <button type="button" id="print">인쇄</button>
+  <p id="msg" role="status"></p>
+</div>
+<div id="manual" hidden><label for="txt" class="sr">제안 문구</label><textarea id="txt" readonly></textarea></div>
+<p class="sr" id="live" role="status"></p>
+
+<footer>
+  <p>참고용 계산입니다. 샘플은 모두 가상이고 실제 급여 정보는 들어 있지 않습니다. 입력값은 저장하거나 전송하지 않습니다.</p>
+  <p>업무시간 절감액은 줄어든 시간을 다른 일에 쓴다고 보고 환산한 금액입니다. 급여 지출이 그만큼 줄어든다는 뜻은 아닙니다.</p>
+  <p>첫 달부터 절감 효과가 전부 나고, 할인율·세금·물가는 반영하지 않습니다. 월 금액은 원 단위로 반올림하고, 회수기간은 소수 첫째 자리로 올림합니다.</p>
+</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var F={
+ cnt:{l:'한 달 횟수',e:'e1',max:1000,u:'번'},min:{l:'1회 소요시간',e:'e1',max:1440,u:'분'},ppl:{l:'담당 인원',e:'e1',max:1000,u:'명'},cut:{l:'시간 감소율',e:'e1',max:100,u:'%'},
+ wage:{l:'시간당 인건비',e:'e2',max:1e6,u:'원'},
+ ecnt:{l:'월 오류 건수',e:'e3',max:10000,u:'건'},ecost:{l:'건당 재작업비',e:'e3',max:1e8,u:'원'},ecut:{l:'오류 감소율',e:'e3',max:100,u:'%'},
+ build:{l:'구축비',e:'e4',max:1e10,u:'원'},run:{l:'월 운영비',e:'e4',max:1e9,u:'원'}};
+var K=Object.keys(F);
+var S=[
+ {name:'월말 매입 전표 대사',cnt:22,min:40,ppl:2,cut:80,wage:28000,ecnt:3,ecost:45000,ecut:70,build:6500000,run:150000},
+ {name:'주간 영업 실적 취합',cnt:4,min:90,ppl:6,cut:75,wage:26000,ecnt:2,ecost:30000,ecut:60,build:14000000,run:220000},
+ {name:'계약서 스캔본 정리',cnt:10,min:15,ppl:1,cut:70,wage:24000,ecnt:1,ecost:10000,ecut:50,build:1500000,run:90000}];
+var N=36,cur=null,sample=0;
+
+function n(v,d){var s=Math.abs(v).toLocaleString('ko-KR',{maximumFractionDigits:d||0});return (v<0&&/[1-9]/.test(s)?'−':'')+s}
+function won(v){return n(v)+'원'}
+function parse(raw,max,u,typing){
+  var g=String(raw).normalize('NFKC').replace(/\s/g,'');
+  // 1,00을 100으로 읽지 않는다. 고치는 중에는 쉼표 위치를 따지지 않는다
+  if(!typing&&g.indexOf(',')>=0&&!/^[-−]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(g))return {bad:'쉼표 위치를 확인해 주세요'};
+  var s=String(raw).normalize('NFKC').replace(/[,\s]/g,'').replace(/−/g,'-');
+  if(s==='')return {bad:'빈칸입니다'};
+  if(/^-\d*\.?\d*$/.test(s))return {bad:'0 이상으로 적어 주세요'};
+  if(!/^(\d+\.?\d*|\.\d+)$/.test(s))return {bad:'숫자만 적어 주세요'};
+  var v=Number(s);
+  if(v>max)return {bad:n(max)+u+' 이하로 적어 주세요'};
+  return {v:v};
+}
+function fit(el){if(el.id!=='name')el.style.width='calc('+Math.min(15,Math.max(el.id==='at'?3:4,el.value.length+1))+'ch + 12px)'}
+function mark(el,bad){if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')}
+
+/* 월 금액을 원 단위 정수로 맞춘 뒤 모든 합계를 그 정수로 계산한다 */
+function calc(x){
+  var hAll=x.cnt*x.min*x.ppl/60;
+  var lab=Math.round(hAll*x.wage*x.cut/100+1e-6),err=Math.round(x.ecnt*x.ecost*x.ecut/100+1e-6),run=Math.round(x.run),build=Math.round(x.build);
+  var gross=lab+err,net=gross-run,c=[],i;
+  for(i=0;i<=N;i++)c.push(net*i-build);
+  var r={x:x,hrs:hAll*x.cut/100*12,labFull:hAll*x.wage,lab:lab,err:err,run:run,build:build,cost:build+run*N,gross:gross,net:net,c:c,pay:null,first:null};
+  if(net>0){r.pay=Math.ceil(build*10/net-1e-9)/10;r.first=Math.floor(build/net)+1}
+  return r;
+}
+function read(){
+  var x={},errs={e1:[],e2:[],e3:[],e4:[]},bad=[];
+  K.forEach(function(k){var p=parse($(k).value,F[k].max,F[k].u,$(k)._typing);mark($(k),p.bad);if(p.bad){errs[F[k].e].push(F[k].l+': '+p.bad);bad.push(F[k].l)}else x[k]=p.v});
+  if(!bad.length||(x.cnt!=null&&x.min!=null)){var h=x.cnt*x.min/60;if(h>744)errs.e1.push('한 사람이 한 달에 '+n(h)+'시간입니다. 한 달은 최대 744시간이니 횟수와 시간을 확인하세요')}
+  Object.keys(errs).forEach(function(e){var t=errs[e].join(' / ');if($(e).textContent!==t)$(e).textContent=t});
+  return bad.length?{bad:bad}:{x:x};
+}
+function big(num,unit,cls){var b=$('pay');b.className='big'+(cls?' '+cls:'');b.textContent=num;if(unit){var s=document.createElement('small');s.textContent=unit;b.appendChild(s)}}
+function payText(r){return r.pay===null?'회수 안 됨':r.pay>1200?'1,200개월 초과':n(r.pay,1)+'개월'}
+function marginText(r){
+  if(!r.labFull||(!r.net&&!r.build))return '';
+  var need=(r.run+r.build/N-r.err)/r.labFull*100,up=Math.ceil(need*10-1e-6)/10;
+  var ok=r.c[N]>=0;
+  if(up<=0)return '시간이 전혀 줄지 않아도 재작업비 절감만으로 36개월 안에 회수합니다.';
+  if(up>100)return '시간을 100% 줄여도 36개월 안에는 회수하지 못합니다.';
+  if(!ok)return '36개월 안에 회수하려면 시간 감소율이 '+n(up,1)+'% 이상이어야 합니다.';
+  if(up>=r.x.cut)return '시간 감소율이 지금보다 낮아지면 36개월을 넘깁니다.';
+  return '시간 감소율이 '+n(up,1)+'%까지 낮아져도 36개월 안에 회수합니다.';
+}
+function render(){
+  var q=read(),r=cur=q.x?calc(q.x):null;
+  var put=function(o){Object.keys(o).forEach(function(i){$(i).textContent=o[i]})};
+  $('copy').disabled=!r;
+  if(!r){
+    big('—','','wait');
+    put({why:'고칠 칸: '+q.bad.join(', '),margin:'',lhrs:'',lerr:'',lab:'—',err:'—',gross:'—',oper:'—',net:'—',cum36:'—',cap:'',roi:'',y1:'—',y2:'—',y3:'—',t1:'—',t2:'—',t3:'—',ysum:'—'});
+  }else{
+    var x=r.x,y=[1,2,3].map(function(i){return r.c[i*12]-(i===1?0:r.c[i*12-12])});
+    if(r.pay===null)big('회수 안 됨','','none');
+    else if(r.pay>1200)big('1,200','개월 초과','none');
+    else big(n(r.pay,1),'개월',r.pay>=1000?'long':'');
+    put({
+      why:r.net<0?'월 운영비 '+won(r.run)+'이 월 절감액 '+won(r.gross)+'보다 '+won(-r.net)+' 많습니다.':
+          r.net===0?(r.build===0?'구축비는 없지만 월 절감액과 월 운영비가 같아 남는 돈이 없습니다.':'월 절감액과 월 운영비가 '+won(r.gross)+'으로 같아 구축비를 메울 돈이 남지 않습니다.'):
+          r.build===0?'구축비가 없어 첫 달부터 매달 '+won(r.net)+'씩 남습니다.':
+          '구축비 '+won(r.build)+' ÷ 월 순절감액 '+won(r.net),
+      margin:marginText(r),
+      lhrs:'연 '+n(r.hrs,1)+'시간 × '+won(x.wage),
+      lerr:'연 '+n(x.ecnt*x.ecut/100*12,1)+'건 × '+won(x.ecost),
+      lab:won(r.lab*12),err:won(r.err*12),gross:won(r.gross*12),oper:won(-r.run*12),net:won(r.net*12),
+      cum36:won(r.c[N]),
+      roi:r.cost?'3년 총비용 '+won(r.cost)+' 대비 순효과 비율(ROI)은 '+n(r.c[N]/r.cost*100,1)+'%입니다.':'',
+      cap:r.first===null?'매달 순절감이 없어 누적 순효과가 양수로 바뀌는 달이 없습니다.':
+          r.first>N?(r.first>1200?'100년이 지나도 양수로 바뀌지 않습니다.':'양수로 바뀌는 달은 그래프 밖인 '+n(r.first)+'개월째입니다.'):
+          (r.first>1&&r.c[r.first-1]===0?(r.first-1)+'개월째에 본전이고, ':'')+r.first+'개월째 말에 '+won(r.c[r.first])+'으로 처음 양수가 됩니다.',
+      y1:won(y[0]),y2:won(y[1]),y3:won(y[2]),t1:won(r.c[12]),t2:won(r.c[24]),t3:won(r.c[36]),ysum:won(y[0]+y[1]+y[2])
+    });
+  }
+  month();draw();
+}
+function month(){
+  var el=$('at'),p=parse(el.value,N,'개월'),b=p.bad;
+  if(!b&&(p.v<1||p.v%1))b='1부터 36까지 정수로 적어 주세요';
+  mark(el,b);$('e5').textContent=b?'개월 수: '+b:'';
+  $('atv').textContent=b||!cur?'—':won(cur.c[p.v]);
+}
+/* 차트 */
+function step(span,cnt){var raw=span/cnt,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p}
+var lastW=0;
+function draw(){
+  var box=$('chart');
+  if(!cur){box.innerHTML='<p class="empty">빈칸을 채우면 누적 순효과 그래프가 나옵니다.</p>';return}
+  var W=Math.max(280,Math.round(box.clientWidth||900)),H=W<520?280:340,r=cur,c=r.c;lastW=W;
+  var lo=Math.min(0,c[0],c[N]),hi=Math.max(0,c[0],c[N]);
+  if(hi-lo<5)hi=lo+5;
+  var st=Math.max(1,step(hi-lo,5));lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  var div=st>=1e8?1e8:st>=1e4?1e4:1,unit=div===1e8?'억원':div===1e4?'만원':'원';
+  var ticks=[],v,i;for(i=0;lo+i*st<=hi+st/2;i++)ticks.push(lo+i*st);
+  var lab=ticks.map(function(t){return n(t/div)}),wid=Math.max.apply(0,lab.map(function(s){return s.length}))*8;
+  var falling=r.net<0,L=wid+12,R=W-12,T=52,B=H-(falling?52:30);
+  var X=function(m){return L+(R-L)*m/N},Y=function(a){return T+(B-T)*(hi-a)/(hi-lo)},f=function(a){return a.toFixed(1)};
+  var o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="36개월 누적 순효과 선 그래프. 시작 '+won(c[0])+', 36개월 '+won(c[N])+(r.first&&r.first<=N?', '+r.first+'개월째 양수 전환':', 기간 안에 양수 전환 없음')+'">';
+  ticks.forEach(function(t,j){o+='<line x1="'+L+'" x2="'+R+'" y1="'+f(Y(t))+'" y2="'+f(Y(t))+'" stroke="var('+(t===0?'--ink':'--rule')+')"/><text class="yt" x="'+(L-8)+'" y="'+f(Y(t)+4)+'" text-anchor="end">'+lab[j]+'</text>'});
+  for(i=0;i<=N;i+=6)o+='<text class="xt" x="'+f(X(i))+'" y="'+(H-8)+'" text-anchor="middle">'+i+'</text>';
+  o+='<text x="0" y="'+(T-16)+'">'+unit+'</text>';
+  var pts=function(a,b){var s='';for(var k=a;k<=b;k++)s+=(s?'L':'M')+f(X(k))+' '+f(Y(c[k]));return s};
+  var at=r.first&&r.first<=N?r.first:null,z=at?r.build/r.net:N;
+  /* 0원 아래는 회색, 넘은 뒤는 올리브 */
+  if(at){
+    var zp=f(X(z))+' '+f(Y(0));
+    o+='<path class="neg" d="'+pts(0,at-1)+'L'+zp+'" fill="none" stroke="var(--mid)" stroke-width="2.5"/>';
+    o+='<path class="pos" d="M'+zp+pts(at,N).replace('M','L')+'" fill="none" stroke="var(--olive)" stroke-width="2.5"/>';
+    var mx=X(at),end=mx-L>112;
+    o+='<line class="turn" data-month="'+at+'" x1="'+f(mx)+'" x2="'+f(mx)+'" y1="6" y2="'+B+'" stroke="var(--ink)" stroke-dasharray="4 3"/>';
+    o+='<text class="k turnl" x="'+f(mx+(end?-6:6))+'" y="16" text-anchor="'+(end?'end':'start')+'">'+at+'개월째부터 양수</text>';
+  }else{
+    o+='<path class="neg" d="'+pts(0,N)+'" fill="none" stroke="var(--mid)" stroke-width="2.5"/>';
+    o+='<text class="k turnl" x="'+R+'" y="16" text-anchor="end">36개월 안에 양수 전환 없음</text>';
+  }
+  o+='<text class="k last" x="'+R+'" y="'+f(Y(c[N])+(falling?19:-9))+'" text-anchor="end">'+won(c[N])+'</text></svg>';
+  box.innerHTML=o+'<p class="cap">가로축은 시작 후 개월 수</p>';
+}
+function pressed(){document.querySelectorAll('[data-s]').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.s===sample))});$('mode').textContent=sample<0?'직접 입력 · 가상 샘플로 되돌리기':'가상 샘플'}
+function loadS(i){sample=i;$('name').value=S[i].name;K.forEach(function(k){$(k).value=n(S[i][k],2);fit($(k))});$('manual').hidden=true;$('msg').textContent='';pressed();render();say()}
+function say(){$('live').textContent=cur?'회수기간 '+payText(cur)+', 연간 절감액 '+won(cur.gross*12):'계산할 수 없습니다'}
+function proposal(){
+  var r=cur,x=r.x,nm=$('name').value.trim()||'대상 업무';
+  return [nm+' 자동화 제안'+(sample>=0?' (가상 샘플)':''),
+   '한 달 '+n(x.cnt,2)+'번, 한 번에 '+n(x.min,2)+'분씩 '+n(x.ppl,2)+'명이 하는 업무입니다.',
+   '연간 절감액: '+won(r.gross*12)+' (업무시간 '+n(r.hrs,1)+'시간 '+won(r.lab*12)+', 재작업비 '+won(r.err*12)+')',
+   '비용: 구축비 '+won(r.build)+', 월 운영비 '+won(r.run),
+   '회수기간: '+payText(r),
+   '3년 누적 순효과: '+won(r.c[N])+(r.cost?' (ROI '+n(r.c[N]/r.cost*100,1)+'%)':''),
+   '가정: 시간 감소율 '+n(x.cut,2)+'%, 오류 감소율 '+n(x.ecut,2)+'%, 시간당 인건비 '+won(x.wage)+'. 참고용 계산이며 할인율·세금은 반영하지 않았습니다.'].join('\n');
+}
+K.forEach(function(k){
+  var el=$(k);
+  el.addEventListener('input',function(){el._typing=true;sample=-1;pressed();fit(el);$('msg').textContent='';$('manual').hidden=true;render()});
+  el.addEventListener('change',function(){el._typing=false;var p=parse(el.value,F[k].max,F[k].u);if(!p.bad){el.value=n(p.v,2);fit(el)}render();say()});
+});
+$('name').addEventListener('input',function(){sample=-1;pressed();$('msg').textContent='';$('manual').hidden=true});
+$('at').addEventListener('input',function(){fit($('at'));month()});
+document.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('click',function(){loadS(+b.dataset.s)})});
+$('copy').addEventListener('click',function(){
+  if(!cur)return;
+  var t=proposal(),ok=function(){$('msg').textContent='복사했습니다. 제안서에 붙여 넣으세요.'},no=function(){$('manual').hidden=false;$('txt').value=t;$('txt').focus();$('txt').select();$('msg').textContent='자동 복사가 막혀 있습니다. 아래 글을 직접 복사하세요.'};
+  try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}
+});
+$('print').addEventListener('click',function(){window.print()});
+if(window.ResizeObserver)new ResizeObserver(function(){var w=Math.max(280,Math.round($('chart').clientWidth));if(cur&&Math.abs(w-lastW)>1)draw()}).observe($('chart'));
+else window.addEventListener('resize',draw);
+fit($('at'));loadS(0);
+})();
+</script>
+</body>
+</html>

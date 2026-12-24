@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>리스 사용권자산·리스부채 상각표 (K-IFRS 1116)</title>
+<style>
+:root{
+  --paper:#EFF0ED; --sheet:#FAFAF8; --ink:#191A18; --ink-2:#41433F; --muted:#60625D;
+  --rule:#D3D5D0; --rule-2:#E3E5E0; --acc:#8A5800; --acc-soft:#F2E8D6; --line2:#8E908A;
+  --good:#1F6A45; --bad:#A12F27; --bad-soft:#F6E5E2;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all}
+.num,td,th{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 22px 64px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 18px}
+h1{margin:0;font-size:19px;font-weight:700}
+.top p{margin:0;font-size:13px;color:var(--muted)}
+.demo{display:inline-block;margin-right:6px;padding:1px 8px;border:1px solid var(--bad);color:var(--bad)}
+/* 계약 조건 */
+.terms{margin-top:14px;background:var(--sheet);border:1px solid var(--rule);border-top:3px solid var(--acc);padding:14px 16px 6px}
+.terms .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 16px}
+.f{margin-bottom:10px}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+input,select{font:inherit;color:var(--ink);width:100%;min-height:40px;padding:7px 10px;border:1px solid #9A9C96;border-radius:2px;background:#fff}
+input[type=number]{text-align:right}
+input[aria-invalid="true"]{border-color:var(--bad);background:var(--bad-soft)}
+.err{display:block;min-height:0;font-size:12.5px;color:var(--bad);margin-top:3px}
+.err:empty{display:none}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0 10px}
+button{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:8px 14px;border-radius:2px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--ink)}
+#msg{font-size:13px;color:var(--ink-2)}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+/* 입력 오류가 있으면 직전 결과를 흐리게 */
+.stale .hero,.stale section.blk{opacity:.4}
+button:disabled{opacity:.4;cursor:not-allowed}
+/* 핵심 */
+.hero{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.3fr);gap:28px;margin-top:24px;align-items:start}
+.hero .lab{margin:0;font-size:14px;color:var(--ink-2)}
+.hero .big{margin:2px 0 6px;font-size:52px;line-height:1.08;font-weight:700;letter-spacing:-0.02em;white-space:nowrap}
+.hero .big small{font-size:19px;margin-left:4px;font-weight:600;color:var(--ink-2)}
+.hero .eq{margin:0 0 14px;font-size:14px;color:var(--ink-2)}
+.facts{margin:0;display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--ink)}
+.facts dt,.facts dd{margin:0;padding:7px 0;border-bottom:1px solid var(--rule-2);font-size:14px}
+.facts dt{color:var(--ink-2)} .facts dd{text-align:right;font-weight:600;white-space:nowrap}
+.chartbox .cap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--muted);margin-bottom:4px}
+.key i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin:0 4px 0 10px}
+svg{display:block;width:100%;height:auto}
+.ok{color:var(--good);font-weight:600} .bad{color:var(--bad);font-weight:600}
+section.blk{margin-top:30px}
+h2{margin:0 0 8px;font-size:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font-size:13px;font-weight:400;color:var(--muted)}
+.tbl{overflow:auto;background:var(--sheet);border:1px solid var(--rule)}
+.tbl.tall{max-height:460px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule-2)}
+th{font-size:13px;font-weight:600;color:var(--ink-2);background:var(--sheet);border-bottom:1px solid var(--ink);position:sticky;top:0}
+td.l,th.l{text-align:left}
+tfoot td{font-weight:700;border-top:1px solid var(--ink);border-bottom:0;background:var(--sheet);position:sticky;bottom:0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.jeyear{display:flex;align-items:center;gap:8px;font-size:13px}
+.jeyear select{width:auto;min-height:36px}
+details{margin-top:32px;border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+.badge{display:inline-block;padding:1px 7px;font-size:12.5px;font-weight:600;border-radius:2px}
+.badge.pass{color:var(--good);background:#E2EEE7} .badge.fail{color:var(--bad);background:var(--bad-soft)}
+footer{margin-top:20px;font-size:13px;color:var(--muted)}
+@media (max-width:900px){
+  .terms .g{grid-template-columns:1fr 1fr}
+  .hero,.two{grid-template-columns:minmax(0,1fr);gap:20px}
+}
+@media (max-width:480px){
+  .wrap{padding:14px 12px 48px}
+  .terms{padding:12px 12px 4px}
+  .terms .g{gap:2px 10px}
+  .hero .big{font-size:38px}
+  .bar button{flex:1 1 120px}
+}
+@media print{
+  body{background:#fff;font-size:12px}
+  .bar,details{display:none}
+  .terms{border:1px solid #999}
+  .tbl.tall{max-height:none}
+  th,tfoot td{position:static}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>리스 사용권자산·리스부채 상각표</h1>
+    <p><strong class="demo">가상 데이터</strong> 예시: 사무실 임차 · K-IFRS 1116 · 유효이자율법 + 정액 상각</p>
+  </header>
+
+  <form class="terms" id="form" onsubmit="return false" novalidate aria-label="리스 계약 조건">
+    <div class="g">
+      <div class="f"><label for="start">리스개시월</label><input id="start" type="month" value="2027-01" aria-describedby="e-start"><span class="err" id="e-start"></span></div>
+      <div class="f"><label for="pay">월 리스료(원)</label><input id="pay" type="number" min="0" step="1" inputmode="numeric" value="1000000" aria-describedby="e-pay"><span class="err" id="e-pay"></span></div>
+      <div class="f"><label for="n">리스기간(개월)</label><input id="n" type="number" min="1" max="600" step="1" inputmode="numeric" value="36" aria-describedby="e-n"><span class="err" id="e-n"></span></div>
+      <div class="f"><label for="rate">연 할인율(%)</label><input id="rate" type="number" min="0" max="50" step="0.01" inputmode="decimal" value="6" aria-describedby="e-rate"><span class="err" id="e-rate"></span></div>
+      <div class="f"><label for="timing">지급시점</label><select id="timing"><option value="end">매월 말(후급)</option><option value="begin">매월 초(선급)</option></select></div>
+      <div class="f"><label for="idc">리스개설직접원가(원)</label><input id="idc" type="number" min="0" step="1" inputmode="numeric" value="0" aria-describedby="e-idc"><span class="err" id="e-idc"></span></div>
+      <div class="f"><label for="pre">개시일 전 지급 리스료(원)</label><input id="pre" type="number" min="0" step="1" inputmode="numeric" value="0" aria-describedby="e-pre"><span class="err" id="e-pre"></span></div>
+      <div class="f"><label for="inc">받은 리스 인센티브(원)</label><input id="inc" type="number" min="0" step="1" inputmode="numeric" value="0" aria-describedby="e-inc"><span class="err" id="e-inc"></span></div>
+    </div>
+    <div class="bar">
+      <button type="button" id="calc">계산</button>
+      <button type="button" class="sec" id="reset">샘플값으로</button>
+      <button type="button" class="sec" id="csv">월별 상각표 CSV</button>
+      <span id="msg" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+  <p class="note">월 이자율 = 연 할인율 ÷ 12. 월말 리스부채는 남은 리스료의 현재가치를 원 단위로 반올림한 값이고, 이자비용은 그 변동에서 구합니다. 그래서 기초 잔액 × 월 이자율과 1원 안팎 다를 수 있습니다. 최초 리스부채는 개시일에 지급되지 않은 리스료의 현재가치입니다(문단 26). 매월 초(선급)는 개시일에 내는 첫 회 리스료를 부채에서 빼고 사용권자산 원가에 넣습니다. 다만 상각표 1회차의 기초 리스부채는 첫 회 지급 전 금액이라 그만큼 큽니다. 소유권 이전이 없다고 보고 사용권자산은 리스기간 정액 상각합니다.</p>
+
+  <section class="hero" aria-live="polite">
+    <div>
+      <p class="lab">최초 리스부채 <span class="nw">(개시일 현재가치)</span></p>
+      <p class="big num" id="hL0">0<small>원</small></p>
+      <p class="eq num" id="hEq"></p>
+      <dl class="facts" id="facts"></dl>
+    </div>
+    <div class="chartbox">
+      <div class="cap"><span>잔액 추이 <span class="nw">(백만 원)</span></span><span class="key"><i style="background:var(--acc)"></i>리스부채<i style="background:var(--line2)"></i>사용권자산</span></div>
+      <svg id="chart" viewBox="0 0 640 240" role="img" aria-labelledby="ctitle"><title id="ctitle">잔액 추이</title></svg>
+    </div>
+  </section>
+
+  <section class="blk two">
+    <div>
+      <h2>연도별 요약</h2>
+      <div class="tbl"><table id="yearly" aria-label="연도별 요약"></table></div>
+    </div>
+    <div>
+      <h2><span>분개</span><span class="jeyear"><label for="jeY" style="margin:0">연도</label><select id="jeY"></select></span></h2>
+      <div class="tbl"><table id="je" aria-label="분개"></table></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2>월별 상각표 <small id="schedSub"></small></h2>
+    <div class="tbl tall"><table id="sched" aria-label="월별 상각표"></table></div>
+  </section>
+
+  <details id="selftest"></details>
+  <footer>숫자는 가상 데이터이며 실제 계약 조건으로 바꿔 쓰십시오. 할인율은 리스의 내재이자율을 쓰고, 쉽게 산정할 수 없으면 리스이용자의 증분차입이자율을 씁니다. <strong>2026-12-24 기준, 신고 전 원문 확인.</strong> K-IFRS 1116의 바탕인 국제기준 IFRS 16 원문과 대조했고 국문 원문은 열지 못했습니다.</footer>
+</div>
+<script>
+"use strict";
+// ---------- 계산 로직 (DOM 없이 동작) ----------
+function round(x){ return Math.round(x); }
+function addMonths(ym, k){ // ym: "YYYY-MM"
+  var y = +ym.slice(0,4), m = +ym.slice(5,7) - 1 + k;
+  y += Math.floor(m/12); m = ((m%12)+12)%12;
+  return y + "-" + String(m+1).padStart(2,"0");
+}
+function leasePV(pay, n, r, timing){
+  if (r === 0) return pay*n;
+  var pv = 0;
+  for (var k=1; k<=n; k++) pv += pay/Math.pow(1+r, timing==="begin" ? k-1 : k);
+  return pv;
+}
+// n회 남은 리스료의 현재가치(닫힌 식). 회차마다 새로 구해 반올림이 쌓이지 않는다
+function balance(pay, m, r, timing){
+  if (r === 0 || m === 0) return pay*m;
+  return pay * -Math.expm1(-m*Math.log1p(r))/r * (timing === "begin" ? 1+r : 1);
+}
+// 입력 검증. 오류가 있으면 {field: 메시지}
+function validate(o){
+  var e = {};
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(o.start || "")) e.start = "YYYY-MM 형식으로 넣으십시오";
+  if (!Number.isInteger(o.payment) || o.payment <= 0 || o.payment > 1e12) e.pay = "1원~1조원 정수";
+  if (!isFinite(o.months) || o.months < 1 || o.months > 600) e.n = "1~600개월";
+  else if (Math.floor(o.months) !== o.months) e.n = "정수 개월만 됩니다";
+  if (!isFinite(o.annualRate) || o.annualRate < 0 || o.annualRate > 50) e.rate = "0~50% 범위";
+  ["idc","prepaid","incentive"].forEach(function(k){ var v = o[k] === undefined ? 0 : o[k]; if (!Number.isInteger(v) || v < 0 || v > 1e14) e[{idc:"idc",prepaid:"pre",incentive:"inc"}[k]] = "0원 이상 정수. 없으면 0"; });
+  if (!Object.keys(e).length && leaseSchedule(o).rou < 0) e.inc = "인센티브가 사용권자산 원가보다 큽니다";
+  return e;
+}
+function leaseSchedule(o){
+  var r = o.annualRate/100/12, n = o.months, P = o.payment;
+  var L0 = round(leasePV(P, n, r, o.timing));
+  var first = o.timing === "begin" ? P : 0; // 개시일에 이미 낸 첫 회분은 리스부채가 아니라 자산 원가다
+  var rou = L0 + (o.idc||0) + (o.prepaid||0) - (o.incentive||0);
+  var dep = round(rou/n);
+  var rows = [], L = L0, acc = 0, totI = 0, totDep = 0;
+  for (var k=1; k<=n; k++){
+    var open = L, end = round(balance(P, n - k, r, o.timing)), i = end - open + P;
+    var d = round(rou*k/n) - acc;
+    acc += d; totI += i; totDep += d;
+    rows.push({k:k, ym:addMonths(o.start||"2027-01", k-1), open:open, pay:P, interest:i, principal:open-end, end:end, dep:d, accDep:acc, rouBV:rou-acc});
+    L = end;
+  }
+  return {L0:L0, first:first, liab:L0 - first, rou:rou, rows:rows, endBal:L, totalInterest:totI, totalPay:P*n, totalDep:totDep, monthlyDep:dep};
+}
+function yearly(s){
+  var map = {}, order = [], first = s.first;
+  s.rows.forEach(function(r){
+    var y = r.ym.slice(0,4);
+    if (!map[y]){ map[y] = {y:y, interest:0, pay:0, dep:0, first:first, principal:0, endL:0, rouBV:0}; order.push(y); first = 0; }
+    var a = map[y]; a.interest += r.interest; a.pay += r.pay; a.dep += r.dep; a.principal += r.principal; a.endL = r.end; a.rouBV = r.rouBV;
+  });
+  return order.map(function(y){ return map[y]; });
+}
+// 개시일 분개, 연도별 분개
+function openingJE(o, s){
+  var j = [["사용권자산", s.rou + (o.incentive||0), "리스부채", s.liab]];
+  if (s.first) j.push(["", 0, "현금(개시일 지급 리스료)", s.first]);
+  if (o.idc) j.push(["", 0, "현금(리스개설직접원가)", o.idc]);
+  if (o.prepaid) j.push(["", 0, "선급리스료", o.prepaid]);
+  if (o.incentive) j.push(["현금(리스 인센티브)", o.incentive, "사용권자산", o.incentive]);
+  return j;
+}
+function yearJE(y){
+  var paid = y.pay - y.first; // 첫 회분은 개시일 분개에 있다
+  return [["이자비용", y.interest, "리스부채", y.interest], ["리스부채", paid, "현금", paid], ["감가상각비", y.dep, "감가상각누계액(사용권자산)", y.dep]];
+}
+function niceTicks(lo, hi, count){
+  if (hi === lo){ hi = lo + 1; }
+  var raw = (hi-lo)/count, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw/p;
+  var step = (m<=1?1:m<=2?2:m<=5?5:10)*p, t = [];
+  for (var v = Math.floor(lo/step)*step; v <= hi + step*1e-6; v += step) t.push(Math.round(v*1e6)/1e6);
+  if (t[t.length-1] < hi) t.push(t[t.length-1] + step);
+  return t;
+}
+
+// ---------- 자체검사 (손계산 값과 대조) ----------
+function runSelfTests(){
+  var out = [];
+  function T(name, expected, actual){ out.push({name:name, expected:expected, actual:actual, pass:expected===actual}); }
+  var a = leaseSchedule({payment:100000, months:3, annualRate:12, timing:"end", start:"2027-01"});
+  T("A 최초 리스부채(3개월·월1%·후급)", 294099, a.L0);
+  T("A 1개월차 이자 = 294,099×1%", 2941, a.rows[0].interest);
+  T("A 1개월차 원금 = 100,000−2,941", 97059, a.rows[0].principal);
+  T("A 기말 리스부채 = 0", 0, a.endBal);
+  var b = leaseSchedule({payment:1000000, months:36, annualRate:6, timing:"end", start:"2027-01"});
+  T("B 최초 리스부채(36개월·월0.5%)", 32871016, b.L0);
+  T("B 총 이자비용 = 36,000,000−32,871,016", 3128984, b.totalInterest);
+  T("B 기말 리스부채 = 0", 0, b.endBal);
+  T("B 월 감가상각비 = 32,871,016÷36 (반올림)", 913084, b.monthlyDep);
+  T("B 감가상각 누계 = 사용권자산", 32871016, b.rows[35].accDep);
+  var c = leaseSchedule({payment:100000, months:3, annualRate:12, timing:"begin", start:"2027-01"});
+  T("C 첫 회 지급 전 현재가치(선급)", 297040, c.L0);
+  T("C 최초 리스부채(선급) = 297,040−100,000", 197040, c.liab);
+  T("C 기말 리스부채 = 0(선급)", 0, c.endBal);
+  // 추가 사례
+  var d = leaseSchedule({payment:100000, months:3, annualRate:12, timing:"end", start:"2027-01", idc:5000, incentive:9099});
+  T("D 원가 = 294,099 + 5,000 − 인센티브 9,099", 290000, d.rou);
+  T("D 상각 후 사용권자산 = 0", 0, d.rows[2].rouBV);
+  var z = leaseSchedule({payment:50000, months:4, annualRate:0, timing:"end", start:"2027-11"});
+  T("E 할인율 0% → 부채 = 50,000×4", 200000, z.L0);
+  T("E 연도 경계: 2028년 리스료 = 2개월분", 100000, yearly(z)[1].pay);
+  T("F 검증: 0개월 거부", "1~600개월", validate({start:"2027-01", payment:1, months:0, annualRate:5}).n);
+  T("F 검증: 음수 할인율 거부", "0~50% 범위", validate({start:"2027-01", payment:1, months:12, annualRate:-1}).rate);
+  T("F 검증: 소수 개월 거부", "정수 개월만 됩니다", validate({start:"2027-01", payment:1, months:12.5, annualRate:5}).n);
+  return out;
+}
+
+// ---------- 화면 ----------
+if (typeof document !== "undefined"){
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(x){ return Math.round(x).toLocaleString("ko-KR"); };
+  var DEF = {start:"2027-01", pay:1000000, n:36, rate:6, timing:"end", idc:0, pre:0, inc:0};
+  var cur = null;
+  function renderTests(){
+    var res = runSelfTests(), ok = res.every(function(r){ return r.pass; });
+    var passN = res.filter(function(r){ return r.pass; }).length;
+    var h = '<summary>자체검사 ' + (ok ? "PASS" : "FAIL") + ' (' + passN + '/' + res.length + ') · 손계산 대조</summary><div class="tbl" style="margin-top:10px"><table><thead><tr><th class="l">검사 항목</th><th>기대값</th><th>계산값</th><th>결과</th></tr></thead><tbody>';
+    res.forEach(function(r){ var f = function(v){ return typeof v === "number" ? fmt(v) : String(v); }; h += '<tr><td class="l">' + r.name + '</td><td>' + f(r.expected) + '</td><td>' + f(r.actual) + '</td><td><span class="badge ' + (r.pass ? "pass" : "fail") + '">' + (r.pass ? "PASS" : "FAIL") + '</span></td></tr>'; });
+    $("selftest").innerHTML = h + '</tbody></table></div>';
+    if (!ok) $("selftest").open = true;
+  }
+  function numOf(id){ var v = $(id).value; return v === "" ? NaN : +v; }
+  function readInput(){
+    return {start:$("start").value, payment:numOf("pay"), months:numOf("n"), annualRate:numOf("rate"), timing:$("timing").value,
+      idc:numOf("idc"), prepaid:numOf("pre"), incentive:numOf("inc")};
+  }
+  function showErrors(e){
+    ["start","pay","n","rate","idc","pre","inc"].forEach(function(id){ $("e-"+id).textContent = e[id] || ""; $(id).setAttribute("aria-invalid", String(!!e[id])); });
+  }
+  function chart(s){
+    var W=640,H=240,l=8,r=56,t=14,b=28, n=s.rows.length;
+    var L = [s.liab].concat(s.rows.map(function(x){ return x.end; })), A = [s.rou].concat(s.rows.map(function(x){ return x.rouBV; }));
+    var M = 1e6, hi = Math.max(Math.max.apply(null, L), Math.max.apply(null, A))/M, lo = Math.min(0, Math.min.apply(null, L)/M, Math.min.apply(null, A)/M);
+    var T = niceTicks(lo, hi, 4), y0 = T[0], y1 = T[T.length-1];
+    function X(i){ return l + (W-l-r)*(n ? i/n : 0); }
+    function Y(v){ return t + (H-t-b)*(1 - (v/M - y0)/((y1 - y0) || 1)); }
+    var g = "";
+    T.forEach(function(v){ var yy = (t + (H-t-b)*(1 - (v - y0)/((y1-y0)||1))).toFixed(1);
+      g += '<line x1="'+l+'" x2="'+(W-r+4)+'" y1="'+yy+'" y2="'+yy+'" stroke="#E3E5E0"/><text x="'+(W-r+10)+'" y="'+(+yy+4)+'" font-size="12" fill="#60625D">'+v.toLocaleString("ko-KR")+'</text>'; });
+    var start = s.rows[0].ym, years = {};
+    s.rows.forEach(function(x, i){ var y = x.ym.slice(0,4); if (!years[y]){ years[y] = 1; if (x.ym.slice(5) === "01" || i === 0){ g += '<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" font-size="12" fill="#60625D" text-anchor="'+(i===0?"start":"middle")+'">'+y+'</text>'; } } });
+    function path(arr, col, w){ return '<path d="'+arr.map(function(v,i){ return (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1); }).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linejoin="round"/>'; }
+    var lx = X(n), ly = Y(L[n]);
+    var lab = '<text x="'+(lx-4).toFixed(1)+'" y="'+(ly-8).toFixed(1)+'" font-size="13" font-weight="600" fill="#191A18" text-anchor="end">만기 '+fmt(L[n])+'원</text>';
+    $("chart").innerHTML = '<title id="ctitle">리스부채와 사용권자산 잔액 추이, '+start+'부터 '+n+'개월, 만기 리스부채 '+fmt(L[n])+'원</title>' + g + path(A, "#8E908A", 1.75) + path(L, "#8A5800", 2.25) + lab;
+  }
+  function renderJE(){
+    if (!cur) return;
+    var o = cur.o, s = cur.s, sel = $("jeY").value, rows;
+    if (sel === "open") rows = openingJE(o, s);
+    else { var y = yearly(s).filter(function(x){ return x.y === sel; })[0]; rows = y ? yearJE(y) : []; }
+    var h = '<thead><tr><th class="l">차변</th><th>금액</th><th class="l">대변</th><th>금액</th></tr></thead><tbody>';
+    rows.forEach(function(j){ if (!j[1] && !j[3]) return; h += '<tr><td class="l">'+j[0]+'</td><td>'+(j[1] ? fmt(j[1]) : "")+'</td><td class="l">'+j[2]+'</td><td>'+(j[3] ? fmt(j[3]) : "")+'</td></tr>'; });
+    $("je").innerHTML = h + '</tbody>';
+  }
+  function calc(){
+    var o = readInput(), e = validate(o);
+    showErrors(e);
+    var bad = Object.keys(e);
+    document.body.classList.toggle("stale", bad.length > 0); $("csv").disabled = bad.length > 0;
+    if (bad.length){ $("msg").textContent = "입력 " + bad.length + "곳을 고치면 다시 계산합니다. 흐린 표는 직전 값입니다."; return; }
+    var s = leaseSchedule(o); cur = {o:o, s:s};
+    var zero = s.endBal === 0 && s.rows[s.rows.length-1].rouBV === 0;
+    $("msg").textContent = "";
+    $("hL0").innerHTML = fmt(s.liab) + '<small>원</small>';
+    var parts = ["부채 " + fmt(s.liab)];
+    if (s.first) parts.push("+ 개시일 지급 리스료 " + fmt(s.first));
+    if (o.idc) parts.push("+ 직접원가 " + fmt(o.idc)); if (o.prepaid) parts.push("+ 선지급 " + fmt(o.prepaid)); if (o.incentive) parts.push("− 인센티브 " + fmt(o.incentive));
+    $("hEq").innerHTML = '사용권자산 원가 <b class="nw">' + fmt(s.rou) + '원</b>' + (parts.length > 1 ? ' <span class="nw">= ' + parts.join(" ") + '</span>' : ' (부채와 같음)');
+    function dd(a, b){ return '<dt>'+a+'</dt><dd class="num">'+b+'</dd>'; }
+    $("facts").innerHTML = dd("총 리스료", fmt(s.totalPay) + "원") + dd("총 이자비용", fmt(s.totalInterest) + "원") + dd("월 감가상각비", fmt(s.monthlyDep) + "원") +
+      dd("만기 잔액 검증", zero ? '<span class="ok">부채 0 · 자산 0</span>' : '<span class="bad">잔액 남음</span>');
+    chart(s);
+    var Y = yearly(s);
+    var yh = '<thead><tr><th class="l">연도</th><th>리스료</th><th>이자비용</th><th>감가상각비</th><th>연말 리스부채</th><th>연말 사용권자산</th></tr></thead><tbody>';
+    Y.forEach(function(y){ yh += '<tr><td class="l">'+y.y+'</td><td>'+fmt(y.pay)+'</td><td>'+fmt(y.interest)+'</td><td>'+fmt(y.dep)+'</td><td>'+fmt(y.endL)+'</td><td>'+fmt(y.rouBV)+'</td></tr>'; });
+    $("yearly").innerHTML = yh + '</tbody>';
+    var prev = $("jeY").value;
+    $("jeY").innerHTML = '<option value="open">개시일</option>' + Y.map(function(y){ return '<option value="'+y.y+'">'+y.y+'년</option>'; }).join("");
+    if (prev && $("jeY").querySelector('option[value="'+prev+'"]')) $("jeY").value = prev;
+    renderJE();
+    var h = '<thead><tr><th>회차</th><th class="l">월</th><th>기초 리스부채</th><th>리스료</th><th>이자비용</th><th>원금감소</th><th>기말 리스부채</th><th>감가상각비</th><th>상각누계액</th><th>사용권자산 장부금액</th></tr></thead><tbody>';
+    s.rows.forEach(function(r){ h += '<tr><td>'+r.k+'</td><td class="l">'+r.ym+'</td><td>'+fmt(r.open)+'</td><td>'+fmt(r.pay)+'</td><td>'+fmt(r.interest)+'</td><td>'+fmt(r.principal)+'</td><td>'+fmt(r.end)+'</td><td>'+fmt(r.dep)+'</td><td>'+fmt(r.accDep)+'</td><td>'+fmt(r.rouBV)+'</td></tr>'; });
+    h += '</tbody><tfoot><tr><td></td><td class="l">합계</td><td></td><td>'+fmt(s.totalPay)+'</td><td>'+fmt(s.totalInterest)+'</td><td>'+fmt(s.L0)+'</td><td>'+fmt(s.endBal)+'</td><td>'+fmt(s.totalDep)+'</td><td></td><td></td></tr></tfoot>';
+    $("sched").innerHTML = h;
+    $("schedSub").textContent = s.rows[0].ym + " ~ " + s.rows[s.rows.length-1].ym + " · " + s.rows.length + "회";
+  }
+  function toCsv(){
+    var s = cur.s, o = cur.o;
+    var L = ["리스개시월," + o.start + ",월 리스료," + o.payment + ",기간(개월)," + o.months + ",연 할인율(%)," + o.annualRate + ",지급시점," + (o.timing === "begin" ? "선급" : "후급") + ",최초 리스부채," + s.liab,
+      "회차,월,기초 리스부채,리스료,이자비용,원금감소,기말 리스부채,감가상각비,상각누계액,사용권자산 장부금액"];
+    s.rows.forEach(function(r){ L.push([r.k, r.ym, r.open, r.pay, r.interest, r.principal, r.end, r.dep, r.accDep, r.rouBV].join(",")); });
+    L.push(",합계,," + s.totalPay + "," + s.totalInterest + "," + s.L0 + "," + s.endBal + "," + s.totalDep + ",,");
+    return "\uFEFF" + L.join("\r\n");
+  }
+  $("csv").addEventListener("click", function(){
+    if (!cur) return;
+    var blob = new Blob([toCsv()], {type:"text/csv;charset=utf-8"}), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "리스상각표_" + cur.o.start + "_" + cur.o.months + "개월.csv";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    $("msg").textContent = a.download + " 저장 (" + cur.s.rows.length + "행)";
+  });
+  function reset(){ $("start").value=DEF.start; $("pay").value=DEF.pay; $("n").value=DEF.n; $("rate").value=DEF.rate; $("timing").value=DEF.timing; $("idc").value=DEF.idc; $("pre").value=DEF.pre; $("inc").value=DEF.inc; calc(); }
+  $("calc").addEventListener("click", calc);
+  $("reset").addEventListener("click", reset);
+  $("jeY").addEventListener("change", renderJE);
+  ["start","pay","n","rate","timing","idc","pre","inc"].forEach(function(id){ $(id).addEventListener("change", calc); $(id).addEventListener("input", calc); });
+  $("form").addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target.tagName === "INPUT"){ e.preventDefault(); calc(); } });
+  renderTests(); calc();
+}
+if (typeof module !== "undefined") module.exports = {leaseSchedule:leaseSchedule, yearly:yearly, validate:validate, runSelfTests:runSelfTests, niceTicks:niceTicks};
+</script>
+</body>
+</html>
