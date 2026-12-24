@@ -188,6 +188,12 @@
     const at = (r, c) => r.cells[c.i] || '';
     const checks = [];
     const warnings = [];
+    // 지출은 표에 양수로 옮기지만 AI가 합계는 자료의 괄호나 -를 그대로 둘 때가 있다. 표의 지출이 모두 양수일 때만 부호를 맞춘다.
+    const unsign = (t, parts) => {
+      const w = C.parseNumber(t.want);
+      const flip = T.id === 'cashflow' && key(t.col) === '지출' && !t.items && w.kind === 'num' && w.value < 0 && parts.every((p) => !(C.parseNumber(p.raw).value < 0));
+      return flip ? String(-w.value) : t.want;
+    };
 
     for (const t of doc.totals) {
       const label = `${t.col}${t.items ? ` (${t.items})` : ''}`;
@@ -208,7 +214,7 @@
           parts.push({ sign: seg[i] === '-' ? -1 : 1, raw: at(r, c) });
         }
       } else if (c) parts = rows.map((r) => ({ sign: 1, raw: at(r, c) }));
-      checks.push(parts ? compareTotal(label, t.want, parts) : { status: 'skip', text: `${label}: 표에 없는 이름이라 합계를 대조하지 못했습니다` });
+      checks.push(parts ? compareTotal(label, unsign(t, parts), parts) : { status: 'skip', text: `${label}: 표에 없는 이름이라 합계를 대조하지 못했습니다` });
     }
     // 붙여넣은 표의 마지막 줄이 합계면 그것도 대조한다. 비교 표는 평균·비율 열이 섞여 제외.
     const kinds = col('구분') ? new Set(rows.map((r) => oneLine(at(r, col('구분'))))).size : 1;
@@ -233,7 +239,7 @@
       const none = numeric.filter((x) => !seen.has(x));
       if (none.length) warnings.push(`출처가 없는 숫자 ${none.length}개: ${none.slice(0, 4).map((x) => `${cut(nameOf(x.r), 14)} ${cut(x.c.name, 12)}`).join(', ')}${none.length > 4 ? ' 등' : ''}`);
     }
-    for (const o of outliers(T, model)) warnings.push(`자릿수나 단위를 확인하세요. ${o}`);
+    for (const o of outliers(T, model)) warnings.push(`자릿수, 단위, 기간 길이를 확인하세요. ${o}`);
 
     const blanks = rows.flatMap((r) => cols.filter((c) => !oneLine(at(r, c))).map((c) => `${cut(nameOf(r), 14)} ${cut(c.name, 12)}`));
     const names = cols.map((c) => cut(c.name, 14));

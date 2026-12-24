@@ -192,3 +192,11 @@ test('fill: 통과하면 화면과 같은 파일, 문제가 있으면 멈춘다'
   assert.match(fill('trend', DOC.replace('1,200', '12x0'), {}).errors.join(), /숫자로 읽을 수 없습니다/);
   assert.match(fill('cashflow', '[표]\n|기간|수입|지출|\n|1월|1|2|', {}).stop.join(), /단위가 없습니다.*기초잔액이 없어/);
 });
+
+test('지출 합계의 부호: 자료의 괄호나 -를 그대로 옮겨도 맞는 합계는 맞다고 한다', () => {
+  const st = (rows, want) => see('cashflow', `[표]\n|기간|수입|지출|\n${rows}\n\n[합계]\n|지출|${want}| |`).review.checks.map((c) => c.status);
+  const plus = '|1월|100|30|\n|2월|200|40|';
+  for (const want of ['70', '-70', '(70)', '△70']) assert.deepEqual(st(plus, want), ['ok'], want);
+  assert.deepEqual(st(plus, '-90'), ['bad']); // 금액이 다르면 그대로 잡는다
+  assert.deepEqual(st('|1월|100|-30|\n|2월|200|40|', '-10'), ['bad']); // 부호가 섞인 표는 손대지 않는다
+});
