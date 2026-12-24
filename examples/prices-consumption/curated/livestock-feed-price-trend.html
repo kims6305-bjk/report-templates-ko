@@ -505,11 +505,12 @@ const PASTE = {
   let mine = MINE, broken = '';
   if (store) {
     let s = store.getItem(KEY);
-    /* 크롬이 새로고침 직전에 쓴 sessionStorage를 드물게 잃는다(실측). 그때만 창 이름에 넘긴 사본을 쓰고, 읽으면 바로 지운다 */
+    /* 크롬이 새로고침할 때 sessionStorage의 쓰기와 지우기를 드물게 잃는다(실측). 그래서 창 이름에 같은 내용을 두고 그쪽을 먼저 믿는다.
+       되돌리기를 누르면 빈 내용이 들어 있다. 다른 사이트로 옮겨 가면 브라우저가 창 이름을 비운다. */
     const spare = String(window.name || '');
     if (spare.startsWith(KEY + '\n')) {
-      window.name = '';
-      if (!s) { s = spare.slice(KEY.length + 1); try { store.setItem(KEY, s); } catch (e) { /* 이 화면에서는 그대로 쓴다 */ } }
+      s = spare.slice(KEY.length + 1);
+      try { if (s) store.setItem(KEY, s); else store.removeItem(KEY); } catch (e) { /* 이 화면에서는 그대로 쓴다 */ }
     }
     if (s) try {
       const o = JSON.parse(s);
@@ -565,7 +566,7 @@ const PASTE = {
       const a = el('a', '', { href: URL.createObjectURL.call(URL, new Blob([fileText(ready || DATA, ready ? { at: today(), left } : mine)], { type: 'text/html' })), download: (document.title.replace(/[\\/:*?"<>|]/g, '_').trim() || '화면') + '.html' });
       a.click(); setTimeout(() => URL.revokeObjectURL.call(URL, a.href), 1000);
     };
-    back.onclick = () => { store.removeItem(KEY); location.reload(); };
+    back.onclick = () => { store.removeItem(KEY); window.name = KEY + '\n'; location.reload(); };
     body.append(check, apply, save, back, msg);
     const band = document.querySelector('[data-fake]'), h1 = document.querySelector('h1');
     if (band) band.before(box); else document.body.prepend(box);
