@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마일스톤 지연 영향·버퍼 소진 모니터</title>
+<style>
+:root{
+  --ground:#e9ecec; --field:#f7f8f8; --ink:#1a2021; --muted:#4f5859; --rule:#bcc4c4; --edge:#737d7e;
+  --accent:#0a6669; --accent-deep:#063f41; --bad:#ad241b; --bad-deep:#74140e;
+  --state:var(--accent);
+}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+body[data-level="warn"]{--state:var(--ink)}
+body[data-level="bad"],body[data-level="over"]{--state:var(--bad)}
+.page{max-width:1280px;margin:0 auto;padding:16px 32px 64px}
+.n{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1{font-size:16px;font-weight:600;margin:0}
+h2{font-size:18px;font-weight:600;margin:0}
+p{margin:0}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+header p{color:var(--muted);font-size:14px}
+.samples{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:14px}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:inherit}
+button{min-height:40px;padding:0 12px;background:transparent;border:1px solid var(--edge);border-radius:3px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--field)}
+button:active{background:var(--rule)}
+button.main{background:var(--ink);border-color:var(--ink);color:var(--field)}
+button.main:hover{background:var(--accent-deep)}
+button:disabled{color:var(--muted);border-color:var(--rule);cursor:default;background:transparent}
+button.quiet{border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+input,select{width:100%;height:40px;padding:0 8px;background:var(--field);border:1px solid var(--edge);border-radius:3px}
+input[aria-invalid="true"]{border:2px solid var(--bad)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* 버퍼 */
+.buffer{display:grid;grid-template-columns:minmax(300px,auto) minmax(0,1fr);gap:0 48px;align-items:center;padding:24px 0 32px}
+.big{display:flex;align-items:baseline;gap:8px;color:var(--state);white-space:nowrap;line-height:.95}
+.big b{font-size:clamp(136px,17vw,216px);font-weight:500;letter-spacing:-.05em}
+.big.long b{font-size:clamp(72px,9vw,120px)}
+.big span{font-size:24px}
+.buffer h2{font-size:16px}
+.stateline{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-bottom:16px}
+.stateline strong{font-size:28px;font-weight:600;line-height:1.2;color:var(--state)}
+.facts{margin-top:8px;color:var(--muted)}
+.facts span+span::before{content:" / "}
+.stop{color:var(--bad);font-weight:600}
+svg{display:block;width:100%}
+svg text{font-size:12px;fill:var(--muted)}
+svg .strong{fill:var(--ink);font-weight:600}
+svg .danger{fill:var(--bad);font-weight:600}
+
+/* 단계 */
+.block{border-top:1px solid var(--ink);padding-top:16px}
+.basis{display:grid;grid-template-columns:148px repeat(3,96px) minmax(0,1fr);gap:8px 16px;align-items:end;margin:12px 0 20px}
+.basis label,.whatif label,.write label{display:block;font-size:14px;color:var(--muted);white-space:nowrap}
+.basis p{font-size:14px;color:var(--muted)}
+.row,.colhead{display:grid;grid-template-columns:104px 148px 148px 136px minmax(0,1fr);column-gap:16px}
+.colhead{font-size:14px;color:var(--muted);align-items:end;border-bottom:1px solid var(--rule)}
+ol{list-style:none;margin:0;padding:0}
+.row{padding:10px 0 8px;border-bottom:1px solid var(--rule);align-items:start}
+.row label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.row .name input{background:transparent;border-color:transparent;padding-left:0;font-weight:600;font-size:16px}
+.row .name input:hover{border-color:var(--rule)}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr) 40px}
+.step button{padding:0;font-size:18px}
+.step button:first-child{border-radius:3px 0 0 3px;border-right:0}
+.step button:last-child{border-radius:0 3px 3px 0;border-left:0}
+.step input{border-radius:0;text-align:center;padding:0 2px;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.cap{font-size:14px;color:var(--muted);min-height:22px}
+.err{grid-column:1/-1;color:var(--bad);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;color:var(--muted);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.legend svg{width:28px;height:14px}
+.whatif{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin:24px 0 40px}
+.whatif .pick{width:136px}
+.whatif output{flex:1 1 320px;min-width:0;align-self:center}
+.whatif output b{font-weight:600}
+.whatif h3{font-size:16px;font-weight:600;margin:0;width:100%}
+
+.rowaxis{display:none}
+
+/* 일지 */
+.write{display:grid;grid-template-columns:136px minmax(0,1fr) auto;gap:8px 16px;align-items:end;margin:12px 0 4px}
+.note{font-size:14px;min-height:22px;color:var(--muted)}
+.entry{display:grid;grid-template-columns:96px 104px 216px minmax(0,1fr) auto;gap:0 16px;align-items:center;border-top:1px solid var(--rule);padding:6px 0}
+.entry .m{color:var(--muted);font-size:14px}
+.entry p{overflow-wrap:anywhere}
+.entry .nm{font-weight:600}
+footer{margin-top:32px;font-size:14px;color:var(--muted);max-width:72ch}
+
+@media (max-width:980px){
+  .page{padding:12px 24px 48px}
+  .buffer{grid-template-columns:minmax(0,1fr);gap:16px}
+  .colhead{display:none}
+  .row{grid-template-columns:148px 148px 136px minmax(0,1fr);row-gap:4px;padding:16px 0 10px}
+  .row .name{grid-column:1/-1}
+  .row .name input{height:40px}
+  .row label{position:static;width:auto;height:auto;clip-path:none;overflow:visible;font-size:14px;color:var(--muted)}
+  .row .name label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .row .track{grid-column:1/-1;margin-top:8px}
+  .rowaxis{display:block}
+  .basis{grid-template-columns:148px repeat(3,96px)}
+  .basis p{grid-column:1/-1}
+  .entry{grid-template-columns:96px minmax(0,1fr) auto;}
+  .entry p{grid-column:1/-1;grid-row:2}
+  .entry .m.at{grid-column:1/-1;grid-row:3}
+  .entry button{grid-column:3;grid-row:1}
+}
+@media (max-width:560px){
+  .page{padding:12px 16px 40px}
+  .row{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+  .row input[type=date]{padding:0 4px;font-size:14px}
+  .basis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .write{grid-template-columns:minmax(0,1fr)}
+  .write button{justify-self:start}
+  .whatif .pick{width:calc(50% - 8px)}
+  .whatif output{flex-basis:100%}
+}
+@media (prefers-reduced-motion:no-preference){button{transition:background-color .12s ease-out}}
+.vd{margin:0 0 12px;padding:6px 12px;border:2px solid var(--ink);color:var(--ink);background:var(--field);font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="page">
+<p class="vd">가상 데이터 · 처음 보이는 이름과 숫자는 모두 지어낸 값입니다.</p>
+<header>
+  <div>
+    <h1>마일스톤 지연 영향·버퍼 소진 모니터</h1>
+    <p>저장하지 않으며 새로 고치면 처음 샘플로 돌아갑니다.</p>
+  </div>
+  <div class="samples" role="group" aria-label="샘플 상황 불러오기">
+    <span>샘플</span>
+    <button type="button" data-sample="0">계획대로</button>
+    <button type="button" data-sample="1">9일 지연</button>
+    <button type="button" data-sample="2">13일 지연</button>
+    <button type="button" data-sample="3">18일 지연</button>
+    <button type="button" id="undo" class="quiet" hidden>되돌리기</button>
+  </div>
+</header>
+<main>
+<section class="buffer" aria-labelledby="hBuf">
+  <div>
+    <h2 id="hBuf">남은 버퍼</h2>
+    <p class="big" id="big"><b id="remain"></b><span id="unit">일</span></p>
+  </div>
+  <div>
+    <div class="stateline" role="status"><strong id="level"></strong><span id="used"></span></div>
+    <div id="ruler"></div>
+    <p class="facts" id="facts"></p>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="hStage">
+  <h2 id="hStage">단계별 일정</h2>
+  <div class="basis">
+    <div><label for="start">착수일</label><input type="date" id="start" min="2000-01-01" max="2099-12-31"></div>
+    <div><label for="buf">총 버퍼(일)</label><input type="number" id="buf" min="0" max="365" step="1" inputmode="numeric"></div>
+    <div><label for="warn">주의 기준(%)</label><input type="number" id="warn" min="1" max="99" step="1" inputmode="numeric"></div>
+    <div><label for="danger">위험 기준(%)</label><input type="number" id="danger" min="2" max="100" step="1" inputmode="numeric"></div>
+    <p>주의·위험 기준은 소진율이며 가정값입니다. 팀 기준으로 바꿔 쓰십시오.</p>
+    <p class="err" id="errBasis" hidden></p>
+  </div>
+  <div class="colhead" aria-hidden="true"><span>단계</span><span>계획 완료일</span><span>예상 완료일</span><span>이 단계 지연(일)</span><div id="axis"></div></div>
+  <ol id="rows"></ol>
+  <div class="legend">
+    <span><svg viewBox="0 0 28 14" aria-hidden="true"><rect x="1" y="1" width="26" height="12" fill="none" stroke="var(--edge)" stroke-width="1.5"/></svg>계획</span>
+    <span><svg viewBox="0 0 28 14" aria-hidden="true"><rect y="2" width="28" height="10" fill="var(--accent)"/></svg>예상</span>
+    <span><svg viewBox="0 0 28 14" aria-hidden="true"><rect y="2" width="28" height="10" fill="var(--accent-deep)"/></svg>예상 중 이 단계에서 늦어진 날</span>
+    <span><svg viewBox="0 0 28 14" aria-hidden="true"><rect y="2" width="28" height="10" fill="var(--bad)"/></svg>납기를 넘긴 날</span>
+    <span><svg viewBox="0 0 28 14" aria-hidden="true"><path d="M0 7H27M27 3V11" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/></svg>더 늦어질 때</span>
+  </div>
+  <div class="whatif">
+    <h3>여기서 더 늦어지면</h3>
+    <div class="pick"><label for="wiStage">늦어질 단계</label><select id="wiStage"></select></div>
+    <div class="pick"><label for="wiDays">추가 지연(일)</label><input type="number" id="wiDays" min="0" max="365" step="1" inputmode="numeric"></div>
+    <output id="wiOut" for="wiStage wiDays"></output>
+    <button type="button" id="wiApply">일정에 반영</button>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="hLog">
+  <h2 id="hLog">지연 사유 메모</h2>
+  <form class="write" id="logForm">
+    <div><label for="logStage">단계</label><select id="logStage"></select></div>
+    <div><label for="logText">사유</label><input type="text" id="logText" maxlength="200" autocomplete="off"></div>
+    <button type="submit" class="main">메모 추가</button>
+  </form>
+  <p class="note" id="logNote" role="status"></p>
+  <ol id="log"></ol>
+</section>
+</main>
+<footer>주말과 공휴일을 빼지 않은 달력일로 셉니다. 앞 단계가 끝나야 다음 단계를 시작하는 일정에만 맞습니다. 납기는 마지막 단계의 계획 완료일에 총 버퍼를 더한 날입니다.</footer>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var DAY=864e5, MINUS='\u2212';
+function toDay(s){
+  var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||''); if(!m||+m[1]<2000||+m[1]>2099) return null;
+  var t=Date.UTC(+m[1],m[2]-1,+m[3]), d=new Date(t);
+  return d.getUTCDate()===+m[3]&&d.getUTCMonth()===m[2]-1 ? t/DAY : null;
+}
+function parts(n){var d=new Date(n*DAY);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()}}
+function iso(n){return new Date(n*DAY).toISOString().slice(0,10)}
+function md(n){var p=parts(n);return p.m+'/'+p.d}
+function toInt(s){s=String(s).trim();return /^-?\d+$/.test(s)?+s+0:null}
+function num(n){return n<0?MINUS+(-n):String(n)}
+function pct(a,b){var v=Math.round(a/b*1000)/10;return (v%1?v.toFixed(1):String(v))+'%'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nw(s){return '<span class="n">'+s+'</span>'}
+
+/* ---------- 가상 샘플 ---------- */
+var PLAN=['2026-11-27','2027-01-29','2027-02-17','2027-02-23'];
+var NAMES=['설계','개발','검수','배포'];
+var SAMPLES=[
+ {own:[0,0,0,0],log:[]},
+ {own:[4,3,2,0],log:[
+   {d:'2026-12-18',i:1,own:3,left:8,t:'외부 연동 규격이 바뀌어 접속 부분을 다시 작성'},
+   {d:'2026-12-01',i:0,own:4,left:11,t:'화면 설계 2차 검토 의견을 반영하느라 확정이 늦어짐'}]},
+ {own:[4,6,3,0],log:[
+   {d:'2026-12-22',i:1,own:6,left:5,t:'성능 시험에서 응답 지연이 나와 조회 구조를 수정'},
+   {d:'2026-12-01',i:0,own:4,left:11,t:'화면 설계 2차 검토 의견을 반영하느라 확정이 늦어짐'}]},
+ {own:[4,8,6,0],log:[
+   {d:'2026-12-23',i:2,own:6,left:-3,t:'검수 장비 입고가 한 주 밀려 시험 순서를 조정'},
+   {d:'2026-12-22',i:1,own:8,left:3,t:'성능 시험에서 응답 지연이 나와 조회 구조를 수정'},
+   {d:'2026-12-01',i:0,own:4,left:11,t:'화면 설계 2차 검토 의견을 반영하느라 확정이 늦어짐'}]}
+];
+function sample(k){
+  return {start:'2026-11-02',buf:'15',warn:'40',danger:'70',wi:{i:1,n:'3'},
+    rows:NAMES.map(function(n,i){return{name:n,plan:PLAN[i],own:String(SAMPLES[k].own[i])}}),
+    log:SAMPLES[k].log.map(function(e){return Object.assign({},e)})};
+}
+var S=sample(1), undoState=null, lastOwn=[0,0,0,0], cur=null;
+function nameOf(i){return S.rows[i].name.trim()||(i+1)+'단계'}
+
+/* ---------- 계산 ---------- */
+function compute(st){
+  var errs=[], r={errs:errs};
+  var add=function(id,msg,row){errs.push({id:id,msg:msg,row:row==null?-1:row})};
+  r.start=toDay(st.start);
+  if(r.start===null) add('start',st.start?'착수일은 2000~2099년 날짜여야 합니다':'착수일이 비어 있습니다');
+  function whole(id,label,lo,hi){
+    var v=toInt(st[id]);
+    if(String(st[id]).trim()==='') add(id,label+'가 비어 있거나 숫자가 아닙니다');
+    else if(v===null||v<lo||v>hi){add(id,label+'는 '+lo+'~'+hi+' 사이 정수여야 합니다');v=null}
+    return v;
+  }
+  r.buf=whole('buf','총 버퍼',0,365);
+  r.warn=whole('warn','주의 기준 수치',1,99);
+  r.danger=whole('danger','위험 기준 수치',2,100);
+  if(r.warn!==null&&r.danger!==null&&r.warn>=r.danger) add('danger','위험 기준은 주의 기준 '+r.warn+'%보다 커야 합니다');
+  var prevP=r.start, prevF=r.start, slip=0, okChain=r.start!==null;
+  r.rows=st.rows.map(function(x,i){
+    var o={plan:toDay(x.plan),own:toInt(x.own),up:slip}, nm=x.name.trim()||(i+1)+'단계';
+    if(o.plan===null) add('plan'+i,nm+(x.plan?' 계획일은 2000~2099년 날짜여야 합니다':' 계획일이 비어 있습니다'),i);
+    else if(prevP!==null&&o.plan<=prevP){add('plan'+i,nm+' 계획일은 '+(i?'앞 단계 계획일':'착수일')+'보다 늦어야 합니다',i);okChain=false}
+    if(x.expErr) add('exp'+i,nm+' '+x.expErr,i);
+    else if(String(x.own).trim()==='') add('own'+i,nm+' 지연 일수가 비어 있거나 숫자가 아닙니다',i);
+    else if(o.own===null||Math.abs(o.own)>365){add('own'+i,nm+' 지연은 '+MINUS+'365~365 사이 정수여야 합니다',i);o.own=null}
+    if(o.plan===null||o.own===null) okChain=false;
+    o.slip=slip+(o.own||0);
+    if(okChain){
+      o.ps=prevP; o.fs=prevF; o.fin=o.plan+o.slip;
+      if(o.fin<=prevF){add('exp'+i,nm+' 예상일은 '+(i?'앞 단계 예상일 ':'착수일 ')+iso(prevF)+'보다 늦어야 합니다',i);okChain=false}
+      prevF=o.fin;
+    }
+    prevP=o.plan; slip=o.slip;
+    return o;
+  });
+  r.ok=!errs.length;
+  if(!r.ok) return r;
+  r.slip=slip; r.used=Math.max(0,slip); r.left=r.buf-r.used;
+  r.planEnd=prevP; r.due=prevP+r.buf; r.end=prevF;
+  r.warnAt=Math.ceil(r.warn*r.buf/100); r.dangerAt=Math.ceil(r.danger*r.buf/100);
+  r.level=r.left<0?'over':r.buf===0||r.used>=r.dangerAt?'bad':r.used>=r.warnAt?'warn':'ok';
+  /* 며칠째 버퍼를 어느 단계가 썼는지. 만회한 날은 가장 최근 소진분부터 지운다 */
+  r.owner=[]; var pos=0;
+  r.rows.forEach(function(o,i){
+    for(var k=pos;k<pos+o.own;k++) if(k>=0) r.owner[k]=i;
+    pos+=o.own; r.owner.length=Math.min(r.owner.length,Math.max(0,pos));
+  });
+  return r;
+}
+function runs(owner){
+  var out=[];
+  owner.forEach(function(i,k){var l=out[out.length-1];if(l&&l.i===i)l.n++;else out.push({i:i,at:k,n:1})});
+  return out;
+}
+var LV={ok:'정상',warn:'주의',bad:'위험',over:'납기 초과'};
+
+/* ---------- 그리기 ---------- */
+function width(el){return Math.max(240,Math.floor(el.clientWidth||320))}
+function T(x,y,s,o){o=o||{};return '<text x="'+x.toFixed(1)+'" y="'+y+'"'+(o.a?' text-anchor="'+o.a+'"':'')+(o.c?' class="'+o.c+'"':'')+'>'+esc(s)+'</text>'}
+function tw(s){var w=0;for(var i=0;i<s.length;i++)w+=s.charCodeAt(i)>255?12.5:7.2;return w}
+function R(x,y,w,h,f,x2){return '<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+Math.max(0,w).toFixed(1)+'" height="'+h+'" fill="'+f+'"'+(x2||'')+'/>'}
+function L(x1,y1,x2,y2,c,w,e){return '<path d="M'+x1.toFixed(1)+' '+y1+'L'+x2.toFixed(1)+' '+y2+'" fill="none" stroke="'+c+'" stroke-width="'+(w||1)+'"'+(e||'')+'/>'}
+
+function drawRuler(r){
+  var W=width($('ruler')), n=Math.max(r.buf,r.used,1), H=134, y=24, h=56, c=(W-2)/n, gap=c>=12?3:c>=6?1:0, s='';
+  var X=function(k){return 1+k*c};
+  if(gap){
+    for(var k=0;k<Math.max(r.buf,r.used);k++){
+      var x=X(k)+gap/2, w=c-gap;
+      if(k>=r.buf) s+=R(x,y,w,h,'var(--bad)');
+      else if(k<r.used) s+=R(x+.5,y+.5,w-1,h-1,'none',' stroke="var(--edge)"')+L(x+1,y+h-1,x+w-1,y+1,'var(--edge)');
+      else s+=R(x,y,w,h,'var(--state)');
+    }
+  }else{
+    var u=Math.min(r.used,r.buf);
+    s+=R(X(0)+.5,y+.5,u*c,h-1,'none',' stroke="var(--edge)"')+(u?L(X(0),y+h,X(u),y,'var(--edge)'):'');
+    s+=R(X(u),y,(r.buf-u)*c,h,'var(--state)')+(r.used>r.buf?R(X(r.buf),y,(r.used-r.buf)*c,h,'var(--bad)'):'');
+  }
+  /* 위쪽: 기준선. 오른쪽 라벨부터 놓고 겹치면 뺀다 */
+  var edge=W+99;
+  [[r.buf,'납기'],[r.dangerAt,'위험 '+r.dangerAt+'일'],[r.warnAt,'주의 '+r.warnAt+'일']].forEach(function(m){
+    if(!r.buf) return;
+    var x=X(m[0]), w=tw(m[1]), left=Math.min(Math.max(0,x-w/2),W-w);
+    if(left+w>edge-6) return;
+    s+=L(x,17,x,y+h+4,'var(--ink)',1.5)+T(left,12,m[1],{c:'strong'}); edge=left;
+  });
+  /* 아래쪽: 일수 눈금 */
+  var st=[1,5,10,20,50,100,200,500].filter(function(q){return q*c>=30&&n/q<=8})[0]||500;
+  for(var q=0;q<=n;q+=st){var lab=q+(q===0?'일':'');s+=T(Math.min(Math.max(q?tw(lab)/2:0,X(q)),W-tw(lab)/2),y+h+17,lab,{a:q?'middle':'start'})}
+  /* 누가 썼는지 */
+  var rs=runs(r.owner), miss=false;
+  rs.forEach(function(g){
+    var a=X(g.at)+2,b=X(g.at+g.n)-2,t=nameOf(g.i)+' '+g.n;
+    s+=L(a,107,b,107,'var(--ink)',2);
+    if(tw(t)<=b-a+2) s+=T(a,124,t,{c:'strong'}); else miss=true;
+  });
+  var list=rs.map(function(g){return nameOf(g.i)+' '+g.n+'일'}).join(', ');
+  $('ruler').innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('버퍼 '+r.buf+'일 중 '+r.used+'일 소진'+(list?': '+list:''))+'">'+s+'</svg>';
+  return miss?list:'';
+}
+
+function scaleOf(r,wi){
+  var last=Math.max(r.due,r.end,wi?wi.end:0), span=last-r.start;
+  return function(W){var iw=W-58;return function(d){return 2+(d-r.start)/span*iw}};
+}
+function ticks(r,X,last){
+  var out=[], d, p=parts(r.start), px=X(r.start+30)-X(r.start);
+  if(last-r.start<45){
+    var wk=X(r.start+7)-X(r.start), k=Math.max(1,Math.ceil(44/wk));
+    for(d=r.start+7*k;d<=last;d+=7*k) out.push([d,md(d)]);
+    return out;
+  }
+  var step=[1,2,3,6,12,24,60].filter(function(q){return q*px>=54})[0]||120;
+  for(var m=p.y*12+p.m;;m++){
+    d=Date.UTC(Math.floor(m/12),m%12,1)/DAY; if(d>last) break;
+    if((step<=12?m%12%step:m%step)===0) out.push([d,m%12===0?Math.floor(m/12)+'년':(m%12+1)+'월']);
+  }
+  return out;
+}
+function drawAxis(el,r,mk,last){
+  var W=width(el),X=mk(W),s='';
+  var t='납기 '+md(r.due),w=tw(t),x=Math.min(X(r.due)-w/2,W-w);
+  s+=T(x,12,t,{c:'strong'});
+  var t0='착수 '+md(r.start); if(tw(t0)+12<x) s+=T(X(r.start),12,t0);
+  var end=-9;
+  ticks(r,X,last).forEach(function(k){var a=X(k[0]);if(a<end||a+tw(k[1])>W)return;s+=L(a,18,a,34,'var(--rule)')+T(a+4,31,k[1]);end=a+tw(k[1])+8});
+  el.innerHTML='<svg height="34" viewBox="0 0 '+W+' 34" aria-hidden="true">'+s+'</svg>';
+}
+function drawTrack(i,r,mk,wi,last){
+  var el=$('trk'+i),W=width(el),X=mk(W),o=r.rows[i],s='',H=48;
+  ticks(r,X,last).forEach(function(k){s+=L(X(k[0]),0,X(k[0]),H,'var(--rule)')});
+  var a=X(o.fs),b=X(o.fin),due=X(r.due);
+  s+=R(a,11,b-a,16,'var(--accent)');
+  if(o.own>0) s+=R(X(o.fin-o.own),11,b-X(o.fin-o.own),16,'var(--accent-deep)');
+  if(o.fin>r.due){var z=Math.max(o.fs,r.due);s+=R(X(z),11,b-X(z),16,'var(--bad)')}
+  s+=R(X(o.ps)+.75,4.75,X(o.plan)-X(o.ps)-1.5,28.5,'none',' stroke="var(--edge)" stroke-width="1.5"');
+  s+=L(due,0,due,H,'var(--ink)',1.5);
+  if(o.slip){
+    var t=(o.slip>0?'+':MINUS)+Math.abs(o.slip)+'일',lx=Math.max(b,X(o.plan))+5;
+    /* 납기선이 글자를 가로지르면 선 오른쪽으로 옮긴다 */
+    if(lx<due+3&&lx+tw(t)>due-2) lx=due+5;
+    if(lx+tw(t)>W) lx=W-tw(t);
+    s+=T(lx,23,t,{c:o.fin>r.due?'danger':'strong'});
+  }
+  if(wi&&i>=wi.i){var e=X(wi.fin[i]);s+=L(b,41,e,41,'var(--ink)',1.5,' stroke-dasharray="4 3"')+L(e,36,e,46,'var(--ink)',1.5)}
+  el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(nameOf(i)+' 계획 '+iso(o.plan)+', 예상 '+iso(o.fin)+', '+iso(r.due)+' 납기')+'">'+s+'</svg>';
+}
+function caption(o){
+  var u=o.up,w=o.own,t=o.slip, end=t>0?t+'일 늦음':t<0?-t+'일 빠름':'계획과 같음';
+  if(!u&&!w) return '계획대로';
+  if(!w) return u>0?'앞 단계를 따라 '+nw(u+'일')+' 밀림':'앞 단계를 따라 '+nw(-u+'일')+' 당겨짐';
+  if(!u) return '이 단계에서 '+nw(w>0?w+'일 늦어짐':-w+'일 앞당김');
+  return nw((u>0?'앞에서 밀린 ':'앞에서 당긴 ')+Math.abs(u)+'일')+', '+nw((w>0?'이 단계 지연 ':'이 단계 만회 ')+Math.abs(w)+'일')+', 합쳐서 '+nw(end);
+}
+
+/* ---------- 화면 갱신 ---------- */
+function put(id,v){var e=$(id);if(document.activeElement!==e&&e.value!==String(v))e.value=v}
+function whatIf(r){
+  var n=toInt(S.wi.n);
+  if(String(S.wi.n).trim()==='') return{err:'추가 지연 일수가 비어 있거나 숫자가 아닙니다'};
+  if(n===null||n<0||n>365) return{err:'추가 지연은 0~365 사이 정수여야 합니다'};
+  if(!r.ok) return{err:'위 입력을 고치면 계산합니다'};
+  if(r.rows[S.wi.i].own+n>365) return{err:'한 단계의 지연은 365일까지 넣습니다'};
+  if(!n) return{none:true};
+  var st=JSON.parse(JSON.stringify(S)); st.rows[S.wi.i].own=String(r.rows[S.wi.i].own+n);
+  var q=compute(st);
+  return{i:S.wi.i,n:n,r:q,end:q.end,fin:q.rows.map(function(o){return o.fin})};
+}
+function leftText(v){return v<0?'납기 '+(-v)+'일 초과':v+'일'}
+function render(){
+  var r=cur=compute(S), bad={};
+  r.errs.forEach(function(e){bad[e.id]=e.msg;if(/^exp/.test(e.id)||/^own/.test(e.id)){var k=e.id.slice(3);bad['exp'+k]=bad['own'+k]=e.msg}});
+  ['start','buf','warn','danger'].forEach(function(k){put(k,S[k])});
+  put('wiDays',S.wi.n);
+  S.rows.forEach(function(x,i){
+    put('name'+i,x.name);put('plan'+i,x.plan);put('own'+i,x.own);
+    var o=r.rows[i];
+    if(o.fin!==undefined) put('exp'+i,iso(o.fin)); else if(!x.expErr) put('exp'+i,''); /* 계산이 멈춘 뒤 단계에 옛 예상일을 남기지 않는다 */
+    if(o.own!==null) lastOwn[i]=o.own;
+    var e=r.errs.filter(function(q){return q.row===i})[0], box=$('err'+i);
+    box.hidden=!e; box.textContent=e?e.msg:'';
+  });
+  document.querySelectorAll('.basis input,.row input').forEach(function(e){if(bad[e.id])e.setAttribute('aria-invalid','true');else e.removeAttribute('aria-invalid')});
+  var eb=r.errs.filter(function(q){return q.row<0})[0];
+  $('errBasis').hidden=!eb; $('errBasis').textContent=eb?eb.msg:'';
+  [$('wiStage'),$('logStage')].forEach(function(sel){
+    S.rows.forEach(function(x,i){var o=sel.options[i];if(o.textContent!==nameOf(i))o.textContent=nameOf(i)});
+  });
+  document.querySelectorAll('[data-of]').forEach(function(e){
+    var nm=nameOf(+e.dataset.of);
+    if(e.dataset.step) e.setAttribute('aria-label',nm+' 지연 하루 '+(e.dataset.step==='1'?'늘리기':'줄이기')); else e.textContent=nm+' ';
+  });
+  var wv=$('wiStage'); if(wv.value!==String(S.wi.i)) wv.value=String(S.wi.i);
+
+  var wi=whatIf(r), live=wi.r?wi:null;
+  document.body.setAttribute('data-level',r.ok?r.level:'none');
+  if(r.ok){
+    var lt=num(r.left);
+    $('remain').textContent=lt; $('big').className='big'+(lt.length>2?' long':''); $('unit').hidden=false;
+    $('level').textContent=r.buf===0&&r.used===0?'버퍼 없음':r.left===0&&r.buf?'위험, 버퍼 소진':LV[r.level];
+    $('used').innerHTML=r.buf?nw('총 '+r.buf+'일 중 '+r.used+'일 소진')+' '+nw('('+pct(r.used,r.buf)+')'):nw(r.used+'일 지연');
+    var miss=drawRuler(r), f=[];
+    if(r.left<0) f.push(nw('납기를 '+(-r.left)+'일 넘깁니다'));
+    else if(r.left===0) f.push('하루만 더 밀리면 납기를 넘깁니다');
+    else if(r.level==='bad') f.push(nw((r.left+1)+'일 더 밀리면')+' 납기를 넘깁니다');
+    else if(r.level==='warn'||r.warnAt>=r.dangerAt) f.push(nw((r.dangerAt-r.used)+'일 더 밀리면')+' 위험 단계입니다'); /* 버퍼가 짧으면 주의와 위험이 같은 날에 걸린다 */
+    else f.push(nw((r.warnAt-r.used)+'일 더 밀리면')+' 주의 단계입니다');
+    f.push(esc(nameOf(3))+' 예상 '+nw(iso(r.end)));
+    f.push('납기 '+nw(iso(r.due)));
+    if(r.slip<0) f.push(nw('계획보다 '+(-r.slip)+'일 빠름'));
+    if(miss) f.push('소진 내역 '+esc(miss));
+    $('facts').className='facts'; $('facts').innerHTML=f.map(function(x){return '<span>'+x+'</span>'}).join('');
+    var mk=scaleOf(r,live), last=Math.max(r.due,r.end,live?live.end:0);
+    drawAxis($('axis'),r,mk,last);
+    r.rows.forEach(function(o,i){drawAxis($('ax'+i),r,mk,last);drawTrack(i,r,mk,live,last);$('cap'+i).innerHTML=caption(o)});
+  }else{
+    $('remain').textContent='\u2014'; $('big').className='big long'; $('unit').hidden=true;
+    $('level').textContent='계산 멈춤'; $('used').textContent='';
+    $('ruler').innerHTML=''; $('axis').innerHTML='';
+    $('facts').className='facts stop'; $('facts').textContent=r.errs[0].msg;
+    r.rows.forEach(function(o,i){$('trk'+i).innerHTML='';$('ax'+i).innerHTML='';$('cap'+i).textContent=''});
+  }
+  var out=$('wiOut'), inv=!!wi.err&&r.ok;
+  if(inv)$('wiDays').setAttribute('aria-invalid','true');else $('wiDays').removeAttribute('aria-invalid');
+  $('wiApply').disabled=!live;
+  if(wi.err) out.textContent=wi.err;
+  else if(wi.none) out.textContent='일수를 1 이상 넣으면 점선으로 밀림을 그립니다';
+  else{
+    var cnt=3-wi.i, q=wi.r;
+    out.innerHTML='남은 버퍼 '+nw(leftText(r.left))+' → <b class="n"'+(q.level==='bad'||q.level==='over'?' style="color:var(--bad)"':'')+'>'+leftText(q.left)+(q.level==='over'?'':' ('+LV[q.level]+')')+'</b><br>'+
+      (cnt?'뒤 '+nw(cnt+'개')+' 단계도 '+nw(wi.n+'일씩')+' 밀려 ':'')+esc(nameOf(3))+' '+nw(iso(q.end))+' 완료';
+  }
+  $('undo').hidden=!undoState;
+  noteMissing(r);
+}
+function noteMissing(r){
+  if(!r.ok){$('logNote').textContent='';return}
+  var m=r.rows.map(function(o,i){return o.own>0&&!S.log.some(function(e){return e.i===i})?nameOf(i)+' '+o.own+'일':''}).filter(Boolean);
+  $('logNote').textContent=m.length?'사유를 적지 않은 지연: '+m.join(', '):'';
+}
+function renderLog(){
+  $('log').innerHTML=S.log.map(function(e,k){
+    return '<li class="entry"><span class="n m">'+e.d+'</span><span class="n nm" data-nm="'+e.i+'">'+esc(nameOf(e.i))+'</span>'+
+      '<span class="m at">'+nw('당시 지연 '+num(e.own)+'일')+', '+nw('남은 버퍼 '+num(e.left)+'일')+'</span><p>'+esc(e.t)+'</p>'+
+      '<button type="button" class="quiet" data-del="'+k+'" aria-label="'+esc(e.d+' '+nameOf(e.i)+' 메모 지우기')+'">지우기</button></li>';
+  }).join('');
+}
+
+/* ---------- 입력 ---------- */
+function snap(){undoState=JSON.stringify(S)}
+function edited(){undoState=null}
+function upOf(i){var s=0;for(var j=0;j<i;j++){var v=toInt(S.rows[j].own);s+=v===null?lastOwn[j]:v}return s}
+function fromExp(i){
+  var x=S.rows[i],v=$('exp'+i).value,e=toDay(v),p=toDay(x.plan);
+  delete x.expErr;
+  if(e===null){x.own='';x.expErr=v?'예상일은 2000~2099년 날짜여야 합니다':'예상일이 비어 있습니다';return}
+  if(p!==null) x.own=String(e-p-upOf(i));
+}
+function build(){
+  $('rows').innerHTML=S.rows.map(function(x,i){
+    var d=' aria-describedby="err'+i+'"';
+    return '<li class="row"><div class="name"><label for="name'+i+'">'+(i+1)+'번째 단계 이름</label><input type="text" id="name'+i+'" maxlength="8" autocomplete="off"></div>'+
+    '<div><label for="plan'+i+'"><span class="sr" data-of="'+i+'"></span>계획 완료일</label><input type="date" id="plan'+i+'" min="2000-01-01" max="2099-12-31"'+d+'></div>'+
+    '<div><label for="exp'+i+'"><span class="sr" data-of="'+i+'"></span>예상 완료일</label><input type="date" id="exp'+i+'" min="2000-01-01" max="2099-12-31"'+d+'></div>'+
+    '<div><label for="own'+i+'"><span class="sr" data-of="'+i+'"></span>이 단계 지연(일)</label><div class="step"><button type="button" data-step="-1" data-i="'+i+'" data-of="'+i+'" aria-label="">'+MINUS+'</button>'+
+    '<input type="number" id="own'+i+'" min="-365" max="365" step="1"'+d+'><button type="button" data-step="1" data-i="'+i+'" data-of="'+i+'" aria-label="">+</button></div></div>'+
+    '<div class="track"><div class="rowaxis" id="ax'+i+'"></div><div id="trk'+i+'"></div><p class="cap" id="cap'+i+'"></p></div><p class="err" id="err'+i+'" hidden></p></li>';
+  }).join('');
+  var op=S.rows.map(function(x,i){return '<option value="'+i+'">'+esc(nameOf(i))+'</option>'}).join('');
+  $('wiStage').innerHTML=op;$('logStage').innerHTML=op;
+}
+document.addEventListener('input',function(ev){
+  var id=ev.target.id,v=ev.target.value,m;
+  if(id==='logText'||id==='logStage') return;
+  if(id==='start'||id==='buf'||id==='warn'||id==='danger') S[id]=v;
+  else if(id==='wiDays') S.wi.n=v;
+  else if(id==='wiStage') S.wi.i=+v;
+  else if(m=/^(name|plan|exp|own)(\d)$/.exec(id)){
+    var i=+m[2],x=S.rows[i];
+    if(m[1]==='name'){x.name=v;edited();render();renderLog();return}
+    if(m[1]==='own'){x.own=v;delete x.expErr}
+    if(m[1]==='plan'){x.plan=v;if($('exp'+i).value&&toDay(v)!==null&&!x.expErr)fromExp(i)}
+    if(m[1]==='exp') fromExp(i);
+  }else return;
+  edited();render();
+});
+document.addEventListener('focusout',function(ev){if(ev.target.localName==='input')setTimeout(render,0)});
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest&&ev.target.closest('button'); if(!b) return;
+  if(b.dataset.step){
+    var i=+b.dataset.i,x=S.rows[i],v=toInt(x.own);
+    x.own=String(Math.max(-365,Math.min(365,(v===null?lastOwn[i]:v)+ +b.dataset.step)));delete x.expErr;
+    edited();render();
+  }else if(b.dataset.sample){snap();S=sample(+b.dataset.sample);render();renderLog()}
+  else if(b.dataset.del){snap();S.log.splice(+b.dataset.del,1);render();renderLog();$('undo').focus()}
+  else if(b.id==='undo'){S=JSON.parse(undoState);undoState=null;render();renderLog();document.querySelector('[data-sample]').focus()}
+  else if(b.id==='wiApply'){
+    snap();var w=S.wi;S.rows[w.i].own=String(toInt(S.rows[w.i].own)+toInt(w.n));S.wi.n='0';render();$('wiDays').focus();
+  }
+});
+$('logForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var t=$('logText').value.trim(),i=+$('logStage').value;
+  if(!cur.ok){$('logNote').textContent='위 입력을 고친 뒤 메모를 추가하십시오';return}
+  if(!t){$('logNote').textContent='사유가 비어 있습니다';$('logText').focus();return}
+  var n=new Date(),p=function(q){return ('0'+q).slice(-2)};
+  S.log.unshift({d:n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate()),i:i,own:cur.rows[i].own,left:cur.left,t:t});
+  $('logText').value='';edited();render();renderLog();$('logText').focus();
+});
+build();render();renderLog();
+$('logStage').value='2';
+var lastW=document.documentElement.clientWidth;
+window.addEventListener('resize',function(){var w=document.documentElement.clientWidth;if(w!==lastW){lastW=w;render()}});
+})();
+</script>
+</body>
+</html>

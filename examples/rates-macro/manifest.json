@@ -1,0 +1,354 @@
+[
+ {
+  "slug": "services-output-index-by-industry",
+  "title": "서비스업 생산지수 업종별 비교",
+  "source_id": "2026-12-19-dash-9",
+  "topic": "경제·산업 통계",
+  "shape": "compare",
+  "description": "업종별 월 지수와 가중치를 넣으면 전체 지수, 전년동월비 순위, 13개월 추이가 나온다.",
+  "fixed": [
+   "지수 입력칸의 글자·빈칸·음수·150%·부분 숫자를 말없이 무시하던 것을 이유와 직전 값 안내로 바꿈",
+   "전체 지수를 표시값으로 반올림한 뒤 증감률을 계산해 화면 값끼리 맞춤",
+   "증감률이 같은 업종은 공동 순위",
+   "난수로 만들던 데이터를 고정 값으로",
+   "모든 값을 뚜렷이 가상인 수준으로 바꾸고 맨 위에 \"가상 데이터\"를 표시",
+   "데이터를 스크립트 맨 위 const DATA 한 곳에 모으고 모양·단위를 주석으로 적음(개수·빠진 달·숫자 여부 점검 포함)",
+   "그래프를 상자 폭에 맞춰 그려 390px에서 글자가 12px 밑으로 줄던 것 수정",
+   "외부 링크를 없애고 기관은 \"실데이터를 넣을 때 참고할 기관\"으로만 표기",
+   "그래프 오른쪽 끝 라벨을 19px 이상 띄우고, 옮긴 라벨은 선 끝과 이음",
+   "계산한 전체 지수가 공표 전체 지수와 다를 수 있다는 안내 추가"
+  ],
+  "law_constants": [
+   {
+    "name": "전체 지수 계산 방식",
+    "value": "업종 지수의 가중평균",
+    "basis": "서비스업생산지수 설명(지표누리). 고정 가중인지 연쇄 방식인지는 미확정",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.index.go.kr/unify/idx-info.do?idxCd=1053"
+   }
+  ]
+ },
+ {
+  "slug": "policy-rate-cpi-fx-board",
+  "title": "기준금리·물가·환율 한눈에",
+  "source_id": "2026-12-20-up-4",
+  "topic": "경제·산업 통계",
+  "shape": "trend",
+  "description": "월별 기준금리·물가지수·환율과 발표 예정일을 넣으면 증감, 설명 문장, 남은 날, CSV가 나온다.",
+  "fixed": [
+   "물가안정목표 2%가 문장에 박혀 있던 것을 DATA로 옮김",
+   "1년 전 값을 따로 넣던 것을 24개월 한 줄로 합침",
+   "대출 이자 문장에 \"그대로 반영된다고 가정\" 조건을 적음",
+   "발표 당일·지남·없는 날짜 처리",
+   "▼ −25bp 같은 이중 부호 정리",
+   "모든 값을 뚜렷이 가상인 수준으로 바꾸고 맨 위에 \"가상 데이터\"를 표시",
+   "데이터를 스크립트 맨 위 const DATA 한 곳에 모으고 모양·단위를 주석으로 적음(개수·빠진 달·숫자 여부 점검 포함)",
+   "그래프를 상자 폭에 맞춰 그려 390px에서 글자가 12px 밑으로 줄던 것 수정",
+   "외부 링크를 없애고 기관은 \"실데이터를 넣을 때 참고할 기관\"으로만 표기",
+   "그래프 오른쪽 끝 라벨을 19px 이상 띄우고, 옮긴 라벨은 선 끝과 이음",
+   "기준연도가 다른 물가지수를 섞지 말라는 안내, 물가안정목표 확인 결과, 기준금리 월말 값은 가정이라는 문구 추가"
+  ],
+  "law_constants": [
+   {
+    "name": "물가안정목표",
+    "value": "소비자물가 상승률(전년동기대비) 2%",
+    "basis": "한국은행 물가안정목표제. 2027년 변경 발표는 찾지 못함",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.bok.or.kr/portal/main/contents.do?menuNo=200291"
+   },
+   {
+    "name": "소비자물가 상승률 산식",
+    "value": "(이달 지수 − 전년 동월 지수) ÷ 전년 동월 지수 × 100",
+    "basis": "국가데이터처 소비자물가 통계 설명",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://mods.go.kr/board.es?act=view&bid=3213&list_no=161927&mid=a10502040100&ref_bid=&tag="
+   },
+   {
+    "name": "기준금리 집계 기준",
+    "value": "월말 값",
+    "basis": "정책금리라는 부분은 원문과 같음. 월말 값은 이 화면의 집계 기준이며 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.bok.or.kr/portal/singl/baseRate/progress.do?dataSeCd=01&menuNo=200656"
+   }
+  ]
+ },
+ {
+  "slug": "fx-turnover-swap-rate-board",
+  "title": "외환시장 거래량·스왑레이트 동향",
+  "source_id": "2026-12-21-dash-15",
+  "topic": "경제·산업 통계",
+  "shape": "trend",
+  "description": "월별 거래량·영업일 수·만기별 스왑레이트를 넣으면 기간 일평균, 구성비, 만기 곡선이 나온다.",
+  "fixed": [
+   "구분별 일평균의 합과 전체, 구성비 합 100.0%가 맞지 않던 것 수정하고 합계 줄 추가",
+   "만기를 골라도 아래 추이는 3개월물로 남던 것 수정",
+   "마지막 구분을 빼려 할 때 말없이 무시하던 것을 안내로",
+   "흐린 회색 글자 명암비 수정",
+   "난수로 만들던 데이터를 고정 값으로",
+   "모든 값을 뚜렷이 가상인 수준으로 바꾸고 맨 위에 \"가상 데이터\"를 표시",
+   "데이터를 스크립트 맨 위 const DATA 한 곳에 모으고 모양·단위를 주석으로 적음(개수·빠진 달·숫자 여부 점검 포함)",
+   "그래프를 상자 폭에 맞춰 그려 390px에서 글자가 12px 밑으로 줄던 것 수정",
+   "외부 링크를 없애고 기관은 \"실데이터를 넣을 때 참고할 기관\"으로만 표기",
+   "그래프 오른쪽 끝 라벨을 19px 이상 띄우고, 옮긴 라벨은 선 끝과 이음",
+   "스왑레이트 연율 환산과 한국은행 일평균 산출식을 확인하지 못한 가정으로 표시"
+  ],
+  "law_constants": [
+   {
+    "name": "스왑레이트 산식",
+    "value": "(선물환율 − 현물환율) ÷ 현물환율, 연율",
+    "basis": "원문에서 확인한 것은 선물환율과 현물환율의 비율이라는 설명까지. 연율 환산은 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.bok.or.kr/portal/bbs/B0000217/view.do?nttId=10071432&menuNo=200144&listType=G&pageIndex=3"
+   },
+   {
+    "name": "기간 일평균 거래량",
+    "value": "기간 총거래량 ÷ 영업일 수",
+    "basis": "BIS의 파생상품 일평균 거래액 정의와 같음. 한국은행 산출식은 확인하지 못함",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://data.bis.org/topics/DER"
+   }
+  ]
+ },
+ {
+  "slug": "jobs-prices-household-board",
+  "title": "고용·물가·가계 지표",
+  "source_id": "2026-12-21-up-4",
+  "topic": "경제·산업 통계",
+  "shape": "trend",
+  "description": "월·분기 지표를 넣으면 전월(전분기)·전년 대비, 기간 평균·최저·최고, 표와 CSV가 나온다.",
+  "fixed": [
+   "분기 통계인 가계신용을 월별로 보이던 것을 분기로 바꾸고 전분기·전년 동기 대비로 계산",
+   "취업자 증감의 참고 기관을 고용노동부에서 국가통계포털로 바꿈",
+   "CSV에서 = + - @ 로 시작하는 글자가 수식이 되지 않게 함",
+   "모든 값을 뚜렷이 가상인 수준으로 바꾸고 맨 위에 \"가상 데이터\"를 표시",
+   "데이터를 스크립트 맨 위 const DATA 한 곳에 모으고 모양·단위를 주석으로 적음(개수·빠진 달·숫자 여부 점검 포함)",
+   "그래프를 상자 폭에 맞춰 그려 390px에서 글자가 12px 밑으로 줄던 것 수정",
+   "외부 링크를 없애고 기관은 \"실데이터를 넣을 때 참고할 기관\"으로만 표기",
+   "그래프 오른쪽 끝 라벨을 19px 이상 띄우고, 옮긴 라벨은 선 끝과 이음",
+   "390px에서 본문이 124px 넘치던 것 수정",
+   "실업률 정의에 잘못 붙은 \"계절조정\"을 빼고 계산식을 적음",
+   "고용률·물가 상승률 정의를 원문 식으로, 기준금리 월말 값은 확인하지 못한 가정이라고 표시",
+   "참고 기관을 국가데이터처 국가통계포털(KOSIS)로"
+  ],
+  "law_constants": [
+   {
+    "name": "실업률 정의",
+    "value": "실업자 ÷ 경제활동인구 × 100(계절조정실업률은 별도 지표)",
+    "basis": "국가데이터처 고용 통계 설명",
+    "verdict": "수정함",
+    "checked_at": "2026-12-24",
+    "source_url": "https://mods.go.kr/board.es?mid=a10502030100&bid=3210&act=view&list_no=161834"
+   },
+   {
+    "name": "고용률 정의",
+    "value": "취업자 ÷ 만 15세 이상 인구 × 100",
+    "basis": "국가데이터처 고용 통계 설명. 15~64세 고용률은 별도 지표",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://mods.go.kr/board.es?act=view&bid=3210&list_no=161836&mid=a10502010000&ref_bid=&tag="
+   },
+   {
+    "name": "취업자 증감 정의",
+    "value": "취업자 수의 전년 동월 대비 증감",
+    "basis": "2026년 1월 고용동향 공식 브리핑의 사용례",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156744174"
+   },
+   {
+    "name": "취업자 증감 참고 기관",
+    "value": "국가데이터처 국가통계포털(KOSIS)",
+    "basis": "KOSIS는 포털이고 운영 기관은 국가데이터처",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://kosis.kr/visual/eRegionJipyo/themaJipyo/eRegionJipyoThemaJipyoView.do?themaId=B_01_01&menuThemaId=B_01_01_01&jipyoId=5478_6819&jipyoNm=&graphTypeGbn=THEMA&statId=&regionChkVal=00@&chartGbn=DTypeChart&selectPrdDe=&themaGbn=themaJipyo&detailJipyoId=&themaGbnMenu=themaJipyo&chooseYm=&jipyo1PrdDe=045154515&AreaChoiceCombo=B_01_01"
+   },
+   {
+    "name": "소비자물가 상승률 정의",
+    "value": "(이달 지수 − 전년 동월 지수) ÷ 전년 동월 지수 × 100",
+    "basis": "국가데이터처 소비자물가 통계 설명",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://mods.go.kr/board.es?act=view&bid=3213&list_no=161927&mid=a10502040100&ref_bid=&tag="
+   },
+   {
+    "name": "가계신용 정의",
+    "value": "가계대출과 판매신용을 합한 분기 말 잔액",
+    "basis": "지표누리 가계신용 설명, 한국은행 2026년 2/4분기 보도자료",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1076"
+   },
+   {
+    "name": "기준금리 정의",
+    "value": "중앙은행이 정하는 정책금리의 월말 값",
+    "basis": "정책금리라는 부분은 원문과 같음. 월말 값은 이 화면의 집계 기준이며 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.bok.or.kr/portal/singl/baseRate/progress.do?dataSeCd=01&menuNo=200656"
+   }
+  ]
+ },
+ {
+  "slug": "trade-fx-commodity-board",
+  "title": "수출입·환율·원자재 보고 화면",
+  "source_id": "2026-12-21-up-6",
+  "topic": "경제·산업 통계",
+  "shape": "trend",
+  "description": "월별 수출입과 환율·원자재의 두 시점 값을 넣으면 무역수지, 누적, 증감률, CSV가 나온다.",
+  "fixed": [
+   "\"전월 대비\"의 비교일이 없던 것을 비교일과 비교값을 함께 보이게 함",
+   "수지 0을 흑자로 부르던 것을 균형으로",
+   "비교값이 0이나 음수일 때 증감률을 내지 않음",
+   "유종·거래소 회사 이름을 가상 이름과 일반 이름으로",
+   "\"2026년 01월\" 표기 수정",
+   "모든 값을 뚜렷이 가상인 수준으로 바꾸고 맨 위에 \"가상 데이터\"를 표시",
+   "데이터를 스크립트 맨 위 const DATA 한 곳에 모으고 모양·단위를 주석으로 적음(개수·빠진 달·숫자 여부 점검 포함)",
+   "그래프를 상자 폭에 맞춰 그려 390px에서 글자가 12px 밑으로 줄던 것 수정",
+   "외부 링크를 없애고 기관은 \"실데이터를 넣을 때 참고할 기관\"으로만 표기",
+   "그래프 오른쪽 끝 라벨을 19px 이상 띄우고, 옮긴 라벨은 선 끝과 이음",
+   "수출입에 통관기준을 적고 상품수지와 다르다는 안내 추가",
+   "환율 고시 단위를 확인하지 못한 가정으로 표시"
+  ],
+  "law_constants": [
+   {
+    "name": "무역수지 산식",
+    "value": "수출액(통관기준) − 수입액(통관기준)",
+    "basis": "지표누리 설명. 빼는 순서는 흑자를 양수로 보는 해석",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.index.go.kr/unify/idx-info.do?idxCd=2735"
+   },
+   {
+    "name": "환율 고시 단위",
+    "value": "1달러, 100엔, 1위안",
+    "basis": "고시 기관 원문을 열지 못함. 보조 자료와는 어긋나지 않음",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://spib.wooribank.com/pib/Dream?withyou=CMCOM0184"
+   }
+  ]
+ },
+ {
+  "slug": "balance-of-payments-reserves-board",
+  "title": "국제수지·외환보유액 동향",
+  "source_id": "2026-12-22-dash-3",
+  "topic": "경제·산업 통계",
+  "shape": "compare",
+  "description": "월별 네 항목 수지와 외환보유액을 넣으면 경상수지, 흑자·적자 전환, 13개월 추이가 나온다.",
+  "fixed": [
+   "지어낸 값의 출처를 한국은행으로 적던 칸을 \"가상 값/직접 입력\"으로 바꿈",
+   "\"12,3\"을 123으로 읽던 입력 처리 수정",
+   "모든 입력 오류에 직전 값을 쓴다고 표시",
+   "축 시작값 등 글자로 박힌 값을 데이터에서 계산",
+   "모든 값을 뚜렷이 가상인 수준으로 바꾸고 맨 위에 \"가상 데이터\"를 표시",
+   "데이터를 스크립트 맨 위 const DATA 한 곳에 모으고 모양·단위를 주석으로 적음(개수·빠진 달·숫자 여부 점검 포함)",
+   "그래프를 상자 폭에 맞춰 그려 390px에서 글자가 12px 밑으로 줄던 것 수정",
+   "외부 링크를 없애고 기관은 \"실데이터를 넣을 때 참고할 기관\"으로만 표기",
+   "그래프 오른쪽 끝 라벨을 19px 이상 띄우고, 옮긴 라벨은 선 끝과 이음",
+   "국제 기준이 바뀌면 항목 이름이 달라질 수 있다는 안내 추가"
+  ],
+  "law_constants": [
+   {
+    "name": "경상수지 구성",
+    "value": "상품 + 서비스 + 본원소득 + 이전소득",
+    "basis": "한국은행 국제수지 통계 분류. BPM6 기준이라는 표기는 최신 자료에서 확인하지 못함",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.bok.or.kr/portal/bbs/B0000217/view.do?nttId=10079649&menuNo=200144&listType=G&pageIndex=1"
+   }
+  ]
+ },
+ {
+  "slug": "industrial-output-shipment-inventory-board",
+  "title": "산업생산·출하·재고 동향",
+  "source_id": "2026-12-23-up-3",
+  "topic": "경제·산업 통계",
+  "shape": "trend",
+  "description": "업종별 생산·출하·재고지수와 가동률을 넣으면 전년동월비, 재고/출하 비율, 업종 비교, CSV가 나온다.",
+  "fixed": [
+   "기준월·기간이 HTML 여러 곳에 박혀 있던 것을 데이터에서 채움",
+   "조회 월 범위(0~23)를 데이터 길이에 맞춤",
+   "업종 이름을 CSV·화면에 안전하게 넣음",
+   "모든 값을 뚜렷이 가상인 수준으로 바꾸고 맨 위에 \"가상 데이터\"를 표시",
+   "데이터를 스크립트 맨 위 const DATA 한 곳에 모으고 모양·단위를 주석으로 적음(개수·빠진 달·숫자 여부 점검 포함)",
+   "그래프를 상자 폭에 맞춰 그려 390px에서 글자가 12px 밑으로 줄던 것 수정",
+   "외부 링크를 없애고 기관은 \"실데이터를 넣을 때 참고할 기관\"으로만 표기",
+   "그래프 오른쪽 끝 라벨을 19px 이상 띄우고, 옮긴 라벨은 선 끝과 이음",
+   "넣은 지수가 계절조정지수인지 원지수인지 DATA에서 정하고 화면에 표시",
+   "재고율 산식을 확인하지 못한 가정으로 표시"
+  ],
+  "law_constants": [
+   {
+    "name": "재고/출하 비율 산식",
+    "value": "재고지수 ÷ 출하지수 × 100",
+    "basis": "공식 원문을 열지 못함. 계절조정지수로 계산한다는 설명은 경제용어사전에서만 확인",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://dic.hankyung.com/economy/view/?seq=8415"
+   },
+   {
+    "name": "지표 구성",
+    "value": "생산·출하·재고지수, 제조업 평균가동률",
+    "basis": "산업활동동향 지표 설명(지표누리), 2026년 4월 산업활동동향 브리핑",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1052"
+   }
+  ]
+ },
+ {
+  "slug": "government-debt-bond-yield-board",
+  "title": "국가채무·국고채 금리 동향",
+  "source_id": "2026-12-24-dash-5",
+  "topic": "경제·산업 통계",
+  "shape": "trend",
+  "description": "연도별 국가채무·GDP와 만기별 금리를 넣으면 채무 비율, 만기 곡선, 금리차, 연도별 표가 나온다.",
+  "fixed": [
+   "세로축 범위가 고정돼 데이터를 바꾸면 선이 밖으로 나가던 것 수정(축 설명도 계산)",
+   "변화가 0일 때 \"늘고\"로 나오던 문장 수정",
+   "비율 변화의 \"악화/개선\"을 \"상승/하락\"으로",
+   "금리차 만기를 DATA에서 고르게 함",
+   "모든 값을 뚜렷이 가상인 수준으로 바꾸고 맨 위에 \"가상 데이터\"를 표시",
+   "데이터를 스크립트 맨 위 const DATA 한 곳에 모으고 모양·단위를 주석으로 적음(개수·빠진 달·숫자 여부 점검 포함)",
+   "그래프를 상자 폭에 맞춰 그려 390px에서 글자가 12px 밑으로 줄던 것 수정",
+   "외부 링크를 없애고 기관은 \"실데이터를 넣을 때 참고할 기관\"으로만 표기",
+   "그래프 오른쪽 끝 라벨을 19px 이상 띄우고, 옮긴 라벨은 선 끝과 이음",
+   "옛 부처 이름(기획재정부)을 참고 기관에서 빼고 분리일을 적음",
+   "자료 기준일을 DATA에 넣고 화면에 표시",
+   "국고채 금리를 단순평균으로 명시"
+  ],
+  "law_constants": [
+   {
+    "name": "정부 조직 개편",
+    "value": "기획재정부가 2026-01-02 재정경제부와 기획예산처(국무총리 소속)로 나뉨",
+    "basis": "정부조직법 법률 제21065호(2025-10-01 공포) 개정이유",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsRvsRsnListP.do?lsId=000730&chrClsCd=010202&lsRvsGubun=all"
+   },
+   {
+    "name": "국가채무 비율 산식",
+    "value": "연말 국가채무 ÷ 같은 해 명목 GDP × 100",
+    "basis": "e-나라지표. 같은 해 GDP라는 명시 문구는 없어 해석한 것",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.index.go.kr/unity/potal/eNara/sub/showStblGams3.do?stts_cd=F015401"
+   },
+   {
+    "name": "국고채 금리 기준",
+    "value": "하루 금리의 1년 단순평균",
+    "basis": "KOSIS 시장금리 표 각주. 국고채에 적용된다는 것은 추론",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://kosis.kr/upsHtml/chap/stabUnitView.do?chId=020716&pubCd=DS&viewPubSe=3&viewSeq=1712&viewGubunHe=H"
+   }
+  ]
+ }
+]

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>신혼부부·청년 가구 주거지원 이용 동향 (가상 데이터)</title>
+<style>
+:root{--bg:#eeefef;--tile:#fafafa;--ink:#212325;--sub:#54585c;--line:#cfd2d4;--track:#e0e2e3;--bar:#858a8e;--ctx:#b4b8bb;--accent:#983515;--on:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+.in{max-width:1160px;margin:0 auto;padding:0 24px}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:18px;font-weight:600;line-height:1.4}
+.n{white-space:nowrap}
+.s{color:var(--sub);font-size:14px}
+button,select{font:inherit;color:inherit;min-height:40px;border-radius:4px;border:1px solid var(--bar);background:var(--tile);cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header{padding:24px 0 12px}
+header .in{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+.state{position:sticky;top:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--ink)}
+.state .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.state p{line-height:1.4}
+.state b{font-weight:600;color:var(--accent)}
+.state span:not(:last-child)::after{content:"/";color:var(--sub);margin:0 4px 0 8px}
+.state button{flex:none;padding:0 12px;font-size:14px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px;padding:32px 0 24px}
+.rate{font-size:80px;font-weight:600;line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.rate small{font-size:36px;font-weight:500;letter-spacing:0}
+.kpi{display:flex;gap:32px}
+.kpi div+div{border-left:1px solid var(--line);padding-left:32px}
+.kpi dt{font-size:14px;color:var(--sub)}
+.kpi dd{font-size:18px;font-weight:600;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:16px 40px;padding:16px 0;border-top:1px solid var(--line)}
+.f{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.f>.lb{font-size:14px;color:var(--sub);margin-right:4px}
+.ages{display:flex;flex-wrap:wrap;gap:4px}
+.ages button{padding:0 14px;white-space:nowrap}
+.ages button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on);font-weight:600}
+select{padding:0 8px}
+.mid{display:grid;grid-template-columns:minmax(0,13fr) minmax(0,10fr);gap:40px;padding:24px 0 48px;align-items:start}
+.hd{min-height:76px;margin-bottom:12px}
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:112px;gap:6px}
+.map button{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:10px;border:1px solid var(--line);border-radius:2px;min-width:0;line-height:1.35}
+.map button:hover{border-color:var(--ink)}
+.map .nm{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;white-space:nowrap}
+.map .od{font-size:12px;color:var(--sub);font-weight:400}
+.map .v{font-size:20px;font-weight:600;white-space:nowrap;margin-top:auto}
+.trk{position:relative;display:block;height:14px;margin-top:6px;background:var(--track)}
+.trk i{position:absolute;left:0;top:0;bottom:0;background:var(--bar)}
+.trk u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
+.map button[aria-pressed=true]{border:3px solid var(--accent);padding:8px}
+.map button[aria-pressed=true] .nm{font-weight:600;color:var(--accent)}
+.map button[aria-pressed=true] .trk i{background:var(--accent)}
+.key{margin-top:12px}
+.key i{display:inline-block;width:2px;height:16px;background:var(--ink);vertical-align:-3px;margin:0 6px 0 2px}
+.scr,#chart{position:relative;overflow-x:auto}
+.virtual{margin:16px 0 0;padding:8px 12px;border:2px solid var(--accent);font-size:14px}
+.virtual b{color:var(--accent);margin-right:6px}
+#msg{width:100%;color:var(--accent);font-size:14px;font-weight:600}
+#msg:empty{display:none}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;white-space:nowrap;padding:0 0 0 12px;height:33px;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:8px}
+th:last-child,td:last-child{padding-right:8px}
+thead th{border-bottom:1px solid var(--ink);color:var(--sub);vertical-align:bottom}
+thead button{border:0;background:none;padding:0;font-size:14px;color:var(--sub)}
+thead button:hover{color:var(--ink);text-decoration:underline}
+thead [aria-sort=ascending] button,thead [aria-sort=descending] button{color:var(--ink);font-weight:600}
+tr.on>*{color:var(--accent);font-weight:600;background:var(--tile)}
+tr.end>*{font-weight:600}
+tfoot>tr>*{border-bottom:0;border-top:1px solid var(--ink);font-weight:600}
+.low{display:grid;grid-template-columns:minmax(0,17fr) minmax(0,10fr);gap:40px;padding:24px 0 40px;border-top:1px solid var(--ink);align-items:start}
+.low h2{margin-bottom:4px}
+#chart{margin-top:12px}
+svg{display:block}
+svg text{font-size:13px;fill:var(--sub)}
+.gl{stroke:var(--line);stroke-width:1}
+.ln{fill:none;stroke-linejoin:round}
+.ctx{stroke:var(--ctx);stroke-width:1}
+.nat{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
+.sel{stroke:var(--accent);stroke-width:3}
+svg .tn{fill:var(--ink)}
+svg .ts{fill:var(--accent);font-weight:600}
+footer{border-top:1px solid var(--line);padding:16px 0 40px}
+footer p+p{margin-top:4px}
+@media(max-width:1000px){.mid,.low{grid-template-columns:minmax(0,1fr)}.hd{min-height:0}}
+@media(max-width:600px){
+.in{padding:0 16px}
+header{padding-top:16px}
+.state .in{min-height:64px}
+.state p{font-size:14px}
+.state span:not(:last-child)::after{margin:0 3px}
+.top{padding:24px 0 20px}
+.rate{font-size:68px}
+.kpi{display:block;width:100%}
+.kpi div{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
+.kpi div+div{border-left:0;padding-left:0}
+.f>.lb{width:100%}
+.ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.ages button{padding:0 4px}
+.map{gap:4px;grid-auto-rows:92px}
+.map button{padding:6px}
+.map button[aria-pressed=true]{padding:4px}
+thead th,thead button{white-space:normal;text-align:right}
+thead th:first-child button{text-align:left}
+.map .v{font-size:15px}
+.trk{height:10px}
+th,td{padding-left:10px}
+th:first-child,td:first-child{padding-left:4px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="in"><p class="virtual"><b>가상 데이터</b>지역 이름과 숫자는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p></div>
+<header><div class="in"><h1>신혼부부·청년 가구 주거지원 이용 동향</h1><p class="s">가상 데이터, 연간</p></div></header>
+<div class="state"><div class="in"><p id="state" aria-live="polite"></p><button type="button" id="reset">처음 상태로</button></div></div>
+<main class="in">
+<section class="top" aria-label="핵심 지표">
+<div><p id="rateLb"></p><p class="rate" id="rate"></p><p id="delta"></p></div>
+<dl class="kpi">
+<div><dt>대상 가구</dt><dd id="kHh"></dd></div>
+<div><dt>이용 건수</dt><dd id="kUse"></dd></div>
+<div><dt>이용 중 신혼부부 비중</dt><dd id="kNew"></dd></div>
+</dl>
+</section>
+<div class="filters">
+<div class="f" role="group" aria-labelledby="ageLb"><span class="lb" id="ageLb">가구주 연령대</span><div class="ages" id="ages"></div></div>
+<div class="f"><span class="lb">연도 범위</span><label for="from" class="n">시작</label><select id="from"></select><label for="to" class="n">끝</label><select id="to"></select></div>
+<p id="msg" role="status"></p>
+</div>
+<div class="mid">
+<section aria-labelledby="mapH">
+<div class="hd"><h2 id="mapH">지역별 이용률</h2><p id="mapS"></p></div>
+<div class="map" id="map"></div>
+<p class="s key" id="key"></p>
+</section>
+<section aria-labelledby="tabH">
+<div class="hd"><h2 id="tabH">지역별 가구와 이용 건수</h2><p class="s">열 이름을 누르면 순서가 바뀌고, 격자 칸의 순번도 따라 바뀝니다.</p></div>
+<div class="scr" tabindex="0" role="region" aria-labelledby="tabH"><table>
+<thead><tr id="cols"></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div>
+</section>
+</div>
+<section class="low" aria-labelledby="trH">
+<div><h2 id="trH"></h2><p class="s" id="trS"></p><div id="chart"></div></div>
+<div class="scr" tabindex="0" role="region" aria-label="연도별 수치 표"><table>
+<thead><tr><th scope="col">연도</th><th scope="col">대상 가구</th><th scope="col">이용 건수</th><th scope="col">이용률</th></tr></thead><tbody id="years"></tbody></table></div>
+</section>
+</main>
+<footer><div class="in s">
+<p>이용률은 이용 건수를 대상 가구로 나눈 값이고, 한 가구는 한 해에 1건으로 셉니다. 신혼부부 가구는 청년 가구에서 빼고 따로 셉니다.</p>
+<p>청년기본법의 청년은 19~34세이고 다른 법령·조례가 달리 정할 수 있습니다. 이 화면은 가구주 <span id="ageSpan" class="n"></span>를 청년으로 구분하며, 이 범위를 정한 법령이나 통계 기준은 확인하지 못한 가정입니다(2026-12-24 대조). 사업마다 나이와 신혼 기간이 다릅니다. 격자 칸의 위치에는 뜻이 없습니다.</p>
+<p>실데이터를 넣을 때 참고할 기관: 국토교통부, 통계청(현 국가데이터처). 이 화면의 숫자는 그곳 자료가 아닙니다.</p>
+</div></footer>
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약·문장이 모두 따라온다 =====
+   firstYear : 첫 연도(연간 통계). values는 이 해부터 한 해씩 이어진다. 2년 이상 넣는다
+   ages      : 가구주 연령대 이름 4개
+   regions   : 지역별 {name, cell, values}
+     cell   : 격자에서의 자리 [열 1~5, 행 1~5]. [5,5]는 '전체' 칸이라 비워 둔다
+     values : 해마다 숫자 16개. 연령대 순서로 [청년 가구, 신혼부부 가구, 청년 이용, 신혼부부 이용]을 네 번 적는다
+              단위는 가구와 건. 이용은 가구 수보다 많을 수 없다(한 가구는 한 해 1건)
+   '전체'는 적지 않는다. 화면이 지역을 더해서 만든다. 값은 모두 지어낸 것이다. */
+const DATA={
+firstYear:2018,
+ages:['19~24세','25~29세','30~34세','35~39세'],
+regions:[
+ {"name":"가온","cell":[1,1],"values":[[4678,39,753,9,6676,870,1784,275,4769,2148,1100,737,3341,1666,546,425],[4564,37,796,9,6633,845,2005,284,4817,2105,1222,766,3377,1632,610,460],[4572,37,827,9,6724,837,2047,286,4894,2074,1290,782,3438,1610,627,460],[4578,36,844,10,6795,825,2084,286,4919,2021,1314,770,3476,1577,652,486],[4532,35,838,9,6820,808,2227,296,5015,1998,1366,756,3463,1521,661,455],[4436,33,831,9,6757,781,2140,285,5018,1937,1432,753,3563,1515,709,465],[4433,33,813,8,6807,767,2131,277,5109,1910,1408,759,3582,1474,675,453],[4397,32,805,8,6842,752,2135,266,5160,1868,1381,741,3591,1429,689,422]]},
+ {"name":"나루","cell":[2,1],"values":[[1027,7,125,1,1493,166,299,38,1110,408,191,103,781,316,97,61],[994,7,119,1,1476,160,310,38,1109,396,201,99,774,304,94,59],[975,7,122,1,1467,156,311,38,1105,384,195,97,775,295,96,60],[947,6,113,1,1444,150,288,35,1097,370,194,94,765,283,96,56],[916,6,110,1,1420,144,288,33,1081,354,185,88,760,273,93,53],[899,6,109,1,1386,137,278,33,1063,338,193,85,756,263,95,50],[877,6,107,1,1364,132,287,31,1055,325,184,84,747,252,93,51],[850,5,101,1,1369,129,267,28,1047,313,180,75,748,245,88,46]]},
+ {"name":"다솔","cell":[3,1],"values":[[975,7,114,1,1418,158,283,36,1059,389,181,95,745,301,89,56],[941,7,120,1,1389,151,287,37,1053,376,192,98,744,292,94,59],[922,6,119,1,1394,148,305,36,1048,364,195,98,732,279,100,57],[905,6,122,1,1367,142,308,35,1046,353,196,99,735,272,99,59],[883,6,122,1,1348,137,317,37,1035,339,215,99,732,263,105,59],[865,6,133,1,1333,132,337,38,1026,326,225,102,722,252,112,61],[847,5,135,1,1313,127,369,40,1007,310,238,107,724,245,117,64],[816,5,134,1,1308,123,357,39,1018,304,240,107,716,234,123,62]]},
+ {"name":"라온","cell":[4,1],"values":[[442,5,84,1,604,121,197,46,358,296,97,119,245,231,49,73],[438,5,88,1,601,117,198,44,362,288,106,116,247,224,49,72],[428,5,86,1,605,115,202,45,369,282,111,121,248,215,50,69],[425,5,90,1,592,110,216,44,367,270,116,118,251,209,55,73],[419,5,91,1,601,108,215,46,373,264,116,117,256,205,56,72],[412,4,94,1,589,103,221,45,374,255,119,119,257,197,57,72],[406,4,95,1,589,101,223,45,381,249,129,116,259,191,60,69],[397,4,95,1,583,97,237,45,384,242,140,124,264,187,65,72]]},
+ {"name":"마루","cell":[1,2],"values":[[1314,11,131,1,1902,248,313,46,1351,608,187,124,937,467,94,75],[1271,10,129,1,1865,237,320,46,1346,588,196,122,934,452,96,75],[1245,10,136,1,1838,229,342,47,1342,569,208,130,932,436,105,79],[1214,10,128,1,1837,223,343,47,1335,549,211,121,936,424,104,74],[1193,9,132,1,1787,212,330,45,1322,527,212,123,930,409,107,75],[1170,9,131,1,1784,206,338,44,1316,508,208,119,927,394,105,70],[1147,8,136,1,1774,200,341,45,1299,486,224,116,912,375,109,71],[1119,8,131,1,1725,190,341,41,1296,469,221,113,913,363,106,66]]},
+ {"name":"버들","cell":[2,2],"values":[[1336,9,140,1,1968,207,348,41,1478,506,229,110,1043,392,109,66],[1313,9,129,1,1988,204,342,39,1492,497,213,100,1051,384,109,62],[1319,9,132,1,1964,197,333,38,1530,495,222,101,1061,376,107,59],[1301,8,131,1,2002,196,333,38,1527,480,229,101,1083,373,114,63],[1301,8,125,1,1989,190,328,35,1549,473,221,93,1094,366,106,55],[1304,8,122,1,2027,189,338,34,1581,469,219,96,1099,357,108,57],[1285,8,117,1,2042,186,333,34,1581,455,218,88,1113,350,106,53],[1282,8,118,1,2025,180,312,32,1593,445,216,87,1125,344,107,51]]},
+ {"name":"새별","cell":[3,2],"values":[[1278,9,178,2,1881,198,451,53,1425,488,289,143,992,373,139,83],[1246,8,182,2,1841,189,455,52,1400,466,304,143,991,362,146,83],[1216,8,181,2,1847,185,464,55,1401,453,312,145,987,350,149,83],[1192,8,172,2,1829,179,460,51,1392,438,303,136,980,338,147,82],[1165,7,173,1,1788,171,461,51,1395,426,304,139,976,326,148,82],[1144,7,167,1,1782,167,445,47,1382,410,298,129,978,318,151,76],[1112,7,165,1,1765,161,462,48,1375,396,300,129,971,306,148,76],[1091,6,159,1,1736,154,435,44,1377,385,300,121,975,298,151,70]]},
+ {"name":"아름","cell":[4,2],"values":[[10715,66,1521,13,15713,1459,3839,390,12369,3642,2631,1077,8796,2832,1300,652],[10454,63,1618,14,15673,1423,4041,415,12217,3502,2700,1149,8600,2695,1340,671],[10220,60,1703,14,15441,1370,4361,444,12210,3406,3015,1206,8616,2626,1466,695],[9977,58,1744,14,15198,1318,4434,442,12176,3305,3197,1205,8641,2561,1524,744],[9817,56,1774,14,15211,1288,4643,443,12003,3168,3107,1194,8441,2431,1579,715],[9607,53,1784,14,14877,1230,4780,445,11866,3045,3346,1192,8472,2370,1660,745],[9325,51,1944,14,14940,1205,5221,483,11837,2951,3555,1251,8402,2283,1785,754],[9176,49,1911,14,14650,1153,5183,473,11807,2859,3521,1274,8383,2211,1814,775]]},
+ {"name":"이든","cell":[1,3],"values":[[2041,13,245,2,2999,297,608,70,2322,738,410,180,1631,568,204,108],[1996,13,250,2,3028,293,656,71,2300,711,441,197,1624,550,214,113],[1961,12,287,2,2962,280,698,79,2305,694,492,207,1633,538,236,123],[1930,12,294,2,2959,273,745,79,2300,673,513,218,1619,518,259,129],[1903,11,298,3,2928,264,808,82,2320,660,538,216,1642,510,267,133],[1881,11,309,3,2908,256,845,81,2279,630,550,219,1618,488,283,132],[1845,11,319,3,2877,247,857,82,2286,614,586,229,1612,472,283,137],[1807,10,331,3,2875,241,862,87,2280,594,609,221,1635,465,311,135]]},
+ {"name":"자람","cell":[2,3],"values":[[2374,18,217,2,3441,404,536,71,2527,996,339,190,1784,775,168,115],[2341,18,219,2,3445,396,558,70,2516,963,347,194,1776,749,177,113],[2300,17,233,2,3417,383,604,75,2560,952,382,197,1781,728,191,121],[2265,16,242,2,3419,375,627,75,2554,922,408,205,1794,712,198,125],[2250,16,258,2,3430,367,656,79,2561,897,418,216,1809,696,212,128],[2224,15,269,3,3421,357,721,86,2611,887,454,230,1846,689,237,135],[2190,15,301,3,3433,350,821,91,2617,862,518,247,1833,662,267,148],[2151,14,333,3,3400,337,866,100,2617,835,573,266,1840,644,285,161]]},
+ {"name":"초롱","cell":[4,3],"values":[[1222,9,138,1,1782,209,349,48,1306,515,215,121,919,399,106,74],[1211,9,146,2,1798,207,370,48,1314,503,231,125,923,389,117,78],[1213,9,149,2,1794,201,369,47,1342,499,237,125,942,385,117,76],[1200,9,150,1,1835,201,388,49,1356,489,254,128,968,384,125,79],[1214,9,150,1,1828,196,367,45,1390,487,249,120,974,375,121,74],[1211,8,151,1,1869,195,402,47,1412,480,253,124,997,372,129,76],[1209,8,145,1,1872,191,373,44,1429,471,248,115,999,361,122,70],[1192,8,139,1,1897,188,366,43,1456,465,244,113,1025,358,125,66]]},
+ {"name":"카람","cell":[5,3],"values":[[2477,18,227,2,3615,402,553,73,2703,994,375,188,1882,761,176,111],[2461,17,239,2,3573,389,582,75,2719,971,381,202,1926,757,193,121],[2421,17,229,2,3645,387,603,72,2723,946,377,192,1917,731,189,112],[2412,16,245,2,3578,371,621,71,2769,934,400,199,1935,716,195,117],[2376,16,244,2,3604,365,636,73,2777,910,413,196,1947,699,211,119],[2321,15,237,2,3646,361,632,70,2779,883,411,190,1951,680,211,110],[2292,15,230,2,3647,352,645,70,2775,856,418,187,1963,663,207,107],[2281,14,232,2,3587,337,643,67,2806,839,438,182,1992,652,219,112]]},
+ {"name":"타래","cell":[1,4],"values":[[18462,161,2270,28,26330,3604,5544,847,18607,8938,3471,2348,12931,6894,1657,1372],[18147,155,2345,28,26490,3542,5967,879,18638,8681,3585,2380,13025,6725,1743,1428],[17865,150,2630,30,26332,3439,6379,933,18751,8466,3994,2527,13060,6529,1890,1545],[17871,146,2750,30,26165,3336,6549,993,18732,8196,4099,2591,13170,6374,2086,1530],[17428,140,2876,32,26391,3283,7515,1014,19027,8064,4442,2749,13266,6212,2217,1615],[17274,135,3017,34,26162,3174,7826,1101,19216,7887,4925,2854,13343,6044,2400,1701],[17073,131,3268,34,26081,3085,8423,1134,19110,7592,5220,2978,13362,5853,2641,1757],[16867,126,3311,35,25849,2979,8581,1185,19442,7473,5526,3192,13524,5726,2777,1917]]},
+ {"name":"파랑","cell":[2,4],"values":[[2126,14,214,2,3202,317,574,63,2439,775,367,164,1730,603,182,101],[2123,14,228,2,3206,310,571,65,2465,762,378,172,1756,595,198,106],[2142,13,236,2,3254,308,616,64,2500,752,400,172,1786,588,204,103],[2146,13,239,2,3230,298,622,64,2561,749,419,170,1810,579,211,102],[2145,13,242,2,3283,296,644,65,2585,735,428,180,1838,571,214,110],[2140,13,267,2,3288,289,683,68,2613,722,471,181,1833,553,235,111],[2106,12,251,2,3319,285,668,65,2640,708,453,178,1864,546,229,104],[2119,12,256,2,3344,280,711,64,2683,699,479,184,1901,540,246,105]]},
+ {"name":"하늘","cell":[4,4],"values":[[4749,31,725,7,7021,694,1820,201,5383,1711,1238,545,3819,1330,600,334],[4676,30,820,7,7004,677,2107,227,5472,1693,1376,610,3863,1308,668,367],[4617,29,897,8,7051,666,2345,252,5422,1631,1546,641,3855,1269,786,385],[4635,28,949,8,7010,647,2421,255,5472,1601,1651,692,3894,1246,820,420],[4557,27,986,8,7152,645,2687,282,5520,1570,1781,705,3959,1230,880,445],[4522,27,1085,9,7054,621,2914,297,5584,1543,2021,762,3982,1201,1022,461],[4479,26,1205,10,7066,607,3232,302,5646,1515,2137,848,4009,1174,1124,499],[4472,25,1258,10,7126,597,3420,322,5674,1478,2425,903,4033,1146,1188,549]]},
+ {"name":"햇살","cell":[5,4],"values":[[2866,23,344,4,4168,516,818,115,3017,1272,530,320,2115,985,263,182],[2866,22,341,4,4212,510,878,119,3078,1260,533,312,2146,969,273,193],[2842,22,362,4,4214,498,898,121,3077,1222,545,320,2157,945,269,191],[2848,21,354,4,4222,488,873,117,3111,1199,575,314,2203,935,286,188],[2819,21,350,4,4225,476,903,114,3156,1180,592,304,2211,910,282,190],[2793,20,362,4,4287,472,969,122,3204,1161,618,310,2239,892,304,185],[2800,20,364,4,4265,458,934,110,3248,1141,597,302,2269,875,296,184],[2748,19,349,3,4348,454,942,113,3282,1117,614,296,2319,866,303,186]]},
+ {"name":"해솔","cell":[1,5],"values":[[2544,17,283,3,3755,371,699,80,2884,917,457,207,2053,715,227,127],[2514,16,297,3,3717,359,740,79,2891,894,496,213,2031,688,247,126],[2459,15,288,2,3690,349,740,80,2882,867,515,212,2038,671,245,126],[2359,14,309,3,3630,335,764,82,2811,823,525,220,2019,646,262,136],[2342,14,300,3,3597,324,802,81,2789,793,519,206,1970,612,267,127],[2261,13,293,2,3571,314,820,82,2764,764,530,213,1982,598,266,130],[2196,13,301,2,3512,302,790,80,2764,742,545,211,1963,575,275,128],[2160,12,291,2,3436,288,814,76,2732,712,544,201,1933,549,271,120]]}
+]
+};
+/* DATA 끝 */
+(function(){
+'use strict';
+const Y0=DATA.firstYear,NY=DATA.regions[0].values.length,ALL='전체',AGES=['전체 연령'].concat(DATA.ages);
+const POS=Object.fromEntries(DATA.regions.map(r=>[r.name,r.cell])),VAL=Object.fromEntries(DATA.regions.map(r=>[r.name,r.values])),REG=Object.keys(POS);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COLS=[['name','지역'],['young','청년 가구'],['newly','신혼부부 가구'],['use','이용 건수'],['rate','이용률']];
+const init=()=>({reg:ALL,age:0,from:Y0,to:Y0+NY-1,key:'rate',dir:-1,msg:''});
+let S=init();
+const $=id=>document.getElementById(id),nf=n=>n.toLocaleString('ko-KR');
+/* 비율은 0.1% 단위 정수로 다룬다. 가구가 0이면 null */
+const per=(a,b)=>b>0?Math.round(a*1000/b):null;
+const pc=v=>v==null?'—':(v/10).toFixed(1)+'%';
+const N=t=>'<span class="n">'+t+'</span>';
+function agg(reg,year,age){
+  const o={name:reg,young:0,newly:0,uy:0,un:0};
+  for(const r of reg===ALL?REG:[reg]){const d=VAL[r][year-Y0];
+    for(let k=0;k<4;k++)if(!age||age===k+1){o.young+=d[k*4];o.newly+=d[k*4+1];o.uy+=d[k*4+2];o.un+=d[k*4+3]}}
+  o.hh=o.young+o.newly;o.use=o.uy+o.un;o.rate=per(o.use,o.hh);o.share=per(o.un,o.use);return o}
+const cmp=(a,b)=>{const k=S.key;
+  if(k==='name')return a.name.localeCompare(b.name,'ko')*S.dir;
+  const x=a[k]==null?-1:a[k],y=b[k]==null?-1:b[k];return (x-y)*S.dir||a.name.localeCompare(b.name,'ko')};
+const ordName=()=>S.key==='name'?(S.dir>0?'지역 가나다순':'지역 가나다 역순'):COLS.find(c=>c[0]===S.key)[1]+(S.dir<0?(S.key==='rate'?' 높은 순':' 많은 순'):(S.key==='rate'?' 낮은 순':' 적은 순'));
+function nice(x){const p=Math.pow(10,Math.floor(Math.log10(x)));for(const m of [1,2,5,10])if(m*p>=x*.999999)return m*p}
+
+function build(){
+  $('ageSpan').textContent=DATA.ages[0].match(/\d+/)[0]+'~'+DATA.ages.at(-1).match(/\d+/g).pop()+'세';
+  $('ages').innerHTML=AGES.map((a,i)=>`<button type="button" data-age="${i}">${esc(a)}</button>`).join('');
+  for(const id of ['from','to'])$(id).innerHTML=Array.from({length:NY},(_,i)=>`<option value="${Y0+i}">${Y0+i}년</option>`).join('');
+  $('map').innerHTML=[...REG,ALL].map(r=>{const p=POS[r];
+    return `<button type="button" data-reg="${esc(r)}" style="grid-area:${p?p[1]+'/'+p[0]:'5/5'}"><span class="nm"><span>${esc(r)}</span><span class="od"></span></span><span class="v"></span><span class="trk"><i></i><u></u></span></button>`}).join('');
+  $('cols').innerHTML=COLS.map(c=>`<th scope="col" data-col="${c[0]}"><button type="button" data-key="${c[0]}">${c[1]}<span class="ar" aria-hidden="true"></span></button></th>`).join('');
+  $('ages').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.age=+b.dataset.age;draw()}});
+  $('map').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const r=b.dataset.reg;S.reg=S.reg===r?ALL:r;draw()}});
+  $('cols').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.key;
+    if(S.key===k)S.dir=-S.dir;else{S.key=k;S.dir=k==='name'?1:-1}draw()});
+  /* 선을 그리려면 두 해가 필요하다. 겹치면 반대쪽 끝을 한 해 민다 */
+  $('from').addEventListener('change',e=>{const v=+e.target.value;S.msg='';S.from=Math.min(v,Y0+NY-2);if(S.from<v)S.msg=`추이를 그리려면 두 해가 필요해 시작을 ${S.from}년으로 바꿨습니다.`;if(S.to<=S.from){S.to=S.from+1;S.msg+=(S.msg?' ':'')+`시작이 끝보다 앞서야 해서 끝을 ${S.to}년으로 옮겼습니다.`}draw()});
+  $('to').addEventListener('change',e=>{const v=+e.target.value;S.msg='';S.to=Math.max(v,Y0+1);if(S.to>v)S.msg=`추이를 그리려면 두 해가 필요해 끝을 ${S.to}년으로 바꿨습니다.`;if(S.from>=S.to){S.from=S.to-1;S.msg+=(S.msg?' ':'')+`시작이 끝보다 앞서야 해서 시작을 ${S.from}년으로 옮겼습니다.`}draw()});
+  $('reset').addEventListener('click',()=>{S=init();draw()});
+  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(chart,80)});
+}
+function draw(){
+  const cur=agg(S.reg,S.to,S.age),old=agg(S.reg,S.from,S.age),nat=agg(ALL,S.to,S.age);
+  const list=REG.map(r=>agg(r,S.to,S.age)).sort(cmp),ord=new Map(list.map((x,i)=>[x.name,i+1]));
+  $('msg').textContent=S.msg;
+  $('state').innerHTML=[`<b>${esc(S.reg)}</b>`,esc(AGES[S.age]),`${S.from}~${S.to}년`,ordName()].map(N).join(' ');
+  $('rateLb').innerHTML=N(`${S.to}년 ${esc(S.reg)}`)+' 주거지원 이용률';
+  $('rate').innerHTML=cur.rate==null?'—':(cur.rate/10).toFixed(1)+'<small>%</small>';
+  let d='';
+  if(cur.rate!=null&&old.rate!=null){const x=cur.rate-old.rate,m=(Math.abs(x)/10).toFixed(1)+'%p';
+    d=N(`${S.from}년 ${pc(old.rate)}`)+(x?`에서 ${N(m)} ${x>0?'올랐습니다':'내렸습니다'}.`:'와 같습니다.')}
+  if(S.reg!==ALL)d+=` ${N(ordName())}으로 ${N(REG.length+'곳 중 '+ord.get(S.reg)+'번째')}입니다.`;
+  $('delta').innerHTML=d;
+  $('kHh').textContent=nf(cur.hh)+'가구';$('kUse').textContent=nf(cur.use)+'건';$('kNew').textContent=pc(cur.share);
+  document.querySelectorAll('#ages button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.age===S.age));
+  $('from').value=S.from;$('to').value=S.to;
+
+  const has=list.filter(x=>x.rate!=null),mx=Math.max(...has.map(x=>x.rate)),mn=Math.min(...has.map(x=>x.rate)); /* 가구가 있는 지역만 */
+  const end=has.length?Math.ceil(mx/50)*50||50:50,by=v=>has.filter(x=>x.rate===v).map(x=>esc(x.name)).join('·');
+  $('mapS').innerHTML=!has.length?'이 연령대에는 가구가 없습니다.':mx===mn?`모든 지역이 ${N(pc(mx))}로 같습니다.`:`${by(mx)} ${N(pc(mx))}로 가장 높고 ${by(mn)} ${N(pc(mn))}로 가장 낮습니다.`;
+  document.querySelectorAll('#map button').forEach(b=>{const r=b.dataset.reg,x=r===ALL?nat:list[ord.get(r)-1],w=v=>(v==null?0:v/end*100).toFixed(2)+'%';
+    b.setAttribute('aria-pressed',r===S.reg);
+    b.setAttribute('aria-label',`${r} 이용률 ${pc(x.rate)}${r===ALL?'':', '+ordName()+' '+ord.get(r)+'번째'}`);
+    b.querySelector('.od').textContent=r===ALL?'':ord.get(r);b.querySelector('.v').textContent=pc(x.rate);
+    b.querySelector('i').style.width=w(x.rate);b.querySelector('u').style.left=w(nat.rate)});
+  $('key').innerHTML=`<i></i>세로선은 ${N('전체 '+pc(nat.rate))}, 막대 전체 길이는 ${N(end/10+'%')}입니다. 이름 옆 숫자는 ${N(ordName())}으로 매긴 순번입니다.`;
+
+  document.querySelectorAll('#cols th').forEach(h=>{const on=h.dataset.col===S.key;
+    h.setAttribute('aria-sort',on?(S.dir>0?'ascending':'descending'):'none');h.querySelector('.ar').textContent=on?(S.dir>0?' ▲':' ▼'):''});
+  const row=(x,h)=>`<${h} scope="row">${esc(x.name)}</${h}><td>${nf(x.young)}</td><td>${nf(x.newly)}</td><td>${nf(x.use)}</td><td>${pc(x.rate)}</td>`;
+  $('rows').innerHTML=list.map(x=>`<tr${x.name===S.reg?' class="on"':''}>${row(x,'th')}</tr>`).join('');
+  $('foot').innerHTML=`<tr${S.reg===ALL?' class="on"':''}>${row(nat,'th')}</tr>`;
+
+  $('trH').innerHTML=`${esc(S.reg)} 이용률 추이 ${N(S.from+'~'+S.to+'년')}`;
+  $('trS').textContent=S.reg===ALL?'굵은 선이 전체, 옅은 선은 '+REG.length+'개 지역입니다.':`굵은 선이 ${S.reg}, 점선이 전체, 옅은 선은 나머지 지역입니다.`;
+  let h='';for(let y=S.from;y<=S.to;y++){const x=agg(S.reg,y,S.age);h+=`<tr${y===S.to?' class="end"':''}><th scope="row">${y}년</th><td>${nf(x.hh)}</td><td>${nf(x.use)}</td><td>${pc(x.rate)}</td></tr>`}
+  $('years').innerHTML=h;
+  chart();
+}
+function chart(){
+  const W=Math.max(280,$('chart').clientWidth||640),H=W<500?280:340,L=40,R=88,T=14,B=30,n=S.to-S.from+1;
+  const ser=r=>Array.from({length:n},(_,i)=>agg(r,S.from+i,S.age).rate);
+  const all=[...REG,ALL].map(r=>[r,ser(r)]),vs=all.flatMap(a=>a[1]).filter(v=>v!=null);
+  if(!vs.length){$('chart').innerHTML='<p class="s">그릴 값이 없습니다.</p>';return}
+  const lo0=Math.min(...vs),hi0=Math.max(...vs),st=Math.max(10,nice((hi0-lo0||10)/5)),lo=Math.floor(lo0/st)*st,hi=Math.max(lo+st,Math.ceil(hi0/st)*st);
+  const X=i=>L+(W-L-R)*i/(n-1),Yy=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const path=s=>{let d='',pen=0;s.forEach((v,i)=>{if(v==null){pen=0;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Yy(v).toFixed(1);pen=1});return d};
+  let g='';
+  for(let v=lo;v<=hi;v+=st)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Yy(v).toFixed(1)}" y2="${Yy(v).toFixed(1)}"/><text x="${L-6}" y="${(Yy(v)+4.5).toFixed(1)}" text-anchor="end">${v/10}%</text>`;
+  const k=Math.ceil(44/((W-L-R)/(n-1)));
+  for(let i=n-1;i>=0;i-=k)g+=`<text class="yr" x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${S.from+i}</text>`;
+  const line=(r,s,c)=>`<path class="ln ${c}" data-r="${esc(r)}" d="${path(s)}"><title>${esc(r)} ${S.to}년 ${pc(s[n-1])}</title></path>`;
+  const m=new Map(all);
+  for(const [r,s] of all)if(r!==S.reg&&r!==ALL)g+=line(r,s,'ctx');
+  if(S.reg!==ALL)g+=line(ALL,m.get(ALL),'nat');
+  g+=line(S.reg,m.get(S.reg),'sel');
+  const lab=[[S.reg,'ts']];if(S.reg!==ALL)lab.push([ALL,'tn']);
+  const p=lab.map(([r,c])=>({r,c,v:m.get(r)[n-1]})).filter(o=>o.v!=null).map(o=>({...o,y:Yy(o.v)}));
+  if(p.length===2&&Math.abs(p[0].y-p[1].y)<18){const up=p[0].v>=p[1].v?0:1,c=Math.min(Math.max((p[0].y+p[1].y)/2,T+9),H-B-9);p[up].y=c-9;p[1-up].y=c+9}
+  for(const o of p)g+=`<text class="${o.c}" x="${W-R+8}" y="${(o.y+4.5).toFixed(1)}">${esc(o.r)} ${pc(o.v)}</text>`;
+  $('chart').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(S.reg)} 이용률 ${S.from}년 ${pc(m.get(S.reg)[0])}, ${S.to}년 ${pc(m.get(S.reg)[n-1])}">${g}</svg>`;
+}
+build();draw();
+})();
+</script>
+</body>
+</html>

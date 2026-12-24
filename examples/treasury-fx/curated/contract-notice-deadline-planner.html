@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>계약 갱신·해지 통지 기한 역산 도구</title>
+<style>
+:root{
+  --paper:#E9E6DE; --sheet:#F4F2EC; --field:#FCFBF8; --ink:#23252A; --sub:#55534B; --line:#C9C4B8; --edge:#8A857A;
+  --accent:#1F3F66; --bad:#9B2C22; --rest:#77736A;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 var(--font);word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto;padding:24px 32px 56px}
+h1,h2,p,ol,fieldset,dl,dd{margin:0;padding:0}
+.n{white-space:nowrap}
+.vdata{margin:0 0 16px;padding:8px 12px;border:2px solid var(--accent);background:var(--sheet);font-size:14px}
+.vdata b{margin-right:8px;color:var(--accent)}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1{font-size:18px;font-weight:600;line-height:1.4}
+.top p{font-size:14px;color:var(--sub)}
+h2{font-size:16px;font-weight:600;line-height:1.4}
+.desk{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"hero panel" "rule panel";grid-template-rows:auto 1fr;gap:0 40px;padding-top:28px}
+.hero{grid-area:hero;padding-bottom:28px}
+.lead{font-size:34px;line-height:1.35;font-weight:500;margin-top:8px}
+.lead u{text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:7px}
+.big{font-size:104px;line-height:1.1;font-weight:500;color:var(--accent);white-space:nowrap;margin-top:8px}
+.big.txt{font-size:40px;line-height:1.5}
+.why{max-width:38em;margin-top:8px}
+.miss{margin-top:12px;padding-left:12px;border-left:3px solid var(--bad);color:var(--bad)}
+.rule{grid-area:rule;border-top:1px solid var(--line);padding-top:16px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.wide{grid-column:1/-1}
+label.t,legend{display:block;font-size:14px;color:var(--sub);padding:0;margin-bottom:4px}
+input[type=text],input[type=date],select{width:100%;min-width:0;height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:3px;padding:0 10px;font-variant-numeric:tabular-nums}
+select{text-overflow:ellipsis}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+.err{color:var(--bad);font-size:14px;min-height:0}
+button{font:inherit;color:var(--ink)}
+.btn{min-height:44px;padding:0 14px;background:none;border:1px solid var(--edge);border-radius:3px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn:active{background:var(--line)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pair{display:flex;gap:8px}.pair input{flex:1 1 0}
+.hint{font-size:14px;color:var(--sub);margin-top:4px}
+.panel{grid-area:panel;background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--accent);padding:16px 20px 20px;align-self:start}
+.panel .fields{margin-top:12px}
+fieldset{border:0;min-width:0}
+.opts{display:flex;flex-wrap:wrap;gap:0 20px}
+.opt{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+.opt input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
+.sum{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:12px 0;padding:10px 0}
+.sum b{font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.time{margin-top:32px;border-top:2px solid var(--ink);padding-top:16px}
+.head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+.key li{display:flex;align-items:center;gap:8px}
+.tag{display:inline-block;font-size:14px;line-height:1.5;white-space:nowrap;padding:1px 7px;border:1px solid var(--rest);border-radius:2px;color:var(--sub)}
+.tag.late{background:var(--bad);border-color:var(--bad);color:var(--field)}
+.tag.d7{border:2px solid var(--bad);padding:0 6px;color:var(--bad);font-weight:600}
+.tag.d30{border-color:var(--accent);color:var(--accent);font-weight:600}
+.tag.err2{border-style:dashed;border-color:var(--bad);color:var(--bad)}
+.tag.sent{border-color:transparent;padding-left:0}
+.row,.axis{display:grid;grid-template-columns:minmax(0,220px) 150px 104px minmax(0,1fr);column-gap:16px}
+.axis{margin-top:12px;font-size:14px;color:var(--sub);align-items:end}
+.axis svg,.row svg{display:block;width:100%;overflow:hidden}
+.axis svg{height:44px}.row svg{height:64px}
+#rows{list-style:none}
+.row{position:relative;border-top:1px solid var(--line);align-items:center;min-height:64px}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row:hover,.row.on{background:var(--sheet)}
+.row.on .who{border-left:4px solid var(--accent);padding-left:8px}
+.who{padding:8px 0 8px 12px;min-width:0}
+.pick{background:none;border:0;padding:0;font-weight:600;text-align:left;cursor:pointer;display:block;max-width:100%;overflow-wrap:anywhere}
+.pick::after{content:"";position:absolute;inset:0}
+.pick:focus-visible{outline:none}.pick:focus-visible::after{outline:3px solid var(--accent);outline-offset:-3px}
+.meta{font-size:13px;line-height:1.5;color:var(--sub)}
+.due{white-space:nowrap}.due b{font-weight:600}
+.stat b{display:block;font-weight:600;font-size:17px;line-height:1.3;white-space:nowrap}
+.gl{stroke:var(--line);stroke-width:1}.base{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+.wait{stroke:var(--edge);stroke-width:2}
+.bar{fill:var(--rest)}.bar.late{fill:none;stroke:var(--bad);stroke-width:2}.bar.d7{fill:var(--bad)}.bar.d30{fill:var(--accent)}.bar.sent{fill:var(--line)}
+.cut{stroke:var(--ink);stroke-width:3}
+.axis text{font-size:13px;fill:var(--sub);font-family:var(--font)}.axis text.b{fill:var(--ink);font-weight:600}
+.empty{padding:24px 12px;border-top:1px solid var(--line)}
+.notes{margin-top:28px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 16px;font-size:14px;max-width:920px}
+.notes dt{font-weight:600}.notes dd{color:var(--sub)}
+@media (max-width:860px){
+  main{padding:16px 16px 40px}
+  .desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "panel" "rule";grid-template-rows:none;padding-top:20px}
+  .hero{padding-bottom:20px}.rule{margin-top:20px}
+  .lead{font-size:24px}.big{font-size:76px}.big.txt{font-size:28px}
+  .panel{padding:14px 14px 16px}
+  .axis{grid-template-columns:minmax(0,1fr)}.axis span{display:none}
+  .row{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}
+  .who{grid-column:1;grid-row:1}.stat{grid-column:2;grid-row:1/3;text-align:right;padding-right:8px}
+  .due{grid-column:1;grid-row:2;padding-left:12px}
+  .row svg{grid-column:1/-1;height:40px}
+  .notes{grid-template-columns:minmax(0,1fr);gap:0}.notes dd{margin-bottom:10px}
+}
+@media (min-width:861px) and (max-width:1060px){.panel .fields{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="vdata"><b>가상 데이터</b>계약 7건은 모두 지어낸 예시입니다.</p>
+<header class="top">
+  <h1>계약 갱신·해지 통지 기한 역산 도구</h1>
+  <p>입력한 내용은 저장하지 않습니다.</p>
+</header>
+
+<div class="desk">
+  <section class="hero" aria-labelledby="heroH">
+    <div class="opts" style="align-items:center"><h2 id="heroH">가장 임박한 통지 마감</h2><span class="tag" id="heroT"></span></div>
+    <p class="lead" id="lead"></p>
+    <p class="big" id="big"></p>
+    <p class="why" id="why"></p>
+    <p class="miss" id="miss" hidden></p>
+    <p class="miss" id="skip" hidden></p>
+    <p class="miss" id="unk" hidden></p>
+  </section>
+
+  <section class="panel" aria-labelledby="panelH">
+    <h2 id="panelH" tabindex="-1">계약 입력</h2>
+    <div class="fields" id="form">
+      <div class="wide"><label class="t" for="sel">고칠 계약</label><select id="sel"></select></div>
+      <div class="wide"><label class="t" for="name">계약명</label><input type="text" id="name" maxlength="40" autocomplete="off"></div>
+      <div><label class="t" for="end">만료일</label><input type="date" id="end" min="2000-01-01" max="2099-12-31" aria-describedby="endE"><p class="err" id="endE"></p></div>
+      <div><label class="t" for="days">통지기간(만료 며칠 전)</label><input type="text" inputmode="numeric" id="days" maxlength="6" autocomplete="off" aria-describedby="daysE"><p class="err" id="daysE"></p></div>
+      <label class="opt wide"><input type="checkbox" id="auto">통지가 없으면 자동갱신되는 계약</label>
+    </div>
+    <p class="sum" id="sum" role="status"></p>
+    <div id="work">
+      <fieldset><legend>어떻게 할 계약인가요</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="plan" value="none" id="pNone">미정</label>
+          <label class="opt"><input type="radio" name="plan" value="renew" id="pRenew">갱신</label>
+          <label class="opt"><input type="radio" name="plan" value="stop" id="pStop">해지</label>
+        </div>
+      </fieldset>
+      <fieldset id="todo"></fieldset>
+    </div>
+    <div class="act">
+      <button type="button" class="btn" id="add">계약 추가</button>
+      <button type="button" class="btn" id="del">이 계약 삭제</button>
+      <button type="button" class="btn" id="undo" hidden>삭제 취소</button>
+      <button type="button" class="btn" id="reset">샘플로 되돌리기</button>
+    </div>
+  </section>
+
+  <section class="rule" aria-labelledby="ruleH">
+    <h2 id="ruleH">계산 기준</h2>
+    <div class="fields" style="margin-top:8px">
+      <div class="wide"><label class="t" for="base">기준일(D-day를 세는 날)</label>
+        <div class="pair"><input type="date" id="base" min="2000-01-01" max="2099-12-31" aria-describedby="baseN"><button type="button" class="btn" id="today">오늘로</button></div>
+        <p class="hint" id="baseN"></p></div>
+      <div><label class="t" for="mode">역산 방식</label><select id="mode"><option value="full">해당일 전날 24시까지(기본)</option><option value="plain">해당일 당일까지</option></select></div>
+      <div><label class="t" for="wk">토·일·공휴일 마감</label><select id="wk"><option value="keep">날짜 유지, 표시만</option><option value="biz">직전 영업일로 당김</option></select></div>
+    </div>
+  </section>
+</div>
+
+<section class="time" aria-labelledby="timeH">
+  <div class="head"><h2 id="timeH">계약별 일정, 마감 임박 순</h2></div>
+  <ul class="key" id="key" aria-label="상태별 계약 수"></ul>
+  <p class="hint">굵은 막대는 통지 마감일부터 만료일까지입니다. 기준일 점선이 막대 안에 들어오면 마감이 지난 계약입니다.</p>
+  <div class="axis" id="axis"><span style="padding-left:12px">계약</span><span>통지 마감일</span><span>남은 날</span><svg id="axisS" aria-hidden="true"></svg></div>
+  <ol id="rows"></ol>
+</section>
+
+<dl class="notes">
+  <dt>해당일 전날 24시까지</dt><dd>만료일 당일은 세지 않고(민법 제157조 초일 불산입) 그 전날부터 통지일수를 거꾸로 셉니다. 그렇게 센 해당일의 0시 전, 곧 전날 24시까지 통지가 도달해야 합니다. 2027년 3월 31일 만료, 60일이면 해당일은 1월 30일이고 마감은 1월 29일입니다. 임대차에 대한 정부 안내와 같은 방식이며, 거꾸로 셀 때의 해석은 갈릴 수 있습니다.</dd>
+  <dt>해당일 당일까지</dt><dd>같은 예에서 1월 30일이 마감입니다. 기본 방식보다 하루 늦으니 계약서가 해당일 당일까지로 정한 때만 고르세요.</dd>
+  <dt>토·일과 공휴일</dt><dd>마감이 쉬는 날이라고 다음 영업일로 미루지 않습니다. 당길 때는 토·일, 공휴일, 대체공휴일, 노동절이 이어지면 계속 앞으로 갑니다. 직전 영업일이 기준일보다 앞이면 당기지 않고 원래 날짜를 씁니다. 공휴일은 <span id="holY"></span> 것만 들어 있습니다. 나중에 지정되는 임시공휴일은 들어 있지 않습니다. 그 밖의 연도는 공휴일 미확인 연도라 토·일만 반영합니다(2026-12-24 기준, 신고 전 원문 확인).</dd>
+  <dt>통지 시점</dt><dd>발송일이 아니라 상대방이 받는 날을 마감일로 가정합니다. 우편은 배달 일수만큼 먼저 보내야 합니다.</dd>
+  <dt>적용 범위</dt><dd>계약서에 통지 기간이 적힌 일반 계약용입니다. 계약서 문구가 이 계산보다 앞섭니다. 날짜 세는 방식은 2026-12-24 기준, 신고 전 원문 확인 대상입니다. 주택·상가 임대차처럼 법으로 통지 기간을 정한 계약에는 쓰지 마세요.</dd>
+</dl>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* 평일에 걸리는 공휴일·대체공휴일·노동절(2026-12-24 대조). 없는 연도는 '공휴일 미확인 연도'로 알린다 */
+var HOL={"2026":["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-02","2026-05-01","2026-05-05","2026-05-25","2026-06-03","2026-07-17","2026-08-17","2026-09-24","2026-09-25","2026-10-05","2026-10-09","2026-12-25"],"2027":["2027-01-01","2027-02-08","2027-02-09","2027-03-01","2027-05-03","2027-05-05","2027-05-13","2027-07-19","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-04","2027-10-11","2027-12-27"]};
+var $=function(i){return document.getElementById(i)};
+var WD='일월화수목금토',DAY=864e5;
+var TODO={
+  renew:['단가·기간 등 갱신 조건 확정','예산 확인과 내부 품의','바꿀 조항을 상대방과 협의','갱신 의사 통지서 작성'],
+  stop:['해지 조항과 위약금 확인','대체 업체 또는 인수인계 일정 확정','해지 통지서 결재','보증금·자료·장비 반환 목록 작성']
+};
+var LABEL={late:'마감 지남',d7:'7일 이내',d30:'30일 이내',far:'31일 이상',err2:'입력 확인',sent:'통지 완료'};
+var PLAN={none:'미정',renew:'갱신 예정',stop:'해지 예정'};
+function sample(){
+  var a=[['용역 A','2027-03-31',60,true,'none',[]],['복합기 렌탈 B','2027-01-29',30,true,'stop',[0,1]],['시설 경비 C','2027-01-17',30,true,'none',[]],
+   ['클라우드 구독 D','2027-02-14',30,true,'renew',[0]],['설비 유지보수 E','2027-03-03',45,true,'none',[]],['물류 창고 F','2027-06-30',90,false,'renew',[]],['청소 용역 G','2027-03-05',14,false,'none',[]]];
+  return a.map(function(x,i){var c=blank(i+1);c.name=x[0];c.end=x[1];c.days=String(x[2]);c.auto=x[3];c.plan=x[4];x[5].forEach(function(k){c.done[x[4]][k]=true});return c});
+}
+function blank(id){return{id:id,name:'',end:'',days:'',auto:true,plan:'none',done:{renew:[],stop:[]},sent:{renew:false,stop:false}}}
+var S,todoKey='',axisW=0;
+function init(){S={list:sample(),sel:2,next:8,base:'2026-12-24',mode:'full',wk:'keep',gone:null}}
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function toDay(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);if(!m||+m[1]<2000||+m[1]>2099)return null;var t=Date.UTC(+m[1],m[2]-1,+m[3]);return iso(t/DAY)===s?t/DAY:null}
+function dt(d){return new Date(d*DAY)}
+function iso(d){return dt(d).toISOString().slice(0,10)}
+function wd(d){return WD[dt(d).getUTCDay()]}
+function n(s){return'<span class="n">'+s+'</span>'}
+function isHol(d){var y=HOL[dt(d).getUTCFullYear()];return !!y&&y.indexOf(iso(d))>=0}
+function isOff(d){var w=dt(d).getUTCDay();return w===0||w===6||isHol(d)}
+function prevBiz(d){while(isOff(d))d--;return d}
+function offName(d){return isHol(d)?'공휴일':wd(d)+'요일'}
+function long(d,base){var x=dt(d),y=x.getUTCFullYear(),h=n((x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일')+' '+n(wd(d)+'요일');return(base==null||dt(base).getUTCFullYear()!==y?n(y+'년')+' ':'')+h}
+function nm(c){return c.name.trim()||'이름 없는 계약'}
+function dd(k){return k===0?'D-DAY':k>0?'D-'+k:'D+'+(-k)}
+function todayIso(){var t=new Date();return iso(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/DAY)}
+
+function calc(c){
+  var r={c:c,endE:'',daysE:'',base:toDay(S.base)};
+  r.end=toDay(c.end);
+  if(!c.end)r.endE='만료일이 비어 있습니다.';else if(r.end==null)r.endE='2000년부터 2099년 사이 날짜만 됩니다.';
+  var t=c.days.trim();
+  if(!t)r.daysE='통지기간이 비어 있습니다.';else if(!/^\d+$/.test(t))r.daysE='0 이상의 정수로 적어 주세요.';else if(+t>3650)r.daysE='3,650일까지만 계산합니다.';else r.days=+t;
+  r.sent=c.plan!=='none'&&c.sent[c.plan];
+  if(r.end!=null&&r.days!=null){
+    r.raw=r.end-r.days-(S.mode==='full'?1:0);
+    r.fri=prevBiz(r.raw);
+    r.unk=[r.raw,r.fri].map(function(d){return dt(d).getUTCFullYear()}).filter(function(y,i,a){return !HOL[y]&&a.indexOf(y)===i});
+    r.open=r.fri!==r.raw&&(r.base==null||r.raw<r.base||r.fri>=r.base);
+    r.due=S.wk==='biz'&&r.open?r.fri:r.raw;
+    if(r.base!=null)r.d=r.due-r.base;
+  }
+  r.st=r.due==null||r.d==null?'err2':r.sent?'sent':r.d<0?'late':r.d<=7?'d7':r.d<=30?'d30':'far';
+  return r;
+}
+function sorted(){
+  var g=function(r){return r.st==='sent'?2:r.due==null?1:0};
+  return S.list.map(calc).sort(function(a,b){return g(a)-g(b)||(a.due!=null&&b.due!=null?a.due-b.due||a.end-b.end:0)||a.c.id-b.c.id});
+}
+function cur(){return S.list.find(function(c){return c.id===S.sel})||null}
+
+function hero(all){
+  var live=all.filter(function(r){return r.st!=='sent'&&r.d!=null}),up=live.filter(function(r){return r.d>=0})[0],late=live.filter(function(r){return r.d<0});
+  var lead,big,why='',txt=false;
+  if(up){
+    var c=up.c;
+    lead=esc(nm(c))+', <u>'+long(up.due,up.base)+'</u>까지 통지';
+    big=dd(up.d);
+    why=(c.auto?'이날 24시까지 통지가 도달하지 않으면 자동갱신됩니다.':'자동갱신 조항이 없어, 갱신하려면 이날 24시까지 통지가 도달해야 합니다.')+' 만료일은 '+n(iso(up.end)+' ('+wd(up.end)+')')+'입니다.';
+    if(up.fri!==up.raw)why+=!up.open?' 마감이 '+offName(up.raw)+'이고 직전 영업일은 이미 지났으니 바로 전달하세요.':S.wk==='biz'?' 원래 마감 '+n(iso(up.raw)+' ('+wd(up.raw)+')')+'에서 직전 영업일로 당겼습니다.':' 마감이 '+offName(up.raw)+'이라 '+long(up.fri,up.base)+'까지 전달하면 안전합니다.';
+    var same=live.filter(function(r){return r!==up&&r.d===up.d});
+    if(same.length)why+=' 같은 날 마감이 '+n(same.length+'건')+' 더 있습니다: '+same.map(function(r){return esc(nm(r.c))}).join(', ')+'.';
+  }else{
+    txt=true;
+    if(toDay(S.base)==null){lead='D-day를 셀 날짜가 없습니다';big='기준일 필요';why='계산 기준에서 기준일을 넣어 주세요.'}
+    else if(!S.list.length){lead='등록한 계약이 없습니다';big='계약 0건';why='계약 추가를 누르고 만료일과 통지기간을 넣으면 마감일이 나옵니다.'}
+    else{lead='앞으로 남은 통지 마감이 없습니다';big='남은 마감 0건'}
+  }
+  var skip=all.filter(function(r){return r.due==null}),unk=[];
+  all.forEach(function(r){(r.unk||[]).forEach(function(y){if(unk.indexOf(y)<0)unk.push(y)})});
+  $('skip').hidden=!skip.length;$('skip').innerHTML=skip.length?'만료일이나 통지기간을 고쳐야 해서 계산에서 빠진 계약 '+n(skip.length+'건')+': '+skip.map(function(r){return esc(nm(r.c))}).join(', '):'';
+  $('unk').hidden=!unk.length;$('unk').textContent=unk.length?'공휴일 미확인 연도: '+unk.sort().join(', ')+'년. 이 해의 마감은 토·일만 반영했으니 공휴일을 따로 확인하세요.':'';
+  $('heroT').hidden=!up;if(up){$('heroT').className='tag '+up.st;$('heroT').textContent=LABEL[up.st]}
+  $('lead').innerHTML=lead;$('big').textContent=big;$('big').className='big'+(txt?' txt':'');$('why').innerHTML=why;
+  $('miss').hidden=!late.length;
+  $('miss').innerHTML=late.length?'통지 없이 마감이 지난 계약 '+n(late.length+'건')+': '+late.map(function(r){return esc(nm(r.c))+' '+n('('+(-r.d)+'일 지남)')}).join(', '):'';
+}
+function key(all){
+  $('key').innerHTML=['late','d7','d30','far','err2','sent'].map(function(k){
+    var m=all.filter(function(r){return r.st===k}).length;
+    return (k==='err2'||k==='sent')&&!m?'':'<li><span class="tag '+k+'">'+LABEL[k]+'</span>'+n(m+'건')+'</li>'}).join('');
+}
+function months(y,m){return Date.UTC(y,m,1)/DAY}
+function time(all){
+  var ok=all.filter(function(r){return r.due!=null}),b=toDay(S.base),ref=b!=null?b:ok.length?ok[0].due:toDay('2026-12-24');
+  var lo=Math.min.apply(null,[ref].concat(ok.map(function(r){return r.due}))),hi=Math.max.apply(null,[ref+30].concat(ok.map(function(r){return r.end})));
+  lo=Math.max(lo,ref-184);hi=Math.min(hi,ref+1095);
+  var a=dt(lo),z=dt(hi),y0=a.getUTCFullYear(),m0=a.getUTCMonth();
+  lo=months(y0,m0);hi=months(z.getUTCFullYear(),z.getUTCMonth()+1);
+  var X=function(d){return(Math.min(1,Math.max(0,(d-lo)/(hi-lo)))*100).toFixed(3)+'%'};
+  var W=$('axisS').clientWidth||600;axisW=W;
+  var total=Math.round((hi-lo)/30.4),step=[1,2,3,6,12].filter(function(s){return W/total*s>=68})[0]||12;
+  var grid='',lab='';
+  for(var i=0;;i++){
+    var d=months(y0,m0+i);if(d>=hi)break;
+    var q=dt(d),mm=q.getUTCMonth();
+    if(step>1&&mm%step!==0)continue;
+    grid+='<line class="gl" x1="'+X(d)+'" x2="'+X(d)+'" y1="0" y2="100%"/>';
+    if((hi-d)/(hi-lo)*W<68)continue;
+    lab+='<line class="gl" x1="'+X(d)+'" x2="'+X(d)+'" y1="24" y2="44"/><text x="'+X(d)+'" dx="4" y="38">'+(!lab||mm===0?q.getUTCFullYear()+'.':'')+(mm+1)+'월</text>';
+  }
+  var bl=b==null?'':'<line class="base" x1="'+X(b)+'" x2="'+X(b)+'" y1="0" y2="100%"/>';
+  if(b!=null){var right=(b-lo)/(hi-lo)>.6;lab+='<text class="b" x="'+X(b)+'" y="14" text-anchor="'+(right?'end':'start')+'">기준일 '+iso(b).slice(5)+'</text><line class="base" x1="'+X(b)+'" x2="'+X(b)+'" y1="18" y2="44"/>'}
+  $('axisS').innerHTML=lab;
+  $('axis').hidden=!all.length;
+  $('rows').innerHTML=all.length?all.map(function(r){
+    var c=r.c,svg=grid,p=c.plan;
+    if(r.due!=null){
+      var x1=X(r.due),x2=X(r.end),w=(parseFloat(x2)-parseFloat(x1)).toFixed(3);
+      if(b!=null&&r.due>b)svg+='<line class="wait" x1="'+X(b)+'" x2="'+x1+'" y1="50%" y2="50%"/>';
+      svg+='<svg y="50%" x="0" width="100%" style="overflow:visible"><rect class="bar '+r.st+'" x="'+x1+'" y="-7" width="'+w+'%" height="14"/>'+(r.due>=lo&&r.due<=hi?'<line class="cut" x1="'+x1+'" x2="'+x1+'" y1="-13" y2="13"/>':'')+'</svg>';
+    }
+    svg+=bl;
+    var wkend=r.due!=null&&r.fri!==r.raw;
+    var need=p==='none'?'':' · 준비 '+n(TODO[p].filter(function(_,i){return c.done[p][i]}).length+'/'+TODO[p].length);
+    return'<li class="row'+(c.id===S.sel?' on':'')+'"><div class="who"><button type="button" class="pick" data-id="'+c.id+'" aria-pressed="'+(c.id===S.sel)+'">'+esc(nm(c))+'</button><div class="meta">'+(c.auto?'자동갱신':'자동갱신 없음')+' · '+PLAN[p]+need+'</div></div>'+
+      '<div class="due">'+(r.due!=null?'<b>'+iso(r.due)+' ('+wd(r.due)+')</b>'+(wkend?'<div class="meta">'+(r.due!==r.raw?offName(r.raw)+'에서 당김':offName(r.raw)+' 마감'+(r.open?', 직전 영업일 '+iso(r.fri).slice(5):''))+'</div>':''):'<span class="meta">'+(r.endE?'만료일':'통지기간')+(r.endE&&!c.end||!r.endE&&!c.days.trim()?' 미입력':' 오류')+'</span>')+'</div>'+
+      '<div class="stat">'+(r.d!=null?'<b>'+dd(r.d)+'</b>':'')+'<span class="tag '+r.st+'">'+(r.due!=null&&b==null?'기준일 없음':LABEL[r.st])+'</span></div>'+
+      '<svg role="img" aria-label="'+(r.due!=null?'통지 마감 '+iso(r.due)+', 만료 '+iso(r.end):'일정 없음')+'">'+svg+'</svg></li>';
+  }).join(''):'<li class="empty">표시할 계약이 없습니다.</li>';
+}
+function panel(){
+  var c=cur(),r=c&&calc(c);
+  $('sel').innerHTML=S.list.length?S.list.map(function(x){return'<option value="'+x.id+'">'+esc(nm(x))+'</option>'}).join(''):'<option value="">계약 없음</option>';
+  if(c)$('sel').value=String(c.id);
+  ['sel','name','end','days','auto','del','pNone','pRenew','pStop'].forEach(function(i){$(i).disabled=!c});
+  $('undo').hidden=!S.gone;
+  $('endE').textContent=r?r.endE:'';$('daysE').textContent=r?r.daysE:'';
+  $('end').setAttribute('aria-invalid',String(!!(r&&r.endE)));$('days').setAttribute('aria-invalid',String(!!(r&&r.daysE)));
+  $('sum').innerHTML=!r?'고칠 계약이 없습니다.':r.due==null?'만료일과 통지기간이 맞으면 마감일을 계산합니다.':
+    n(iso(r.end))+' '+n('− '+r.days+'일')+(S.mode==='full'?' '+n('− 1일'):'')+' = <b>'+n(iso(r.raw)+' ('+wd(r.raw)+')')+'</b>'+(r.due!==r.raw?', 당겨서 <b>'+n(iso(r.due)+' ('+wd(r.due)+')')+'</b>':'')+(r.d!=null?' '+n(dd(r.d)):'');
+  var k=c?c.id+c.plan:'x';
+  if(k!==todoKey){
+    todoKey=k;
+    $('todo').innerHTML=!c?'':c.plan==='none'?'<p class="hint">갱신이나 해지를 고르면 준비 항목 '+n('4개')+'가 나옵니다.</p>':
+      '<legend>'+(c.plan==='renew'?'갱신':'해지')+' 준비 항목</legend>'+TODO[c.plan].map(function(t,i){return'<label class="opt"><input type="checkbox" data-i="'+i+'"'+(c.done[c.plan][i]?' checked':'')+'>'+t+'</label>'}).join('')+
+      '<label class="opt" style="border-top:1px solid var(--line)"><input type="checkbox" id="sent"'+(c.sent[c.plan]?' checked':'')+'>상대방이 통지를 받음(통지 완료)</label>';
+  }
+}
+function fill(){
+  var c=cur()||blank(0);
+  $('name').value=c.name;$('end').value=c.end;$('days').value=c.days;$('auto').checked=c.auto;
+  $('pNone').checked=c.plan==='none';$('pRenew').checked=c.plan==='renew';$('pStop').checked=c.plan==='stop';
+}
+function note(){
+  var t=todayIso();
+  $('baseN').innerHTML=toDay(S.base)==null?'기준일이 비었거나 범위를 벗어났습니다.':S.base===t?'실제 오늘과 같습니다.':'실제 오늘은 '+n(t)+'입니다. 실무에 쓸 때는 오늘로 바꾸세요.';
+  $('base').setAttribute('aria-invalid',String(toDay(S.base)==null));
+}
+function draw(){var all=sorted();hero(all);key(all);panel();time(all);note()}
+function settings(){$('base').value=S.base;$('mode').value=S.mode;$('wk').value=S.wk}
+function pick(id){S.sel=id;fill();draw()}
+
+function on(i,f,ev){$(i).addEventListener(ev||'input',f)}
+on('name',function(){var c=cur();if(c){c.name=this.value;draw()}});
+on('end',function(){var c=cur();if(c){c.end=this.value;draw()}});
+on('days',function(){var c=cur();if(c){c.days=this.value;draw()}});
+on('auto',function(){var c=cur();if(c){c.auto=this.checked;draw()}},'change');
+['pNone','pRenew','pStop'].forEach(function(i){on(i,function(){var c=cur();if(c&&this.checked){c.plan=this.value;draw()}},'change')});
+on('todo',function(e){var c=cur(),t=e.target;if(!c||c.plan==='none')return;if(t.id==='sent')c.sent[c.plan]=t.checked;else if(t.dataset.i!=null)c.done[c.plan][+t.dataset.i]=t.checked;draw()},'change');
+on('sel',function(){pick(+this.value)},'change');
+on('base',function(){S.base=this.value;draw()});
+on('mode',function(){S.mode=this.value;draw()},'change');
+on('wk',function(){S.wk=this.value;draw()},'change');
+on('today',function(){S.base=todayIso();settings();draw()},'click');
+on('rows',function(e){var b=e.target.closest('.pick');if(!b)return;pick(+b.dataset.id);$('panelH').focus()},'click');
+on('add',function(){var c=blank(S.next++);S.list.push(c);S.gone=null;pick(c.id);$('name').focus()},'click');
+on('del',function(){var i=S.list.indexOf(cur());if(i<0)return;S.gone={c:S.list[i],i:i};S.list.splice(i,1);var r=sorted()[0];pick(r?r.c.id:0);$('undo').focus()},'click');
+on('undo',function(){if(!S.gone)return;S.list.splice(S.gone.i,0,S.gone.c);var id=S.gone.c.id;S.gone=null;pick(id);$('name').focus()},'click');
+on('reset',function(){init();settings();todoKey='';fill();draw()},'click');
+$('holY').textContent=Object.keys(HOL).join('·')+'년';
+init();settings();fill();draw();
+if(window.ResizeObserver)new ResizeObserver(function(){var w=$('axisS').clientWidth;if(w&&w!==axisW)time(sorted())}).observe($('axis'));
+})();
+</script>
+</body>
+</html>

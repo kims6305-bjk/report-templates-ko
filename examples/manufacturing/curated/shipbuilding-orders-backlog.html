@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조선 수주·수주잔고 동향</title>
+<style>
+:root{
+  --bg:#D7DBDE; --plate:#E5E8EA; --rule:#B9C0C5; --rule-soft:#CDD2D6;
+  --ink:#1D2125; --ink-2:#4A5258; --ink-3:#4F585E; --steel:#8C959C;
+  --accent:#E0621A; --accent-ink:#983A06;
+  --up:#1F642B; --down:#AE1C1C; --focus:#1D2125;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;word-break:keep-all}
+.num,.tick,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px 48px}
+.bar-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:3px solid var(--ink)}
+.bar-top h1{margin:0;font-size:17px;font-weight:600}
+.bar-top p{margin:0;font-size:13px;color:var(--ink-2)}
+.tag{font-size:12px;border:1px solid var(--ink-2);color:var(--ink-2);padding:1px 6px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.picker{display:flex;flex-wrap:wrap;gap:0;margin:16px 0 0;border:1px solid var(--ink);width:max-content;max-width:100%}
+.picker button{font:inherit;font-size:13px;min-height:40px;padding:6px 14px;border:0;border-right:1px solid var(--ink);background:var(--plate);color:var(--ink);cursor:pointer}
+.picker button:last-child{border-right:0}
+.picker button[aria-pressed="true"]{background:var(--ink);color:var(--plate)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kpi{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--rule);margin-top:18px}
+.kpi > div{padding:6px 24px 18px 0}
+.kpi > div + div{padding-left:16px;border-left:1px solid var(--rule)}
+.k-lbl{font-size:13px;color:var(--ink-2);margin:0}
+.k-val{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.05;margin:4px 0}
+.hero .k-val{font-size:64px;color:var(--accent-ink)}
+.sub .k-val{font-size:30px;margin-top:14px}
+.k-val small{font-size:16px;font-weight:500;color:var(--ink-2);margin-left:4px}
+.delta{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.delta.up{color:var(--up)} .delta.down{color:var(--down)} .delta.flat{color:var(--ink-2)}
+.delta span{font-weight:400;color:var(--ink-2);margin-left:4px}
+.k-src{font-size:12px;color:var(--ink-3);margin:6px 0 0}
+.k-src .num{color:var(--ink-2)}
+.mid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;padding:22px 0;border-bottom:1px solid var(--rule)}
+h2{font-size:14px;font-weight:600;margin:0 0 4px}
+.cap{font-size:12px;color:var(--ink-3);margin:0 0 12px}
+.hbars{display:flex;flex-direction:column;gap:4px}
+.hbrow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:84px minmax(0,1fr) 112px;gap:10px;align-items:center;min-height:34px;cursor:pointer}
+.hbrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hbrow:hover .hb-t{background:var(--rule)}
+.hb-k{font-size:13px;overflow-wrap:anywhere;padding:4px 0}
+.hb-t{height:18px;background:var(--rule-soft)}
+.hb-t i{display:block;height:100%;background:var(--steel)}
+.hb-v{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.hbars .on .hb-t i{background:var(--accent)}
+.hbars .on .hb-k{font-weight:600}
+svg{display:block;width:100%;height:auto}
+.grid-l{stroke:var(--rule-soft);stroke-width:1}
+.tick{font-size:12px;fill:var(--ink-3)}
+.unit{font-size:12px;fill:var(--ink-2)}
+.ser{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.ser2{fill:none;stroke:var(--steel);stroke-width:1.5;stroke-linejoin:round}
+.endlbl{font-size:12px;font-weight:600;fill:var(--accent-ink)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ink-2);margin:6px 0 0}
+.legend i{display:inline-block;width:16px;height:0;border-top:2.5px solid var(--accent);vertical-align:middle;margin-right:5px}
+.legend i.s{border-top:1.5px solid var(--steel)}
+.low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:22px 0}
+.tbl{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:500;color:var(--ink-2);text-align:left;padding:6px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid var(--rule-soft);white-space:nowrap}
+td.n,th.n{text-align:right}
+tr.last td{font-weight:600}
+.note{font-size:12px;color:var(--ink-3);margin:10px 0 0}
+.btn{font:inherit;font-size:13px;min-height:40px;padding:6px 12px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--plate)}
+@media (max-width:900px){
+  .wrap{padding:0 16px 40px}
+  .kpi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .kpi .hero{grid-column:1/-1;border-bottom:1px solid var(--rule)}
+  .kpi > div:nth-child(2){padding-left:0;border-left:0}
+  .hero .k-val{font-size:48px}
+  .mid,.low{grid-template-columns:minmax(0,1fr)}
+}
+[hidden]{display:none!important}
+.vdata{margin:0 0 14px;padding:8px 12px;border:2px solid #1D2125;background:#E5E8EA;color:#1D2125;font-size:14px;line-height:1.5}
+.vdata b{margin-right:6px;font-size:15px}
+.vdata{margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="vdata" role="note"><b>가상 데이터</b> 이 화면의 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="vdata dataerr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+<div class="bar-top">
+  <h1>조선 수주·수주잔고 동향<span class="tag">가상 데이터</span></h1>
+  <p>단위 만CGT · <span id="baseYear"></span></p>
+</div>
+<div class="picker" id="picker" role="group" aria-label="선종 선택"></div>
+
+<div class="kpi">
+  <div class="hero">
+    <p class="k-lbl" id="lblBacklog">수주잔고</p>
+    <div class="k-val" id="vBacklog">0</div>
+    <div class="delta" id="dBacklog"></div>
+    <p class="k-src" id="sBacklog"></p>
+  </div>
+  <div class="sub">
+    <p class="k-lbl">수주량</p>
+    <div class="k-val" id="vOrder">0</div>
+    <div class="delta" id="dOrder"></div>
+    <p class="k-src" id="sOrder"></p>
+  </div>
+  <div class="sub">
+    <p class="k-lbl">인도량</p>
+    <div class="k-val" id="vDeliv">0</div>
+    <div class="delta" id="dDeliv"></div>
+    <p class="k-src" id="sDeliv"></p>
+  </div>
+</div>
+
+<div class="mid">
+  <div>
+    <h2>선종별 수주 비중</h2>
+    <p class="cap" id="shareCap"></p>
+    <div class="hbars" id="hbars"></div>
+    <p class="note" id="shareNote"></p>
+  </div>
+  <div>
+    <h2 id="trendTitle">연도별 수주 추이</h2>
+    <p class="cap" id="trendCap"></p>
+    <div id="trend"></div>
+    <div class="legend"><span><i></i>수주량</span><span><i class="s"></i>인도량</span></div>
+  </div>
+</div>
+
+<div class="low">
+  <div>
+    <h2 id="yearTitle">연도별 수주·인도·잔고</h2>
+    <div class="tbl"><table>
+      <thead><tr><th scope="col">연도</th><th scope="col" class="n">수주량</th><th scope="col" class="n">인도량</th><th scope="col" class="n">연말 잔고</th><th scope="col" class="n">수주 증감률</th></tr></thead>
+      <tbody id="yearRows"></tbody>
+    </table></div>
+  </div>
+  <div>
+    <h2>지표별 기준 기간과 참고 기관</h2>
+    <div class="tbl"><table>
+      <thead><tr><th scope="col">지표</th><th scope="col">기준 기간</th><th scope="col">단위</th><th scope="col">실데이터를 넣을 때 참고할 기관</th></tr></thead>
+      <tbody id="srcRows"></tbody>
+    </table></div>
+    <p class="note">연말 잔고 = 전년 말 잔고 + 당해 수주량 − 당해 인도량으로 계산합니다. 계약 해지·변경, 환산톤수 재산정은 반영하지 않아 기관이 공표하는 잔고와 다를 수 있습니다.</p>
+    <p class="note"><button type="button" id="reset" class="btn">선택 되돌리기</button></p>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+/* ===== 이 DATA만 바꾸면 표·그래프·요약·문장이 모두 따라온다 (지금은 전부 가상 값) =====
+   years : 이어지는 연도(정수), 2개 이상. 마지막이 기준연도
+   types : 선종별 값. 단위 만CGT(정수, 0 이상)
+     name=선종, start=첫해 직전 연말 수주잔고, orders=연간 수주량, deliveries=연간 인도량 (years와 같은 개수)
+     연말 잔고는 넣지 않는다. 직전 잔고+수주-인도로 계산하고, 음수가 되면 오류로 알린다
+   orgs  : 실데이터를 넣을 때 참고할 기관 [이름, 주소] */
+const DATA = {
+  years: [2017,2018,2019,2020,2021,2022,2023,2024,2025],
+  types: [
+    {name:'LNG운반선',  start:50, orders:[10,20,20,10,30,60,40,40,30], deliveries:[10,20,20,20,20,20,30,30,40]},
+    {name:'컨테이너선', start:40, orders:[10,10,10,10,50,30,20,40,40], deliveries:[10,10,10,10,10,10,20,20,30]},
+    {name:'유조선',     start:30, orders:[20,10,10,10,10,10,10,20,10], deliveries:[20,20,10,10,10,10,10,10,10]},
+    {name:'벌크선',     start:20, orders:[10,10, 0, 0,10, 0,10, 0,10], deliveries:[10,10,10, 0, 0,10, 0,10, 0]},
+    {name:'기타',       start:20, orders:[10,10,10,10,10,10,10,10,10], deliveries:[10,10,10,10,10,10,10,10,10]}
+  ],
+  orgs: {
+    orders:  ['한국조선해양플랜트협회','koshipa.or.kr'],
+    backlog: ['산업통상부(옛 산업통상자원부)','motie.go.kr']
+  }
+};
+(function(){
+'use strict';
+/* DATA 검사: 틀리면 이유를 화면 위에 띄우고 결과를 내지 않는다 */
+function checkNums(errs,name,arr,n,dec){
+  if(!Array.isArray(arr)||arr.length!==n){errs.push(name+': 값이 '+n+'개여야 합니다(지금 '+(Array.isArray(arr)?arr.length:0)+'개)');return;}
+  arr.forEach(function(v,i){
+    var p=Math.pow(10,dec);
+    if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째: 0 이상의 숫자여야 합니다');
+    else if(Math.abs(v*p-Math.round(v*p))>1e-6)errs.push(name+' '+(i+1)+'번째: '+(dec?'소수 '+dec+'자리까지만':'정수만')+' 받습니다');
+  });
+}
+function showErrs(errs){
+  var b=document.getElementById('dataErr');
+  if(!errs.length)return false;
+  b.textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+errs.slice(0,5).join(' / ')+(errs.length>5?' / 그 밖에 '+(errs.length-5)+'건':'');
+  b.hidden=false;document.getElementById('app').hidden=true;return true;
+}
+/* 최고·최저가 여러 번이면 "외 n개"를 붙인다. 가장 최근 것을 앞에 쓴다 */
+function tieLabel(values,target,label){
+  var ix=[];values.forEach(function(v,i){if(v===target)ix.push(i);});
+  return label(ix[ix.length-1])+(ix.length>1?' 외 '+(ix.length-1)+'개':'');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+var YEARS=DATA.years,TYPES=DATA.types,N=YEARS.length,LAST=N-1,ALL=-1,sel=ALL;
+var $=function(id){return document.getElementById(id);};
+var errs=[];
+if(N<2)errs.push('years: 2개 이상이어야 합니다');
+YEARS.forEach(function(y,i){if(!Number.isInteger(y)||(i&&y!==YEARS[i-1]+1))errs.push('years: 빠진 해 없이 1년씩 늘어나야 합니다('+y+')');});
+if(!TYPES.length)errs.push('types: 선종이 1개 이상이어야 합니다');
+TYPES.forEach(function(t){
+  var n=errs.length;
+  checkNums(errs,t.name+' start',[t.start],1,0);checkNums(errs,t.name+' orders',t.orders,N,0);checkNums(errs,t.name+' deliveries',t.deliveries,N,0);
+  if(errs.length===n){var c=t.start;t.orders.forEach(function(o,i){c+=o-t.deliveries[i];if(c<0)errs.push(t.name+': '+YEARS[i]+'년 말 잔고가 음수입니다('+c+')');});}
+});
+if(showErrs(errs))return;
+
+function seriesFor(s){
+  var ts=s===ALL?TYPES:[TYPES[s]];
+  var add=function(k){return YEARS.map(function(_,i){return ts.reduce(function(a,t){return a+t[k][i];},0);});};
+  var o=add('orders'),d=add('deliveries'),start=ts.reduce(function(a,t){return a+t.start;},0),cur=start,b=[];
+  for(var i=0;i<N;i++){cur=cur+o[i]-d[i];b.push(cur);}
+  return {orders:o,deliv:d,backlog:b,start:start};
+}
+function rate(c,p){return p===0?null:(c-p)/p;}
+function r1(x){return Math.round(Math.abs(x)*1000)/10;}
+function deltaClass(x){return x===null||r1(x)===0?'flat':x>0?'up':'down';}
+function fmtDelta(x){if(x===null)return '비교 불가';var v=r1(x);return (v===0?'±':x>0?'+':'−')+v.toFixed(1)+'%';}
+function niceTicks(max,count){
+  if(!(max>0))return [0,1];
+  var raw=max/count,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;
+  var step=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p,top=Math.ceil(max/step-1e-9)*step,t=[];
+  for(var v=0;v<=top+step/2;v+=step)t.push(+v.toFixed(6));
+  return t;
+}
+function fmt(n){return n.toLocaleString('ko-KR',{maximumFractionDigits:2});}
+function selName(){return sel===ALL?'전체':TYPES[sel].name;}
+function setDelta(id,x,label){var el=$(id);el.className='delta '+deltaClass(x);el.innerHTML=fmtDelta(x)+'<span>'+label+'</span>';}
+function trend(s){
+  /* 상자 너비대로 그려야 좁은 화면에서 글자가 줄지 않는다 */
+  var W=Math.max(300,$('trend').clientWidth||640),H=250,L=48,R=70,T=22,B=26,ticks=niceTicks(Math.max.apply(null,s.orders.concat(s.deliv))*1.04,4) /* 4% 여유: 선이 맨 위 눈금에 닿지 않게 */,top=ticks[ticks.length-1];
+  var x=function(i){return L+(W-L-R)*i/LAST;},y=function(v){return T+(H-T-B)*(1-v/top);},every=Math.max(1,Math.ceil(N/5));
+  var g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(selName())+' 연도별 수주량과 인도량. '+YEARS[LAST]+'년 수주 '+fmt(s.orders[LAST])+', 인도 '+fmt(s.deliv[LAST])+' 만CGT"><text class="unit" x="'+(L-8)+'" y="12" text-anchor="end">만CGT</text>';
+  ticks.forEach(function(t){g+='<line class="grid-l" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text class="tick" x="'+(L-8)+'" y="'+(y(t)+4)+'" text-anchor="end">'+fmt(t)+'</text>';});
+  YEARS.forEach(function(yr,i){if((LAST-i)%every===0)g+='<text class="tick" x="'+x(i)+'" y="'+(H-6)+'" text-anchor="middle">'+yr+'</text>';});
+  var p=function(a){return a.map(function(v,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);}).join('');};
+  g+='<path class="ser2" d="'+p(s.deliv)+'"/><path class="ser" d="'+p(s.orders)+'"/>';
+  g+='<text class="endlbl" x="'+(x(LAST)+8)+'" y="'+(y(s.orders[LAST])+4)+'">수주 '+fmt(s.orders[LAST])+'</text>';
+  $('trend').innerHTML=g+'</svg>';
+}
+function render(){
+  var s=seriesFor(sel),Y=YEARS[LAST],year=Y+'년 1~12월 누계',end=Y+'년 12월 말',nm=selName(),u='<small>만CGT</small>';
+  $('baseYear').textContent=Y+'년 기준';
+  $('picker').innerHTML=[ALL].concat(TYPES.map(function(_,i){return i;})).map(function(i){return '<button type="button" data-t="'+i+'" aria-pressed="'+(i===sel)+'">'+(i===ALL?'전체':esc(TYPES[i].name))+'</button>';}).join('');
+  $('lblBacklog').textContent=(sel===ALL?'':nm+' ')+'수주잔고';
+  $('vBacklog').innerHTML=fmt(s.backlog[LAST])+u;$('vOrder').innerHTML=fmt(s.orders[LAST])+u;$('vDeliv').innerHTML=fmt(s.deliv[LAST])+u;
+  setDelta('dBacklog',rate(s.backlog[LAST],s.backlog[LAST-1]),'전년 말 대비');
+  setDelta('dOrder',rate(s.orders[LAST],s.orders[LAST-1]),'전년 대비');
+  setDelta('dDeliv',rate(s.deliv[LAST],s.deliv[LAST-1]),'전년 대비');
+  $('sBacklog').textContent=end;$('sOrder').textContent=year;$('sDeliv').textContent=year;
+  var tot=TYPES.reduce(function(a,t){return a+t.orders[LAST];},0),mx=Math.max.apply(null,TYPES.map(function(t){return t.orders[LAST];}));
+  var sh=TYPES.map(function(t){return tot?Math.round(t.orders[LAST]/tot*1000):null;}),sum=sh.reduce(function(a,v){return a+(v||0);},0);
+  $('shareCap').textContent=year+' · 비중 · 만CGT · 막대를 누르면 선종이 바뀝니다';
+  $('hbars').innerHTML=TYPES.map(function(t,i){
+    return '<button type="button" class="hbrow'+(i===sel?' on':'')+'" data-t="'+i+'" aria-pressed="'+(i===sel)+'"><span class="hb-k">'+esc(t.name)+'</span><span class="hb-t"><i style="width:'+(mx?(t.orders[LAST]/mx*100).toFixed(1):0)+'%"></i></span><span class="hb-v">'+(tot?(sh[i]/10).toFixed(1)+'%':'—')+' · '+fmt(t.orders[LAST])+'</span></button>';
+  }).join('');
+  $('shareNote').textContent=!tot?'기준연도 수주가 0이라 비중을 낼 수 없습니다.':'합계 '+fmt(tot)+'만CGT'+(sum===1000?'':' · 표시 비중의 합 '+(sum/10).toFixed(1)+'%는 단수 차이입니다.');
+  $('trendTitle').textContent=nm+' 연도별 수주·인도 추이';
+  $('trendCap').textContent=YEARS[0]+'~'+Y+'년, 연간';
+  trend(s);
+  $('yearTitle').textContent=nm+' 연도별 수주·인도·잔고';
+  $('yearRows').innerHTML=YEARS.map(function(yr,i){
+    var d=i?rate(s.orders[i],s.orders[i-1]):undefined;
+    return '<tr'+(i===LAST?' class="last"':'')+'><td class="num">'+yr+'</td><td class="n">'+fmt(s.orders[i])+'</td><td class="n">'+fmt(s.deliv[i])+'</td><td class="n">'+fmt(s.backlog[i])+'</td><td class="n">'+(i?'<span class="delta '+deltaClass(d)+'">'+fmtDelta(d)+'</span>':'—')+'</td></tr>';
+  }).reverse().join('')+'<tr><td class="num">'+(YEARS[0]-1)+' 말</td><td class="n">—</td><td class="n">—</td><td class="n">'+fmt(s.start)+'</td><td class="n">—</td></tr>';
+  $('srcRows').innerHTML=[['수주잔고',end,'만CGT','backlog'],['수주량',year,'만CGT','orders'],['인도량',year,'만CGT','orders'],['선종별 수주 비중',year,'%','orders']].map(function(r){var o=DATA.orgs[r[3]];return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+esc(o[0])+' '+esc(o[1])+'</td></tr>';}).join('');
+}
+['picker','hbars'].forEach(function(id){$(id).addEventListener('click',function(e){
+  var b=e.target.closest('[data-t]');if(!b)return;
+  var t=b.getAttribute('data-t');sel=+t;render();
+  $(id).querySelector('[data-t="'+t+'"]').focus();  /* 다시 그려도 키보드 위치를 잃지 않게 */
+});});
+$('reset').addEventListener('click',function(){sel=ALL;render();});
+render();
+var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){trend(seriesFor(sel));},120);});
+})();
+</script>
+</body>
+</html>

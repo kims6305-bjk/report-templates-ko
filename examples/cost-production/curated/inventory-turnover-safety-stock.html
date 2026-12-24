@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>재고 회전일수·안전재고 계산기</title>
+<style>
+:root{
+  --bg:#E4E9EC; --paper:#F6F8F9; --sel:#E0E6EA; --band:#CDD6DB;
+  --ink:#1D252B; --sub:#4A555E; --line:#BAC4CA; --edge:#6B7882;
+  --level:#56636D; --accent:#A8480F; --field:#FFFFFF;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--font);word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+main{max-width:1376px;margin:0 auto;padding:32px 24px 48px}
+h1,h2,p,dl,dd,ul{margin:0;padding:0}
+ul{list-style:none}
+h1{font-size:24px;line-height:1.35;font-weight:600;letter-spacing:-.01em}
+h2{font-size:16px;line-height:1.5;font-weight:600}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+.nb{white-space:nowrap}
+.note{font-size:13px;color:var(--sub)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 머리: 재주문 필요 품목 수와 그 목록이 먼저, 계산 조건은 그 아래 */
+.now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 48px;align-items:start;margin-top:20px}
+.count .lab{font-size:14px;font-weight:400;color:var(--sub)}
+.count .num{display:block;white-space:nowrap;font-size:88px;line-height:1;font-weight:600;letter-spacing:-.03em}
+.count .num.on{color:var(--accent)}
+.count .num small{font-size:20px;font-weight:400;letter-spacing:0;color:var(--sub);margin-left:8px}
+.count .note{display:block;max-width:26ch}
+.now .alerts{margin-top:0}
+#more{margin-top:8px}
+.cond{display:flex;flex-wrap:wrap;gap:16px 24px;margin-top:32px}
+.cond label{display:grid;gap:4px;font-size:13px;color:var(--sub)}
+.cond input,.cond select{height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:2px;background:var(--field);color:var(--ink);font-size:14px}
+.cond input{width:136px;text-align:right}
+
+/* 품목 표 */
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:32px 0 8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 16px;border:1px solid var(--edge);border-radius:2px;background:transparent;cursor:pointer;white-space:nowrap}
+.btn:hover,.del:hover{background:var(--sel)}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.main:hover{background:var(--sub)}
+.wrap{position:relative;overflow-x:auto;scroll-padding-left:200px;background:var(--paper);border-top:2px solid var(--ink);border-bottom:1px solid var(--edge)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+thead th{font-weight:400;font-size:12px;line-height:1.4;color:var(--sub);text-align:right;vertical-align:bottom;padding:4px 5px 8px;border-bottom:1px solid var(--edge);white-space:nowrap}
+thead .grp th{padding:8px 5px 0;border-bottom:0;text-align:left;color:var(--ink)}
+thead th.l{text-align:left}
+tbody th,tbody td{padding:8px 2px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-weight:400}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+tbody td.out{padding:8px 6px;font-size:15px}
+.calc{border-left:1px solid var(--edge)}
+.name{position:sticky;left:0;z-index:1;background:var(--paper);min-width:188px}
+thead .name{padding-left:48px}
+tbody .name>div{display:flex;align-items:center}
+.pick{flex:none;display:grid;place-items:center;width:40px;height:40px;cursor:pointer}
+.pick input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+tr.sel>*{background:var(--sel)}
+.cell{height:40px;width:100%;min-width:56px;padding:0 8px;border:1px solid var(--edge);border-radius:2px;background:var(--field);text-align:right}
+.cell.w{min-width:80px}
+.cell.nm{text-align:left;min-width:148px}
+.cell[aria-invalid="true"],.cond input[aria-invalid="true"]{border:2px solid var(--accent)}
+.st{min-width:100px}
+tbody td.st{font-size:14px;text-align:left}
+.st.on{color:var(--accent);font-weight:600}
+.del{width:44px;height:40px;border:0;background:transparent;color:var(--sub);cursor:pointer;border-radius:2px}
+.msg{min-height:24px;margin-top:8px;font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.msg ul{color:var(--accent)}
+
+/* 선택 품목 재고 카드 */
+.card{margin-top:24px;background:var(--paper);border:1px solid var(--edge)}
+.ctop{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;padding:16px 24px 0}
+.ctop h2{font-size:20px;overflow-wrap:anywhere;scroll-margin-top:16px}
+.ctop p{font-size:15px}
+.ruler{padding:8px 24px 16px}
+.ruler svg{display:block;width:100%}
+.ruler text{font-family:var(--font);font-size:12px;fill:var(--sub)}
+.ruler text.k{font-size:14px;fill:var(--ink);stroke:var(--paper);stroke-width:6px;stroke-linejoin:round;paint-order:stroke}
+.ruler text.a{fill:var(--accent);font-weight:600}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.2fr);border-top:1px solid var(--edge)}
+.fields>div{min-width:0;padding:12px 24px 16px;border-left:1px solid var(--line)}
+.fields>div:first-child{border-left:0}
+.fields dt{font-size:13px;color:var(--sub)}
+.fields dd{font-size:20px;line-height:1.5}
+.fields dd.f{font-size:13px;color:var(--sub)}
+
+/* 재주문 목록과 그 밖의 경고: 같은 줄 모양 */
+.warn{margin-top:32px}
+.alerts{margin-top:8px;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)}
+.alerts li{display:grid;grid-template-columns:176px 152px minmax(0,1fr);gap:0 24px;align-items:center;padding:4px 0}
+.alerts li+li{border-top:1px solid var(--line)}
+.alerts button{min-height:40px;padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--edge);cursor:pointer;overflow-wrap:anywhere}
+.alerts button:hover{text-decoration-color:var(--ink)}
+.alerts b{font-size:16px;font-weight:600;white-space:nowrap}
+.alerts .re b{color:var(--accent)}
+.alerts li.none{display:block;padding:12px 0}
+.foot{margin-top:32px;display:grid;gap:4px;max-width:76ch}
+
+@media screen and (max-width:1080px){
+  .alerts li{grid-template-columns:152px minmax(0,1fr);padding:4px 0 12px}
+  .alerts li span.d{grid-column:1/-1}
+  .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fields>div:nth-child(3){border-left:0}
+  .fields>div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media screen{.cut li:nth-child(n+6){display:none}}
+@media screen and (max-width:760px){
+  main{padding:20px 16px 40px}
+  .now{grid-template-columns:minmax(0,1fr);margin-top:16px}
+  .count .note{max-width:none}
+  .count .num{font-size:72px}
+  .cond{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
+  .cond label:first-child{grid-column:1/-1}
+  .cond input,.cond select{width:100%;height:44px;font-size:16px}
+  .btn{min-height:44px;padding:0 12px}
+  /* 표: 선택한 품목만 펼친다 */
+  .wrap{overflow-x:visible}
+  table,tbody{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+  tbody tr:last-child{border-bottom:0}
+  tbody tr.sel{background:var(--sel);padding-bottom:16px}
+  tbody tr.sel>*{background:transparent}
+  tbody th,tbody td,tbody td.out{border:0;padding:0;min-width:0}
+  tbody .name{position:static;grid-column:1/-1;min-width:0}
+  tbody tr:not(.sel) td{display:none}
+  tbody tr:not(.sel) td.st{display:block}
+  tbody tr:not(.sel){grid-template-columns:minmax(0,1fr) 100px;align-items:center}
+  tbody tr:not(.sel) .name{grid-column:1}
+  tbody td{display:grid;gap:4px;text-align:left;padding-left:12px}
+  tbody tr.sel td{padding-left:12px}
+  tbody td[data-l]::before{content:attr(data-l);font-size:12px;color:var(--sub);font-weight:400}
+  tbody tr:not(.sel) td.st::before{content:none}
+  tbody tr:not(.sel) td.st{text-align:right;padding:0}
+  tbody tr.sel td.st{grid-column:1/-1}
+  .cell,.cell.w,.cell.nm{min-width:0;height:44px;font-size:16px}
+  .pick{width:44px;height:44px}
+  .del{width:100%;height:44px;border:1px solid var(--edge);align-self:end}
+  .ctop{padding:16px 16px 0}
+  .ruler{padding:8px 16px 16px}
+  .fields>div{padding:12px 16px}
+  .alerts li{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}
+  .alerts button{min-height:44px}
+}
+@media screen and (max-width:480px){
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .fields>div{border-left:0}
+  .fields>div+div{border-top:1px solid var(--line)}
+}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  body{background:none}
+  main{max-width:none;padding:0}
+  .acts,.pick,.del,#undo,#undoT,#more{display:none}
+  .count .num{font-size:56px}
+  .now{gap:16px 32px;margin-top:8px}
+  .cond,.bar,.warn,.foot{margin-top:16px}
+  .wrap{overflow:visible}
+  .name,thead .name{position:static;min-width:0;padding-left:0}
+  .cell,.cell.w,.cell.nm,.cond input,.cond select{min-width:0;height:24px;padding:0 2px;border:0;background:none;font-size:12px}
+  .cell.nm{min-width:132px}
+  tr.sel>*{background:none}
+  tbody th,tbody td,tbody td.out{padding:2px;font-size:12px}
+  tr,.card,.alerts li{break-inside:avoid}
+  svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none;animation:none}}
+.vd{margin:0 0 12px;padding:6px 12px;border:2px solid var(--accent);color:var(--accent);background:var(--paper);font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <p class="vd">가상 데이터 · 처음 보이는 이름과 숫자는 모두 지어낸 값입니다.</p>
+  <h1>재고 회전일수·안전재고 계산기</h1>
+  <section class="now" aria-labelledby="hN">
+    <div class="count">
+      <h2 class="lab" id="hN">재주문 필요</h2>
+      <div aria-live="polite" aria-atomic="true"><span class="num" id="cnt"><span id="cntN"></span><small id="cntT"></small></span>
+      <span class="note" id="cntX"></span></div>
+    </div>
+    <div>
+      <ul class="alerts" id="now"></ul>
+      <button class="btn" id="more" type="button" aria-controls="now" aria-expanded="false" hidden></button>
+    </div>
+  </section>
+  <div class="cond" role="group" aria-label="계산 조건">
+    <label>서비스 수준(결품을 막을 확률)
+      <select id="sl">
+        <option value="1.282">90% (z 1.282)</option>
+        <option value="1.645" selected>95% (z 1.645)</option>
+        <option value="1.96">97.5% (z 1.960)</option>
+        <option value="2.326">99% (z 2.326)</option>
+      </select></label>
+    <label>매출원가 집계 기간(일)<input id="period" inputmode="numeric" autocomplete="off" aria-describedby="err" value="365"></label>
+    <label>과잉 기준 회전일수(일)<input id="over" inputmode="numeric" autocomplete="off" aria-describedby="err" value="60"></label>
+  </div>
+
+  <section aria-labelledby="hT">
+    <div class="bar">
+      <div><h2 id="hT">품목 표</h2><p class="note" id="src"></p></div>
+      <div class="acts">
+        <button class="btn main" id="add" type="button">품목 추가</button>
+        <button class="btn" id="csv" type="button">CSV 저장</button>
+        <button class="btn" id="print" type="button">인쇄</button>
+        <button class="btn" id="reset" type="button">샘플로 초기화</button>
+      </div>
+    </div>
+    <div class="wrap">
+      <table role="table" aria-labelledby="hT">
+        <thead role="rowgroup">
+          <tr class="grp" role="row"><th class="name" role="columnheader"></th><th role="columnheader"></th><th colspan="9" role="columnheader">입력</th><th colspan="5" class="calc" role="columnheader">계산</th></tr>
+          <tr role="row" id="cols"></tr>
+        </thead>
+        <tbody id="rows" role="rowgroup"></tbody>
+      </table>
+    </div>
+    <div class="msg" aria-live="polite"><ul id="err"></ul><span id="undoT"></span><button class="btn" id="undo" type="button" hidden>실행 취소</button></div>
+  </section>
+
+  <section class="card" id="card" aria-labelledby="cN">
+    <div class="ctop"><h2 id="cN" tabindex="-1"></h2><p id="cS"></p></div>
+    <div class="ruler" id="ruler"></div>
+    <dl class="fields" id="fields"></dl>
+  </section>
+
+  <section class="warn" aria-labelledby="hW">
+    <h2 id="hW">그 밖의 경고</h2>
+    <ul class="alerts" id="warn"></ul>
+  </section>
+
+  <footer class="foot note">
+    <p>안전재고 = z × √(리드타임 × 수요 표준편차² + 일평균 수요² × 리드타임 표준편차²). 재주문점은 리드타임 동안의 평균 수요에 안전재고를 더한 값이며, 두 값 모두 낱개 단위로 올림합니다.</p>
+    <p>현재고에는 창고에 있는 수량만 적고, 발주했지만 아직 들어오지 않은 수량은 미입고 발주에 적습니다. 재주문 여부는 둘을 더해 재주문점과 비교하고, 남은 일수는 현재고로만 셉니다. 수요가 정규분포를 따른다고 가정한 참고용 계산입니다.</p>
+    <p>입력값은 이 브라우저에만 저장됩니다.</p>
+  </footer>
+</main>
+<script>
+(function(){
+'use strict';
+var F=[
+ ['cogs','매출원가','천원','w'],['avg','평균재고','천원','w'],['d','일평균 수요','개',''],['sd','수요 표준편차','개/일',''],
+ ['lt','리드타임','일',''],['sl','리드타임 표준편차','일',''],['cur','현재고','개','w'],['po','미입고 발주','개','w'],['eta','입고까지','일','']];
+var O=[['turn','회전율','회'],['days','회전일수','일'],['ss','안전재고','개'],['rop','재주문점','개']];
+var SAMPLE=[
+ ['골판지 상자 5호',28470,910,120,30,7,1,900,0,null],
+ ['스트레치 필름 500mm',27594,2184,18,5,10,2,430,0,null],
+ ['볼베어링 6204',45990,7280,45,12,21,3,210,300,6],
+ ['작업용 장갑 M',19710,3600,60,20,5,1,4100,0,null],
+ ['유압호스 3/8인치',31755,2320,6,2.5,14,2,112,0,null]];
+var OLD='stock-card-2026-12-23',KEY='inventory-turnover-safety-stock-v1',MAX=1e9,DAYMAX=3650,TOP=5;
+var $=function(i){return document.getElementById(i)};
+var items=[],sel=0,isSample=true,undo=null,moved=false,open=false;
+
+function sample(){return SAMPLE.map(function(r){var o={name:r[0]};F.forEach(function(f,i){var q=r[i+1];o[f[0]]=q===null?'':n0(q,2)});return o})}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function n0(v,p){return v.toLocaleString('ko-KR',{maximumFractionDigits:p||0})}
+function n1(v){return v>9999?'9,999 초과':v>0&&v<0.05?'0.1 미만':v.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1})}
+/* 수량·금액은 10억, 일수는 3,650까지. 곱해도 정수가 정확히 표현되는 범위다 */
+function parse(s,max){s=String(s==null?'':s).trim().replace(/,/g,'');if(!/^(\d+\.?\d*|\.\d+)$/.test(s))return null;var v=+s;return v<=(max||MAX)?v:null}
+function lim(k){return k==='lt'||k==='sl'||k==='eta'?DAYMAX:MAX}
+/* 낱개 올림: 소수 오차만큼만 봐주고, 0보다 크면 최소 1개 */
+function up(v){if(!(v>0))return 0;return Math.max(1,Math.ceil(v-Math.max(1e-9,v*1e-15)))}
+/* a가 b보다 확실히 큰가(소수 오차 제외) */
+function gt(a,b){return a-b>1e-12*Math.max(1,Math.abs(a),Math.abs(b))}
+/* 입력값 정리: 천 단위 쉼표만 넣고 소수 자리는 적은 그대로 둔다 */
+function tidy(s){var p=String(s).replace(/[,\s]/g,'').split('.'),f=(p[1]||'').replace(/0+$/,'');
+  return (p[0].replace(/^0+(?=\d)/,'')||'0').replace(/\B(?=(\d{3})+$)/g,',')+(f?'.'+f:'')}
+function blank(s){return String(s==null?'':s).trim()===''}
+function nx(v){return v>0&&v<1e-10?'0.0000000001 미만':n0(v,10)}
+function q4(v){return v>0&&v<5e-5?'0.0001개 미만':n0(v,4)+'개'}
+function dy(v){return v>9999?'9,999일 초과':v>0&&v<0.05?'0.1일 미만':n1(v)+'일'}
+function nb(s){return '<span class="nb">'+s+'</span>'}
+function nm(o,i){return o.name.trim()||'이름 없는 품목 '+(i+1)}
+
+function cond(){return{z:+$('sl').value,period:parse($('period').value,DAYMAX),over:parse($('over').value)}}
+function calc(o,c){
+  var v={},r={turn:null,days:null,ss:null,rop:null,pos:null,cover:null,gap:null,wait:null,bad:[]};
+  F.forEach(function(f){v[f[0]]=parse(o[f[0]],lim(f[0]));if(v[f[0]]===null&&f[0]!=='eta')r.bad.push(f[0])});
+  r.v=v;
+  r.noEta=v.eta===null&&(v.po>0||!blank(o.eta));
+  if(r.noEta)r.bad.push('eta');
+  if(v.avg===0)r.bad.push('avg');
+  if(v.cogs!==null&&v.avg>0){r.turn=v.cogs/v.avg;if(c.period>=1&&v.cogs>0)r.days=c.period*v.avg/v.cogs}
+  if(v.d!==null&&v.sd!==null&&v.lt!==null&&v.sl!==null){
+    r.ss=up(c.z*Math.sqrt(v.lt*v.sd*v.sd+v.d*v.d*v.sl*v.sl));
+    r.rop=up(v.d*v.lt+r.ss);
+  }
+  if(v.cur!==null&&v.po!==null)r.pos=v.cur+v.po;
+  if(v.cur!==null&&v.d>0)r.cover=v.cur/v.d;
+  r.stock=r.rop!==null&&r.pos!==null;
+  r.need=r.stock&&gt(r.rop,r.pos);
+  r.low=r.need&&gt(r.ss,v.cur);
+  if(r.stock&&r.cover!==null){
+    /* 오늘 발주분이 리드타임 뒤에 들어올 때까지 재고가 0인 날수. 입고 시점을 모르는 발주분은 뺀다 */
+    var a=r.cover,L=v.lt,has=v.po>0&&v.eta!==null,e=has?v.eta:Infinity,
+        first=gt(Math.min(e,L),a)?Math.min(e,L)-a:0,end=has?Math.max(a,e)+v.po/v.d:a,
+        second=e<L&&gt(L,end)?L-end:0;
+    r.gap=first+second;
+    r.slack=(has&&!gt(e,a)?end:a)-L;
+    if(has&&gt(e,a))r.wait=e-a;
+  }
+  r.late=r.stock&&!r.need&&r.wait!==null;
+  r.dead=v.cogs===0&&v.avg>0;
+  r.fat=r.days!==null&&c.over!==null&&gt(r.days,c.over);
+  r.state=!r.stock?'입력 확인':r.low?'안전재고 미달':r.need?'재주문':r.noEta?'입력 확인':r.late?'입고 전 결품':
+    r.turn===null?'입력 확인':r.dead?'판매 없음':r.days===null||c.over===null?'과잉 미판정':r.fat?'과잉':'적정';
+  return r;
+}
+function why(o,r){
+  var no=[],ng=[],p=[];
+  F.forEach(function(f){var k=f[0];if(r.bad.indexOf(k)<0)return;
+    if(r.v[k]===0)p.push('평균재고는 0보다 커야 합니다');else(blank(o[k])?no:ng).push(f[1]+(blank(o[k])?'':'(0~'+n0(lim(k))+')'))});
+  if(ng.length)p.unshift(ng.join(', ')+'에는 괄호 안 범위의 숫자만 넣습니다');
+  if(no.length)p.unshift(no.join(', ')+' 칸이 비어 있습니다');
+  return p.join(' · ');
+}
+
+function build(){
+  $('rows').innerHTML=items.map(function(o,i){
+    var id=esc(nm(o,i));
+    return '<tr role="row" data-i="'+i+'"><th class="name" scope="row" role="rowheader"><div><label class="pick"><input type="radio" name="pick" value="'+i+'" aria-label="'+id+' 선택"></label>'+
+    '<input class="cell nm" data-k="name" maxlength="40" autocomplete="off" aria-label="품목명" value="'+esc(o.name)+'"></div></th><td role="cell" class="out st" data-l="상태"></td>'+
+    F.map(function(f){return '<td role="cell" data-l="'+f[1]+'('+f[2]+')"><input class="cell '+f[3]+'" data-k="'+f[0]+'" inputmode="decimal" autocomplete="off" aria-describedby="err" maxlength="24" aria-label="'+id+' '+f[1]+'" value="'+esc(o[f[0]])+'"></td>'}).join('')+
+    O.map(function(f,j){return '<td role="cell" class="out'+(j?'':' calc')+'" data-o="'+f[0]+'" data-l="'+f[1]+'('+f[2]+')"></td>'}).join('')+
+    '<td role="cell"><button class="del" type="button" aria-label="'+id+' 삭제">삭제</button></td></tr>'}).join('');
+  render();
+}
+function pick(i){if(i===sel||!items[i])return;sel=i;render()}
+
+var lastErr=null;
+function put(id,t){if($(id).textContent!==t)$(id).textContent=t}
+function render(){
+  var c=cond(),R=items.map(function(o){return calc(o,c)}),errs=[];
+  ['period','over'].forEach(function(k){var bad=c[k]===null||(k==='period'&&c[k]<1);$(k).setAttribute('aria-invalid',bad?'true':'false');
+    if(bad)errs.push((k==='period'?'집계 기간':'과잉 기준')+(blank($(k).value)?'이 비어':k==='period'?'이 1~3,650 사이 숫자가 아니어서':'이 0 이상 숫자가 아니어서')+(k==='period'?' 회전일수와 과잉 여부를 계산하지 않습니다':' 과잉 여부를 판정하지 않습니다'))});
+  document.querySelectorAll('#rows tr').forEach(function(tr,i){
+    var r=R[i],on=i===sel;
+    tr.classList.toggle('sel',on);
+    tr.querySelector('input[type="radio"]').checked=on;
+    tr.querySelectorAll('td .cell').forEach(function(x){x.setAttribute('aria-invalid',r.bad.indexOf(x.dataset.k)>=0?'true':'false')});
+    O.forEach(function(f,j){var x=r[f[0]];tr.querySelector('[data-o="'+f[0]+'"]').textContent=x===null?'–':j<2?n1(x):n0(x)});
+    var s=tr.querySelector('.st');s.textContent=r.state;s.classList.toggle('on',r.need||r.late);
+    if(r.bad.length)errs.push(nm(items[i],i)+': '+why(items[i],r));
+  });
+  var eh=errs.map(function(e){return '<li>'+esc(e)+'</li>'}).join('');
+  if(eh!==lastErr){$('err').innerHTML=eh;lastErr=eh} /* 바뀔 때만 써서 화면낭독기가 같은 말을 되풀이하지 않는다 */
+  var need=R.filter(function(r){return r.need}).length,un=R.filter(function(r){return !r.stock}).length,lt=R.filter(function(r){return r.late}).length;
+  put('cntN',String(need));put('cntT','/ '+items.length+'품목');$('cnt').classList.toggle('on',need>0);
+  put('cntX',[lt?'입고 전 결품 '+lt+'품목은 아래 경고에 있습니다':'',un?'입력을 확인할 '+un+'품목은 세지 않았습니다':''].filter(Boolean).join('. '));
+  $('src').textContent=isSample?'가상 데이터 '+items.length+'종입니다. 값을 고치면 바로 다시 계산합니다.':moved?'이전 버전에서 저장한 값입니다. 현재고에 발주분을 더해 두었다면 미입고 발주로 나눠 적습니다.':'직접 고친 값이 들어 있습니다.';
+  card(R[sel],c);warn(R,c);
+}
+
+function card(r,c){
+  $('card').hidden=!r;if(!r)return;
+  var v=r.v;
+  $('cN').textContent=nm(items[sel],sel);
+  $('cS').innerHTML=!r.stock?'수요·리드타임·현재고·미입고 발주를 모두 넣으면 눈금이 표시됩니다.':
+    r.need?'재주문점보다 <span class="nb">'+q4(r.rop-r.pos)+'</span> 모자랍니다.':
+    !gt(r.pos,r.rop)?'재주문점과 같은 수량입니다.':'재주문점까지 <span class="nb">'+q4(r.pos-r.rop)+'</span> 남았습니다.';
+  var z=$('sl').selectedOptions[0].value;
+  var fs=[
+   ['회전율',r.turn===null?'–':n1(r.turn)+'회',r.turn===null?'매출원가 ÷ 평균재고':'<span class="nb">'+nx(v.cogs)+'</span> ÷ <span class="nb">'+nx(v.avg)+'</span>'],
+   ['회전일수',r.days===null?'–':dy(r.days),r.days===null?(r.dead?'회전율이 0이라 나눌 수 없습니다':'집계 기간 ÷ 회전율'):nb(nx(c.period)+'일')+' × '+nb(nx(v.avg))+' ÷ '+nb(nx(v.cogs))],
+   ['안전재고',r.ss===null?'–':n0(r.ss)+'개',r.ss===null?'수요와 리드타임이 필요합니다':z+' × √(<span class="nb">'+nx(v.lt)+' × '+nx(v.sd)+'²</span> + <span class="nb">'+nx(v.d)+'² × '+nx(v.sl)+'²</span>)'],
+   ['재주문점',r.rop===null?'–':n0(r.rop)+'개',r.rop===null?'리드타임 수요 + 안전재고':'<span class="nb">'+nx(v.d)+' × '+nx(v.lt)+'일</span> + <span class="nb">'+n0(r.ss)+'</span>']];
+  $('fields').innerHTML=fs.map(function(f){return '<div><dt>'+f[0]+'</dt><dd class="nb">'+f[1]+'</dd><dd class="f">'+f[2]+'</dd></div>'}).join('');
+  ruler(r);
+}
+
+function nice(x){var p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return Math.max(1,(m<=1?1:m<=2?2:m<=5?5:10)*p)}
+function tw(s,px){var w=0;for(var i=0;i<s.length;i++)w+=/[가-힣]/.test(s[i])?px:/[ ,.]/.test(s[i])?px*.34:px*.62;return w}
+function ruler(r){
+  var box=$('ruler');
+  if(!r.stock){box.innerHTML='';return}
+  var v=r.v,W=Math.max(240,(box.clientWidth||800)-(window.innerWidth<=760?32:48)),
+      top=Math.max(r.pos,r.rop)*1.12||10,step,n=Math.max(2,Math.floor(W/88)),max;
+  step=nice(top/n);
+  while(W/(Math.ceil(top/step))<tw(n0(step*Math.ceil(top/step)),12)+16&&step<1e14)step=nice(step*1.5);
+  max=step*Math.ceil(top/step);
+  var L=1,RR=W-1,x=function(q){return L+(RR-L)*q/max},y0=68,y1=132,h='',i,q;
+  var A=r.need?'var(--accent)':'var(--level)';
+  h+='<rect x="'+L+'" y="'+y0+'" width="'+(RR-L)+'" height="'+(y1-y0)+'" fill="var(--band)"/>';
+  h+='<rect id="lvl" x="'+L+'" y="'+y0+'" width="'+(x(v.cur)-L).toFixed(1)+'" height="'+(y1-y0)+'" fill="'+A+'"/>';
+  if(v.po>0)h+='<rect id="inb" x="'+x(v.cur).toFixed(1)+'" y="'+(y0+1)+'" width="'+(x(r.pos)-x(v.cur)).toFixed(1)+'" height="'+(y1-y0-2)+'" fill="var(--paper)" stroke="'+A+'" stroke-width="2" stroke-dasharray="5 3"/>';
+  var sub=step>=5&&(RR-L)*step/max/5>=6?5:1;
+  for(i=0;i<=Math.round(max/step)*sub;i++){q=i*step/sub;var X=x(q).toFixed(1),maj=i%sub===0;
+    h+='<line x1="'+X+'" x2="'+X+'" y1="'+y1+'" y2="'+(y1+(maj?14:7))+'" stroke="var(--edge)"/>';
+    if(maj){var e=i===0?'start':q>=max-1e-6?'end':'middle';h+='<text x="'+X+'" y="'+(y1+28)+'" text-anchor="'+e+'">'+n0(q)+'</text>'}}
+  h+='<line x1="'+L+'" x2="'+RR+'" y1="'+y1+'" y2="'+y1+'" stroke="var(--ink)"/>';
+  /* 이름표 세 개의 줄과 좌우를 고른다: 다른 선이 글자를 지나지 않는 조합 */
+  var M=[{id:'mSS',q:r.ss,t:'안전재고 '+n0(r.ss)+'개',c:'',s:'var(--ink)',dash:1},
+         {id:'mROP',q:r.rop,t:'재주문점 '+n0(r.rop)+'개',c:'',s:'var(--ink)'},
+         {id:'mCUR',q:r.pos,t:v.po>0?'현재고 '+n0(v.cur,1)+' + 미입고 '+n0(v.po,1)+'개':'현재고 '+n0(v.cur,1)+'개',c:r.need?'a':'',s:A}],best=null;
+  M.forEach(function(m){m.x=x(m.q);m.w=tw(m.t,14)+2});
+  [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].forEach(function(row){for(var f=0;f<8;f++){
+    var cost=0,g=M.map(function(m,k){var e=(f>>k)&1,l=e?m.x-6-m.w:m.x+6;if(l<0||l+m.w>W)cost+=100;cost+=e;return{e:e,l:l,row:row[k]}});
+    g.forEach(function(t,j){g.forEach(function(o,k){if(o.row<t.row&&M[k].x>t.l-3&&M[k].x<t.l+M[j].w+3)cost+=10})});
+    if(!best||cost<best.cost)best={cost:cost,g:g}}});
+  box.dataset.cost=best.cost;
+  M.forEach(function(m){var X=m.x.toFixed(1);h+='<line x1="'+X+'" x2="'+X+'" y1="'+y0+'" y2="'+y1+'" stroke="var(--paper)" stroke-width="6"/>'});
+  var tx='';M.forEach(function(m,k){var g=best.g[k],X=m.x.toFixed(1),y=16+g.row*20;
+    h+='<line id="'+m.id+'" x1="'+X+'" x2="'+X+'" y1="'+(y-12)+'" y2="'+y1+'" stroke="'+m.s+'" stroke-width="2"'+(m.dash?' stroke-dasharray="5 3"':'')+'/>';
+    tx+='<text class="k '+m.c+'" x="'+(g.e?m.x-6:m.x+6).toFixed(1)+'" y="'+y+'" text-anchor="'+(g.e?'end':'start')+'">'+m.t+'</text>'});
+  h+=tx; /* 글자는 선보다 나중에, 바탕색 테두리를 둘러 그린다 */
+  box.innerHTML='<svg role="img" width="'+W+'" height="168" viewBox="0 0 '+W+' 168" aria-label="재고 수위 눈금자. 현재고 '+n0(v.cur,1)+'개, 미입고 발주 '+n0(v.po,1)+'개, 재주문점 '+n0(r.rop)+'개, 안전재고 '+n0(r.ss)+'개">'+h+'</svg>';
+}
+
+function warn(R,c){
+  var a=[],b=[],s=function(x,y){return x.k-y.k};
+  R.forEach(function(r,i){
+    var v=r.v,t;
+    if(r.need){
+      if(r.cover===null)t='일평균 수요가 0개라 남은 일수를 세지 않습니다.';
+      else t='평균 수요로 추정하면 '+nb(dy(r.cover)+'분')+' 남았고 리드타임은 '+nb(nx(v.lt)+'일')+'입니다. '+
+        (v.po>0?nb('미입고 '+q4(v.po))+(r.noEta?'는 입고 시점이 없어 뺐습니다. ':'는 '+nb(nx(v.eta)+'일')+' 뒤 들어옵니다. '):'')+
+        (r.gap>0?'오늘 발주해도 '+nb(dy(r.gap))+' 동안 재고가 빌 수 있습니다.':'발주를 '+nb(r.slack<0.05?'0일':dy(r.slack))+' 넘게 미루면 입고 전에 떨어질 수 있습니다.');
+      a.push({k:r.cover===null?1e12:r.gap>0?-r.gap:r.slack,i:i,c:'re',q:q4(r.rop-r.pos)+' 부족',t:t});
+    }
+    if(r.late)b.push({k:-1e15-r.wait,i:i,c:'re',q:'입고 전 결품',t:'평균 수요로 추정하면 현재고는 '+nb(dy(r.cover)+'분')+'인데 미입고분은 '+nb(nx(v.eta)+'일')+' 뒤 들어옵니다. 입고를 '+nb(dy(r.wait))+' 당겨야 끊기지 않을 것으로 봅니다.'});
+    if(r.dead)b.push({k:-1e14,i:i,c:'fat',q:'판매 없음',t:'집계 기간 매출원가가 0인데 평균재고는 '+nb(nx(v.avg)+'천원')+'입니다.'});
+    if(r.fat)b.push({k:-r.days,i:i,c:'fat',q:'기준보다 '+dy(r.days-c.over)+(r.days-c.over>9999?'':' 초과'),t:'평균재고를 '+nb(nx(Math.min(v.avg,up(v.avg-v.cogs*c.over/c.period)))+'천원')+' 줄이면 회전일수가 '+nb(nx(c.over)+'일')+' 안으로 들어옵니다.'});
+  });
+  var li=function(w){return '<li class="'+w.c+'"><button type="button" data-go="'+w.i+'">'+esc(nm(items[w.i],w.i))+'</button><b>'+w.q+'</b><span class="d">'+w.t+'</span></li>'},
+      none=function(t){return '<li class="none">'+t+'</li>'};
+  a.sort(s);b.sort(s);
+  $('now').innerHTML=a.length?a.map(li).join(''):none(items.length?'재주문점 아래로 내려간 품목이 없습니다.':'품목을 추가하면 여기에서 점검합니다.');
+  $('now').classList.toggle('cut',!open);
+  $('more').hidden=a.length<=TOP;$('more').textContent=open?TOP+'품목만 보기':'나머지 '+(a.length-TOP)+'품목 보기';$('more').setAttribute('aria-expanded',String(open));
+  $('warn').innerHTML=b.length?b.map(li).join(''):none(c.over===null||!(c.period>=1)?'과잉은 판정하지 않았고, 다른 경고는 없습니다.':'과잉이나 입고 전 결품이 없습니다.');
+}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({items:items,s:isSample,sl:$('sl').value,p:$('period').value,o:$('over').value}))}catch(e){}}
+function restore(){try{
+  var raw=localStorage.getItem(KEY),old=raw===null,j=JSON.parse(old?localStorage.getItem(OLD):raw);if(!j||!Array.isArray(j.items))return false;
+  isSample=!!j.s;moved=old&&!isSample;
+  items=old&&isSample?sample():j.items.slice(0,200).map(function(o){var r={name:String(o.name||'').slice(0,40)};F.forEach(function(f){r[f[0]]=String(o[f[0]]==null?'':o[f[0]]).slice(0,32)});if(old)r.po='0';return r});
+  if(['1.282','1.645','1.96','2.326'].indexOf(j.sl)>=0)$('sl').value=j.sl;
+  if(j.p!=null)$('period').value=String(j.p).slice(0,16);if(j.o!=null)$('over').value=String(j.o).slice(0,16);return true}catch(e){return false}}
+function snap(t){undo={items:JSON.parse(JSON.stringify(items)),sel:sel,s:isSample,c:[$('sl').value,$('period').value,$('over').value]};$('undoT').textContent=t;$('undo').hidden=false}
+function clearUndo(){undo=null;$('undoT').textContent='';$('undo').hidden=true}
+
+var T=$('rows');
+T.addEventListener('input',function(e){var k=e.target.dataset.k;if(!k)return;var i=+e.target.closest('tr').dataset.i;
+  items[i][k]=e.target.value;isSample=moved=false;sel=i;clearUndo();render();save()});
+T.addEventListener('change',function(e){var k=e.target.dataset.k,i=+e.target.closest('tr').dataset.i;
+  if(e.target.type==='radio'){pick(i);return}
+  if(k==='name'){var tr=e.target.closest('tr'),id=nm(items[i],i);tr.querySelector('input[type="radio"]').setAttribute('aria-label',id+' 선택');tr.querySelector('.del').setAttribute('aria-label',id+' 삭제');
+    F.forEach(function(f){tr.querySelector('[data-k="'+f[0]+'"]').setAttribute('aria-label',id+' '+f[1])})}
+  else if(k){var v=parse(e.target.value,lim(k));if(v!==null){e.target.value=items[i][k]=tidy(e.target.value);render();save()}}});
+T.addEventListener('focusin',function(e){var tr=e.target.closest('tr');if(tr&&e.target.dataset.k)pick(+tr.dataset.i)});
+T.addEventListener('click',function(e){var tr=e.target.closest('tr');if(!tr)return;var i=+tr.dataset.i;
+  if(e.target.classList.contains('del')){snap(nm(items[i],i)+' 품목을 지웠습니다.');items.splice(i,1);isSample=false;if(sel>i||sel>=items.length)sel=Math.max(0,sel-1);build();save();$('undo').focus();return}
+  pick(i)});
+$('add').addEventListener('click',function(){clearUndo();if(items.length>=200){$('undoT').textContent='품목은 200개까지 넣습니다.';return}var o={name:'새 품목 '+(items.length+1)};F.forEach(function(f){o[f[0]]=f[0]==='po'?'0':''});items.push(o);sel=items.length-1;isSample=false;build();save();
+  var t=T.querySelectorAll('.nm')[sel];t.focus();t.select()});
+$('reset').addEventListener('click',function(){snap('샘플 값으로 초기화했습니다.');items=sample();sel=0;isSample=true;moved=false;$('sl').value='1.645';$('period').value='365';$('over').value='60';build();save()});
+$('undo').addEventListener('click',function(){if(!undo)return;items=undo.items;sel=undo.sel;isSample=undo.s;$('sl').value=undo.c[0];$('period').value=undo.c[1];$('over').value=undo.c[2];clearUndo();build();save();$('add').focus()});
+['now','warn'].forEach(function(id){$(id).addEventListener('click',function(e){var g=e.target.dataset.go;if(g===undefined)return;pick(+g);$('cN').focus({preventScroll:true});$('card').scrollIntoView({block:'nearest'})})});
+$('more').addEventListener('click',function(){open=!open;render()});
+$('print').addEventListener('click',function(){window.print()});
+['period','over'].forEach(function(k){$(k).addEventListener('input',function(){clearUndo();render();save()})});
+$('sl').addEventListener('change',function(){clearUndo();render();save()});
+$('csv').addEventListener('click',function(){
+  var c=cond(),q=function(s){s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  var out=[['품목'].concat(F.concat(O).map(function(f){return f[1]+'('+f[2]+')'}),['상태']).map(q).join(',')];
+  items.forEach(function(o,i){var r=calc(o,c);out.push([q(nm(o,i))].concat(F.map(function(f){return r.v[f[0]]===null?'':r.v[f[0]]}),O.map(function(f,j){var x=r[f[0]];return x===null?'':j<2?x.toFixed(2):x}),[q(r.state)]).join(','))});
+  var u=URL.createObjectURL(new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=u;a.download='재고점검.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)});
+
+$('cols').innerHTML='<th class="name l" scope="col" role="columnheader">품목</th><th class="l" scope="col" role="columnheader">상태</th>'+F.concat(O).map(function(f,i){return '<th scope="col" role="columnheader"'+(i===F.length?' class="calc"':'')+'>'+f[1].replace(' ','<br>')+'<br>('+f[2]+')</th>'}).join('')+'<th scope="col" role="columnheader" aria-label="삭제"></th>';
+if(!restore())items=sample();
+build();
+var lw=0;if(window.ResizeObserver)new ResizeObserver(function(){var w=$('ruler').clientWidth;if(w!==lw){lw=w;if(items[sel])ruler(calc(items[sel],cond()))}}).observe($('ruler'));
+})();
+</script>
+</body>
+</html>

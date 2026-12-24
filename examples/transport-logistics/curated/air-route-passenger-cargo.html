@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>노선별 항공 여객·화물 수송 동향 (가상 데이터)</title>
+<style>
+:root{--bg:#E9EBEC;--field:#F8F9F9;--ink:#111416;--mute:#49525A;--line:#111416;--hair:#B4BBBF;--bar:#9BA4A9;--acc:#00606B;--on:#FFFFFF;--bad:#A3261B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 48px}
+h1,h2,p,dl,dd,dt{margin:0}
+h1{font-size:18px;font-weight:700}
+h2{font-size:20px;font-weight:700;line-height:1.35}
+.nw{white-space:nowrap}
+.sub{color:var(--mute);font-size:13px}
+.down{color:var(--bad)}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-bottom:16px;border-bottom:4px solid var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+.ctl>div,.pick{min-width:0}
+.lab{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+select,button,input{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+select,.btn{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:0;background:var(--field)}
+button{cursor:pointer}
+.btn:hover,select:hover{border-color:var(--acc);color:var(--acc)}
+.seg{display:flex}
+.seg .btn+.btn{border-left:0}
+.seg .btn[aria-pressed=true]{background:var(--ink);color:var(--on)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 56px;padding:32px 0 40px;align-items:end}
+.hero>*{min-width:0}
+.big{font-size:clamp(42px,8.2vw,96px);font-weight:700;line-height:1.1;letter-spacing:-.035em;white-space:nowrap;margin:4px 0 8px}
+.big small{font-size:.38em;font-weight:500;letter-spacing:0;margin-left:.15em}
+.yoy{font-size:20px;font-weight:700}
+.yoy span{white-space:nowrap}
+.yoy .sub{font-weight:400}
+.say{margin-top:12px;max-width:34em}
+.facts{border-top:1px solid var(--line)}
+.facts>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.facts dd{text-align:right;font-weight:700;font-size:18px;white-space:nowrap}
+.facts .d{font-size:14px;font-weight:600;margin-left:8px}
+.facts .src{grid-column:1/-1;font-size:13px;font-weight:400;color:var(--mute);text-align:left;white-space:normal}
+
+section{border-top:4px solid var(--line);padding:16px 0 40px}
+.head{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:end;margin-bottom:12px}
+.mid{display:grid;grid-template-columns:minmax(0,17fr) minmax(0,7fr);gap:32px 48px}
+.low{display:grid;grid-template-columns:minmax(0,15fr) minmax(0,9fr);gap:32px 48px}
+.mid>*,.low>*{min-width:0}
+.scroll{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-weight:500;font-size:13px;color:var(--mute);text-align:left;padding:8px 8px;white-space:nowrap;border-bottom:2px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line)}
+.n{text-align:right;white-space:nowrap}
+
+.board td{height:48px;padding:0 8px;font-size:17px;font-weight:600}
+.board td:first-child{padding:0;width:104px}
+.board tbody tr{cursor:pointer}
+.board tbody tr:hover{background:var(--field)}
+.board button{display:block;width:100%;height:48px;padding:0 8px;border:0;background:none;text-align:left;font-weight:700}
+.board .d{display:inline-block;min-width:74px;margin-left:8px;font-size:14px;font-weight:500}
+.board .share{width:28%}
+.share div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;font-weight:500;text-align:right}
+.share i{display:block;height:12px;background:var(--bar)}
+.board tr.on,.board tr.on:hover{background:var(--acc);color:var(--on)}
+.board tr.on .down{color:var(--on)}
+.board tr.on i{background:var(--on)}
+.board button:focus-visible{outline-offset:-4px}
+.board tr.on button:focus-visible{outline-color:var(--on)}
+.after{margin-top:8px}
+
+.mix{padding:12px 0;border-bottom:1px solid var(--line)}
+.mix:first-of-type{border-top:2px solid var(--line)}
+.mix h3{font-size:15px;margin:0 0 8px;font-weight:700}
+.mix .row{margin-bottom:8px}
+.mix .t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:14px}
+.mix .t span{white-space:nowrap}
+.mix .stack{display:flex;height:24px;gap:2px}
+.mix .prev{color:var(--mute)}
+.mix .prev .stack{height:8px}
+.dom{background:var(--bar)}
+.intl{background:var(--acc)}
+.prev .intl{background:var(--ink)}
+.key{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
+
+.chart{overflow:hidden}
+.chart svg{display:block}
+.chart text{font-size:13px;fill:var(--mute)}
+.chart .pt{fill:var(--ink);font-weight:700;font-size:14px}
+.chart .last{font-weight:700;font-size:15px;fill:var(--ink);stroke:var(--bg);stroke-width:4px;paint-order:stroke}
+.chart .grid{stroke:var(--hair);stroke-width:1}
+.chart .base{stroke:var(--line);stroke-width:1}
+.chart .pax{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round}
+.chart .cgo{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:7 5;stroke-linejoin:round}
+.chart .cur{stroke:var(--ink);stroke-width:1}
+.read{min-height:24px;font-size:14px}
+.years td{padding:7px 8px;font-size:14px}
+.years tr:first-child td{font-weight:700}
+
+details{border-top:4px solid var(--line);border-bottom:1px solid var(--line)}
+summary{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}
+.edit td{padding:6px 4px;vertical-align:top}
+.edit td:first-child{padding-top:14px;white-space:nowrap}
+.edit th{padding:8px 4px}
+.edit input{width:100%;font-size:16px;min-width:92px;height:44px;padding:0 8px;text-align:right;border:1px solid var(--line);border-radius:0;background:var(--field)}
+.edit input[aria-invalid=true]{border:2px solid var(--bad)}
+.err{color:var(--bad);font-size:13px;min-width:92px}
+.edit{margin-bottom:16px}
+.srcs{padding-top:40px}
+.srcs td{vertical-align:top;font-size:14px}
+.srcs td:first-child{font-weight:700;white-space:nowrap}
+.srcs .calc{min-width:220px}
+footer{padding-top:16px;font-size:14px}
+
+@media (max-width:860px){.hero,.mid,.low{grid-template-columns:minmax(0,1fr)}.hero{padding:24px 0 32px}}
+@media (max-width:560px){
+ .wrap{padding:16px 16px 40px}
+ .big{font-size:clamp(40px,12.4vw,64px)}
+ .ctl{width:100%}
+ .board th,.board td{padding-left:4px;padding-right:4px}
+ .board td{height:56px;font-size:16px}
+ .board td:first-child{width:72px}
+ .board button{height:56px;padding:0 4px}
+ .board .d{display:block;min-width:0;margin:0;font-size:13px;line-height:1.2}
+ .share div{grid-template-columns:minmax(0,1fr);gap:4px;font-size:13px}
+ .share i{height:6px}
+ .board .share{width:22%}
+}
+@media (prefers-reduced-motion:no-preference){.board tr{transition:background-color .12s}}
+[hidden]{display:none!important}
+.fake{margin:0 0 14px;padding:8px 12px;border:2px dashed #5a3a00;background:#fff4d6;color:#5a3a00;font-size:14px;line-height:1.5}
+.fake strong{font-size:16px;margin-right:6px}
+.dataerr{margin:0 0 14px;padding:10px 12px;border:2px solid #A3261B;color:#A3261B;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake" role="note"><strong>가상 데이터</strong>이 화면의 이름과 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<div id="view">
+<header>
+ <div><h1>항공 여객·화물 수송 동향</h1><p class="sub" id="tag"></p></div>
+ <div class="ctl">
+  <div><label class="lab" for="year">기준 연도</label><select id="year"></select></div>
+  <div><span class="lab" id="perLab">기간</span><div class="seg" role="group" aria-labelledby="perLab" id="per">
+   <button type="button" class="btn" data-p="0">연간</button><button type="button" class="btn" data-p="1">상반기</button><button type="button" class="btn" data-p="2">하반기</button></div></div>
+  <button type="button" class="btn" id="reset">처음 값으로</button>
+ </div>
+</header>
+
+<main>
+<div class="hero">
+ <div>
+  <p id="bigLab"></p>
+  <p class="big" id="big"></p>
+  <p class="yoy" id="bigYoy"></p>
+  <p class="say" id="say"></p>
+  <p class="sub" id="bigSrc"></p>
+ </div>
+ <dl class="facts" id="facts"></dl>
+</div>
+
+<section aria-labelledby="hBoard">
+ <div class="mid">
+  <div>
+   <div class="head"><h2 id="hBoard">노선별 수송</h2><p class="sub" id="boardSrc"></p></div>
+   <div class="scroll"><table class="board">
+    <thead><tr><th scope="col">노선</th><th scope="col" class="n">여객 만 명</th><th scope="col">여객 비중</th><th scope="col" class="n">화물 만 톤</th></tr></thead>
+    <tbody id="board"></tbody></table></div>
+   <p class="sub after">행을 누르면 아래 추이가 그 노선으로 바뀝니다. ▲▼는 전년 동기 대비, 감소만 빨강.</p>
+  </div>
+  <div>
+   <div class="head"><h2>국내선·국제선 비중</h2></div>
+   <div id="mix"></div>
+   <p class="sub after" id="mixSrc"></p>
+  </div>
+ </div>
+</section>
+
+<section aria-labelledby="hTrend">
+ <div class="head">
+  <div><h2 id="hTrend" aria-live="polite"></h2><p class="sub" id="trendSrc"></p></div>
+  <div class="pick"><label class="lab" for="route">추이 노선</label><select id="route"></select></div>
+ </div>
+ <div class="low">
+  <div>
+   <p class="read" id="read"></p>
+   <div class="chart" id="chart"></div>
+  </div>
+  <div class="scroll"><table class="years">
+   <thead><tr><th scope="col">연도</th><th scope="col" class="n">여객 만 명</th><th scope="col" class="n">전년비</th><th scope="col" class="n">화물 만 톤</th><th scope="col" class="n">전년비</th></tr></thead>
+   <tbody id="years"></tbody></table></div>
+ </div>
+</section>
+
+<details id="edit">
+ <summary id="editLab"></summary>
+ <p class="sub">가지고 있는 수치를 옮겨 적으면 위 숫자와 차트가 바로 바뀝니다. 다른 해는 기준 연도를 바꿔 입력하세요. 입력값은 저장하거나 전송하지 않습니다.</p>
+ <div class="scroll"><table class="edit">
+  <thead><tr><th scope="col">노선</th><th scope="col" class="n">여객 상반기</th><th scope="col" class="n">여객 하반기</th><th scope="col" class="n">화물 상반기</th><th scope="col" class="n">화물 하반기</th></tr></thead>
+  <tbody id="cells"></tbody></table></div>
+</details>
+
+<div class="srcs">
+ <h2>지표별 기준 기간과 집계 가정</h2>
+ <div class="scroll"><table>
+  <thead><tr><th scope="col">지표</th><th scope="col">기준 기간</th><th scope="col">집계 방식</th></tr></thead>
+  <tbody id="srcs"></tbody></table></div>
+</div>
+</main>
+<footer>
+ <p>처음 보이는 숫자는 모두 가상입니다. 실데이터를 넣을 때 참고할 기관: 국토교통부 항공정보포털 <span class="nw">www.airportal.go.kr</span>. 이 화면의 숫자는 그곳에서 가져오지 않았습니다.</p>
+</footer>
+</div>
+</div>
+
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약 문구가 모두 따라 바뀝니다 =====
+   startYear : 첫 해. baseYear : "○○년 동기 대비"의 기준이 되는 해 (startYear 이후, 마지막 해 이전)
+   routes    : 첫 줄은 국내선, 나머지는 국제선으로 셉니다.
+               [{ name: 노선 구분, pax: [[상반기, 하반기], … 연도별], cargo: [[상반기, 하반기], … 연도별] }]
+               pax 단위 만 명(정수), cargo 단위 만 톤(소수 첫째 자리까지). 지금 값은 모두 가상입니다. */
+const DATA = {
+  startYear: 2016,
+  baseYear: 2019,
+  routes: [
+    { name: '국내선',
+      pax: [[200,210],[210,220],[220,230],[230,240],[210,220],[200,210],[220,230],[240,250],[250,260],[260,270]],
+      cargo: [[4.3,4.4],[4.2,4.3],[4.4,4.5],[4.1,4.2],[4,4.1],[4,4.1],[4.1,4.2],[4.3,4.4],[4.2,4.3],[4.1,4.2]] },
+    { name: '일본',
+      pax: [[100,110],[120,130],[110,120],[130,140],[100,110],[110,120],[130,140],[120,130],[140,150],[150,160]],
+      cargo: [[5,5.2],[5.2,5.4],[5.6,5.8],[5.8,6],[5.4,5.6],[5.2,5.4],[5.6,5.8],[6,6.2],[6.2,6.4],[6.4,6.6]] },
+    { name: '중국',
+      pax: [[115,120],[110,115],[120,125],[105,110],[100,105],[100,105],[105,110],[115,120],[110,115],[105,110]],
+      cargo: [[8.2,8.4],[8,8.2],[8.4,8.6],[8.6,8.8],[8.4,8.6],[8.2,8.4],[8.4,8.6],[8.6,8.8],[8.8,9],[8.8,9]] },
+    { name: '동남아',
+      pax: [[150,160],[160,170],[180,190],[190,200],[170,180],[160,170],[180,190],[200,210],[210,220],[220,230]],
+      cargo: [[9.6,9.9],[9.9,10.2],[9.9,10.2],[10.2,10.5],[9.3,9.6],[9,9.3],[9.6,9.9],[9.6,9.9],[9.9,10.2],[10.5,10.8]] },
+    { name: '미주',
+      pax: [[55,60],[50,55],[60,65],[65,70],[60,65],[55,60],[60,65],[65,70],[70,75],[70,75]],
+      cargo: [[12,12.4],[12,12.4],[12.4,12.8],[12.4,12.8],[12,12.4],[12.4,12.8],[12.4,12.8],[12.8,13.2],[12.8,13.2],[13.2,13.6]] },
+    { name: '유럽',
+      pax: [[50,55],[55,60],[55,60],[60,65],[45,50],[40,45],[50,55],[50,55],[55,60],[65,70]],
+      cargo: [[10,10.2],[10.2,10.4],[10.4,10.6],[10.6,10.8],[10.2,10.4],[10,10.2],[10.4,10.6],[10.8,11],[11,11.2],[11.2,11.4]] },
+    { name: '기타',
+      pax: [[20,25],[20,25],[25,30],[25,30],[20,25],[25,30],[25,30],[30,35],[30,35],[35,40]],
+      cargo: [[3,3.1],[3.2,3.3],[3.1,3.2],[3.3,3.4],[3,3.1],[3.1,3.2],[3.3,3.4],[3.2,3.3],[3.4,3.5],[3.5,3.6]] }
+  ]
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// DATA 검사: 개수가 다르거나 0 이상의 숫자가 아니면 계산하지 않고 이유를 적는다
+const errs=[];
+function need(name,a,n){
+  if(!Array.isArray(a)||a.length!==n){errs.push(name+': 값이 '+n+'개여야 하는데 '+(Array.isArray(a)?a.length:0)+'개입니다');return;}
+  a.forEach((v,i)=>{if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째 값 "'+v+'"은(는) 0 이상의 숫자가 아닙니다');});
+}
+function halt(){
+  if(!errs.length)return false;
+  const e=document.getElementById('dataErr');e.hidden=false;
+  e.textContent='DATA를 확인하세요. 계산하지 않았습니다. '+errs.slice(0,3).join(' / ')+(errs.length>3?' 외 '+(errs.length-3)+'건':'');
+  document.getElementById('view').hidden=true;return true;
+}
+
+(function(){
+'use strict';
+var R=DATA.routes,NY=R.length&&Array.isArray(R[0].pax)?R[0].pax.length:0,Y0=DATA.startYear,YN=Y0+NY-1,BY=DATA.baseYear,MIN=BY+1;
+if(R.length<2||NY<2)errs.push('노선 2개 이상, 2개 연도 이상이 필요합니다');
+if(!Number.isInteger(Y0)||!Number.isInteger(BY)||BY<Y0||BY>=YN)errs.push('baseYear는 startYear 이후, 마지막 해 이전이어야 합니다');
+R.forEach(function(r){[['pax',1],['cargo',10]].forEach(function(m){var a=r[m[0]],f=[];
+ if(!Array.isArray(a)||a.length!==NY||a.some(function(h){return !Array.isArray(h)||h.length!==2})){errs.push(r.name+' '+m[0]+': 연도 '+NY+'개마다 [상반기, 하반기]가 필요합니다');return}
+ a.forEach(function(h){f=f.concat(h)});need(r.name+' '+m[0],f,NY*2);
+ if(f.some(function(v){return Math.abs(v*m[1]-Math.round(v*m[1]))>1e-6}))errs.push(r.name+' '+m[0]+': '+(m[1]===1?'정수로':'소수 첫째 자리까지')+' 넣으세요')})});
+if(halt())return;
+function josa(w,a,b){var c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28?a:b}
+function sample(){return R.map(function(r){return{p:r.pax.map(function(h){return h.slice()}),c:r.cargo.map(function(h){return h.slice()})}})}
+var S0=sample(),D=sample(),st={y:YN,p:0,r:-1};
+var $=function(i){return document.getElementById(i)};
+var r1=function(x){return Math.round(x*10)/10};
+
+function val(m,r,y,p){ // m 'p'|'c', r -1 전체 / -2 국제선, p 0 연간 1 상반기 2 하반기
+ var i=y-Y0;if(i<0)return null;
+ return r1(D.reduce(function(s,x,k){if(r>=0&&k!==r||r===-2&&k===0)return s;var h=x[m][i];return s+(p===1?h[0]:p===2?h[1]:h[0]+h[1])},0))}
+function v(m,r,y){return val(m,r,y==null?st.y:y,st.p)}
+function com(n,d){return n.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).replace('-','−')}
+function pax(n){n=Math.round(n);var e=Math.floor(n/1e4),m=n%1e4;return (e?com(e)+'억':'')+(e&&m?' ':'')+(m||!e?com(m)+(m?'만':''):'')}
+function delta(a,b){ // [글자, 클래스]
+ if(a==null||b==null)return['비교 불가',''];
+ if(!b)return[a?'전년 0':'—',''];
+ var d=(a-b)/b*100;
+ if(d>900)return['▲ 10배+',''];
+ d=r1(d);if(d===0)return['±0.0%',''];
+ return[(d>0?'▲ ':'▼ ')+com(Math.abs(d),1)+'%',d<0?'down':'']}
+function dh(a,b,c){var x=delta(a,b);return '<span class="'+((c||'')+' '+x[1]).trim()+' nw">'+x[0]+'</span>'}
+function pct(a,b){return b?com(a/b*100,1)+'%':'—'}
+function per(y){return y+'년 '+['연간','상반기','하반기'][st.p]}
+function mon(y){return y+'.'+['1~12','1~6','7~12'][st.p]+'월'}
+function edits(){var n=0;D.forEach(function(x,k){['p','c'].forEach(function(m){x[m].forEach(function(h,i){h.forEach(function(q,j){if(q!==S0[k][m][i][j])n++})})})});return n}
+function src(y){return '<span class="nw">'+mon(y||st.y)+'</span> · 가상 데이터'}
+function name(r){return r<0?'전체 노선':esc(R[r].name)}
+
+function top(){
+ var a=v('p',-1),b=v('p',-1,st.y-1),n=edits();
+ $('tag').textContent='가상 데이터'+(n?' + 직접 입력 '+n+'칸':'')+' · 노선 '+R.length+'개 구분';
+ $('bigLab').innerHTML='<span class="nw">'+per(st.y)+'</span> 총 여객 수';
+ $('big').innerHTML=pax(a)+'<small>명</small>';
+ $('bigYoy').innerHTML=dh(a,b)+' <span class="sub">전년 동기 '+pax(b)+' 명</span>';
+ var t=Math.round(a-b),m=null;
+ R.forEach(function(r,i){var x=v('p',i)-v('p',i,st.y-1);if(t&&x*t>0&&(!m||Math.abs(x)>Math.abs(m.x)))m={x:x,r:r}});
+ var tie=m?R.filter(function(r,i){return v('p',i)-v('p',i,st.y-1)===m.x}):[];
+ $('say').innerHTML=m?'<span class="nw">'+pax(Math.abs(t))+' 명</span> '+(t>0?'늘었고':'줄었고')+', '+(t>0?'증가':'감소')+' 폭은 '+(tie.length>1?esc(tie[0].name)+' 등 '+tie.length+'곳이 각각':esc(m.r.name)+josa(m.r.name,'이','가'))+' <span class="nw">'+pax(Math.abs(m.x))+' 명</span>으로 가장 큽니다.':'총 여객 수가 전년 동기와 같습니다.';
+ $('bigSrc').innerHTML=src();
+ var c=v('c',-1),i=v('p',-2),bb=v('p',-1,BY);
+ var ip=a?r1(100-r1(v('p',0)/a*100)):null,iq=b?r1(100-r1(v('p',0,st.y-1)/b*100)):null,g=ip==null||iq==null?null:r1(ip-iq);
+ var F=[['화물량',com(c,1)+'만 톤',dh(c,v('c',-1,st.y-1),'d'),src()+', 전년 동기 대비'],
+  ['국제선 여객',pax(i)+' 명',dh(i,v('p',-2,st.y-1),'d'),src()+', 전년 동기 대비'],
+  ['국제선 여객 비중',ip==null?'—':com(ip,1)+'%',g==null?'':'<span class="d nw'+(g<0?' down':'')+'">'+(g?(g>0?'▲ ':'▼ ')+com(Math.abs(g),1)+'%p':'±0%p')+'</span>',src()+', 국제선 ÷ 총 여객'],
+  [BY+'년 동기 대비 여객',pct(a,bb),'','<span class="nw">'+mon(st.y)+'</span> ÷ <span class="nw">'+mon(BY)+'</span> · 가상 데이터']];
+ $('facts').innerHTML=F.map(function(f){return '<div><dt>'+f[0]+'</dt><dd>'+f[1]+f[2]+'</dd><dd class="src">'+f[3]+'</dd></div>'}).join('')}
+
+function board(){
+ var T=v('p',-1),shares=R.map(function(_,i){return v('p',i)}),mx=Math.max.apply(null,shares);
+ var h='';
+ for(var r=-1;r<R.length;r++){var a=v('p',r),c=v('c',r),on=r===st.r;
+  h+='<tr data-r="'+r+'"'+(on?' class="on"':'')+'><td><button type="button" data-r="'+r+'" aria-pressed="'+on+'">'+(r<0?'전체':esc(R[r].name))+'</button></td>'+
+  '<td class="n">'+com(a)+dh(a,v('p',r,st.y-1),'d')+'</td>'+
+  '<td class="share"><div>'+pct(a,T)+(r<0?'':'<i style="width:'+(mx?r1(a/mx*100):0)+'%"></i>')+'</div></td>'+
+  '<td class="n">'+com(c,1)+dh(c,v('c',r,st.y-1),'d')+'</td></tr>'}
+ $('board').innerHTML=h;$('boardSrc').innerHTML=src()}
+
+function mix(){
+ function row(m,y,prev){var a=v(m,0,y),b=v(m,-2,y),t=a+b,w=t?a/t*100:0;
+  var da=t?r1(a/t*100):0,txt=t?'국내 '+com(da,1)+'%, 국제 '+com(100-da,1)+'%':'값 없음';
+  return '<div class="row'+(prev?' prev':'')+'"><div class="t"><span>'+per(y)+'</span><span>'+txt+'</span></div>'+
+  '<div class="stack" role="img" aria-label="'+per(y)+' '+(m==='p'?'여객':'화물')+' 비중 '+txt+'">'+(t?'<div class="dom" style="width:'+w+'%"></div><div class="intl" style="width:'+(100-w)+'%"></div>':'')+'</div></div>'}
+ $('mix').innerHTML=[['p','여객'],['c','화물']].map(function(x){return '<div class="mix"><h3>'+x[1]+'</h3>'+row(x[0],st.y)+row(x[0],st.y-1,1)+'</div>'}).join('');
+ $('mixSrc').innerHTML='<span class="nw"><i class="key dom"></i>국내선</span> <span class="nw"><i class="key intl"></i>국제선</span><br>'+src()+'. 가는 막대는 전년 동기이며 국제선을 검정으로 표시.'}
+
+function ticks(mx){if(!(mx>0))return[0,1];var raw=mx/3,e=Math.pow(10,Math.floor(Math.log10(raw))),s=[1,2,2.5,5,10].filter(function(k){return k*e>=raw*.999})[0]*e,o=[],i=0;
+ do{o.push(+(s*i).toPrecision(12))}while(s*i++<mx);return o}
+var G=null;
+function chart(){
+ var el=$('chart'),W=Math.max(260,Math.floor(el.clientWidth||600)),wide=W>=560,L=Math.max(52,(com(Math.max(v('p',st.r),0)).length+1)*8+12),RR=wide?112:14,ys=[],y;
+ for(y=Y0;y<=st.y;y++)ys.push(y);
+ var n=ys.length,pw=W-L-RR,X=function(i){return L+pw*i/(n-1)},step=Math.ceil(n*44/(pw+30)),H=wide?392:372;
+ var o='';
+ function panel(m,t,b,title,cls){
+  var a=ys.map(function(q){return v(m,st.r,q)}),tk=ticks(Math.max.apply(null,a)),mx=tk[tk.length-1],Yv=function(q){return b-(b-t)*q/mx},dec=tk.some(function(q){return q%1})?(tk.some(function(q){return r1(q)!==q})?2:1):0;
+  o+='<text class="pt" x="0" y="'+(t-20)+'">'+title+'</text><line class="'+cls+'" x1="'+(title.length*11+18)+'" x2="'+(title.length*11+58)+'" y1="'+(t-25)+'" y2="'+(t-25)+'"/>';
+  tk.forEach(function(q){var yy=Yv(q).toFixed(1);o+='<line class="'+(q?'grid':'base')+'" x1="'+L+'" x2="'+(L+pw)+'" y1="'+yy+'" y2="'+yy+'"/><text class="tick" text-anchor="end" x="'+(L-8)+'" y="'+(+yy+4)+'">'+com(q,q?dec:0)+'</text>'});
+  o+='<path class="'+cls+'" data-m="'+m+'" d="'+a.map(function(q,i){return(i?'L':'M')+X(i).toFixed(1)+' '+Yv(q).toFixed(1)}).join('')+'"/>';
+  var z=a[n-1],lab=m==='p'?pax(z)+' 명':com(z,1)+'만 톤',ly=Yv(z),up=z>=a[n-2],yy;
+  if(wide)yy=ly+5;else{yy=up?ly-10:ly+20;if(yy>b-4)yy=ly-10}
+  o+='<text class="last" data-m="'+m+'" text-anchor="'+(wide?'start':'end')+'" x="'+(wide?L+pw+8:W-2)+'" y="'+yy.toFixed(1)+'">'+lab+'</text>'}
+ var b1=wide?208:196,t2=b1+56,b2=H-28;
+ panel('p',40,b1,'여객, 만 명','pax');panel('c',t2,b2,'화물, 만 톤','cgo');
+ ys.forEach(function(q,i){if((n-1-i)%step===0)o+='<text text-anchor="'+(i===n-1&&!wide?'end':'middle')+'" x="'+(X(i)+(i===n-1&&!wide?12:0)).toFixed(1)+'" y="'+(H-8)+'">'+q+'</text>'});
+ o+='<line class="cur" id="cur" x1="0" x2="0" y1="40" y2="'+b2+'" visibility="hidden"/>';
+ var A=v('p',st.r),C=v('c',st.r);
+ el.innerHTML='<svg width="'+W+'" height="'+H+'" role="img" aria-label="'+name(st.r)+' '+per(Y0)+'부터 '+per(st.y)+'까지 추이. 마지막 값 여객 '+pax(A)+' 명, 화물 '+com(C,1)+'만 톤">'+o+'</svg>';
+ G={X:X,n:n,L:L,pw:pw};
+ read(null)}
+function read(i){var c=$('cur');
+ if(i==null){if(c)c.setAttribute('visibility','hidden');$('read').textContent='차트에 포인터를 올리거나 누르면 그 연도 값이 나옵니다.';return}
+ var y=Y0+i,x=G.X(i).toFixed(1);c.setAttribute('x1',x);c.setAttribute('x2',x);c.setAttribute('visibility','visible');
+ $('read').innerHTML='<b class="nw">'+per(y)+'</b> <span class="nw">여객 '+pax(v('p',st.r,y))+' 명</span>, <span class="nw">화물 '+com(v('c',st.r,y),1)+'만 톤</span>'}
+
+function trend(){
+ var a=v('p',st.r),c=v('c',st.r);
+ $('hTrend').innerHTML=name(st.r)+' 추이, <span class="nw">여객 '+dh(a,v('p',st.r,st.y-1))+'</span> <span class="nw">화물 '+dh(c,v('c',st.r,st.y-1))+'</span>';
+ $('trendSrc').innerHTML='<span class="nw">'+Y0+'~'+st.y+'년</span> 각 '+['1~12월','1~6월','7~12월'][st.p]+' · 가상 데이터';
+ $('route').value=String(st.r);
+ var h='';for(var y=st.y;y>=Y0;y--){var p=v('p',st.r,y),q=v('c',st.r,y);
+  h+='<tr><td>'+y+'</td><td class="n">'+com(p)+'</td><td class="n">'+(y===Y0?'—':dh(p,v('p',st.r,y-1)))+'</td><td class="n">'+com(q,1)+'</td><td class="n">'+(y===Y0?'—':dh(q,v('c',st.r,y-1)))+'</td></tr>'}
+ $('years').innerHTML=h;chart()}
+
+function srcs(){
+ var P='<span class="nw">'+mon(st.y)+'</span>',Q=P+', 비교 <span class="nw">'+mon(st.y-1)+'</span>';
+ $('srcs').innerHTML=[['총 여객 수',Q,'노선 '+R.length+'개 합. 국제선은 출발+도착, 국내선은 출발만 센 값으로 가정'],
+  ['화물량',Q,'수하물을 뺀 순화물 톤수로 가정'],
+  ['국내·국제 비중',Q,'국내선 ÷ 전체, 국제선은 나머지 '+(R.length-1)+'개 구분의 합. 반올림 탓에 노선 비중 합이 100.0%와 다를 수 있음'],
+  ['연도별 추이','<span class="nw">'+Y0+'~'+st.y+'년</span> 같은 기간끼리','증감률 = (당기 − 전년 동기) ÷ 전년 동기. 900% 초과는 10배+']]
+ .map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="calc">'+r[2]+'</td></tr>'}).join('')}
+
+function cells(){
+ $('editLab').innerHTML='<span class="nw">'+st.y+'년</span> 수치 직접 넣기 <span class="sub">(여객 만 명, 화물 만 톤)</span>';
+ var i=st.y-Y0;
+ $('cells').innerHTML=R.map(function(r,k){return '<tr><td>'+esc(r.name)+'</td>'+['p','c'].map(function(m){return[0,1].map(function(h){var id='c_'+k+m+h;
+  return '<td><input id="'+id+'" inputmode="decimal" autocomplete="off" data-k="'+k+'" data-m="'+m+'" data-h="'+h+'" aria-label="'+esc(r.name)+(m==='p'?' 여객 ':' 화물 ')+(h?'하반기':'상반기')+'" aria-describedby="e'+id+'" value="'+D[k][m][i][h]+'"><div class="err" id="e'+id+'" role="status"></div></td>'}).join('')}).join('')+'</tr>'}).join('')}
+function onCell(e){var t=e.target,k=t.dataset.k;if(k==null)return;var m=t.dataset.m,h=+t.dataset.h,i=st.y-Y0,raw=t.value.trim(),s=/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw)?raw.replace(/,/g,''):raw,old=D[+k][m][i][h],msg='';
+ if(!s)msg='빈칸';else if(!/^\d+(\.\d+)?$/.test(s))msg='0 이상 숫자만';else if(+s>99999)msg='99,999 이하로';else if(m==='p'&&+s%1)msg='만 명 단위 정수로';else if(m==='c'&&!/^\d+(\.\d)?$/.test(s))msg='소수 첫째 자리까지';
+ $('e'+t.id).textContent=msg?msg+'. 직전 값 '+com(old,m==='c'?1:0)+' 사용':'';
+ t.setAttribute('aria-invalid',msg?'true':'false');
+ if(!msg){D[+k][m][i][h]=+s;draw()}}
+
+function draw(){
+ $('year').value=String(st.y);
+ [].forEach.call($('per').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(+b.dataset.p===st.p))});
+ top();board();mix();trend();srcs()}
+function pick(r,focus){st.r=r;board();trend();if(focus){var b=$('board').querySelector('button[data-r="'+r+'"]');if(b)b.focus()}}
+
+for(var y=YN,o='';y>=MIN;y--)o+='<option value="'+y+'">'+y+'년</option>';
+$('year').innerHTML=o;
+$('route').innerHTML='<option value="-1">전체 노선</option>'+R.map(function(r,i){return '<option value="'+i+'">'+esc(r.name)+'</option>'}).join('');
+$('year').addEventListener('change',function(){st.y=+this.value;draw();cells()});
+$('route').addEventListener('change',function(){pick(+this.value)});
+$('per').addEventListener('click',function(e){var b=e.target.closest('button');if(b){st.p=+b.dataset.p;draw()}});
+$('board').addEventListener('click',function(e){var t=e.target.closest('tr');if(t)pick(+t.dataset.r,true)});
+$('cells').addEventListener('input',onCell);
+$('reset').addEventListener('click',function(){D=sample();st={y:YN,p:0,r:-1};draw();cells()});
+['pointermove','pointerdown'].forEach(function(t){$('chart').addEventListener(t,function(e){var x=e.clientX-this.getBoundingClientRect().left,i=Math.round((x-G.L)/G.pw*(G.n-1));read(Math.max(0,Math.min(G.n-1,i)))})});
+$('chart').addEventListener('pointerleave',function(){read(null)});
+var last=0;window.addEventListener('resize',function(){var w=$('chart').clientWidth;if(w!==last){last=w;chart()}});
+draw();cells();chart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>간이지급명세서 제출 대상·기한 체크</title>
+<style>
+:root{--wall:#E3E8E3;--leaf:#F0F3EF;--tint:#E8E1DF;--ink:#222A26;--sub:#4F5A54;--line:#BFC8C1;--field:#738079;--mark:#7A2E3B;--on:#F7F9F6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 24px 48px}
+h1,h2,p{margin:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:17px;font-weight:600;line-height:1.4}
+.nw{white-space:nowrap}
+.sub{color:var(--sub);font-size:13px}
+.vd{display:inline-block;margin:6px 0 0;border:2px solid var(--mark);color:var(--mark);background:var(--leaf);font-weight:700;font-size:14px;padding:2px 10px}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:16px}
+.set{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.f>label,.f>legend{display:block;font-size:13px;color:var(--sub);padding:0;margin-bottom:4px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+input,select,button{font:inherit;color:inherit;letter-spacing:0}
+input:not([type=checkbox]):not([type=radio]),select{height:40px;width:100%;min-width:0;padding:0 8px;background:var(--leaf);border:1px solid var(--field);border-radius:2px}
+#base{width:152px}#near{width:72px;text-align:right}
+button{min-height:40px;padding:0 12px;background:transparent;border:1px solid var(--field);border-radius:2px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--line)}
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.join{display:flex;gap:4px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--field);border-radius:2px;background:var(--leaf)}
+.seg label{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.seg label+label{border-left:1px solid var(--line)}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--ink);flex:none}
+.err{color:var(--mark);font-size:13px;min-height:0}
+.err:empty{display:none}
+.board{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);border-top:4px solid var(--ink);background:var(--leaf)}
+.board>*{min-width:0;padding:24px}
+.pay{border-left:1px solid var(--line)}
+.d{font-size:clamp(88px,10vw,120px);line-height:1;font-weight:600;letter-spacing:-.04em;color:var(--mark);white-space:nowrap;margin-left:-4px}
+.d.none{font-size:44px;letter-spacing:-.02em;line-height:1.25;color:var(--ink)}
+.when{font-size:20px;font-weight:600;margin-top:8px}
+.next{list-style:none;margin:12px 0 0;padding:0}
+.next li{padding:4px 0}
+.next span{color:var(--sub)}
+.tally{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.cal{margin-top:20px;max-width:384px}
+.calh{display:flex;align-items:center;justify-content:space-between}
+.calh button{border-color:transparent;padding:0 8px}
+.cal table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cal th{font-size:12px;font-weight:400;color:var(--sub);height:28px;padding:0}
+.cal td{height:36px;padding:2px;text-align:center;font-size:14px;border-top:1px solid var(--line)}
+.cal td span{display:block;line-height:28px;border:1px solid transparent}
+.cal .off{color:var(--sub)}
+.cal .base{border-color:var(--ink)}
+.cal .due{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.cal .hit{background:var(--mark);color:var(--on);font-weight:600}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.acts{display:flex;gap:8px}
+.plist{list-style:none;margin:12px 0 0;padding:0}
+.plist li,.phead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) 128px 96px 52px;gap:8px;align-items:center}
+.phead{margin-top:16px;font-size:13px;color:var(--sub)}
+.plist li{padding:8px 0;border-top:1px solid var(--line)}
+.plist .tg{font-size:13px;line-height:1.4}
+.plist button{padding:0;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.hol{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.hol input{width:152px!important}
+.sec{margin-top:40px}
+.scroll{position:relative;overflow-x:auto;margin-top:12px}
+.tl{width:100%;min-width:800px;border-collapse:collapse}
+.tl th,.tl td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;font-weight:400}
+.tl thead th{font-size:13px;color:var(--sub);padding:4px 16px 8px 0;white-space:nowrap}
+.tl tbody{border-top:1px solid var(--field)}
+.tl tbody tr+tr td{border-top:1px solid var(--line)}
+.tl .dd{font-size:24px;line-height:28px;font-weight:600;white-space:nowrap;width:96px;padding-left:12px}
+.tl thead th:first-child{padding-left:12px}
+.tl .dt{width:176px}
+.tl small{display:block;font-size:13px;color:var(--sub)}
+.tl .soon{background:var(--tint)}
+.tl .soon .dd{color:var(--mark)}
+.tl .fin{color:var(--sub);text-decoration:line-through}
+.tl .ck{width:88px}
+.tl .ck label,.chk label{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.tl .ck label{margin:-8px 0}
+.rules{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:32px;align-items:start}
+.rt{width:100%;min-width:640px;border-collapse:collapse}
+.rt th,.rt td{text-align:left;font-weight:400;padding:4px 16px 4px 0;border-top:1px solid var(--line);font-size:14px}
+.rt thead th{border:0;font-size:13px;color:var(--sub)}
+.rt tr.on{background:var(--leaf)}
+.rt tr.on button{font-weight:600}
+.rt button{border:0;padding:0 8px;text-align:left;text-decoration:underline;text-underline-offset:4px}
+.rt thead th:first-child{padding-left:8px}
+.chk{border-top:4px solid var(--ink);background:var(--leaf);padding:16px 20px;margin-top:12px}
+.chk ul{list-style:none;padding:0;margin:8px 0 0}
+.chk li{border-top:1px solid var(--line)}
+.chk label{align-items:flex-start;padding:10px 0}
+.chk input{margin-top:3px}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);max-width:840px}
+.foot p+p{margin-top:4px}
+.foot a{color:inherit;white-space:nowrap}
+@media(max-width:1120px){.lead{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}.cal{margin-top:0}.board,.rules{grid-template-columns:minmax(0,1fr)}.pay{border-left:0;border-top:1px solid var(--line)}.rules{gap:16px}}
+@media(max-width:640px){
+.wrap{padding:16px 16px 40px}.board>*{padding:16px}
+input:not([type=checkbox]):not([type=radio]),select{font-size:16px}
+.lead{grid-template-columns:minmax(0,1fr)}.cal{max-width:none}
+}
+@media(max-width:760px){
+.phead{display:none}
+.plist li{grid-template-columns:minmax(0,1fr) 140px;padding:12px 0}
+.plist li>:nth-child(1){grid-column:1}.plist li>:nth-child(2){grid-column:1/-1;grid-row:2}.plist li>:nth-child(3){grid-column:2;grid-row:1}
+.plist button{justify-self:end}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div><h1>간이지급명세서 제출 대상·기한</h1><p class="vd">가상 데이터</p> <p class="sub">아래 지급 6건은 지어낸 예시입니다.</p></div>
+  <div class="set">
+    <div class="f"><label for="base">기준일</label><div class="join"><input type="date" id="base" min="2025-01-01" max="2029-12-31" aria-describedby="baseErr"><button type="button" id="today">오늘로</button></div></div>
+    <fieldset class="f"><legend>상용 근로 간이 기한 (2027년 지급분부터)</legend><div class="seg"><label><input type="radio" name="cyc" id="cycM" value="month" checked>법정(매월)</label><label><input type="radio" name="cyc" id="cycH" value="half">가산세 유예(반기)</label></div></fieldset>
+    <div class="f"><label for="near">임박 기준(일)</label><input type="text" id="near" inputmode="numeric" value="14" aria-describedby="nearErr"></div>
+  </div>
+</header>
+<p class="err" id="baseErr" role="alert"></p>
+<p class="err" id="nearErr" role="alert"></p>
+<p class="err" id="holWarn" role="status"></p>
+<main>
+<div class="board">
+  <section class="lead" aria-label="다음 마감">
+    <div>
+    <p class="sub">다음 마감까지</p>
+    <div class="d" id="heroD"></div>
+    <p class="when nw" id="heroDate"></p>
+    <ul class="next" id="heroList"></ul>
+    <p class="tally sub" id="tally" role="status"></p>
+    </div>
+    <div class="cal">
+      <div class="calh"><button type="button" id="calPrev" aria-label="이전 달">이전</button><strong id="calT" class="nw"></strong><button type="button" id="calNext" aria-label="다음 달">다음</button></div>
+      <table aria-labelledby="calT"><thead><tr><th scope="col">일</th><th scope="col">월</th><th scope="col">화</th><th scope="col">수</th><th scope="col">목</th><th scope="col">금</th><th scope="col">토</th></tr></thead><tbody id="cal"></tbody></table>
+      <p class="sub">채움 다음 마감, 밑줄 그 밖의 마감, 테두리 기준일</p>
+    </div>
+  </section>
+  <section class="pay" aria-labelledby="payH">
+    <div class="head"><h2 id="payH">지급 내역 <span id="payN" class="nw"></span></h2><div class="acts"><button type="button" id="add">지급 추가</button><button type="button" id="reset">샘플 초기화</button></div></div>
+    <div class="phead" aria-hidden="true"><span>내용</span><span>지급 유형</span><span>지급월</span><span>간이 대상</span><span></span></div>
+    <ul class="plist" id="plist"></ul>
+    <div class="hol"><div class="f"><label for="holD">임시공휴일 추가</label><input type="date" id="holD" min="2025-01-01" max="2029-12-31"></div><button type="button" id="holAdd">추가</button><span id="holL" class="acts" style="flex-wrap:wrap"></span></div>
+    <p class="err" id="holErr" role="alert"></p>
+  </section>
+</div>
+
+<section class="sec" aria-labelledby="tlH">
+  <div class="head"><h2 id="tlH">마감순 제출 목록</h2><p class="sub" id="tlS"></p></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="마감순 제출 목록 표">
+  <table class="tl" id="tl"><thead><tr><th scope="col">남은 일수</th><th scope="col">제출 기한</th><th scope="col">제출할 서식</th><th scope="col">지급 건</th><th scope="col">대상 여부</th><th scope="col">제출 상태</th></tr></thead></table>
+  </div>
+</section>
+
+<section class="sec rules" aria-label="유형별 기준과 체크리스트">
+  <div><h2>유형별 제출 기준</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="유형별 제출 기준 표"><table class="rt"><thead><tr><th scope="col">지급 유형</th><th scope="col">간이지급명세서</th><th scope="col">그 밖의 지급명세서</th><th scope="col">확인</th></tr></thead><tbody id="rt"></tbody></table></div></div>
+  <div class="chk"><h2 id="ckH"></h2><ul id="ck"></ul><p class="sub">원천세 신고서의 A 코드와 업종코드는 현행 서식 원문과 대조하지 못한 가정입니다. 서식에서 확인하세요.</p></div>
+</section>
+</main>
+<footer class="foot sub">
+  <p><b>2026-12-24 기준, 신고 전 원문 확인.</b> 연간 지급명세서 생략은 간이를 매월 모두 낸 사업소득·인적용역 기타소득에만 해당하고, 연말정산 사업소득은 둘 다 냅니다.</p>
+  <p>기한이 토·일요일, 공휴일, 대체공휴일, 노동절이면 다음 영업일로 옮깁니다. 공휴일은 2026·2027년만 들어 있고, 다른 연도는 토·일만 반영합니다. 새로 지정된 휴일은 임시공휴일에 넣습니다.</p>
+  <p>상용 근로소득은 2026년 지급분까지 반기, 2027년 지급분부터 매월 제출입니다. 2027년 지급분은 종전 반기 기한까지 내면 미제출 가산세(0.25%)만 면제되며 제출 기한이 늦춰진 것은 아닙니다. 직전 연도 상시 종업원 20명 이하이면서 반기별로 납부하는 곳은 2028년 지급분까지 같습니다. 제출 전에 <a href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">hometax.go.kr</a>에서 적용 주기를 확인합니다.</p>
+  <p>사업소득 원천징수 세율은 2027년 1월 1일 이후 지급분부터 원칙 2%입니다(용역을 제공한 날이 아니라 지급일 기준). 의료보건 용역과 보험모집인·방문판매원·음료품 배달원은 3%, 프로스포츠구단과 계약한 외국인 직업운동가는 20%이고 지방소득세는 별도입니다. 이 화면은 세액을 계산하지 않습니다.</p>
+  <p>휴업·폐업·해산한 사업장과 비거주자 지급분, 종교인소득(연간 3월 10일), 연금계좌는 다루지 않습니다.</p>
+</footer>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},DAY=864e5,WD='일월화수목금토';
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})};
+// s: 간이(next=다음 달 말일, half=주기 스위치), daily: 일용, a: 연간(310=3월 10일, 228=2월 말일), ex: 간이 제출 시 연간 생략
+var T={
+ biz:{n:'사업소득(원천징수 대상)',s:'next',a:310,ex:1,c:['성명·주민등록번호와 지급액을 이체 내역과 대조','업종코드 확인(940 계열만으로는 부족할 수 있음)','원천세 신고서 A25 인원·지급액과 합계 대조','원천징수세액이 없는 소액 지급도 포함']},
+ bizye:{n:'사업소득(연말정산 대상)',s:'next',a:310,c:['보험모집인·방문판매원·음료배달원 해당 여부 확인','간이를 매월 내도 연간 제출은 면제되지 않음','연말까지 지급하지 않은 금액은 12월 31일 지급으로 보아 다음 해 1월 31일까지 간이 제출','원천세 신고서 A25·A26과 지급액 대조']},
+ svc:{n:'기타소득(인적용역)',s:'next',a:228,ex:1,c:['고용관계 없이 일시적으로 받은 용역인지 확인','필요경비 60%(실제 경비가 더 크면 그 금액)를 뺀 소득금액 확인','과세최저한 이하 지급도 포함','원천세 신고서 A40 지급액과 대조']},
+ daily:{n:'일용근로소득',daily:1,c:['근무월·근무일수·일급을 출역대장과 대조','같은 고용주에게 3개월 이상(건설공사 1년 이상) 계속 고용된 사람은 상용으로 분류, 하역작업은 별도 기준','근로내용확인신고로 갈음한 건은 중복 제출 제외','원천세 신고서 A03 지급액과 대조']},
+ salary:{n:'상용 근로소득',s:'half',a:310,c:['중도 퇴사자 급여 포함','1~11월분 미지급 급여는 12월 31일 지급으로 보고 포함','12월분을 다음 해 2월 말일까지 못 주면 2월 말일 지급으로 봄. 단 간이지급명세서에는 12월 지급으로 작성','급여와 인정상여 구분 기재','원천세 신고서 A01 지급액과 대조']},
+ retire:{n:'퇴직소득',a:310,c:['입사일·퇴직일·지급일 확인','IRP로 이체한 과세이연 금액과 계좌 확인','퇴직연금사업자가 제출하는 DC형 지급분 제외']},
+ prize:{n:'그 외 기타소득(상금 등)',a:228,c:['필요경비 80%는 주무관청 승인을 받은 공익법인의 상금이나 다수가 순위를 겨루는 대회의 상금만 해당','과세최저한 이하로 제출이 면제되는 건 구분','원천세 신고서 A40 지급액과 대조']},
+ fin:{n:'이자·배당소득',a:228,c:['배당 결의 후 3개월 미지급분은 3개월 되는 날 지급으로 처리. 11~12월 결의분은 다음 해 2월 말일','비영업대금 이자는 세율 25% 적용 확인. 등록된 온라인투자연계금융업자를 통한 이자는 14%','원천세 신고서 A50·A60 지급액과 대조']},
+ inv:{n:'세금계산서 받은 용역비',c:['세금계산서·계산서 수취분인지 확인','같은 거래처 지급액에 개인 인적용역이 섞였는지 확인']}
+};
+var KEYS=Object.keys(T);
+var SAMPLE=[['디자인 외주비','biz','2026-11'],['사내 특강 강연료','svc','2026-11'],['창고 단기 인력','daily','2026-12'],['정규직 급여','salary','2026-11'],['퇴직금','retire','2026-10'],['공모전 상금','prize','2026-12']];
+// 평일에 걸리는 공휴일·대체공휴일·노동절. 없는 연도는 토·일만 반영하고 화면에 알린다
+var HOL={2026:['01-01','02-16','02-17','02-18','03-02','05-01','05-05','05-25','06-03','07-17','08-17','09-24','09-25','10-05','10-09','12-25'],
+2027:['01-01','02-08','02-09','03-01','05-03','05-05','05-13','07-19','08-16','09-14','09-15','09-16','10-04','10-11','12-27']};
+var pays,uid=0,done={},ticks={},extra=[],base,cyc='month',near=14,sel,calM,lastHero;
+
+var ms=function(s){return Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))};
+var iso=function(t){return new Date(t).toISOString().slice(0,10)};
+var valid=function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&s>='2025-01-01'&&s<='2029-12-31'&&iso(ms(s))===s};
+var eom=function(y,m){return iso(Date.UTC(y,m,0))}; // m: 1~12, 넘치면 다음 해
+var off=function(s){var w=new Date(ms(s)).getUTCDay();return w===0||w===6||hol(s)||extra.indexOf(s)>=0};
+var hol=function(s){var h=HOL[s.slice(0,4)];return!!h&&h.indexOf(s.slice(5))>=0};
+// 상용 근로: 2026년까지 반기, 2027년부터 매월. 유예 기한은 2027·2028년 지급분에만 고를 수 있다
+var isHalf=function(y){return y<=2026||cyc==='half'&&y<=2028};
+var roll=function(s){while(off(s))s=iso(ms(s)+DAY);return s};
+var wd=function(s){return WD[new Date(ms(s)).getUTCDay()]};
+var kd=function(s){return +s.slice(0,4)+'년 '+ +s.slice(5,7)+'월 '+ +s.slice(8)+'일'};
+var sd=function(s){return +s.slice(5,7)+'월 '+ +s.slice(8)+'일('+wd(s)+')'};
+var ym=function(s){return +s.slice(0,4)+'년 '+ +s.slice(5,7)+'월'};
+var dl=function(n){return n>0?'D-'+n:n===0?'D-Day':'D+'+(-n)};
+
+function duties(p){
+ var t=T[p.type],y=+p.month.slice(0,4),m=+p.month.slice(5),r=[];
+ var put=function(k,form,law,st,sub){var due=roll(law);r.push({key:p.id+k,p:p,form:form,law:law,due:due,st:st,sub:sub||'',n:Math.round((ms(due)-ms(base))/DAY)})};
+ if(t.s==='next')put('s','간이지급명세서('+(p.type==='svc'?'기타소득':'사업소득')+')',eom(y,m+1),'대상');
+ if(t.s==='half')put('s','간이지급명세서(근로소득)',!isHalf(y)?eom(y,m+1):m<7?y+'-07-31':(y+1)+'-01-31','대상',y>2026&&isHalf(y)?'가산세 유예 기한, 법정 기한은 '+sd(roll(eom(y,m+1)))+(y===2028?'. 20명 이하 반기별 납부자만':''):'');
+ if(t.daily)put('d','일용근로소득 지급명세서',eom(y,m+1),'대상');
+ if(t.a)put('a',t.n.replace(/\(.*/,'')+' 지급명세서(연간)',t.a===310?(y+1)+'-03-10':eom(y+1,2),'대상');
+ // 간이를 냈으면 연간은 생략, 간이 기한이 지나도록 안 냈으면 연간도 대상, 그 전에는 아직 정해지지 않은 조건부
+ if(t.ex){var a=r[r.length-1],s=r[0];a.st=done[s.key]?'생략':s.n<0?'대상':'조건부';a.sub={생략:'그해 간이를 매월 모두 낸 경우'+(s.n<0?'. 기한 뒤에 냈을 때도 생략되는지는 확인하지 못함':''),대상:'간이를 기한까지 내지 않음',조건부:'간이를 매월 모두 내면 생략'}[a.st];if(a.st==='생략')delete done[a.key]}
+ return r;
+}
+function simple(k){var t=T[k];return t.s?'대상':t.daily?'비대상, 일용 서식':t.a?'비대상, 연간만':'비대상'}
+function item(p){return esc(p.name.trim()||'이름 없는 지급')}
+
+function editor(){
+ $('plist').innerHTML=pays.map(function(p){
+  var ms1='';for(var y=2025;y<2029;y++)for(var m=1;m<13;m++){var v=y+'-'+(m<10?'0':'')+m;ms1+='<option value="'+v+'"'+(v===p.month?' selected':'')+'>'+y+'년 '+m+'월</option>'}
+  return '<li data-id="'+p.id+'"><input type="text" id="n'+p.id+'" maxlength="30" aria-label="지급 내용" value="'+esc(p.name)+'"><select id="t'+p.id+'" aria-label="지급 유형">'+KEYS.map(function(k){return'<option value="'+k+'"'+(k===p.type?' selected':'')+'>'+T[k].n+'</option>'}).join('')+'</select><select id="m'+p.id+'" aria-label="지급월">'+ms1+'</select><span class="tg" id="g'+p.id+'"></span><button type="button" id="x'+p.id+'" aria-label="'+item(p)+' 삭제">삭제</button></li>'}).join('')||'<li><span class="nw">지급 내역이 없습니다</span></li>';
+}
+function render(){
+ var act=document.activeElement&&document.activeElement.id,all=[],none=[];
+ pays.forEach(function(p){var d=duties(p);d.length?all=all.concat(d):none.push(p);$('g'+p.id).textContent=simple(p.type)});
+ all.sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:a.st===b.st?0:a.st==='대상'?-1:1});
+ // 집계·다음 마감·임박은 모두 '대상'이면서 아직 안 낸 서식만 센다
+ var isOpen=function(d){return d.st==='대상'&&!done[d.key]};
+ var open=all.filter(isOpen),fut=open.filter(function(d){return d.n>=0});
+ var h=fut[0];
+ var must=open.filter(function(d){return d.st==='대상'}),late=must.filter(function(d){return d.n<0}).length;
+ // 다음 마감
+ $('payN').textContent=pays.length+'건';
+ $('heroD').className=h?'d':'d none';
+ $('heroD').textContent=h?dl(h.n):late?'기한 지난 건만 남음':'남은 마감 없음';
+ $('heroDate').textContent=h?kd(h.due)+' '+wd(h.due)+'요일':'';
+ $('heroList').innerHTML=h?fut.filter(function(d){return d.due===h.due&&d.st===h.st}).map(function(d){return'<li>'+item(d.p)+'<br><span>'+d.form+', <span class="nw">'+ym(d.p.month)+' 지급</span></span></li>'}).join(''):'';
+ $('tally').textContent='미제출 '+must.length+'건 중 기한 경과 '+late+'건';
+ var unk={};all.forEach(function(d){[d.law,d.due].forEach(function(s){if(!HOL[s.slice(0,4)])unk[s.slice(0,4)]=1})});unk=Object.keys(unk);
+ $('holWarn').textContent=unk.length?'공휴일 미확인 연도: '+unk.join(', ')+'년. 이 해의 기한은 토·일과 직접 넣은 휴일만 반영했습니다.':'';
+ // 달력
+ var hd=h?h.due:'';if(hd!==lastHero||!calM){calM=(hd||base).slice(0,7);lastHero=hd}
+ calendar(all,hd);
+ // 마감 목록
+ var tl=$('tl');Array.prototype.slice.call(tl.querySelectorAll('tbody')).forEach(function(b){b.remove()});
+ var html='',i=0,soonN=0;
+ while(i<all.length){
+  var g=all.filter(function(d){return d.due===all[i].due}),f=g[0],op=g.some(isOpen);
+  var soon=op&&f.n>=0&&f.n<=near;
+  if(soon)soonN+=g.filter(isOpen).length;
+  html+='<tbody'+(soon?' class="soon"':'')+'>'+g.map(function(d,j){
+   var fin=done[d.key]||d.st==='생략'?' class="fin"':'';
+   return'<tr>'+(j?'':'<th class="dd" scope="rowgroup" rowspan="'+g.length+'">'+dl(f.n)+'<small>'+(!op?(g.some(function(d){return d.st==='조건부'&&!done[d.key]})?'조건부':'남은 서식 없음'):f.n<0?'기한 경과':soon?'임박':'')+'</small></th><td class="dt" rowspan="'+g.length+'"><span class="nw">'+kd(f.due)+'('+wd(f.due)+')</span>'+g.map(function(d){return d.law}).filter(function(l,q,a){return l!==f.due&&a.indexOf(l)===q}).map(function(l){return'<small class="nw">'+sd(l)+'에서 옮김</small>'}).join('')+'</td>')+
+   '<td'+fin+'>'+d.form+'</td><td'+fin+'>'+item(d.p)+'<small class="nw">'+ym(d.p.month)+' 지급</small></td><td>'+d.st+(d.sub?'<small>'+d.sub+'</small>':'')+'</td><td class="ck">'+(d.st==='생략'?'제출 안 함':'<label><input type="checkbox" id="k'+d.key+'" data-k="'+d.key+'" aria-label="'+item(d.p)+' '+d.form+' 제출 완료"'+(done[d.key]?' checked':'')+'>완료</label>')+'</td></tr>'}).join('')+'</tbody>';
+  i+=g.length;
+ }
+ if(none.length)html+='<tbody>'+none.map(function(p,j){return'<tr>'+(j?'':'<th class="dd" scope="rowgroup" rowspan="'+none.length+'">없음</th><td rowspan="'+none.length+'">기한 없음</td>')+'<td>제출할 서식 없음</td><td>'+item(p)+'<small class="nw">'+ym(p.month)+' 지급</small></td><td>비대상<small>세금계산서로 신고된 거래</small></td><td></td></tr>'}).join('')+'</tbody>';
+ if(!html)html='<tbody><tr><td colspan="6">지급을 추가하면 기한이 표시됩니다</td></tr></tbody>';
+ tl.insertAdjacentHTML('beforeend',html);
+ $('tlS').textContent=near+'일 이내 '+soonN+'건';
+ rules();
+ if(act&&/^(k|r|c\d)/.test(act)&&$(act))$(act).focus();
+}
+function calendar(all,hd){
+ var y=+calM.slice(0,4),m=+calM.slice(5),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),last=+eom(y,m).slice(8),h='',c=0;
+ $('calT').textContent=y+'년 '+m+'월';
+ for(var i=0;i<first+last||i%7;i++){
+  if(i%7===0)h+='<tr>';
+  var d=i-first+1;
+  if(d<1||d>last)h+='<td></td>';
+  else{var s=calM+'-'+(d<10?'0':'')+d,due=all.some(function(x){return x.due===s}),k=[];
+   if(off(s))k.push('off');if(s===base)k.push('base');if(s===hd)k.push('hit');else if(due)k.push('due');
+   h+='<td><span class="'+k.join(' ')+'"'+(s===hd?' aria-label="'+d+'일 다음 마감"':due?' aria-label="'+d+'일 마감"':s===base?' aria-label="'+d+'일 기준일"':'')+'>'+d+'</span></td>'}
+  if(i%7===6)h+='</tr>';
+ }
+ $('cal').innerHTML=h;
+ $('calPrev').disabled=calM<='2025-01';$('calNext').disabled=calM>='2029-12';
+}
+function rules(){
+ $('rt').innerHTML=KEYS.map(function(k){var t=T[k],n=t.c.filter(function(_,i){return ticks[k+i]}).length;
+  return'<tr'+(k===sel?' class="on"':'')+'><td><button type="button" id="r'+k+'" data-t="'+k+'" aria-pressed="'+(k===sel)+'">'+t.n+'</button></td><td>'+(t.s==='next'?'대상, 다음 달 말일':t.s?'대상, 2026년까지 7월 31일·1월 31일, 2027년부터 '+(cyc==='month'?'다음 달 말일':'유예 기한 7월 31일·1월 31일'):'비대상')+'</td><td>'+(t.daily?'일용, 다음 달 말일':t.a?'연간, 다음 해 '+(t.a===310?'3월 10일':'2월 말일')+(t.ex?' (조건부)':''):'비대상')+'</td><td class="nw">'+n+'/'+t.c.length+'</td></tr>'}).join('');
+ $('ckH').textContent=T[sel].n+' 체크리스트';
+ $('ck').innerHTML=T[sel].c.map(function(c,i){return'<li><label><input type="checkbox" id="c'+i+'" data-c="'+sel+i+'"'+(ticks[sel+i]?' checked':'')+'><span>'+c+'</span></label></li>'}).join('');
+}
+function hols(){$('holL').innerHTML=extra.map(function(s){return'<button type="button" data-h="'+s+'" aria-label="'+kd(s)+' 휴일 삭제">'+kd(s)+' 삭제</button>'}).join('')}
+function clear(p){['s','d','a'].forEach(function(k){delete done[p.id+k]})}
+function init(){
+ pays=SAMPLE.map(function(a){return{id:'p'+(++uid),name:a[0],type:a[1],month:a[2]}});
+ done={};ticks={};extra=[];base='2026-12-23';cyc='month';near=14;sel='biz';calM=lastHero=null;
+ $('base').value=base;$('near').value='14';$('cycM').checked=true;$('cycH').checked=false;$('holD').value='';['baseErr','nearErr','holErr'].forEach(function(i){$(i).textContent=''});
+ hols();editor();render();
+}
+function setBase(v){
+ if(!valid(v)){$('baseErr').textContent='기준일은 2025년 1월 1일부터 2029년 12월 31일까지 넣습니다. '+kd(base)+' 기준으로 표시 중입니다.';return}
+ $('baseErr').textContent='';base=v;calM=null;render();
+}
+$('base').addEventListener('change',function(){setBase(this.value)});
+$('today').addEventListener('click',function(){var n=new Date(),v=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);if(valid(v))$('base').value=v;setBase(v)});
+['cycH','cycM'].forEach(function(i){$(i).addEventListener('change',function(){if(this.checked&&cyc!==this.value){cyc=this.value;pays.forEach(function(p){if(p.type==='salary')delete done[p.id+'s']});render()}})});
+$('near').addEventListener('input',function(){var s=this.value.trim(),ok=/^\d{1,3}$/.test(s)&&+s<=365;if(ok)near=+s;this.setAttribute('aria-invalid',ok?'false':'true');$('nearErr').textContent=ok?'':'임박 기준은 0~365 사이 정수로 넣습니다. 직전 값 '+near+'일로 표시 중입니다.';render()});
+$('plist').addEventListener('input',edit);$('plist').addEventListener('change',edit);
+function edit(e){
+ var li=e.target.closest('li'),p=pays.filter(function(q){return q.id===li.dataset.id})[0];if(!p)return;
+ var k={n:'name',t:'type',m:'month'}[e.target.id[0]],v=e.target.value;if(!k||p[k]===v)return;
+ p[k]=v;if(k==='name')$('x'+p.id).setAttribute('aria-label',(v.trim()||'이름 없는 지급')+' 삭제');else clear(p);if(k==='type')sel=v;render();
+}
+$('plist').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var id=b.id.slice(1);pays=pays.filter(function(p){if(p.id===id)clear(p);return p.id!==id});editor();render();$('add').focus()});
+$('add').addEventListener('click',function(){var p={id:'p'+(++uid),name:'새 지급',type:'biz',month:base.slice(0,7)>'2028-12'?'2028-12':base.slice(0,7)};pays.push(p);editor();render();$('n'+p.id).focus();$('n'+p.id).select()});
+$('reset').addEventListener('click',init);
+$('holAdd').addEventListener('click',function(){var v=$('holD').value,m=!valid(v)?'임시공휴일은 2025~2029년 안의 날짜로 넣습니다.':off(v)?'이미 쉬는 날입니다.':'';$('holErr').textContent=m;if(m)return;extra.push(v);extra.sort();$('holD').value='';hols();render()});
+$('holL').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;extra=extra.filter(function(s){return s!==b.dataset.h});hols();render();$('holD').focus()});
+$('tl').addEventListener('change',function(e){var k=e.target.dataset.k;if(!k)return;e.target.checked?done[k]=1:delete done[k];render()});
+$('rt').addEventListener('click',function(e){var b=e.target.closest('button');if(b){sel=b.dataset.t;render()}});
+$('ck').addEventListener('change',function(e){var k=e.target.dataset.c;if(!k)return;e.target.checked?ticks[k]=1:delete ticks[k];render()});
+function move(n){var y=+calM.slice(0,4),m=+calM.slice(5)+n;calM=iso(Date.UTC(y,m-1,1)).slice(0,7);render()}
+$('calPrev').addEventListener('click',function(){move(-1)});$('calNext').addEventListener('click',function(){move(1)});
+init();
+})();
+</script>
+</body>
+</html>

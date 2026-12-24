@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>외국인직접투자 동향 (가상 데이터)</title>
+<style>
+:root{--paper:#e6e5e0;--ink:#1c1c1a;--ink2:#55534d;--rule:#b9b7af;--bar:#8b8980;--line2:#77756d;--accent:#1d3260;--good:#1c6242;--bad:#9c2d27;
+--sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;--serif:"AppleMyungjo","Nanum Myeongjo","Batang","Noto Serif KR",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+.page{max-width:1160px;margin:0 auto;padding:24px 32px 48px}
+h1,h2,p,fieldset,ul,figure{margin:0;padding:0}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:1.3}
+h1{font-size:22px}h2{font-size:20px}
+.n{white-space:nowrap}
+.src{font-size:13px;color:var(--ink2)}
+.mast{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:3px double var(--ink)}
+.mast .src{margin-top:4px}
+.pick{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+select{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--ink2);border-radius:2px;min-height:40px;padding:4px 8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 48px;align-items:end;padding:28px 0 28px;border-bottom:1px solid var(--ink)}
+.lead h2{font-family:var(--sans);font-size:15px}
+.big{font-family:var(--serif);color:var(--accent);font-size:112px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.big small{font-size:24px;letter-spacing:0;margin-left:8px;color:var(--ink)}
+.yoy{font-size:16px;font-weight:600;white-space:nowrap}
+.up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--ink2)}
+.story{max-width:34em;font-size:16px;line-height:1.75}
+.story p+p{margin-top:8px}
+.mid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-bottom:1px solid var(--ink)}
+.mid>section{padding:24px 0 28px}
+.mid>section:first-child{padding-right:32px;border-right:1px solid var(--rule)}
+.mid>section:last-child{padding-left:32px}
+fieldset{border:0;min-width:0}
+legend{padding:0;font-size:13px;color:var(--ink2)}
+.seg{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
+.seg legend{float:left;line-height:40px;margin-right:16px}
+.seg label{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;white-space:nowrap;cursor:pointer}
+input[type=radio]{width:16px;height:16px;margin:0;accent-color:var(--accent);flex:none}
+.seg label.off{color:var(--ink2);cursor:not-allowed}
+.list{margin-top:8px}
+.row{display:grid;grid-template-columns:16px 88px minmax(24px,1fr) 52px 52px;gap:0 10px;align-items:center;min-height:44px;border-top:1px solid var(--rule);cursor:pointer;font-size:14px}
+.row:hover .nm{text-decoration:underline;text-underline-offset:4px}
+.row .nm,.row .am,.row .sh{white-space:nowrap}
+.row .am,.row .sh{text-align:right}.row .am{color:var(--ink2)}
+.track{display:block;height:16px}
+.fill{display:block;height:16px;background:var(--bar)}
+.row.on{font-weight:600}.row.on .fill{background:var(--accent)}.row.on .nm,.row.on .sh{color:var(--accent)}
+.head{display:grid;grid-template-columns:16px 88px minmax(24px,1fr) 52px 52px;gap:0 10px;font-size:12px;color:var(--ink2);padding:4px 0}
+.head span{text-align:right;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:10px;font-weight:600;font-size:15px}
+.note{font-size:13px;color:var(--ink2)}
+.key{display:flex;gap:20px;font-size:13px;color:var(--ink2);margin-top:4px}
+.key span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.key svg{flex:none}
+#chart{width:100%;margin-top:8px;min-height:240px}
+#chart svg{display:block;width:100%}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--ink2)}
+svg text.d{font-size:14px;font-weight:600;fill:var(--accent)}svg text.a{font-size:14px;fill:var(--ink)}
+.scroll{position:relative;overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;font-size:14px;line-height:1.4}
+th,td{padding:8px 0 8px 18px;text-align:right;white-space:nowrap;border-top:1px solid var(--rule);font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{border-top:0;font-size:13px;color:var(--ink2);vertical-align:bottom}
+tr.sel th,tr.sel td{font-weight:600;border-top:1px solid var(--ink)}
+tfoot th,tfoot td{border-top:2px solid var(--ink);font-weight:600}
+.low{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.low>section{padding:24px 0}
+.low>section:first-child{padding-right:32px;border-right:1px solid var(--rule)}
+.low>section:last-child{padding-left:32px}
+.defs{width:100%}
+.defs th,.defs td{text-align:left;vertical-align:top}
+.defs td.w{white-space:normal;min-width:12em}
+.defs td.b{white-space:normal;min-width:7.5em}
+.defs+.note,.scroll+.note{margin-top:12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1000px){.lead{grid-template-columns:minmax(0,1fr)}.big{font-size:88px}
+.mid,.low{grid-template-columns:minmax(0,1fr)}
+.mid>section:first-child,.low>section:first-child{padding-right:0;border-right:0;border-bottom:1px solid var(--rule)}
+.mid>section:last-child,.low>section:last-child{padding-left:0}}
+@media(max-width:560px){.page{padding:16px 16px 32px}.big{font-size:68px}.big small{font-size:18px}.lead{padding:20px 0}
+.row,.head{grid-template-columns:16px 76px minmax(24px,1fr) 46px 48px;gap:0 8px}
+table{font-size:13px}th,td{padding-left:8px}.defs th,.defs td{padding-left:12px}.defs th:first-child{padding-left:0}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:background-color .15s ease-out}}
+@media print{body{background:none}.page{padding:0}select{border:0}}
+/* 공통 표시 */
+[hidden]{display:none!important}
+.vd{margin:0;padding:8px 16px;font-size:14px;line-height:1.5;text-align:center;background:#1d3260;color:#ffffff}
+.vd b{font-size:15px;font-weight:700}
+#dataError{margin:16px;padding:12px 16px;border:2px solid currentColor;font-size:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> · 투자국 이름과 금액은 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<div id="dataError" role="alert" hidden></div>
+<main class="page" id="view">
+<header class="mast">
+<div><h1>외국인직접투자 동향 대시보드</h1><p class="src">가상 데이터입니다. 실제 통계 수치가 아닙니다.</p></div>
+<div class="pick"><label for="q">기준 분기</label><select id="q"></select></div>
+</header>
+
+<section class="lead" aria-labelledby="leadT">
+<div>
+<h2 id="leadT"></h2>
+<p class="big"><span id="big"></span><small>억 달러</small></p>
+<p><span class="yoy" id="yoy"></span></p>
+<p class="src" id="leadS"></p>
+</div>
+<div class="story"><p id="s1"></p><p id="s2"></p></div>
+</section>
+
+<div class="mid">
+<section aria-labelledby="indT">
+<h2 id="indT">업종별 비중</h2>
+<p class="src" id="indS"></p>
+<fieldset class="seg" id="basis"><legend>금액 기준</legend>
+<label><input type="radio" name="b" value="d" checked>신고</label><label><input type="radio" name="b" value="a">도착</label></fieldset>
+<div class="head" aria-hidden="true"><span></span><span></span><span></span><span>억 달러</span><span>비중</span></div>
+<fieldset><legend class="vh">추이를 볼 업종</legend><div class="list" id="list"></div></fieldset>
+<p class="sum"><span>비중 합계</span><span class="n" id="sumP"></span></p>
+<p class="note" id="sumN"></p>
+</section>
+
+<section aria-labelledby="trT">
+<h2 id="trT"></h2>
+<p class="src" id="trS"></p>
+<fieldset class="seg" id="mode"><legend>연도별 집계</legend>
+<label><input type="radio" name="m" value="q" checked><span id="mq"></span></label><label id="mcL"><input type="radio" name="m" value="c" id="mcI"><span id="mc"></span></label></fieldset>
+<div class="key"><span><svg width="28" height="8" aria-hidden="true"><path d="M0 4H28" stroke="var(--accent)" stroke-width="3"/></svg>신고</span><span><svg width="28" height="8" aria-hidden="true"><path d="M0 4H28" stroke="var(--line2)" stroke-width="2" stroke-dasharray="6 4"/></svg>도착</span></div>
+<div id="chart"></div>
+<div class="scroll" tabindex="0" role="region" aria-label="연도별 신고·도착 표"><table><thead><tr><th scope="col">연도</th><th scope="col">신고</th><th scope="col">전년 대비</th><th scope="col">도착</th><th scope="col">도착률</th><th scope="col">신고 비중</th></tr></thead><tbody id="yr"></tbody></table></div>
+<p class="note">금액 단위는 억 달러, 신고 비중은 같은 기간 전 업종 신고액 가운데 차지하는 몫입니다.</p>
+</section>
+</div>
+
+<div class="low">
+<section aria-labelledby="coT">
+<h2 id="coT"></h2>
+<p class="src" id="coS"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="투자국별 비중 표"><table><thead><tr><th scope="col">투자국</th><th scope="col">억 달러</th><th scope="col">비중</th><th scope="col">전년 동기</th><th scope="col">차이</th></tr></thead><tbody id="co"></tbody><tfoot id="coF"></tfoot></table></div>
+<p class="note" id="coN"></p>
+</section>
+<section aria-labelledby="srT">
+<h2 id="srT">지표별 계산과 기준</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="지표별 계산과 기준 표"><table class="defs"><thead><tr><th scope="col">지표</th><th scope="col">계산</th><th scope="col">기준</th></tr></thead><tbody id="defs"></tbody></table></div>
+<p class="note">증감의 초록(▲)은 증가, 빨강(▼)은 감소입니다. 실데이터를 넣을 때 참고할 기관: 산업통상부(옛 산업통상자원부). 투자국 이름은 지어낸 것입니다.</p>
+</section>
+</div>
+<p class="vh" id="live" aria-live="polite"></p>
+</main>
+<script>
+/*
+DATA 모양 (금액 단위: 백만 달러, 정수. 화면은 억 달러 = 백만 달러 ÷ 100으로 표시)
+  startYear   첫 분기의 연도. 자료는 그해 1분기부터 빠짐없이 이어져야 함
+  industries  업종 이름(2개 이상)
+  countries   투자국 이름(2개 이상). 마지막 칸은 '그 밖의 국가'로 보고 항상 맨 뒤에 놓는다
+  declared    신고액 [업종][투자국][분기], arrived 도착액 같은 모양. 0 이상, 분기 5개 이상
+*/
+const DATA = {
+  startYear: 2022,
+  industries: ["전기·전자","화학","운송장비","의약·바이오","금융·보험","정보통신","도매·소매","농림·광업"],
+  countries: ["가상국 A","가상국 B","가상국 C","가상국 D","가상국 E","그 밖의 국가"],
+  declared: [
+    [[116,118,120,118,121,123,125,123,126,128,130,128,131,133,135,133,136,138,140],
+     [102,104,102,100,107,109,107,105,112,114,112,110,117,119,117,115,122,124,122],
+     [88,86,84,86,93,91,89,91,98,96,94,96,103,101,99,101,108,106,104],
+     [70,68,70,72,75,73,75,77,80,78,80,82,85,83,85,87,90,88,90],
+     [52,54,56,54,57,59,61,59,62,64,66,64,67,69,71,69,72,74,76],
+     [38,40,38,36,43,45,43,41,48,50,48,46,53,55,53,51,58,60,58]],
+    [[106,108,106,104,104,106,104,102,102,104,102,100,100,102,100,98,98,100,98],
+     [94,92,90,92,92,90,88,90,90,88,86,88,88,86,84,86,86,84,82],
+     [78,76,78,80,76,74,76,78,74,72,74,76,72,70,72,74,70,68,70],
+     [62,64,66,64,60,62,64,62,58,60,62,60,56,58,60,58,54,56,58],
+     [50,52,50,48,48,50,48,46,46,48,46,44,44,46,44,42,42,44,42],
+     [38,36,34,36,36,34,32,34,34,32,30,32,32,30,28,30,30,28,26]],
+    [[96,94,92,94,99,97,95,97,102,100,98,100,105,103,101,103,108,106,104],
+     [82,80,82,84,85,83,85,87,88,86,88,90,91,89,91,93,94,92,94],
+     [68,70,72,70,71,73,75,73,74,76,78,76,77,79,81,79,80,82,84],
+     [58,60,58,56,61,63,61,59,64,66,64,62,67,69,67,65,70,72,70],
+     [48,46,44,46,51,49,47,49,54,52,50,52,57,55,53,55,60,58,56],
+     [34,32,34,36,37,35,37,39,40,38,40,42,43,41,43,45,46,44,46]],
+    [[82,80,82,84,79,77,79,81,76,74,76,78,73,71,73,75,70,68,70],
+     [70,72,74,72,67,69,71,69,64,66,68,66,61,63,65,63,58,60,62],
+     [62,64,62,60,59,61,59,57,56,58,56,54,53,55,53,51,50,52,50],
+     [54,52,50,52,51,49,47,49,48,46,44,46,45,43,41,43,42,40,38],
+     [42,40,42,44,39,37,39,41,36,34,36,38,33,31,33,35,30,28,30],
+     [30,32,34,32,27,29,31,29,24,26,28,26,21,23,25,23,18,20,22]],
+    [[68,70,72,70,70,72,74,72,72,74,76,74,74,76,78,76,76,78,80],
+     [62,64,62,60,64,66,64,62,66,68,66,64,68,70,68,66,70,72,70],
+     [56,54,52,54,58,56,54,56,60,58,56,58,62,60,58,60,64,62,60],
+     [46,44,46,48,48,46,48,50,50,48,50,52,52,50,52,54,54,52,54],
+     [36,38,40,38,38,40,42,40,40,42,44,42,42,44,46,44,44,46,48],
+     [30,32,30,28,32,34,32,30,34,36,34,32,36,38,36,34,38,40,38]],
+    [[58,60,58,56,57,59,57,55,56,58,56,54,55,57,55,53,54,56,54],
+     [54,52,50,52,53,51,49,51,52,50,48,50,51,49,47,49,50,48,46],
+     [46,44,46,48,45,43,45,47,44,42,44,46,43,41,43,45,42,40,42],
+     [38,40,42,40,37,39,41,39,36,38,40,38,35,37,39,37,34,36,38],
+     [34,36,34,32,33,35,33,31,32,34,32,30,31,33,31,29,30,32,30],
+     [30,28,26,28,29,27,25,27,28,26,24,26,27,25,23,25,26,24,22]],
+    [[48,46,44,46,49,47,45,47,50,48,46,48,51,49,47,49,52,50,48],
+     [42,40,42,44,43,41,43,45,44,42,44,46,45,43,45,47,46,44,46],
+     [36,38,40,38,37,39,41,39,38,40,42,40,39,41,43,41,40,42,44],
+     [34,36,34,32,35,37,35,33,36,38,36,34,37,39,37,35,38,40,38],
+     [32,30,28,30,33,31,29,31,34,32,30,32,35,33,31,33,36,34,32],
+     [26,24,26,28,27,25,27,29,28,26,28,30,29,27,29,31,30,28,30]],
+    [[34,32,34,36,34,32,34,36,34,32,34,36,34,32,34,36,34,32,34],
+     [30,32,34,32,30,32,34,32,30,32,34,32,30,32,34,32,30,32,34],
+     [30,32,30,28,30,32,30,28,30,32,30,28,30,32,30,28,30,32,30],
+     [30,28,26,28,30,28,26,28,30,28,26,28,30,28,26,28,30,28,26],
+     [26,24,26,28,26,24,26,28,26,24,26,28,26,24,26,28,26,24,26],
+     [22,24,26,24,22,24,26,24,22,24,26,24,22,24,26,24,22,24,26]]
+  ],
+  arrived: [
+    [[106,108,110,108,111,113,115,113,116,118,120,118,121,123,125,123,126,128,130],
+     [92,94,92,90,97,99,97,95,102,104,102,100,107,109,107,105,112,114,112],
+     [78,76,74,76,83,81,79,81,88,86,84,86,93,91,89,91,98,96,94],
+     [60,58,60,62,65,63,65,67,70,68,70,72,75,73,75,77,80,78,80],
+     [42,44,46,44,47,49,51,49,52,54,56,54,57,59,61,59,62,64,66],
+     [28,30,28,26,33,35,33,31,38,40,38,36,43,45,43,41,48,50,48]],
+    [[96,98,96,94,94,96,94,92,92,94,92,90,90,92,90,88,88,90,88],
+     [84,82,80,82,82,80,78,80,80,78,76,78,78,76,74,76,76,74,72],
+     [68,66,68,70,66,64,66,68,64,62,64,66,62,60,62,64,60,58,60],
+     [52,54,56,54,50,52,54,52,48,50,52,50,46,48,50,48,44,46,48],
+     [40,42,40,38,38,40,38,36,36,38,36,34,34,36,34,32,32,34,32],
+     [28,26,24,26,26,24,22,24,24,22,20,22,22,20,18,20,20,18,16]],
+    [[86,84,82,84,89,87,85,87,92,90,88,90,95,93,91,93,98,96,94],
+     [72,70,72,74,75,73,75,77,78,76,78,80,81,79,81,83,84,82,84],
+     [58,60,62,60,61,63,65,63,64,66,68,66,67,69,71,69,70,72,74],
+     [48,50,48,46,51,53,51,49,54,56,54,52,57,59,57,55,60,62,60],
+     [38,36,34,36,41,39,37,39,44,42,40,42,47,45,43,45,50,48,46],
+     [24,22,24,26,27,25,27,29,30,28,30,32,33,31,33,35,36,34,36]],
+    [[72,70,72,74,69,67,69,71,66,64,66,68,63,61,63,65,60,58,60],
+     [60,62,64,62,57,59,61,59,54,56,58,56,51,53,55,53,48,50,52],
+     [52,54,52,50,49,51,49,47,46,48,46,44,43,45,43,41,40,42,40],
+     [44,42,40,42,41,39,37,39,38,36,34,36,35,33,31,33,32,30,28],
+     [32,30,32,34,29,27,29,31,26,24,26,28,23,21,23,25,20,18,20],
+     [20,22,24,22,17,19,21,19,14,16,18,16,11,13,15,13,8,10,12]],
+    [[58,60,62,60,60,62,64,62,62,64,66,64,64,66,68,66,66,68,70],
+     [52,54,52,50,54,56,54,52,56,58,56,54,58,60,58,56,60,62,60],
+     [46,44,42,44,48,46,44,46,50,48,46,48,52,50,48,50,54,52,50],
+     [36,34,36,38,38,36,38,40,40,38,40,42,42,40,42,44,44,42,44],
+     [26,28,30,28,28,30,32,30,30,32,34,32,32,34,36,34,34,36,38],
+     [20,22,20,18,22,24,22,20,24,26,24,22,26,28,26,24,28,30,28]],
+    [[48,50,48,46,47,49,47,45,46,48,46,44,45,47,45,43,44,46,44],
+     [44,42,40,42,43,41,39,41,42,40,38,40,41,39,37,39,40,38,36],
+     [36,34,36,38,35,33,35,37,34,32,34,36,33,31,33,35,32,30,32],
+     [28,30,32,30,27,29,31,29,26,28,30,28,25,27,29,27,24,26,28],
+     [24,26,24,22,23,25,23,21,22,24,22,20,21,23,21,19,20,22,20],
+     [20,18,16,18,19,17,15,17,18,16,14,16,17,15,13,15,16,14,12]],
+    [[38,36,34,36,39,37,35,37,40,38,36,38,41,39,37,39,42,40,38],
+     [32,30,32,34,33,31,33,35,34,32,34,36,35,33,35,37,36,34,36],
+     [26,28,30,28,27,29,31,29,28,30,32,30,29,31,33,31,30,32,34],
+     [24,26,24,22,25,27,25,23,26,28,26,24,27,29,27,25,28,30,28],
+     [22,20,18,20,23,21,19,21,24,22,20,22,25,23,21,23,26,24,22],
+     [16,14,16,18,17,15,17,19,18,16,18,20,19,17,19,21,20,18,20]],
+    [[24,22,24,26,24,22,24,26,24,22,24,26,24,22,24,26,24,22,24],
+     [20,22,24,22,20,22,24,22,20,22,24,22,20,22,24,22,20,22,24],
+     [20,22,20,18,20,22,20,18,20,22,20,18,20,22,20,18,20,22,20],
+     [20,18,16,18,20,18,16,18,20,18,16,18,20,18,16,18,20,18,16],
+     [16,14,16,18,16,14,16,18,16,14,16,18,16,14,16,18,16,14,16],
+     [12,14,16,14,12,14,16,14,12,14,16,14,12,14,16,14,12,14,16]]
+  ]
+};
+/* DATA 끝 — 아래는 고치지 않아도 됩니다 */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const isName = v => typeof v === 'string' && v.trim() !== '';
+const numArr = (a, n, min = -Infinity) => Array.isArray(a) && a.length === n && a.every(v => isNum(v) && v >= min);
+const ymNo = m => /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m.slice(0, 4) * 12 + Number(m.slice(5)) - 1 : NaN;
+const monthsOk = a => Array.isArray(a) && a.length > 0 && a.every((m, i) => isNum(ymNo(m)) && (!i || ymNo(m) === ymNo(a[i - 1]) + 1));
+const dayNo = d => { const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00Z') : NaN; return isNum(t) && new Date(t).toISOString().slice(0, 10) === d ? t / 864e5 : NaN; };
+const datesOk = a => Array.isArray(a) && a.length > 0 && a.every((d, i) => isNum(dayNo(d)) && (!i || dayNo(d) > dayNo(a[i - 1])));
+/* DATA가 약속한 모양과 다르면 이유를 적고 결과를 내지 않는다 */
+function stopIfBad(list) {
+  if (!list.length) return;
+  const e = document.getElementById('dataError');
+  e.hidden = false;
+  e.textContent = 'DATA 오류: ' + list.join(' / ') + ' — 고칠 때까지 결과를 내지 않습니다.';
+  document.getElementById('view').hidden = true;
+  throw new Error('DATA 오류: ' + list.join(' / '));
+}
+stopIfBad([
+  !Number.isInteger(DATA.startYear) && 'startYear는 연도여야 합니다',
+  ...['industries', 'countries'].map(k => !(Array.isArray(DATA[k]) && DATA[k].length >= 2 && DATA[k].every(isName)) && k + '는 이름 2개 이상이어야 합니다'),
+  ...['declared', 'arrived'].map(k => { const a = DATA[k], n = Array.isArray(DATA.declared) && DATA.declared[0] && DATA.declared[0][0] ? DATA.declared[0][0].length : 0;
+    return !(n >= 5 && Array.isArray(a) && a.length === DATA.industries.length && a.every(x => Array.isArray(x) && x.length === DATA.countries.length && x.every(r => numArr(r, n, 0) && r.every(Number.isInteger)))) && k + '는 업종·투자국·분기(5개 이상)마다 0 이상인 정수여야 합니다'; })
+].filter(Boolean));
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},D=DATA;
+var Y0=D.startYear,NQ=D.declared[0][0].length,NI=D.industries.length,NC=D.countries.length;
+var S={q:NQ-1,ind:-1,basis:'d',mode:'q'};
+var yOf=function(q){return Y0+Math.floor(q/4)},qOf=function(q){return q%4+1};
+var qn=function(q){return yOf(q)+'년 '+qOf(q)+'분기'},nb=function(s){return '<span class="n">'+s+'</span>'};
+/* 원자료는 백만 달러 정수. 화면은 억 달러 소수 둘째 자리라 합계가 정확히 맞는다 */
+function amt(v){var s=(Math.abs(v)/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');return (v<0?'−':'')+s}
+function sum(k,q,ind,c){var a=k==='d'?D.declared:D.arrived,t=0,i,j;
+ for(i=0;i<NI;i++)if(ind<0||i===ind)for(j=0;j<NC;j++)if(c==null||j===c)t+=a[i][j][q];return t}
+function period(k,q,ind,cum){var t=0,p=cum?q-q%4:q;for(;p<=q;p++)t+=sum(k,p,ind);return t}
+function p10(v,t){return t>0?Math.round(v*1000/t):null}
+function pct(x){return x==null?'—':(x/10).toFixed(1)+'%'}
+function yoy(cur,prev){
+ if(prev==null)return{c:'flat',t:'비교할 전년 없음'};
+ if(prev===0)return cur>0?{c:'flat',t:'신규'}:{c:'flat',t:'둘 다 0'};
+ var r=Math.round((cur-prev)*1000/prev);
+ if(r===0)return{c:'flat',t:'±0.0%'};
+ if(r>9000)return{c:'up',t:'▲ 10배 이상'};
+ return{c:r>0?'up':'down',t:(r>0?'▲ ':'▼ ')+(Math.abs(r)/10).toFixed(1)+'%'}}
+function yhtml(y){return '<span class="n '+y.c+'">'+y.t+'</span>'}
+function diff(a,b){if(a==null||b==null)return '—';var d=a-b;return d===0?'0.0%p':(d>0?'+':'−')+(Math.abs(d)/10).toFixed(1)+'%p'}
+var nm=function(){return S.ind<0?'전 업종':D.industries[S.ind]};
+var SRC='가상 데이터';
+
+for(var q=NQ-1;q>=4;q--){var o=document.createElement('option');o.value=q;o.textContent=qn(q);$('q').appendChild(o)}
+var rows=[];
+function mk(i){var l=document.createElement('label');l.className='row';
+ l.innerHTML='<input type="radio" name="ind" value="'+i+'"><span class="nm">'+(i<0?'전 업종':esc(D.industries[i]))+'</span><span class="track">'+(i<0?'':'<span class="fill"></span>')+'</span><span class="am"></span><span class="sh"></span>';
+ $('list').appendChild(l);rows.push({i:i,el:l,inp:l.querySelector('input'),fill:l.querySelector('.fill'),am:l.querySelector('.am'),sh:l.querySelector('.sh')});
+ rows[rows.length-1].inp.addEventListener('change',function(){S.ind=i;render(true)})}
+for(var i=-1;i<NI;i++)mk(i);
+rows[0].inp.checked=true;
+
+function sumNote(list){var t=list.reduce(function(a,b){return a+(b||0)},0);return t===1000?'':'표시된 비중을 더하면 '+pct(t)+'입니다. 반올림 차이입니다.'}
+function drawList(){
+ var b=S.basis,tot=sum(b,S.q,-1),v=rows.map(function(r){return sum(b,S.q,r.i)}),mx=Math.max.apply(null,v.slice(1)),sh=[];
+ rows.forEach(function(r,k){var on=r.i===S.ind;r.el.classList.toggle('on',on);r.am.textContent=amt(v[k]);
+  var p=p10(v[k],tot);r.sh.textContent=pct(p);if(k){sh.push(p);r.fill.style.width=(mx?v[k]/mx*100:0).toFixed(1)+'%'}});
+ $('sumP').textContent=amt(tot)+'억 달러 · '+(tot>0?'100.0%':'—');$('sumN').textContent=sumNote(sh);
+ $('indS').innerHTML=nb('기준 '+qn(S.q))+' · '+nb(SRC)}
+function sortList(){ /* 분기·기준이 바뀔 때만 금액 순으로 다시 늘어놓는다 */
+ rows.slice(1).map(function(r){return{r:r,v:sum(S.basis,S.q,r.i)}}).sort(function(a,b){return b.v-a.v||a.r.i-b.r.i}).forEach(function(x){$('list').appendChild(x.r.el)})}
+
+function lead(){
+ var q=S.q,d=sum('d',q,S.ind),a=sum('a',q,S.ind),y=yoy(d,sum('d',q-4,S.ind)),h='';
+ $('leadT').textContent=qn(q)+' '+nm()+' 신고액';$('big').textContent=amt(d);
+ $('yoy').className='yoy '+y.c;$('yoy').textContent='전년 동기 대비 '+y.t;
+ $('leadS').textContent=SRC;
+ h='도착액은 '+nb(amt(a)+'억 달러')+(d>0?', 도착률은 '+nb(pct(p10(a,d)))+'입니다.':'입니다. 신고액이 0이라 도착률은 없습니다.');
+ if(q%4){var cd=period('d',q,S.ind,true);h+=' '+nb('1~'+qOf(q)+'분기')+' 누적 신고액 '+nb(amt(cd)+'억 달러')+', 전년 같은 기간 대비 '+yhtml(yoy(cd,period('d',q-4,S.ind,true)))+'.'}
+ $('s1').innerHTML=h;
+ var ch=[],k,all=S.ind<0,n=all?NI:NC;
+ for(k=0;k<n;k++)ch.push({n:all?D.industries[k]:D.countries[k],v:all?sum('d',q,k)-sum('d',q-4,k):sum('d',q,S.ind,k)-sum('d',q-4,S.ind,k)});
+ ch.sort(function(x,z){return z.v-x.v});var u=ch[0],w=ch[n-1],tie=function(x){var c=ch.filter(function(y){return y.v===x.v}).length;return c>1?' 등 '+c+'개':''},s=[],what=all?'업종':'투자국';
+ if(u.v>0)s.push('가장 많이 늘어난 '+what+'은 '+nb(esc(u.n)+tie(u))+nb('(+'+amt(u.v)+'억 달러)'));
+ if(w.v<0)s.push('가장 많이 줄어든 '+what+'은 '+nb(esc(w.n)+tie(w))+nb('('+amt(w.v)+'억 달러)'));
+ $('s2').innerHTML=s.length?'전년 동기보다 '+s.join(', ')+'입니다.':'전년 동기와 '+what+'별 금액이 모두 같습니다.';
+ return nm()+' '+qn(q)+' 신고액 '+amt(d)+'억 달러, 전년 동기 대비 '+y.t}
+
+function cumOn(){return S.mode==='c'&&S.q%4>0}
+function series(){var c=cumOn(),r=[],p;for(p=S.q%4;p<=S.q;p+=4)r.push({y:yOf(p),d:period('d',p,S.ind,c),a:period('a',p,S.ind,c),t:period('d',p,-1,c)});return r}
+function per(){var n=qOf(S.q);return cumOn()?(n===4?'연간':'1~'+n+'분기 누적'):n+'분기'}
+function ticks(mx){if(!(mx>0))return[0,1];var raw=mx/4,e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e,s=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e,r=[],i=0;
+ for(;;i++){r.push(+(i*s).toPrecision(6));if(i*s>=mx-1e-9)break}return r}
+function chart(R){
+ var W=Math.max(280,Math.round($('chart').clientWidth||620)),H=W<480?240:280,L=40,Rg=98,T=28,B=28,n=R.length;
+ var tk=ticks(Math.max.apply(null,R.map(function(r){return Math.max(r.d,r.a)}))/100),mx=tk[tk.length-1];
+ var x=function(i){return +(L+(W-L-Rg)*i/(n-1)).toFixed(1)},y=function(v){return +(T+(H-T-B)*(1-v/100/mx)).toFixed(1)};
+ var path=function(k){return R.map(function(r,i){return(i?'L':'M')+x(i)+' '+y(r[k])}).join('')};
+ var dg=Math.max.apply(null,tk.map(function(t){return(String(t).split('.')[1]||'').length}));
+ var z=R[n-1],yd=y(z.d),ya=y(z.a);
+ if(Math.abs(yd-ya)<18){var up=yd<=ya?-1:1,m=(yd+ya)/2;yd=m+up*9;ya=m-up*9;var ov=Math.max(yd,ya)-(H-B);if(ov>0){yd-=ov;ya-=ov}}
+ var h='<svg role="img" viewBox="0 0 '+W+' '+H+'" height="'+H+'" aria-label="'+esc(nm()+' 매년 '+per()+' 신고·도착 추이. '+z.y+'년 신고 '+amt(z.d)+'억 달러, 도착 '+amt(z.a)+'억 달러')+'"><text x="0" y="12">억 달러</text>';
+ tk.forEach(function(t){h+='<path d="M'+L+' '+y(t*100)+'H'+(W-Rg)+'" stroke="var('+(t?'--rule':'--ink2')+')"/><text x="'+(L-8)+'" y="'+(y(t*100)+4)+'" text-anchor="end">'+t.toFixed(dg)+'</text>'});
+ R.forEach(function(r,i){h+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="middle">'+(W<480?'’'+String(r.y).slice(2):r.y)+'</text>'});
+ h+='<path data-s="a" d="'+path('a')+'" fill="none" stroke="var(--line2)" stroke-width="2" stroke-dasharray="6 4"/><path data-s="d" d="'+path('d')+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>';
+ h+='<text class="d" x="'+(W-Rg+8)+'" y="'+(yd+5)+'">신고 '+amt(z.d)+'</text><text class="a" x="'+(W-Rg+8)+'" y="'+(ya+5)+'">도착 '+amt(z.a)+'</text></svg>';
+ $('chart').innerHTML=h}
+function trend(){
+ var R=series(),n=qOf(S.q);
+ $('trT').textContent=nm()+' 신고·도착 추이';
+ $('trS').innerHTML=nb('기준 매년 '+per()+', '+R[0].y+'~'+R[R.length-1].y+'년')+' · '+nb(SRC);
+ $('mq').textContent=n+'분기만';$('mc').textContent=n===4?'연간':n===1?'누적(1분기는 같음)':'1~'+n+'분기 누적';
+ $('mcI').disabled=n===1;$('mcL').classList.toggle('off',n===1);
+ $('mode').querySelectorAll('input').forEach(function(e){e.checked=e.value===(cumOn()?'c':'q')});
+ chart(R);
+ $('yr').innerHTML=R.map(function(r,i){var pv=i?R[i-1].d:null;
+  return'<tr'+(i===R.length-1?' class="sel"':'')+'><th scope="row">'+r.y+'</th><td>'+amt(r.d)+'</td><td>'+(i?yhtml(yoy(r.d,pv)):'—')+'</td><td>'+amt(r.a)+'</td><td>'+pct(p10(r.a,r.d))+'</td><td>'+pct(p10(r.d,r.t))+'</td></tr>'}).reverse().join('')}
+function country(){
+ var b=S.basis,q=S.q,t=sum(b,q,S.ind),pt=sum(b,q-4,S.ind),sh=[],L=D.countries.map(function(c,j){return{c:c,j:j,v:sum(b,q,S.ind,j),p:sum(b,q-4,S.ind,j)}});
+ L.sort(function(x,z){return(x.j===NC-1)-(z.j===NC-1)||z.v-x.v});
+ $('coT').textContent=nm()+' 투자국별 비중';
+ $('coS').innerHTML=nb('기준 '+qn(q)+', '+(b==='d'?'신고액':'도착액'))+' · '+nb(SRC);
+ $('co').innerHTML=L.map(function(r){var s=p10(r.v,t),p=p10(r.p,pt);sh.push(s);return'<tr><th scope="row">'+esc(r.c)+'</th><td>'+amt(r.v)+'</td><td>'+pct(s)+'</td><td>'+pct(p)+'</td><td>'+diff(s,p)+'</td></tr>'}).join('');
+ $('coF').innerHTML='<tr><th scope="row">합계</th><td>'+amt(t)+'</td><td>'+(t>0?'100.0%':'—')+'</td><td>'+(pt>0?'100.0%':'—')+'</td><td></td></tr>';
+ $('coN').textContent=t>0?sumNote(sh):'이 분기 금액이 0이라 비중을 계산하지 않습니다.'}
+function defs(){
+ var q=qn(S.q),b=S.basis==='d'?'신고액':'도착액';
+ $('defs').innerHTML=[['신고액','투자자가 신고한 금액의 합',q],['도착액','실제로 들어온 금액의 합',q],['도착률','도착액 ÷ 신고액. 앞 분기 신고분이 섞여 100%를 넘기도 합니다',q],['전년 동기 대비','(이번 분기 − 전년 같은 분기) ÷ 전년 같은 분기',q+', '+qn(S.q-4)],['업종별 비중','업종 '+b+' ÷ 전 업종 '+b,q],['투자국별 비중','투자국 '+b+' ÷ '+nm()+' '+b,q],['연도별 추이','해마다 같은 기간의 금액',per()+', '+yOf(S.q%4)+'~'+yOf(S.q)+'년']].map(function(r){return'<tr><th scope="row">'+r[0]+'</th><td class="w">'+esc(r[1])+'</td><td class="b">'+r[2].split(', ').map(nb).join(', ')+'</td></tr>'}).join('')}
+function render(say){var m=lead();drawList();trend();country();defs();if(say)$('live').textContent=m}
+$('q').addEventListener('change',function(){S.q=+this.value;sortList();render(true)});
+$('basis').addEventListener('change',function(e){S.basis=e.target.value;sortList();render(false);$('live').textContent='비중을 '+(S.basis==='d'?'신고액':'도착액')+' 기준으로 바꿨습니다.'});
+$('mode').addEventListener('change',function(e){S.mode=e.target.value;trend();defs();$('live').textContent='추이를 매년 '+per()+' 기준으로 바꿨습니다.'});
+var lw=0;window.addEventListener('resize',function(){var w=$('chart').clientWidth;if(w!==lw){lw=w;chart(series())}});
+sortList();render(false);lw=$('chart').clientWidth;
+})();
+</script>
+</body>
+</html>

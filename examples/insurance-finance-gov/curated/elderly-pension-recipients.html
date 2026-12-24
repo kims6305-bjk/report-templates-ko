@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고령인구·국민연금 수급 대시보드 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#f3f4f2;
+  --paper:#fafbf9;
+  --ink:#1c2220;
+  --ink-2:#4f5753;
+  --ink-3:#5f6763;
+  --rule:#d5d9d4;
+  --rule-strong:#1c2220;
+  --accent:#3d5a3a;
+  --accent-tint:#b7c4b4;
+  --accent-wash:#e6ebe4;
+  --grid:#e2e5e0;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num,.nowrap,time,a.src{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 28px 48px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;border-bottom:2px solid var(--rule-strong);padding-bottom:14px}
+.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.top .meta{font-size:13px;color:var(--ink-2);display:flex;gap:14px;flex-wrap:wrap}
+.tag{display:inline-block;border:1px solid var(--ink-3);color:var(--ink-2);font-size:12px;padding:0 6px;border-radius:2px;line-height:20px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+.sec-h h2{margin:0;font-size:15px;font-weight:700}
+.sec-h h2 .no{color:var(--accent);margin-right:6px;font-variant-numeric:tabular-nums}
+.sec-h .unit{font-size:12px;color:var(--ink-3);white-space:nowrap}
+
+/* KPI band */
+.kpi{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.lead{padding:26px 32px 24px 0;border-right:1px solid var(--rule)}
+.lead .lbl{font-size:14px;color:var(--ink-2)}
+.lead .big{font-size:84px;font-weight:700;letter-spacing:-.04em;line-height:1;margin:10px 0 6px;color:var(--accent)}
+.lead .big small{font-size:36px;font-weight:600;margin-left:2px}
+.lead .sub{font-size:14px;color:var(--ink-2)}
+.lead .sub b{color:var(--ink);font-weight:600}
+.lead .spark{margin-top:18px}
+.side{display:flex;flex-direction:column}
+.side .row{padding:16px 0 16px 24px;border-bottom:1px solid var(--rule)}
+.side .row:last-child{border-bottom:0}
+.side .lbl{font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px}
+.side .val{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:2px}
+.side .val small{font-size:15px;font-weight:600;margin-left:2px;color:var(--ink-2)}
+.side .d{font-size:13px;color:var(--ink-2)}
+
+/* charts */
+.charts{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--rule)}
+.charts section{padding:24px 0 20px}
+.charts section:first-child{padding-right:28px;border-right:1px solid var(--rule)}
+.charts section:last-child{padding-left:28px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--font);font-size:12px;fill:var(--ink-3);font-variant-numeric:tabular-nums}
+.chart text.end{fill:var(--ink);font-weight:700;font-size:13px}
+.note{font-size:13px;color:var(--ink-2);margin:10px 0 0}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12px;line-height:1.45;padding:6px 9px;border-radius:3px;white-space:nowrap;opacity:0;transform:translate(-50%,-110%);transition:opacity .12s;font-variant-numeric:tabular-nums}
+.tip.on{opacity:1}
+details.tv{margin-top:10px;font-size:13px;color:var(--ink-2)}
+details.tv summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
+details.tv summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.tv table{border-collapse:collapse;margin-top:6px;width:100%;max-width:360px}
+details.tv td,details.tv th{padding:3px 8px;border-bottom:1px solid var(--grid);text-align:right;font-weight:400}
+details.tv th:first-child,details.tv td:first-child{text-align:left}
+
+/* 지역 표 */
+.bottom{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0}
+.bottom > section{padding:24px 0}
+.bottom > section:first-child{padding-right:28px;border-right:1px solid var(--rule)}
+.bottom > aside{padding:24px 0 24px 28px}
+table.sido{width:100%;border-collapse:collapse;font-size:14px}
+table.sido th{font-size:12px;font-weight:600;color:var(--ink-2);text-align:left;border-bottom:1px solid var(--rule-strong);padding:6px 8px;white-space:nowrap}
+table.sido th.r,table.sido td.r{text-align:right}
+table.sido td{padding:6px 8px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
+table.sido td.rk{color:var(--ink-3);width:36px}
+table.sido td.nm{white-space:nowrap;width:64px}
+table.sido td.bar{width:52%}
+table.sido tr.grp td{background:var(--accent-wash);font-size:12px;font-weight:600;color:var(--accent);padding:4px 8px;border-bottom:0}
+table.sido tr.gap td{font-size:12px;color:var(--ink-3);text-align:center;padding:4px 8px}
+.track{position:relative;height:10px}
+.track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent-tint);border-radius:0 2px 2px 0}
+.track.hi .fill{background:var(--accent)}
+.track .nat{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed var(--ink)}
+.legend{font-size:12px;color:var(--ink-2);display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+.legend .k1{width:14px;height:8px;background:var(--accent)}
+.legend .k2{width:14px;height:8px;background:var(--accent-tint)}
+.legend .k3{width:0;height:12px;border-left:1.5px dashed var(--ink)}
+.toggle{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.toggle button{font:inherit;font-size:13px;background:transparent;border:0;padding:0 12px;min-height:34px;color:var(--ink-2);cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+aside dl{margin:0;font-size:13px}
+aside dt{font-weight:600;margin-top:14px}
+aside dt:first-child{margin-top:0}
+aside dd{margin:2px 0 0;color:var(--ink-2)}
+aside a{color:var(--accent);text-underline-offset:2px}
+aside a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+footer{border-top:2px solid var(--rule-strong);margin-top:8px;padding-top:10px;font-size:12px;color:var(--ink-3)}
+
+@media (max-width:860px){
+  .wrap{padding:20px 16px 40px}
+  .kpi,.charts,.bottom{grid-template-columns:minmax(0,1fr)}
+  .lead{padding:22px 0;border-right:0;border-bottom:1px solid var(--rule)}
+  .lead .big{font-size:64px}
+  .side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .side .row{padding:14px 10px 14px 0;border-bottom:0;border-right:1px solid var(--rule)}
+  .side .row + .row{padding-left:12px}
+  .side .row:last-child{border-right:0}
+  .side .val{font-size:22px}
+  .charts section:first-child,.bottom > section:first-child{padding-right:0;border-right:0;border-bottom:1px solid var(--rule)}
+  .charts section:last-child,.bottom > aside{padding-left:0}
+}
+@media (max-width:520px){
+  .side{grid-template-columns:minmax(0,1fr)}
+  .side .row,.side .row + .row{padding:12px 0;border-right:0;border-bottom:1px solid var(--rule)}
+  .side .row:last-child{border-bottom:0}
+  .top h1{font-size:19px}
+  table.sido td.bar{width:40%}
+}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+.fake{margin:0 0 16px;padding:10px 14px;border:2px solid #3d5a3a;background:#e6ebe4;color:#1c2220;font-size:14px;line-height:1.5}
+.fake b{display:inline-block;margin-right:8px;font-size:16px}
+.dataerr{margin:12px 0;padding:10px 14px;border:2px solid #9b2c1f;color:#9b2c1f;font-size:14px}
+[hidden]{display:none!important}
+.scroll{position:relative;overflow-x:auto;max-width:100%}
+.scroll table.sido{min-width:330px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="fake" role="note"><b>가상 데이터</b>모든 숫자와 지역 이름은 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <header class="top">
+    <h1>고령인구·국민연금 수급 대시보드</h1>
+    <div class="meta"><span>기준 <span class="num" id="basisY"></span> 말</span><span>인구 단위: 주민등록 기준</span><span class="tag">가상 데이터</span></div>
+  </header>
+
+  <!-- KPI -->
+  <div class="kpi" aria-label="핵심 지표">
+    <div class="lead">
+      <div class="lbl">65세 이상 인구 비중 · <span class="num" id="leadYear"></span></div>
+      <div class="big num" id="leadVal"></div>
+      <div class="sub" id="leadSub"></div>
+      <div class="chart spark" id="spark"></div>
+    </div>
+    <div class="side">
+      <div class="row"><div class="lbl"><span>65세 이상 인구</span><span class="num" id="k1y"></span></div><div class="val num" id="k1v"></div><div class="d" id="k1d"></div></div>
+      <div class="row"><div class="lbl"><span>노령화지수</span><span class="num" id="k2y"></span></div><div class="val num" id="k2v"></div><div class="d" id="k2d"></div></div>
+      <div class="row"><div class="lbl"><span>국민연금 수급자</span><span class="num" id="k3y"></span></div><div class="val num" id="k3v"></div><div class="d" id="k3d"></div></div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <section aria-labelledby="h-rec">
+      <div class="sec-h"><h2 id="h-rec"><span class="no">1</span>국민연금 수급자 수 추이</h2><span class="unit">단위 만 명 · 연말</span></div>
+      <div class="chart" id="lineChart"><div class="tip" id="lineTip"></div></div>
+      <p class="note" id="lineNote"></p>
+      <details class="tv"><summary>표로 보기</summary><table id="lineTable"></table></details>
+    </section>
+    <section aria-labelledby="h-amt">
+      <div class="sec-h"><h2 id="h-amt"><span class="no">2</span>노령연금 평균 수급액</h2><span class="unit">단위 만 원/월</span></div>
+      <div class="chart" id="barChart"><div class="tip" id="barTip"></div></div>
+      <p class="note" id="barNote"></p>
+      <details class="tv"><summary>표로 보기</summary><table id="barTable"></table></details>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <section aria-labelledby="h-sido">
+      <div class="sec-h"><h2 id="h-sido"><span class="no">3</span>지역별 65세 이상 인구 비중</h2>
+        <div class="toggle" role="group" aria-label="표시 범위">
+          <button type="button" data-view="edge" aria-pressed="true">상위·하위 5</button>
+          <button type="button" data-view="all" aria-pressed="false" id="allBtn">전체</button>
+        </div>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="지역별 표"><table class="sido" aria-describedby="sidoCap">
+        <thead><tr><th>순위</th><th>지역</th><th class="r">비중</th><th>전국 대비</th><th class="r">65세 이상</th></tr></thead>
+        <tbody id="sidoBody"></tbody>
+      </table></div>
+      <div class="legend" id="sidoCap"><span><i class="k1"></i>전국 평균 이상</span><span><i class="k2"></i>전국 평균 미만</span><span><i class="k3"></i>전국 <span class="num" id="natLbl"></span></span><span>비중 내림차순</span></div>
+      <p class="note" id="regionSum"></p>
+    </section>
+    <aside aria-labelledby="h-src">
+      <div class="sec-h"><h2 id="h-src"><span class="no">4</span>정의와 참고 기관</h2></div>
+      <dl>
+        <dt>실데이터를 넣을 때 참고할 기관</dt>
+        <dd>인구: 통계청 KOSIS, 행정안전부 주민등록 인구통계<br>수급자·수급액: 국민연금공단 공표통계</dd>
+        <dt>노령화지수</dt>
+        <dd>0~14세 인구 100명당 65세 이상 인구</dd>
+        <dt>평균 수급액</dt>
+        <dd>노령연금 월 지급액의 단순평균. 국민연금공단 급여지급통계의 평균액은 특례·분할연금을 뺀 값입니다. 조기·감액 노령연금이 들어 있다는 것은 원문에서 확인하지 못한 가정입니다.<br>위 정의는 2026-12-24 기준, 신고 전 원문 확인</dd>
+        <dt>주의</dt>
+        <dd>화면의 모든 수치는 화면 구성을 보여 주려고 만든 가상 데이터이며 실제 공표값과 관계가 없습니다.</dd>
+      </dl>
+    </aside>
+  </div>
+  <footer>가상 데이터 · 기준 <span class="num" id="footY"></span></footer>
+</div>
+
+<script>
+/*
+ DATA만 바꾸면 숫자, 표, 그래프, 설명 문장이 모두 따라옵니다. 지금 값은 전부 지어낸 가상 값입니다.
+ years       연도, 오래된 순. 2개 이상. 아래 배열은 모두 years와 길이가 같아야 합니다.
+ population  전국 인구 (만 명, 연말)
+ elderly     65세 이상 인구 (만 명)
+ youth       0~14세 인구 (만 명, 0보다 커야 함)
+ recipients  국민연금 수급자 (만 명, 연말)
+ avgOld      노령연금 평균 수급액 (만 원/월, 특례·분할연금 제외)
+ regions     마지막 연도의 지역별 [이름, 인구 만 명, 65세 이상 만 명]. 합계가 전국 값과 다르면 화면에 차이를 알립니다.
+ 비중과 노령화지수는 적지 않습니다. 화면이 계산합니다.
+*/
+const DATA = {
+  years:      [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  population: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000],
+  elderly:    [120, 140, 160, 180, 200, 220, 240, 260, 280, 300],
+  youth:      [200, 190, 180, 170, 160, 150, 140, 130, 120, 110],
+  recipients: [100, 110, 120, 130, 140, 150, 160, 170, 180, 190],
+  avgOld:     [80, 82, 84, 86, 88, 90, 92, 94, 96, 98],
+  regions: [
+    ["가람", 100, 20], ["나래", 90, 27], ["다솜", 80, 16], ["라온", 80, 28], ["마루", 70, 21], ["바론", 70, 14],
+    ["새솔", 60, 24], ["아라", 60, 15], ["자람", 60, 18], ["차오", 50, 20], ["카온", 50, 10], ["타래", 50, 15],
+    ["파랑", 50, 20], ["하늘", 40, 16], ["그린", 40, 14], ["누리", 30, 12], ["도담", 20, 10]
+  ]
+};
+
+(function () {
+  'use strict';
+  var D = DATA, NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var isNum = function (v) { return typeof v === 'number' && isFinite(v) && v >= 0; };
+
+  function check() {
+    var e = [], n = D.years.length;
+    if (n < 2) e.push('연도가 2개 이상 있어야 합니다');
+    ['population', 'elderly', 'youth', 'recipients', 'avgOld'].forEach(function (k) {
+      if (D[k].length !== n) e.push(k + ' 개수(' + D[k].length + ')가 연도 수(' + n + ')와 다릅니다');
+      else if (!D[k].every(isNum)) e.push(k + '에 숫자가 아니거나 음수인 값이 있습니다');
+    });
+    if (!e.length) {
+      if (D.population.some(function (v) { return v === 0; })) e.push('population에 0이 있습니다');
+      if (D.youth.some(function (v) { return v === 0; })) e.push('youth에 0이 있습니다');
+      if (D.elderly.some(function (v, i) { return v + D.youth[i] > D.population[i]; })) e.push('65세 이상과 0~14세의 합이 인구보다 많은 연도가 있습니다');
+    }
+    if (!D.regions.length) e.push('regions가 비었습니다');
+    D.regions.forEach(function (r) { if (!isNum(r[1]) || !isNum(r[2]) || r[1] === 0 || r[2] > r[1]) e.push('regions의 ' + r[0] + ' 값이 잘못됐습니다'); });
+    return e;
+  }
+  var bad = check();
+  if (bad.length) { $('dataErr').hidden = false; $('dataErr').textContent = 'DATA를 확인하세요. ' + bad.join(' / ') + '. 고칠 때까지 그리지 않습니다.'; return; }
+
+  var last = function (a) { return a[a.length - 1]; }, prev = function (a) { return a[a.length - 2]; };
+  function r1(v) { return Math.round(v * 10 + 1e-7) / 10; }
+  function fmtInt(v) { return Math.round(v).toLocaleString('en'); }
+  function fmtN(v) { return v.toLocaleString('en', { maximumFractionDigits: 1 }); }
+  function fmt1(v) { return r1(v).toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  // 화면에 보이는 두 값의 차. 보이는 값끼리 빼면 늘 맞는다.
+  function diffPp(cur, pre) { var d = Math.round((r1(cur) - r1(pre)) * 10) / 10; return d === 0 ? '±0.0%p' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '%p'; }
+  function pctChg(cur, pre) {
+    if (!pre) return '비교 불가';
+    var d = (cur - pre) / pre * 100, a = r1(Math.abs(d));
+    return a === 0 ? '±0.0%' : (d > 0 ? '▲ ' : '▼ ') + a.toFixed(1) + '%';
+  }
+  function niceTicks(min, max, count) {
+    if (max === min) max = min + 1;
+    var raw = (max - min) / Math.max(1, count - 1), mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag;
+    var step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+    var lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, out = [];
+    for (var v = lo; v <= hi + step / 2; v += step) out.push(Math.round(v * 1e6) / 1e6);
+    return out;
+  }
+
+  var y0 = D.years.length - 1, Y1 = D.years[0], Y2 = last(D.years);
+  var share = D.elderly.map(function (v, i) { return v / D.population[i] * 100; });
+  var aging = D.elderly.map(function (v, i) { return v / D.youth[i] * 100; });
+  var nat = last(share);
+
+  // KPI
+  ['basisY', 'footY', 'leadYear', 'k1y', 'k2y', 'k3y'].forEach(function (id) { $(id).textContent = Y2 + '년'; });
+  $('leadVal').innerHTML = fmt1(nat) + '<small>%</small>';
+  $('leadSub').innerHTML = '전년 <span class="num">' + fmt1(prev(share)) + '%</span>에서 <b class="num">' + diffPp(nat, prev(share)) + '</b> · <span class="num">' + Y1 + '년</span> <span class="num">' + fmt1(share[0]) + '%</span>' +
+    (share[0] ? '의 <span class="num">' + (nat / share[0]).toFixed(2) + '배</span>' : '');
+  function kpi(id, a) { $(id + 'v').innerHTML = fmtN(last(a)) + '<small>만 명</small>'; $(id + 'd').innerHTML = '<span class="num">' + pctChg(last(a), prev(a)) + '</span> · 전년 <span class="num">' + fmtN(prev(a)) + '만 명</span>'; }
+  kpi('k1', D.elderly); kpi('k3', D.recipients);
+  $('k2v').textContent = fmt1(last(aging));
+  $('k2d').innerHTML = '유소년 100명당 · 전년 <span class="num">' + fmt1(prev(aging)) + '</span>';
+
+  var add = last(D.recipients) - D.recipients[0];
+  $('lineNote').innerHTML = '<span class="num">' + Y1 + '~' + Y2 + '년</span> 사이 ' + (add === 0 ? '처음과 끝이 같습니다.' :
+    '<span class="num">' + fmtN(Math.abs(add)) + '만 명</span> ' + (add > 0 ? '늘었습니다' : '줄었습니다') + '. 연평균 <span class="num">' + fmt1(Math.abs(add) / y0) + '만 명</span>입니다.') + ' 세로축은 0부터가 아닐 수 있습니다.';
+  $('barNote').innerHTML = '<span class="num">' + Y1 + '년</span> 대비 <span class="num">' + pctChg(last(D.avgOld), D.avgOld[0]) + '</span>. 최근 연도 막대만 진하게 표시했습니다.';
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, anchor, cls) {
+    var t = el('text', { x: x, y: y, 'text-anchor': anchor || 'middle' }, parent);
+    if (cls) t.setAttribute('class', cls);
+    t.textContent = s; return t;
+  }
+  function svgBox(host, w, h, label) {
+    var old = host.querySelector('svg'); if (old) old.remove();
+    var s = el('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': label });
+    host.insertBefore(s, host.firstChild); return s;
+  }
+  function linePath(a, x, y) { return a.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' '); }
+  function yearStep(w) { return Math.max(1, Math.ceil(D.years.length * 42 / w)); }
+
+  function drawLine() {
+    var host = $('lineChart'), W = Math.max(280, host.clientWidth), H = W < 480 ? 220 : 260;
+    var m = { l: 44, r: 56, t: 14, b: 28 }, pw = W - m.l - m.r, ph = H - m.t - m.b, a = D.recipients;
+    var ticks = niceTicks(Math.min.apply(null, a), Math.max.apply(null, a), 5), lo = ticks[0], hi = last(ticks);
+    var x = function (i) { return m.l + pw * i / y0; }, y = function (v) { return m.t + ph * (1 - (v - lo) / (hi - lo)); };
+    var s = svgBox(host, W, H, '국민연금 수급자 수 ' + Y1 + '년 ' + fmtN(a[0]) + '만 명에서 ' + Y2 + '년 ' + fmtN(last(a)) + '만 명');
+    ticks.forEach(function (t) {
+      el('line', { x1: m.l, x2: m.l + pw, y1: y(t), y2: y(t), stroke: 'var(--grid)', 'stroke-width': 1 }, s);
+      txt(s, m.l - 8, y(t) + 4, fmtN(t), 'end');
+    });
+    var st = yearStep(pw);
+    D.years.forEach(function (yr, i) { if ((y0 - i) % st === 0) txt(s, x(i), H - 8, String(yr)); });
+    el('path', { d: linePath(a, x, y), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s);
+    txt(s, x(y0) + 8, y(last(a)) + 4, fmtN(last(a)) + '만', 'start', 'end');
+    var cross = el('line', { y1: m.t, y2: m.t + ph, stroke: 'var(--ink-3)', 'stroke-width': 1, opacity: 0 }, s);
+    var dot = el('circle', { r: 4.5, fill: 'var(--accent)', stroke: 'var(--paper)', 'stroke-width': 2, opacity: 0 }, s);
+    var hit = el('rect', { x: m.l - 10, y: m.t, width: pw + 20, height: ph, fill: 'transparent' }, s), tip = $('lineTip');
+    function show(ev) {
+      var r = s.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+      var i = Math.max(0, Math.min(y0, Math.round((px - m.l) / pw * y0)));
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', 1);
+      dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(a[i])); dot.setAttribute('opacity', 1);
+      tip.innerHTML = D.years[i] + '년<br><b>' + fmtN(a[i]) + '만 명</b>' + (i ? ' (' + pctChg(a[i], a[i - 1]) + ')' : '');
+      tip.style.left = Math.max(70, Math.min(r.width - 70, x(i) / W * r.width)) + 'px'; tip.style.top = (y(a[i]) / H * r.height - 8) + 'px'; tip.classList.add('on');
+    }
+    function hide() { cross.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); tip.classList.remove('on'); }
+    hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show); hit.addEventListener('pointerleave', hide);
+  }
+
+  function drawBars() {
+    var host = $('barChart'), W = Math.max(260, host.clientWidth), H = W < 480 ? 220 : 260;
+    var m = { l: 34, r: 8, t: 22, b: 28 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var ticks = niceTicks(0, Math.max.apply(null, D.avgOld), 4), hi = last(ticks);
+    var y = function (v) { return m.t + ph * (1 - v / hi); };
+    var s = svgBox(host, W, H, '노령연금 평균 수급액 ' + Y2 + '년 월 ' + fmt1(last(D.avgOld)) + '만 원');
+    ticks.forEach(function (t) {
+      el('line', { x1: m.l, x2: m.l + pw, y1: y(t), y2: y(t), stroke: 'var(--grid)', 'stroke-width': 1 }, s);
+      txt(s, m.l - 6, y(t) + 4, fmtN(t), 'end');
+    });
+    var n = D.years.length, slot = pw / n, bw = Math.max(6, slot - 4), st = yearStep(pw), tip = $('barTip');
+    D.avgOld.forEach(function (v, i) {
+      var bx = m.l + slot * i + (slot - bw) / 2, top = y(v), r = Math.min(3, bw / 2, y(0) - top);
+      var p = 'M' + bx + ' ' + y(0) + 'V' + (top + r) + 'Q' + bx + ' ' + top + ' ' + (bx + r) + ' ' + top + 'H' + (bx + bw - r) +
+        'Q' + (bx + bw) + ' ' + top + ' ' + (bx + bw) + ' ' + (top + r) + 'V' + y(0) + 'Z';
+      el('path', { d: p, fill: i === y0 ? 'var(--accent)' : 'var(--accent-tint)' }, s);
+      if ((y0 - i) % st === 0) txt(s, bx + bw / 2, H - 8, String(D.years[i]));
+      var hit = el('rect', { x: m.l + slot * i, y: m.t, width: slot, height: ph, fill: 'transparent' }, s);
+      function show() {
+        var rr = s.getBoundingClientRect();
+        tip.innerHTML = D.years[i] + '년<br><b>월 ' + fmt1(v) + '만 원</b>';
+        tip.style.left = Math.max(48, Math.min(rr.width - 48, (bx + bw / 2) / W * rr.width)) + 'px'; tip.style.top = (top / H * rr.height - 6) + 'px'; tip.classList.add('on');
+      }
+      hit.addEventListener('pointerenter', show); hit.addEventListener('pointerdown', show);
+      hit.addEventListener('pointerleave', function () { tip.classList.remove('on'); });
+    });
+    txt(s, Math.min(m.l + slot * y0 + slot / 2, W - 18), y(last(D.avgOld)) - 6, fmt1(last(D.avgOld)), 'middle', 'end');
+  }
+
+  function drawSpark() {
+    var host = $('spark'), W = Math.max(240, Math.min(520, host.clientWidth)), H = 64, m = { l: 2, r: 52, t: 8, b: 18 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b, lo = Math.min.apply(null, share), hi = Math.max.apply(null, share);
+    if (hi === lo) hi = lo + 1;
+    var x = function (i) { return m.l + pw * i / y0; }, y = function (v) { return m.t + ph * (1 - (v - lo) / (hi - lo)); };
+    var s = svgBox(host, W, H, '65세 이상 비중 ' + Y1 + '년 ' + fmt1(share[0]) + '%에서 ' + Y2 + '년 ' + fmt1(nat) + '%');
+    s.style.width = W + 'px'; s.style.maxWidth = '100%';
+    el('path', { d: linePath(share, x, y), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, s);
+    txt(s, x(y0) + 6, y(nat) + 4, fmt1(nat) + '%', 'start', 'end');
+    txt(s, x(0), H - 2, String(Y1), 'start');
+    txt(s, x(y0), H - 2, String(Y2), 'end');
+  }
+
+  function fillTable(id, head, vals, f) {
+    $(id).innerHTML = '<tr><th>연도</th><th>' + head + '</th></tr>' + D.years.map(function (yr, i) { return '<tr><td class="num">' + yr + '</td><td class="num">' + f(vals[i]) + '</td></tr>'; }).join('');
+  }
+  fillTable('lineTable', '수급자(만 명)', D.recipients, fmtN);
+  fillTable('barTable', '월 평균(만 원)', D.avgOld, fmt1);
+
+  // 지역 표. 비중이 같으면 같은 순위
+  var rows = D.regions.map(function (r) { return { name: r[0], share: r[2] / r[1] * 100, pop: r[2], total: r[1] }; })
+    .sort(function (a, b) { return b.share - a.share || (a.name < b.name ? -1 : 1); });
+  rows.forEach(function (r) { r.rank = 1 + rows.filter(function (q) { return r1(q.share) > r1(r.share); }).length; });
+  var maxS = Math.max(rows[0].share, nat) || 1, nR = rows.length, EDGE = 5;
+  $('natLbl').textContent = fmt1(nat) + '%';
+  $('allBtn').textContent = nR + '개 전체';
+  var sumOf = function (k) { return r1(rows.reduce(function (s, r) { return s + r[k]; }, 0)); };
+  var dp = r1(Math.abs(sumOf('total') - last(D.population))), de = r1(Math.abs(sumOf('pop') - last(D.elderly)));
+  $('regionSum').textContent = dp || de ? '지역 합계가 전국 값과 다릅니다. 인구 ' + fmtN(dp) + '만 명, 65세 이상 ' + fmtN(de) + '만 명 차이. DATA를 확인하세요.'
+    : '지역 합계 = 전국 (인구 ' + fmtN(sumOf('total')) + '만 명, 65세 이상 ' + fmtN(sumOf('pop')) + '만 명)';
+  function rowHtml(r) {
+    return '<tr><td class="rk num">' + r.rank + '</td><td class="nm">' + esc(r.name) + '</td><td class="r num">' + fmt1(r.share) + '%</td>' +
+      '<td class="bar"><div class="track' + (r1(r.share) >= r1(nat) ? ' hi' : '') + '" title="전국 대비 ' + diffPp(r.share, nat) + '"><span class="fill" style="width:' + (r.share / maxS * 100).toFixed(1) + '%"></span><span class="nat" style="left:' + (nat / maxS * 100).toFixed(1) + '%"></span></div></td>' +
+      '<td class="r num">' + fmtN(r.pop) + '만</td></tr>';
+  }
+  function renderRegion(view) {
+    var join = function (a) { return a.map(rowHtml).join(''); };
+    $('sidoBody').innerHTML = view === 'all' || nR <= EDGE * 2 ? join(rows) :
+      '<tr class="grp"><td colspan="5">상위 ' + EDGE + '개 지역</td></tr>' + join(rows.slice(0, EDGE)) +
+      '<tr class="gap"><td colspan="5">가운데 ' + (nR - EDGE * 2) + '곳 생략</td></tr>' +
+      '<tr class="grp"><td colspan="5">하위 ' + EDGE + '개 지역</td></tr>' + join(rows.slice(-EDGE));
+  }
+  document.querySelectorAll('.toggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.toggle button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      renderRegion(b.getAttribute('data-view'));
+    });
+  });
+  renderRegion('edge');
+
+  function drawAll() { drawLine(); drawBars(); drawSpark(); }
+  drawAll();
+  var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(drawAll, 120); });
+})();
+</script>
+</body>
+</html>

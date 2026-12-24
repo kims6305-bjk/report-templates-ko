@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유형자산 재평가모형 시뮬레이터 (K-IFRS 1016)</title>
+<style>
+:root{
+  --bg:#fbfbfa; --ink:#111214; --ink-2:#3f4247; --ink-3:#5f636a; --rule:#111214; --hair:#e2e3e5; --tint:#f1f2f3; --field:#ffffff; --field-line:#858a92;
+  --acc:#1d4f91; --acc-soft:#e6edf6; --bad:#a3302a; --good:#2b6a3a;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.vdata{display:inline-block;font-size:14px;font-weight:700;line-height:1.4;color:#fff;background:#8a2c1f;padding:3px 10px;border-radius:3px;white-space:nowrap}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);word-break:keep-all}
+.num,.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.page{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+aside.sum{border-right:1px solid var(--rule);padding:28px 24px;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
+aside.sum h1{font-size:15px;font-weight:600;margin:0;line-height:1.4}
+aside.sum h1 span{display:block;font-weight:400;color:var(--ink-3);font-size:13px}
+.kpi .k{font-size:13px;color:var(--ink-2)}
+.kpi .v{font-size:48px;font-weight:600;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--acc)}
+.kpi .v.l1{font-size:34px} .kpi .v.l2{font-size:24px}
+.kpi .part{font-size:13px;color:var(--bad);margin-top:6px}
+.kpi .v small{font-size:16px;color:var(--ink-3);font-weight:500;margin-left:4px}
+.kpi .v.l2 small{display:block;margin:4px 0 0}
+.minor{border-top:1px solid var(--hair);padding-top:12px;display:grid;gap:8px}
+.big-dep .num{white-space:normal}
+.minor div{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.minor div span:first-child{color:var(--ink-2)}
+.minor em{display:block;font-style:normal;font-size:12px;color:var(--bad)}
+.acts{display:grid;gap:8px}
+.minor .neg{color:var(--bad)} .minor .pos{color:var(--good)}
+aside.sum .disc{font-size:12px;color:var(--ink-3);margin-top:auto}
+main{padding:28px 32px 48px;min-width:0}
+h2{font-size:15px;font-weight:600;margin:0 0 10px}
+h2 .s{font-weight:400;color:var(--ink-3);font-size:13px;margin-left:8px}
+.tbl{position:relative;overflow-x:auto;margin-bottom:28px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 8px;text-align:right;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+thead th{font-weight:500;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--rule);border-top:1px solid var(--rule)}
+tbody td{border-bottom:1px solid var(--hair)}
+th:first-child,td:first-child{text-align:left}
+#body td{vertical-align:top}
+#body .dd{line-height:40px}
+td input{width:104px;min-height:40px;padding:6px 8px;border:1px solid var(--field-line);background:var(--field);font:inherit;font-variant-numeric:tabular-nums;text-align:right}
+td input:disabled{background:var(--tint);color:var(--ink-3);border-color:var(--hair)}
+td input[aria-invalid=true]{border:2px solid var(--bad);padding:5px 7px}
+.er{display:block;width:104px;margin-left:auto;font-size:12px;line-height:1.35;color:var(--bad);white-space:normal;text-align:left}
+.er:empty{display:none}
+tr.sel td{background:var(--acc-soft)}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.pick{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:40px}
+.pick input{accent-color:var(--acc);width:16px;height:16px}
+.verdicts{margin-bottom:32px;border-top:1px solid var(--rule)}
+.vd{display:grid;grid-template-columns:152px 88px minmax(0,1fr) 148px;column-gap:20px;row-gap:8px;padding:16px 0;border-bottom:1px solid var(--hair);align-items:start}
+.vd .nm{font-weight:600}
+.vd .nm span,.st .lb0,.bal{font-size:13px;color:var(--ink-2)}
+.vd .nm .rng{display:block;font-weight:400}
+.vd .d{font-size:18px;font-weight:600;text-align:right;line-height:1.3}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}
+.st{position:relative;min-width:0}
+.st+.st::before{content:"→";position:absolute;left:-22px;top:20px;color:var(--ink-3)}
+.st .lb0{display:block}
+.st .am{display:block;font-size:18px;font-weight:600;line-height:1.3}
+.st .am.long{font-size:12px}
+.vd .d.long{font-size:13px;white-space:normal;overflow-wrap:anywhere}
+.st .am.oci{color:var(--acc)} .st .am.nil{color:var(--ink-3);font-weight:400}
+.st .am.pos{color:var(--good)} .st .am.neg{color:var(--bad)}
+.bar{grid-column:1 / -1;display:flex;height:10px;margin-top:8px}
+.bar i{display:block;min-width:3px}
+.bar .o,.key .o{background:var(--acc)} .bar .p,.key .p{border:1.5px solid var(--ink-2);background:var(--bg)}
+.bal{display:grid;gap:4px} .bal div{display:flex;justify-content:space-between;gap:8px}
+.why{grid-column:3 / -1;margin:0;font-size:14px;color:var(--ink-2)}
+.why b{font-weight:600;margin-right:8px;white-space:nowrap}
+.why .cau{display:block;color:var(--ink)}
+.vd.tot{border-bottom:1px solid var(--rule)} .vd.tot .st+.st::before{content:"+"}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink-2);margin:-4px 0 12px}
+.key i{display:inline-block;width:18px;height:10px;margin-right:6px}
+.tag.oci{color:var(--acc)} .tag.pl-g{color:var(--good)} .tag.pl-l,.tag.hold{color:var(--bad)} .tag.mix{color:var(--ink)}
+.dep{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px}
+#chart{display:block;width:100%;height:220px}
+#depBody tr.rest td{color:var(--ink-2)} #depBody tr.sumr td{font-weight:600;border-top:1px solid var(--rule)}
+svg text{font-family:var(--sans);font-variant-numeric:tabular-nums}
+.g{stroke:var(--hair)} .ax{fill:var(--ink-3);font-size:12px}
+.l-before{fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:4 3}
+.l-after{fill:none;stroke:var(--acc);stroke-width:2}
+.lb{font-size:12px;font-weight:600}
+.lb.a{fill:var(--acc)} .lb.b{fill:var(--ink-3)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--ink-2);margin:4px 0 0}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--acc);vertical-align:middle;margin-right:6px}
+.legend i.b{border-top:2px dashed var(--ink-3)}
+.big-dep{font-size:14px;color:var(--ink-2);margin:0 0 10px}
+.big-dep b{font-size:20px;color:var(--ink)}
+.empty{padding:24px 0;color:var(--ink-3);font-size:14px}
+button{font:inherit;font-size:14px;min-height:40px;padding:8px 14px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--tint)}
+button:focus-visible,.tbl:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+@media (max-width:1180px){
+  .dep{grid-template-columns:minmax(0,1fr)}
+  .vd{grid-template-columns:minmax(0,1fr) auto}
+  .vd .nm{grid-column:1} .vd .d{grid-column:2}
+  .steps,.bal,.why{grid-column:1 / -1}
+  .bal{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px}
+}
+@media (max-width:900px){
+  .page{grid-template-columns:minmax(0,1fr)}
+  aside.sum{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);padding:20px 16px}
+  main{padding:20px 16px 40px}
+  .acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .kpi .v{font-size:40px}
+}
+@media (max-width:700px){
+  #inp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #inp table,#inp tbody{display:block}
+  #inp tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:8px 8px 12px;border-bottom:1px solid var(--hair)}
+  #inp tr:first-child{border-top:1px solid var(--rule)}
+  #inp tr.sel{background:var(--acc-soft);box-shadow:inset 3px 0 0 var(--acc)}
+  #inp td{display:block;padding:0;border:0;text-align:left;min-width:0}
+  #inp tr.sel td:first-child{box-shadow:none}
+  #inp td[data-l]::before{content:attr(data-l);display:block;font-size:13px;line-height:1.5;color:var(--ink-2)}
+  #inp .c-dd{order:-1;text-align:right} #inp .c-nm{order:-2}
+  #inp .dd{line-height:1.4;font-weight:600}
+  #inp td input:not([type=radio]),.er{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="sum">
+    <div><span class="vdata">가상 데이터</span></div>
+    <h1>유형자산 재평가모형 시뮬레이터<span>K-IFRS 1016 · 단위 백만원</span></h1>
+    <div class="kpi" aria-live="polite" aria-atomic="true">
+      <div class="k">이번 재평가에 따른 재평가잉여금 변동(기타포괄손익)</div>
+      <div class="v" id="kOci">0</div>
+      <div class="part" id="kPart" hidden></div>
+    </div>
+    <div class="minor" id="minor"></div>
+    <div class="acts"><button type="button" id="csv">표 CSV로 저장</button><button type="button" id="reset">샘플로 되돌리기</button></div>
+    <p class="disc">K-IFRS 1016 문단 39·40: 2026-12-24 기준, 신고 전 원문 확인. IAS 16 2026년판 영문과 대조했고 국문 원문은 열지 못했습니다. 처음 들어 있는 토지·건물 수치는 지어낸 값입니다. 잔존가치 0, 정액법을 가정하며 법인세 효과는 넣지 않았습니다. 결과는 참고용이니 결산 전에 원본 증빙과 최신 기준서를 확인하십시오. 입력값은 이 브라우저 밖으로 나가지 않습니다.</p>
+  </aside>
+  <main>
+    <h2>자산 입력<span class="s">이전 재평가 이력은 누계 잔액으로, 없으면 0으로 넣습니다</span></h2>
+    <div class="tbl" id="inp" tabindex="0" role="region" aria-label="자산 입력 표">
+      <table>
+        <thead><tr><th>자산</th><th>재평가 전 장부금액</th><th>공정가치</th><th>잔여내용연수(년)</th><th>기존 재평가잉여금</th><th>과거 당기손실 인식액</th><th>증감</th></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+
+    <h2>판정<span class="s">증감액을 한도까지 먼저 배분하고 나머지를 넘깁니다 (문단 39·40). 한도는 자산마다 따로 보며 다른 자산의 잉여금이나 손실과 상계하지 않습니다</span></h2>
+    <div class="key"><span><i class="p"></i>당기손익</span><span><i class="o"></i>기타포괄손익</span><span>막대 길이는 증감액에 비례합니다</span></div>
+    <div class="verdicts" id="verdicts"></div>
+
+    <h2 id="depTitle">재평가 후 감가상각</h2>
+    <div class="dep">
+      <div>
+        <p class="big-dep" id="depKpi"></p>
+        <svg id="chart" viewBox="0 0 520 220" role="img" aria-label="재평가 전후 장부금액 추이"></svg>
+        <div class="legend" id="legend"><span><i></i>재평가 후</span><span><i class="b"></i>재평가 전</span><span id="unit">기말 장부금액, 백만원</span></div>
+      </div>
+      <div class="tbl" tabindex="0" role="region" aria-label="연차별 상각표">
+        <table>
+          <thead><tr><th>연차</th><th>전 상각비</th><th>후 상각비</th><th>차이</th><th>기말 장부금액(후)</th></tr></thead>
+          <tbody id="depBody"></tbody>
+        </table>
+        <p class="disc" style="font-size:13px;color:var(--ink-2);margin:8px 0 0">기말 장부금액을 먼저 반올림하고 상각비는 그 차이로 구해 합계가 맞습니다. 그래서 같은 연간 상각비도 해마다 마지막 자리가 1만큼 다를 수 있습니다.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+"use strict";
+const SAMPLE=[
+  {name:"토지 · 본사 부지",land:true,bv:12000,fv:15500,life:0,surplus:0,loss:1200},
+  {name:"건물 · 본사 사옥",land:false,bv:8400,fv:7600,life:28,surplus:500,loss:0},
+  {name:"건물 · 물류창고",land:false,bv:5200,fv:6100,life:18,surplus:0,loss:0}
+];
+let A, E, sel=0;
+const $=id=>document.getElementById(id);
+const W6=1e6; // 백만원 → 원. 배분은 원 단위 정수로 계산해 소수 오차를 없앤다.
+const won=v=>Math.round(v*W6);
+const fmt=(n,d=0)=>{const p=Math.pow(10,d);let v=Math.round(Number(n)*p)/p;if(v===0)v=0;return (v<0?"−":"")+Math.abs(v).toLocaleString("ko-KR",{minimumFractionDigits:d,maximumFractionDigits:d});};
+const sg=(n,d=0)=>{const s=fmt(n,d);return Number(n)>0&&/[1-9]/.test(s)?"+"+s:/[1-9]/.test(s)?s:s.replace("−","");};
+const amt=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("ko-KR",{maximumFractionDigits:6}); // 입력한 소수까지 그대로
+const sga=n=>n===0?"0":(n>0?"+":"")+amt(n);
+const dpOf=v=>{v=Math.abs(v);return v===0||v>=10?1:v>=0.1?3:6;};
+const long=s=>s.length>13?" long":"";
+
+const FIELDS=[["bv","bv","재평가 전 장부금액"],["fv","fv","공정가치"],["lf","life","잔여내용연수(년)"],["sp","surplus","기존 재평가잉여금"],["ls","loss","과거 당기손실 인식액"]];
+// 빈칸·잘못된 값은 0으로 바꾸지 않고 {v:null, e:이유}로 돌려준다.
+function parse(raw,k){
+  const s=String(raw).trim().replace(/[−–]/g,"-").replace(k==="life"?/\s?년$/:/\s?백만원$/,"").replace(/^([+-]?\d[\d,]*)(\.\d+)?$/,m=>m.replace(/,/g,""));
+  if(s==="") return {v:null,e:"미입력"};
+  if(!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return {v:null,e:"숫자로 입력"};
+  const v=Number(s),dec=(s.split(".")[1]||"").replace(/0+$/,"").length;
+  if(k==="life"){
+    if(v<=0) return {v:null,e:"0보다 크게 입력"};
+    if(v>200) return {v:null,e:"200년 이하로 입력"};
+    if(dec>4) return {v:null,e:"소수 4자리까지"};
+  }else{
+    if(v<0) return {v:null,e:"0 이상으로 입력"};
+    if(v>999999999) return {v:null,e:"999,999,999 이하로 입력"};
+    if(dec>6) return {v:null,e:"소수 6자리까지"};
+  }
+  return {v:v===0?0:v,e:""};
+}
+const ready=a=>[a.bv,a.fv,a.surplus,a.loss].every(v=>v!==null);
+const depReady=a=>!a.land&&[a.bv,a.fv,a.life].every(v=>v!==null);
+const why=(i,keys)=>FIELDS.filter(f=>keys.includes(f[1])&&E[i][f[1]]).map(f=>f[2].replace("(년)","")+" "+E[i][f[1]]).join(", ");
+
+// 1016 문단 39·40: 증가분은 과거 당기손실 환입 범위까지 당기이익, 나머지 기타포괄손익. 감소분은 기존 잉여금 범위까지 기타포괄손실, 나머지 당기손실.
+function reval(a){
+  const d=won(a.fv)-won(a.bv),L=won(a.loss),S=won(a.surplus),r={d,plGain:0,plLoss:0,ociUp:0,ociDown:0};
+  if(d>0){r.plGain=Math.min(d,L);r.ociUp=d-r.plGain;}
+  else if(d<0){r.ociDown=Math.min(-d,S);r.plLoss=-d-r.ociDown;}
+  r.surplusEnd=S+r.ociUp-r.ociDown;
+  r.lossEnd=L-r.plGain+r.plLoss;
+  for(const k in r) r[k]/=W6;
+  Object.assign(r,dep(a));
+  return r;
+}
+function dep(a){const ok=depReady(a);return {depBefore:ok?a.bv/a.life:0,depAfter:ok?a.fv/a.life:0};}
+// 연 단위 상각 구간. 마지막 구간은 1년보다 짧을 수 있다. 최대 10년까지 펼친다.
+function schedule(a){
+  const n=Math.min(10,Math.ceil(a.life-1e-9)),o=[{t:0,before:a.bv,after:a.fv}];
+  for(let y=1;y<=n;y++){
+    const t=Math.min(y,a.life),len=t-(y-1),left=1-t/a.life;
+    o.push({t,len,db:a.bv*len/a.life,da:a.fv*len/a.life,before:a.bv*left,after:a.fv*left});
+  }
+  return o;
+}
+function totals(list){
+  const t={d:0,oci:0,pl:0,dep:0,surplus:0,loss:0,n:0,depN:0,bld:0};
+  list.forEach(a=>{
+    if(!a.land)t.bld++;
+    if(ready(a)){const r=reval(a);t.n++;t.d+=won(r.d);t.oci+=won(r.ociUp)-won(r.ociDown);t.pl+=won(r.plGain)-won(r.plLoss);t.surplus+=won(r.surplusEnd);t.loss+=won(r.lossEnd);}
+    if(depReady(a)){const p=dep(a);t.depN++;t.dep+=p.depAfter-p.depBefore;}
+  });
+  ["d","oci","pl","surplus","loss"].forEach(k=>{t[k]/=W6;});
+  return t;
+}
+function niceTicks(max,n=4){
+  if(max<=0) return [0,1];
+  const raw=max/n,p=Math.pow(10,Math.floor(Math.log10(raw)));
+  const step=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);
+  const t=[],m=Math.ceil(max/step-1e-9);for(let i=0;i<=m;i++)t.push(Number((i*step).toPrecision(10)));return t;
+}
+function describe(a,r){
+  if(r.d===0) return {tag:"mix",t:"변동 없음",tx:"공정가치와 장부금액이 같아 회계처리할 금액이 없습니다."};
+  if(r.d>0){
+    if(r.plGain>0&&r.ociUp>0) return {tag:"mix",t:"이익 후 잉여금",tx:"과거 당기손실을 모두 되돌린 뒤 남은 증가액이 잉여금으로 갑니다."};
+    if(r.plGain>0) return {tag:"pl-g",t:"당기이익",tx:"증가액 전부가 과거 당기손실 환입 범위 안에 있습니다."};
+    return {tag:"oci",t:"재평가잉여금",tx:"되돌릴 과거 당기손실이 없어 증가액 전부가 잉여금으로 갑니다."};
+  }
+  if(r.ociDown>0&&r.plLoss>0) return {tag:"pl-l",t:"잉여금 상계 후 손실",tx:"기존 잉여금을 모두 쓰고도 남은 감소액이 손실로 갑니다."};
+  if(r.ociDown>0) return {tag:"mix",t:"잉여금 상계",tx:"감소액 전부를 기존 잉여금에서 뺍니다."};
+  return {tag:"pl-l",t:"당기손실",tx:"상계할 기존 잉여금이 없어 감소액 전부가 손실로 갑니다."};
+}
+const step=(lb,v,kind)=>{const s=sga(v);return `<div class="st"><span class="lb0">${lb}</span><span class="am num ${v===0?"nil":kind==="oci"?"oci":v>0?"pos":"neg"}${long(s)}">${s}</span></div>`;};
+const bal=(s,l)=>`<div class="bal"><div><span>잉여금 누계</span><span class="num">${amt(s)}</span></div><div><span>당기손실 누계</span><span class="num">${amt(l)}</span></div></div>`;
+function flow(a,r,max){
+  if(r.d===0) return `<div class="steps">${step("당기손익",0,"pl")}${step("기타포괄손익",0,"oci")}</div>`;
+  const up=r.d>0,f=up?r.plGain:-r.ociDown,g=up?r.ociUp:-r.plLoss,k1=up?"pl":"oci",k2=up?"oci":"pl";
+  const seg=(v,k)=>v===0?"":`<i class="${k==="pl"?"p":"o"}" style="width:${(Math.abs(v)/max*100).toFixed(2)}%"></i>`;
+  return `<div class="steps">${step(up?`먼저 당기손익, 한도 <span class="num">${amt(a.loss)}</span>`:`먼저 기타포괄손익, 한도 <span class="num">${amt(a.surplus)}</span>`,f,k1)}${step(up?"나머지 기타포괄손익":"나머지 당기손익",g,k2)}<div class="bar" aria-hidden="true">${seg(f,k1)}${seg(g,k2)}</div></div>`;
+}
+const endDp=a=>dpOf(Math.max(a.bv,a.fv)/a.life);
+// 표에 쓰는 값. 기말 장부금액을 먼저 반올림하고 상각비는 그 차이로 구해, 행을 더하면 합계가 된다.
+function tableRows(a){
+  const p=Math.pow(10,endDp(a)),rd=v=>Math.round(v*p)/p,rows=[];let pb=rd(a.bv),pa=rd(a.fv);
+  const first={b:pb,a:pa};
+  schedule(a).slice(1).forEach(q=>{const b=rd(q.before),f=rd(q.after);rows.push({t:q.t,len:q.len,db:pb-b,da:pa-f,after:f});pb=b;pa=f;});
+  return {rows,rest:{db:pb,da:pa},total:{db:first.b,da:first.a}};
+}
+function chart(a){
+  const pts=schedule(a),end=pts[pts.length-1],yrs=end.t,dp=endDp(a);
+  const la=fmt(end.after,end.after===0?0:dp),lb=fmt(end.before,end.before===0?0:dp);
+  const ticks=niceTicks(Math.max(a.bv,a.fv)),ymax=ticks[ticks.length-1];
+  const W=Math.max(280,Math.round($("chart").clientWidth||520)),H=220,T=12,B=28;
+  const L=14+7.5*Math.max(...ticks.map(t=>amt(t).length)),R=Math.max(24,12+7.5*Math.max(la.length,lb.length));
+  const x=i=>L+(W-L-R)*i/yrs,y=v=>T+(H-T-B)*(1-v/ymax);
+  let s="";
+  ticks.forEach(t=>{s+=`<line class="g" x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${L-8}" y="${y(t)+4}" text-anchor="end">${amt(t)}</text>`;});
+  const gap=Math.max(1,Math.round(yrs/5));
+  for(let i=0;i<yrs;i+=gap) if(x(yrs)-x(i)>=44) s+=`<text class="ax" x="${x(i)}" y="${H-6}" text-anchor="middle">${i}년</text>`;
+  s+=`<text class="ax" x="${x(yrs)}" y="${H-6}" text-anchor="middle">${amt(yrs)}년</text>`;
+  const path=k=>pts.map((p,i)=>(i?"L":"M")+x(p.t).toFixed(1)+" "+y(p[k]).toFixed(1)).join(" ");
+  s+=`<path class="l-before" d="${path("before")}"/><path class="l-after" d="${path("after")}"/>`;
+  let ya=y(end.after)+4,yb=y(end.before)+4;const lim=H-B+4;
+  if(la===lb) s+=`<text class="lb a" x="${W-R+6}" y="${ya}">${la}</text>`;
+  else{
+    if(Math.abs(ya-yb)<14){const aUp=ya<yb,low=Math.min(lim,Math.max(ya,yb)+4);ya=aUp?low-14:low;yb=aUp?low:low-14;}
+    s+=`<text class="lb a" x="${W-R+6}" y="${ya}">${la}</text><text class="lb b" x="${W-R+6}" y="${yb}">${lb}</text>`;
+  }
+  $("chart").setAttribute("viewBox",`0 0 ${W} ${H}`);
+  $("chart").setAttribute("aria-label",`${a.name} 기말 장부금액 추이. ${amt(yrs)}년 뒤 재평가 후 ${la}, 재평가 전 ${lb}백만원`);
+  $("chart").innerHTML=s;
+}
+function build(){
+  const b=$("body");b.innerHTML="";
+  A.forEach((a,i)=>{
+    b.insertAdjacentHTML("beforeend",`<tr id="r${i}"><td class="c-nm"><label class="pick"><input type="radio" name="sel" value="${i}" aria-label="${a.name} 감가상각 보기">${a.name}</label></td>`+
+      FIELDS.map(([p,k,l])=>`<td data-l="${l}"><input id="${p}${i}" inputmode="decimal" autocomplete="off" aria-label="${a.name} ${l}" aria-describedby="${p}${i}e" ${k==="life"&&a.land?"disabled":""}><span class="er" id="${p}${i}e"></span></td>`).join("")+
+      `<td class="c-dd" data-l="증감"><span class="dd" id="dd${i}"></span></td></tr>`);
+  });
+  A.forEach((a,i)=>{
+    FIELDS.forEach(([p,k])=>{
+      const e=$(p+i);
+      e.addEventListener("input",()=>{const q=parse(e.value,k);A[i][k]=q.v;E[i][k]=q.e;render();});
+      e.addEventListener("blur",()=>{if(k==="life"&&A[i].land)e.value="비상각";else if(A[i][k]!==null)e.value=amt(A[i][k]);});
+    });
+  });
+  document.querySelectorAll("input[name=sel]").forEach(e=>e.addEventListener("change",()=>{sel=+e.value;render();}));
+}
+function fill(){
+  A.forEach((a,i)=>{FIELDS.forEach(([p,k])=>{$(p+i).value=k==="life"&&a.land?"비상각":amt(a[k]);});});
+  document.querySelectorAll("input[name=sel]").forEach(e=>{e.checked=(+e.value===sel);});
+}
+function render(){
+  const t=totals(A),N=A.length,none="—";
+  const k=t.n?sga(t.oci):none;
+  $("kOci").className="v"+(k.length>10?" l2":k.length>7?" l1":"");
+  $("kOci").innerHTML=t.n?`${k}<small>백만원</small>`:k;
+  $("kPart").hidden=t.n===N;
+  $("kPart").textContent=t.n===N?"":t.n?`부분합: ${N}건 중 ${t.n}건만 더했습니다`:"미산출: 판정할 수 있는 자산이 없습니다";
+  const line=(l,v,c="",e="")=>`<div><span>${l}${e?`<em>${e}</em>`:""}</span><span class="num ${c}">${v}</span></div>`;
+  $("minor").innerHTML=
+    line("당기손익 영향",t.n?sga(t.pl):none,!t.n?"":t.pl<0?"neg":t.pl>0?"pos":"")+
+    line("장부금액 증감 합계",t.n?sga(t.d):none)+
+    line("재평가잉여금 누계",t.n?amt(t.surplus):none)+
+    line("연간 감가상각비 변화",t.depN?sg(t.dep,dpOf(t.dep)):none,"",t.depN===t.bld?"":t.depN?`건물 ${t.bld}동 중 ${t.depN}동만`:"미산출");
+  const max=Math.max(...A.map(a=>ready(a)?Math.abs(reval(a).d):0));
+  $("verdicts").innerHTML="";
+  A.forEach((a,i)=>{
+    FIELDS.forEach(([p,key])=>{const e=$(p+i),m=E[i][key]||"";$(p+i+"e").textContent=m;if(m)e.setAttribute("aria-invalid","true");else e.removeAttribute("aria-invalid");});
+    const hasD=a.bv!==null&&a.fv!==null,d=hasD?sga((won(a.fv)-won(a.bv))/W6):none;
+    $("dd"+i).textContent=d;
+    $("r"+i).className=i===sel?"sel":"";
+    const el=document.createElement("div");el.className="vd";
+    const head=`<div class="nm">${a.name}<span class="rng"><span class="num">${a.bv===null?none:amt(a.bv)}</span> → <span class="num">${a.fv===null?none:amt(a.fv)}</span></span></div><div class="d num${d.length>8?" long":""}">${d}</div>`;
+    if(ready(a)){
+      const r=reval(a),q=describe(a,r);
+      const both=a.surplus>0&&a.loss>0?`<span class="cau">확인 필요: 기존 잉여금과 과거 당기손실이 함께 남아 있습니다. 문단 39·40 순서로 처리했다면 한 자산에 한쪽만 남습니다.</span>`:"";
+      el.innerHTML=head+flow(a,r,max)+bal(r.surplusEnd,r.lossEnd)+`<p class="why"><b class="tag ${q.tag}">${q.t}</b>${q.tx}${both}</p>`;
+    }else el.innerHTML=head+`<p class="why"><b class="tag hold">판정 보류</b>${why(i,["bv","fv","surplus","loss"])}</p>`;
+    $("verdicts").append(el);
+  });
+  if(t.n){
+    const el=document.createElement("div"),d=sga(t.d);el.className="vd tot";
+    el.innerHTML=`<div class="nm">${t.n===N?"합계":"부분합"}<span class="rng num">${t.n===N?`${N}건`:`${N}건 중 ${t.n}건`}</span></div><div class="d num${d.length>8?" long":""}">${d}</div><div class="steps">${step("당기손익",t.pl,"pl")}${step("기타포괄손익",t.oci,"oci")}</div>${bal(t.surplus,t.loss)}`;
+    $("verdicts").append(el);
+  }
+  renderDep();
+}
+function renderDep(){
+  const a=A[sel];
+  $("depTitle").textContent=`재평가 후 감가상각 · ${a.name}`;
+  const ok=depReady(a);
+  $("chart").style.display=ok?"":"none";$("legend").style.display=ok?"":"none";
+  if(!ok){
+    $("depKpi").textContent=a.land?"토지는 감가상각하지 않습니다. 재평가 후에도 상각비는 0입니다.":"상각비를 산출하지 않았습니다. "+why(sel,["bv","fv","life"]);
+    $("chart").innerHTML="";$("depBody").innerHTML=`<tr><td colspan="5" class="empty">${a.land?"상각 대상 아님":"입력을 고치면 상각표가 나옵니다"}</td></tr>`;return;
+  }
+  const r=dep(a),dp=dpOf(Math.max(r.depBefore,r.depAfter)),tr=tableRows(a);
+  const close=v=>fmt(v,v===0?0:dp);
+  $("depKpi").innerHTML=`연간 상각비 <b class="num">${fmt(r.depAfter,dp)}</b> <span class="num">(재평가 전 ${fmt(r.depBefore,dp)}, ${sg(r.depAfter-r.depBefore,dp)})</span> · <span class="num">${amt(a.fv)} ÷ ${amt(a.life)}년</span>`;
+  chart(a);
+  const row=(c,n,b,f,e)=>`<tr class="${c}"><td>${n}</td><td>${fmt(b,dp)}</td><td>${fmt(f,dp)}</td><td>${sg(f-b,dp)}</td><td>${e}</td></tr>`;
+  let rows="";
+  tr.rows.forEach((p,i)=>{rows+=row("",`${i+1}년차${p.len<1-1e-9?` (${amt(Number(p.len.toFixed(4)))}년)`:""}`,p.db,p.da,close(p.after));});
+  if(a.life>10) rows+=row("rest",`이후 ${amt(Number((a.life-10).toFixed(4)))}년`,tr.rest.db,tr.rest.da,"0");
+  rows+=row("sumr","합계",tr.total.db,tr.total.da,"");
+  $("depBody").innerHTML=rows;
+}
+function csv(){
+  const q=v=>{let s=String(v);if(typeof v==="string"&&/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;},c=v=>v===null?"":Number(v.toFixed(6));
+  const t=totals(A),o=[["유형자산 재평가 배분 (가상 데이터, 단위 백만원)"],["자산",...FIELDS.map(f=>f[2]),"증감","당기손익","기타포괄손익","재평가잉여금 누계","당기손실 누계","판정"]];
+  A.forEach((a,i)=>{
+    const base=[a.name,c(a.bv),c(a.fv),a.land?"비상각":c(a.life),c(a.surplus),c(a.loss)];
+    if(!ready(a)){o.push([...base,"","","","","","판정 보류: "+why(i,["bv","fv","surplus","loss"])]);return;}
+    const r=reval(a);o.push([...base,c(r.d),c(r.plGain-r.plLoss),c(r.ociUp-r.ociDown),c(r.surplusEnd),c(r.lossEnd),describe(a,r).t]);
+  });
+  if(t.n) o.push([t.n===A.length?"합계":`부분합 (${A.length}건 중 ${t.n}건)`,"","","","","",c(t.d),c(t.pl),c(t.oci),c(t.surplus),c(t.loss),""]);
+  A.filter(a=>!a.land).forEach(a=>{
+    o.push([],[a.name+" 상각표"]);
+    if(!depReady(a)){o.push(["미산출: "+why(A.indexOf(a),["bv","fv","life"])]);return;}
+    o.push(["경과 연수","재평가 전 상각비","재평가 후 상각비","차이","기말 장부금액(후)"]);
+    const s=tableRows(a);s.rows.forEach(p=>o.push([c(p.t),c(p.db),c(p.da),c(p.da-p.db),c(p.after)]));
+    if(a.life>10){const e=s.rest;o.push([c(a.life),c(e.db),c(e.da),c(e.da-e.db),0]);}
+  });
+  const u=URL.createObjectURL(new Blob(["\ufeff"+o.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  const l=document.createElement("a");l.href=u;l.download="재평가_배분.csv";document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function reset(){A=JSON.parse(JSON.stringify(SAMPLE));E=A.map(()=>({}));sel=1;fill();render();}
+A=JSON.parse(JSON.stringify(SAMPLE));
+build();
+$("reset").onclick=reset;
+$("csv").onclick=csv;
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(depReady(A[sel]))chart(A[sel]);},120);});
+reset();
+</script>
+</body>
+</html>

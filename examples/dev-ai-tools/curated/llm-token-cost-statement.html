@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM 토큰 요금 고지서</title>
+<style>
+:root{--bg:#17181A;--raise:#202225;--well:#0F1011;--line:#34373B;--line2:#73777D;--text:#ECEAE4;--mute:#ACABA5;--amber:#E0A030;--bad:#F08A7C;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 24px 48px}
+h1,h2,p,dl,dd,figure{margin:0}
+h1{font-size:18px;font-weight:600}
+h2{font-size:15px;font-weight:600}
+.n{white-space:nowrap}
+.mute{color:var(--mute)}
+header{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line2)}
+header p{font-size:13px;color:var(--mute)}
+button{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line2);border-radius:4px;min-height:40px;padding:0 12px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--raise)}
+button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);grid-template-areas:"in sum" "in det";grid-template-rows:auto 1fr;column-gap:48px}
+main>*{min-width:0}
+.sum{grid-area:sum;padding:24px 0}
+.in{grid-area:in;padding:24px 32px 0 0;border-right:1px dashed var(--line2)}
+.det{grid-area:det}
+.big{color:var(--amber);font-size:72px;line-height:1.1;font-weight:600;letter-spacing:-.02em;white-space:nowrap;margin:4px 0}
+.won{font-size:18px}
+.note{font-size:13px;color:var(--mute);margin-top:4px}
+.warn{color:var(--bad)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:end;margin-top:24px}
+.split>*{min-width:0}
+dl.li{border-top:1px solid var(--line)}
+dl.li div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:8px 0;border-bottom:1px solid var(--line)}
+dl.li dt{color:var(--mute)}
+dl.li dd{margin-left:auto;text-align:right}
+.reg p{font-size:13px;color:var(--mute);margin-bottom:8px}
+.dg{display:flex;gap:4px;align-items:flex-end}
+.dg span{display:block;width:32px;height:48px;background:var(--well);border:1px solid var(--line2);border-radius:2px;text-align:center;font-size:26px;line-height:46px}
+.dg span.z{color:var(--line2)}
+.dg span.d{background:var(--text);color:var(--bg)}
+.dg.many span{width:22px;height:36px;font-size:18px;line-height:34px}
+.dg i{font-style:normal;font-size:22px}
+fieldset{border:0;margin:0;padding:0 0 24px;min-width:0}
+legend{padding:0;font-weight:600;margin-bottom:12px}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.box{display:flex;align-items:center;background:var(--well);border:1px solid var(--line2);border-radius:4px;min-height:44px}
+.box:focus-within{border-color:var(--amber)}
+.box input{flex:1;min-width:0;width:100%;height:42px;background:transparent;border:0;color:var(--text);font:inherit;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;padding:0 8px 0 12px}
+.u{font-size:13px;color:var(--mute);padding-right:12px;white-space:nowrap}
+.box:has([aria-invalid="true"]){border-color:var(--bad)}
+.e{font-size:13px;color:var(--bad);margin-top:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.two>*{min-width:0}
+.calls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
+.calls>button{margin-top:24px;height:44px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.seg button{padding:0 4px;font-size:14px}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--text)}
+.blk{border-top:1px dashed var(--line2);padding:24px 0}
+.hd{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
+.lg span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.lg b{display:block;width:24px;border-top:2px dashed var(--mute)}
+.lg b.s{border-top:3px solid var(--amber)}
+svg{display:block;width:100%}
+svg text{font-size:12px;fill:var(--mute)}
+svg .tx{fill:var(--text);font-size:13px}
+svg .ta{fill:var(--amber);font-size:13px;font-weight:600}
+svg .g{stroke:var(--line);stroke-width:1}
+svg .ax{stroke:var(--line2);stroke-width:1}
+svg .now{stroke:var(--text);stroke-width:1}
+svg .l0{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5}
+svg .l1{fill:none;stroke:var(--amber);stroke-width:3}
+.vd{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid var(--amber);border-radius:4px;color:var(--amber);font-size:13px;font-weight:600;white-space:nowrap}
+#raw{overflow-wrap:anywhere}
+.sc{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;font-weight:400;padding:8px 0 8px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left;padding-left:0}
+thead th{font-size:13px;color:var(--mute);border-color:var(--line2)}
+tfoot th,tfoot td,tr.cur th,tr.cur td{font-weight:600}
+tfoot th,tfoot td{border-bottom:3px double var(--line2)}
+tr.cur th,tr.cur td{background:var(--raise)}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line2);padding-top:16px}
+@media (max-width:860px){
+ .wrap{padding:16px 16px 40px}
+ main{grid-template-columns:minmax(0,1fr);grid-template-areas:"sum" "in" "det";grid-template-rows:auto}
+ .in{padding:24px 0 0;border-right:0;border-top:1px dashed var(--line2)}
+ .split{grid-template-columns:minmax(0,1fr)}
+ th,td{padding-left:12px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>LLM 토큰 요금 고지서<span class="vd" id="srcTag">가상 데이터</span></h1><p id="basis"></p></div>
+ <button type="button" id="reset">가상 데이터로 되돌리기</button>
+</header>
+<main>
+<section class="sum" aria-labelledby="hs">
+ <h2 id="hs">월 예상 비용</h2>
+ <p class="big" id="big"></p>
+ <p class="won"><span class="n" id="won"></span></p>
+ <p class="note" id="raw" hidden></p>
+ <p class="note" id="dbl" role="status" hidden></p>
+ <p class="note warn" id="bad" hidden></p>
+ <div class="split">
+  <dl class="li">
+   <div><dt>하루</dt><dd class="n" id="day"></dd></div>
+   <div><dt>캐시가 없었다면</dt><dd class="n" id="base"></dd></div>
+   <div><dt>캐시 절감액</dt><dd id="save"></dd></div>
+  </dl>
+  <div class="reg"><p>월 사용량, 백만 토큰</p><div class="dg" id="reg" role="img"></div></div>
+ </div>
+</section>
+<form class="in" id="form" aria-label="사용량과 단가 입력">
+ <fieldset><legend>사용량</legend>
+ <div class="two"><div class="f"><label for="inT">호출당 입력</label><div class="box"><input id="inT" type="text" inputmode="numeric" autocomplete="off" aria-describedby="inT-u inT-e"><span class="u" id="inT-u">토큰</span></div><p class="e" id="inT-e" role="alert" hidden></p></div><div class="f"><label for="outT">호출당 출력</label><div class="box"><input id="outT" type="text" inputmode="numeric" autocomplete="off" aria-describedby="outT-u outT-e"><span class="u" id="outT-u">토큰</span></div><p class="e" id="outT-e" role="alert" hidden></p></div></div>
+ <div class="calls"><div class="f"><label for="calls">하루 호출 횟수</label><div class="box"><input id="calls" type="text" inputmode="numeric" autocomplete="off" aria-describedby="calls-u calls-e"><span class="u" id="calls-u">회</span></div><p class="e" id="calls-e" role="alert" hidden></p></div><button type="button" id="x2" aria-label="하루 호출 횟수 2배로">×2</button></div>
+ <div class="f"><label for="days">한 달 일수</label><div class="box"><input id="days" type="text" inputmode="numeric" autocomplete="off" aria-describedby="days-u days-e"><span class="u" id="days-u">일</span></div><p class="e" id="days-e" role="alert" hidden></p></div>
+ </fieldset>
+ <fieldset><legend>단가, 가상</legend>
+ <div class="seg" role="group" aria-label="모델 단가 프리셋" id="seg"><button type="button" data-m="s">소형</button><button type="button" data-m="m">중형</button><button type="button" data-m="l">대형</button><button type="button" data-m="c">직접</button></div>
+ <div class="two"><div class="f"><label for="pin">입력 단가</label><div class="box"><input id="pin" type="text" inputmode="decimal" autocomplete="off" aria-describedby="pin-u pin-e"><span class="u" id="pin-u">USD</span></div><p class="e" id="pin-e" role="alert" hidden></p></div><div class="f"><label for="pout">출력 단가</label><div class="box"><input id="pout" type="text" inputmode="decimal" autocomplete="off" aria-describedby="pout-u pout-e"><span class="u" id="pout-u">USD</span></div><p class="e" id="pout-e" role="alert" hidden></p></div></div>
+ <div class="f"><label for="fx">환율</label><div class="box"><input id="fx" type="text" inputmode="decimal" autocomplete="off" aria-describedby="fx-u fx-e"><span class="u" id="fx-u">원/USD</span></div><p class="e" id="fx-e" role="alert" hidden></p></div>
+ </fieldset>
+ <fieldset><legend>캐시</legend>
+ <div class="f"><label for="ratio">입력 중 캐시 적용 비율</label><div class="box"><input id="ratio" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ratio-u ratio-e"><span class="u" id="ratio-u">%</span></div><p class="e" id="ratio-e" role="alert" hidden></p></div>
+ <input type="range" id="ratioR" min="0" max="100" step="1" aria-label="캐시 적용 비율 조절">
+ <div class="f"><label for="mult">캐시 읽기 단가 배율</label><div class="box"><input id="mult" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mult-u mult-e"><span class="u" id="mult-u">배</span></div><p class="e" id="mult-e" role="alert" hidden></p></div>
+ </fieldset>
+</form>
+<div class="det">
+ <section class="blk" aria-labelledby="hc">
+  <div class="hd"><h2 id="hc">호출량별 월 비용</h2><div class="lg"><span><b class="s"></b>캐시 적용</span><span><b></b>캐시 없음</span></div></div>
+  <figure id="chart"></figure>
+ </section>
+ <section class="blk" aria-labelledby="ht">
+  <div class="hd"><h2 id="ht">구간표</h2><span class="note">USD, 월 합계</span></div>
+  <div class="sc" tabindex="0" role="region" aria-labelledby="ht"><table><thead><tr><th scope="col">하루 호출</th><th scope="col">캐시 없음</th><th scope="col">캐시 적용</th><th scope="col">절감액</th></tr></thead><tbody id="tiers"></tbody></table></div>
+ </section>
+ <section class="blk" aria-labelledby="hb">
+  <div class="hd"><h2 id="hb">청구 내역</h2><span class="note">단가는 100만 토큰당 USD</span></div>
+  <div class="sc" tabindex="0" role="region" aria-labelledby="hb"><table><thead><tr><th scope="col">항목</th><th scope="col">백만 토큰</th><th scope="col">단가</th><th scope="col">금액</th></tr></thead><tbody id="items"></tbody><tfoot id="itemsF"></tfoot></table></div>
+  <p class="note" id="odd" hidden>합계는 반올림 전 금액을 더한 뒤 한 번만 반올림해, 표에 보이는 항목의 합과 1~2센트 다릅니다.</p>
+ </section>
+</div>
+</main>
+<footer>처음 값과 소형·중형·대형 단가, 환율은 모두 지어낸 가상 데이터이고 실제 모델의 단가가 아닙니다. 실제로 쓸 때는 제공사 요금표의 단가를 직접 넣으세요. 캐시 쓰기 요금, 무료 한도, 세금은 빠져 있어 실제 청구액과 다릅니다(참고용). 입력값은 저장하거나 보내지 않습니다.</footer>
+</div>
+<script>
+'use strict';
+var $=function(i){return document.getElementById(i)};
+// 가상 단가: [입력, 출력] USD / 100만 토큰
+var PRESET={s:['소형 모델',0.25,1],m:['중형 모델',2,9],l:['대형 모델',8,36],c:['직접 입력 단가']};
+var F={ // 샘플값, 최소, 최대, 정수 여부, 단위
+ inT:[3000,0,2e6,1,'개'],outT:[500,0,2e6,1,'개'],calls:[2000,0,1e7,1,'회'],days:[30,1,31,1,'일'],
+ pin:[2,0,1000,0,'달러'],pout:[9,0,1000,0,'달러'],fx:[1400,1,1e5,0,'원'],ratio:[40,0,100,0,'%'],mult:[0.1,0,1,0,'배']};
+var S={},X={},err={},mode='m',xMax=0,dbl='';
+
+/* 정확한 십진수: {n:정수(BigInt), s:소수 자릿수}. 금액은 끝까지 이것으로 곱하고 더한 뒤 보일 때 한 번만 반올림한다 */
+function dec(str){var p=String(str).split('.'),f=p[1]||'';return{n:BigInt((p[0]||'0')+f),s:f.length}}
+function up(a,s){return a.n*10n**BigInt(s-a.s)}
+function mul(){for(var r=arguments[0],i=1;i<arguments.length;i++)r={n:r.n*arguments[i].n,s:r.s+arguments[i].s};return r}
+function add(a,b){var s=Math.max(a.s,b.s);return{n:up(a,s)+up(b,s),s:s}}
+function sub(a,b){return add(a,{n:-b.n,s:b.s})}
+function shift(a,k){return{n:a.n,s:a.s+k}} // 10^k로 나눔
+function round(a,d){if(a.s<=d)return{n:up(a,d),s:d};var k=10n**BigInt(a.s-d);return{n:(a.n+k/2n)/k,s:d}} // 0 이상, 반올림
+function text(a){var t=a.n.toString().padStart(a.s+1,'0');return a.s?t.slice(0,-a.s)+'.'+t.slice(-a.s):t}
+function trim(s){return s.indexOf('.')<0?s:s.replace(/0+$/,'').replace(/\.$/,'')}
+function N(a){return Number(text(a))}
+
+function comma(s){var p=s.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+$)/g,',');return p.join('.')}
+function fixD(a,d){return comma(text(round(a,d)))}
+function fix(v,d){var k=Math.pow(10,d);return comma((Math.round(v*k*(1+1e-12))/k).toFixed(d))} // 그래프 눈금용
+function usd(v){return '$'+(typeof v==='number'?fix(v,2):fixD(v,2))}
+function plain(v){var s=String(v);return /e/.test(s)?trim(v.toFixed(20)):s}
+function num(v){return comma(plain(v))}
+function mtok(a){var m=shift(a,6);return m.n>0n&&N(m)<0.1?comma(trim(text(m))):fixD(m,1)}
+function price(a){var t=trim(text(a)),d=(t.split('.')[1]||'').length;return d<2?fixD(a,2):comma(t)}
+function saved(o){return sub(round(o.base,2),round(o.total,2))} // 표에 보이는 두 금액의 차이와 늘 같게
+
+function parse(id,str){
+ var f=F[id],t=str.trim(),range=num(f[1])+'~'+num(f[2]);
+ if(t==='')return{e:'값을 넣으세요.'};
+ if(t.indexOf(',')>=0){
+  if(!/^-?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(t))return{e:'쉼표는 1,000처럼 세 자리마다만 씁니다. 소수는 0.25처럼 점으로 넣으세요.'};
+  t=t.replace(/,/g,'');
+ }
+ if(!/^-?(\d+\.?\d*|\.\d+)$/.test(t))return{e:'숫자만 넣으세요.'};
+ if((t.split('.')[1]||'').length>12)return{e:'소수는 12자리까지 넣으세요.'};
+ var v=Number(t);
+ if(v<f[1]||v>f[2])return{e:range+' 사이로 넣으세요.'};
+ if(f[3]&&v%1!==0)return{e:'정수로 넣으세요.'};
+ return{v:v,x:trim(t.replace(/^-/,'').replace(/^0+(?=\d)/,'').replace(/^(?=\.)/,'0'))};
+}
+function take(id,str){
+ var r=parse(id,str),e=$(id+'-e');
+ if(r.e){err[id]=1;e.innerHTML=r.e+' <span class="n">'+num(S[id])+F[id][4]+'</span> 기준으로 계산 중';e.hidden=false;$(id).setAttribute('aria-invalid','true')}
+ else{S[id]=r.v;X[id]=dec(r.x);clear(id)}
+ return !r.e;
+}
+function clear(id){delete err[id];$(id+'-e').hidden=true;$(id).setAttribute('aria-invalid','false')}
+function put(id,v){S[id]=v;X[id]=dec(plain(v));$(id).value=num(v);clear(id)}
+
+// 하루 호출 c회일 때의 월 사용량과 비용. 화면의 모든 금액이 이 함수에서 나온다.
+function cost(c){
+ var o=usage(mul(dec(c),X.days));
+ o.day=usage(dec(c)).total;
+ return o;
+}
+function usage(n){ // n회 호출한 사용량과 비용. 모두 정확한 십진수
+ var inn=mul(X.inT,n),o={out:mul(X.outT,n),hitT:shift(mul(inn,X.ratio),2)};o.newT=sub(inn,o.hitT);
+ o.cNew=shift(mul(o.newT,X.pin),6);o.cHit=shift(mul(o.hitT,X.pin,X.mult),6);o.cOut=shift(mul(o.out,X.pout),6);
+ o.total=add(add(o.cNew,o.cHit),o.cOut);o.base=add(shift(mul(inn,X.pin),6),o.cOut);o.save=sub(o.base,o.total);o.all=add(inn,o.out);
+ return o;
+}
+function step(raw,div){ // 1·2·2.5·5 x 10^n, div가 있으면 그 수를 나누어떨어뜨리는 것만
+ var p=Math.pow(10,Math.floor(Math.log10(raw))),a=[1,2,2.5,5,10,20,25,50];
+ for(var i=0;i<a.length;i++){var s=a[i]*p;if(s<raw*(1-1e-9))continue;
+  if(!div||(s%1===0&&div%s===0))return s}
+ return div||a[4]*p;
+}
+function range(c){ // 현재 위치가 축의 10~85% 안에 있으면 축을 그대로 둔다
+ if(xMax&&(c===0||(c<=xMax*0.85&&c>=xMax*0.1)))return;
+ var want=Math.max(5,c*2),p=Math.pow(10,Math.floor(Math.log10(want)));
+ xMax=[1,2,5,10].map(function(k){return k*p}).filter(function(v){return v>=want})[0];
+}
+function kshort(v){return v>=1e8?num(+(v/1e8).toFixed(2))+'억':v>=1e4?num(+(v/1e4).toFixed(2))+'만':num(v)}
+function ushort(v,st){if(v===0)return '$0';if(v>=1e6)return '$'+num(+(v/1e6).toFixed(2))+'M';
+ var d=Math.max(0,-Math.floor(Math.log10(st)));if(+(st*Math.pow(10,d)).toFixed(6)%1)d++;return '$'+fix(v,d)}
+function uend(v){return v>=1e6?'$'+fix(v/1e6,2)+'M':v>=1e5?'$'+fix(v,0):usd(v)}
+
+function chart(now){
+ var W=Math.max(260,Math.floor($('chart').clientWidth||600)),H=W<480?260:300,exact=cost(xMax),end={base:N(exact.base),total:N(exact.total),save:N(exact.save)},top=Math.max(end.base,0);now={total:N(now.total)};
+ var same=end.save<1e-9,ys=top>0?step(top/4):1,yMax=top>0?Math.ceil(top/ys-1e-9)*ys:4,yt=[],i;
+ for(i=0;i*ys<=yMax*(1+1e-9);i++)yt.push(i*ys);
+ var ln=function(s){return s.length*7.4},L=Math.ceil(Math.max.apply(0,yt.map(function(v){return ln(ushort(v,ys))})))+10;
+ var a=uend(end.total),b=uend(end.base),R=Math.ceil(Math.max(ln(a),ln(b)))+12,T=32,B=28,pw=W-L-R,ph=H-T-B;
+ var X=function(v){return +(L+v/xMax*pw).toFixed(1)},Y=function(v){return +(T+ph-v/yMax*ph).toFixed(1)};
+ var g='';
+ yt.forEach(function(v){g+='<line class="'+(v?'g':'ax')+'" x1="'+L+'" x2="'+(L+pw)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+ushort(v,ys)+'</text>'});
+ var xs=step(xMax/Math.max(2,Math.min(5,Math.floor(pw/64))),xMax);
+ for(i=0;i*xs<=xMax;i++)g+='<text x="'+X(i*xs)+'" y="'+(H-8)+'" text-anchor="middle">'+kshort(i*xs)+(i*xs===xMax?'회':'')+'</text>';
+ g+='<path class="l0" d="M'+X(0)+' '+Y(0)+'L'+X(xMax)+' '+Y(end.base)+'"/><path class="l1" d="M'+X(0)+' '+Y(0)+'L'+X(xMax)+' '+Y(end.total)+'"/>';
+ var x=X(S.calls),txt='현재 '+num(S.calls)+'회 '+uend(now.total),half=(txt.length*8.2)/2,tx=Math.min(W-half,Math.max(half,x));
+ g+='<line class="now" x1="'+x+'" x2="'+x+'" y1="22" y2="'+(T+ph)+'"/><text class="tx" id="nowL" x="'+tx.toFixed(1)+'" y="14" text-anchor="middle">'+txt+'</text>';
+ var y1=Y(end.total),y0=Y(end.base);if(y1-y0<16){var m=(y1+y0)/2;y0=m-8;y1=m+8;if(y1>T+ph){y0-=y1-T-ph;y1=T+ph}}
+ if(!same)g+='<text id="endB" x="'+(L+pw+8)+'" y="'+(y0+4)+'">'+b+'</text>';
+ g+='<text class="ta" id="endT" x="'+(L+pw+8)+'" y="'+((same?Y(end.total):y1)+4)+'">'+a+'</text>';
+ $('chart').innerHTML='<svg role="img" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="하루 호출 0회부터 '+num(xMax)+'회까지 월 비용 선 그래프. 현재 '+num(S.calls)+'회에서 '+$('big').textContent+', '+num(xMax)+'회에서 캐시 적용 '+usd(exact.total)+', 캐시 없음 '+usd(exact.base)+'">'+g+'</svg>';
+}
+function row(h,c,k){return '<tr'+(k?' class="cur"':'')+'><th scope="row">'+h+'</th>'+c.map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr>'}
+
+function render(){
+ var c=cost(S.calls),d=S.days;range(S.calls);
+ var isS=Object.keys(F).every(function(id){return S[id]===F[id][0]});$('srcTag').textContent=isS?'가상 데이터':mode==='c'?'직접 입력':'가상 단가';
+ $('basis').innerHTML='<span class="n">'+PRESET[mode][0]+(mode==='c'?'':' 가상 단가')+',</span> <span class="n">하루 '+num(S.calls)+'회,</span> <span class="n">'+d+'일 기준</span>';
+ var t=usd(c.total),w=$('hs').clientWidth||600;
+ $('big').textContent=t;$('big').style.fontSize=Math.max(14,Math.min(72,Math.floor(w/(t.length*0.6))))+'px';
+ $('won').textContent='약 '+fixD(mul(c.total,X.fx),0)+'원';
+ var exactT=trim(text(c.total)),rough=(exactT.split('.')[1]||'').length>2;
+ $('raw').hidden=!rough;$('raw').textContent=rough?'반올림 전 $'+comma(exactT):'';
+ $('dbl').hidden=!dbl;$('dbl').innerHTML=dbl?'호출 2배: <span class="n">'+dbl+'에서</span> <span class="n">'+t+'로</span>':'';
+ var k=Object.keys(err).length;$('bad').hidden=!k;$('bad').textContent=k?'확인이 필요한 입력 '+k+'칸은 직전 값으로 계산했습니다.':'';
+ $('day').textContent=usd(c.day);$('base').textContent=usd(c.base);
+ $('save').innerHTML=c.save.n>0n?'<span class="n">'+usd(saved(c))+'</span> <span class="n mute">▼'+fix(N(c.save)/N(c.base)*100,1)+'%</span>':'<span class="n">$0.00</span> <span class="mute">'+(S.ratio===0?'캐시 비율 0%':S.mult===1?'읽기 배율 1배':'입력 요금 없음')/* 호출 0회 포함 */+'</span>';
+ var s=text(round(shift(c.all,6),1)).split('.'),pad=s[0].padStart(5,'0'),lead=pad.length-String(+s[0]).length;
+ $('reg').innerHTML=pad.split('').map(function(x,i){return '<span'+(i<lead?' class="z"':'')+'>'+x+'</span>'}).join('')+'<i>.</i><span class="d">'+s[1]+'</span>';
+ $('reg').className='dg'+(pad.length>6?' many':'');$('reg').setAttribute('aria-label','월 '+mtok(c.all)+'백만 토큰');
+ $('items').innerHTML=row('입력, 새로 읽음',[mtok(c.newT),price(X.pin),usd(c.cNew)])+row('입력, 캐시 읽기',[mtok(c.hitT),price(mul(X.pin,X.mult)),usd(c.cHit)])+row('출력',[mtok(c.out),price(X.pout),usd(c.cOut)]);
+ $('itemsF').innerHTML=row('합계',[mtok(c.all),'',t]);
+ var r2=function(v){return round(v,2).n};$('odd').hidden=r2(c.cNew)+r2(c.cHit)+r2(c.cOut)===r2(c.total);
+ var st=step(xMax/5,xMax),a=[],i;for(i=st;i<=xMax;i+=st)a.push(i);if(a.indexOf(S.calls)<0)a.push(S.calls);
+ a.sort(function(p,q){return p-q});
+ $('tiers').innerHTML=a.map(function(v){var o=cost(v),n=v===S.calls;return row(num(v)+'회'+(n?' (현재)':''),[usd(o.base),usd(o.total),usd(saved(o))],n)}).join('');
+ $('seg').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.m===mode))});
+ $('ratioR').value=S.ratio;
+ chart(c);
+}
+function reset(){Object.keys(F).forEach(function(id){put(id,F[id][0])});mode='m';xMax=0;dbl='';render()}
+
+Object.keys(F).forEach(function(id){
+ $(id).addEventListener('input',function(){dbl='';if(take(id,this.value)&&(id==='pin'||id==='pout'))mode='c';render()});
+ $(id).addEventListener('blur',function(){if(!err[id])this.value=comma(text(X[id]))});
+});
+$('ratioR').addEventListener('input',function(){dbl='';put('ratio',Number(this.value));render()});
+$('x2').addEventListener('click',function(){
+ var was=usd(cost(S.calls).total),v=S.calls*2;if(v>F.calls[2]){$('calls').value=num(v);take('calls',String(v));dbl=''}else{put('calls',v);dbl=was}
+ render()});
+$('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;dbl='';
+ if(mode==='c')$('pin').focus();else{put('pin',PRESET[mode][1]);put('pout',PRESET[mode][2])}render()});
+$('reset').addEventListener('click',reset);
+$('form').addEventListener('submit',function(e){e.preventDefault()});
+var lastW=window.innerWidth;window.addEventListener('resize',function(){if(window.innerWidth!==lastW){lastW=window.innerWidth;render()}});
+reset();
+</script>
+</body>
+</html>

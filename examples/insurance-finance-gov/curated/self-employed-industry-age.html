@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자영업자 업종·연령 구조 (가상 데이터)</title>
+<style>
+:root{
+  --paper:#f8f8f6;--field:#ffffff;--ink:#24211f;--ink2:#5a5551;--line:#d8d5d0;--rule:#24211f;--lead:#aaa59e;
+  --acc:#6a3b2a;--wash:#f0ebe8;--bad:#a3261b;
+  --s1:#ebddd6;--s2:#d3b7ab;--s3:#b89282;--s4:#8a5a47;--s5:#6a3b2a;
+  --g1:#eceae6;--g2:#dedbd6;--g3:#c9c5be;--g4:#afaaa2;--g5:#918c84;
+  --l1:#8a857d;--l2:#6f6a64;--l3:#5a5551;--onacc:#ffffff;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:0 auto;padding:24px 24px 48px}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+h1{font-size:18px;font-weight:600}
+h2{font-size:20px;font-weight:600;line-height:1.4}
+h3{font-size:15px;font-weight:600}
+.nw{white-space:nowrap}
+.sub{color:var(--ink2);font-size:13px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:3px double var(--rule)}
+.top form{display:flex;align-items:center;gap:8px}
+select,input[type=text]{min-height:40px;padding:4px 10px;border:1px solid var(--l1);border-radius:3px;background:var(--field);min-width:0}
+.btn{min-height:40px;padding:4px 14px;border:1px solid var(--l1);border-radius:3px;background:transparent;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600;box-shadow:inset 0 -2px 0 var(--acc)}
+
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px 48px;padding:28px 0 36px;align-items:end}
+.big{font-size:104px;line-height:1;font-weight:600;letter-spacing:-.04em;color:var(--acc);white-space:nowrap;margin:4px 0 16px -4px}
+.big small{font-size:.45em;letter-spacing:0;font-weight:500;margin-left:4px}
+.leaders div{display:flex;align-items:baseline;gap:8px;padding:4px 0}
+.leaders dt{color:var(--ink2)}
+.leaders div::before{content:"";order:1;flex:1;min-width:12px;border-bottom:1px dotted var(--lead)}
+.leaders dd{order:2;white-space:nowrap}
+.chart{min-width:0}
+.chart svg{display:block;width:100%}
+.chart text{font-size:12px;fill:var(--ink2)}
+.chart text.hot{fill:var(--acc);font-weight:600;font-size:13px}
+
+section.block{border-top:1px solid var(--rule);padding:24px 0 36px}
+.mix{display:flex;gap:1px;height:18px;margin:16px 0 6px}
+.mix i{display:block;background:var(--g2);min-width:0}
+.mix i.on{background:var(--acc)}
+
+.ages,.metric{display:flex;flex-wrap:wrap;gap:8px}
+.ages .btn{display:inline-flex;align-items:center;gap:8px;padding:4px 12px}
+.sw{width:14px;height:14px;display:inline-block}
+.bar-h{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin:24px 0 12px}
+.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:32px 40px;align-items:start}
+.cols>*{min-width:0}
+.dir{list-style:none;border-bottom:1px solid var(--rule)}
+.row,.rowh{display:grid;grid-template-columns:minmax(0,236px) minmax(0,1fr) 62px;grid-template-areas:"n b a";gap:4px 16px;align-items:center;width:100%;text-align:left}
+.rowh{font-size:13px;color:var(--ink2);padding:0 8px 6px;border-bottom:1px solid var(--rule)}
+.row{min-height:46px;padding:6px 8px;border:0;border-bottom:1px solid var(--line);background:transparent;cursor:pointer}
+.row:hover{background:var(--wash)}
+.row:focus-visible{outline-offset:-2px}
+.n{grid-area:n;display:flex;align-items:baseline;gap:8px;min-width:0}
+.n u{text-decoration:none;order:1;flex:1;min-width:10px;border-bottom:1px dotted var(--lead)}
+.n b{order:2;font-weight:400;white-space:nowrap}
+.a{grid-area:a;text-align:right;white-space:nowrap}
+.b{grid-area:b;display:flex;gap:1px;height:12px;min-width:0}
+.b i{display:block;font-style:normal;font-size:12px;line-height:30px;text-align:center;overflow:hidden;white-space:nowrap;min-width:0}
+.row[aria-pressed=true]{background:var(--wash);color:var(--acc);font-weight:600}
+.row[aria-pressed=true] .n b{font-weight:600}
+.row[aria-pressed=true] .b{height:30px}
+.row.sum{border-bottom:0;border-top:1px solid var(--rule)}
+.lt{color:var(--ink)}.dk{color:var(--onacc)}
+
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 0 7px 12px;text-align:right;white-space:nowrap;font-weight:400;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{color:var(--ink2);font-size:13px;border-bottom:1px solid var(--rule)}
+tfoot th,tfoot td{border-top:1px solid var(--rule);border-bottom:0;font-weight:600}
+tr.on th,tr.on td{color:var(--acc);font-weight:600}
+.scroll{overflow-x:auto;max-width:100%}
+.scroll table{min-width:660px}
+.scroll th:first-child{position:sticky;left:0;background:var(--paper)}
+.note{margin-top:8px;font-size:13px;color:var(--ink2)}
+
+.edit{margin-top:28px}
+.f{margin-top:12px}
+.f label{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.f input,.f select{width:100%}
+.f input{text-align:right}
+.f input:disabled{background:transparent;border-style:dashed;color:var(--ink2)}
+.f input[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:13px;margin-top:4px}
+.err:empty{display:none}
+details{margin-top:16px}
+summary{min-height:40px;line-height:40px;cursor:pointer;color:var(--ink2);width:max-content}
+footer{border-top:3px double var(--rule);padding-top:12px;font-size:13px;color:var(--ink2)}
+
+@media (max-width:860px){
+  .hero,.cols{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  main{padding:16px 16px 40px}
+  .hero{padding:20px 0 28px}
+  .big{font-size:80px}
+  h2{font-size:18px}
+  .row,.rowh{grid-template-columns:minmax(0,1fr) 68px;grid-template-areas:"n a" "b b";gap:6px 12px}
+  .rowh .b{display:none}
+  .row{padding:10px 4px}.rowh{padding:0 4px 6px}
+  .ages .btn{padding:4px 10px;gap:6px}
+}
+.fake{margin:0 0 16px;padding:10px 14px;border:2px solid #6a3b2a;background:#f0ebe8;color:#24211f;font-size:14px;line-height:1.5}
+.fake b{display:inline-block;margin-right:8px;font-size:16px}
+.dataerr{margin:12px 0;padding:10px 14px;border:2px solid #a3261b;color:#a3261b;font-size:14px}
+[hidden]{display:none!important}
+.scroll{position:relative}
+</style>
+</head>
+<body>
+<main>
+<p class="fake" role="note"><b>가상 데이터</b>모든 숫자는 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <header class="top">
+    <div><h1>자영업자 업종·연령 구조</h1><p class="sub">인원 단위는 천 명</p></div>
+    <form id="ctl"><label for="year">기준 연도</label><select id="year"></select><button class="btn" type="button" id="reset">처음 값으로</button></form>
+  </header>
+
+  <div class="hero">
+    <div>
+      <p id="bigCap"></p>
+      <p class="big" id="big"></p>
+      <dl class="leaders" id="kpis"></dl>
+    </div>
+    <div>
+      <p class="sub" id="heroCap"></p>
+      <div class="chart" id="heroChart"></div>
+    </div>
+  </div>
+
+  <section class="block" aria-labelledby="h-dir">
+    <h2 id="h-dir"></h2>
+    <div class="mix" id="mix" role="img"></div>
+    <p class="sub" id="mixCap"></p>
+
+    <div class="bar-h">
+      <div class="ages" id="ages" role="group" aria-label="비교할 연령대"></div>
+      <div class="metric" role="group" aria-label="줄 순서">
+        <button class="btn" type="button" data-sort="n">사람 수 순</button>
+        <button class="btn" type="button" data-sort="a">연령 비중 순</button>
+      </div>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="rowh"><span class="n"><span>업종</span><u aria-hidden="true"></u><b>자영업자</b></span><span class="b" style="height:auto">연령 구성, 줄마다 100%</span><span class="a" id="ageHead"></span></div>
+        <ul class="dir" id="dir"></ul>
+      </div>
+      <div>
+        <h3 id="ageTitle"></h3>
+        <table aria-labelledby="ageTitle"><thead><tr><th scope="col">연령</th><th scope="col">천 명</th><th scope="col">구성비</th></tr></thead><tbody id="ageBody"></tbody><tfoot id="ageFoot"></tfoot></table>
+        <p class="note" id="ageNote"></p>
+
+        <div class="edit">
+          <h3>숫자 바꿔 보기</h3>
+          <div class="f"><label for="sector">업종</label><select id="sector"></select></div>
+          <div class="f"><label for="inN" id="lbN"></label><input id="inN" type="text" inputmode="numeric" autocomplete="off" aria-describedby="erN"><p class="err" id="erN" role="status"></p></div>
+          <div class="f"><label for="inH">그중 고용원 있는 사람 (천 명)</label><input id="inH" type="text" inputmode="numeric" autocomplete="off" aria-describedby="erH"><p class="err" id="erH" role="status"></p></div>
+          <div class="f"><label for="inE" id="lbE"></label><input id="inE" type="text" inputmode="numeric" autocomplete="off" aria-describedby="erE"><p class="err" id="erE" role="status"></p></div>
+          <p class="note" id="editNote"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-trend">
+    <div class="bar-h" style="margin-top:0">
+      <h2 id="h-trend"></h2>
+      <div class="metric" role="group" aria-label="추이 단위">
+        <button class="btn" type="button" data-metric="p">구성비 %</button>
+        <button class="btn" type="button" data-metric="n">천 명</button>
+      </div>
+    </div>
+    <div class="chart" id="trend"></div>
+    <details><summary>연도별 숫자 보기</summary><div class="scroll" tabindex="0" role="region" aria-label="연도별 연령 숫자 표"><table id="trendTable"></table></div></details>
+  </section>
+
+  <section class="block" aria-labelledby="h-hire">
+    <h2 id="h-hire"></h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="고용원 유무 비교 표" style="margin-top:12px">
+      <table id="hire"><thead><tr><th scope="col">업종</th><th scope="col">전체</th><th scope="col">업종 구성비</th><th scope="col">고용원 있는</th><th scope="col">고용원 없는</th><th scope="col">없는 비율</th><th scope="col" id="hireD"></th></tr></thead><tbody id="hireBody"></tbody><tfoot id="hireFoot"></tfoot></table>
+    </div>
+    <p class="note" id="hireNote"></p>
+  </section>
+
+  <footer>
+    <p>실데이터를 넣을 때 참고할 기관: 통계청(경제활동인구조사). 화면 숫자는 가상이며 이 기관의 공표치가 아닙니다.</p>
+    <p>참고용이며, 입력한 값은 저장하거나 전송하지 않습니다.</p>
+  </footer>
+</main>
+<script>
+/*
+ DATA만 바꾸면 숫자, 표, 그래프, 설명 문장이 모두 따라옵니다. 지금 값은 전부 지어낸 가상 값입니다. 단위는 모두 천 명입니다.
+ years     연도, 오래된 순으로 1년씩 이어져야 하고 2개 이상
+ ageNames  연령 구간 이름, 정확히 5개
+ employed  연도별 전체 취업자
+ sectors   업종. n 이름
+           ages  연도별 [연령 구간 5개의 자영업자 수]. 이 합이 그 업종의 자영업자 수입니다.
+           hired 연도별 고용원이 있는 자영업자 수 (자영업자 수 이하)
+ 비중과 합계는 적지 않습니다. 화면이 계산합니다.
+*/
+const DATA = {
+  years: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  ageNames: ['29세 이하', '30대', '40대', '50대', '60세 이상'],
+  employed: [10000, 10100, 10200, 10300, 10400, 10500, 10600, 10700, 10800, 10900],
+  sectors: [
+    { n: '도매·소매업',
+      ages: [[20, 60, 120, 140, 100], [21, 60, 118, 138, 104], [22, 60, 116, 136, 108], [23, 60, 114, 134, 112], [24, 60, 112, 132, 116], [25, 60, 110, 130, 120], [26, 60, 108, 128, 124], [27, 60, 106, 126, 128], [28, 60, 104, 124, 132], [29, 60, 102, 122, 136]],
+      hired: [132, 132, 133, 133, 133, 134, 134, 134, 134, 135] },
+    { n: '농림어업',
+      ages: [[10, 10, 20, 60, 300], [10, 10, 20, 58, 294], [10, 10, 20, 56, 288], [10, 10, 20, 54, 282], [10, 10, 20, 52, 276], [10, 10, 20, 50, 270], [10, 10, 20, 48, 264], [10, 10, 20, 46, 258], [10, 10, 20, 44, 252], [10, 10, 20, 42, 246]],
+      hired: [20, 20, 19, 19, 18, 18, 18, 17, 17, 16] },
+    { n: '숙박·음식점업',
+      ages: [[20, 60, 100, 120, 80], [22, 60, 100, 122, 86], [24, 60, 100, 124, 92], [26, 60, 100, 126, 98], [28, 60, 100, 128, 104], [30, 60, 100, 130, 110], [32, 60, 100, 132, 116], [34, 60, 100, 134, 122], [36, 60, 100, 136, 128], [38, 60, 100, 138, 134]],
+      hired: [152, 156, 160, 164, 168, 172, 176, 180, 184, 188] },
+    { n: '운수·창고업',
+      ages: [[10, 30, 60, 100, 100], [10, 30, 59, 100, 106], [10, 30, 58, 100, 112], [10, 30, 57, 100, 118], [10, 30, 56, 100, 124], [10, 30, 55, 100, 130], [10, 30, 54, 100, 136], [10, 30, 53, 100, 142], [10, 30, 52, 100, 148], [10, 30, 51, 100, 154]],
+      hired: [30, 31, 31, 32, 32, 33, 33, 34, 34, 35] },
+    { n: '수리·개인서비스업',
+      ages: [[20, 40, 60, 60, 40], [21, 41, 60, 60, 44], [22, 42, 60, 60, 48], [23, 43, 60, 60, 52], [24, 44, 60, 60, 56], [25, 45, 60, 60, 60], [26, 46, 60, 60, 64], [27, 47, 60, 60, 68], [28, 48, 60, 60, 72], [29, 49, 60, 60, 76]],
+      hired: [44, 45, 46, 48, 49, 50, 51, 52, 54, 55] },
+    { n: '건설업',
+      ages: [[10, 20, 60, 80, 30], [10, 20, 59, 80, 34], [10, 20, 58, 80, 38], [10, 20, 57, 80, 42], [10, 20, 56, 80, 46], [10, 20, 55, 80, 50], [10, 20, 54, 80, 54], [10, 20, 53, 80, 58], [10, 20, 52, 80, 62], [10, 20, 51, 80, 66]],
+      hired: [70, 71, 72, 73, 74, 75, 76, 77, 78, 79] },
+    { n: '제조업',
+      ages: [[10, 20, 50, 80, 40], [10, 20, 48, 78, 44], [10, 20, 46, 76, 48], [10, 20, 44, 74, 52], [10, 20, 42, 72, 56], [10, 20, 40, 70, 60], [10, 20, 38, 68, 64], [10, 20, 36, 66, 68], [10, 20, 34, 64, 72], [10, 20, 32, 62, 76]],
+      hired: [90, 90, 90, 90, 90, 90, 90, 90, 90, 90] },
+    { n: '교육서비스업',
+      ages: [[10, 50, 60, 30, 10], [10, 49, 60, 31, 11], [10, 48, 60, 32, 12], [10, 47, 60, 33, 13], [10, 46, 60, 34, 14], [10, 45, 60, 35, 15], [10, 44, 60, 36, 16], [10, 43, 60, 37, 17], [10, 42, 60, 38, 18], [10, 41, 60, 39, 19]],
+      hired: [40, 40, 41, 41, 41, 41, 42, 42, 42, 42] },
+    { n: '그 밖의 업종',
+      ages: [[20, 40, 60, 60, 40], [22, 42, 62, 62, 44], [24, 44, 64, 64, 48], [26, 46, 66, 66, 52], [28, 48, 68, 68, 56], [30, 50, 70, 70, 60], [32, 52, 72, 72, 64], [34, 54, 74, 74, 68], [36, 56, 76, 76, 72], [38, 58, 78, 78, 76]],
+      hired: [110, 116, 122, 128, 134, 140, 146, 152, 158, 164] }
+  ]
+};
+
+(function(){
+'use strict';
+var D=DATA,AGES=D.ageNames,SECT=D.sectors,ALL=SECT.length,Y0=D.years[0],Y1=D.years[D.years.length-1];
+var bad=(function(){
+  var e=[],n=D.years.length,ok=function(v){return typeof v==='number'&&v>=0&&v%1===0},add=function(a){return a.reduce(function(s,v){return s+v},0)};
+  if(n<2)e.push('연도가 2개 이상 있어야 합니다');
+  if(D.years.some(function(y,i){return y!==Y0+i}))e.push('연도가 1년씩 이어지지 않습니다');
+  if(AGES.length!==5)e.push('연령 구간은 5개여야 합니다');
+  if(!ALL)e.push('sectors가 비었습니다');
+  if(D.employed.length!==n||!D.employed.every(ok))e.push('employed의 개수나 값이 잘못됐습니다');
+  SECT.forEach(function(s){
+    if(s.ages.length!==n||s.hired.length!==n||s.ages.some(function(a){return a.length!==AGES.length}))e.push(s.n+'의 개수가 연도나 연령 구간 수와 다릅니다');
+    else if(!s.hired.every(ok)||!s.ages.every(function(a){return a.every(ok)}))e.push(s.n+'에 0 이상의 정수가 아닌 값이 있습니다');
+    else s.ages.forEach(function(a,i){if(!add(a))e.push(s.n+' '+D.years[i]+'년 자영업자가 0입니다');else if(s.hired[i]>add(a))e.push(s.n+' '+D.years[i]+'년 고용원 있는 사람이 자영업자보다 많습니다')});
+  });
+  if(!e.length)D.years.forEach(function(y,i){if(add(SECT.map(function(s){return add(s.ages[i])}))>D.employed[i])e.push(y+'년 자영업자 합이 취업자보다 많습니다')});
+  return e;
+})();
+if(bad.length){var box=document.getElementById('dataErr');box.hidden=false;box.textContent='DATA를 확인하세요. '+bad.join(' / ')+'. 고칠 때까지 그리지 않습니다.';return}
+var st,edits,ref; // ref: 고용원 비율의 기준 [고용원 있는 사람, 자영업자]. 글자를 치는 중간값 때문에 비율이 틀어지지 않게 한다
+function init(){st={year:Y1,sec:Math.min(2,ALL-1),age:4,sort:'n',metric:'p'};edits={emp:{},sec:{}};ref={}}
+init();
+
+var $=function(id){return document.getElementById(id)};
+var sum=function(a){return a.reduce(function(s,v){return s+v},0)};
+function alloc(w,total){ // 최대잉여법: 정수 인원의 합이 total과 정확히 같게
+  var s=sum(w),raw=w.map(function(v){return v/s*total}),out=raw.map(Math.floor),left=total-sum(out);
+  raw.map(function(v,i){return [v-out[i],i]}).sort(function(a,b){return b[0]-a[0]||a[1]-b[1]}).slice(0,left).forEach(function(x){out[x[1]]++});
+  return out;
+}
+function cell(y,i){ // edits: n 인원, h 고용원 있는 사람. 연령은 원래 구성비로 다시 나눈다
+  if(i===ALL){
+    var c=SECT.map(function(_,k){return cell(y,k)});
+    return {n:sum(c.map(function(x){return x.n})),h:sum(c.map(function(x){return x.h})),ages:AGES.map(function(_,a){return sum(c.map(function(x){return x.ages[a]}))})};
+  }
+  var d=SECT[i],w=d.ages[y-Y0],e=edits.sec[y+'|'+i];
+  return e?{n:e.n,h:e.h,ages:alloc(w,e.n)}:{n:sum(w),h:d.hired[y-Y0],ages:w.slice()};
+}
+function emp(y){return edits.emp[y]||D.employed[y-Y0]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nameOf(i){return i===ALL?'전 업종':SECT[i].n}
+function nm_(i){return esc(nameOf(i))}
+
+var comma=function(v){return String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,',')};
+var r1=function(v){return Math.round(v*10+1e-7)/10};
+var pct=function(v){return r1(v).toFixed(1)};
+var P=function(v){return pct(v)+'%'};
+function dp(d){d=r1(Math.abs(d))*(d<0?-1:1);return d===0?'±0.0%p':(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+'%p'}
+function josa(w,a,b){var c=w.charCodeAt(w.length-1);return w+((c>=0xac00&&(c-0xac00)%28)?a:b)}
+var nw=function(s){return '<span class="nw">'+s+'</span>'};
+function share(c,a){return c.ages[a]/c.n*100}
+
+// ---- 선 차트 ----
+function ticks(lo,hi,want){
+  var span=hi-lo||1,raw=span/want,m=Math.pow(10,Math.floor(Math.log10(raw))),k=[1,2,2.5,5,10].filter(function(x){return x*m>=raw-1e-9})[0]*m;
+  var a=Math.floor(lo/k+1e-9)*k,b=Math.ceil(hi/k-1e-9)*k,o=[];
+  for(var j=0;a+j*k<=b+k*1e-6;j++)o.push(+(a+j*k).toFixed(6));
+  return o;
+}
+function chart(host,o){
+  var W=Math.max(260,Math.floor(host.clientWidth||600)),H=o.h,L=o.left,R=o.right,T=22,B=26;
+  var vals=[].concat.apply([],o.series.map(function(s){return s.v}));
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);if(o.zero)lo=0;if(hi===lo)hi=lo+1;
+  var tk=ticks(lo,hi,o.want||4),y0=tk[0],y1=tk[tk.length-1],n=o.years.length;
+  var X=function(i){return L+(W-L-R)*i/(n-1)},Y=function(v){return T+(H-T-B)*(1-(v-y0)/(y1-y0))};
+  var dec=tk.some(function(t){return t%1})?1:0,s='';
+  s+='<text x="0" y="11">'+o.unit+'</text>';
+  tk.forEach(function(t,i){var y=Y(t).toFixed(1);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var('+(i?'--line':'--l1')+')"/><text class="yt" x="'+(L-8)+'" y="'+(+y+4)+'" text-anchor="end">'+(dec?t.toFixed(1):comma(t))+'</text>'});
+  var step=Math.max(1,Math.ceil(44/((W-L-R)/(n-1))));
+  for(var i=n-1;i>=0;i-=step)s+='<text class="xt" x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+o.years[i]+'</text>';
+  var lab=o.series.map(function(q){return {q:q,y:Y(q.v[n-1])}}).sort(function(a,b){return a.y-b.y}),gap=17;
+  for(i=1;i<lab.length;i++)if(lab[i].y<lab[i-1].y+gap)lab[i].y=lab[i-1].y+gap;
+  if(lab[lab.length-1].y>H-B)lab[lab.length-1].y=H-B;
+  for(i=lab.length-2;i>=0;i--)if(lab[i].y>lab[i+1].y-gap)lab[i].y=lab[i+1].y-gap;
+  o.series.slice().sort(function(a,b){return (a.hot?1:0)-(b.hot?1:0)}).forEach(function(q){
+    s+='<polyline fill="none" stroke="var('+q.c+')" stroke-width="'+q.w+'"'+(q.d?' stroke-dasharray="'+q.d+'"':'')+' stroke-linejoin="round" points="'+q.v.map(function(v,j){return X(j).toFixed(1)+','+Y(v).toFixed(1)}).join(' ')+'"/>'});
+  lab.forEach(function(l){s+='<text class="end'+(l.q.hot?' hot':'')+'" x="'+(W-R+8)+'" y="'+(l.y+4).toFixed(1)+'">'+esc(l.q.label)+'</text>'});
+  host.innerHTML='<svg role="img" aria-label="'+esc(o.aria)+'" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+s+'</svg>';
+}
+
+// ---- 화면 ----
+function render(){
+  var y=st.year,years=[];for(var k=Y0;k<=y;k++)years.push(k);
+  var all=cell(y,ALL),all0=cell(Y0,ALL),E=emp(y),nm=nm_(st.sec),age=esc(AGES[st.age]),cur=cell(y,st.sec);
+  var ratio=years.map(function(q){return cell(q,ALL).n/emp(q)*100}),R=ratio[ratio.length-1];
+  $('year').value=y;$('sector').value=st.sec;
+
+  $('bigCap').textContent=y+'년 취업자 가운데 자영업자';
+  $('big').innerHTML=pct(R)+'<small>%</small>';
+  $('kpis').innerHTML=[
+    ['자영업자',comma(all.n)+'천 명'],['취업자',comma(E)+'천 명'],
+    ['고용원 없는 자영업자',comma(all.n-all.h)+'천 명'],
+    [Y0+'년('+P(ratio[0])+')보다',dp(r1(R)-r1(ratio[0]))]
+  ].map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join('');
+  $('heroCap').innerHTML='자영업자 비중, '+nw(Y0+'~'+y+'년')+' (세로축은 0부터가 아님)';
+  chart($('heroChart'),{h:220,left:34,right:56,unit:'%',want:3,years:years,series:[{v:ratio,c:'--acc',w:2.5,hot:1,label:P(R)}],
+    aria:'취업자 대비 자영업자 비중 추이. '+Y0+'년 '+P(ratio[0])+', '+y+'년 '+P(R)});
+
+  // 업종 구성
+  var idx=SECT.map(function(_,i){return i}),cs=idx.map(function(i){return cell(y,i)});
+  var byN=idx.slice().sort(function(a,b){return cs[b].n-cs[a].n||a-b});
+  var pa=r1(share(cur,st.age)),pt=r1(share(all,st.age)),gap=r1(pa-pt);
+  $('h-dir').innerHTML=st.sec===ALL
+    ?'전 업종 자영업자 중 '+josa(age,'은','는')+' '+nw(P(pa))+'다'
+    :josa(nm,'은','는')+' '+age+' 비중이 '+nw(P(pa))+', 전 업종보다 '+(gap===0?'차이가 없다':nw(Math.abs(gap).toFixed(1)+'%p')+' '+(gap>0?'높다':'낮다'));
+  $('mix').innerHTML=byN.map(function(i){return '<i'+(st.sec===i?' class="on"':'')+' style="flex:'+cs[i].n+' 0 0" title="'+nm_(i)+' '+P(cs[i].n/all.n*100)+'"></i>'}).join('');
+  $('mix').setAttribute('aria-label','업종별 자영업자 구성. '+byN.map(function(i){return nameOf(i)+' '+P(cs[i].n/all.n*100)}).join(', '));
+  $('mixCap').innerHTML=st.sec===ALL?'막대 전체가 자영업자 '+nw(comma(all.n)+'천 명')+', 칸 하나가 업종 하나. 가장 넓은 칸은 '+nm_(byN[0])+' '+nw(P(cs[byN[0]].n/all.n*100))
+    :'막대 전체가 자영업자 '+nw(comma(all.n)+'천 명')+', 칠한 칸이 '+nm+' '+nw(P(cur.n/all.n*100))+' ('+SECT.length+'개 업종 중 '+nw((byN.indexOf(st.sec)+1)+'번째')+')';
+
+  $('ages').innerHTML=AGES.map(function(a,i){return '<button class="btn" type="button" data-age="'+i+'" aria-pressed="'+(i===st.age)+'"><span class="sw" style="background:var(--'+(i===st.age?'s':'g')+(i+1)+')"></span>'+esc(a)+'</button>'}).join('');
+  $('ageHead').textContent=AGES[st.age];
+  var ord=st.sort==='n'?byN:idx.slice().sort(function(a,b){return share(cs[b],st.age)-share(cs[a],st.age)||a-b});
+  $('dir').innerHTML=ord.concat([ALL]).map(function(i){
+    var c=i===ALL?all:cs[i],on=i===st.sec;
+    return '<li><button type="button" class="row'+(i===ALL?' sum':'')+'" data-sec="'+i+'" aria-pressed="'+on+'"><span class="n"><span>'+nm_(i)+'</span><u aria-hidden="true"></u><b>'+comma(c.n)+'</b></span><span class="b" aria-hidden="true">'
+      +AGES.map(function(_,a){var p=share(c,a);return '<i class="'+(a>2?'dk':'lt')+'" style="flex:'+c.ages[a]+' 0 0;background:var(--'+(on?'s':'g')+(a+1)+')">'+(on&&p>=14?pct(p):'')+'</i>'}).join('')
+      +'</span><span class="a">'+P(share(c,st.age))+'</span></button></li>'}).join('');
+
+  $('ageTitle').textContent=nameOf(st.sec)+' 연령 구성, '+y+'년';
+  $('ageBody').innerHTML=AGES.map(function(a,i){return '<tr'+(i===st.age?' class="on"':'')+'><th scope="row">'+esc(a)+'</th><td>'+comma(cur.ages[i])+'</td><td>'+P(share(cur,i))+'</td></tr>'}).join('');
+  $('ageFoot').innerHTML='<tr><th scope="row">합계</th><td>'+comma(sum(cur.ages))+'</td><td>'+P(sum(cur.ages)/cur.n*100)+'</td></tr>';
+  $('ageNote').textContent=odd(AGES.map(function(_,i){return share(cur,i)}));
+
+  // 추이
+  var hist=years.map(function(q){return cell(q,st.sec)}),pc=st.metric==='p';
+  var val=function(c,a){return pc?share(c,a):c.ages[a]},fm=function(v){return pc?P(v):comma(v)};
+  var v0=val(hist[0],st.age),v1=val(hist[hist.length-1],st.age),dv=pc?r1(v1)-r1(v0):v1-v0;
+  $('h-trend').innerHTML=nm+' '+josa(age,'은','는')+' '+nw(Y0+'년')+' '+nw(fm(v0)+(pc?'':'천 명'))+'에서 '+nw(y+'년')+' '+nw(fm(v1)+(pc?'':'천 명'))+(Math.abs(dv)<.05?', 변화가 없다':(pc?'로 ':'으로 ')+(dv>0?'늘었다':'줄었다'));
+  var sty=[['--l1','2 3',1.5],['--l1','7 4',1.5],['--l2','',1.25],['--l3','11 3 2 3',1.5],['--l3','',2]];
+  chart($('trend'),{h:300,left:44,right:108,unit:pc?'%':'천 명',zero:1,years:years,
+    series:AGES.map(function(a,i){var v=hist.map(function(c){return val(c,i)}),h=i===st.age;return {v:v,hot:h,c:h?'--acc':sty[i][0],d:h?'':sty[i][1],w:h?3:sty[i][2],label:a+' '+fm(v[v.length-1])}}),
+    aria:nameOf(st.sec)+' 연령대별 '+(pc?'구성비':'자영업자 수')+' 추이. '+y+'년 '+AGES.map(function(a,i){return a+' '+fm(val(cur,i))+(pc?'':'천 명')}).join(', ')});
+  $('trendTable').innerHTML='<thead><tr><th scope="col">연도</th>'+AGES.map(function(a){return '<th scope="col">'+esc(a)+'</th>'}).join('')+'<th scope="col">합계</th></tr></thead><tbody>'
+    +hist.map(function(c,j){return '<tr><th scope="row">'+years[j]+'</th>'+AGES.map(function(_,a){return '<td>'+fm(val(c,a))+'</td>'}).join('')+'<td>'+(pc?P(sum(c.ages)/c.n*100):comma(c.n))+'</td></tr>'}).reverse().join('')+'</tbody>';
+
+  // 고용원
+  var no=function(c){return (c.n-c.h)/c.n*100};
+  var hr=function(i,c,c0){return '<th scope="row">'+nm_(i)+'</th><td>'+comma(c.n)+'</td><td>'+P(c.n/all.n*100)+'</td><td>'+comma(c.h)+'</td><td>'+comma(c.n-c.h)+'</td><td>'+P(no(c))+'</td><td>'+dp(r1(no(c))-r1(no(c0)))+'</td>'};
+  $('hireD').textContent='없는 비율, '+Y0+'년보다';
+  $('hireBody').innerHTML=byN.map(function(i){return '<tr'+(i===st.sec?' class="on"':'')+'>'+hr(i,cs[i],cell(Y0,i))+'</tr>'}).join('');
+  $('hireFoot').innerHTML='<tr'+(st.sec===ALL?' class="on"':'')+'>'+hr(ALL,all,all0)+'</tr>';
+  $('h-hire').innerHTML=josa(nm,'은','는')+' '+nw('100명 중 '+Math.round(no(cur))+'명')+'이 고용원 없이 일한다';
+  var hs=sum(cs.map(function(c){return c.h})),ns=sum(cs.map(function(c){return c.n-c.h}));
+  $('hireNote').innerHTML='검산: 있는 '+nw(comma(hs))+' + 없는 '+nw(comma(ns))+' = '+nw(comma(hs+ns))+', 업종 합 '+nw(comma(sum(cs.map(function(c){return c.n}))))+(hs+ns===all.n?' (일치)':' (불일치)')+'. '+odd(cs.map(function(c){return c.n/all.n*100}),'업종 ');
+
+  document.querySelectorAll('[data-sort]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.sort===st.sort))});
+  document.querySelectorAll('[data-metric]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.metric===st.metric))});
+  $('lbN').textContent=y+'년 자영업자 (천 명)';
+  $('lbE').textContent=y+'년 전체 취업자 (천 명)';
+}
+function odd(a,pre){ // 반올림 표시값의 합이 100.0이 아니면 밝힌다
+  var s=a.reduce(function(t,v){return t+Math.round(r1(v)*10)},0)/10;
+  return s===100?'':(pre||'')+'구성비를 소수 첫째 자리에서 반올림해, 보이는 값만 더하면 '+s.toFixed(1)+'%가 된다.';
+}
+
+// ---- 입력 ----
+var IN=[['inN','erN'],['inH','erH'],['inE','erE']];
+function err(i,m){$(IN[i][1]).textContent=m||'';$(IN[i][0]).setAttribute('aria-invalid',m?'true':'false')}
+function sync(){
+  var c=cell(st.year,st.sec),t=st.sec===ALL;
+  $('inN').value=comma(c.n);$('inH').value=comma(c.h);$('inE').value=comma(emp(st.year));
+  $('inN').disabled=t;$('inH').disabled=t;
+  $('editNote').textContent=t?'합계는 업종 숫자에서 나온다. 고치려면 업종을 하나 고르세요.':'자영업자 수를 바꾸면 연령 구성비와 고용원 비율은 그대로 두고 인원만 다시 나눈다.';
+  err(0);err(1);err(2);
+}
+function parse(el){var s=el.value.trim();if(s==='')return '값이 비었습니다.';if(!/^(\d+|\d{1,3}(,\d{3})+)$/.test(s))return '0 이상의 정수만 넣어 주세요(쉼표는 세 자리마다).';s=+s.replace(/,/g,'');return s>999999?'999,999 이하만 넣어 주세요.':s}
+function onNum(i){
+  var y=st.year,k=y+'|'+st.sec,c=cell(y,st.sec),v=parse($(IN[i][0])),was=[c.n,c.h,emp(y)][i],m='';
+  var rest=cell(y,ALL).n-c.n;
+  if(typeof v==='string')m=v;
+  else if(i===0){
+    if(v<1)m='1 이상이어야 합니다.';
+    else if(rest+v>emp(y))m='업종 합이 취업자 '+comma(emp(y))+'천 명을 넘습니다.';
+    else{var f=ref[k]||(ref[k]=[c.h,c.n]);edits.sec[k]={n:v,h:Math.min(v,Math.round(v*f[0]/f[1]))};$('inH').value=comma(edits.sec[k].h);err(1)}
+  }else if(i===1){
+    if(v>c.n)m='자영업자 '+comma(c.n)+'천 명보다 클 수 없습니다.';else{edits.sec[k]={n:c.n,h:v};ref[k]=[v,c.n]}
+  }else{
+    if(v<cell(y,ALL).n)m='자영업자 합계 '+comma(cell(y,ALL).n)+'천 명 이상이어야 합니다.';else edits.emp[y]=v;
+  }
+  err(i,m?m+' 직전 값('+comma(was)+')으로 계산 중입니다.':'');
+  if(!m)render();
+}
+IN.forEach(function(p,i){$(p[0]).addEventListener('input',function(){onNum(i)})});
+
+for(var y=Y1;y>=Y0+1;y--)$('year').insertAdjacentHTML('beforeend','<option value="'+y+'">'+y+'년</option>');
+SECT.concat([0]).forEach(function(_,i){$('sector').insertAdjacentHTML('beforeend','<option value="'+i+'">'+nm_(i)+'</option>')});
+$('year').addEventListener('change',function(){st.year=+this.value;render();sync()});
+$('sector').addEventListener('change',function(){st.sec=+this.value;render();sync()});
+$('ctl').addEventListener('submit',function(e){e.preventDefault()});
+$('reset').addEventListener('click',function(){init();render();sync()});
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-sec],[data-age],[data-sort],[data-metric]');if(!b)return;
+  var d=b.dataset,sel;
+  if(d.sec!=null){st.sec=+d.sec;sel='[data-sec="'+d.sec+'"]'}
+  else if(d.age!=null){st.age=+d.age;sel='[data-age="'+d.age+'"]'}
+  else if(d.sort)st.sort=d.sort;else st.metric=d.metric;
+  render();if(d.sec!=null)sync();
+  if(sel){var n=document.querySelector(sel);if(n)n.focus({preventScroll:true})}
+});
+var tm;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(render,120)});
+render();sync();
+})();
+</script>
+</body>
+</html>

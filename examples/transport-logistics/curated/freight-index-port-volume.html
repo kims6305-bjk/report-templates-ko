@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>해운 운임지수·항만 물동량 보드 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#e3e1dc; --panel:#efeeea; --line:#c9c6bf; --line-soft:#d8d5cf;
+  --ink:#1e2326; --ink-2:#4a5257; --ink-3:#565e63;
+  --accent:#1f6f8b; --accent-soft:#d5e4ea;
+  --bar:#9aa0a3; --bar-prev:#5f666a;
+  --bad:#b3362d; --good:#246844;
+  --font:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;word-break:keep-all}
+.num,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 40px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:10px}
+.tag{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--ink-2);font-stretch:condensed;text-transform:uppercase}
+h1{margin:2px 0 0;font-size:22px;letter-spacing:-.01em}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.controls label{display:flex;flex-direction:column;gap:3px}
+select,button{font:inherit;font-size:14px;min-height:40px;border:1px solid var(--ink-2);background:var(--panel);color:var(--ink);border-radius:2px;padding:0 10px}
+button{cursor:pointer;font-weight:600}
+button:hover{background:var(--ink);color:var(--panel)}
+select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sample{display:inline-block;margin-top:6px;font-size:12px;color:var(--ink-2);border:1px solid var(--ink-3);padding:0 6px;letter-spacing:.06em}
+
+.kpi{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;margin-top:18px;border:1px solid var(--line);background:var(--panel)}
+.hero{padding:18px 22px;border-right:1px solid var(--line);border-left:6px solid var(--accent)}
+.hero .big{font-size:64px;font-weight:800;line-height:1.05;letter-spacing:-.02em;color:var(--accent)}
+.hero .unit{font-size:16px;font-weight:600;color:var(--ink-2);margin-left:6px}
+.hero .asof{margin-top:4px;font-size:13.5px;color:var(--ink-2)}
+.hero .asof b{color:var(--ink)}
+.side{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,auto)}
+.stat{padding:12px 18px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.stat:last-child{border-bottom:0}
+.stat .v{font-size:20px;font-weight:700;text-align:right}
+.stat>div:first-child{min-width:0}
+.stat .s{white-space:normal}
+.stat .s{font-size:12.5px;color:var(--ink-3);display:block}
+.up-bad{color:var(--bad)} .dn-good{color:var(--good)} .up-good{color:var(--good)} .dn-bad{color:var(--bad)}
+
+.board{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:14px 16px 10px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line-soft);padding-bottom:6px;margin-bottom:6px}
+.ph h2{margin:0;font-size:15.5px}
+.ph .note{font-size:12.5px;color:var(--ink-3)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--font);font-size:12px;fill:var(--ink-3);font-variant-numeric:tabular-nums}
+.readout{font-size:12.5px;color:var(--ink-2);min-height:20px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink-2);flex-wrap:wrap}
+.sw{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:4px}
+
+.tablebox{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line-soft);text-align:left;white-space:nowrap}
+th{font-size:12px;letter-spacing:.08em;color:var(--ink-2);font-weight:700;border-bottom:2px solid var(--ink)}
+th.n,td.n{text-align:right}
+tr.sel td{background:var(--accent-soft)}
+tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--accent);font-weight:700}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+footer{margin-top:16px;font-size:12.5px;color:var(--ink-3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media (max-width:860px){
+  .kpi,.board{grid-template-columns:minmax(0,1fr)}
+  .hero{border-right:0;border-bottom:1px solid var(--line)}
+  .hero .big{font-size:52px}
+}
+[hidden]{display:none!important}
+.fake{margin:0 0 14px;padding:8px 12px;border:2px dashed #5a3a00;background:#fff4d6;color:#5a3a00;font-size:14px;line-height:1.5}
+.fake strong{font-size:16px;margin-right:6px}
+.dataerr{margin:0 0 14px;padding:10px 12px;border:2px solid #b3362d;color:#b3362d;font-size:14px;font-weight:600}
+#lineChart:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.refs{margin:0;padding-left:18px}
+@media (max-width:420px){.wrap{padding:16px 12px 32px}.stat{padding:12px}.stat .v{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake" role="note"><strong>가상 데이터</strong>이 화면의 이름과 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다. 지수 이름과 항만 이름도 가상입니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<div id="view">
+  <header class="top">
+    <div>
+      <div class="tag">Port Ops Board · Freight &amp; Volume</div>
+      <h1>해운 운임·컨테이너 물동량</h1>
+      <span class="sample">가상 데이터</span>
+    </div>
+    <div class="controls">
+      <label><span class="tag">기간</span>
+        <select id="period" aria-label="기간">
+        </select>
+      </label>
+      <label><span class="tag">항만</span>
+        <select id="port" aria-label="항만"></select>
+      </label>
+      <button id="reset" type="button">처음 조건으로</button>
+    </div>
+  </header>
+
+  <section class="kpi" aria-label="핵심 지표">
+    <div class="hero">
+      <div class="tag" id="ixName"></div>
+      <div><span class="big num" id="kcciVal">—</span><span class="unit" id="ixUnit"></span></div>
+      <div class="asof">기준 시점 <b class="num" id="kcciAsof">—</b> · 주간</div>
+    </div>
+    <div class="side">
+      <div class="stat"><div><span class="tag">52주 전 대비</span><span class="s num" id="yoyBase">—</span></div><div class="v num" id="kcciYoy">—</div></div>
+      <div class="stat"><div><span class="tag">기간 첫 주 대비</span><span class="s num" id="perBase">—</span></div><div class="v num" id="kcciPer">—</div></div>
+      <div class="stat"><div><span class="tag" id="volLabel">물동량</span><span class="s num" id="volBase">—</span></div><div class="v num" id="volVal">—</div></div>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="panel">
+      <div class="ph"><h2 id="ixTitle"></h2><span class="note num" id="kcciNote"></span></div>
+      <div id="lineChart" tabindex="0" role="group" aria-label="주간 지수 추이. 좌우 화살표로 주를 옮깁니다"></div>
+      <div class="readout num" id="readout" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2 id="barTitle">월별 컨테이너 물동량</h2><span class="note">천 TEU</span></div>
+      <div id="barChart"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--bar)"></i>그 달</span><span><i class="sw" style="height:2px;background:var(--bar-prev)"></i>전년 같은 달</span></div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:18px">
+    <div class="ph"><h2 id="tblTitle"></h2><span class="note" id="tblNote"></span></div>
+    <div class="tablebox">
+      <table>
+        <thead id="portHead"></thead>
+        <tbody id="portBody"></tbody>
+        <tfoot id="portFoot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div>실데이터를 넣을 때 참고할 기관<ul class="refs"><li>한국해양진흥공사(kobc.or.kr): 컨테이너 운임지수</li><li>해양수산부(www.mof.go.kr): 항만 물동량</li></ul>이 화면의 숫자는 두 기관에서 가져오지 않았습니다.</div>
+    <span>운임 상승은 원가 부담이라 빨강, 물동량 증가는 초록</span>
+  </footer>
+</div>
+</div>
+
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약 문구가 모두 따라 바뀝니다 =====
+   index : { name: 지수 이름, unit: 단위, last: 마지막 공표일 'YYYY-MM-DD', weekly: [주간 지수, 오래된 주부터] }
+           53주 이상이어야 전년 같은 주와 비교합니다.
+   volume: { start: 첫 달 'YYYY-MM', ports: [{ name: 항만 이름, teu: [월별 물동량, 단위 천 TEU] }] }
+           항만마다 개수가 같아야 합니다. 24개월이면 전년 비교가 모두 나옵니다. 지금 값은 모두 가상입니다. */
+const DATA = {
+  index: {
+    name: '가상 컨테이너 운임지수', unit: 'pt', last: '2026-12-14',
+    weekly: [99,104,106,109,109,113,113,113,113,116,116,114,114,114,114,114,114,113,114,115,114,114,112,114,113,110,107,108,103,102,99,96,94,94,93,91,92,93,92,93,94,95,96,98,98,98,101,101,101,103,102,102,104,107,108,110,111,114,116,118,123,125,125,127,128,129,127,127,127,126,124,123,122,122,119,120,118,117,119,118,116,114,114,114,112,109,108,107,104,102,101,99,101,99,101,102,102,104,106,108,109,112,114,116]
+  },
+  volume: {
+    start: '2024-12',
+    ports: [
+      { name: '가온항', teu: [505,488,450,511,509,531,513,519,519,546,545,545,531,511,464,534,525,541,526,538,552,556,573,560] },
+      { name: '나래항', teu: [303,293,260,302,303,303,295,297,297,312,308,299,297,283,251,293,291,295,291,287,299,297,307,296] },
+      { name: '다솜항', teu: [202,192,181,199,205,210,204,214,211,216,228,223,215,206,185,217,215,223,215,225,229,234,237,236] },
+      { name: '라온항', teu: [101,97,90,101,102,106,106,107,107,110,115,112,109,104,98,110,113,115,111,114,117,122,121,119] },
+      { name: '마루항', teu: [50,49,43,49,50,50,49,49,49,50,51,49,47,45,42,46,46,47,45,47,46,46,48,46] }
+    ]
+  }
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// DATA 검사: 개수가 다르거나 0 이상의 숫자가 아니면 계산하지 않고 이유를 적는다
+const errs=[];
+function need(name,a,n){
+  if(!Array.isArray(a)||a.length!==n){errs.push(name+': 값이 '+n+'개여야 하는데 '+(Array.isArray(a)?a.length:0)+'개입니다');return;}
+  a.forEach((v,i)=>{if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째 값 "'+v+'"은(는) 0 이상의 숫자가 아닙니다');});
+}
+function halt(){
+  if(!errs.length)return false;
+  const e=document.getElementById('dataErr');e.hidden=false;
+  e.textContent='DATA를 확인하세요. 계산하지 않았습니다. '+errs.slice(0,3).join(' / ')+(errs.length>3?' 외 '+(errs.length-3)+'건':'');
+  document.getElementById('view').hidden=true;return true;
+}
+
+(function () {
+  "use strict";
+  var IX = DATA.index, KS = IX.weekly, WEEKS = Array.isArray(KS) ? KS.length : 0, PORTS = DATA.volume.ports, NM = PORTS.length ? PORTS[0].teu.length : 0;
+  var DAY = 86400000, LAST_DATE = Date.parse(IX.last + "T00:00:00Z");
+  if (!/^\d{4}-\d\d-\d\d$/.test(IX.last) || isNaN(LAST_DATE) || new Date(LAST_DATE).toISOString().slice(0, 10) !== IX.last) errs.push('last "' + IX.last + '"은(는) 없는 날짜입니다');
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(DATA.volume.start)) errs.push('start "' + DATA.volume.start + '"은(는) YYYY-MM 모양이 아닙니다');
+  if (WEEKS < 13) errs.push("주간 지수는 13주 이상이 필요합니다");
+  if (NM < 3) errs.push("항만 1곳 이상, 3개월 이상이 필요합니다");
+  need(IX.name, KS, WEEKS);
+  PORTS.forEach(function (p) { need(p.name, p.teu, NM); });
+  if (halt()) return;
+
+  var ML = NM - 1, Y0 = +DATA.volume.start.slice(0, 4), M0 = +DATA.volume.start.slice(5);
+  function month(i) { var m = M0 - 1 + i; return { y: Y0 + Math.floor(m / 12), m: m % 12 + 1 }; }
+  var LM = month(ML), CUM = Math.min(LM.m, NM); // 올해 1월부터 마지막 달까지. 자료가 1월보다 늦게 시작하면 있는 달만
+  // 선택지: 주 수와 개월 수를 함께 적는다. 자료가 모자라면 뺀다
+  var PERIODS = [[13, 3], [26, 6], [52, 12]].filter(function (p) { return WEEKS >= p[0] && NM >= p[1]; });
+  var DEF = { period: String((PERIODS[1] || PERIODS[0])[0]), port: "all" };
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 계산 ---------- */
+  function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+  function pct(cur, prev) { return prev ? Math.round((cur - prev) / prev * 1000) / 10 : null; } // 반올림한 값으로 부호까지 정한다
+  function weekDate(i) { return new Date(LAST_DATE - (WEEKS - 1 - i) * 7 * DAY).toISOString().slice(0, 10); }
+  // ISO 8601 주차: 그 주 목요일이 속한 해의 몇 번째 주
+  function isoWeek(t) { var d = new Date(t), th = t + (4 - (d.getUTCDay() || 7)) * DAY, y = new Date(th).getUTCFullYear(); return y + "년 " + (Math.floor((th - Date.UTC(y, 0, 1)) / DAY / 7) + 1) + "주차"; }
+  function at(s, i) { return i < 0 ? null : s[i]; }
+  function portSeries(id) {
+    if (id !== "all") return { name: PORTS[+id].name, v: PORTS[+id].teu };
+    return { name: PORTS.length + "개 항만 합계", v: PORTS[0].teu.map(function (_, i) { return sum(PORTS.map(function (p) { return p.teu[i]; })); }) };
+  }
+  function rowOf(name, v) {
+    var cum = sum(v.slice(ML - CUM + 1)), from = ML - CUM + 1 - 12;
+    var cumPrev = from < 0 ? null : sum(v.slice(from, from + CUM)), was = at(v, ML - 12);
+    return { name: name, now: v[ML], was: was, nowPct: pct(v[ML], was), cum: cum, cumPct: pct(cum, cumPrev) };
+  }
+  function niceTicks(min, max, n) {
+    var span = max - min || max || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    var step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
+    var lo = Math.floor(min / step) * step, hi = Math.max(Math.ceil(max / step) * step, lo + step), t = [];
+    for (var v = lo; v <= hi + step / 2; v += step) t.push(Math.round(v * 1000) / 1000);
+    return t;
+  }
+
+  /* ---------- 표시 ---------- */
+  function fmt(n) { return n == null ? "—" : n.toLocaleString("ko-KR", { maximumFractionDigits: 1 }); }
+  function fmtPct(r) { return r === null ? "비교 불가" : r === 0 ? "±0.0%" : (r > 0 ? "▲ " : "▼ ") + Math.abs(r).toFixed(1) + "%"; }
+  function cls(r, upGood) { return !r ? "" : r > 0 ? (upGood ? "up-good" : "up-bad") : (upGood ? "dn-bad" : "dn-good"); }
+  function setVal(id, text, c) { var e = $(id); e.textContent = text; e.className = "v num " + (c || ""); }
+  function line(x1, y1, x2, y2, extra) { return '<line x1="' + x1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y1="' + y1.toFixed(1) + '" y2="' + y2.toFixed(1) + '" ' + (extra || 'stroke="#c4c1b9"') + "/>"; }
+  function text(x, y, s, a, extra) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '"' + (extra || "") + ">" + s + "</text>"; }
+  function path(pts, extra) { return '<path fill="none" d="' + pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("") + '" ' + extra + "/>"; }
+
+  var geo = null;
+  function drawLine(start) {
+    var data = KS.slice(start), n = data.length, W = Math.max(280, Math.round($("lineChart").clientWidth || 640)), H = 260, L = 48, R = 52, T = 14, B = 30;
+    var ticks = niceTicks(Math.min.apply(null, data), Math.max.apply(null, data), 4), y0 = ticks[0], y1 = ticks[ticks.length - 1];
+    var x = function (i) { return L + i * (W - L - R) / (n - 1); }, y = function (v) { return T + (y1 - v) * (H - T - B) / (y1 - y0); };
+    var o = "";
+    ticks.forEach(function (t) { o += line(L, y(t), W - R, y(t)) + text(L - 6, y(t) + 4, fmt(t), "end"); });
+    var every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 72))));
+    for (var i = 0; i < n; i += every) o += text(x(i), H - 8, weekDate(start + i).slice(2).replace(/-/g, "."), "middle");
+    o += path(data.map(function (v, i) { return [x(i), y(v)]; }), 'stroke="#1f6f8b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"');
+    o += text(W - R + 6, y(data[n - 1]) + 4, fmt(data[n - 1]), "start", ' style="fill:#1f6f8b;font-size:13px;font-weight:700"');
+    o += '<line id="cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="#4a5257" stroke-dasharray="3 3" visibility="hidden"/>';
+    $("lineChart").innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(IX.name) + " " + weekDate(start) + "부터 " + weekDate(WEEKS - 1) + "까지. 마지막 값 " + fmt(data[n - 1]) + '">' + o + "</svg>";
+    geo = { x: x, L: L, w: W - L - R, n: n, start: start, W: W, at: null };
+    point(null);
+    return y0;
+  }
+  function point(i) {
+    var c = $("cross"); geo.at = i;
+    if (i === null) { c.setAttribute("visibility", "hidden"); $("readout").textContent = "차트를 누르거나 좌우 화살표를 쓰면 주별 값이 나옵니다."; return; }
+    i = geo.at = Math.max(0, Math.min(geo.n - 1, i));
+    c.setAttribute("x1", geo.x(i)); c.setAttribute("x2", geo.x(i)); c.setAttribute("visibility", "visible");
+    $("readout").textContent = weekDate(geo.start + i) + " · " + IX.name + " " + fmt(KS[geo.start + i]) + " " + IX.unit;
+  }
+
+  function drawBars(ps, months) {
+    var from = NM - months, cur = ps.v.slice(from), prev = cur.map(function (_, i) { return at(ps.v, from + i - 12); });
+    var W = Math.max(280, Math.round($("barChart").clientWidth || 380)), H = 260, L = 48, R = 46, T = 14, B = 30;
+    var ticks = niceTicks(0, Math.max.apply(null, cur.concat(prev.filter(function (v) { return v !== null; }))), 4);
+    var y1 = ticks[ticks.length - 1], bw = (W - L - R) / months, y = function (v) { return T + (y1 - v) * (H - T - B) / y1; }, o = "";
+    ticks.forEach(function (t) { o += line(L, y(t), W - R, y(t)) + text(L - 6, y(t) + 4, fmt(t), "end"); });
+    cur.forEach(function (v, i) {
+      o += '<rect x="' + (L + i * bw + bw * .18).toFixed(1) + '" y="' + y(v).toFixed(1) + '" width="' + (bw * .64).toFixed(1) + '" height="' + (y(0) - y(v)).toFixed(1) + '" fill="#9aa0a3"/>';
+      if (bw >= 30 || (months - 1 - i) % 2 === 0) o += text(L + i * bw + bw / 2, H - 8, month(from + i).m + "월", "middle");
+    });
+    var pts = []; prev.forEach(function (v, i) { if (v !== null) pts.push([L + i * bw + bw / 2, y(v)]); });
+    if (pts.length) o += path(pts, 'stroke="#5f666a" stroke-width="1.6" stroke-dasharray="4 3"');
+    o += text(W - R + 4, y(cur[months - 1]) + 4, fmt(cur[months - 1]), "start", ' style="fill:#1e2326;font-size:13px;font-weight:700"');
+    $("barChart").innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ps.name) + " 월별 물동량. " + cur.map(function (v, i) { return month(from + i).m + "월 " + fmt(v); }).join(", ") + '">' + o + "</svg>";
+  }
+
+  function render() {
+    var weeks = +$("period").value, months = PERIODS.filter(function (p) { return p[0] === weeks; })[0][1], portId = $("port").value;
+    var last = WEEKS - 1, start = last - weeks + 1, yr = at(KS, last - 52), yoy = pct(KS[last], yr), per = pct(KS[last], KS[start]);
+    $("ixName").textContent = IX.name; $("ixUnit").textContent = IX.unit;
+    $("ixTitle").textContent = IX.name + " 추이 (주간, " + IX.unit + ")";
+    $("kcciVal").textContent = fmt(KS[last]);
+    $("kcciAsof").textContent = weekDate(last) + " (" + isoWeek(LAST_DATE) + ")";
+    setVal("kcciYoy", fmtPct(yoy), cls(yoy, false));
+    $("yoyBase").textContent = yr === null ? "52주 전 값 없음" : weekDate(last - 52) + " " + fmt(yr) + " " + IX.unit;
+    setVal("kcciPer", fmtPct(per), cls(per, false));
+    $("perBase").textContent = weekDate(start) + " " + fmt(KS[start]) + " " + IX.unit;
+
+    var ps = portSeries(portId), a = rowOf(ps.name, ps.v), f = month(NM - months);
+    $("volLabel").textContent = ps.name + " 물동량 · " + LM.y + "." + LM.m;
+    setVal("volVal", fmt(a.now) + " 천 TEU " + fmtPct(a.nowPct), cls(a.nowPct, true));
+    $("volBase").textContent = a.was === null ? "전년 같은 달 값 없음" : "전년 " + LM.m + "월 " + fmt(a.was) + " 천 TEU";
+    $("barTitle").textContent = ps.name + " 월별 물동량 · " + f.y + "." + f.m + "~" + LM.y + "." + LM.m;
+
+    var base = drawLine(start);
+    $("kcciNote").textContent = weekDate(start) + " ~ " + weekDate(last) + " · " + weeks + "주" + (base > 0 ? " · 세로축은 0에서 시작하지 않음" : "");
+    drawBars(ps, months);
+
+    var cumLab = (CUM === 1 ? "" : month(ML - CUM + 1).m + "~") + LM.m + "월 누계";
+    $("tblTitle").textContent = "항만별 컨테이너 물동량 · " + LM.y + "년 " + LM.m + "월";
+    $("portHead").innerHTML = '<tr><th scope="col">항만</th>' + [LM.m + "월", "전년 " + LM.m + "월", "증감률", cumLab, "누계 증감률", "누계 비중"].map(function (t) { return '<th scope="col" class="n">' + t + "</th>"; }).join("") + "</tr>";
+    var rows = PORTS.map(function (p) { return rowOf(p.name, p.teu); }), all = portSeries("all"), t = rowOf(all.name, all.v), shares = 0;
+    var tr = function (r, id, share) {
+      return "<tr" + (id === portId ? ' class="sel"' : "") + "><td>" + esc(r.name) + '</td><td class="n">' + fmt(r.now) + '</td><td class="n">' + fmt(r.was) +
+        '</td><td class="n ' + cls(r.nowPct, true) + '">' + fmtPct(r.nowPct) + '</td><td class="n">' + fmt(r.cum) +
+        '</td><td class="n ' + cls(r.cumPct, true) + '">' + fmtPct(r.cumPct) + '</td><td class="n">' + share + "</td></tr>";
+    };
+    $("portBody").innerHTML = rows.map(function (r, i) {
+      if (!t.cum) return tr(r, String(i), "—");
+      var s = Math.round(r.cum / t.cum * 1000) / 10; shares += s; return tr(r, String(i), s.toFixed(1) + "%");
+    }).join("");
+    $("portFoot").innerHTML = tr(t, "all", t.cum ? "100.0%" : "—");
+    $("tblNote").textContent = "단위 천 TEU · 증감률은 전년 같은 기간 대비" + (t.cum && shares.toFixed(1) !== "100.0" ? " · 항만별 비중의 합 " + shares.toFixed(1) + "%는 반올림 차이" : "");
+  }
+
+  $("period").innerHTML = PERIODS.map(function (p) { return '<option value="' + p[0] + '">최근 ' + p[0] + "주 · " + p[1] + "개월</option>"; }).join("");
+  $("port").innerHTML = '<option value="all">' + PORTS.length + "개 항만 합계</option>" + PORTS.map(function (p, i) { return '<option value="' + i + '">' + esc(p.name) + "</option>"; }).join("");
+  $("period").addEventListener("change", render);
+  $("port").addEventListener("change", render);
+  $("reset").addEventListener("click", function () { $("period").value = DEF.period; $("port").value = DEF.port; render(); });
+  var move = function (e) { var r = this.getBoundingClientRect(); point(Math.round((e.clientX - r.left - geo.L) / geo.w * (geo.n - 1))); };
+  $("lineChart").addEventListener("pointermove", move);
+  $("lineChart").addEventListener("pointerdown", move);
+  $("lineChart").addEventListener("pointerleave", function () { point(null); });
+  $("lineChart").addEventListener("keydown", function (e) {
+    var i = geo.at === null ? geo.n - 1 : geo.at, k = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: geo.n - 1 }[e.key];
+    if (k === undefined) return; e.preventDefault(); point(k);
+  });
+  var seen = 0; window.addEventListener("resize", function () { var w = $("lineChart").clientWidth; if (w !== seen) { seen = w; render(); } });
+  $("period").value = DEF.period; $("port").value = DEF.port;
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중소기업·소상공인 경기 동향 (가상 데이터)</title>
+<style>
+:root{
+  --fake:#a8302a;
+  --bg:#EFE8D8; --bg2:#E6DEC9; --ink:#211F1A; --ink2:#55503F; --ink3:#5f5946; --rule:#B9AF95; --hair:#D3CAB2;
+  --accent:#C49A00; --accent-ink:#7A5F00; --accent-soft:#E3CB74; --pos:#2C6B3A; --neg:#A8302A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.5;word-break:keep-all}
+.serif{font-family:"AppleMyungjo","Nanum Myeongjo","Batang","Noto Serif KR",serif}
+.num,.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 48px}
+.mast{border-top:4px double var(--ink);border-bottom:1px solid var(--ink);padding:10px 0 8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em;font-weight:800}
+.dateline{font-size:12px;color:var(--ink2);letter-spacing:.02em}
+.tag{font-size:12px;border:1px solid var(--ink);padding:0 5px;margin-left:6px;vertical-align:4px;font-weight:600}
+.lead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--ink)}
+.lead>div{padding:16px 18px}
+.lead>div+div{border-left:1px solid var(--rule)}
+.lead>div:first-child{padding-left:0}
+.kick{font-size:12px;color:var(--ink2);font-weight:600;letter-spacing:.04em}
+.hero{font-size:84px;font-weight:800;line-height:.95;letter-spacing:-.04em;margin:6px 0 4px}
+.gauge{position:relative;height:22px;margin:10px 0 4px;border-bottom:1px solid var(--ink3)}
+.gauge .b100{position:absolute;top:-4px;bottom:-6px;border-left:2px solid var(--ink)}
+.gauge .pt{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;background:var(--accent);border:1.5px solid var(--ink)}
+.gauge .ax{position:absolute;top:24px;font-size:12px;color:var(--ink3);transform:translateX(-50%)}
+.small{font-size:13px;color:var(--ink2)}
+.kv{font-size:34px;font-weight:750;letter-spacing:-.02em;margin:4px 0}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .zero{color:var(--ink2)}
+.chip{display:inline-block;font-size:13px;font-weight:650;padding:1px 6px;border:1px solid currentColor}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 0}
+.reset{margin-left:auto;font:inherit;font-size:14px;background:transparent;border:1px solid var(--ink);padding:7px 14px;min-height:40px;cursor:pointer}
+.reset:focus-visible,.row:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;margin-top:18px}
+.cols>section{padding:0 20px}
+.cols>section:first-child{padding-left:0;border-right:1px solid var(--rule)}
+.cols>section:last-child{padding-right:0}
+h2{font-size:17px;margin:0 0 2px;font-weight:800}
+.dek{font-size:13px;color:var(--ink2);margin:0 0 10px}
+.row,.axisrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em 4.2em;align-items:center;column-gap:8px}
+.row{cursor:pointer;border-bottom:1px solid var(--hair);min-height:36px}
+.row>*{padding:5px 0}
+.row .nm{font-size:14px}
+.row[aria-pressed=true] .nm{font-weight:800}
+.row[aria-pressed=true] .bar i{background:var(--accent);border-color:var(--ink)}
+.row:hover .nm{text-decoration:underline}
+.bar{position:relative;height:24px}
+.bar i{position:absolute;top:5px;height:14px;background:var(--accent-soft);border:1px solid var(--rule)}
+.bar .base{position:absolute;top:0;bottom:0;border-left:2px solid var(--ink);z-index:1}
+.v{text-align:right;font-weight:650}
+.d{text-align:right;font-size:13px}
+.axisrow span{font-size:12px;color:var(--ink3);padding-top:4px}
+.sub2{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+svg{width:100%;height:auto;display:block}
+.gl{stroke:var(--hair)} .axt{font-size:12px;fill:var(--ink3)}
+.b100l{stroke:var(--ink);stroke-width:1.6}
+.b100t{font-size:12px;font-weight:700;fill:var(--ink)}
+.l1{fill:none;stroke:var(--accent-ink);stroke-width:2.6;stroke-linejoin:round}
+.l2{fill:none;stroke:var(--ink2);stroke-width:1.8;stroke-linejoin:round}
+.lab{font-size:12px;font-weight:700;fill:var(--ink)}
+.lab2{font-size:12px;fill:var(--ink2)}
+.legend{font-size:12px;color:var(--ink2);display:flex;gap:14px;margin-top:2px}
+.legend i{display:inline-block;width:16px;border-top:3px solid var(--accent-ink);vertical-align:middle;margin-right:5px}
+.legend i.g{border-top:2px solid var(--ink2)}
+.foot{margin-top:24px;border-top:1px solid var(--ink);padding-top:10px}
+.tscroll{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--hair)}
+th{white-space:nowrap;font-weight:700;border-bottom:1px solid var(--ink)}
+.note{font-size:12px;color:var(--ink3);margin-top:8px}
+@media (max-width:860px){
+  .lead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .lead>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--rule)}
+  .lead>div:nth-child(2){border-left:0;padding-left:0}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .cols>section{padding:0!important;border:0!important}
+  .cols>section+section{margin-top:22px;border-top:1px solid var(--rule)!important;padding-top:14px!important}
+  .hero{font-size:68px}
+}
+@media (max-width:460px){.row,.axisrow{grid-template-columns:6.2em minmax(0,1fr) 3em 3.8em}.kv{font-size:28px}}
+
+/* 공통 보강 */
+.fake{margin:0 0 16px;padding:8px 12px;border:2px solid var(--fake);font-size:14px;line-height:1.5}
+.fake b{margin-right:8px;font-size:17px;color:var(--fake)}
+.dataerr{margin:12px 0;padding:10px 12px;border:2px solid var(--fake);font-weight:700}
+.dataerr[hidden]{display:none}
+.sv{position:relative;overflow-x:auto;max-width:100%}
+button:disabled{opacity:1;cursor:not-allowed;text-decoration:line-through}
+.sv svg{min-width:300px}
+button.row{width:100%;border:0;border-bottom:1px solid var(--hair);background:transparent;color:inherit;font:inherit;text-align:left}
+.cols>section{min-width:0}
+@media (max-width:460px){h1{font-size:22px}.lead>div{padding:14px 10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake" role="note"><b>가상 데이터</b>이 화면의 숫자는 모두 지어낸 값입니다. 실제 통계나 특정 기관의 실적이 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<div class="mast"><h1 class="serif">중소기업·소상공인 경기 동향<span class="tag">가상 데이터</span></h1><span class="dateline" id="dateline"></span></div>
+<div class="lead" id="lead"></div>
+<div class="controls"><span class="small">업종 막대를 누르면 추이 차트 두 개가 그 업종으로 바뀝니다. 한 번 더 누르면 전체로 돌아갑니다.</span><button class="reset" id="reset" type="button">전체 보기로</button></div>
+<div class="cols">
+  <section><h2>업종별 경기전망지수</h2><p class="dek" id="divDek"></p><div class="div" id="div" role="group" aria-label="업종 선택"></div></section>
+  <section class="sub2">
+    <div><h2 id="t1"></h2><p class="dek" id="d1"></p><div class="sv" id="c1" tabindex="0" role="region" aria-label="전망지수 그래프"></div></div>
+    <div><h2 id="t2"></h2><p class="dek" id="d2"></p><div class="sv" id="c2" tabindex="0" role="region" aria-label="창업·폐업 그래프"></div><div class="legend"><span><i></i>창업</span><span><i class="g"></i>폐업</span></div></div>
+  </section>
+</div>
+<div class="foot"><h2>지표 정의</h2><div class="tscroll"><table id="src"></table></div>
+  <p class="note">경기전망지수는 100을 넘으면 다음 달 경기가 좋아진다는 응답이 많다는 뜻입니다. 전체 지수는 업종 가중평균, 창업·폐업은 업종 합계로 단순화했습니다. 실데이터를 넣을 때 참고할 기관: 중소기업중앙회, 소상공인시장진흥공단, 국세청.</p></div>
+</div>
+<script>
+/* ===== 실데이터로 바꿀 때는 아래 DATA만 고친다. 표·그래프·요약·설명 문구가 모두 따라온다. =====
+indexStart  전망지수 첫 달 'YYYY-MM' (지수가 가리키는 달). index 배열이 그 달부터 이어진다(두 달 이상)
+   flowStart   창업·폐업 첫 달 'YYYY-MM'. open·close 배열이 그 달부터 이어진다
+   salesMonth  매출 증감률의 기준 달 'YYYY-MM', surveyMonth 조사한 달
+   industries  업종별 { name, weight 가중치(합 1), sales 전년 동월 대비 매출 증감률(%),
+                       index 전망지수(100 기준), open 창업 건수(건), close 폐업 건수(건) }
+   전체 지수와 전체 매출 증감률은 가중평균, 전체 창업·폐업은 업종 합계로 계산한다.
+*/
+const DATA = {
+  indexStart: "2025-01",
+  flowStart: "2025-01",
+  salesMonth: "2025-12",
+  surveyMonth: "2025-12",
+  industries: [
+    {"name":"제조업","weight":0.3,"sales":-2.5,"index":[88,84,86,86,83.5,84.5,81.5,82.5,83.5,82.5,81,82,81],"open":[1080,940,1200,1030,990,950,880,890,1000,1030,990,900],"close":[940,1100,850,1020,1040,1100,1160,1170,1040,1000,1060,1170]},
+    {"name":"건설업","weight":0.12,"sales":-7,"index":[75.5,77.5,77.5,75,75.5,72,73,74,73,71,71.5,72.5,70],"open":[690,610,740,660,640,590,570,580,620,660,640,560],"close":[720,850,660,750,800,850,900,870,800,770,820,870]},
+    {"name":"도소매업","weight":0.18,"sales":-2,"index":[79.5,79.5,77.5,78.5,75.5,77,78,77.5,76,77,78.5,74.5,76],"open":[2720,2330,2950,2590,2450,2340,2230,2210,2460,2590,2450,2220],"close":[2370,2770,2090,2490,2630,2770,2870,2880,2630,2510,2610,2880]},
+    {"name":"숙박·음식점업","weight":0.14,"sales":-4.5,"index":[80.5,78,78.5,75.5,76.5,77.5,76.5,74.5,75.5,76.5,72.5,74.5,73],"open":[3280,2840,3600,3130,2990,2850,2680,2690,3000,3130,2990,2700],"close":[3020,3490,2670,3170,3350,3490,3660,3670,3350,3150,3330,3670]},
+    {"name":"운수업","weight":0.06,"sales":1,"index":[77.5,78.5,76,77.5,79,79,77.5,79,80.5,77,80,80.5,79],"open":[460,410,490,440,430,390,380,390,410,440,430,370],"close":[340,410,320,390,380,410,440,450,380,370,400,450]},
+    {"name":"정보통신업","weight":0.07,"sales":5.5,"index":[87.5,85.5,87.5,89.5,89.5,88,90,92,89,92,92.5,91,92],"open":[590,490,630,570,520,500,490,470,530,570,520,480],"close":[280,340,270,290,310,340,360,330,310,310,330,330]},
+    {"name":"교육서비스업","weight":0.05,"sales":-0.5,"index":[82,83.5,85,84.5,83,84.5,86,82.5,85,85.5,83.5,84.5,84],"open":[400,350,450,380,370,360,320,330,380,380,370,340],"close":[330,390,270,330,360,390,370,380,360,350,340,380]},
+    {"name":"개인서비스업","weight":0.08,"sales":3,"index":[96.5,98.5,98.5,97.5,99.5,102,99,102,103,101.5,103.5,101.5,104],"open":[990,870,1070,940,910,850,810,820,890,940,910,800],"close":[710,800,620,740,790,800,850,860,790,720,770,860]}
+  ]
+};
+/* DATA 끝 */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const MINUS = '\u2212';
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const total = a => a.reduce((x, y) => x + y, 0);
+const round = (v, d) => { const p = 10 ** d, r = Math.round((Math.abs(v) + 1e-9) * p) / p; return r === 0 ? 0 : v < 0 ? -r : r; };
+/* 숫자 글자. 값이 없으면 줄표. */
+const fmt = (v, d = 0) => !isNum(v) ? '—' : (round(v, d) < 0 ? MINUS : '') + Math.abs(round(v, d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+/* 부호를 붙인 증감 글자 */
+const signed = (v, d = 0) => !isNum(v) ? '—' : (round(v, d) > 0 ? '+' : '') + fmt(v, d);
+/* 증감은 화면에 보이는 자릿수로 반올림한 값끼리 뺀다. 표에서 손으로 빼도 맞는다. */
+const diff = (cur, prev, d) => isNum(cur) && isNum(prev) ? round(round(cur, d) - round(prev, d), d) : null;
+/* 0.1% 단위 비중. 가장 큰 나머지부터 채워 표시값의 합이 정확히 100.0이 된다. 합이 0이면 없음. */
+function shares(vals) {
+  const sum = total(vals);
+  if (!(sum > 0)) return vals.map(() => null);
+  const raw = vals.map(v => v / sum * 1000), base = raw.map(v => Math.floor(v + 1e-9));
+  raw.map((r, i) => [r - base[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
+    .slice(0, 1000 - total(base)).forEach(([, i]) => { base[i]++; });
+  return base.map(v => v / 10);
+}
+function niceTicks(lo, hi, n) {
+  if (!(hi > lo)) { lo -= 1; hi += 1; }
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), x = raw / p;
+  const step = (x <= 1 ? 1 : x <= 2 ? 2 : x <= 2.5 ? 2.5 : x <= 5 ? 5 : 10) * p, t = [];
+  for (let k = Math.floor(lo / step + 1e-9); k <= Math.ceil(hi / step - 1e-9); k++) t.push(+(k * step).toFixed(10));
+  return { t, step, dec: Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (x > 2 && x <= 2.5 ? 1 : 0)) };
+}
+/* 'YYYY-MM'에서 i달 뒤 */
+function ymAt(start, i) { const [y, m] = start.split('-').map(Number), t = y * 12 + m - 1 + i; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); }
+const isYm = s => /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+const ymKo = k => k.slice(0, 4) + '년 ' + Number(k.slice(5)) + '월';
+/* 자료가 잘못됐으면 0으로 채우지 않고 알린 뒤 멈춘다. */
+function badData(list) {
+  if (!list.length) return false;
+  $('dataErr').hidden = false;
+  $('dataErr').textContent = 'DATA가 맞지 않아 계산하지 않았습니다. ' + list.slice(0, 5).join(' / ');
+  return true;
+}
+
+(function () {
+  const IND = DATA.industries, errs = [], NI = IND[0].index.length, NF = IND[0].open.length;
+  ['indexStart', 'flowStart', 'salesMonth', 'surveyMonth'].forEach(k => { if (!isYm(DATA[k])) errs.push(k + '는 YYYY-MM'); });
+  if (Math.abs(total(IND.map(d => d.weight)) - 1) > 1e-6) errs.push('가중치 합이 1이 아님');
+  if (NI < 2 || NF < 2) errs.push('두 달 이상');
+  IND.forEach(d => {
+    if (!isNum(d.weight) || d.weight < 0 || !isNum(d.sales)) errs.push(d.name + ' 가중치·매출');
+    if (d.index.length !== NI || !d.index.every(v => isNum(v) && v >= 0)) errs.push(d.name + ' 지수');
+    [d.open, d.close].forEach(a => { if (a.length !== NF || !a.every(v => isNum(v) && v >= 0)) errs.push(d.name + ' 창업·폐업'); });
+  });
+  if (badData(errs)) return;
+
+  let sel = null; // 업종 번호, null이면 전체
+  const ik = i => ymAt(DATA.indexStart, i), fk = i => ymAt(DATA.flowStart, i), shortYm = k => k.slice(2).replace('-', '.');
+  const tone = v => v > 0 ? 'pos' : v < 0 ? 'neg' : 'zero', num = (s, c) => '<span class="num ' + (c || '') + '">' + s + '</span>';
+  const index = s => s === null ? IND[0].index.map((_, i) => round(total(IND.map(d => d.weight * d.index[i])), 1)) : IND[s].index;
+  const flow = (s, k) => s === null ? IND[0][k].map((_, i) => total(IND.map(d => d[k][i]))) : IND[s][k];
+  const sales = s => s === null ? round(total(IND.map(d => d.weight * d.sales)), 1) : IND[s].sales;
+  const every = IND.flatMap(d => d.index).concat(100), LO = Math.floor((Math.min(...every) - 2) / 10) * 10, HI = Math.ceil((Math.max(...every) + 2) / 10) * 10, pos = v => (v - LO) / (HI - LO) * 100;
+
+  /* 그림 폭을 상자 폭에 맞춰 다시 그린다. 고정 폭이면 칸이 좁을 때 오른쪽 라벨이 상자 밖으로 밀린다. */
+  function chart(id, series, o) {
+    const W = Math.max(300, $(id).clientWidth || 560), H = 200, L = 52, R = 74, T = 14, B = 26, all = series.flatMap(s => s.v).concat(o.base ?? []), tk = niceTicks(Math.min(...all), Math.max(...all), 4), lo = tk.t[0], hi = tk.t[tk.t.length - 1], n = series[0].v.length;
+    const x = i => L + i * (W - L - R) / (n - 1), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.aria) + '">';
+    tk.t.forEach(t => { s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="axt" x="' + (L - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + fmt(t, tk.dec) + '</text>'; });
+    for (let i = n - 1; i >= 0; i -= Math.max(3, Math.ceil(40 * (n - 1) / (W - L - R)))) s += '<text class="axt" x="' + x(i) + '" y="' + (H - 7) + '" text-anchor="middle">' + shortYm(o.key(i)) + '</text>';
+    const labs = series.map(r => { s += '<polyline class="' + r.c + '" points="' + r.v.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ') + '"/>'; return { y: y(r.v[n - 1]), t: fmt(r.v[n - 1], o.dec), c: r.l }; });
+    if (o.base != null) { s += '<line class="b100l" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(o.base) + '" y2="' + y(o.base) + '"/>'; labs.push({ y: y(o.base), t: '기준 ' + o.base, c: 'b100t' }); }
+    labs.sort((a, b) => a.y - b.y).forEach((l, i) => { if (i && l.y - labs[i - 1].y < 15) l.y = labs[i - 1].y + 15; s += '<text class="' + l.c + '" x="' + (W - R + 6) + '" y="' + (l.y + 4) + '">' + l.t + '</text>'; });
+    $(id).innerHTML = s + '</svg>';
+  }
+  function charts() {
+    const name = sel === null ? '전체' : IND[sel].name;
+    chart('c1', [{ v: index(sel), c: 'l1', l: 'lab' }], { base: 100, key: ik, dec: 1, aria: name + ' 경기전망지수 추이' });
+    chart('c2', [{ v: flow(sel, 'open'), c: 'l1', l: 'lab' }, { v: flow(sel, 'close'), c: 'l2', l: 'lab2' }], { key: fk, dec: 0, aria: name + ' 창업·폐업 추이' });
+  }
+  function render() {
+    const name = sel === null ? '전체' : IND[sel].name, s = index(sel), cur = s[NI - 1], dm = diff(cur, s[NI - 2], 1), gap = diff(cur, 100, 1), sv = sales(sel);
+    const st = flow(sel, 'open'), cl = flow(sel, 'close'), stY = total(st), clY = total(cl), net = stY - clY, range = ymKo(fk(0)) + '~' + ymKo(fk(NF - 1));
+    $('dateline').textContent = ymKo(ik(NI - 1)) + ' 전망 · ' + ymKo(DATA.surveyMonth) + ' 조사 · 가상 데이터';
+    $('lead').innerHTML =
+      '<div><div class="kick">' + esc(name) + ' 경기전망지수 · ' + ymKo(ik(NI - 1)) + '</div><div class="hero num" id="hero">' + fmt(cur, 1) + '</div>' +
+      '<div class="small" id="heroNote">기준 100 대비 ' + num(signed(gap, 1), tone(gap)) + ' · 전월 ' + num(fmt(s[NI - 2], 1)) + ' → ' + num(signed(dm, 1), tone(dm)) + '</div>' +
+      '<div class="gauge" aria-hidden="true"><span class="b100" style="left:' + pos(100) + '%"></span><span class="pt" style="left:' + pos(cur) + '%"></span><span class="ax" style="left:0;transform:none">' + LO + '</span><span class="ax" style="left:' + pos(100) + '%">100</span><span class="ax" style="left:auto;right:0;transform:none">' + HI + '</span></div></div>' +
+      '<div><div class="kick">매출 증감 · ' + ymKo(DATA.salesMonth) + '</div><div class="kv num ' + tone(sv) + '" id="sales">' + signed(sv, 1) + '%</div><div class="small">전년 동월 대비</div></div>' +
+      '<div><div class="kick">순창업(창업−폐업) · ' + range + '</div><div class="kv num ' + tone(net) + '" id="net">' + signed(net) + '</div><div class="small" id="netNote">폐업 ' + num(fmt(clY)) + '건, ' + (stY > 0 ? '창업 100건당 ' + num(fmt(clY / stY * 100, 1)) + '건' : '창업이 0건이라 비율 계산 불가') + '</div></div>';
+    const last = IND.map(d => d.index[NI - 1]);
+    $('divDek').textContent = IND.length + '개 업종 중 ' + last.filter(v => v < 100).length + '곳이 기준 100 아래. 굵은 세로선이 100입니다. ' + ymKo(ik(NI - 1)) + ' 전망';
+    $('div').innerHTML = IND.map((d, k) => k).sort((a, b) => last[b] - last[a]).map(k => {
+      const d = diff(last[k], IND[k].index[NI - 2], 1), a = pos(Math.min(last[k], 100)), b = pos(Math.max(last[k], 100));
+      return '<button type="button" class="row" data-ind="' + k + '" aria-pressed="' + (sel === k) + '"><span class="nm">' + esc(IND[k].name) + '</span><span class="bar"><i style="left:' + a.toFixed(1) + '%;width:' + (b - a).toFixed(1) + '%"></i><span class="base" style="left:' + pos(100) + '%"></span></span><span class="v num">' + fmt(last[k], 1) + '</span><span class="d num ' + tone(d) + '">' + signed(d, 1) + '</span></button>';
+    }).join('') + '<div class="axisrow"><span></span><span style="position:relative;height:20px"><span style="position:absolute;left:0">' + LO + '</span><span style="position:absolute;left:' + pos(100) + '%;transform:translateX(-50%);font-weight:700;color:var(--ink)">100</span><span style="position:absolute;right:0">' + HI + '</span></span><span class="v">지수</span><span class="d">전월비</span></div>';
+    const dy = diff(cur, s[0], 1);
+    $('t1').textContent = name + ' 전망지수 ' + NI + '개월';
+    $('d1').innerHTML = ymKo(ik(0)) + ' ' + num(fmt(s[0], 1)) + ' → ' + ymKo(ik(NI - 1)) + ' ' + num(fmt(cur, 1)) + ' (' + num(signed(dy, 1) + 'p', tone(dy)) + ')';
+    $('t2').textContent = name + ' 창업·폐업 건수';
+    $('d2').innerHTML = range + ' 창업 ' + num(fmt(stY)) + '건, 폐업 ' + num(fmt(clY)) + '건';
+    charts();
+  }
+  $('div').addEventListener('click', e => {
+    const r = e.target.closest('[data-ind]'); if (!r) return;
+    const k = +r.dataset.ind; sel = sel === k ? null : k; render();
+    const n = $('div').querySelector('[data-ind="' + k + '"]'); if (n) n.focus();
+  });
+  $('reset').addEventListener('click', () => { sel = null; render(); });
+  $('src').innerHTML = '<thead><tr><th scope="col">지표</th><th scope="col">정의</th><th scope="col">화면 기준</th></tr></thead><tbody>' + [
+    ['경기전망지수', '설문 응답, 100 기준', ymKo(ik(NI - 1)) + ' 전망'], ['매출 증감률', '전년 동월 대비', ymKo(DATA.salesMonth)],
+    ['창업 건수', '신규 사업자 등록, 월별', ymKo(fk(0)) + '~' + ymKo(fk(NF - 1))], ['폐업 건수', '폐업 신고, 월별', ymKo(fk(0)) + '~' + ymKo(fk(NF - 1))]
+  ].map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody>';
+  render();
+  charts(); // 내용이 차서 세로 스크롤바가 생긴 뒤의 폭으로 한 번 더
+  let timer; window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(charts, 120); });
+})();
+</script>
+</body>
+</html>

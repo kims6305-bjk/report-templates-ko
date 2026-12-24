@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대손충당금·기대신용손실 간이 계산기</title>
+<!-- 디자인: 장부 용지(ledger paper) — 따뜻한 종이색 + 괘선 + 옥스블러드 단일 강조 -->
+<style>
+:root{
+  --paper:#f6f1e6;
+  --paper-2:#efe8d8;
+  --ink:#2a2420;
+  --ink-2:#5c524a;
+  --ink-3:#6f655c;
+  --rule:#d9cfbc;
+  --rule-2:#c7baa1;
+  --accent:#6e1f2a;
+  --accent-soft:#ead9d6;
+  --bad:#a8231b;
+  --good:#2d6a3e;
+  --warn-bg:#f8e3dc;
+  --serif:"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang","Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;word-break:keep-all;background:var(--paper)}
+.sheet{max-width:1040px;margin:0 auto;padding:28px 24px 56px 56px;border-left:2px solid var(--accent-soft);position:relative}
+.sheet::before{content:"";position:absolute;left:44px;top:0;bottom:0;border-left:1px solid var(--accent-soft)}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:3px double var(--ink);padding-bottom:12px}
+h1{font-family:var(--serif);font-weight:700;font-size:1.7rem;letter-spacing:-.01em;margin:0;line-height:1.25}
+h2{font-family:var(--serif);font-weight:700;font-size:1.15rem;margin:0 0 8px}
+.meta{color:var(--ink-3);font-size:.85rem;margin:4px 0 0}
+.tag{display:inline-block;border:1px solid var(--accent);color:var(--accent);font-size:.75rem;padding:1px 6px;margin-left:6px;vertical-align:middle;font-family:var(--sans);font-weight:600}
+button{font:inherit;font-size:.9rem;min-height:44px;padding:8px 16px;background:var(--paper);color:var(--accent);border:1px solid var(--accent);border-radius:2px;cursor:pointer}
+button:hover{background:var(--accent);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{margin-top:28px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--ink);margin-bottom:0}
+.sec-head h2{margin:0 0 6px}
+.sec-head .hint{color:var(--ink-3);font-size:.85rem}
+.scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+th{font-weight:600;font-size:.82rem;color:var(--ink-2);border-bottom:1px solid var(--rule-2);background:var(--paper-2)}
+th.num,td.num{text-align:right}
+.num,.tnum{font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{border-top:2px solid var(--ink);border-bottom:3px double var(--ink);font-weight:700}
+input{font:inherit;font-variant-numeric:tabular-nums;width:100%;min-width:120px;min-height:40px;padding:6px 8px;text-align:right;background:transparent;border:0;border-bottom:1px dashed var(--rule-2);color:var(--ink)}
+input:hover{background:var(--paper-2)}
+input[aria-invalid="true"]{background:var(--warn-bg);border-bottom:2px solid var(--bad)}
+.unit{color:var(--ink-3);font-size:.8rem;margin-left:4px}
+.cell-in{display:flex;align-items:center;gap:2px}
+.cut{display:block;font-size:.75rem;color:var(--ink-3)}
+.err{color:var(--bad);font-size:.78rem;display:block;text-align:right;white-space:normal}
+.banner{margin-top:12px;padding:10px 12px;border:1px solid var(--bad);background:var(--warn-bg);color:var(--bad);font-size:.9rem}
+.banner[hidden]{display:none}
+.chart-wrap{padding-top:10px;position:relative;overflow-x:auto}
+svg text{font-family:var(--sans);font-variant-numeric:tabular-nums}
+.bar{fill:var(--rule-2)}
+.bar.last{fill:var(--accent)}
+.link{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2 3}
+.axis{stroke:var(--ink);stroke-width:1}
+.grid{stroke:var(--rule);stroke-width:1}
+.lbl{fill:var(--ink-2);font-size:12px}
+.lbl-end{fill:var(--accent);font-size:13px;font-weight:700}
+.bottom{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;align-items:start}
+.sens-ctl{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--ink-2);margin:10px 0}
+.sens-ctl input{width:90px;min-width:0;border:1px solid var(--rule-2)}
+td.base{background:var(--accent-soft);font-weight:600}
+.total{border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:16px 0 18px}
+.total .k{font-size:.85rem;color:var(--ink-2)}
+.big{font-family:var(--serif);font-size:clamp(2.2rem,5.4vw,3.2rem);font-weight:700;color:var(--accent);line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.45em;color:var(--ink-2);margin-left:4px;font-family:var(--sans);font-weight:600}
+.rows{margin-top:14px;font-size:.92rem}
+.rows .r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.rows .r input{max-width:170px}
+.up{color:var(--bad);font-weight:700}
+.down{color:var(--good);font-weight:700}
+.flat{color:var(--ink-2);font-weight:700}
+.note{color:var(--ink-3);font-size:.8rem;margin-top:10px}
+footer{margin-top:36px;padding-top:10px;border-top:1px solid var(--rule-2);color:var(--ink-3);font-size:.8rem}
+@media (max-width:760px){
+  .sheet{padding:20px 14px 40px 22px}
+  .sheet::before{left:14px}
+  .bottom{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:1.35rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.vd{margin:0;padding:8px 16px;background:#1f1d19;color:#fff;font-size:14px;line-height:1.5;text-align:center}.vd b{margin-right:8px;padding:1px 8px;background:#fff;color:#1f1d19}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> 화면에 처음 보이는 회사·금액·날짜는 모두 지어낸 값입니다.</p>
+<main class="sheet">
+  <header>
+    <div>
+      <h1>대손충당금 · 기대신용손실 간이 계산기</h1>
+      <p class="meta">연령 구간별 채권액 × 손실률 = 구간 충당금 <span class="tag">가상 데이터</span></p>
+    </div>
+    <button type="button" id="reset">샘플 초기화</button>
+  </header>
+
+  <section aria-labelledby="h-in">
+    <div class="sec-head">
+      <h2 id="h-in">채권 연령표</h2>
+      <span class="hint">금액은 원, 손실률은 %로 입력합니다.</span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>연령 구간</th><th class="num">채권액(원)</th><th class="num">손실률(%)</th><th class="num">구간 충당금(원)</th><th class="num">구성비</th></tr></thead>
+        <tbody id="tb-in"></tbody>
+        <tfoot><tr><td>합계</td><td class="num" id="f-amt"></td><td class="num" id="f-rate"></td><td class="num" id="f-alw"></td><td class="num" id="f-mix"></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="banner" id="banner" role="alert" hidden></div>
+  </section>
+
+  <section aria-labelledby="h-chart">
+    <div class="sec-head">
+      <h2 id="h-chart">구간별 충당금 누적</h2>
+      <span class="hint">마지막 막대 = 합계 충당금</span>
+    </div>
+    <div class="chart-wrap" tabindex="0" role="region" aria-labelledby="h-chart"><svg id="chart" role="img" aria-label="연령 구간별 충당금 누적 막대" viewBox="0 0 900 250" style="width:100%;min-width:900px;height:auto;display:block"></svg></div>
+  </section>
+
+  <section class="bottom">
+    <div aria-labelledby="h-sens">
+      <div class="sec-head"><h2 id="h-sens">손실률 민감도</h2><span class="hint">변동 후 손실률은 0~100% 안에서만 움직이고, 멈춘 칸에 표시합니다</span></div>
+      <label class="sens-ctl" for="delta">손실률 변동폭 ±<input id="delta" type="text" inputmode="decimal" aria-describedby="delta-err"> %p</label>
+      <span class="err" id="delta-err"></span>
+      <div class="scroll">
+        <table style="min-width:520px">
+          <thead><tr><th>연령 구간</th><th class="num" id="th-minus"></th><th class="num">기준</th><th class="num" id="th-plus"></th></tr></thead>
+          <tbody id="tb-sens"></tbody>
+          <tfoot><tr><td>합계</td><td class="num" id="s-minus"></td><td class="num" id="s-base"></td><td class="num" id="s-plus"></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <aside class="total" aria-labelledby="h-total">
+      <div class="k" id="h-total">합계 충당금 (당기말)</div>
+      <div class="big" id="big"></div>
+      <div class="k" id="big-rate"></div>
+      <div class="rows">
+        <div class="r"><label for="prior">전기말 충당금</label><span class="cell-in"><input id="prior" type="text" inputmode="numeric" aria-describedby="prior-err"><span class="unit">원</span></span></div>
+        <span class="err" id="prior-err"></span>
+        <div class="r"><span>전기 대비 증감</span><span class="num" id="diff"></span></div>
+        <div class="r"><span>증감률</span><span class="num" id="diff-rate"></span></div>
+      </div>
+      <p class="note">당기에 제각하거나 회수한 채권이 없다면 증감액이 대손상각비(환입)입니다. 제각액이 있으면 그만큼 비용이 늘고, 제각 채권을 회수했으면 그만큼 줍니다. 이 화면은 둘 다 반영하지 않습니다.</p>
+    </aside>
+  </section>
+
+  <footer>금액과 손실률은 모두 지어낸 값이라 그대로 쓰면 안 됩니다. 실제 결산에는 과거 손실 경험률과 미래전망 조정을 함께 반영해야 합니다. 저장 기능은 없습니다.</footer>
+</main>
+
+<script>
+/* ===== 계산 (DOM 없음). 손실률은 % × 10000 정수, 금액은 원 정수로 다룬다 ===== */
+var SAMPLE = {
+  buckets: [
+    {name:"0~30일", amount:"100,000,000", rate:"0.5"},
+    {name:"31~90일", amount:"50,000,000", rate:"2"},
+    {name:"91~180일", amount:"20,000,000", rate:"10"},
+    {name:"181~365일", amount:"10,000,000", rate:"30"},
+    {name:"1년 초과", amount:"5,000,000", rate:"100"}
+  ],
+  prior: "9,800,000",
+  delta: "1"
+};
+var FULL = 1000000, CAP = 100000000000000;
+function parseAmt(s){
+  var t = String(s).trim().replace(/\s*원$/, "");
+  if (t === "") return {e:"비어 있습니다"};
+  if (/^[-−(]/.test(t)) return {e:"음수는 계산하지 않습니다"};
+  if (!/^(\d{1,3}(,\d{3})+|\d+)$/.test(t)) return {e:"원 단위 정수만 (예: 1,200,000)"};
+  var v = Number(t.replace(/,/g, ""));
+  return v > CAP ? {e:"100조 원까지만 계산합니다"} : {v:v};
+}
+function parsePct(s){
+  var t = String(s).trim().replace(/\s*%p?$/, "");
+  if (t === "") return {e:"비어 있습니다"};
+  if (/^[-−]/.test(t)) return {e:"음수는 계산하지 않습니다"};
+  if (!/^\d{1,6}(\.\d{1,4})?$/.test(t)) return {e:"숫자만, 소수 4자리까지"};
+  var v = Math.round(Number(t) * 10000);
+  return v > FULL ? {e:"100%를 넘을 수 없습니다"} : {v:v};
+}
+function allowance(amount, r){ return Number((BigInt(amount) * BigInt(r) * 2n + 1000000n) / 2000000n); }
+/* 구성비: 0.1% 단위로 내림한 뒤 나머지가 큰 순서로 0.1%씩 더해 합이 100.0%가 되게 한다 */
+function shares(list, total){
+  if (!total) return list.map(function(){ return null; });
+  var T = BigInt(total), left = 1000;
+  var a = list.map(function(v, i){ var n = BigInt(v) * 1000n, q = Number(n / T); left -= q; return {i:i, q:q, m:n % T}; });
+  a.slice().sort(function(x, y){ return x.m === y.m ? x.i - y.i : x.m > y.m ? -1 : 1; }).slice(0, left).forEach(function(x){ x.q++; });
+  return a.map(function(x){ return x.q; });
+}
+function computeAll(st){
+  var d = parsePct(st.delta), p = parseAmt(st.prior);
+  var rows = st.buckets.map(function(b){
+    var a = parseAmt(b.amount), r = parsePct(b.rate), ok = !a.e && !r.e;
+    var o = {name:b.name, aErr:a.e || "", rErr:r.e || "", ok:ok, amt:a.v, alw:null, minus:null, plus:null, cutLo:false, cutHi:false};
+    if (ok){
+      o.alw = allowance(a.v, r.v);
+      if (!d.e){
+        o.cutLo = r.v - d.v < 0; o.cutHi = r.v + d.v > FULL;
+        o.minus = allowance(a.v, o.cutLo ? 0 : r.v - d.v);
+        o.plus = allowance(a.v, o.cutHi ? FULL : r.v + d.v);
+      }
+    }
+    return o;
+  });
+  var ok = rows.every(function(r){ return r.ok; });
+  var sum = function(k){ return rows.reduce(function(s, r){ return s + r[k]; }, 0); };
+  var total = ok ? sum("alw") : null, amt = rows.every(function(r){ return !r.aErr; }) ? sum("amt") : null;
+  var diff = ok && !p.e ? total - p.v : null;
+  return {
+    rows:rows, ok:ok, bad:rows.reduce(function(n, r){ return n + (r.aErr ? 1 : 0) + (r.rErr ? 1 : 0); }, 0) + (p.e ? 1 : 0) + (d.e ? 1 : 0),
+    pErr:p.e || "", dErr:d.e || "", totalAmt:amt, total:total,
+    minus: ok && !d.e ? sum("minus") : null, plus: ok && !d.e ? sum("plus") : null,
+    diff:diff, diffRate: diff !== null && p.v > 0 ? diff / p.v * 100 : null,
+    avgRate: ok && amt > 0 ? total / amt * 100 : null,
+    mix: ok ? shares(rows.map(function(r){ return r.alw; }), total) : null
+  };
+}
+
+/* ===== 화면 ===== */
+(function(){
+  var state;
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){ return n.toLocaleString("ko-KR"); };
+  var show = function(n){ return n === null || n === undefined ? "—" : fmt(n); };
+  var pct = function(n){ return n === null ? "—" : (Math.round(n * 10) / 10).toFixed(1) + "%"; };
+  function sign(v){ return (v > 0 ? "+" : v < 0 ? "−" : "±") + fmt(Math.abs(v)); }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+  function buildInputs(){
+    $("tb-in").innerHTML = state.buckets.map(function(b, i){
+      return '<tr><td>' + b.name + '</td>' +
+        '<td class="num"><input type="text" inputmode="numeric" id="amt'+i+'" data-i="'+i+'" data-k="amount" aria-label="'+b.name+' 채권액(원)" aria-describedby="e-a'+i+'"><span class="err" id="e-a'+i+'"></span></td>' +
+        '<td class="num"><input type="text" inputmode="decimal" id="rate'+i+'" data-i="'+i+'" data-k="rate" aria-label="'+b.name+' 손실률(%)" aria-describedby="e-r'+i+'"><span class="err" id="e-r'+i+'"></span></td>' +
+        '<td class="num" id="alw'+i+'"></td><td class="num" id="mix'+i+'"></td></tr>';
+    }).join("");
+    state.buckets.forEach(function(b, i){ $("amt"+i).value = b.amount; $("rate"+i).value = b.rate; });
+    $("prior").value = state.prior;
+    $("delta").value = state.delta;
+  }
+  function setErr(id, errId, msg){
+    $(id).setAttribute("aria-invalid", msg ? "true" : "false");
+    $(errId).textContent = msg;
+  }
+
+  function drawChart(res){
+    var svg = $("chart");
+    if (!res.ok){ svg.innerHTML = '<text class="lbl" x="20" y="40">잘못된 입력을 고치면 그래프를 그립니다.</text>'; return; }
+    var W = 900, H = 250, padL = 8, padR = 150, top = 16, bot = 34;
+    var n = res.rows.length + 1, slot = (W - padL - padR) / n, bw = slot * 0.58;
+    var max = Math.max(res.total, 1);
+    var y = function(v){ return top + (H - top - bot) * (1 - v / max); };
+    var s = "";
+    [0.5, 1].forEach(function(f){ s += '<line class="grid" x1="'+padL+'" x2="'+(W-10)+'" y1="'+y(max*f)+'" y2="'+y(max*f)+'"/>'; });
+    var cum = 0;
+    res.rows.forEach(function(r, i){
+      var x = padL + slot*i + (slot-bw)/2, y0 = y(cum), y1 = y(cum + r.alw);
+      s += '<rect class="bar" x="'+x+'" y="'+y1+'" width="'+bw+'" height="'+Math.max(0,y0-y1)+'"/>';
+      cum += r.alw;
+      s += '<line class="link" x1="'+(x+bw)+'" x2="'+(x+slot)+'" y1="'+y(cum)+'" y2="'+y(cum)+'"/>';
+      s += '<text class="lbl" x="'+(x+bw/2)+'" y="'+(H-12)+'" text-anchor="middle">'+r.name+'</text>';
+    });
+    var xl = padL + slot*(n-1) + (slot-bw)/2;
+    s += '<rect class="bar last" x="'+xl+'" y="'+y(res.total)+'" width="'+bw+'" height="'+(y(0)-y(res.total))+'"/>';
+    s += '<text class="lbl" x="'+(xl+bw/2)+'" y="'+(H-12)+'" text-anchor="middle">합계</text>';
+    s += '<text class="lbl-end" x="'+(xl+bw+8)+'" y="'+(y(res.total)+14)+'">'+fmt(res.total)+'원</text>';
+    s += '<line class="axis" x1="'+padL+'" x2="'+(W-10)+'" y1="'+y(0)+'" y2="'+y(0)+'"/>';
+    svg.innerHTML = s;
+  }
+
+  function render(){
+    var res = computeAll(state), hold = "입력 확인 필요";
+    res.rows.forEach(function(r, i){
+      setErr("amt"+i, "e-a"+i, r.aErr); setErr("rate"+i, "e-r"+i, r.rErr);
+      $("alw"+i).textContent = show(r.alw);
+      $("mix"+i).textContent = res.mix && res.mix[i] !== null ? (res.mix[i] / 10).toFixed(1) + "%" : "—";
+    });
+    setErr("prior", "prior-err", res.pErr); setErr("delta", "delta-err", res.dErr);
+    $("f-amt").textContent = show(res.totalAmt);
+    $("f-rate").textContent = "평균 " + pct(res.avgRate);
+    $("f-alw").textContent = show(res.total);
+    $("f-mix").textContent = res.total > 0 ? "100.0%" : "—";
+
+    var dTxt = res.dErr ? "?" : String(Number(state.delta.trim().replace(/\s*%p?$/, "")));
+    $("th-minus").textContent = "−" + dTxt + "%p";
+    $("th-plus").textContent = "+" + dTxt + "%p";
+    $("tb-sens").innerHTML = res.rows.map(function(r){
+      return '<tr><td>'+r.name+'</td><td class="num">'+show(r.minus)+(r.cutLo ? '<span class="cut">0%에서 멈춤</span>' : '')+'</td><td class="num base">'+show(r.alw)+'</td><td class="num">'+show(r.plus)+(r.cutHi ? '<span class="cut">100%에서 멈춤</span>' : '')+'</td></tr>';
+    }).join("");
+    $("s-minus").textContent = res.minus === null ? "—" : fmt(res.minus) + " (" + sign(res.minus - res.total) + ")";
+    $("s-base").textContent = show(res.total);
+    $("s-plus").textContent = res.plus === null ? "—" : fmt(res.plus) + " (" + sign(res.plus - res.total) + ")";
+
+    $("big").innerHTML = res.ok ? fmt(res.total) + "<small>원</small>" : "—";
+    $("big-rate").textContent = res.ok ? "총채권 " + fmt(res.totalAmt) + "원 대비 " + pct(res.avgRate) : "채권 연령표의 잘못된 칸을 고치면 합계를 냅니다.";
+    var diffEl = $("diff"), rateEl = $("diff-rate");
+    var cls = res.diff > 0 ? "up" : res.diff < 0 ? "down" : "flat";
+    diffEl.className = "num " + cls; rateEl.className = "num " + cls;
+    diffEl.textContent = res.diff === null ? hold : (res.diff > 0 ? "▲ " : res.diff < 0 ? "▼ " : "") + fmt(Math.abs(res.diff)) + "원";
+    rateEl.textContent = res.diff === null ? hold : res.diffRate === null ? "계산 불가(전기 0원)" : (res.diffRate > 0 ? "+" : "") + pct(res.diffRate);
+
+    $("banner").hidden = !res.bad;
+    $("banner").textContent = res.bad ? "잘못된 입력 " + res.bad + "칸이 있습니다. 그 칸이 들어가는 결과는 —로 비워 두었습니다." : "";
+    drawChart(res);
+  }
+
+  document.addEventListener("input", function(e){
+    var t = e.target;
+    if (t.dataset && t.dataset.k) state.buckets[+t.dataset.i][t.dataset.k] = t.value;
+    else if (t.id === "prior") state.prior = t.value;
+    else if (t.id === "delta") state.delta = t.value;
+    else return;
+    render();
+  });
+  document.addEventListener("focusout", function(e){
+    var t = e.target;
+    if ((t.dataset && t.dataset.k === "amount") || t.id === "prior"){ var a = parseAmt(t.value); if (!a.e) t.value = fmt(a.v); }
+  });
+  function load(){ state = clone(SAMPLE); buildInputs(); render(); }
+  $("reset").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>

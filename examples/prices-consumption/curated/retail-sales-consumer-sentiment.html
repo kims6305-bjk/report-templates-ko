@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소매판매·소비심리 대시보드</title>
+<style>
+:root{
+  --bg:#efedea;--paper:#f8f7f5;--ink:#221f1c;--ink2:#57514b;--muted:#6b645d;
+  --line:#d8d3cc;--rule:#2f2a25;--accent:#d9661f;--accent-ink:#a9470f;--neg:#8a8279;
+  --tint:rgba(217,102,31,.10);
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 48px}
+.tnum,.num{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+a{color:var(--accent-ink);text-underline-offset:2px}
+a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;border-bottom:2px solid var(--rule);padding-bottom:12px}
+.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.top .meta{color:var(--ink2);font-size:13px}
+.tag{display:inline-block;border:1px solid var(--ink2);padding:0 6px;font-size:12px;font-weight:600;color:var(--ink2);border-radius:3px;margin-left:6px}
+
+/* KPI band */
+.tblbox{position:relative;overflow-x:auto}
+.band{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.kpi{padding:22px 24px 20px 0}
+.kpi+.kpi{padding-left:24px;border-left:1px solid var(--line)}
+.lbl{font-size:13px;font-weight:600;color:var(--ink2);margin:0}
+.hero .val{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin:6px 0 4px;white-space:nowrap}
+.hero .val small{font-size:28px;font-weight:700;margin-left:2px}
+.kpi .val2{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:6px 0 2px;white-space:nowrap}
+.sub{font-size:13px;color:var(--ink2);margin:0}
+.src{font-size:12px;color:var(--muted);margin:10px 0 0}
+.hero-row{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.spark{display:block}
+.up{color:var(--accent-ink)}
+.dn{color:var(--ink2)}
+
+/* sections */
+section{padding-top:26px}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:8px}
+.sh h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.sh p{margin:0;font-size:13px;color:var(--ink2)}
+.chart{position:relative;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.4;padding:6px 8px;border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.lower{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 32px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--ink2);padding:8px 10px 8px 0;border-bottom:1.5px solid var(--rule);white-space:nowrap}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right}
+.foot{margin-top:28px;font-size:12px;color:var(--muted)}
+details{margin-top:8px;font-size:13px}
+summary{cursor:pointer;color:var(--ink2);padding:6px 0;min-height:32px}
+.dtab{position:relative;max-height:280px;overflow-x:auto;overflow-y:auto}
+
+@media (max-width:900px){
+  .band{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .hero{grid-column:1/-1;padding-right:0;border-bottom:1px solid var(--line)}
+  .kpi:nth-child(2){padding-left:0;border-left:0}
+  .lower{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .wrap{padding:20px 16px 40px}
+  .band{grid-template-columns:minmax(0,1fr)}
+  .kpi+.kpi{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .hero{border-bottom:0}
+  .hero .val{font-size:52px}
+  th,td{padding-right:6px}
+}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+
+/* 가상 데이터 표시와 DATA 오류 */
+.vbar{margin:0 0 16px;padding:10px 14px;background:#fff3c4;color:#3d2b00;border:2px solid #8a6100;font-size:14px;line-height:1.5;font-weight:700}
+.dataerr{margin:0 0 16px;padding:10px 14px;background:#fff;color:#a3261c;border:2px solid #a3261c;font-size:14px;font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="vbar virtual">가상 데이터 · 이 화면의 숫자는 모두 지어낸 값입니다. 실제 통계나 가격이 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <header class="top">
+    <h1>소매판매·소비심리 대시보드</h1>
+    <div class="meta">소매판매 <b class="nw" id="mRetail"></b> · 소비심리 <b class="nw" id="mCcsi"></b> 기준</div>
+  </header>
+
+  <div class="band">
+    <div class="kpi hero">
+      <p class="lbl">소매판매액지수 · 전년동월비 (불변)</p>
+      <div class="hero-row">
+        <div>
+          <div class="val tnum" id="kRetail"></div>
+          <p class="sub tnum" id="kRetailSub"></p>
+        </div>
+        <svg class="spark" id="sparkRetail" width="168" height="56" role="img" aria-label="월별 전년동월비 막대"></svg>
+      </div>
+    </div>
+    <div class="kpi">
+      <p class="lbl">소비자심리지수 (CCSI)</p>
+      <div class="val2 tnum" id="kCcsi"></div>
+      <p class="sub tnum" id="kCcsiSub"></p>
+    </div>
+    <div class="kpi">
+      <p class="lbl">온라인쇼핑 거래액</p>
+      <div class="val2 tnum" id="kOnline"></div>
+      <p class="sub tnum" id="kOnlineSub"></p>
+      <svg class="spark" id="sparkOnline" width="168" height="34" role="img" aria-label="온라인쇼핑 거래액 추이"></svg>
+    </div>
+  </div>
+
+  <section>
+    <div class="sh">
+      <h2 id="ccsiTitle"></h2>
+      <p id="ccsiSpan"></p>
+    </div>
+    <div class="chart" id="ccsiBox">
+      <svg id="ccsi" role="img" aria-labelledby="ccsiTitle"></svg>
+      <div class="tip" id="ccsiTip"></div>
+    </div>
+    <details>
+      <summary>CCSI 월별 수치 표 보기</summary>
+      <div class="dtab" tabindex="0" role="region" aria-label="CCSI 월별 수치"><table class="tnum"><thead><tr><th>월</th><th class="num">CCSI</th><th class="num">전월 대비</th></tr></thead><tbody id="ccsiRows"></tbody></table></div>
+    </details>
+  </section>
+
+  <div class="lower">
+    <section>
+      <div class="sh">
+        <h2>품목군별 판매 증감</h2>
+        <p id="catMonth"></p>
+      </div>
+      <div class="chart" id="catBox">
+        <svg id="cat" role="img" aria-label="품목군별 전년동월비 막대 비교"></svg>
+        <div class="tip" id="catTip"></div>
+      </div>
+      <p class="src" id="catNote"></p>
+    </section>
+
+    <section>
+      <div class="sh"><h2 id="srcH">참고할 기관</h2><p>실데이터를 넣을 때</p></div>
+      <div class="tblbox" tabindex="0" role="region" aria-labelledby="srcH"><table>
+        <thead><tr><th>지표</th><th>기준 월</th><th>기관</th></tr></thead>
+        <tbody id="srcRows"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <p class="foot">전년동월비는 지수와 거래액으로 화면에서 계산합니다. 품목군 기여는 전년 같은 달 구성비 × 전년동월비입니다. 소매판매와 소비심리는 공표 시점이 달라 기준 월이 다를 수 있습니다.</p>
+</div>
+
+<script id="core">
+// 이 블록만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+// virtual    : 지어낸 값이면 true. 실제 값을 넣었으면 false (화면의 "가상 데이터" 표시가 사라진다)
+// retail     : 소매판매액지수(불변). first 첫 달 "YYYY-MM", idx 월별 지수(연속 13개월 이상, 그래프는 마지막 12개월의 전년동월비)
+// categories : retail 마지막 달의 품목군별 전년동월비 yoy(%)와 전년 같은 달 판매액 구성비 weight(합계 1)
+// ccsi       : 소비자심리지수. first 첫 달, values 월별 값(연속 2개월 이상), base 기준선 100의 뜻
+// online     : 온라인쇼핑 거래액. first 첫 달, unit 단위, values 월별 값(연속 13개월 이상)
+const DATA = {
+  virtual: true,
+  retail: { first: "2024-11", source: "통계청", base: "가상 기준시점=100",
+    idx: [100,100,100,100,100,100,100,100,100,100,100,100, 98,99,100,101,102,103,102,101,100,99,102,104] },
+  categories: [
+    { name: "내구재", note: "승용차·가전", yoy: -4, weight: 0.25 },
+    { name: "준내구재", note: "의복·신발", yoy: 8, weight: 0.25 },
+    { name: "비내구재", note: "음식료·의약품", yoy: 6, weight: 0.5 }
+  ],
+  ccsi: { first: "2024-12", source: "한국은행", base: "100 = 장기평균",
+    values: [90,92,94,96,98,100,102,104,106,108,110,108,106,104,102,100,98,96,94,96,98,102,104,105] },
+  online: { first: "2025-10", source: "통계청", unit: "조원", values: [10,11,12,13,12,11,10,11,12,13,14,13,12] }
+};
+// DATA 끝
+function rd(v, d){ var p = Math.pow(10, d), a = Math.round(Math.abs(v) * p + 1e-7) / p; return v < 0 && a > 0 ? -a : a; }
+function round1(v){ return rd(v, 1); }
+function yoyPct(cur, prev){ return (cur / prev - 1) * 100; }
+function signed(v, unit){ // 진짜 마이너스 기호, 0은 부호 없음
+  var r = round1(v); if (r === 0) return "0.0" + (unit || "");
+  return (r > 0 ? "+" : "\u2212") + Math.abs(r).toFixed(1) + (unit || "");
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
+function contributions(cats){ return cats.map(function(c){ return { name: c.name, pp: c.yoy * c.weight }; }); }
+function weightedTotal(cats){ return contributions(cats).reduce(function(s, c){ return s + c.pp; }, 0); }
+function monthsFrom(first, n){
+  var out = [], y = Number(first.slice(0, 4)), m = Number(first.slice(5));
+  for (var i = 0; i < n; i++){ out.push(y + "." + (m < 10 ? "0" : "") + m); m++; if (m > 12){ m = 1; y++; } }
+  return out;
+}
+function niceStep(range, count){ var raw = range / count, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function niceRange(min, max, step){ return [Math.floor(min / step + 1e-9) * step, Math.ceil(max / step - 1e-9) * step]; }
+function ticks(lo, hi, step){ var t = []; for (var v = lo; v <= hi + 1e-9; v += step) t.push(Math.round(v * 100) / 100); return t; }
+/* 마지막 달부터 거꾸로, 기준보다 큰(dir 1) 또는 작은(dir -1) 달이 몇 달 이어졌나. 기준과 같으면 끊긴다 */
+function runLength(vals, base, dir){ var n = 0; for (var i = vals.length - 1; i >= 0 && (vals[i] - base) * dir > 0; i--) n++; return n; }
+function nums(a,len,min){return Array.isArray(a)&&a.length===len&&a.every(function(v){return typeof v==="number"&&isFinite(v)&&v>=min;});}
+function showDataError(msg){var e=document.getElementById("dataErr");e.hidden=false;e.textContent="DATA를 확인하세요. "+msg+" 고칠 때까지 계산하지 않습니다.";}
+if(DATA.virtual===false)document.querySelectorAll(".virtual").forEach(function(e){e.hidden=true;});
+function checkData(){
+  var ym = /^\d{4}-(0[1-9]|1[0-2])$/, w = 0, i;
+  if (![DATA.retail, DATA.ccsi, DATA.online].every(function(s){ return ym.test(s.first); })) return "first는 2024-11처럼 적어야 합니다.";
+  if (DATA.retail.idx.length < 13 || !nums(DATA.retail.idx, DATA.retail.idx.length, 0.0001)) return "retail.idx는 0보다 큰 숫자 13개 이상이어야 합니다.";
+  if (DATA.online.values.length < 13 || !nums(DATA.online.values, DATA.online.values.length, 0.0001)) return "online.values는 0보다 큰 숫자 13개 이상이어야 합니다.";
+  if (DATA.ccsi.values.length < 2 || !nums(DATA.ccsi.values, DATA.ccsi.values.length, 0)) return "ccsi.values는 숫자 2개 이상이어야 합니다.";
+  for (i = 0; i < DATA.categories.length; i++){ if (!nums([DATA.categories[i].yoy], 1, -100) || !nums([DATA.categories[i].weight], 1, 0)) return "categories의 yoy와 weight는 숫자여야 합니다."; w += DATA.categories[i].weight; }
+  if (Math.abs(w - 1) > 0.001) return "categories의 weight 합이 1이 아닙니다(지금 " + rd(w, 3) + ").";
+  return "";
+}
+</script>
+
+<script id="render">
+(function(){
+  var dataError = checkData();
+  if (dataError){ showDataError(dataError); return; }
+  var NS = "http://www.w3.org/2000/svg";
+  var css = getComputedStyle(document.documentElement);
+  var C = { ink: css.getPropertyValue("--ink").trim(), ink2: css.getPropertyValue("--ink2").trim(), muted: css.getPropertyValue("--muted").trim(),
+    line: css.getPropertyValue("--line").trim(), rule: css.getPropertyValue("--rule").trim(), accent: css.getPropertyValue("--accent").trim(),
+    neg: css.getPropertyValue("--neg").trim(), paper: css.getPropertyValue("--paper").trim() };
+  function el(tag, attrs, parent, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function $(id){ return document.getElementById(id); }
+  var R = DATA.retail, O = DATA.online, CC = DATA.ccsi;
+  var rm = monthsFrom(R.first, R.idx.length), om = monthsFrom(O.first, O.values.length), RL = R.idx.length - 1;
+  var ry = []; for (var q = Math.max(12, RL - 11); q <= RL; q++) ry.push(yoyPct(R.idx[q], R.idx[q - 12])); // 최근 12개월 전년동월비
+  $("mRetail").textContent = rm[RL];
+
+  // ---- KPI: 소매판매 ----
+  var retailLast = ry[ry.length - 1];
+  $("kRetail").innerHTML = signed(retailLast) + "<small>%</small>";
+  $("kRetailSub").innerHTML = '<span class="nw">지수 ' + R.idx[RL].toFixed(1) + '</span> · <span class="nw">전년 동월 ' + R.idx[RL - 12].toFixed(1) + '</span>' +
+    (ry.length > 1 ? ' · <span class="nw">지난달(' + rm[RL - 1] + ') ' + signed(ry[ry.length - 2], "%") + '</span>' : "");
+  (function spark(){
+    var s = $("sparkRetail"), w = 168, h = 56, n = ry.length, bw = w / n, mid = h / 2, k = (h / 2 - 4) / Math.max(1, Math.max.apply(null, ry.map(Math.abs)));
+    el("line", { x1: 0, x2: w, y1: mid, y2: mid, stroke: C.ink2, "stroke-width": 1 }, s);
+    ry.forEach(function(v, i){
+      var bh = Math.max(1, Math.abs(v) * k), last = i === n - 1;
+      el("rect", { x: i * bw + 1.5, y: v >= 0 ? mid - bh : mid, width: bw - 3, height: bh, rx: 1.5,
+        fill: v >= 0 ? C.accent : C.neg, opacity: last ? 1 : 0.55 }, s, null);
+    });
+    el("title", {}, s, rm[RL - ry.length + 1] + "–" + rm[RL] + " 전년동월비, 마지막 막대 " + signed(retailLast, "%"));
+  })();
+
+  // ---- KPI: CCSI ----
+  var cv = CC.values, cLast = cv[cv.length - 1], cPrev = cv[cv.length - 2];
+  $("kCcsi").textContent = cLast.toFixed(1);
+  $("kCcsiSub").innerHTML = '<span class="nw">기준선 100 대비 ' + signed(cLast - 100) + 'p</span> · <span class="nw">전월 ' + signed(cLast - cPrev) + 'p</span>';
+  $("mCcsi").textContent = monthsFrom(CC.first, cv.length)[cv.length - 1];
+
+  // ---- KPI: 온라인 ----
+  var oLast = O.values[O.values.length - 1];
+  $("kOnline").innerHTML = oLast.toFixed(1) + '<span style="font-size:18px;font-weight:600"> ' + esc(O.unit) + '</span>';
+  $("kOnlineSub").innerHTML = '<span class="nw">전년동월비 ' + signed(yoyPct(oLast, O.values[O.values.length - 13]), "%") + '</span> · <span class="nw">' + om[om.length - 1] + '</span>' + (O.values.slice(-12, -1).every(function(v){ return v < oLast; }) ? ' · <span class="nw">최근 12개월 중 최고</span>' : "");
+  (function(){
+    var s = $("sparkOnline"), w = 168, h = 34, v = O.values, lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+    var pts = v.map(function(x, i){ return (i * (w - 6) / (v.length - 1)).toFixed(1) + "," + (h - 3 - (x - lo) / ((hi - lo) || 1) * (h - 6)).toFixed(1); });
+    el("polyline", { points: pts.join(" "), fill: "none", stroke: C.accent, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+  })();
+
+  // ---- CCSI 선 차트 ----
+  var months = monthsFrom(CC.first, cv.length);
+  var above = runLength(cv, 100, 1), below = runLength(cv, 100, -1);
+  $("ccsiTitle").textContent = "소비자심리지수, " + (above ? above + "개월째 100 위" : below ? below + "개월째 100 아래" : "기준선 100과 같음") + " · " + months[cv.length - 1] + " " + cLast.toFixed(1);
+  $("ccsiSpan").textContent = months[0] + "–" + months[cv.length - 1] + " · " + CC.base;
+  $("ccsiRows").innerHTML = cv.map(function(v, i){
+    return "<tr><td>" + months[i] + '</td><td class="num">' + v.toFixed(1) + '</td><td class="num">' + (i ? signed(v - cv[i - 1]) : "—") + "</td></tr>";
+  }).reverse().join("");
+
+  function drawCcsi(){
+    var box = $("ccsiBox"), svg = $("ccsi"), tip = $("ccsiTip");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = Math.max(320, box.clientWidth), small = W < 560, H = small ? 260 : 340;
+    var m = { l: 34, r: small ? 46 : 58, t: 18, b: 30 };
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var mn = Math.min(100, Math.min.apply(null, cv)), mx = Math.max(100, Math.max.apply(null, cv)), st = niceStep(Math.max(mx - mn, 1), 5), rng = niceRange(mn, mx, st);
+    if (rng[0] === rng[1]) rng[1] += st;
+    var x = function(i){ return m.l + i * (W - m.l - m.r) / (cv.length - 1); };
+    var y = function(v){ return m.t + (rng[1] - v) / (rng[1] - rng[0]) * (H - m.t - m.b); };
+    // 100 위 영역 옅은 틴트
+    el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: y(100) - m.t, style: "fill:var(--tint)" }, svg);
+    ticks(rng[0], rng[1], st).forEach(function(t){
+      if (t === 100) return;
+      el("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: C.line, "stroke-width": 1 }, svg);
+      el("text", { x: m.l - 6, y: y(t) + 4, "text-anchor": "end", "font-size": 12, fill: C.muted, class: "num" }, svg, t);
+    });
+    var step = Math.max(1, Math.ceil(cv.length / (small ? 4 : 8)));
+    months.forEach(function(mo, i){
+      if (i % step !== 0) return;
+      el("text", { x: x(i), y: H - 10, "text-anchor": "middle", "font-size": 12, fill: C.muted }, svg, mo.slice(2));
+    });
+    // 기준선 100 (굵게)
+    el("line", { x1: m.l, x2: W - m.r, y1: y(100), y2: y(100), stroke: C.rule, "stroke-width": 2 }, svg);
+    el("text", { x: m.l - 6, y: y(100) + 4, "text-anchor": "end", "font-size": 12, "font-weight": 700, fill: C.ink }, svg, "100");
+    if (y(100) - m.t > 20) el("text", { x: m.l + 6, y: y(100) - 6, "font-size": 12, "font-weight": 600, fill: C.ink2 }, svg, "낙관");
+    if (H - m.b - y(100) > 20) el("text", { x: m.l + 6, y: y(100) + 15, "font-size": 12, "font-weight": 600, fill: C.ink2 }, svg, "비관");
+    // 선
+    var d = cv.map(function(v, i){ return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join(" ");
+    el("path", { d: d, fill: "none", stroke: C.accent, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    // 마지막 값 라벨만
+    var lx = x(cv.length - 1), ly = y(cLast);
+    el("text", { x: lx + 8, y: ly + 4, "font-size": 13, "font-weight": 700, fill: C.ink, class: "num" }, svg, cLast.toFixed(1));
+    // hover
+    var cross = el("line", { y1: m.t, y2: H - m.b, stroke: C.ink2, "stroke-width": 1, opacity: 0 }, svg);
+    var dot = el("circle", { r: 4, fill: C.accent, stroke: C.paper, "stroke-width": 2, opacity: 0 }, svg);
+    var hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent", tabindex: 0, "aria-label": "CCSI 월별 값 탐색" }, svg);
+    var cur = cv.length - 1;
+    function show(i){
+      cur = Math.max(0, Math.min(cv.length - 1, i));
+      var px = x(cur), py = y(cv[cur]), scale = box.clientWidth / W;
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("opacity", 1);
+      dot.setAttribute("cx", px); dot.setAttribute("cy", py); dot.setAttribute("opacity", 1);
+      tip.innerHTML = "<b>" + months[cur] + "</b> CCSI " + cv[cur].toFixed(1) + "<br>기준선 대비 " + signed(cv[cur] - 100) + "p";
+      tip.classList.add("on");
+      var tx = px * scale + 12, tw = tip.offsetWidth;
+      if (tx + tw > box.clientWidth) tx = px * scale - tw - 12;
+      tip.style.left = tx + "px"; tip.style.top = Math.max(4, py * scale - 40) + "px";
+    }
+    function hide(){ cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.classList.remove("on"); }
+    function fromEvt(e){ var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width; show(Math.round((px - m.l) / (W - m.l - m.r) * (cv.length - 1))); }
+    hit.addEventListener("pointermove", fromEvt);
+    hit.addEventListener("pointerdown", fromEvt);
+    hit.addEventListener("pointerleave", hide);
+    hit.addEventListener("blur", hide);
+    hit.addEventListener("keydown", function(e){
+      if (e.key === "ArrowLeft"){ show(cur - 1); e.preventDefault(); }
+      else if (e.key === "ArrowRight"){ show(cur + 1); e.preventDefault(); }
+      else if (e.key === "Escape") hide();
+    });
+    hit.addEventListener("focus", function(){ show(cur); });
+  }
+
+  // ---- 품목군 막대 ----
+  var cats = DATA.categories, contrib = contributions(cats), total = weightedTotal(cats);
+  $("catMonth").textContent = rm[RL] + " · 전년동월비";
+  // 품목군을 더한 값과 지수로 계산한 값이 다르면 숨기지 않고 차이를 적는다
+  $("catNote").textContent = "구성비로 더한 값 " + signed(total, "%") + ", 지수로 계산한 전체 " + signed(retailLast, "%") + (round1(total) === round1(retailLast) ? ". 두 값이 같습니다." : ". 두 값이 " + Math.abs(rd(round1(total) - round1(retailLast), 1)).toFixed(1) + "%p 다릅니다. 품목군 값이나 구성비를 확인하세요.");
+  $("srcRows").innerHTML = [["소매판매액지수 (" + R.base + ", 불변)", rm[RL], R.source], ["품목군별 소매판매액지수", rm[RL], R.source], ["온라인쇼핑 거래액", om[om.length - 1], O.source], ["소비자심리지수 (CCSI)", months[cv.length - 1], CC.source]]
+    .map(function(x){ return "<tr><td>" + esc(x[0]) + '</td><td class="nw tnum">' + x[1] + "</td><td>" + esc(x[2]) + "</td></tr>"; }).join("");
+  function drawCat(){
+    var box = $("catBox"), svg = $("cat"), tip = $("catTip");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = Math.max(300, box.clientWidth), small = W < 460;
+    var labW = small ? 78 : 118, valW = small ? 54 : 64, rowH = 54, top = 14, H = top + rowH * cats.length + 26;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var maxAbs = Math.max.apply(null, cats.map(function(c){ return Math.abs(c.yoy); }));
+    var st = niceStep(Math.max(maxAbs, 1), small ? 2 : 3), lim = Math.ceil(maxAbs / st - 1e-9) * st || st;
+    var x0 = labW, x1 = W - valW, x = function(v){ return x0 + (v + lim) / (2 * lim) * (x1 - x0); };
+    ticks(-lim, lim, st).forEach(function(t){
+      if (t === 0) return;
+      el("line", { x1: x(t), x2: x(t), y1: top - 4, y2: H - 22, stroke: C.line, "stroke-width": 1 }, svg);
+      el("text", { x: x(t), y: H - 6, "text-anchor": "middle", "font-size": 12, fill: C.muted, class: "num" }, svg, (t > 0 ? "+" : "\u2212") + Math.abs(t));
+    });
+    el("text", { x: x(0), y: H - 6, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: C.ink }, svg, "0");
+    cats.forEach(function(c, i){
+      var cy = top + i * rowH + rowH / 2, bh = 18, a = x(Math.min(0, c.yoy)), b = x(Math.max(0, c.yoy));
+      el("text", { x: 0, y: cy - 2, "font-size": 14, "font-weight": 700, fill: C.ink }, svg, c.name);
+      el("text", { x: 0, y: cy + 15, "font-size": 12, fill: C.muted }, svg, c.note);
+      el("rect", { x: a, y: cy - bh / 2, width: Math.max(2, b - a), height: bh, rx: 3, fill: c.yoy >= 0 ? C.accent : C.neg }, svg);
+      el("text", { x: W, y: cy + 5, "text-anchor": "end", "font-size": 14, "font-weight": 700, fill: C.ink, class: "num" }, svg, signed(c.yoy, "%"));
+      var hit = el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent", tabindex: 0, "aria-label": c.name + " " + signed(c.yoy, "%") }, svg);
+      function show(){
+        var sc = box.clientWidth / W;
+        tip.innerHTML = "<b>" + esc(c.name) + "</b> 전년동월비 " + signed(c.yoy, "%") + "<br>구성비 " + rd(c.weight * 100, 1) + "% · 기여 " + signed(contrib[i].pp) + "%p";
+        tip.classList.add("on");
+        tip.style.left = Math.min(box.clientWidth - tip.offsetWidth - 4, x(0) * sc) + "px";
+        tip.style.top = Math.max(0, (cy - rowH / 2) * sc - 30) + "px";
+      }
+      function hide(){ tip.classList.remove("on"); }
+      hit.addEventListener("pointerenter", show); hit.addEventListener("pointerleave", hide);
+      hit.addEventListener("focus", show); hit.addEventListener("blur", hide);
+    });
+    el("line", { x1: x(0), x2: x(0), y1: top - 6, y2: H - 20, stroke: C.rule, "stroke-width": 1.5 }, svg);
+  }
+
+  function drawAll(){ drawCcsi(); drawCat(); }
+  drawAll();
+  var t; window.addEventListener("resize", function(){ clearTimeout(t); t = setTimeout(drawAll, 120); });
+})();
+</script>
+</body>
+</html>

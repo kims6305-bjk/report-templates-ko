@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비정규직 고용형태별 비중</title>
+<style>
+:root{
+  --bg:#E6E9EC; --panel:#F2F4F6; --ink:#1E2328; --ink-2:#4C555E; --ink-3:#565e66;
+  --rule:#C9CED4; --rule-2:#D8DCE0; --accent:#A8472A; --accent-soft:#E9D3CB;
+  --seg-1:#A8472A; --seg-2:#C07A62; --seg-3:#8E959C; --seg-4:#A9AFB5; --seg-5:#5F676F; --seg-6:#C4C9CE;
+  --focus:#A8472A;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.5;word-break:keep-all}
+.num,td.n,th.n,.nw{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 48px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 24px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.meta{color:var(--ink-2);font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+.tag{border:1px solid var(--ink-3);padding:0 6px;font-size:12px;color:var(--ink-2)}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0 0}
+label.ctl{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+select,input[type=text],button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:3px;min-height:36px;padding:4px 10px}
+input[type=text]{width:92px;text-align:right;font-variant-numeric:tabular-nums}
+button{cursor:pointer}
+button:hover{border-color:var(--ink-3)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:0;margin-top:22px;border-top:1px solid var(--rule)}
+.hero{padding:22px 28px 22px 0;border-right:1px solid var(--rule)}
+.hero .lbl{font-size:13px;color:var(--ink-2)}
+.hero .big{font-size:72px;line-height:1;font-weight:700;color:var(--accent);letter-spacing:-.03em;margin:8px 0 6px}
+.hero .big small{font-size:32px;font-weight:600;margin-left:2px}
+.hero .sub{font-size:14px;color:var(--ink-2)}
+.hero dl{display:grid;grid-template-columns:auto auto;gap:6px 16px;margin:20px 0 0;font-size:14px;justify-content:start}
+.hero dt{color:var(--ink-3)}
+.hero dd{margin:0;text-align:right}
+.comp{padding:22px 0 22px 28px}
+h2{font-size:14px;margin:0 0 12px;font-weight:600;color:var(--ink)}
+h2 span{font-weight:400;color:var(--ink-3);margin-left:8px;font-size:12px}
+.bar{display:flex;height:30px;width:100%;border:1px solid var(--ink)}
+.bar div{height:100%}
+.bar div+div{border-left:1px solid var(--panel)}
+.s1{background:var(--seg-1)}.s2{background:var(--seg-2)}.s3{background:var(--seg-3)}.s4{background:var(--seg-4)}.s5{background:var(--seg-5)}.s6{background:var(--seg-6)}
+table{border-collapse:collapse;width:100%}
+.ctable{margin-top:14px}
+.ctable td,.ctable th{padding:6px 8px;border-bottom:1px solid var(--rule-2);font-size:14px;text-align:left}
+.ctable th{font-size:12px;color:var(--ink-3);font-weight:500;border-bottom:1px solid var(--rule)}
+.ctable td.n,.ctable th.n{text-align:right}
+.ctable tfoot td{border-bottom:none;border-top:1px solid var(--ink);font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:0}
+.note{font-size:12px;color:var(--ink-3);margin-top:8px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid var(--rule)}
+.trend{padding:22px 28px 22px 0;border-right:1px solid var(--rule)}
+.wage{padding:22px 0 22px 28px;min-width:0}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.ax{stroke:var(--rule);stroke-width:1}
+.axl{fill:var(--ink-3);font-size:12px}
+.ln{fill:none;stroke:var(--accent);stroke-width:2.25;stroke-linejoin:round}
+.lastlbl{fill:var(--accent);font-size:12px;font-weight:700}
+.scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wtable td,.wtable th{padding:7px 10px;border-bottom:1px solid var(--rule-2);font-size:14px;text-align:left;white-space:nowrap}
+.wtable th{font-size:12px;color:var(--ink-3);font-weight:500;border-bottom:1px solid var(--ink)}
+.wtable td.n,.wtable th.n{text-align:right}
+.wtable tr.reg td{color:var(--ink-2)}
+.gapbar{display:inline-block;height:6px;background:var(--accent);vertical-align:middle;margin-left:8px}
+footer{margin-top:24px;padding-top:12px;border-top:2px solid var(--ink);font-size:12px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 20px}
+@media (max-width:820px){
+  .grid,.lower{grid-template-columns:minmax(0,1fr)}
+  .hero,.trend{border-right:none;border-bottom:1px solid var(--rule);padding-right:0}
+  .comp,.wage{padding-left:0}
+  .hero .big{font-size:60px}
+}
+/* 가상 데이터 표시와 DATA 오류 */
+.fake{margin:0 0 20px;padding:10px 14px;border:2px solid currentColor;font-size:14px;line-height:1.5}
+.fake b{font-size:16px;margin-right:8px}
+.dataerr{margin:0 0 20px;padding:10px 14px;border:2px solid #9b2c20;color:#9b2c20;background:#fff;font-size:14px;white-space:pre-line}
+[hidden]{display:none!important}
+.fake{color:var(--accent);background:var(--panel)}
+.ferr{font-size:13px;color:#a02e1e;margin:4px 0 0}
+.ferr:empty{display:none}
+input[aria-invalid=true]{border:2px solid #a02e1e}
+.edited{font-size:13px;color:var(--accent)}
+@media (max-width:480px){.wrap{padding:20px 16px 40px}input[type=text]{width:76px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="fake"><b>가상 데이터</b>가상 국가 ‘가온국’의 지어낸 숫자입니다. 실제 고용 통계가 아닙니다.</p>
+  <p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <header class="top">
+    <h1>비정규직 고용형태별 비중</h1>
+    <div class="meta"><span class="tag">가상 데이터</span><span class="nw" id="mBasis"></span><span class="nw">단위: 만명 · 만원</span></div>
+  </header>
+  <div class="controls">
+    <label class="ctl" for="year">조사연도 <select id="year"></select></label>
+    <button type="button" id="reset">처음 값으로</button>
+    <span class="edited" id="edited"></span>
+  </div>
+
+  <section class="grid">
+    <div class="hero">
+      <div class="lbl">임금근로자 중 비정규직 비중</div>
+      <div class="big num" id="heroVal">—</div>
+      <div class="sub" id="heroSub">—</div>
+      <dl>
+        <dt>임금근로자</dt><dd class="num" id="dTotal">—</dd>
+        <dt>비정규직</dt><dd class="num" id="dNon">—</dd>
+        <dt>정규직</dt><dd class="num" id="dReg">—</dd>
+      </dl>
+      <div style="margin-top:16px">
+        <label class="ctl" for="totalIn">임금근로자 수정 <input type="text" inputmode="numeric" autocomplete="off" id="totalIn" aria-describedby="errT"> 만명</label>
+        <p class="ferr" id="errT" role="alert"></p>
+      </div>
+    </div>
+    <div class="comp">
+      <h2>비정규직 내 고용형태 구성<span id="compYear"></span></h2>
+      <div class="bar" id="bar" role="img"></div>
+      <table class="ctable">
+        <thead><tr><th>고용형태</th><th class="n">인원(만명)</th><th class="n">비중</th></tr></thead>
+        <tbody id="compBody"></tbody>
+        <tfoot><tr><td>합계</td><td class="n num" id="compSum">—</td><td class="n num" id="compPct">—</td></tr></tfoot>
+      </table>
+      <div class="note">비중은 소수 첫째 자리에서 최대잉여법으로 맞춰 합계가 100.0%입니다. 실제 조사에서는 한 사람이 여러 형태에 함께 잡힐 수 있어 형태별 합이 비정규직 수보다 클 수 있습니다. 여기서는 겹치지 않게 나눈 것으로 가정합니다.</div>
+    </div>
+  </section>
+
+  <section class="lower">
+    <div class="trend">
+      <h2>비정규직 비중 추이<span id="trendRange"></span></h2>
+      <svg id="chart" role="img"></svg>
+      <div class="note" id="trendNote"></div>
+    </div>
+    <div class="wage">
+      <h2>형태별 월평균 임금<span id="wageYear"></span></h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="형태별 월평균 임금 표">
+        <table class="wtable">
+          <thead><tr><th>구분</th><th class="n">월임금(만원)</th><th class="n">전년 대비</th><th class="n">정규직 대비</th></tr></thead>
+          <tbody id="wageBody"></tbody>
+        </table>
+      </div>
+      <div class="note">근로시간 차이를 반영하지 않은 월급 비교입니다. 짧게 일하는 형태는 그만큼 낮게 나옵니다.</div>
+    </div>
+  </section>
+
+  <footer>
+    <span>실데이터를 넣을 때 참고할 기관: 국가통계포털 KOSIS(kosis.kr) 경제활동인구조사 근로형태별 부가조사. 이 화면의 숫자는 이곳에서 가져오지 않았습니다.</span>
+    <span>수정한 값은 저장되지 않습니다. 새로고침하면 처음 값으로 돌아갑니다.</span>
+  </footer>
+</div>
+
+<script>
+/* 가상 데이터. 실데이터를 넣을 때는 이 DATA만 바꾸면 표·그래프·요약 문구가 모두 따라옵니다.
+   basis  조사 주기와 시점 설명 (이 자료는 한 해 한 번)
+   types  고용형태 이름 6개까지(막대 색이 6개). 서로 겹치지 않게 나눈 형태
+   rows   연도순·빠짐없이 [연도, 임금근로자(만명), [형태별 인원(만명)], 정규직 월평균 임금(만원), [형태별 월평균 임금(만원)]]
+   비정규직 합계, 정규직 수, 비중은 넣지 않습니다. 화면이 계산합니다. */
+const DATA = {
+  basis: "해마다 한 번, 8월",
+  types: ["기간제","반복갱신·기대불가","시간제","파견·용역","특수형태근로","일일·가정내"],
+  rows: [
+    [2019,450,[47,18,36,19,13,9],300,[180,160,85,165,195,122]],
+    [2020,450,[48,18,38,19,13,9],305,[184,163,88,168,196,124]],
+    [2021,460,[54,19,42,19,13,9],312,[188,167,91,172,200,127]],
+    [2022,470,[55,19,44,19,14,9],320,[194,171,95,176,205,131]],
+    [2023,480,[56,19,46,20,14,10],330,[200,175,98,181,211,135]],
+    [2024,490,[58,20,48,20,14,10],340,[205,178,102,186,216,138]],
+    [2025,500,[60,20,50,20,15,10],350,[210,180,105,190,220,140]]
+  ]
+};
+// DATA 끝
+
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+var TYPES=DATA.types;
+
+function problems(){
+  var e=[],ok=function(v){return typeof v==="number"&&isFinite(v)&&v>=0;};
+  if(!DATA.rows.length)e.push("rows가 비어 있습니다.");
+  if(TYPES.length>6)e.push("고용형태는 6개까지만 구분해 그릴 수 있습니다.");
+  DATA.rows.forEach(function(r,i){
+    if(i&&r[0]!==DATA.rows[i-1][0]+1)e.push(DATA.rows[i-1][0]+"년 다음에 "+r[0]+"년이 왔습니다. 연도를 빠짐없이 넣어 주세요.");
+    if(r[2].length!==TYPES.length||r[4].length!==TYPES.length)e.push(r[0]+"년: 형태 개수가 types와 다릅니다.");
+    if(!r[2].concat(r[4],r[1],r[3]).every(ok)||!(r[1]>0))e.push(r[0]+"년: 0 이상의 숫자가 아닌 값이 있거나 임금근로자가 0입니다.");
+    else if(sum(r[2])>r[1])e.push(r[0]+"년: 비정규직 합계가 임금근로자보다 많습니다.");
+  });
+  return e;
+}
+var bad=problems();
+if(bad.length){$("dataErr").hidden=false;$("dataErr").textContent="DATA를 확인해 주세요. 결과를 그리지 않았습니다.\n"+bad.join("\n");return;}
+
+/* 0.1% 단위 최대잉여법. 합이 0이면 null */
+function shares(values){
+  var t=sum(values);if(!(t>0))return values.map(function(){return null;});
+  var raw=values.map(function(v){return v*1000/t;}),fl=raw.map(Math.floor),left=1000-sum(fl);
+  raw.map(function(r,i){return [r-fl[i],i];}).sort(function(a,b){return b[0]-a[0]||a[1]-b[1];}).slice(0,left).forEach(function(x){fl[x[1]]++;});
+  return fl;
+}
+function ratio(a,b){return b>0?Math.round(a/b*1000):null;} // 0.1% 단위 정수
+function pct(s){return s===null?"—":(s/10).toFixed(1)+"%";}
+function signed(d,unit){return d===null?"—":d===0?"±0.0"+unit:(d>0?"▲ ":"▼ ")+(Math.abs(d)/10).toFixed(1)+unit;}
+function change(cur,prev){return prev>0?Math.round((cur/prev-1)*1000):null;}
+function fmt(x){return x.toLocaleString("ko-KR",{maximumFractionDigits:1});}
+function share(d){return ratio(sum(d.counts),d.total);}
+
+var rows,yi;
+function init(){rows=DATA.rows.map(function(r){return {year:r[0],total:r[1],counts:r[2].slice(),reg:r[3],wage:r[4],edited:false};});yi=rows.length-1;}
+init();
+rows.forEach(function(r,i){var o=document.createElement("option");o.value=i;o.textContent=r.year+"년";$("year").appendChild(o);});
+$("mBasis").textContent="조사 주기: "+DATA.basis;
+$("compBody").innerHTML=TYPES.map(function(t,i){
+  return '<tr><td><span class="sw s'+(i+1)+'"></span>'+esc(t)+'<p class="ferr" id="errC'+i+'" role="alert"></p></td><td class="n"><input type="text" inputmode="numeric" autocomplete="off" id="c'+i+'" aria-label="'+esc(t)+' 인원(만명)" aria-describedby="errC'+i+'"></td><td class="n num" id="p'+i+'">—</td></tr>';
+}).join("");
+
+/* 숫자 전체가 맞을 때만 받는다. 음수·"1만2천"·"2,300"·빈칸을 고쳐 쓰지 않고 이유를 알린다. */
+function read(text){
+  var t=String(text).trim();
+  if(t==="")return {err:"빈칸입니다."};
+  if(/^-\d+(\.\d+)?$/.test(t))return {err:"음수는 넣을 수 없습니다."};
+  if(!/^\d+(\.\d+)?$/.test(t))return {err:"숫자만 넣어 주세요(쉼표·단위 없이)."};
+  if(!/^\d{1,6}(\.\d)?$/.test(t))return {err:"여섯 자리 이하, 소수 첫째 자리까지만 넣어 주세요."};
+  return {v:Number(t)};
+}
+function bind(input,err,get,set){
+  $(input).addEventListener("input",function(){
+    var r=read($(input).value),d=rows[yi],old=get(d);
+    if(!r.err){
+      set(d,r.v);
+      if(!(d.total>0))r.err="임금근로자는 0보다 커야 합니다.";
+      else if(sum(d.counts)>d.total+1e-9)r.err="비정규직 합계("+fmt(sum(d.counts))+"만명)가 임금근로자("+fmt(d.total)+"만명)보다 많아집니다.";
+      if(r.err)set(d,old);
+    }
+    $(input).setAttribute("aria-invalid",r.err?"true":"false");
+    $(err).textContent=r.err?r.err+" 결과는 직전 정상 값 "+fmt(old)+"만명으로 계산한 것입니다.":"";
+    if(!r.err){d.edited=true;render();}
+  });
+}
+bind("totalIn","errT",function(d){return d.total;},function(d,v){d.total=v;});
+TYPES.forEach(function(_,i){bind("c"+i,"errC"+i,function(d){return d.counts[i];},function(d,v){d.counts[i]=v;});});
+function fill(){
+  var d=rows[yi];
+  [["totalIn","errT",d.total]].concat(TYPES.map(function(_,i){return ["c"+i,"errC"+i,d.counts[i]];})).forEach(function(x){$(x[0]).value=x[2];$(x[0]).setAttribute("aria-invalid","false");$(x[1]).textContent="";});
+}
+
+function render(){
+  var d=rows[yi],prev=yi>0?rows[yi-1]:null,y=d.year,s=share(d),ps=prev?share(prev):null,non=sum(d.counts),p=shares(d.counts);
+  $("year").value=String(yi);
+  var ed=rows.filter(function(r){return r.edited;}).map(function(r){return r.year+"년";});
+  $("edited").textContent=ed.length?"직접 수정한 연도: "+ed.join(", "):"";
+  $("heroVal").innerHTML=(s/10).toFixed(1)+"<small>%</small>";
+  $("heroSub").textContent=prev?y+"년 · 전년 "+pct(ps)+" 대비 "+signed(s-ps,"%p"):y+"년 · 전년 자료 없음";
+  $("dTotal").textContent=fmt(d.total)+"만명";$("dNon").textContent=fmt(non)+"만명";$("dReg").textContent=fmt(d.total-non)+"만명";
+  $("compYear").textContent=$("wageYear").textContent=y+"년";
+  $("bar").innerHTML=d.counts.map(function(c,i){return c>0?'<div class="s'+(i+1)+'" style="width:'+(c/non*100)+'%"></div>':"";}).join("");
+  $("bar").setAttribute("aria-label",TYPES.map(function(t,i){return t+" "+pct(p[i]);}).join(", "));
+  TYPES.forEach(function(_,i){$("p"+i).textContent=pct(p[i]);});
+  $("compSum").textContent=fmt(non);$("compPct").textContent=p[0]===null?"—":pct(sum(p));
+  drawChart();drawWage(d,prev);
+}
+function boxW(e){return e.getBoundingClientRect?Math.floor(e.getBoundingClientRect().width):0;} // svg의 clientWidth는 브라우저마다 달라 쓰지 않는다
+function drawChart(){
+  var svg=$("chart"),v=rows.slice(0,yi+1).map(share),n=v.length,N=rows.length; // 0.1% 단위
+  var W=Math.max(280,boxW(svg)||520),H=230,L=48,R=56,T=14,B=28;
+  var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);
+  if(hi-lo<10){lo=Math.max(0,lo-5);hi+=5;}
+  var st=[5,10,20,50,100,200].filter(function(s){return (hi-lo)/s<=5;})[0];
+  lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  var x=function(i){return N===1?L+(W-L-R)/2:L+(W-L-R)*i/(N-1);},yy=function(a){return T+(H-T-B)*(hi-a)/(hi-lo);},h="";
+  for(var t=lo;t<=hi;t+=st)h+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy(t)+'" y2="'+yy(t)+'"/><text class="axl" x="'+(L-6)+'" y="'+(yy(t)+4)+'" text-anchor="end">'+(t/10)+'%</text>';
+  var skip=N>1?Math.ceil(36/((W-L-R)/(N-1))):1;
+  rows.forEach(function(r,i){if((N-1-i)%skip===0)h+='<text class="axl" x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+r.year+'</text>';});
+  h+='<polyline class="ln" points="'+v.map(function(a,i){return x(i).toFixed(1)+","+yy(a).toFixed(1);}).join(" ")+'"/>';
+  h+='<text class="lastlbl" x="'+(x(n-1)+8)+'" y="'+(yy(v[n-1])+4)+'">'+pct(v[n-1])+'</text>';
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("height",H);svg.setAttribute("width","100%");
+  svg.setAttribute("aria-label","연도별 비정규직 비중 "+v.map(function(a,i){return rows[i].year+"년 "+pct(a);}).join(", "));
+  svg.innerHTML=h;
+  $("trendRange").textContent=n>1?rows[0].year+"~"+rows[yi].year+"년":rows[yi].year+"년";
+  $("trendNote").textContent="세로축은 "+(lo/10)+"%부터입니다."+(n>1?" "+rows[0].year+"년 대비 "+signed(v[n-1]-v[0],"%p")+".":"");
+}
+function drawWage(d,prev){
+  function tr(cls,name,w,pw){
+    var r=ratio(w,d.reg);
+    return '<tr'+cls+'><td>'+esc(name)+'</td><td class="n">'+fmt(w)+'</td><td class="n">'+(prev?signed(change(w,pw),"%"):"—")+'</td><td class="n">'+pct(r)+(r?'<span class="gapbar" style="width:'+Math.min(60,Math.round(r/20))+'px"></span>':'')+'</td></tr>';
+  }
+  $("wageBody").innerHTML=tr(' class="reg"',"정규직",d.reg,prev&&prev.reg)+TYPES.map(function(t,i){return tr("",t,d.wage[i],prev&&prev.wage[i]);}).join("");
+}
+$("year").addEventListener("change",function(){yi=+$("year").value;fill();render();});
+$("reset").addEventListener("click",function(){init();fill();render();});
+var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(drawChart,120);});
+fill();render();
+})();
+</script>
+</body>
+</html>

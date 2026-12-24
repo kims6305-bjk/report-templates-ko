@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도시가스 사용량과 기온 영향 추정 (가상 데이터)</title>
+<style>
+:root{color-scheme:dark;--bg:#15191b;--drum:#0c0f10;--band:#1f2527;--line:#363e41;--edge:#7b8588;--dim:#a7aeae;--ink:#ebe8e1;--mid:#c6c9c6;--flame:#ff7d33;--onflame:#1a0d05;
+--sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans);word-break:keep-all;font-variant-numeric:tabular-nums}
+.page{max-width:1320px;margin:0 auto;padding:24px 32px 40px}
+.n{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:17px;font-weight:600;line-height:1.4}
+h3{font-size:15px;font-weight:600}
+a{color:var(--ink);text-underline-offset:3px;white-space:nowrap;display:inline-block;padding:8px 0}
+:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+.sample{color:var(--mid);font-size:14px}
+.sample b{color:var(--ink);font-weight:600;border:1px solid var(--edge);padding:1px 7px;margin-right:8px;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:12px 24px;margin:16px 0 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.filters label{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:14px;white-space:nowrap}
+select{min-height:40px;font:inherit;font-size:15px;color:var(--ink);background:var(--drum);border:1px solid var(--edge);border-radius:2px;padding:0 8px;max-width:100%}
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 56px;padding:32px 0 28px}
+.cap{font-size:16px;color:var(--mid)}
+.meter{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 14px;margin:14px 0 14px}
+.drums{display:flex;gap:4px;padding:8px;background:var(--drum);border:1px solid var(--edge);border-radius:4px}
+.drums i{font-style:normal;font-weight:500;font-size:88px;line-height:1.16;width:.86em;text-align:center;background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.drums i.z{color:var(--edge)}
+.drums i.d{background:var(--flame);color:var(--onflame);margin-left:6px}
+.unit{font-size:20px;color:var(--mid);white-space:nowrap}
+.peakline{color:var(--mid)}
+.split h2{margin-bottom:12px}
+.split table td,.split table th{padding:7px 0}
+.bar{position:relative;height:12px;min-width:80px}
+.bar::before{content:"";position:absolute;left:var(--z);top:-9px;bottom:-9px;width:1px;background:var(--edge)}
+.bar span{position:absolute;top:0;height:12px;background:var(--dim)}
+.bar span.k{background:var(--flame)}
+.why{margin-top:10px;color:var(--dim);font-size:14px}
+.now{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;gap:12px 0}
+.now>div{padding:0 28px;border-left:1px solid var(--line)}
+.now>div:first-child{padding-left:0;border-left:0}
+.now dt{font-size:14px;color:var(--dim)}
+.now dd{font-size:19px;font-weight:500;line-height:1.4}
+.now small{font-size:14px;font-weight:400;color:var(--mid);margin-left:6px}
+section{margin-top:32px}
+.head{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline}
+.read{min-height:26px;margin:6px 0 4px;color:var(--mid);font-size:14px}
+.read b{color:var(--ink);font-weight:600}
+.plot{touch-action:pan-y;cursor:crosshair;min-height:560px}
+svg{display:block;width:100%}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--dim)}
+svg .t{font-size:14px;fill:var(--ink);font-weight:600}
+svg .on{fill:var(--flame);font-weight:600}
+svg .w{fill:var(--mid)}
+.g{stroke:var(--line);stroke-width:1}
+.band{fill:var(--band)}
+.chg{stroke:var(--edge);stroke-width:1;stroke-dasharray:3 3}
+.ln{fill:none;stroke:var(--dim);stroke-width:1.4;stroke-linejoin:round}
+.ln.b{stroke-dasharray:5 3}
+.ln.k{stroke:var(--flame);stroke-width:2.6}
+.ln.s{stroke:var(--ink);stroke-width:2;stroke-linejoin:miter}
+.ln.c{stroke:var(--mid);stroke-width:1.8}
+.cur{stroke:var(--ink);stroke-width:1}
+.changes{display:flex;flex-wrap:wrap;gap:4px 28px;list-style:none;font-size:14px;color:var(--mid);margin-top:8px}
+.changes b{color:var(--ink);font-weight:500}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{padding:9px 14px 9px 0;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left}
+th:last-child,td:last-child{padding-right:4px}
+thead th{color:var(--dim)}
+tfoot td,tfoot th{border-bottom:0;font-weight:600}
+tr.pick th:first-child,tr.pick .kv{color:var(--flame);font-weight:600}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px}
+.log{max-height:420px;overflow:auto;margin-top:10px;border-bottom:1px solid var(--line)}
+.log thead th{position:sticky;top:0;background:var(--bg)}
+.note{font-size:14px;color:var(--dim);margin-top:8px;max-width:76ch}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
+footer a{margin-right:20px}
+@media (min-width:901px) and (min-height:700px){.filters{position:sticky;top:0;z-index:2;background:var(--bg)}html{scroll-padding-top:72px}}
+@media (max-width:1080px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.drums i{font-size:72px}}
+@media (max-width:600px){
+.page{padding:16px 16px 32px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.filters label{flex-direction:column;align-items:stretch;gap:2px}
+.drums{gap:3px;padding:6px}.drums i{font-size:52px}
+.now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px}
+.now>div{padding:0;border:0}.now small{display:block;margin:0}
+.read{min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.virtual{margin:0 0 14px;padding:8px 12px;font-size:14px;line-height:1.5;border:2px solid var(--flame);background:var(--drum);color:var(--ink)}
+.virtual b{font-size:16px;margin-right:8px}
+.scroll,.tscroll,.tbl,.tbl-wrap,.log,.years{position:relative}
+</style>
+</head>
+<body>
+<div class="page">
+<p class="virtual" role="note"><b>가상 데이터</b>권역 이름과 사용량·단가·기온은 모두 지어낸 값이며 실제 통계나 요금이 아닙니다.</p>
+<header>
+ <div class="top">
+  <h1>도시가스 수요·요금 동향</h1>
+ </div>
+</header>
+<div class="filters" role="group" aria-label="조회 조건">
+  <label for="region">지역<select id="region"></select></label>
+  <label for="period">기간<select id="period"></select></label>
+  <label for="use">용도<select id="use"></select></label>
+  <label for="winter">겨울<select id="winter"></select></label>
+ </div>
+<main>
+ <div class="hero">
+  <div>
+   <p class="cap" id="heroCap"></p>
+   <div class="meter"><div class="drums" id="drums" aria-hidden="true"></div><span class="unit" aria-hidden="true">백만㎥</span><span class="sr" id="heroSr"></span></div>
+   <p class="peakline" id="heroSub"></p>
+  </div>
+  <div class="split">
+   <h2 id="splitHead"></h2>
+   <div id="splitBody"></div>
+   <p class="why" id="why"></p>
+   <p class="why" id="est"><b>기온 몫은 추정값입니다. 다른 원인을 놓칠 수 있으니 사람이 확인하세요.</b></p>
+  </div>
+ </div>
+ <dl class="now" id="now"></dl>
+ <section aria-labelledby="h-trend">
+  <div class="head"><h2 id="h-trend">월별 사용량, 단가, 기온</h2><span class="sample">세로 띠는 12~2월, 점선은 단가가 바뀐 달</span></div>
+  <p class="read" id="read"></p>
+  <div class="plot" id="plot" tabindex="0" role="slider" aria-label="차트에서 달 고르기"></div>
+  <h3 style="margin-top:12px" id="chgHead"></h3>
+  <ul class="changes" id="changes"></ul>
+ </section>
+ <div class="pair">
+  <section aria-labelledby="h-winter">
+   <h2 id="h-winter">겨울별 피크 달</h2>
+   <div class="scroll" tabindex="0" role="region" aria-labelledby="h-winter"><table id="winters"></table></div>
+  </section>
+  <section aria-labelledby="h-use">
+   <h2 id="h-use"></h2>
+   <div class="scroll" tabindex="0" role="region" aria-labelledby="h-use"><table id="uses"></table></div>
+   <p class="note">기온 설명력은 <span class="nm"></span>개월 사용량 변동 중 난방도일로 설명되는 비율(추정)입니다. 100%에 가까울수록 날씨를 따라 움직입니다. 비중은 합계가 100.0%가 되도록 0.1%p 단위로 나눠 맞췄습니다.</p>
+  </section>
+ </div>
+ <section aria-labelledby="h-log">
+  <h2 id="h-log"></h2>
+  <div class="log" tabindex="0" role="region" aria-labelledby="h-log"><table id="log"></table></div>
+ </section>
+</main>
+<footer>
+ <p>실데이터를 넣을 때 참고할 기관: 한국은행 경제통계시스템(ecos.bok.or.kr), 국가통계포털(kosis.kr), 기상청</p>
+ <p>기온 몫 = 난방도일 증감 × 난방도일 1당 사용량. 난방도일은 (18℃ − 월평균기온) × 일수이고 18℃를 넘는 달은 0입니다(18℃는 법정 기준이 아니라 한국가스공사 공공데이터가 쓰는 통계 관행값입니다. 15℃처럼 다른 기준온도를 쓴 자료와는 바로 견줄 수 없습니다. 2026-12-24 기준, 신고 전 원문 확인). 1당 사용량은 고른 지역·용도의 <span class="nm"></span>개월을 직선으로 맞춰 구했습니다. 나머지에는 단가뿐 아니라 경기와 가구 수 변화도 섞여 있습니다. 전체 단가와 기온은 <span id="nr"></span>개 권역의 단순평균입니다.</p>
+</footer>
+</div>
+<script>
+/* 가상 데이터. 이 부분만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+   start: 첫 달 'YYYY-12'(겨울이 쪼개지지 않게 12월에 시작하고, 개수는 12의 배수, 24개월 이상)
+   uses: [영문 id, 용도 이름] 세 가지
+   regions[]: id, name, temp 월평균 기온(℃), price[용도 id] 월별 단가(원/MJ, 소수 둘째 자리), use[용도 id] 월별 사용량(백만㎥, 소수 첫째 자리)
+   모든 배열은 첫 달부터 차례로, 개수가 같아야 한다 */
+const DATA = {
+ start:"2022-12",
+ uses:[
+  ["home","가정용"],
+  ["shop","일반용"],
+  ["ind","산업용"]
+ ],
+ regions:[
+  {
+   id:"gaon",
+   name:"가온권",
+   temp:[-1.9,-2.6,0,5.5,12.6,16.9,22.1,23.6,26.1,21.4,14.1,7.2,0.8,-1.4,2,6.3,11.7,16.4,22.2,25.4,24.2,20.8,13.3,6.5,-0.1,-2.2,-1.4,4.8,11.9,16.7,22.3,24.3,25.6,19.6,14.7,7.7,-1.6,-5.3,-1.3,5.5,11.5,17.1,21,23.8,24.6,21.5,14.2,5.6],
+   price:{
+    home:[9.2,9.2,9.2,9.2,9.2,9.73,9.73,9.73,9.73,9.73,9.73,9.73,9.73,9.73,9.73,9.73,9.73,9.73,9.73,9.73,10.35,10.35,10.35,10.35,10.35,10.35,10.35,10.35,10.35,10.35,10.35,10.35,10.98,10.98,10.98,10.98,10.98,10.98,10.98,10.98,10.98,10.98,10.98,10.8,10.8,10.8,10.8,10.8],
+    shop:[9.9,9.9,9.9,9.9,9.9,10.3,10.3,10.3,10.3,10.3,10.3,10.3,10.3,10.05,10.05,10.05,10.05,10.05,10.05,10.05,10.68,10.68,10.68,10.68,10.68,10.68,10.68,10.68,10.68,10.68,10.68,10.68,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,10.98,10.98,10.98,10.98,10.98],
+    ind:[12.4,12.4,12.4,12.4,11.45,11.45,11.45,11.45,11.45,11.45,10.6,10.6,10.6,10.6,10.6,10.6,10.05,10.05,10.05,10.05,10.05,10.05,10.05,10.65,10.65,10.65,10.65,10.65,10.65,10.3,10.3,10.3,10.3,10.3,11.23,11.23,11.23,11.23,11.23,11.23,10.65,10.65,10.65,10.65,10.65,10.65,10.65,10.65]
+   },
+   use:{
+    home:[335.4,353.6,300.9,222.6,112.4,45.1,30.3,23.7,25.3,30,92,198.3,289.3,325.9,263.1,213.9,127.6,54.3,28.7,24.9,23.9,28.7,101.1,203,320.4,329.9,301.3,240.4,118.8,47.8,30.4,24.8,22.9,29.1,77.4,188.9,316,400,301,213.1,126.3,44.5,30,23.4,23.5,29.4,88.9,205.2],
+    shop:[84.5,89.5,74,60.5,34.9,21.9,19.1,14.6,14.4,17.8,32.5,55.9,75.6,82.7,72.4,59.9,39.6,23,18.4,15.1,15,17.6,35,53.2,78.6,89.5,75.8,63.7,37.2,23.2,18.4,14.5,14.5,18.8,28.1,52.9,84,98.5,76.7,60.5,39,21.9,17.8,15.3,14.6,18.8,29.8,55.6],
+    ind:[53.2,54.2,47.6,52.7,51.2,51.9,50.5,51.9,48.6,50.2,54.7,53.2,56.8,57,52.1,55.5,54.2,55.1,52.4,54.3,51.7,52.7,55.8,54.1,57.2,57.1,51.5,55.7,52.3,54.8,52.1,53.6,51.7,51.7,52.5,52.1,55.4,57.1,50.3,54.1,52.8,53.7,51.7,53.7,50.9,52.1,53.7,53.4]
+   }
+  },
+  {
+   id:"narae",
+   name:"나래권",
+   temp:[-2.2,-3.2,-0.3,4.9,12.3,15.9,21.2,23.2,25.2,20.9,13.6,6.7,0.5,-1.8,1.2,5.6,11,16.2,21.7,24.7,23.5,20.1,12.9,5.9,-0.6,-2.5,-1.8,4.1,11.4,15.7,21.7,23.6,24.8,19,14.1,6.9,-1.8,-6,-1.7,5,10.6,16.7,20.5,23.2,24,20.7,13.4,5.2],
+   price:{
+    home:[9.38,9.38,9.38,9.38,9.38,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,10.53,10.53,10.53,10.53,10.53,10.53,10.53,10.53,10.53,10.53,10.53,10.53,11.15,11.15,11.15,11.15,11.15,11.15,11.15,11.15,11.15,11.15,11.15,10.98,10.98,10.98,10.98,10.98],
+    shop:[10.08,10.08,10.08,10.08,10.08,10.48,10.48,10.48,10.48,10.48,10.48,10.48,10.48,10.23,10.23,10.23,10.23,10.23,10.23,10.23,10.85,10.85,10.85,10.85,10.85,10.85,10.85,10.85,10.85,10.85,10.85,10.85,11.38,11.38,11.38,11.38,11.38,11.38,11.38,11.38,11.38,11.38,11.38,11.15,11.15,11.15,11.15,11.15],
+    ind:[12.58,12.58,12.58,12.58,11.63,11.63,11.63,11.63,11.63,11.63,10.78,10.78,10.78,10.78,10.78,10.78,10.23,10.23,10.23,10.23,10.23,10.23,10.23,10.83,10.83,10.83,10.83,10.83,10.83,10.48,10.48,10.48,10.48,10.48,11.4,11.4,11.4,11.4,11.4,11.4,10.83,10.83,10.83,10.83,10.83,10.83,10.83,10.83]
+   },
+   use:{
+    home:[107.6,109.9,91.9,74,35.9,19.3,8.7,7.1,6.9,8.4,30.3,60.3,90.8,101.9,80.8,70.2,42.7,16.5,8.2,6.9,6.7,8.6,31.7,63.3,93,109.8,92.9,71.5,39,19,8.5,6.8,7.1,8,27.4,56.9,104.5,119.7,88.2,70.9,40.3,13.9,8.3,7,6.6,8,31.1,67.1],
+    shop:[27.9,27.8,23,19.6,11.3,7.6,5.5,4.4,4.3,5.5,9.8,17.8,23.7,26.8,23.3,19.6,12.3,7.7,5.6,4.7,4.5,5.3,10.6,17.3,24.9,26.4,25.5,19.4,12.2,7.6,5.7,4.6,4.3,5.3,9.4,16.3,25.4,31.9,23.7,19.8,13.4,6.8,5.4,4.3,4.5,5.2,10.3,17.8],
+    ind:[38.6,39.1,34.6,37.9,36.9,37.8,35.8,37.6,35.2,35.8,39.2,38.6,41.2,41,37.9,39.9,38.9,39.1,37.9,38.9,37.7,38.2,39.6,38.6,41.2,41.2,37,39.9,37.7,39.6,37.5,39.4,37.3,37.5,37.9,37.5,40.8,41.1,36.5,39.1,38.1,38.9,37.3,38.7,36.4,37.4,39.4,38.5]
+   }
+  },
+  {
+   id:"dasom",
+   name:"다솜권",
+   temp:[1.3,0.6,3.1,9,15.7,19.9,25.1,27,29.2,24.3,17.5,10.2,4.2,1.7,5,9.5,14.7,19.7,25.8,28.3,27.4,23.6,16.6,9.6,3.2,1.3,1.9,8,15.1,19.4,25,27.5,28.5,23.1,17.6,10.5,1.5,-2.2,1.6,8.9,14.7,20,24,26.7,27.8,24.7,16.9,9],
+   price:{
+    home:[9.26,9.26,9.26,9.26,9.26,9.79,9.79,9.79,9.79,9.79,9.79,9.79,9.79,9.79,9.79,9.79,9.79,9.79,9.79,9.79,10.41,10.41,10.41,10.41,10.41,10.41,10.41,10.41,10.41,10.41,10.41,10.41,11.04,11.04,11.04,11.04,11.04,11.04,11.04,11.04,11.04,11.04,11.04,10.86,10.86,10.86,10.86,10.86],
+    shop:[9.96,9.96,9.96,9.96,9.96,10.36,10.36,10.36,10.36,10.36,10.36,10.36,10.36,10.11,10.11,10.11,10.11,10.11,10.11,10.11,10.74,10.74,10.74,10.74,10.74,10.74,10.74,10.74,10.74,10.74,10.74,10.74,11.26,11.26,11.26,11.26,11.26,11.26,11.26,11.26,11.26,11.26,11.26,11.04,11.04,11.04,11.04,11.04],
+    ind:[12.46,12.46,12.46,12.46,11.51,11.51,11.51,11.51,11.51,11.51,10.66,10.66,10.66,10.66,10.66,10.66,10.11,10.11,10.11,10.11,10.11,10.11,10.11,10.71,10.71,10.71,10.71,10.71,10.71,10.36,10.36,10.36,10.36,10.36,11.29,11.29,11.29,11.29,11.29,11.29,10.71,10.71,10.71,10.71,10.71,10.71,10.71,10.71]
+   },
+   use:{
+    home:[129.9,128.6,103.6,71.8,28.5,12.5,13,11.1,10.9,12.8,16,63.5,102.5,125.7,90.8,72.3,35.6,12.9,13.1,10.2,10.7,12.5,21.9,69.5,111.6,127.2,110.1,82,32.8,13.5,13.3,11,10.7,13,15.9,58.2,117.7,144.7,112.6,74.3,34,12.7,12.4,10.2,10.4,12.9,19.1,71.6],
+    shop:[31.1,32.5,28.1,20.5,11.5,7.9,8.6,6.5,6.6,8.4,8.7,19.2,28.2,29.9,24.1,20.5,12.3,8.5,7.9,7,6.5,8,10.3,20,27.5,30.6,29.1,22.6,12.1,8.2,8.2,6.5,6.5,8.3,8.7,17.3,29.4,36.3,27.2,19.5,12.2,8.4,8.3,6.8,6.9,8.2,9.3,20.8],
+    ind:[84.8,85.5,76.7,83,80.2,83.6,80.7,83.5,77.7,79.2,85.3,84.6,90.7,90.9,83.6,88.9,85.2,87.5,84.6,87.4,83.7,83.8,87.9,85.6,88.9,90.9,81.9,88.9,82.5,87.1,82.8,85.8,81.5,83.3,82.7,82.9,87.9,90.2,79,86.4,83,85.7,82.3,85.3,80.6,81.9,86,85.3]
+   }
+  },
+  {
+   id:"raon",
+   name:"라온권",
+   temp:[0.8,-0.1,2.7,8,15,19.2,24.3,25.9,28.2,23.6,16.8,9.5,3.3,0.9,4.6,8.7,13.9,19.1,24.7,27.7,26.9,23.3,15.7,8.6,2.1,0.2,1.2,7.3,14.5,18.9,24.7,26.7,27.9,21.9,17.1,9.8,0.8,-3.3,1.3,7.8,13.8,19.7,23.3,26.3,27,24.1,16.2,8.4],
+   price:{
+    home:[9.34,9.34,9.34,9.34,9.34,9.87,9.87,9.87,9.87,9.87,9.87,9.87,9.87,9.87,9.87,9.87,9.87,9.87,9.87,9.87,10.49,10.49,10.49,10.49,10.49,10.49,10.49,10.49,10.49,10.49,10.49,10.49,11.12,11.12,11.12,11.12,11.12,11.12,11.12,11.12,11.12,11.12,11.12,10.94,10.94,10.94,10.94,10.94],
+    shop:[10.04,10.04,10.04,10.04,10.04,10.44,10.44,10.44,10.44,10.44,10.44,10.44,10.44,10.19,10.19,10.19,10.19,10.19,10.19,10.19,10.82,10.82,10.82,10.82,10.82,10.82,10.82,10.82,10.82,10.82,10.82,10.82,11.34,11.34,11.34,11.34,11.34,11.34,11.34,11.34,11.34,11.34,11.34,11.12,11.12,11.12,11.12,11.12],
+    ind:[12.54,12.54,12.54,12.54,11.59,11.59,11.59,11.59,11.59,11.59,10.74,10.74,10.74,10.74,10.74,10.74,10.19,10.19,10.19,10.19,10.19,10.19,10.19,10.79,10.79,10.79,10.79,10.79,10.79,10.44,10.44,10.44,10.44,10.44,11.37,11.37,11.37,11.37,11.37,11.37,10.79,10.79,10.79,10.79,10.79,10.79,10.79,10.79]
+   },
+   use:{
+    home:[58.6,59.5,48.4,34.9,14.5,5.4,5.5,4.4,4.3,5.2,8.6,28.4,46.7,54.1,43.3,32.9,17.2,5.4,5.4,4.5,4.4,5.4,12.4,32.2,49.6,59,48.2,37.6,15.5,5.2,5.1,4.4,4.3,5.2,7.5,28.9,55,65.6,47.1,34,16.9,5.3,5.2,4.2,4.2,5.2,10.2,31.8],
+    shop:[15.3,15.5,12.6,10.5,5.5,3.5,3.3,2.9,2.7,3.6,4.5,9.3,13.3,15.4,11.7,10,6.4,3.6,3.5,2.9,2.7,3.4,5,9.9,14,15.8,14.3,10.5,6,3.5,3.6,2.8,2.9,3.3,3.9,8.5,14.9,18.2,13.2,10.1,6.2,3.4,3.3,2.8,2.9,3.4,4.5,9.4],
+    ind:[44.6,44.9,40.3,44,42.5,43.4,42.2,43.5,41.3,42,45.2,44.7,47.8,48,43.7,46.3,45.6,46,44.4,45.6,43.4,44.2,46.5,44.6,47.4,47.9,43,46.8,44.4,45.7,44.4,45.9,43.1,44.5,43.7,43.9,47,46.9,42.2,45.9,44.4,44.6,43.3,44.5,43,43.6,44.6,44.8]
+   }
+  }
+ ]
+};
+// DATA 끝
+
+(function(){
+'use strict';
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+var USE=DATA.uses.map(function(u){return [u[0],esc(u[1])]});
+var RAW={};DATA.regions.forEach(function(r){
+ var o=RAW[r.id]={temp:r.temp.map(function(v){return Math.round(v*10)})};
+ USE.forEach(function(u){o['p_'+u[0]]=r.price[u[0]].map(function(v){return Math.round(v*100)});o['q_'+u[0]]=r.use[u[0]].map(function(v){return Math.round(v*10)})})});
+var N=DATA.regions[0].temp.length,Y0=+DATA.start.slice(0,4),M0=+DATA.start.slice(5),LW=N/12-1;
+var REG=[['all','전체']].concat(DATA.regions.map(function(r){return [r.id,esc(r.name)]}));
+var PER=[24,36,48,60].filter(function(k){return k<N}).map(function(k){return [k,'최근 '+k+'개월']}).concat([[N,'전체 '+N+'개월']]);
+var ym=[],i;for(i=0;i<N;i++){var t=Y0*12+M0-1+i;ym.push({y:Math.floor(t/12),m:t%12+1});}
+var $=function(id){return document.getElementById(id)};
+document.querySelectorAll('.nm').forEach(function(e){e.textContent=N});$('nr').textContent=DATA.regions.length;
+var S={region:'all',period:Math.min(36,N),use:USE[0][0],winter:LW,cur:null};
+/* q: 0.1백만㎥, p: 0.01원, temp: 0.1℃ 정수로 보관 */
+var D={};
+(function(){
+ var ks=Object.keys(RAW),a={};
+ Object.keys(RAW[ks[0]]).forEach(function(f){a[f]=RAW[ks[0]][f].map(function(_,j){
+  var s=ks.reduce(function(x,k){return x+RAW[k][f][j]},0);return f.charAt(0)==='q'?s:Math.round(s/ks.length)})});
+ D=Object.assign({all:a},RAW);
+})();
+var days=function(j){return new Date(ym[j].y,ym[j].m,0).getDate()};
+var hdd=function(r,j){return Math.max(0,180-D[r].temp[j])*days(j)/10};
+function fit(r,u){
+ var x=[],y=D[r]['q_'+u],j,mx=0,my=0,sxy=0,sxx=0,syy=0;
+ for(j=0;j<N;j++){x.push(hdd(r,j));mx+=x[j]/N;my+=y[j]/N;}
+ for(j=0;j<N;j++){sxy+=(x[j]-mx)*(y[j]-my);sxx+=(x[j]-mx)*(x[j]-mx);syy+=(y[j]-my)*(y[j]-my);}
+ return{k:sxx?sxy/sxx:0,r2:sxx&&syy?sxy*sxy/sxx/syy:0};
+}
+/* 표시 */
+function num(v,d){var s=Math.abs(v).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+$)/g,',');var o=s.join('.');return (v<0&&/[1-9]/.test(o)?'−':'')+o}
+function sg(v,d){var o=num(v,d);return /[1-9]/.test(o)&&v>0?'+'+o:o}
+var q=function(v){return num(v/10,1)},p=function(v){return num(v/100,2)},c=function(v){return num(v/10,1)};
+function pct(a,b){return b==null||b===0?null:(a-b)/b*100}
+function pctT(v){return v==null?'—':sg(v,1)+'%'}
+var n=function(s){return '<span class="n">'+s+'</span>'};
+var mon=function(j){return ym[j].y+'년 '+ym[j].m+'월'};
+var name=function(l,k){return l.filter(function(x){return x[0]===k})[0][1]};
+var wName=function(w){var y=function(v){return String(v%100).padStart(2,'0')};return y(Y0+w)+'/'+y(Y0+w+1)};
+function peak(r,u,w){var b=w*12,a=D[r]['q_'+u],k=b;[b+1,b+2].forEach(function(j){if(a[j]>a[k])k=j});return k}
+function parts(r,u,j){
+ if(j<12)return null;var a=D[r]['q_'+u],d=a[j]-a[j-12],t=Math.round(fit(r,u).k*(hdd(r,j)-hdd(r,j-12)))||0;
+ return{d:d,t:t,rest:d-t};
+}
+function opts(el,list,v){el.innerHTML=list.map(function(x){return '<option value="'+x[0]+'"'+(String(x[0])===String(v)?' selected':'')+'>'+x[1]+'</option>'}).join('');el.value=String(v)}
+function winters(){var o=[],w;for(w=(N-S.period)/12;w<=LW;w++)o.push(w);return o}
+
+function hero(){
+ var r=S.region,u=S.use,j=peak(r,u,S.winter),a=D[r]['q_'+u],v=a[j],T=D[r].temp,P=D[r]['p_'+u];
+ $('heroCap').innerHTML=name(REG,r)+' '+name(USE,u)+', '+n(wName(S.winter)+' 겨울')+' 피크 사용량';
+ var s=String(v).padStart(5,'0'),lead=true,F=s.length-2;
+ $('drums').innerHTML=s.split('').map(function(ch,k){if(ch!=='0'||k>=F)lead=false;return '<i'+(k===s.length-1?' class="d"':lead?' class="z"':'')+'>'+ch+'</i>'}).join('');
+ $('heroSr').textContent=q(v)+'백만㎥';
+ $('heroSub').innerHTML=n(mon(j))+', 평균기온 '+n(c(T[j])+'℃')+', 단가 '+n(p(P[j])+'원/MJ')+'. 주황 칸은 소수 첫째 자리입니다.';
+ var x=parts(r,u,j);
+ if(!x){
+  $('splitHead').textContent='전년 같은 달 자료가 없습니다';
+  $('splitBody').innerHTML='';
+  $('est').hidden=true;
+  $('why').innerHTML='자료가 '+n(mon(0))+'부터라 첫 겨울은 기온 몫을 나누지 못합니다. 위에서 다른 겨울을 고르세요.';return;
+ }
+ $('est').hidden=false;
+ var pc=pct(v,a[j-12]),dir=x.d>=0?'증가':'감소',tk=Math.abs(x.t)>=Math.abs(x.rest),lead1;
+ if(pc==null)lead1='전년 같은 달 사용량이 0이라 증감률을 낼 수 없습니다';
+ else if(Math.abs(pc)<0.5)lead1='전년 같은 달과 차이가 '+n('0.5%')+' 미만입니다';
+ else{
+  var same=x.d>0?x.t>x.rest:x.t<x.rest;tk=same;
+  lead1=(x.d>0?'증가분은 ':'감소분은 ')+(x.t===x.rest?'기온 몫과 나머지가 같습니다':same?'기온 몫이 더 큰 것으로 추정됩니다':'기온보다 단가·경기 쪽이 큰 것으로 추정됩니다');
+ }
+ $('splitHead').innerHTML=lead1;
+ var rows=[['전년 같은 달 대비',x.d,0],['기온 몫(추정)',x.t,tk],['나머지(단가 등)',x.rest,!tk]];
+ if(pc==null||Math.abs(pc)<0.5||x.t===x.rest)rows[1][2]=rows[2][2]=0;
+ var lo=Math.min(0,x.d,x.t,x.rest),hi=Math.max(0,x.d,x.t,x.rest),sp=hi-lo||1,z=-lo/sp*100;
+ $('splitBody').innerHTML='<div class="scroll" style="margin-top:0"><table><caption class="sr">'+mon(j)+' 사용량 '+dir+' 나누기, 단위 백만㎥</caption><tbody>'+rows.map(function(o){
+  var w=Math.abs(o[1])/sp*100,l=o[1]<0?z-w:z;
+  return '<tr'+(o[2]?' class="pick"':'')+'><th scope="row">'+o[0]+'</th><td style="width:40%;padding:7px 16px"><div class="bar" style="--z:'+z.toFixed(2)+'%"><span'+(o[2]?' class="k"':'')+' style="left:'+l.toFixed(2)+'%;width:'+w.toFixed(2)+'%"></span></div></td><td class="kv">'+sg(o[1]/10,1)+'백만㎥</td></tr>'}).join('')+'</tbody></table></div>';
+ $('why').innerHTML=n(mon(j-12))+'보다 기온 '+n(sg((T[j]-T[j-12])/10,1)+'℃')+', 단가 '+n(pctT(pct(P[j],P[j-12])))+', 사용량 '+n(pctT(pc));
+}
+function now(){
+ var r=S.region,u=S.use,j=N-1,a=D[r]['q_'+u],P=D[r]['p_'+u],T=D[r].temp,k=j;while(k>0&&P[k]===P[k-1])k--;
+ var it=[[mon(j)+' 사용량',q(a[j])+'백만㎥',''],
+ ['전년 동월 대비',pctT(pct(a[j],a[j-12])),sg((a[j]-a[j-12])/10,1)+'백만㎥'],
+ [name(USE,u)+' 단가',p(P[j])+'원/MJ',k>0?mon(k)+'부터':''],
+ ['평균기온',c(T[j])+'℃','전년보다 '+sg((T[j]-T[j-12])/10,1)+'℃']];
+ $('now').innerHTML=it.map(function(x){return '<div><dt class="n">'+x[0]+'</dt><dd>'+n(x[1])+(x[2]?'<small class="n">'+x[2]+'</small>':'')+'</dd></div>'}).join('');
+}
+function ticks(lo,hi,cnt){
+ var raw=(hi-lo)/cnt||1,m=Math.pow(10,Math.floor(Math.log10(raw))),s=[1,2,2.5,5,10].map(function(x){return x*m}).filter(function(x){return x>=raw-1e-9})[0];
+ var a=Math.floor(lo/s+1e-9),b=Math.ceil(hi/s-1e-9),o=[];for(;a<=b;a++)o.push(a*s||0);
+ return{v:o,d:Math.max(0,s>=1&&s%1===0?0:s*10%1<1e-9||s*10%1>1-1e-9?1:2)};
+}
+function tens(lo,hi){var a=Math.min(0,Math.floor(lo/10)),b=Math.ceil(hi/10),o=[];for(;a<=b;a++)o.push(a*10);return{v:o,d:0}}
+var G=null;
+function chart(){
+ var r=S.region,u=S.use,s=N-S.period,W=Math.max(300,Math.floor($('plot').clientWidth||1200)),L=W<520?42:52,Rr=W<520?90:96,w=(W-L-Rr)/S.period;
+ var A={t:44,h:224},B={t:316,h:88},C={t:452,h:72},H=556;
+ var X=function(j){return L+(j-s+.5)*w},E=function(j){return L+(j-s)*w},o=[];
+ var f=function(v){return v.toFixed(1)};
+ winters().forEach(function(k){
+  o.push('<rect class="band" x="'+f(E(k*12))+'" y="'+A.t+'" width="'+f(3*w)+'" height="'+(C.t+C.h-A.t)+'"/>');
+  o.push('<text class="'+(k===S.winter?'on':'w')+'" x="'+f(Math.max(E(k*12)+1.5*w,L+16))+'" y="'+(A.t-6)+'" text-anchor="middle">'+wName(k)+'</text>');
+ });
+ function axis(b,tk,un){
+  var lo=tk.v[0],hi=tk.v[tk.v.length-1],y=function(v){return b.t+b.h-(v-lo)/(hi-lo)*b.h};
+  tk.v.forEach(function(v){o.push('<line class="g" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+f(y(v))+'" y2="'+f(y(v))+'"/><text x="'+(L-6)+'" y="'+f(y(v)+4)+'" text-anchor="end">'+num(v,tk.d)+'</text>')});return y;
+ }
+ var line=function(a,y){var d='',j;for(j=s;j<N;j++)d+=(j===s?'M':'L')+f(X(j))+' '+f(y(a[j]));return d};
+ var mx=0;USE.forEach(function(k){D[r]['q_'+k[0]].slice(s).forEach(function(v){mx=Math.max(mx,v)})});
+ o.push('<text class="t" x="0" y="16">사용량 (백만㎥)</text>');
+ var ya=axis(A,ticks(0,mx/10,4)),yq=function(v){return ya(v/10)};
+ var P=D[r]['p_'+u],pp=P.slice(s),lo=Math.min.apply(0,pp)/100,hi=Math.max.apply(0,pp)/100;
+ o.push('<text class="t" x="0" y="'+(B.t-14)+'">'+name(USE,u)+' 단가 (원/MJ'+(W<520?'':', 세로축은 0에서 시작하지 않음')+')</text>');
+ var yb=axis(B,ticks(lo-.1,hi+.1,3)),yp=function(v){return yb(v/100)};
+ var T=D[r].temp;
+ o.push('<text class="t" x="0" y="'+(C.t-14)+'">평균기온 (℃)</text>');
+ var tt=T.slice(s),yc=axis(C,tens(Math.min.apply(0,tt)/10,Math.max.apply(0,tt)/10)),yt=function(v){return yc(v/10)};
+ var j;
+ for(j=s+1;j<N;j++)if(P[j]!==P[j-1]){
+  o.push('<line class="chg" data-j="'+j+'" x1="'+f(E(j))+'" x2="'+f(E(j))+'" y1="'+A.t+'" y2="'+(C.t+C.h)+'"/>');
+ }
+ var oth=0,ends=[];
+ USE.filter(function(k){return k[0]!==u}).concat(USE.filter(function(k){return k[0]===u})).forEach(function(k){
+  var a=D[r]['q_'+k[0]],on=k[0]===u;
+  o.push('<path class="ln '+(on?'k':oth++?'b':'')+'" data-u="'+k[0]+'" d="'+line(a,yq)+'"/>');
+  ends.push({y:yq(a[N-1])+4,t:k[1].slice(0,2)+' '+q(a[N-1]),on:on});
+ });
+ ends.sort(function(a,b){return a.y-b.y});
+ for(j=1;j<ends.length;j++)ends[j].y=Math.max(ends[j].y,ends[j-1].y+16);
+ var over=ends[ends.length-1].y-(A.t+A.h+4);if(over>0){ends[ends.length-1].y-=over;for(j=ends.length-2;j>=0;j--)ends[j].y=Math.min(ends[j].y,ends[j+1].y-16);}
+ ends.forEach(function(e){o.push('<text class="end '+(e.on?'on':'w')+'" x="'+(W-Rr+8)+'" y="'+f(e.y)+'">'+e.t+'</text>')});
+ var d='M'+f(E(s))+' '+f(yp(P[s]));for(j=s;j<N;j++){if(j>s&&P[j]!==P[j-1])d+='V'+f(yp(P[j]));d+='H'+f(E(j+1));}
+ o.push('<path class="ln s" id="step" d="'+d+'"/><text class="end w" x="'+(W-Rr+8)+'" y="'+f(yp(P[N-1])+4)+'">'+p(P[N-1])+'</text>');
+ o.push('<path class="ln c" d="'+line(T,yt)+'"/><text class="end w" x="'+(W-Rr+8)+'" y="'+f(yt(T[N-1])+4)+'">'+c(T[N-1])+'℃</text>');
+ for(j=s;j<N;j++)if(ym[j].m===1||ym[j].m===7&&w*6>=44)o.push('<text x="'+f(X(j))+'" y="'+(C.t+C.h+20)+'" text-anchor="middle">'+ym[j].y+'.'+ym[j].m+'</text>');
+ o.push('<line class="cur" id="cur" x1="0" x2="0" y1="'+A.t+'" y2="'+(C.t+C.h)+'" visibility="hidden"/>');
+ $('plot').innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true" focusable="false">'+o.join('')+'</svg>';
+ G={L:L,w:w,s:s,W:W,X:X};
+ cursor();
+}
+function cursor(){
+ var pl=$('plot'),r=S.region,u=S.use,j=S.cur,el=$('cur'),s=N-S.period;
+ pl.setAttribute('aria-valuemin','1');pl.setAttribute('aria-valuemax',String(S.period));
+ if(j!=null&&j<s)j=S.cur=null;
+ pl.setAttribute('aria-valuenow',String((j==null?N-1:j)-s+1));
+ if(j==null){
+  el.setAttribute('visibility','hidden');pl.setAttribute('aria-valuetext','고른 달 없음');
+  $('read').textContent='차트를 짚거나 좌우 화살표 키를 누르면 그 달의 값이 여기 나옵니다.';return;
+ }
+ var x=G.X(j).toFixed(1);el.setAttribute('x1',x);el.setAttribute('x2',x);el.setAttribute('visibility','visible');
+ var a=D[r]['q_'+u],b=pct(a[j],j<12?null:a[j-12]);
+ $('read').innerHTML='<b class="n">'+mon(j)+'</b> '+n(name(USE,u)+' '+q(a[j])+'백만㎥')+' '+n(b==null?'(전년 자료 없음)':'(전년 동월 '+pctT(b)+')')+', '+n('단가 '+p(D[r]['p_'+u][j])+'원/MJ')+', '+n('기온 '+c(D[r].temp[j])+'℃');
+ pl.setAttribute('aria-valuetext',$('read').textContent);
+}
+function tables(){
+ var r=S.region,u=S.use,s=N-S.period,P=D[r]['p_'+u],a=D[r]['q_'+u],T=D[r].temp,h=[],j;
+ for(j=N-1;j>s;j--)if(P[j]!==P[j-1])h.push('<li><b class="n">'+mon(j)+'</b> '+n(p(P[j-1])+' → '+p(P[j])+'원')+' '+n(pctT(pct(P[j],P[j-1])))+'</li>');
+ $('chgHead').textContent=name(USE,u)+' 단가가 바뀐 달 '+h.length+'번';
+ $('changes').innerHTML=h.join('');
+ $('winters').innerHTML='<caption class="sr">'+name(REG,r)+' '+name(USE,u)+' 겨울별 피크</caption><thead><tr><th scope="col">겨울</th><th scope="col">피크 달</th><th scope="col">사용량(백만㎥)</th><th scope="col">전년 피크 대비</th><th scope="col">평균기온</th><th scope="col">단가(원/MJ)</th></tr></thead><tbody>'+winters().reverse().map(function(w){
+  var k=peak(r,u,w),b=w?a[peak(r,u,w-1)]:null;
+  return '<tr'+(w===S.winter?' class="pick"':'')+'><th scope="row">'+wName(w)+(w===S.winter?'<span class="sr"> 선택됨</span>':'')+'</th><td>'+ym[k].y+'.'+ym[k].m+'</td><td class="kv">'+q(a[k])+'</td><td>'+pctT(pct(a[k],b))+'</td><td>'+c(T[k])+'℃</td><td>'+p(P[k])+'</td></tr>'}).join('')+'</tbody>';
+ var sum=function(x){return x.slice(s).reduce(function(m,v){return m+v},0)},tot=0,l=0,lp=0;
+ USE.forEach(function(k){var x=D[r]['q_'+k[0]];tot+=sum(x);l+=x[N-1];lp+=x[N-13]});
+ // 비중: 0.1% 정수로 내림한 뒤 남은 몫을 나머지가 큰 순서로 하나씩 준다
+ var us=USE.map(function(k){return sum(D[r]['q_'+k[0]])}),sh=us.map(function(v){return tot?Math.floor(v*1000/tot):0}),ord=us.map(function(_,i){return i}).sort(function(x,y){return us[y]*1000%tot-us[x]*1000%tot||x-y}),left=tot?1000-sh.reduce(function(x,y){return x+y},0):0;
+ for(var z=0;z<left;z++)sh[ord[z]]++;
+ $('h-use').innerHTML='용도별 합계, '+n(ym[s].y+'.'+ym[s].m+'~'+ym[N-1].y+'.'+ym[N-1].m);
+ $('uses').innerHTML='<caption class="sr">'+name(REG,r)+' 용도별 사용량, 단위 백만㎥</caption><thead><tr><th scope="col">용도</th><th scope="col">기간 합계(백만㎥)</th><th scope="col">비중</th><th scope="col">'+ym[N-1].y+'.'+ym[N-1].m+'</th><th scope="col">전년 동월</th><th scope="col">기온 설명력(추정)</th></tr></thead><tbody>'+USE.map(function(k,ui){
+  var x=D[r]['q_'+k[0]];return '<tr'+(k[0]===u?' class="pick"':'')+'><th scope="row">'+k[1]+'</th><td>'+q(sum(x))+'</td><td>'+num(sh[ui]/10,1)+'%</td><td class="kv">'+q(x[N-1])+'</td><td>'+pctT(pct(x[N-1],x[N-13]))+'</td><td>'+num(fit(r,k[0]).r2*100,1)+'%</td></tr>'}).join('')+'</tbody><tfoot><tr><th scope="row">합계</th><td>'+q(tot)+'</td><td>'+(tot?'100.0%':'—')+'</td><td>'+q(l)+'</td><td>'+pctT(pct(l,lp))+'</td><td>—</td></tr></tfoot>';
+ $('h-log').innerHTML=name(REG,r)+' '+name(USE,u)+' 월별 기록 '+n(S.period+'개월');
+ for(h=[],j=N-1;j>=s;j--)h.push('<tr><th scope="row">'+ym[j].y+'.'+ym[j].m+'</th><td>'+q(a[j])+'</td><td>'+(j<12?'—':pctT(pct(a[j],a[j-12])))+'</td><td>'+p(P[j])+'</td><td>'+(j&&P[j]!==P[j-1]?sg((P[j]-P[j-1])/100,2):'')+'</td><td>'+c(T[j])+'</td><td>'+(j<12?'—':sg((T[j]-T[j-12])/10,1))+'</td></tr>');
+ $('log').innerHTML='<thead><tr><th scope="col">월</th><th scope="col">사용량(백만㎥)</th><th scope="col">전년 동월 대비</th><th scope="col">단가(원/MJ)</th><th scope="col">단가 변동(원)</th><th scope="col">평균기온(℃)</th><th scope="col">전년 기온차(℃)</th></tr></thead><tbody>'+h.join('')+'</tbody>';
+}
+function all(){hero();now();chart();tables()}
+function wOpts(){if(winters().indexOf(S.winter)<0)S.winter=LW;opts($('winter'),winters().reverse().map(function(w){return[w,wName(w)]}),S.winter)}
+opts($('region'),REG,S.region);opts($('period'),PER,S.period);opts($('use'),USE,S.use);wOpts();
+$('region').addEventListener('change',function(){S.region=this.value;all()});
+$('use').addEventListener('change',function(){S.use=this.value;all()});
+$('period').addEventListener('change',function(){S.period=+this.value;wOpts();all()});
+$('winter').addEventListener('change',function(){S.winter=+this.value;all()});
+var pl=$('plot');
+function at(e){var b=pl.getBoundingClientRect(),k=Math.floor((e.clientX-b.left-G.L)/G.w);S.cur=G.s+Math.max(0,Math.min(S.period-1,k));cursor()}
+pl.addEventListener('pointermove',at);pl.addEventListener('pointerdown',at);
+pl.addEventListener('keydown',function(e){
+ var s=N-S.period,j=S.cur,k=e.key;
+ if(k==='Escape'){S.cur=null;cursor();return}
+ if(k==='ArrowLeft'||k==='ArrowDown')j=j==null?N-1:j-1;else if(k==='ArrowRight'||k==='ArrowUp')j=j==null?N-1:j+1;
+ else if(k==='PageUp')j=j==null?N-1:j+12;else if(k==='PageDown')j=j==null?N-1:j-12;
+ else if(k==='Home')j=s;else if(k==='End')j=N-1;else return;
+ e.preventDefault();S.cur=Math.max(s,Math.min(N-1,j));cursor();
+});
+all();
+var lastW=G.W;window.addEventListener('resize',function(){var w=Math.max(300,Math.floor(pl.clientWidth||1200));if(w!==lastW){lastW=w;chart()}});
+})();
+</script>
+</body>
+</html>

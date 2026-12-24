@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장래인구추계 연령대별 대시보드 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#eef0f1; --panel:#f8f9f9; --ink:#1b1f22; --ink2:#4a5359; --ink3:#5d666c;
+  --line:#cfd5d8; --hair:#dde2e4; --young:#b9c1c6; --work:#8a959c; --acc:#23628f; --accSoft:#d6e3ec;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num,td.n,th.n,.tick,output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 28px 48px}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
+.meta{font-size:13px;color:var(--ink2)}
+.badge{display:inline-block;border:1px solid var(--ink3);padding:0 6px;border-radius:3px;font-size:12px;color:var(--ink2);margin-left:6px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;margin-top:20px;border:1px solid var(--line);background:var(--panel)}
+.rail{border-right:1px solid var(--line);padding:22px 22px 24px;display:flex;flex-direction:column;gap:22px}
+.hero .lab{font-size:13px;color:var(--ink2)}
+.hero .big{font-size:64px;line-height:1;font-weight:600;letter-spacing:-.02em;margin:8px 0 6px;color:var(--ink)}
+.hero .big small{font-size:26px;font-weight:500;margin-left:2px}
+.hero .sub{font-size:13px;color:var(--ink2)}
+dl.kv{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;font-size:14px;border-top:1px solid var(--hair);padding-top:14px}
+dl.kv dt{color:var(--ink2)} dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+fieldset{border:0;margin:0;padding:0}
+legend,.flab{font-size:13px;color:var(--ink2);margin-bottom:6px;padding:0}
+.yearrow{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;accent-color:var(--acc);height:32px}
+output{font-weight:600;font-size:18px;min-width:52px;text-align:right}
+.seg{display:flex;border:1px solid var(--ink3);border-radius:4px;overflow:hidden}
+.seg button{flex:1;min-height:40px;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reset{align-self:flex-start;min-height:40px;padding:0 14px;border:1px solid var(--ink3);background:transparent;border-radius:4px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.reset:hover{background:#e6eaec}
+.basis{font-size:12.5px;color:var(--ink2);border-left:3px solid var(--acc);padding:6px 0 6px 10px;line-height:1.6}
+.main{padding:20px 24px 18px;min-width:0}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2{font-size:16px;font-weight:600;margin:0}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink2);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+svg{display:block}
+.virtual{margin:0 0 16px;padding:8px 12px;border:2px solid var(--acc);font-size:14px}
+.virtual b{color:var(--acc);margin-right:6px}
+svg text{font-family:var(--font);font-variant-numeric:tabular-nums}
+.lower{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-top:0;background:var(--panel)}
+.lower>section{padding:20px 24px;min-width:0}
+.lower>section+section{border-left:1px solid var(--line)}
+.tbl{position:relative;overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap}
+th{font-weight:500;color:var(--ink2);font-size:13px;border-bottom:1px solid var(--ink3)}
+td.n,th.n{text-align:right}
+tr.sel td{background:var(--accSoft)}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.note{font-size:12.5px;color:var(--ink3);margin-top:10px}
+footer{margin-top:18px;font-size:12.5px;color:var(--ink3);display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:900px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{border-right:0;border-bottom:1px solid var(--line)}
+  .lower{grid-template-columns:minmax(0,1fr)}
+  .lower>section+section{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:480px){
+  .wrap{padding:16px 12px 32px}
+  .hero .big{font-size:52px}
+  .main,.lower>section{padding:16px 14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.cs{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="virtual"><b>가상 데이터</b>기준인구와 가정은 모두 지어낸 값입니다. 실제 추계가 아닙니다.</p>
+  <header class="top">
+    <h1>장래인구추계 연령대별 대시보드<span class="badge">가상 데이터</span></h1>
+    <div class="meta">단위 천명 · 5세 계급 · 시나리오별 코호트 추계</div>
+  </header>
+
+  <div class="grid">
+    <aside class="rail" aria-label="요약과 조건">
+      <div class="hero">
+        <div class="lab"><span id="hYear" class="num">2045</span>년 총부양비 · <span id="hScen">중위</span></div>
+        <div class="big num" id="hBig" aria-live="polite">0<small>%</small></div>
+        <div class="sub num" id="hSub">생산연령 100명당 부양 인구</div>
+      </div>
+      <dl class="kv">
+        <dt>총인구</dt><dd id="kPop">-</dd>
+        <dt>노년부양비</dt><dd id="kOld">-</dd>
+        <dt>유소년부양비</dt><dd id="kYoung">-</dd>
+        <dt>65세 이상 비중</dt><dd id="kShare">-</dd>
+      </dl>
+      <div>
+        <label class="flab" for="year">추계 연도</label>
+        <div class="yearrow"><input type="range" id="year" min="2025" max="2070" step="5" value="2045" aria-describedby="yearHelp"><output id="yearOut" for="year">2045</output></div>
+        <div class="note" id="yearHelp" style="margin-top:2px"></div>
+      </div>
+      <fieldset>
+        <legend>시나리오</legend>
+        <div class="seg" id="seg" role="group" aria-label="시나리오 선택"></div>
+      </fieldset>
+      <button type="button" class="reset" id="reset">처음 상태로</button>
+      <p class="basis" id="basis"></p>
+    </aside>
+
+    <main class="main">
+      <div class="sechead">
+        <h2>연령대별 인구 피라미드 <span class="meta num" id="pyrYear">2045년</span></h2>
+        <div class="legend" aria-hidden="true"><span><i style="background:var(--young)"></i>0~14세</span><span><i style="background:var(--work)"></i>15~64세</span><span><i style="background:var(--acc)"></i>65세 이상</span></div>
+      </div>
+      <div class="cs" id="pyr"></div>
+    </main>
+  </div>
+
+  <div class="lower">
+    <section>
+      <div class="sechead"><h2>연도별 총부양비</h2><span class="meta">선택 연도까지 실선, 이후 점선</span></div>
+      <div class="cs" id="trend"></div>
+    </section>
+    <section>
+      <div class="sechead"><h2>시나리오 비교 <span class="meta num" id="tblYear">2045년</span></h2></div>
+      <div class="tbl" tabindex="0" role="region" aria-label="시나리오 비교 표">
+        <table>
+          <thead><tr><th>시나리오</th><th class="n">출산율 가정</th><th class="n">총인구(만명)</th><th class="n">총부양비</th><th class="n">노년부양비</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="note" id="gap"></p>
+    </section>
+  </div>
+
+  <footer>
+    <span>실데이터를 넣을 때 참고할 기관: 통계청(현 국가데이터처) 장래인구추계. 이 화면의 숫자는 그곳 자료가 아닙니다.</span>
+    <span>부양비 = (0~14세 + 65세 이상) ÷ 15~64세 × 100</span>
+  </footer>
+</div>
+
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약·문장이 모두 따라온다 =====
+   baseYear, periods : 기준연도와 앞으로 추계할 5년 구간의 수
+   ages        : 5세 계급의 시작 나이 18개. 마지막은 그 나이 이상
+   base        : 기준연도 인구, 천명 / femaleShare : 그중 여자 비율(0~1). 둘 다 ages와 같은 순서
+   survival    : 5년 뒤까지 살아남는 비율(0~1), 마지막 계급을 뺀 17개
+   maleDeath, femaleDeath : 5년 사망률(1−survival)에 곱하는 남녀 배수
+   lastDeath   : 마지막 계급의 5년 사망률 [남, 여] / improve : 5년마다 사망률에 곱하는 개선 배수
+   motherBands : 아이를 낳는 여성으로 보는 계급의 시작 나이 / boyShare : 출생아 중 남아 비율
+   babySurvival: 태어난 아이가 계급 끝까지 살아남는 비율 [남, 여] / moveBands : 이동 인구를 나눠 넣는 계급의 시작 나이
+   scenarios   : {key, name, tfr(합계출산율, 명), move(한 해 순유입, 천명)}. 낮은 가정부터 적는다 / start : 처음 고를 시나리오
+   인구와 가정은 모두 지어낸 값이다. */
+const DATA = {
+  baseYear: 2025, periods: 9,
+  ages:        [0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85],
+  base:        [160,185,205,215,240,270,280,285,290,300,310,300,280,225,170,120,75,50],
+  femaleShare: [.486,.486,.486,.484,.482,.48,.484,.49,.494,.496,.5,.504,.51,.522,.545,.575,.62,.72],
+  survival:    [.9995,.9995,.999,.998,.998,.9975,.997,.996,.994,.991,.987,.98,.971,.956,.932,.89,.815],
+  maleDeath: 1.3, femaleDeath: .75, lastDeath: [.55,.45], improve: .96,
+  motherBands: [25,30,35], boyShare: .512, babySurvival: [.997,.998], moveBands: [20,25,30],
+  scenarios: [{key:'low',name:'저위',tfr:1.2,move:3},{key:'mid',name:'중위',tfr:1.5,move:5},{key:'high',name:'고위',tfr:1.8,move:7}],
+  start: 'mid'
+};
+/* DATA 끝 */
+(function(){
+'use strict';
+var N=DATA.ages.length,LAST=DATA.periods,SC=DATA.scenarios,$=function(id){return document.getElementById(id);};
+var year=function(i){return DATA.baseYear+i*5;},young=[],work=[],old=[];
+DATA.ages.forEach(function(a,i){(a<15?young:a<65?work:old).push(i);});
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function fmt(v,d){return Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function r1(v){return Math.round(v*10)/10;}
+function ageName(i){var a=DATA.ages[i];return i===N-1?a+'+':a+'~'+(a+4);}
+function project(sc){
+  var m=DATA.base.map(function(v,i){return v*(1-DATA.femaleShare[i]);}),f=DATA.base.map(function(v,i){return v*DATA.femaleShare[i];}),out=[{m:m,f:f}];
+  for(var k=1;k<=LAST;k++){
+    var imp=Math.pow(DATA.improve,k-1),nm=[],nf=[],women=0;
+    /* 5년 출생아 = 가임 여성의 나이 한 살당 평균 인원 × 합계출산율 × 5년 */
+    DATA.motherBands.forEach(function(a){women+=f[DATA.ages.indexOf(a)];});
+    var births=women/(DATA.motherBands.length*5)*sc.tfr*5;
+    nm[0]=births*DATA.boyShare*DATA.babySurvival[0];nf[0]=births*(1-DATA.boyShare)*DATA.babySurvival[1];
+    for(var i=0;i<N-1;i++){var q=(1-DATA.survival[i])*imp;nm[i+1]=m[i]*(1-q*DATA.maleDeath);nf[i+1]=f[i]*(1-q*DATA.femaleDeath);}
+    nm[N-1]+=m[N-1]*(1-DATA.lastDeath[0]*imp);nf[N-1]+=f[N-1]*(1-DATA.lastDeath[1]*imp);
+    DATA.moveBands.forEach(function(a){var g=DATA.ages.indexOf(a),v=sc.move*5/DATA.moveBands.length/2;nm[g]+=v;nf[g]+=v;});
+    m=nm;f=nf;out.push({m:m,f:f});
+  }
+  return out;
+}
+function stats(p){
+  var s=function(ix){return ix.reduce(function(a,i){return a+p.m[i]+p.f[i];},0);},y=s(young),w=s(work),o=s(old),t=y+w+o;
+  var r=function(a,b){return b>0?r1(a/b*100):null;};
+  return {tot:r1(t/10),young:r(y,w),old:r(o,w),dep:r(y+o,w),share:r(o,t)};
+}
+var RES={};SC.forEach(function(s){var p=project(s);RES[s.key]={pyr:p,st:p.map(stats)};});
+var init=function(){return {i:Math.min(4,LAST),scen:DATA.start};},S=init();
+var pc=function(v){return v==null?'—':fmt(v,1)+'%';};
+function ticks(min,max,n){var raw=((max-min)||1)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),x=raw/p,s=(x<=1?1:x<=2?2:x<=5?5:10)*p,t=[];for(var v=Math.floor(min/s)*s;v<=Math.ceil(max/s)*s+s/1e6;v+=s)t.push(+v.toFixed(6));if(t.length<2)t.push(t[0]+s);return t;}
+function line(x1,x2,y1,y2,c,o){return '<line x1="'+x1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y1="'+y1.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+c+'"'+(o||'')+'/>';}
+function text(x,y,s,c,a,o){return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="12" fill="'+(c||'#4a5359')+'"'+(a?' text-anchor="'+a+'"':'')+(o||'')+'>'+esc(s)+'</text>';}
+function svg(id,W,H,label,g){$(id).innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label)+'">'+g+'</svg>';}
+/* 연도와 시나리오를 바꿔도 막대 길이를 견줄 수 있게 가로축을 하나로 둔다 */
+var PMAX=1;SC.forEach(function(s){RES[s.key].pyr.forEach(function(p){PMAX=Math.max.apply(null,[PMAX].concat(p.m,p.f));});});
+
+function drawPyr(){
+  var W=Math.max(320,$('pyr').clientWidth||0),H=470,cx=W/2,gap=30,top=24,bot=36,rowH=(H-top-bot)/N,half=cx-gap-14,T=ticks(0,PMAX,W<520?2:4),hi=T[T.length-1],p=RES[S.scen].pyr[S.i],g='';
+  var sx=function(v){return v/hi*half;};
+  g+=text(cx-gap,14,'남자','','end')+text(cx+gap,14,'여자');
+  T.forEach(function(t){g+=line(cx-gap-sx(t),cx-gap-sx(t),top,H-bot,'#dde2e4')+line(cx+gap+sx(t),cx+gap+sx(t),top,H-bot,'#dde2e4')+text(cx-gap-sx(t),H-bot+18,fmt(t),'','middle')+text(cx+gap+sx(t),H-bot+18,fmt(t),'','middle');});
+  for(var i=0;i<N;i++){
+    var y=top+(N-1-i)*rowH+2,h=rowH-4,col=young.indexOf(i)>=0?'#b9c1c6':old.indexOf(i)>=0?'#23628f':'#8a959c';
+    g+='<rect x="'+(cx-gap-sx(p.m[i])).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+sx(p.m[i]).toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+col+'"><title>'+ageName(i)+'세 남자 '+fmt(p.m[i],1)+'천명</title></rect>';
+    g+='<rect x="'+(cx+gap).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+sx(p.f[i]).toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+col+'"><title>'+ageName(i)+'세 여자 '+fmt(p.f[i],1)+'천명</title></rect>';
+    g+=text(cx,y+h/2+4,ageName(i),'','middle');
+  }
+  svg('pyr',W,H,year(S.i)+'년 연령대별 남녀 인구 피라미드, 천명',g+text(cx,H-3,'천명','','middle'));
+}
+function drawTrend(){
+  var W=Math.max(320,$('trend').clientWidth||0),H=260,L=44,R=52,T=20,B=30,all=[],st=RES[S.scen].st,g='';
+  SC.forEach(function(s){RES[s.key].st.forEach(function(x){if(x.dep!=null)all.push(x.dep);});});
+  var tk=ticks(Math.min.apply(null,all),Math.max.apply(null,all),4),lo=tk[0],hi=tk[tk.length-1];
+  var sx=function(i){return L+i/LAST*(W-L-R);},sy=function(v){return T+(1-(v-lo)/(hi-lo))*(H-T-B);};
+  var path=function(a,k){return a.map(function(s,i){return (i?'L':'M')+sx(i+k).toFixed(1)+' '+sy(s.dep).toFixed(1);}).join(' ');};
+  tk.forEach(function(t){g+=line(L,W-R,sy(t),sy(t),'#dde2e4')+text(L-8,sy(t)+4,fmt(t),'','end');});
+  var ev=Math.ceil((LAST+1)*42/(W-L-R));
+  for(var i=LAST;i>=0;i-=ev)g+=text(sx(i),H-8,year(i),'','middle');
+  var ends=SC.map(function(s){return {n:s.name,y:sy(RES[s.key].st[LAST].dep)+4,on:s.key===S.scen};}).sort(function(a,b){return a.y-b.y;});
+  for(i=1;i<ends.length;i++)ends[i].y=Math.max(ends[i].y,ends[i-1].y+14);
+  SC.forEach(function(s){if(s.key!==S.scen)g+='<path d="'+path(RES[s.key].st,0)+'" fill="none" stroke="#8a959c" stroke-width="1.5"/>';});
+  ends.forEach(function(e){g+=text(W-R+6,e.y,e.n,e.on?'#23628f':'','',e.on?' font-weight="600"':'');});
+  g+='<path d="'+path(st.slice(S.i),S.i)+'" fill="none" stroke="#23628f" stroke-width="1.5" stroke-dasharray="4 4"/><path d="'+path(st.slice(0,S.i+1),0)+'" fill="none" stroke="#23628f" stroke-width="2.5"/>';
+  g+=line(sx(S.i),sx(S.i),T,H-B,'#23628f',' opacity=".35"')+text(sx(S.i)+(S.i>LAST/2?-8:8),Math.max(12,sy(st[S.i].dep)-10),pc(st[S.i].dep),'#23628f',S.i>LAST/2?'end':'start',' font-weight="600"');
+  svg('trend',W,H,'연도별 총부양비. '+st.map(function(s,i){return year(i)+'년 '+pc(s.dep);}).join(', '),g);
+}
+function render(){
+  var y=year(S.i),s=RES[S.scen].st[S.i],b=RES[S.scen].st[0],sc=SC.filter(function(x){return x.key===S.scen;})[0],d=r1(s.dep-b.dep);
+  $('year').value=y;$('yearOut').textContent=y;$('hYear').textContent=y;$('pyrYear').textContent=y+'년';$('tblYear').textContent=y+'년';$('hScen').textContent=sc.name;
+  $('hBig').innerHTML=s.dep==null?'—':fmt(s.dep,1)+'<small>%</small>';
+  $('hSub').textContent=S.i===0?'일하는 나이 100명이 부양하는 인구':year(0)+'년 '+pc(b.dep)+'에서 '+(d===0?'변화 없음':(d>0?'+':'−')+fmt(Math.abs(d),1)+'%p');
+  $('kPop').textContent=fmt(s.tot,1)+'만명';$('kOld').textContent=pc(s.old);$('kYoung').textContent=pc(s.young);$('kShare').textContent=pc(s.share);
+  document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.s===S.scen));});
+  $('tbody').innerHTML=SC.map(function(x){var v=RES[x.key].st[S.i];return '<tr'+(x.key===S.scen?' class="sel"':'')+'><td>'+esc(x.name)+'</td><td class="n">'+fmt(x.tfr,2)+'명</td><td class="n">'+fmt(v.tot,1)+'</td><td class="n">'+pc(v.dep)+'</td><td class="n">'+pc(v.old)+'</td></tr>';}).join('');
+  var lo=SC[0],hi=SC[SC.length-1];
+  $('gap').textContent=S.i===0?year(0)+'년은 기준인구라 모든 시나리오가 같습니다.':y+'년 '+hi.name+'에서 '+lo.name+'를 뺀 총인구 차이는 '+fmt(r1(RES[hi.key].st[S.i].tot-RES[lo.key].st[S.i].tot),1)+'만명입니다.';
+  drawPyr();drawTrend();
+}
+$('seg').innerHTML=SC.map(function(s){return '<button type="button" data-s="'+esc(s.key)+'">'+esc(s.name)+'</button>';}).join('');
+$('year').setAttribute('min',year(0));$('year').setAttribute('max',year(LAST));
+$('yearHelp').textContent=year(0)+'~'+year(LAST)+'년, 5년 간격';
+$('basis').textContent='추계 방법: '+year(0)+'년 기준인구(가상)에서 5년씩 살아남는 비율, 출생, 순유입을 반영합니다. 출산율은 시나리오마다 끝까지 같다고 봅니다. 어머니 나이와 사망률을 단순하게 잡은 연습용 계산이며 공식 추계와 다릅니다.';
+$('year').addEventListener('input',function(e){S.i=Math.max(0,Math.min(LAST,Math.round((+e.target.value-DATA.baseYear)/5)));render();});
+$('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(b){S.scen=b.dataset.s;render();}});
+$('reset').addEventListener('click',function(){S=init();render();});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){drawPyr();drawTrend();},120);});
+render();
+})();
+</script>
+</body>
+</html>

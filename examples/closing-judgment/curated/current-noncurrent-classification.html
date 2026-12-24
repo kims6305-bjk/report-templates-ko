@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>유동·비유동 분류 판단 체크 (K-IFRS 1001)</title>
+<style>
+:root{--bg:#F6F6F5;--ink:#211E1D;--mute:#625D5A;--line:#D3CFCC;--ctl:#8A8481;--sel:#E9E6E4;--field:#FFFFFF;--accent:#8C3A2B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1200px;margin:0 auto;padding:24px 24px 48px}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:15px;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+button,input,select{min-height:40px;border:1px solid var(--ctl);border-radius:3px;background:var(--field);padding:4px 12px}
+button{cursor:pointer;background:transparent}
+button:hover{background:var(--sel)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=number],input.num{text-align:right;font-variant-numeric:tabular-nums}
+input[aria-invalid="true"]{border:2px solid var(--accent)}
+.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;justify-content:space-between;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.top>div{min-width:0}
+.base{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start}
+.f{display:block;min-width:0}
+.f label,.f .lab{display:block;font-size:13px;color:var(--mute)}
+.f input,.f select{width:100%;max-width:100%;min-width:0}
+.f .hint{font-size:13px;color:var(--mute);max-width:260px}
+.f .hint.err{color:var(--accent)}
+.base .f{width:152px}
+.base button{margin-top:21px}
+.cases{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cases h2{margin-right:8px}
+.cases button{font-size:14px;text-align:left}
+.sheet{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"flow verdict" "flow ledger";grid-template-rows:auto 1fr;column-gap:48px}
+.sheet>*{min-width:0}
+.verdict{grid-area:verdict;padding:24px 0 20px}
+.flow{grid-area:flow;padding-top:24px}
+.ledger{grid-area:ledger;border-top:1px solid var(--ink);padding-top:16px}
+.word{font-size:104px;line-height:1.1;font-weight:700;letter-spacing:-.04em;color:var(--accent);margin:4px 0 8px;white-space:nowrap}
+.word.hold{font-size:56px;color:var(--mute)}
+.why{max-width:40em;margin-top:8px}
+.flip{margin-top:8px;font-size:14px}
+.pick{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-bottom:24px}
+.steps{list-style:none}
+.step{position:relative;padding:0 0 24px 52px;color:var(--mute)}
+.step::before{content:"";position:absolute;left:17px;top:36px;bottom:0;border-left:1px solid var(--line)}
+.step .no{position:absolute;left:0;top:0;width:36px;height:36px;border:1px solid var(--ctl);border-radius:3px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;background:var(--bg)}
+.step.on{color:var(--ink)}
+.step.on::before{left:16px;border-left:3px solid var(--ink)}
+.step.on .no{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.step.end::before{left:17px;border-left:1px solid var(--line)}
+.step.end .no{background:var(--accent);border-color:var(--accent)}
+.step:last-child::before{display:none}
+.qrow{display:flex;flex-wrap:wrap;gap:0 16px;justify-content:space-between;align-items:baseline;padding-top:5px}
+.qrow h3{font-size:16px;font-weight:400;line-height:1.5;flex:1 1 220px;min-width:0}
+.step.on h3{font-weight:600}
+.ans{font-size:14px;white-space:nowrap}
+.step.on .ans{font-weight:600}
+.step.end .ans{color:var(--accent)}
+.fields{display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:8px}
+.fields .f{width:176px}
+.fields .f.wide{width:auto}
+.seg{display:flex;flex-wrap:wrap}
+.seg button{border-radius:0;margin-left:-1px;min-width:56px}
+.seg button:first-child{margin-left:0;border-radius:3px 0 0 3px}
+.seg button:last-child{border-radius:0 3px 3px 0}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quick button{font-size:14px}
+.sim{font-size:14px;margin-top:8px}
+.scroll{position:relative;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+caption{text-align:left;font-weight:600;font-size:15px;padding-bottom:4px}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;font-weight:400;vertical-align:middle}
+thead th{font-size:13px;color:var(--mute)}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.v{white-space:nowrap}
+.v.cur{font-weight:700}
+.v .small{display:block;font-weight:400}
+.rowbtn{border:0;border-radius:0;min-width:8em;overflow-wrap:break-word;padding:4px 8px;text-align:left;width:100%;line-height:1.4}
+.rowbtn[aria-pressed="true"]{background:var(--sel);color:var(--ink);font-weight:600;border-bottom:2px solid var(--accent)}
+.sums{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;margin-top:16px;font-size:14px}
+.sums dd{text-align:right}
+.sums .key{font-weight:600;border-top:1px solid var(--ink);padding-top:4px}
+.cyc{margin-top:16px;font-size:14px}
+.memo{border-top:2px solid var(--ink);margin-top:24px;padding-top:16px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px 48px}
+.memo>*{min-width:0}
+.memo button{margin-top:12px}
+#memo{white-space:pre-wrap;font-size:14px;line-height:1.75;max-width:52em}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:12px;font-size:13px;color:var(--mute)}
+footer p{max-width:70em;margin-bottom:4px}
+@media (max-width:860px){
+main{padding:16px 16px 40px}
+.sheet{grid-template-columns:minmax(0,1fr);grid-template-areas:"verdict" "flow" "ledger";grid-template-rows:none}
+.verdict{padding:16px 0}
+.flow{border-top:1px solid var(--ink);padding-top:16px}
+.word{font-size:80px}.word.hold{font-size:44px}
+.memo{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:480px){
+.pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pick .f:first-child{grid-column:1/-1}
+.step{padding-left:44px}.step .no{width:32px;height:32px}.step::before{left:15px;top:32px}.step.on::before{left:14px}.step.end::before{left:15px}
+.base .f{width:calc(50% - 8px)}.base button{margin-top:0}
+.fields .f{width:100%}.f .hint{max-width:none}
+}
+.vd{margin:0;padding:8px 16px;background:#1f1d19;color:#fff;font-size:14px;line-height:1.5;text-align:center}.vd b{margin-right:8px;padding:1px 8px;background:#fff;color:#1f1d19}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> 화면에 처음 보이는 회사·금액·날짜는 모두 지어낸 값입니다.</p>
+<main>
+<header class="top">
+<div><h1>유동·비유동 분류 판단 체크</h1><p class="small">K-IFRS 1001 문단 56·66·68·69·72~76ZA. 가상 데이터 8건, 금액 단위 백만원</p></div>
+<div class="base">
+<div class="f"><label for="rd">결산일</label><input id="rd" type="date" aria-describedby="rdH"><p class="hint" id="rdH"></p></div>
+<div class="f"><label for="cy">정상영업주기(개월)</label><input id="cy" class="num" type="text" inputmode="numeric" aria-describedby="cyH"><p class="hint" id="cyH"></p></div>
+<button type="button" id="reset">샘플 초기화</button>
+</div>
+<p class="small" id="n1118" role="status" hidden style="flex:1 1 100%"></p>
+</header>
+<section class="cases" aria-labelledby="caseT"><h2 id="caseT">경계 사례 불러오기</h2><div id="cases" style="display:contents"></div></section>
+<div class="sheet">
+<section class="verdict" aria-labelledby="vItem">
+<h2 id="vItem"></h2>
+<div aria-live="polite"><p class="word" id="word"></p><p class="small" id="para"></p></div>
+<p class="why" id="why"></p>
+<p class="flip" id="flip"></p>
+</section>
+<section class="flow" aria-label="질문 흐름">
+<div class="pick">
+<div class="f"><label for="item">판정할 항목</label><select id="item"></select></div>
+<div class="f"><label for="nm">항목명</label><input id="nm" type="text" maxlength="30" aria-describedby="nmH"><p class="hint" id="nmH"></p></div>
+<div class="f"><label for="am">장부금액</label><input id="am" class="num" type="text" inputmode="numeric" aria-describedby="amH"><p class="hint" id="amH"></p></div>
+</div>
+<ol class="steps" id="steps"></ol>
+</section>
+<section class="ledger" aria-label="항목별 판정 원장">
+<div class="scroll"><table><caption>항목별 판정 원장</caption><thead><tr><th scope="col">항목</th><th scope="col" class="r">백만원</th><th scope="col">판정</th><th scope="col">문단</th></tr></thead><tbody id="rows"></tbody></table></div>
+<dl class="sums" id="sums"></dl>
+<p class="cyc" id="cyc"></p>
+</section>
+</div>
+<section class="memo" aria-labelledby="memoT">
+<div><h2 id="memoT">공시 메모</h2><p class="small">8개 항목의 현재 답변으로 조립된다</p><button type="button" id="copy">메모 복사</button><p class="small" id="copyH" role="status"></p></div>
+<p id="memo" tabindex="-1"></p>
+</section>
+<footer>
+<p>판정은 답변에 따른 추정이라 놓치는 사정이 있을 수 있고 사람이 확인해야 한다. 문단 번호는 2026-12-24 기준, 신고 전 원문 확인. 제1001호와 제1107호 문단은 비공식 게재본과는 맞지만 공식 원문으로 확인하지 못한 가정이다. 2027-01-01 이후 시작하는 회계연도부터 제1118호가 제1001호를 대신해 문단 번호가 바뀐다. 새 번호는 확인하지 못해 적지 않았다. 결산에 쓰기 전에 약정서·합의서 원본과 최신 기준서를 확인한다. 기준서 출처 <span class="n">한국회계기준원 www.kasb.or.kr</span></p>
+<p>계산 약속: 영업주기와 12개월은 결산일부터 잰다. 12개월째 되는 날의 만기는 ‘이내’로, 그날 끝나는 유예는 ‘12개월 이상’으로 본다. 유예 종료일은 합의일에 유예기간을 더한 날이고, 월말에 합의했으면 끝나는 달의 월말로 본다. 분할 상환 차입금은 회차별로 항목을 나눠 본다. 이연법인세는 유동·비유동을 구분해 표시할 때 문단 56에 따라 유동으로 분류하지 않으므로 이 흐름에 넣지 않았다.</p>
+<p>입력값은 이 화면에만 있고 저장·전송하지 않는다. 새로고침하면 샘플로 돌아간다.</p>
+</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var RD='2026-12-31';
+function A(name,amt,o){return Object.assign({side:'자산',name:name,amt:String(amt),op:false,trade:false,date:'',cash:false,rel:''},o)}
+function L(name,amt,o){return Object.assign({side:'부채',loan:false,name:name,amt:String(amt),op:false,trade:false,date:'',put:'',extOn:'',extTo:'',cov:'none',covDate:'',gDate:'',gM:''},o)}
+function sample(){return {rd:RD,cy:'12',sel:5,cs:-1,items:[
+A('숙성 원재료 재고',420,{op:true,date:'2028-03-31'}),
+A('장기공사 매출채권',680,{op:true,date:'2028-05-31'}),
+A('단기매매 지분증권',1350,{trade:true,date:'2028-12-31'}),
+A('질권 설정 예금',300,{cash:true,rel:'2028-06-30'}),
+L('장기 외상매입금',260,{op:true,date:'2028-02-29'}),
+L('시설자금 차입금',2400,{loan:true,date:'2029-06-30',cov:'breach',covDate:'2026-09-30',gDate:'2027-01-20',gM:'18'}),
+L('운영자금 차입금',800,{loan:true,date:'2027-08-31'}),
+L('신디케이트론',3500,{loan:true,date:'2030-03-31',cov:'ok',covDate:'2027-06-30'})]}}
+var CASES=[
+['결산일 다음 날 유예 합의',5,{gDate:'2027-01-01',gM:'18'}],
+['결산일 전 합의, 유예는 11일 부족',5,{gDate:'2026-12-20',gM:'12'}],
+['결산일 뒤 기준일만 있는 약정 위반',7,{cov:'breach',covDate:'2027-06-30'}],
+['만기 8개월, 연장 권리 보유',6,{extOn:'2026-03-31',extTo:'2029-08-31'}],
+['회수 15개월, 영업주기 18개월',0,{},'18'],
+['예금 사용제한이 정확히 12개월',3,{rel:'2027-12-31'}]];
+var S=sample();
+
+/* 날짜: 문자열 비교. 결산일이 월말이면 더한 결과도 월말로 맞춘다 */
+function ok(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m||+m[1]<1990||+m[1]>2100)return false;var d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return d.toISOString().slice(0,10)===s}
+function last(y,m){return new Date(Date.UTC(y,m+1,0)).getUTCDate()}
+function addM(s,n,stick){var y=+s.slice(0,4),m=+s.slice(5,7)-1,d=+s.slice(8),e=stick&&d===last(y,m);var t=y*12+m+n,Y=Math.floor(t/12),M=t%12,l=last(Y,M);return Y+'-'+('0'+(M+1)).slice(-2)+'-'+('0'+(e?l:Math.min(d,l))).slice(-2)}
+function days(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)}
+function addD(s,n){return new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10)}
+function int(s,lo,hi){s=String(s).trim();if(!/^\d+$/.test(s))return null;var v=+s;return v>=lo&&v<=hi?v:null}
+function amt(s){s=String(s).trim();if(!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,6})?$/.test(s))return null;var v=+s.replace(/,/g,'');return v<=1e9?v:null}
+function fmt(v){return v.toLocaleString('ko-KR',{maximumFractionDigits:6})}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+/* 문장 속 날짜·금액·개월이 줄바꿈으로 쪼개지지 않게 */
+function rich(s){return esc(s).replace(/\d{4}-\d{2}-\d{2}|\d[\d,.]*(백만원|개월|일|%)/g,'<span class="n">$&</span>')}
+function nameOf(it){return it.name.trim()||'이름 없는 항목'}
+
+/* 제1118호 적용 여부는 회계연도 시작일에 달려 있어 조건으로 알린다 */
+function new18(){return ok(S.rd)&&S.rd>='2027-01-01'?'회계연도가 2027-01-01 이후에 시작했다면 제1001호 대신 제1118호가 적용된다. 화면의 제1001호 문단 번호를 그대로 쓰지 않는다.':''}
+function ctx(){var c=int(S.cy,1,60);var r=ok(S.rd);var x={rd:r?S.rd:null,cyRaw:c,cyBad:c===null&&S.cy.trim()!=='',cy:c===null?12:c};if(r){x.lim=addM(S.rd,12,true);x.cyEnd=addM(S.rd,x.cy,true)}return x}
+
+function judge(it,x){
+var path=[],disc=[],end=null;
+function no(id,why,a){path.push({id:id,a:a||'아니요',why:why})}
+function fin(id,a,why,v,p,because){path.push({id:id,a:a,why:why,v:v});end={v:v,p:p,because:because}}
+function hold(id,msg){path.push({id:id,a:'입력 필요',why:'',hold:true});end={v:null,p:'',because:msg}}
+var d1107={p:'1107-19',t:'약정 위반 내용과 관련 차입금 장부금액, 발행승인일 전에 위반을 해소했거나 조건을 재협상했는지 적는다. 보고기간 말이나 그 전에 위반이 해소되거나 조건을 재협상했으면 대상이 아니다. 원리금을 갚지 못한 채무불이행이 있으면 문단 18도 확인한다.'};
+/* 만기나 연장 때문에 먼저 유동으로 끝나도, 결산일 이전 약정 위반은 공시 메모에 남긴다 */
+function graced(){var g=int(it.gM,1,120);return ok(it.gDate)&&it.gDate<=x.rd&&g!==null&&addM(it.gDate,g,true)>=x.lim}
+function out(){
+ if(it.loan&&it.cov==='breach'&&end.v&&!disc.some(function(d){return d.p==='1107-19'})){
+  if(!ok(it.covDate))disc.push({p:'1107-19',t:'약정을 위반했다고 답했지만 준수 기준일이 없다. 기준일이 결산일 이전이면 위반 내용과 차입금 장부금액을 적는다.'});
+  else if(it.covDate<=x.rd&&!graced())disc.push(d1107)}
+ return {v:end.v,p:end.p,path:path,disc:disc,end:path[path.length-1].id,
+ text:end.v?path.map(function(q){return q.why}).filter(Boolean).join(' ')+' '+end.because:end.because}}
+if(!x.rd){end={v:null,p:'',because:'결산일을 바르게 넣으면 판정한다.'};return {v:null,p:'',path:[],disc:[],end:'',text:end.because}}
+var asset=it.side==='자산',cls=asset?'자산':'부채',dn=asset?'실현 예정일':it.loan?'만기일':'결제 예정일',has=ok(it.date);
+/* 1 영업주기 */
+if(it.loan)no('op','차입금이라 영업주기 기준은 적용하지 않았다.','해당 없음');
+else if(it.op){
+ if(it.trade&&(!has||x.cyBad))no('op','영업주기 요건은 입력이 모자라 비교하지 않았다.','비교 안 함');
+ else if(x.cyBad){hold('op','정상영업주기를 1~60의 정수로 고치면 판정한다.');return out()}
+ else if(!has){hold('op',dn+'을 넣으면 영업주기 '+x.cy+'개월과 비교한다.');return out()}
+ else if(it.date<=x.cyEnd){fin('op','예','운전자본 항목이고 '+dn+'('+it.date+')이 영업주기 '+x.cy+'개월이 끝나는 '+x.cyEnd+' 안에 있다.','유동',asset?'66(1)':'69(1)',(asset?'정상영업주기 안에 실현될':'정상영업주기 안에 결제될')+' 것으로 보아 유동'+(asset?'자산으로':'부채로')+' 분류한다.');return out()}
+ else no('op','운전자본 항목이지만 '+dn+'('+it.date+')이 영업주기 '+x.cy+'개월이 끝나는 '+x.cyEnd+'보다 늦다.');
+}else no('op','영업주기 안에서 도는 운전자본이 아니라고 답했다.');
+/* 2 단기매매 */
+if(it.trade){fin('trade','예','주로 단기매매 목적으로 보유한다고 답했다.','유동',asset?'66(2)':'69(2)','만기나 처분 예정 시점과 관계없이 유동'+(asset?'자산으로':'부채로')+' 분류한다.');return out()}
+no('trade','단기매매 목적은 아니다.');
+/* 3 12개월 */
+if(!has&&!(asset&&it.cash&&!it.date)){hold('date',dn+'을 넣으면 결산일 후 12개월('+x.lim+')과 비교한다.');return out()}
+var soon=has&&it.date<=x.lim;
+if(asset){
+ if(soon){fin('date','예',dn+'('+it.date+')이 결산일 후 12개월인 '+x.lim+' 이내다.','유동','66(3)','유동자산으로 분류한다.');return out()}
+ no('date',has?dn+'('+it.date+')이 결산일 후 12개월인 '+x.lim+'보다 늦다.':'');
+ if(!it.cash){fin('cash','아니요','현금·현금성자산도 아니다.','비유동','66','유동 요건 네 가지에 모두 해당하지 않아 비유동자산으로 분류한다.');return out()}
+ if(it.rel&&!ok(it.rel)){hold('cash','사용제한 해제일을 바르게 넣어야 한다.');return out()}
+ if(!it.rel){fin('cash','예','현금·현금성자산이고 사용제한이 없다.','유동','66(4)','유동자산으로 분류한다.');return out()}
+ if(it.rel<=x.rd){fin('cash','예','현금·현금성자산이고 사용제한은 결산일까지('+it.rel+') 이미 풀렸다.','유동','66(4)','유동자산으로 분류한다.');return out()}
+ if(it.rel<x.lim){fin('cash','예','현금·현금성자산이고 사용제한이 '+it.rel+'에 풀려 12개월을 채우지 않는다.','유동','66(4)','유동자산으로 분류한다.');}
+ else fin('cash','아니요','현금이지만 사용제한이 '+it.rel+'까지로 결산일 후 12개월 이상 이어진다.','비유동','66(4)','비유동자산으로 분류한다.');
+ disc.push({p:'사용제한',t:'사용이 제한된 금액과 사유, 해제일('+it.rel+')을 적는다.'});
+ return out()}
+if(soon&&!it.loan){fin('date','예',dn+'('+it.date+')이 결산일 후 12개월인 '+x.lim+' 이내다.','유동','69(3)','유동부채로 분류한다.');return out()}
+if(soon){
+ no('date',dn+'('+it.date+')이 결산일 후 12개월인 '+x.lim+' 이내다.','예');
+ if((it.extOn&&!ok(it.extOn))||(it.extTo&&!ok(it.extTo))||(!it.extOn!==!it.extTo)){hold('ext','연장 권리 확보일과 연장 후 만기일을 둘 다 넣어야 한다.');return out()}
+ if(!it.extOn){fin('ext','아니요','기존 약정에 결제를 미룰 권리가 없다.','유동','69(3)','유동부채로 분류한다.');return out()}
+ if(it.extTo<it.date){hold('ext','연장 후 만기일이 원래 만기일보다 이르다. 날짜를 확인한다.');return out()}
+ if(it.extTo<x.lim){fin('ext','아니요','연장 후 만기('+it.extTo+')도 결산일 후 12개월인 '+x.lim+'에 못 미친다.','유동','69(3)','연장 여부와 관계없이 유동부채로 분류한다.');return out()}
+ if(it.extOn>x.rd){disc.push({p:'76',t:'결산일 후 '+it.extOn+'에 만기를 '+it.extTo+'로 연장한 사실을 수정을 요하지 않는 보고기간후사건으로 적는다(발행승인일 전 합의일 때).'});
+  fin('ext','아니요','연장 권리는 결산일보다 '+days(x.rd,it.extOn)+'일 늦은 '+it.extOn+'에 확보했다.','유동','72','결산일 뒤의 장기 연장은 분류를 바꾸지 않으므로 유동부채로 분류한다.');return out()}
+ no('ext','결산일 현재 기존 약정에 따라 만기를 '+it.extTo+'까지 연장할 권리가 있다(확보일 '+it.extOn+').','예');
+}else no('date',dn+'('+it.date+')이 결산일 후 12개월인 '+x.lim+'보다 늦다.');
+/* 채권자 조기상환 청구 */
+if(it.put&&!ok(it.put)){hold('put','조기상환 청구 가능일을 바르게 넣거나 비운다.');return out()}
+if(it.put&&it.put<=x.lim){fin('put','예','채권자가 '+it.put+'부터 상환을 요구할 수 있다.','유동','69(4)','결산일 현재 12개월 이상 결제를 연기할 권리가 없어 유동부채로 분류한다.');return out()}
+if(!it.loan){fin('put','아니요','채권자가 12개월 안에 상환을 요구할 수 없다.','비유동','69','유동 요건 네 가지에 모두 해당하지 않아 비유동부채로 분류한다.');return out()}
+no('put','채권자가 12개월 안에 조기상환을 요구할 권리는 없다.');
+var ncp=soon?'73':'69';
+if(it.cov==='none'){fin('cov','아니요','지켜야 할 재무약정이 없다.','비유동',ncp,'12개월 이상 결제를 연기할 권리가 있어 비유동부채로 분류한다.');return out()}
+if(!ok(it.covDate)){hold('cov','약정 준수 기준일을 넣으면 결산일 전후를 가린다.');return out()}
+if(it.covDate>x.rd){
+ var br=it.cov==='breach';
+ if(it.covDate<=x.lim)disc.push({p:'76ZA',t:'12개월 안('+it.covDate+')에 준수해야 하는 약정의 내용과 시점, 관련 부채 장부금액을 적는다.'+(br?' 약정 준수가 어렵다는 사실과 상황도 함께 적는다.':'')});
+ fin('cov','아니요','약정 준수 기준일('+it.covDate+')이 결산일 뒤라 '+(br?'위반하더라도 ':'')+'결산일 현재의 권리에 영향이 없다.','비유동','72B(2)','비유동부채로 분류한다.');return out()}
+if(it.cov==='ok'){disc.push({p:'76ZA',t:'약정이 매년 반복되면 12개월 안에 돌아오는 다음 기준일의 약정 내용과 장부금액을 적는다.'});
+ fin('cov','아니요','결산일 이전 기준일('+it.covDate+')의 약정을 준수했다.','비유동','72B(1)','12개월 이상 결제를 연기할 권리가 있어 비유동부채로 분류한다.');return out()}
+no('cov','결산일 이전 기준일('+it.covDate+')의 약정을 위반해 대여자가 즉시 상환을 요구할 수 있다.','예');
+if(it.gDate&&!ok(it.gDate)){hold('grace','유예 합의일을 바르게 넣거나 비운다.');return out()}
+if(!it.gDate){disc.push(d1107);fin('grace','아니요','대여자와 합의한 유예가 없다.','유동','74','결산일 현재 결제를 연기할 권리가 없어 유동부채로 분류한다.');return out()}
+if(it.gDate>x.rd){
+ disc.push({p:'76',t:'결산일 후 '+it.gDate+'에 대여자가 유예에 합의한 사실을 수정을 요하지 않는 보고기간후사건으로 적는다(발행승인일 전 합의일 때).'},d1107);
+ fin('grace','아니요','유예 합의일('+it.gDate+')이 결산일보다 '+days(x.rd,it.gDate)+'일 늦다.','유동','74','결산일 현재 결제를 연기할 권리가 없어 유동부채로 분류한다.');return out()}
+no('grace','대여자는 '+(it.gDate===x.rd?'결산일 당일인 ':'결산일 이전인 ')+it.gDate+'에 유예에 합의했다.','예');
+var g=int(it.gM,1,120);if(g===null){hold('len','유예기간을 1~120개월로 넣으면 종료일을 계산한다.');return out()}
+var e=addM(it.gDate,g,true),near=Math.abs(days(e,x.lim))<=3?' 종료일이 12개월 기준선과 3일 이내로 붙어 있으니 약정서의 실제 종료일을 확인한다.':'';
+if(e>=x.lim){fin('len','예','유예 '+g+'개월의 종료일('+e+')이 결산일 후 12개월인 '+x.lim+' 이후까지 이어진다.','비유동','75','유예기간 안에 위반을 해소할 수 있고 대여자가 즉시 상환을 요구할 수 없으므로 비유동부채로 분류한다.'+near)}
+else{disc.push(d1107);fin('len','아니요','유예 '+g+'개월의 종료일('+e+')이 결산일 후 12개월인 '+x.lim+'보다 '+days(e,x.lim)+'일 이르다.','유동','75','유예가 12개월을 채우지 못해 유동부채로 분류한다.'+near)}
+return out()}
+
+/* 질문 정의: 항목을 고를 때 한 번 만들고, 입력 중에는 상태만 바꾼다 */
+function defs(it){
+var a=it.side==='자산',d=a?'실현 예정일':it.loan?'만기일':'결제 예정일',r=[];
+var opQ={id:'op',q:a?'정상영업주기 안에 실현·판매·소비할 운전자본인가':'정상영업주기 안에 결제할 운전자본인가',f:it.loan?[]:[['seg','op','운전자본 항목',[[true,'예'],[false,'아니요']]]]};
+r.push(opQ);
+r.push({id:'trade',q:'주로 단기매매 목적으로 보유하는가',f:[['seg','trade','단기매매 목적',[[true,'예'],[false,'아니요']]]]});
+r.push({id:'date',q:'결산일 후 12개월 이내에 '+(a?'실현될 것으로 예상하는가':'결제하기로 되어 있는가'),f:[['date','date',d]]});
+if(a){r.push({id:'cash',q:'사용제한이 12개월 미만인 현금·현금성자산인가',f:[['seg','cash','현금·현금성자산',[[true,'예'],[false,'아니요']]],['date','rel','사용제한 해제일']]});return r}
+if(it.loan)r.push({id:'ext',q:'결산일 현재, 기존 약정으로 결제를 결산일부터 12개월 이상 미룰 권리가 있는가',f:[['date','extOn','연장 권리 확보일'],['date','extTo','연장 후 만기일']]});
+r.push({id:'put',q:'채권자가 12개월 안에 조기상환을 요구할 수 있는가',f:[['date','put','조기상환 청구 가능일']]});
+if(!it.loan)return r;
+r.push({id:'cov',q:'결산일 이전에 준수해야 하는 약정을 위반했는가',f:[['seg','cov','재무약정',[['none','없음'],['ok','준수'],['breach','위반']]],['date','covDate','약정 준수 기준일']]});
+r.push({id:'grace',q:'대여자가 결산일 이전에 유예에 합의했는가',f:[['date','gDate','유예 합의일']],quick:true});
+r.push({id:'len',q:'유예 종료일이 결산일 후 12개월 이상인가',f:[['num','gM','유예기간(개월)']]});
+return r}
+
+function build(){
+var it=S.items[S.sel];
+$('steps').innerHTML=defs(it).map(function(s,i){
+return '<li class="step" id="s-'+s.id+'"><span class="no" aria-hidden="true">'+(i+1)+'</span><div class="qrow"><h3>'+esc(s.q)+'</h3><span class="ans" id="a-'+s.id+'"></span></div>'+
+(s.f.length?'<div class="fields">'+s.f.map(function(f){
+ if(f[0]==='seg')return '<div class="f wide"><span class="lab" id="l-'+f[1]+'">'+f[2]+'</span><div class="seg" role="group" aria-labelledby="l-'+f[1]+'">'+f[3].map(function(o){return '<button type="button" data-k="'+f[1]+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div></div>';
+ return '<div class="f"><label for="i-'+f[1]+'">'+f[2]+'</label><input id="i-'+f[1]+'" data-k="'+f[1]+'" type="'+(f[0]==='num'?'text" class="num" inputmode="numeric':'date')+'" aria-describedby="h-'+f[1]+'"><p class="hint" id="h-'+f[1]+'"></p></div>'}).join('')+'</div>':'')+
+(s.quick?'<div class="quick"><button type="button" id="gOn">결산일 당일로</button><button type="button" id="gAfter">결산일 다음 날로</button></div><p class="sim" id="sim"></p>':'')+'</li>'}).join('');
+Array.prototype.forEach.call($('steps').querySelectorAll('input'),function(e){e.value=it[e.getAttribute('data-k')]});
+$('nm').value=it.name;$('am').value=amt(it.amt)===null?it.amt:fmt(amt(it.amt));
+$('item').innerHTML=S.items.map(function(q,i){return '<option value="'+i+'">'+esc(nameOf(q))+'</option>'}).join('');$('item').value=String(S.sel);
+}
+function hint(id,t,err){var h=$(id);h.textContent=t||'';h.className='hint'+(err?' err':'')}
+function bad(id,b){$(id).setAttribute('aria-invalid',b?'true':'false')}
+
+function totals(res){var t={ca:0,na:0,cl:0,nl:0,out:0};S.items.forEach(function(it,i){var v=amt(it.amt),r=res[i]&&typeof res[i]==='object'?res[i].v:res[i];if(v===null||!r){t.out++;return}t[(r==='유동'?'c':'n')+(it.side==='자산'?'a':'l')]+=v});t.ratio=t.cl>0?t.ca/t.cl*100:null;return t}
+function pct(r){return r===null?'—':fmt(Math.round(r*10)/10)+'%'}
+var base=(function(){var x={rd:RD,cy:12,lim:addM(RD,12,true),cyEnd:addM(RD,12,true)};return sample().items.map(function(i){return judge(i,x).v})})();
+
+function update(){
+var x=ctx(),it=S.items[S.sel],res=S.items.map(function(i){return judge(i,x)}),R=res[S.sel],t=totals(res),nm=nameOf(it),v=amt(it.amt);
+/* 기준 입력 */
+$('n1118').textContent=new18();$('n1118').hidden=!new18();
+bad('rd',!x.rd);hint('rdH',x.rd?'12개월 기준선 '+x.lim:'날짜를 다시 넣는다(1990~2100년)',!x.rd);
+bad('cy',x.cyRaw===null);hint('cyH',x.cyRaw===null?(S.cy.trim()===''?'비어 있어 문단 68에 따라 12개월로 가정':'1~60의 정수가 아니라 영업주기로 보는 항목은 판정을 보류'):'종료일 '+(x.cyEnd||'—'),x.cyRaw===null);
+hint('nmH',it.name.trim()?'':'이름을 넣는다',true);bad('nm',!it.name.trim());
+hint('amH',v===null?'0~1,000,000,000 사이 숫자만(예 1,350 또는 0.04). 합계에서 뺐다':'',true);bad('am',v===null);
+/* 판정 */
+$('vItem').innerHTML=esc(nm)+' <span class="small n">'+(v===null?'금액 미입력':fmt(v)+'백만원')+'</span>';
+$('word').textContent=R.v||'판정 보류';$('word').className='word'+(R.v?'':' hold');
+var ds=defs(it),no=ds.map(function(d){return d.id}).indexOf(R.end)+1;
+var b=base[S.sel];
+$('para').innerHTML=R.v?'사람이 확인할 것. 질문 '+no+'에서 결정, 문단 <span class="n">'+R.p+'</span>'+(b!==R.v?'. 샘플 '+b+' → '+R.v:''):no?'질문 '+no+'의 입력이 필요하다':'';
+$('why').innerHTML=rich(R.text);
+if(R.v&&v!==null){var alt=res.map(function(r){return r.v});alt[S.sel]=R.v==='유동'?'비유동':'유동';var t2=totals(alt);$('flip').innerHTML='유동비율은 지금 <span class="n">'+pct(t.ratio)+'</span>, 이 항목이 '+alt[S.sel]+'이면 <span class="n">'+pct(t2.ratio)+'</span>'}else $('flip').textContent='';
+/* 흐름 */
+ds.forEach(function(d){
+ var p=null;R.path.forEach(function(q){if(q.id===d.id)p=q});
+ var e=p&&d.id===R.end;$('s-'+d.id).className='step'+(p?' on':'')+(e?' end':'');
+ $('a-'+d.id).textContent=p?p.a+(p.v?' → '+p.v:''):(d.id==='ext'&&R.path.length>3?'건너뜀':'묻지 않음');
+ d.f.forEach(function(f){var k=f[1];
+  if(f[0]==='seg'){Array.prototype.forEach.call($('steps').querySelectorAll('button[data-k="'+k+'"]'),function(bt){bt.setAttribute('aria-pressed',String(it[k])===bt.getAttribute('data-v')?'true':'false')});return}
+  var s=it[k],m='',er=false;
+  if(k==='gM'){var g=int(s,1,120);if(g===null){er=!!it.gDate||s!=='';m=er?'1~120의 정수를 넣는다':'합의일을 넣으면 쓴다'}else if(ok(it.gDate))m='종료일 '+addM(it.gDate,g,true)}
+  else if(s&&!ok(s)){er=true;m='날짜를 다시 넣는다'}
+  else if(!s){
+   if(k==='date'){er=!(it.cash);m=it.cash?'현금은 비워도 된다':'비어 있어 판정할 수 없다'}
+   else if(k==='rel')m=it.cash?'비우면 사용제한 없음':'현금일 때만 쓴다';
+   else if(k==='put')m='비우면 청구권 없음';
+   else if(k==='covDate'){er=it.cov!=='none';m=er?'비어 있어 판정할 수 없다':'약정이 있을 때만 쓴다'}
+   else if(k==='gDate')m='비우면 합의 없음';
+   else{er=!!(it.extOn||it.extTo);m=er?'두 날짜를 모두 넣는다':'비우면 연장 권리 없음'}}
+  else if(x.rd){
+   if(k==='date')m=s<x.rd?'결산일보다 이르다. 기일 경과 항목인지 확인':'결산일부터 '+fmt(days(x.rd,s))+'일';
+   else if(k==='covDate')m=(s<=x.rd?'결산일 이전 기준':'결산일 뒤 기준')+'. 검사한 날이 아닌 재무수치 기준일';
+   else if(k==='gDate'||k==='extOn')m=s===x.rd?'결산일 당일':s<x.rd?'결산일 '+fmt(days(s,x.rd))+'일 전':'결산일 '+fmt(days(x.rd,s))+'일 후'}
+  bad('i-'+k,er);hint('h-'+k,m,er)})});
+if($('sim')){var g=int(it.gM,1,120);$('gOn').disabled=$('gAfter').disabled=!x.rd;
+ if(x.rd&&g!==null){var f=function(d){return judge(Object.assign({},it,{gDate:d}),x).v||'판정 보류'},a1=f(x.rd),a2=f(addD(x.rd,1));
+  $('sim').innerHTML=a1===a2?'지금 답변에서는 합의일을 결산일 전후로 옮겨도 '+a1:'유예 <span class="n">'+g+'개월</span> 기준, 결산일 당일 합의면 '+a1+', 다음 날 합의면 '+a2}else $('sim').textContent=''}
+/* 원장 */
+$('rows').innerHTML=S.items.map(function(q,i){var r=res[i],a=amt(q.amt),ch=r.v&&r.v!==base[i];
+ return '<tr><td><button type="button" class="rowbtn" data-i="'+i+'" aria-pressed="'+(i===S.sel)+'">'+esc(nameOf(q))+'</button></td><td class="r">'+(a===null?'—':fmt(a))+'</td><td class="v'+(r.v==='유동'?' cur':'')+'">'+(r.v||'보류')+(ch?' <span class="small">(샘플 '+base[i]+')</span>':'')+'</td><td class="n small">'+(r.p||'—')+'</td></tr>'}).join('');
+$('sums').innerHTML=[['유동자산',fmt(t.ca)],['비유동자산',fmt(t.na)],['유동부채',fmt(t.cl)],['비유동부채',fmt(t.nl)]].map(function(q){return '<dt>'+q[0]+'</dt><dd class="n">'+q[1]+'</dd>'}).join('')+'<dt class="key">유동비율</dt><dd class="n key">'+pct(t.ratio)+'</dd>'+(t.out?'<dt class="small">합계에서 빠진 항목</dt><dd class="n small">'+t.out+'건</dd>':'');
+/* 영업주기 문턱 */
+if(x.rd){var th=[];S.items.forEach(function(q){if(q.loan||!q.op||q.trade||!ok(q.date)||q.date<=x.lim)return;for(var m=13;m<=60;m++)if(q.date<=addM(x.rd,m,true)){th.push([m,nameOf(q)]);break}});th.sort(function(p,q){return p[0]-q[0]});
+ $('cyc').innerHTML=th.length?'유동이 되는 영업주기: '+th.map(function(q){return esc(q[1])+' <span class="n">'+q[0]+'개월</span>'}).join(', ')+' 이상':'영업주기를 60개월까지 늘려도 유동으로 바뀔 운전자본 항목이 없다'}else $('cyc').textContent='';
+/* 메모 */
+var M;
+if(!x.rd)M='결산일이 없어 메모를 만들지 않았다.';
+else{M='분류 기준: 결산일 '+x.rd+', 정상영업주기 '+(x.cyBad?'확인 필요':x.cy+'개월')+', 12개월 기준선 '+x.lim+'\n';
+ ['자산','부채'].forEach(function(sd){M+='\n['+sd+']\n';S.items.forEach(function(q,i){if(q.side!==sd)return;var a=amt(q.amt),r=res[i];M+='- '+nameOf(q)+' '+(a===null?'(금액 미입력)':fmt(a)+'백만원')+', '+(r.v?r.v+sd+'. ':'판정 보류. ')+r.text+(r.p?' (문단 '+r.p+')':'')+'\n'})});
+ var D='';S.items.forEach(function(q,i){res[i].disc.forEach(function(d){D+='- '+nameOf(q)+': '+d.t+(d.p==='사용제한'?'':d.p==='1107-19'?' (K-IFRS 1107 문단 19)':' (문단 '+d.p+')')+'\n'})});
+ M+='\n[주석에 적을 것]\n'+(D||'- 현재 답변에서는 추가로 적을 항목이 없다.\n')+(new18()?'\n'+new18()+'\n':'')}
+$('memo').innerHTML=rich(M.trim());
+Array.prototype.forEach.call($('cases').querySelectorAll('button'),function(q,i){q.setAttribute('aria-pressed',i===S.cs?'true':'false')});
+}
+function all(){$('rd').value=S.rd;$('cy').value=S.cy;$('copyH').textContent='';build();update()}
+function edited(){S.cs=-1;$('copyH').textContent='';update()}
+$('cases').innerHTML=CASES.map(function(c,i){return '<button type="button" data-c="'+i+'">'+c[0]+'</button>'}).join('');
+$('cases').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.getAttribute('data-c'),c=CASES[i];S=sample();S.cs=i;S.sel=c[1];Object.assign(S.items[c[1]],c[2]);if(c[3])S.cy=c[3];all()});
+$('reset').addEventListener('click',function(){S=sample();all()});
+$('rd').addEventListener('input',function(){S.rd=this.value;edited()});
+$('cy').addEventListener('input',function(){S.cy=this.value;edited()});
+$('item').addEventListener('change',function(){S.sel=+this.value;build();update()});
+$('nm').addEventListener('input',function(){S.items[S.sel].name=this.value;var o=$('item').querySelectorAll('option')[S.sel];o.textContent=nameOf(S.items[S.sel]);edited()});
+$('am').addEventListener('input',function(){S.items[S.sel].amt=this.value;edited()});
+$('steps').addEventListener('input',function(e){var k=e.target.getAttribute('data-k');if(!k)return;S.items[S.sel][k]=e.target.value;edited()});
+$('steps').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var it=S.items[S.sel];
+ if(b.id==='gOn'||b.id==='gAfter'){if(!ok(S.rd))return;it.gDate=b.id==='gOn'?S.rd:addD(S.rd,1);$('i-gDate').value=it.gDate;edited();return}
+ var k=b.getAttribute('data-k'),v=b.getAttribute('data-v');it[k]=v==='true'?true:v==='false'?false:v;edited()});
+$('rows').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=b.getAttribute('data-i');S.sel=+i;build();update();var n=$('rows').querySelector('button[data-i="'+i+'"]');if(n)n.focus()});
+$('copy').addEventListener('click',function(){
+ function sel(){var r=document.createRange(),s=window.getSelection();r.selectNodeContents($('memo'));s.removeAllRanges();s.addRange(r);$('memo').focus();$('copyH').textContent='자동 복사가 막혀 메모를 선택해 뒀다. 복사 키를 누른다'}
+ var t=$('memo').textContent;
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){$('copyH').textContent='복사했다'},sel);else sel()});
+all();
+})();
+</script>
+</body>
+</html>

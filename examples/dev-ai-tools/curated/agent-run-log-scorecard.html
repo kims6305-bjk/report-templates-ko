@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에이전트 작업 로그 평가표</title>
+<style>
+:root{
+  --bg:#16181b; --surface:#1d2024; --line:#2c3036; --line-strong:#3a3f46;
+  --text:#e4e6e8; --muted:#9aa1a9; --faint:#959ca4;
+  --accent:#2bb3a3; --accent-dim:#1f4a45;
+  --bad:#e0685c; --good:#4fbf7a; --warn:#d6a24a;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55;word-break:keep-all}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
+.num,.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+header.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+header.top h1{font-size:15px;font-weight:600;margin:0;letter-spacing:.01em}
+header.top .tag{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.sample-badge{display:inline-block;border:1px solid var(--warn);color:var(--warn);font-size:13px;font-weight:600;padding:1px 8px;border-radius:3px;margin-left:8px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;padding:32px 0 28px;border-bottom:1px solid var(--line)}
+.hero .label{font-size:13px;color:var(--muted)}
+.rate{font-size:clamp(84px,17vw,168px);font-weight:700;line-height:.95;letter-spacing:-.04em;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rate small{font-size:.38em;font-weight:600;color:var(--accent);letter-spacing:0}
+.formula{font-size:13px;color:var(--muted);margin-top:10px}
+.formula b{color:var(--text);font-weight:600}
+.stack{height:10px;display:flex;margin-top:18px;background:var(--line);border-radius:2px;overflow:hidden}
+.stack span{display:block;height:100%}
+.side{display:flex;flex-direction:column;gap:0;align-self:end}
+.side .row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.side .row:first-child{border-top:0}
+.side .k{color:var(--muted);font-size:14px}
+.side .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.side .v em{font-style:normal;font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+
+/* input */
+section{padding-top:30px}
+h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:none;margin:0 0 12px;letter-spacing:.02em}
+.paste{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+textarea{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;font-family:var(--mono);font-size:13px;line-height:1.5;resize:vertical}
+textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#raw{min-height:112px}
+.btns{display:flex;flex-direction:column;gap:8px}
+button{font-family:var(--font);font-size:14px;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--line-strong);background:transparent;color:var(--text);cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#0d1f1d;font-weight:600}
+button.primary:hover{background:#33c2b1}
+.hint{font-size:12.5px;color:var(--faint);margin-top:8px}
+.msg{font-size:13px;margin-top:6px;min-height:1.2em}
+.msg.err{color:var(--bad)}
+.msg ul{margin:4px 0 0;padding-left:18px}
+.avg-n{display:block;font-size:12px;font-weight:400;color:var(--muted);text-align:right}
+
+/* table */
+.tbl-wrap{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#1b1e22}
+td.idx{color:var(--faint);font-family:var(--mono);font-size:12px;width:36px}
+td.r,th.r{text-align:right}
+.res{font-size:13px;white-space:nowrap}
+.res.ok{color:var(--good)} .res.fail{color:var(--bad)} .res.part{color:var(--warn)}
+select{background:var(--surface);color:var(--text);border:1px solid var(--line-strong);border-radius:3px;font-family:var(--font);font-size:13px;padding:6px 8px;min-height:36px}
+select:disabled{color:var(--faint);border-color:var(--line)}
+select.untagged{border-color:var(--bad)}
+
+/* chart */
+.types{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.trow{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.tname{font-weight:600;font-size:15px}
+.tname span{display:block;font-size:12px;color:var(--faint);font-weight:400}
+.bar-line{display:flex;align-items:center;gap:12px}
+.track{flex:1;height:18px;background:#22262b;border-radius:2px;overflow:hidden}
+.fill{height:100%;background:var(--accent);transition:width .25s ease}
+.fill.top{background:var(--accent)}
+.fill.rest{background:var(--accent-dim)}
+.cnt{font-size:20px;font-weight:600;min-width:72px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt em{font-style:normal;font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+.tasks{font-size:12.5px;color:var(--muted);margin-top:6px}
+.trow textarea{min-height:58px;font-family:var(--font);font-size:13.5px}
+.untag-note{font-size:13px;color:var(--bad);margin-top:10px}
+footer{margin-top:40px;font-size:12px;color:var(--faint)}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+@media (max-width:760px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:20px}
+  .paste{grid-template-columns:minmax(0,1fr)}
+  .btns{flex-direction:row;flex-wrap:wrap}
+  .trow{grid-template-columns:minmax(0,1fr);gap:8px}
+
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>에이전트 작업 로그 평가표 <span class="sample-badge" id="srcTag">가상 데이터</span></h1>
+  <span class="tag nw" id="meta">0건 집계</span>
+</header>
+
+<div class="hero">
+  <div>
+    <div class="label">성공률</div>
+    <div class="rate" id="rate">–<small>%</small></div>
+    <div class="formula">성공 <b class="num" id="fSucc">0</b> ÷ 전체 <b class="num" id="fTotal">0</b>건. 부분성공은 분자에 넣지 않고 따로 셉니다.</div>
+    <div class="stack" id="stack" role="img" aria-label="결과 구성"></div>
+  </div>
+  <div class="side">
+    <div class="row"><span class="k"><i class="dot" style="background:var(--good)"></i>성공</span><span class="v" id="cSucc">0<em>건</em></span></div>
+    <div class="row"><span class="k"><i class="dot" style="background:var(--warn)"></i>부분성공</span><span class="v" id="cPart">0<em>건</em></span></div>
+    <div class="row"><span class="k"><i class="dot" style="background:var(--bad)"></i>실패</span><span class="v" id="cFail">0<em>건</em></span></div>
+    <div class="row"><span class="k">평균 소요시간</span><span class="v"><span id="avg">–</span><span class="avg-n" id="avgN"></span></span></div>
+  </div>
+</div>
+
+<section>
+  <h2>실행 기록 붙여넣기</h2>
+  <div class="paste">
+    <div>
+      <label for="raw" class="hint" style="display:block;margin:0 0 6px">한 줄에 한 건: 작업, 결과, 소요시간, 실패유형(선택). 탭이나 쉼표로 구분합니다.</label>
+      <textarea id="raw" spellcheck="false" placeholder="거래처 원장 대사	성공	142&#10;월말 미지급비용 추출	실패	318	권한"></textarea>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+    <div class="btns">
+      <button class="primary" id="btnParse">집계하기</button>
+      <button id="btnSample">가상 데이터 불러오기</button>
+      <button id="btnClear">비우기</button>
+    </div>
+  </div>
+  <div class="hint">결과 칸은 성공 / 실패 / 부분성공(또는 success, fail, partial)을 읽습니다. 실패유형은 도구·권한·데이터·지시 중 하나입니다. 소요시간은 142, 142초, 2분 22초, 2:22처럼 적습니다. 비워 두면 평균에서만 뺍니다. 읽지 못한 줄은 집계에서 빼고 이유를 알립니다.</div>
+</section>
+
+<section>
+  <h2>기록 표 <span class="nw" id="tblCount"></span></h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>작업</th><th>결과</th><th class="r">소요</th><th>실패 유형</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="5" style="color:var(--faint);padding:20px 12px">기록이 없습니다. 위에 붙여넣거나 샘플을 불러오세요.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>실패 유형별 건수 (실패 + 부분성공, 비율은 반올림)</h2>
+  <div class="types" id="types"></div>
+  <div class="untag-note" id="untagNote"></div>
+</section>
+
+<footer><span id="footSrc"></span> 개선 메모는 이 브라우저에만 저장됩니다. 붙여넣은 기록은 저장하지도 보내지도 않습니다.</footer>
+</div>
+
+<script>
+/* 가상 데이터. 이 부분만 바꾸면 성공률·표·막대·설명이 모두 따라온다.
+   한 건 = [작업 이름, 결과('성공'|'부분성공'|'실패'), 소요시간(초, 0 이상 숫자), 실패유형('도구'|'권한'|'데이터'|'지시', 성공이면 생략)] */
+const DATA=[
+['거래처 원장 대사','성공',142],
+['월말 미지급비용 목록 추출','실패',318,'권한'],
+['법인카드 사용내역 분류','성공',96],
+['감사 PBC 요청자료 정리','부분성공',410,'데이터'],
+['리스부채 상각표 갱신','성공',188],
+['주석 3번 표 숫자 대조','실패',254,'지시'],
+['ERP 전표 일괄 조회','실패',602,'도구'],
+['외화환산 차이 계산','성공',121],
+['재고 실사 차이 요약','부분성공',377,'데이터'],
+['회의록 액션아이템 추출','성공',58],
+['그룹웨어 결재문서 검색','실패',145,'권한'],
+['선급비용 기간배분','성공',163],
+['세금계산서 누락 확인','실패',289,'데이터'],
+['계정별 증감 분석 초안','성공',240],
+['공시 일정 캘린더 등록','성공',74],
+['유형자산 감가상각 재계산','부분성공',335,'지시'],
+['은행잔고 조회서 대사','성공',207],
+['급여대장 부서별 합계','실패',512,'도구'],
+['충당부채 변동표 작성','성공',196],
+['K-IFRS 기준서 문단 찾기','성공',88]
+];
+/* ==== core (pure) ==== */
+var TYPES=['도구','권한','데이터','지시'];
+var TYPE_DESC={'도구':'호출 오류·타임아웃','권한':'접근 거부·인증 만료','데이터':'입력 누락·형식 불일치','지시':'요청 해석 오류·범위 이탈'};
+function normResult(s){
+  s=String(s||'').trim().toLowerCase().replace(/\s/g,'');
+  if(s==='부분성공'||s==='부분'||s==='partial'||s==='부분완료')return 'partial';
+  if(s==='성공'||s==='success'||s==='ok'||s==='완료')return 'success';
+  if(s==='실패'||s==='fail'||s==='failed'||s==='failure'||s==='오류')return 'fail';
+  return null;
+}
+/* 소요시간을 초로. 빈칸은 {sec:null}, 통째로 읽히지 않으면 {err}. 일부만 읽지 않는다. */
+function parseDuration(s){
+  s=String(s||'').trim();
+  if(!s)return {sec:null};
+  if(/^[-−]/.test(s))return {err:'소요시간이 음수입니다: '+s};
+  var N='(\\d{1,3}(?:,\\d{3})+|\\d+)(\\.\\d+)?',m,num=function(a,b){return +(a.replace(/,/g,'')+(b||''));};
+  if((m=s.match(/^(?:(\d+):)?(\d+):(\d{2})$/))){
+    if(+m[3]>59||(m[1]!==undefined&&+m[2]>59))return {err:'분·초는 59까지입니다: '+s};
+    return {sec:(+(m[1]||0))*3600+(+m[2])*60+(+m[3])};
+  }
+  if((m=s.match(new RegExp('^'+N+'\\s*(초|s|sec)?$','i'))))return {sec:num(m[1],m[2])};
+  if((m=s.match(new RegExp('^'+N+'\\s*(분|m|min)$','i'))))return {sec:num(m[1],m[2])*60};
+  if((m=s.match(/^(?:(\d+)\s*(?:시간|h)\s*)?(\d+)\s*(?:분|m|min)(?:\s*(\d+)\s*(?:초|s|sec))?$/i)))return {sec:(+(m[1]||0))*3600+(+m[2])*60+(+(m[3]||0))};
+  if((m=s.match(/^(\d+)\s*(?:시간|h)$/i)))return {sec:+m[1]*3600};
+  return {err:'소요시간을 읽을 수 없습니다: '+s};
+}
+function parseLog(text){
+  var rows=[],errors=[],notes=[],first=true;
+  String(text||'').split(/\r?\n/).forEach(function(line,i){
+    if(!line.trim())return;
+    var head=first; first=false;
+    var cols=line.indexOf('\t')>=0?line.split('\t'):line.split(',');
+    cols=cols.map(function(c){return c.trim();});
+    var res=normResult(cols[1]);
+    if(!res){
+      if(head&&/^(결과|result)$/i.test(cols[1]||'')){notes.push((i+1)+'번 줄: 머리글로 보고 건너뜀');return;}
+      errors.push({line:i+1,why:cols.length<2?'탭이나 쉼표로 나뉘지 않았습니다':'결과 칸을 읽을 수 없습니다: '+(cols[1]||'빈칸')});return;
+    }
+    while(cols.length>4&&cols[cols.length-1]==='')cols.pop();
+    if(cols.length>4||/^\d/.test(cols[3]||'')){errors.push({line:i+1,why:'칸이 어긋났습니다. 1,200처럼 천 단위 쉼표가 있으면 쉼표를 빼거나 탭으로 구분하세요'});return;}
+    var d=parseDuration(cols[2]);
+    if(d.err){errors.push({line:i+1,why:d.err});return;}
+    var type=TYPES.indexOf(cols[3])>=0?cols[3]:'';
+    if(cols[3]&&!type&&res!=='success')notes.push((i+1)+'번 줄: 모르는 실패유형 "'+cols[3]+'"이라 미지정으로 둠');
+    if(cols[3]&&res==='success')notes.push((i+1)+'번 줄: 성공 건이라 실패유형을 쓰지 않음');
+    rows.push({task:cols[0]||'(이름 없음)',result:res,sec:d.sec,type:res==='success'?'':type});
+  });
+  return {rows:rows,errors:errors,notes:notes};
+}
+function summarize(rows){
+  var s={total:rows.length,success:0,partial:0,fail:0,rate:null,avgSec:null,timed:0,byType:{},untagged:0};
+  TYPES.forEach(function(t){s.byType[t]=0;});
+  var sum=0,n=0;
+  rows.forEach(function(r){
+    s[r.result]++;
+    if(typeof r.sec==='number'&&isFinite(r.sec)){sum+=r.sec;n++;}
+    if(r.result!=='success'){ if(r.type&&s.byType.hasOwnProperty(r.type))s.byType[r.type]++; else s.untagged++; }
+  });
+  if(s.total)s.rate=s.success/s.total;
+  s.timed=n;
+  if(n)s.avgSec=sum/n;
+  return s;
+}
+function fmtSec(sec){
+  if(sec==null)return '–';
+  sec=Math.round(sec);
+  var m=Math.floor(sec/60),r=sec%60;
+  return m?m+'분 '+(r<10?'0':'')+r+'초':r+'초';
+}
+var SAMPLE_TEXT=DATA.map(function(r){return r.join('\t');}).join('\n');
+/* ==== /core ==== */
+
+var state={rows:[]};
+var memos={};
+try{var saved=JSON.parse(localStorage.getItem('agentlog-memos')||'{}')||{};TYPES.forEach(function(t){if(typeof saved[t]==='string')memos[t]=saved[t];});}catch(e){memos={};}
+function $(id){return document.getElementById(id);}
+var RES_LABEL={success:'성공',partial:'부분성공',fail:'실패'};
+var RES_CLS={success:'ok',partial:'part',fail:'fail'};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function renderSummary(){
+  var s=summarize(state.rows);
+  $('rate').innerHTML=(s.rate==null?'–':(Math.round(s.rate*1000)/10).toString())+'<small>%</small>';
+  $('fSucc').textContent=s.success; $('fTotal').textContent=s.total;
+  $('cSucc').innerHTML=s.success+'<em>건</em>';
+  $('cPart').innerHTML=s.partial+'<em>건</em>';
+  $('cFail').innerHTML=s.fail+'<em>건</em>';
+  $('avg').textContent=fmtSec(s.avgSec);
+  $('avgN').textContent=s.total&&s.timed<s.total?'시간이 적힌 '+s.timed+'건 기준':'';
+  $('meta').textContent=s.total+'건 집계';
+  var st=$('stack'); st.innerHTML='';
+  if(s.total){
+    [['success','var(--good)'],['partial','var(--warn)'],['fail','var(--bad)']].forEach(function(p){
+      var sp=document.createElement('span'); sp.style.width=(s[p[0]]/s.total*100)+'%'; sp.style.background=p[1]; st.appendChild(sp);
+    });
+    st.setAttribute('aria-label','성공 '+s.success+'건, 부분성공 '+s.partial+'건, 실패 '+s.fail+'건');
+  }
+  renderTypes(s);
+}
+function renderTypes(s){
+  var max=0;
+  TYPES.forEach(function(t){ if(s.byType[t]>max)max=s.byType[t]; });
+  var nonSucc=s.partial+s.fail;
+  var box=$('types'); box.innerHTML='';
+  TYPES.forEach(function(t){
+    var c=s.byType[t];
+    var tasks=state.rows.filter(function(r){return r.type===t&&r.result!=='success';}).map(function(r){return r.task;});
+    var row=document.createElement('div'); row.className='trow';
+    var pct=max?c/max*100:0;
+    row.innerHTML='<div class="tname">'+t+'<span>'+TYPE_DESC[t]+'</span></div>'+
+      '<div><div class="bar-line"><div class="track"><div class="fill '+(c===max&&c>0?'top':'rest')+'" style="width:'+pct+'%"></div></div>'+
+      '<div class="cnt">'+c+'<em>건'+(nonSucc?' · '+Math.round(c/nonSucc*100)+'%':'')+'</em></div></div>'+
+      '<div class="tasks">'+(tasks.length?esc(tasks.join(', ')):'해당 기록 없음')+'</div></div>'+
+      '<div><label class="hint" for="memo-'+t+'" style="display:block;margin:0 0 4px">개선 메모</label>'+
+      '<textarea id="memo-'+t+'" data-type="'+t+'" placeholder="'+t+' 유형 재발 방지책">'+esc(memos[t]||'')+'</textarea></div>';
+    box.appendChild(row);
+  });
+  box.querySelectorAll('textarea').forEach(function(ta){
+    ta.addEventListener('input',function(){memos[ta.dataset.type]=ta.value;try{localStorage.setItem('agentlog-memos',JSON.stringify(memos));}catch(e){}});
+  });
+  $('untagNote').textContent=s.untagged?'유형 미지정 '+s.untagged+'건: 표에서 유형을 고르면 막대에 반영됩니다.':'';
+}
+function renderTable(){
+  var tb=$('tbody');
+  $('tblCount').textContent=state.rows.length?'· '+state.rows.length+'건':'';
+  if(!state.rows.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--faint);padding:20px 12px">기록이 없습니다. 위에 붙여넣거나 샘플을 불러오세요.</td></tr>';return;}
+  tb.innerHTML=state.rows.map(function(r,i){
+    var dis=r.result==='success';
+    var opts='<option value="">'+(dis?'해당 없음':'선택')+'</option>'+TYPES.map(function(t){return '<option'+(r.type===t?' selected':'')+'>'+t+'</option>';}).join('');
+    return '<tr><td class="idx">'+(i+1)+'</td><td>'+esc(r.task)+'</td>'+
+      '<td><span class="res '+RES_CLS[r.result]+'">'+RES_LABEL[r.result]+'</span></td>'+
+      '<td class="r num">'+fmtSec(r.sec)+'</td>'+
+      '<td><select data-i="'+i+'" aria-label="'+(i+1)+'번 실패 유형"'+(dis?' disabled':'')+(!dis&&!r.type?' class="untagged"':'')+'>'+opts+'</select></td></tr>';
+  }).join('');
+}
+$('tbody').addEventListener('change',function(e){
+  var el=e.target; if(el.tagName!=='SELECT')return;
+  state.rows[+el.dataset.i].type=el.value;
+  el.classList.toggle('untagged',!el.value);
+  renderSummary();
+});
+function run(){
+  var p=parseLog($('raw').value);
+  state.rows=p.rows;
+  var m=$('msg'),items=p.errors.map(function(e){return e.line+'번 줄: '+e.why;}).concat(p.notes);
+  m.className='msg'+(p.errors.length?' err':'');
+  m.innerHTML=(p.errors.length?p.errors.length+'줄은 읽지 못해 집계에서 뺐습니다. ':'')+(p.rows.length?p.rows.length+'건을 읽었습니다.':'')+
+    (items.length?'<ul>'+items.slice(0,20).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+(items.length>20?'<li>외 '+(items.length-20)+'건</li>':'')+'</ul>':'');
+  tagSource(); renderTable(); renderSummary();
+}
+function tagSource(){
+  var v=$('raw').value,sample=v===SAMPLE_TEXT;
+  $('srcTag').textContent=sample||!v?'가상 데이터':'직접 입력';
+  $('footSrc').textContent=sample?'지금 보이는 기록은 모두 지어낸 가상 데이터입니다.':'';
+}
+$('raw').addEventListener('input',function(){
+  if(!state.rows.length)return;
+  $('msg').className='msg err';$('msg').textContent='입력이 바뀌었습니다. 아래 숫자는 직전 집계이니 집계하기를 다시 누르세요.';
+});
+$('btnParse').addEventListener('click',run);
+$('btnSample').addEventListener('click',function(){
+  $('raw').value=SAMPLE_TEXT; run();
+});
+$('btnClear').addEventListener('click',function(){$('raw').value='';run();});
+$('raw').value=SAMPLE_TEXT; run();
+</script>
+</body>
+</html>

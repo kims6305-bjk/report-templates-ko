@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연결 패키지 제출 추적</title>
+<style>
+:root{
+  --bg:#fafaf9; --surface:#ffffff; --ink:#16181b; --ink2:#4a4f55; --muted:#5a6067; --line:#e3e3e0; --line2:#efefec;
+  --accent:#0057B8; --on-accent:#ffffff; --accent-soft:#e6eef8; --accent-mid:#7fa6d6;
+  --bad:#c8281e; --bad-bg:#fdecea; --bad-line:#f3c4bf;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;word-break:keep-all}
+.num{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px 56px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 0 16px;border-bottom:2px solid var(--ink)}
+.top h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.top .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:2px 7px;border-radius:2px}
+.top .sp{flex:1}
+.top label{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+input[type=date],select{border:1px solid var(--line);background:var(--surface);border-radius:3px;padding:6px 8px;min-height:36px;font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--ink);background:var(--surface);padding:7px 14px;border-radius:3px;font-size:13px;min-height:36px}
+.btn:hover{background:var(--ink);color:var(--surface)}
+
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:48px;align-items:end;padding:32px 0 28px;border-bottom:1px solid var(--line)}
+.pct{font-size:104px;line-height:.9;font-weight:800;letter-spacing:-.04em;color:var(--accent);margin:0}
+.pct small{font-size:44px;font-weight:700;margin-left:2px}
+.pct-cap{margin-top:12px;font-size:15px;color:var(--ink2)}
+.pct-cap b{color:var(--ink)}
+.seg{display:grid;gap:4px;margin-bottom:14px}
+.seg-row{display:flex;gap:4px;height:44px}
+.seg-row div{flex:1;border-radius:2px;position:relative;background:var(--line2);border:1px solid var(--line)}
+.seg-row .s-rev{background:var(--accent);border-color:var(--accent)}
+.seg-row .s-sub{background:var(--accent-mid);border-color:var(--accent-mid)}
+.seg-row .s-wip{background:var(--surface);border:2px dashed var(--muted)}
+.seg-row .s-late{outline:2px solid var(--bad);outline-offset:1px}
+.seg-lbl{display:flex;gap:4px;font-size:12px;color:var(--muted)}
+.seg-lbl span{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facts{display:flex;gap:28px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
+.facts b{font-size:20px;color:var(--ink);margin-right:4px}
+.facts .bad b{color:var(--bad)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line);background:var(--line2)}
+.legend .l-rev{background:var(--accent);border-color:var(--accent)}
+.legend .l-sub{background:var(--accent-mid);border-color:var(--accent-mid)}
+.legend .l-wip{background:var(--surface);border:1.5px dashed var(--muted)}
+.legend .l-late{outline:2px solid var(--bad);outline-offset:1px}
+
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 10px}
+.bar h2{margin:0;font-size:15px;font-weight:700}
+.bar .sp{flex:1}
+.seg-btn{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.seg-btn button{border:0;background:var(--surface);padding:7px 12px;font-size:13px;min-height:36px;color:var(--ink2)}
+.seg-btn button+button{border-left:1px solid var(--line)}
+.seg-btn button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.tw{position:relative;overflow-x:auto;border-top:1px solid var(--ink);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:940px;background:var(--surface)}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;background:var(--bg)}
+th.r,td.r{text-align:right}
+th button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
+th button:hover{color:var(--accent)}
+td .co{font-weight:600}
+td .meta{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+tr.late td{background:var(--bad-bg)}
+tr.late td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.dd{font-weight:700}
+.dd.bad{color:var(--bad)}
+.dd.soon{color:var(--accent)}
+.dd.done{color:var(--muted);font-weight:400}
+.warn{color:var(--bad);font-size:12px;font-weight:600;display:block;margin-top:3px;white-space:nowrap}
+.reqs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.reqs label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}
+.reqs input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.reqs .age{color:var(--muted);font-size:12px;white-space:nowrap}
+.reqs .age.bad{color:var(--bad);font-weight:600}
+.reqs .done-t{color:var(--muted);text-decoration:line-through}
+.rc{font-weight:700;white-space:nowrap}
+.err{color:var(--bad);font-size:13px;margin:8px 0 0}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+@media (max-width:760px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:20px}
+  .pct{font-size:80px}
+  .wrap{padding:0 16px 48px}
+}
+.vd{margin:0;padding:8px 16px;background:#1f1d19;color:#fff;font-size:14px;line-height:1.5;text-align:center}.vd b{margin-right:8px;padding:1px 8px;background:#fff;color:#1f1d19}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> 화면에 처음 보이는 회사·금액·날짜는 모두 지어낸 값입니다.</p>
+<div class="wrap">
+  <div class="top">
+    <h1>연결 패키지 제출 추적</h1>
+    <span class="tag">가상 데이터 · 2026 결산</span>
+    <span class="sp"></span>
+    <label for="base">기준일 <input type="date" id="base" aria-describedby="baseErr"></label>
+    <button class="btn" id="reset" type="button">샘플 초기화</button>
+  </div>
+
+  <p class="err" id="baseErr" role="alert" hidden></p>
+
+  <section class="hero" aria-label="진행률">
+    <div>
+      <p class="pct num" id="pct">0<small>%</small></p>
+      <div class="pct-cap" id="pctCap"></div>
+    </div>
+    <div>
+      <div class="seg">
+        <div class="seg-row" id="segRow"></div>
+        <div class="seg-lbl" id="segLbl"></div>
+      </div>
+      <div class="facts" id="facts"></div>
+      <div class="legend"><span><i class="l-rev"></i>검토 완료</span><span><i class="l-sub"></i>제출</span><span><i class="l-wip"></i>작성 중</span><span><i></i>미착수</span><span><i class="l-late"></i>마감 경과</span></div>
+    </div>
+  </section>
+
+  <div class="bar">
+    <h2>자회사별 상태</h2>
+    <span class="sp"></span>
+    <div class="seg-btn" role="group" aria-label="정렬">
+      <button type="button" id="sDue" aria-pressed="true">마감 임박순</button>
+      <button type="button" id="sOrig" aria-pressed="false">등록순</button>
+    </div>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th>회사</th><th><button type="button" id="thDue">마감일</button></th><th class="r">남은 날(달력일)</th><th>상태</th><th>제출일</th><th class="r">회신</th><th>자료 요청</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <p class="note">진행률은 기준일까지 제출된 패키지 수로 셉니다. 제출일이 비었거나 기준일보다 늦으면 제출로 세지 않고 확인하라고 표시합니다. 마감 당일 제출은 늦은 제출이 아닙니다. 요청 후 달력으로 3일을 넘겨(4일째부터) 회신이 없으면 빨간색으로 표시합니다. 마감일이 휴일이어도 자동으로 미루지 않고 다음 영업일만 알려 줍니다. 공휴일은 2026~2027년만 들어 있습니다(2026-12-24 기준). 그 뒤 새로 지정되는 임시공휴일은 들어 있지 않습니다. 입력은 저장하지 않습니다.</p>
+</div>
+<script>
+(function(G){
+"use strict";
+/* 평일에 걸리는 공휴일·대체공휴일·노동절(월-일). 없는 연도는 미확인으로 알린다 */
+var HOLIDAYS={2026:'01-01 02-16 02-17 02-18 03-02 05-01 05-05 05-25 06-03 07-17 08-17 09-24 09-25 10-05 10-09 12-25',
+ 2027:'01-01 02-08 02-09 03-01 05-03 05-05 05-13 07-19 08-16 09-14 09-15 09-16 10-04 10-11 12-27'};
+var STATUS=['미착수','작성 중','제출','검토 완료'];
+var SAMPLE={base:'2027-01-14',subs:[
+ {id:1,name:'A사',meta:'국내 제조 · KRW',due:'2027-01-12',status:'작성 중',sub:'',reqs:[{t:'재고자산 평가충당금 명세',d:'2027-01-06',ok:false},{t:'내부거래 잔액 확인서',d:'2027-01-08',ok:true}]},
+ {id:2,name:'B사',meta:'베트남 판매 · VND',due:'2027-01-15',status:'작성 중',sub:'',reqs:[{t:'환율 적용표(기말·평균)',d:'2027-01-09',ok:false},{t:'리스 부채 롤포워드',d:'2027-01-12',ok:false},{t:'법인세 이연 명세',d:'2027-01-13',ok:false}]},
+ {id:3,name:'C사',meta:'국내 IT 서비스 · KRW',due:'2027-01-10',status:'검토 완료',sub:'2027-01-09',reqs:[{t:'무형자산 손상 검토',d:'2027-01-05',ok:true}]},
+ {id:4,name:'D사',meta:'중국 생산 · CNY',due:'2027-01-13',status:'미착수',sub:'',reqs:[{t:'유형자산 증감표',d:'2027-01-07',ok:false},{t:'특수관계자 거래 목록',d:'2027-01-07',ok:false}]},
+ {id:5,name:'E사',meta:'미국 판매 · USD',due:'2027-01-16',status:'제출',sub:'2027-01-13',reqs:[{t:'매출 cut-off 증빙',d:'2027-01-11',ok:true},{t:'충당부채 명세',d:'2027-01-12',ok:false}]},
+ {id:6,name:'F사',meta:'국내 금융 리스 · KRW',due:'2027-01-11',status:'제출',sub:'2027-01-12',reqs:[{t:'대손충당금 연령분석',d:'2027-01-08',ok:true}]}
+]};
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function toDay(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5;}
+function diff(a,b){return toDay(a)-toDay(b);} // a-b 일수
+function okDate(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m||+m[1]<1990||+m[1]>2100)return false;return iso(toDay(s))===s;}
+function iso(n){return new Date(n*864e5).toISOString().slice(0,10);}
+var WD='일월화수목금토';
+function wd(n){return new Date(n*864e5).getUTCDay();}
+/* 휴일이면 {why,next,unknown}, 영업일이면 null. 토·일·공휴일이 이어지면 계속 민다 */
+function offDay(s){
+  var n=toDay(s),first='',unknown=false,why;
+  for(;;){
+    var d=iso(n),y=+d.slice(0,4),w=wd(n);
+    if(!HOLIDAYS[y])unknown=true;
+    why=w===0||w===6?WD.charAt(w)+'요일':HOLIDAYS[y]&&HOLIDAYS[y].split(' ').indexOf(d.slice(5))>=0?'공휴일':'';
+    if(!why)break;
+    if(!first)first=why;
+    n++;
+  }
+  return first||unknown?{why:first,next:iso(n),wd:WD.charAt(wd(n)),unknown:unknown}:null;
+}
+function isDone(s){return s.status==='제출'||s.status==='검토 완료';}
+/* 제출 상태인데 기준일까지 제출됐다고 볼 수 없는 이유 */
+function subIssue(s,base){return !isDone(s)?'':!okDate(s.sub)?'제출일 입력 필요':diff(s.sub,base)>0?'제출일이 기준일보다 늦음':'';}
+function counted(s,base){return isDone(s)&&!subIssue(s,base);}
+function classify(s,base){
+  var dd=diff(s.due,base),issue=subIssue(s,base),done=isDone(s)&&!issue;
+  var late=!done&&dd<0;
+  var lateSubmit=done&&diff(s.sub,s.due)>0?diff(s.sub,s.due):0;
+  var openReqs=s.reqs.filter(function(r){return !r.ok;});
+  var staleReqs=openReqs.filter(function(r){return diff(base,r.d)>3;});
+  return {dday:dd,done:done,issue:issue,late:late,overdue:late?-dd:0,lateSubmit:lateSubmit,open:openReqs.length,stale:staleReqs.length,replied:s.reqs.length-openReqs.length,total:s.reqs.length};
+}
+function progress(subs,base){
+  var c=subs.map(function(s){return classify(s,base);});
+  var done=c.filter(function(x){return x.done;}).length;
+  return {pct:subs.length?Math.floor(done/subs.length*100):0,issue:c.filter(function(x){return x.issue;}).length,done:done,n:subs.length,
+    reviewed:subs.filter(function(s){return s.status==='검토 완료'&&counted(s,base);}).length,
+    late:c.filter(function(x){return x.late;}).length,
+    open:c.reduce(function(a,x){return a+x.open;},0),stale:c.reduce(function(a,x){return a+x.stale;},0),
+    reqTotal:c.reduce(function(a,x){return a+x.total;},0)};
+}
+// 마감 임박순: 미제출을 마감일 오름차순(경과 건 먼저) → 제출 건은 뒤로
+function sortRows(subs,base,mode,dir){
+  var a=subs.slice();
+  if(mode==='orig')return a.sort(function(x,y){return x.id-y.id;});
+  var d=dir===-1?-1:1;
+  return a.sort(function(x,y){
+    var dx=counted(x,base)?1:0,dy=counted(y,base)?1:0;
+    if(dx!==dy)return dx-dy;
+    return d*(diff(x.due,base)-diff(y.due,base))||x.id-y.id;
+  });
+}
+function setStatus(s,st,base){
+  s.status=st;
+  if(isDone(s)&&!s.sub)s.sub=base;
+  if(!isDone(s))s.sub='';
+}
+
+var $=function(id){return document.getElementById(id);};
+var st;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function md(s){var p=s.split('-');return (+p[1])+'/'+(+p[2]);}
+function reset(){st={base:SAMPLE.base,subs:clone(SAMPLE.subs),mode:'due',dir:1};$('base').value=st.base;$('base').setAttribute('aria-invalid','false');$('baseErr').hidden=true;$('baseErr').textContent='';render();}
+function find(id){for(var i=0;i<st.subs.length;i++)if(st.subs[i].id===id)return st.subs[i];}
+
+function render(){
+  var base=st.base,p=progress(st.subs,base);
+  $('pct').innerHTML=p.pct+'<small>%</small>';
+  $('pctCap').innerHTML='패키지 <b class="num">'+p.n+'</b>곳 중 <b class="num">'+p.done+'</b>곳 제출 · <span class="nw">기준일 '+base.replace(/-/g,'.')+'</span>';
+  var order=sortRows(st.subs,base,'orig');
+  $('segRow').innerHTML=order.map(function(s){
+    var c=classify(s,base),k=s.status==='검토 완료'?'s-rev':s.status==='제출'?'s-sub':s.status==='작성 중'?'s-wip':'';
+    return '<div class="'+k+(c.late?' s-late':'')+'" title="'+esc(s.name+' '+s.status)+'"></div>';}).join('');
+  $('segLbl').innerHTML=order.map(function(s){return '<span>'+esc(s.name)+'</span>';}).join('');
+  $('facts').innerHTML=
+    '<span class="'+(p.late?'bad':'')+'"><b class="num">'+p.late+'</b>곳 마감 경과</span>'+
+    '<span class="'+(p.stale?'bad':'')+'"><b class="num">'+p.open+'</b>건 미회신<span class="nw"> (3일 초과 '+p.stale+')</span></span>'+
+    '<span><b class="num">'+p.reviewed+'</b>곳 검토 완료</span>'+
+    (p.issue?'<span class="bad"><b class="num">'+p.issue+'</b>곳 제출일 확인</span>':'');
+  $('sDue').setAttribute('aria-pressed',st.mode==='due'?'true':'false');
+  $('sOrig').setAttribute('aria-pressed',st.mode==='orig'?'true':'false');
+  $('thDue').textContent='마감일'+(st.mode==='due'?(st.dir===1?' ↑':' ↓'):'');
+  $('tb').innerHTML=sortRows(st.subs,base,st.mode,st.dir).map(function(s){
+    var c=classify(s,base);
+    var dd=c.done?'<span class="dd done">'+(c.lateSubmit?'':'완료')+'</span>'+(c.lateSubmit?'<span class="warn">'+c.lateSubmit+'일 늦게 제출</span>':'')
+      :c.late?'<span class="dd bad">'+c.overdue+'일 지남</span>'
+      :'<span class="dd'+(c.dday<=2?' soon':'')+'">'+(c.dday===0?'오늘':'D-'+c.dday)+'</span>';
+    if(c.issue)dd+='<span class="warn">'+c.issue+'</span>';
+    var off=offDay(s.due),offT=!off?'':off.why?'<span class="meta">'+off.why+', 다음 영업일 '+md(off.next)+'('+off.wd+')</span>':'';
+    if(off&&off.unknown)offT+='<span class="meta">공휴일 미확인 연도</span>';
+    var opts=STATUS.map(function(x){return '<option'+(x===s.status?' selected':'')+'>'+x+'</option>';}).join('');
+    var reqs=s.reqs.map(function(r,i){
+      var age=diff(base,r.d),stale=!r.ok&&age>3;
+      return '<li><label><input type="checkbox" data-id="'+s.id+'" data-r="'+i+'"'+(r.ok?' checked':'')+'><span class="'+(r.ok?'done-t':'')+'">'+esc(r.t)+'</span> <span class="age'+(stale?' bad':'')+'">'+(r.ok?'회신':md(r.d)+(age<0?' 요청 예정':' 요청 · '+age+'일'))+'</span></label></li>';}).join('');
+    return '<tr class="'+(c.late?'late':'')+'">'+
+      '<td><span class="co">'+esc(s.name)+'</span><span class="meta nw">'+esc(s.meta)+'</span></td>'+
+      '<td class="num nw"><input type="date" data-due="'+s.id+'" value="'+s.due+'" aria-label="'+esc(s.name)+' 마감일"> ('+WD.charAt(wd(toDay(s.due)))+')'+(s.dueErr?'<span class="warn">날짜를 읽을 수 없어 직전 마감일 사용</span>':'')+offT+'</td>'+
+      '<td class="r num nw">'+dd+'</td>'+
+      '<td><select data-id="'+s.id+'" aria-label="'+esc(s.name)+' 상태">'+opts+'</select></td>'+
+      '<td><input type="date" data-sub="'+s.id+'" value="'+s.sub+'" aria-label="'+esc(s.name)+' 제출일"'+(isDone(s)?'':' disabled')+'></td>'+
+      '<td class="r num"><span class="rc">'+c.replied+'/'+c.total+'</span></td>'+
+      '<td><ul class="reqs">'+reqs+'</ul></td></tr>';
+  }).join('');
+}
+$('tb').addEventListener('change',function(e){
+  var t=e.target;
+  if(t.tagName==='SELECT'){setStatus(find(+t.getAttribute('data-id')),t.value,st.base);}
+  else if(t.type==='checkbox'){find(+t.getAttribute('data-id')).reqs[+t.getAttribute('data-r')].ok=t.checked;}
+  else if(t.getAttribute('data-due')){var du=find(+t.getAttribute('data-due'));du.dueErr=!okDate(t.value);if(!du.dueErr)du.due=t.value;}
+  else if(t.getAttribute('data-sub')){find(+t.getAttribute('data-sub')).sub=t.value;}
+  render();
+});
+$('base').addEventListener('input',function(){
+  var ok=okDate(this.value);
+  if(ok)st.base=this.value;
+  this.setAttribute('aria-invalid',ok?'false':'true');
+  $('baseErr').hidden=ok;$('baseErr').textContent=ok?'':'기준일을 읽을 수 없어 직전 정상 값 '+st.base+'로 계산했습니다(1990~2100년).';
+  if(ok)render();
+});
+$('sDue').addEventListener('click',function(){st.mode='due';st.dir=1;render();});
+$('sOrig').addEventListener('click',function(){st.mode='orig';render();});
+$('thDue').addEventListener('click',function(){if(st.mode!=='due'){st.mode='due';st.dir=1;}else st.dir=-st.dir;render();});
+$('reset').addEventListener('click',reset);
+reset();
+})(typeof globalThis!=='undefined'?globalThis:window);
+</script>
+</body>
+</html>

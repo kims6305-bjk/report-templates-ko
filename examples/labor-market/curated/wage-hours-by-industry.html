@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>임금·근로시간 동향: 인건비 계획 기준표</title>
+<style>
+:root{
+  --bg:#ececea; --paper:#f6f6f4; --ink:#111111; --ink-2:#3d3d3b; --muted:#5c5c59;
+  --rule:#cfcfcb; --rule-strong:#111111; --track:#dcdcd8;
+  --accent:#a5442a; --accent-soft:#e7d3cc;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num,.tnum,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:56px 40px 72px}
+header.memo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:end;border-bottom:3px solid var(--rule-strong);padding-bottom:20px}
+.kicker{font-size:13px;letter-spacing:.08em;color:var(--muted);margin:0 0 6px;font-weight:600}
+h1{font-size:34px;line-height:1.2;letter-spacing:-.03em;margin:0;font-weight:800}
+.meta{font-size:13px;color:var(--muted);text-align:right;margin:0}
+.badge{display:inline-block;border:1px solid var(--ink);padding:1px 8px;font-size:12px;font-weight:700;color:var(--ink);margin-left:6px;white-space:nowrap}
+section{margin-top:56px}
+h2{font-size:20px;letter-spacing:-.01em;margin:0;font-weight:800}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:20px}
+.basis{font-size:13px;color:var(--muted);margin:4px 0 0}
+.basis b{color:var(--ink-2);font-weight:600}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;margin-top:32px}
+.lead{padding:8px 40px 8px 0;border-right:1px solid var(--rule)}
+.lead .label{font-size:15px;font-weight:700}
+.lead .value{font-size:84px;line-height:1;font-weight:800;letter-spacing:-.045em;margin:18px 0 14px}
+.lead .value small{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-left:6px}
+.lead .delta{font-size:15px;color:var(--ink-2)}
+.lead .delta strong{color:var(--accent)}
+.side{display:flex;flex-direction:column}
+.side .kpi{padding:14px 0 14px 40px;border-bottom:1px solid var(--rule)}
+.side .kpi:last-child{border-bottom:0}
+.side .label{font-size:14px;font-weight:700}
+.side .value{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+.side .value small{font-size:15px;font-weight:700;margin-left:3px}
+.side .sub{font-size:13px;color:var(--muted)}
+.src{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* segmented control */
+.seg{display:inline-flex;border:1.5px solid var(--ink);background:var(--paper)}
+.seg button{font:inherit;font-size:14px;font-weight:700;border:0;background:transparent;color:var(--ink);padding:0 18px;min-height:44px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button:not([aria-pressed="true"]):hover{background:var(--track)}
+
+/* ranked bars */
+.ranks{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.ranks li{display:grid;grid-template-columns:28px minmax(110px,170px) minmax(0,1fr) 92px 78px;align-items:center;gap:0 14px;padding:9px 0;border-bottom:1px solid var(--rule);position:relative}
+.ranks li:hover{background:var(--paper)}
+.ranks .rk{font-size:13px;color:var(--muted);text-align:right}
+.ranks .nm{font-weight:600;font-size:15px}
+.ranks .bar{height:14px;position:relative}
+.ranks .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:0 3px 3px 0}
+.ranks li.avg-row{background:transparent}
+.ranks .avgline{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed var(--accent)}
+.ranks .w{text-align:right;font-weight:700}
+.ranks .h{text-align:right;color:var(--ink-2)}
+.ranks .colhead{font-size:12px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--ink)}
+.ranks .colhead .w,.ranks .colhead .h{font-weight:600}
+.ranks li.colhead:hover{background:transparent}
+.ranks li.sorted-w .w, .ranks li.sorted-h .h{color:var(--ink)}
+.legend-line{font-size:13px;color:var(--muted);margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 20px}
+.legend-line span{white-space:nowrap}
+.sw{display:inline-block;width:14px;height:10px;background:var(--ink);vertical-align:middle;margin-right:6px}
+.sw.dash{width:0;height:14px;background:none;border-left:1.5px dashed var(--accent);margin-right:8px}
+
+/* bottom */
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:56px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;padding:6px 10px;white-space:nowrap;opacity:0;transform:translate(-50%,-110%);transition:opacity .12s}
+.tip.on{opacity:1}
+.ax{font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.grid{stroke:var(--rule);stroke-width:1}
+.base{stroke:var(--ink);stroke-width:1}
+.tbl-wrap{position:relative;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:0 8px 8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+th.n,td.n{text-align:right}
+tbody td{padding:8px;border-bottom:1px solid var(--rule)}
+tbody td:first-child,thead th:first-child{padding-left:0}
+tbody tr:hover{background:var(--paper)}
+tfoot td{padding:10px 8px;font-weight:800;border-top:2px solid var(--ink)}
+tfoot td:first-child{padding-left:0}
+.over{color:var(--accent);font-weight:700}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer.sources{margin-top:64px;border-top:3px solid var(--ink);padding-top:16px;font-size:13px;color:var(--ink-2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 24px}
+footer.sources dt{font-weight:700;white-space:nowrap}
+footer.sources dd{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:860px){
+  .wrap{padding:36px 20px 56px}
+  .kpi-grid{grid-template-columns:minmax(0,1fr)}
+  .lead{border-right:0;border-bottom:1px solid var(--rule);padding:0 0 24px}
+  .side .kpi{padding:14px 0}
+  .bottom{grid-template-columns:minmax(0,1fr);gap:48px}
+  header.memo{grid-template-columns:minmax(0,1fr)}
+  .meta{text-align:left}
+}
+@media (max-width:560px){
+  h1{font-size:26px}
+  .lead .value{font-size:60px}
+  .lead .value small{font-size:22px}
+  .ranks li{grid-template-columns:22px minmax(0,1fr) 72px 58px;gap:4px 10px}
+  .ranks .bar{grid-column:2 / 5;grid-row:2}
+  .ranks .rk{grid-row:1}
+  .ranks .colhead .bar{display:none}
+  table{font-size:13px}
+  .hide-sm{display:none}
+  footer.sources{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 가상 데이터 표시와 DATA 오류 */
+.fake{margin:0 0 20px;padding:10px 14px;border:2px solid currentColor;font-size:14px;line-height:1.5}
+.fake b{font-size:16px;margin-right:8px}
+.dataerr{margin:0 0 20px;padding:10px 14px;border:2px solid #9b2c20;color:#9b2c20;background:#fff;font-size:14px;white-space:pre-line}
+[hidden]{display:none!important}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake"><b>가상 데이터</b>가상 국가 ‘가온국’의 지어낸 숫자입니다. 실제 통계가 아니므로 인건비 계획에 그대로 쓰지 마세요.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<header class="memo">
+  <div>
+    <p class="kicker">인건비 계획 기준 자료</p>
+    <h1>임금·근로시간 동향</h1>
+  </div>
+  <p class="meta"><span class="nw" id="mBasis"></span> · <span class="nw" id="mCover"></span><span class="badge">가상 데이터</span></p>
+</header>
+
+<section aria-labelledby="k-title" style="margin-top:0">
+  <h2 id="k-title" class="sr">전 산업 핵심 지표</h2>
+  <div class="kpi-grid">
+    <div class="lead">
+      <div class="label">전 산업 월평균 임금총액</div>
+      <div class="value tnum" id="kWage"></div>
+      <div class="delta" id="kWageDelta"></div>
+      <div class="src">업종별 임금을 근로자 수로 가중평균한 값 · <span class="nw" data-basis></span></div>
+    </div>
+    <div class="side">
+      <div class="kpi">
+        <div class="label">전년 대비 임금 상승률</div>
+        <div class="value tnum" id="kGrowth"></div>
+        <div class="sub" id="kGrowthSub"></div>
+        <div class="src" id="kGrowthSrc"></div>
+      </div>
+      <div class="kpi">
+        <div class="label">주당 평균 근로시간</div>
+        <div class="value tnum" id="kHours"></div>
+        <div class="sub" id="kHoursSub"></div>
+        <div class="src">근로자 수 가중평균 · <span class="nw" data-basis></span></div>
+      </div>
+      <div class="kpi">
+        <div class="label">시간당 환산 임금</div>
+        <div class="value tnum" id="kHourly"></div>
+        <div class="sub">월 임금 ÷ (주당 시간 × 4.345주)</div>
+        <div class="src">화면에 보이는 두 값으로 계산한 단순 환산입니다. 통상임금이나 최저임금 판단에 쓰는 시급이 아닙니다.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="c-title">
+  <div class="sec-head">
+    <div>
+      <h2 id="c-title">업종별 월평균 임금과 근로시간</h2>
+      <p class="basis"><b>단위</b> 만원/월 · 시간/주 · <span class="nw" data-basis></span></p>
+    </div>
+    <div class="seg" role="group" aria-label="업종 정렬 기준">
+      <button type="button" id="sWage" data-sort="wage" aria-pressed="true">임금순</button>
+      <button type="button" id="sHours" data-sort="hours" aria-pressed="false">근로시간순</button>
+    </div>
+  </div>
+  <ul class="ranks" id="ranks" aria-live="polite"></ul>
+  <div class="legend-line">
+    <span><i class="sw"></i>업종 월평균 임금</span>
+    <span><i class="sw dash"></i>전 산업 평균 <span class="tnum" id="lgAvg"></span></span>
+    <span id="sortNote"></span>
+  </div>
+</section>
+
+<section aria-labelledby="t-title">
+  <div class="bottom">
+    <div>
+      <h2 id="t-title">연도별 임금 상승률</h2>
+      <p class="basis" id="trendBasis"></p>
+      <div class="chart" id="chart" style="margin-top:20px"><div id="plot"></div><div class="tip" id="tip"></div></div>
+      <p class="note" id="trendNote"></p>
+    </div>
+    <div>
+      <h2 id="h-title">업종별 근로시간</h2>
+      <p class="basis">위 정렬 기준을 따릅니다 · <span class="nw" data-basis></span></p>
+      <div class="tbl-wrap" style="margin-top:20px" tabindex="0" role="region" aria-labelledby="h-title">
+        <table aria-labelledby="h-title">
+          <thead><tr><th>업종</th><th class="n">주당 시간</th><th class="n">평균 대비</th><th class="n hide-sm">월 임금</th><th class="n">시간당</th></tr></thead>
+          <tbody id="tbody"></tbody>
+          <tfoot id="tfoot"></tfoot>
+        </table>
+      </div>
+      <p class="note" id="longNote"></p>
+    </div>
+  </div>
+</section>
+
+<footer class="sources">
+  <dl style="display:contents">
+    <dt>실데이터를 넣을 때 참고할 기관</dt><dd>고용노동부 사업체노동력조사(moel.go.kr), 국가통계포털 KOSIS(kosis.kr). 이 화면의 숫자는 이곳에서 가져오지 않았습니다.</dd>
+    <dt>기준</dt><dd>해마다 같은 달 구간의 평균끼리 견줍니다. 상여가 몰리는 달이 한쪽에만 들어가면 상승률이 틀어지기 때문입니다.</dd>
+    <dt>반올림</dt><dd>전 산업 평균은 소수 첫째 자리로 반올림하고, 증감·상승률·시간당 임금은 화면에 보이는 값으로 계산합니다.</dd>
+  </dl>
+</footer>
+</div>
+
+<script>
+/* 가상 데이터. 실데이터를 넣을 때는 이 DATA만 바꾸면 표·그래프·요약 문구가 모두 따라옵니다.
+   period      평균을 낸 달 구간. 모든 연도에 똑같이 적용해야 합니다.
+   cover       조사 대상 설명
+   longHours   전 산업 평균보다 이만큼(시간) 이상 길면 표에서 강조
+   past        지난 연도 전 산업 값, 연도순·빠짐없이 [연도, 월평균 임금(만원), 주당 근로시간(시간)] 2개 이상
+   year        기준 연도(past 마지막 연도의 다음 해)
+   industries  기준 연도 업종별 [이름, 근로자 수(천명), 월평균 임금(만원), 주당 근로시간(시간)]
+   기준 연도의 전 산업 값은 넣지 않습니다. industries를 근로자 수로 가중평균해 화면이 계산합니다. */
+const DATA = {
+  period: "1~10월 평균",
+  cover: "상용근로자 1인 이상 사업체",
+  longHours: 2,
+  past: [[2019,300,39.0],[2020,303,38.9],[2021,315,38.8],[2022,330,38.7],[2023,340,38.6],[2024,345,38.6],[2025,350,38.5]],
+  year: 2026,
+  industries: [
+    ["전기·가스",20,500,38.0],["금융·보험",40,480,37.0],["정보통신",60,460,38.0],["전문·과학기술",60,450,38.0],
+    ["광업",10,420,42.0],["제조업",240,400,41.0],["건설업",90,360,35.0],["도매·소매",130,320,39.0],
+    ["운수·창고",80,340,42.0],["교육서비스",80,300,32.0],["보건·사회복지",110,280,36.0],
+    ["사업시설관리",40,260,39.0],["숙박·음식점",40,220,34.0]
+  ]
+};
+// DATA 끝
+
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function r1(x){return Math.round(x*10+1e-7)/10;}
+function fmt(n,d){return n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function signed(n,d){var s=fmt(Math.abs(n),d);return (Number(n.toFixed(d))===0?'±':n>0?'+':'−')+s;}
+function hourly(wage,hours){return Math.round(wage*10000/(hours*4.345));}
+function each(sel,f){Array.prototype.forEach.call(document.querySelectorAll(sel),f);}
+
+/* DATA 검사: 틀린 자료로 그럴듯한 그림을 그리지 않는다 */
+function problems(){
+  var e=[],pos=function(v){return typeof v==='number'&&isFinite(v)&&v>0;};
+  if(DATA.past.length<2)e.push('past에는 2개 이상의 연도가 필요합니다.');
+  DATA.past.concat([[DATA.year,1,1]]).forEach(function(r,i,a){
+    if(!pos(r[1])||!pos(r[2]))e.push(r[0]+'년의 임금·근로시간은 0보다 큰 숫자여야 합니다.');
+    if(i&&r[0]!==a[i-1][0]+1)e.push(a[i-1][0]+'년 다음에 '+r[0]+'년이 왔습니다. 연도를 빠짐없이 넣어 주세요.');
+  });
+  if(!DATA.industries.length)e.push('industries가 비어 있습니다.');
+  DATA.industries.forEach(function(r){if(!pos(r[1])||!pos(r[2])||!pos(r[3]))e.push(r[0]+'의 근로자 수·임금·근로시간은 0보다 큰 숫자여야 합니다.');});
+  return e;
+}
+var bad=problems();
+if(bad.length){$('dataErr').hidden=false;$('dataErr').textContent='DATA를 확인해 주세요. 결과를 그리지 않았습니다.\n'+bad.join('\n');return;}
+
+var IND=DATA.industries.map(function(r){return {name:r[0],n:r[1],wage:r[2],hours:r[3]};});
+function wavg(key){var s=0,w=0;IND.forEach(function(d){s+=d[key]*d.n;w+=d.n;});return r1(s/w);}
+var wageNow=wavg('wage'),hoursNow=wavg('hours');
+var YEARLY=DATA.past.concat([[DATA.year,wageNow,hoursNow]]);
+var last=YEARLY.length-1,prev=YEARLY[last-1],first=YEARLY[0];
+var G=YEARLY.slice(1).map(function(r,i){return {year:r[0],wage:r[1],rate:r1((r[1]/YEARLY[i][1]-1)*100)};});
+var gNow=G[G.length-1].rate,gPrev=G[G.length-2].rate;
+
+var BASIS='기준 '+DATA.year+'년 '+DATA.period;
+each('[data-basis]',function(e){e.textContent=BASIS;});
+$('mBasis').textContent=BASIS;$('mCover').textContent=DATA.cover;
+$('kWage').innerHTML=fmt(wageNow,1)+'<small>만원</small>';
+var dw=r1(wageNow-prev[1]);
+$('kWageDelta').innerHTML='전년 <span class="tnum">'+fmt(prev[1],1)+'만원</span>'+(dw===0?'과 같습니다':'에서 <strong class="tnum">'+(dw>0?'▲ ':'▼ ')+fmt(Math.abs(dw),1)+'만원</strong>');
+$('kGrowth').innerHTML=(gNow<0?'−':'')+fmt(Math.abs(gNow),1)+'<small>%</small>';
+$('kGrowthSub').innerHTML='전년 상승률 <span class="tnum">'+pct(gPrev)+'</span>';
+$('kGrowthSrc').textContent=DATA.year+'년과 '+prev[0]+'년의 '+DATA.period+' 비교';
+$('kHours').innerHTML=fmt(hoursNow,1)+'<small>시간</small>';
+$('kHoursSub').innerHTML='전년 <span class="tnum">'+fmt(prev[2],1)+'시간</span>, <span class="tnum">'+signed(hoursNow-prev[2],1)+'시간</span>';
+$('kHourly').innerHTML=fmt(hourly(wageNow,hoursNow),0)+'<small>원</small>';
+$('lgAvg').textContent=fmt(wageNow,1)+'만원';
+$('longNote').textContent='평균 대비는 전 산업 주당 근로시간과의 차이입니다. 강조 표시는 평균보다 '+DATA.longHours+'시간 이상 긴 업종입니다.';
+function pct(n){return (n<0?'−':'')+fmt(Math.abs(n),1)+'%';}
+
+var MAXW=Math.max.apply(null,IND.map(function(d){return d.wage;}).concat(wageNow));
+function render(key){
+  var rows=IND.slice().sort(function(a,b){return b[key]-a[key]||a.name.localeCompare(b.name,'ko');}),avgPos=wageNow/MAXW*100;
+  var h='<li class="colhead" aria-hidden="true"><span class="rk">순위</span><span>업종</span><span class="bar"></span><span class="w">월 임금</span><span class="h">주당 시간</span></li>';
+  rows.forEach(function(d){
+    var rk=1+rows.filter(function(o){return o[key]>d[key];}).length; // 같은 값은 같은 순위
+    h+='<li><span class="rk tnum">'+rk+'</span><span class="nm">'+esc(d.name)+'</span>'+
+       '<span class="bar" aria-hidden="true"><i style="width:'+(d.wage/MAXW*100).toFixed(2)+'%"></i><span class="avgline" style="left:'+avgPos.toFixed(2)+'%"></span></span>'+
+       '<span class="w tnum">'+fmt(d.wage,1)+'</span><span class="h tnum">'+fmt(d.hours,1)+'</span></li>';
+  });
+  $('ranks').innerHTML=h;
+  var top=rows[0],low=rows[rows.length-1];
+  $('sortNote').innerHTML=key==='wage'
+    ? '1위 '+esc(top.name)+' <span class="tnum">'+fmt(top.wage,1)+'만원</span>, 가장 낮은 '+esc(low.name)+'의 <span class="tnum">'+fmt(top.wage/low.wage,1)+'배</span>'
+    : '최장 '+esc(top.name)+' <span class="tnum">'+fmt(top.hours,1)+'시간</span>, 최단 '+esc(low.name)+' <span class="tnum">'+fmt(low.hours,1)+'시간</span>';
+  $('tbody').innerHTML=rows.map(function(d){
+    var diff=r1(d.hours-hoursNow);
+    return '<tr><td>'+esc(d.name)+'</td><td class="n">'+fmt(d.hours,1)+'</td><td class="n'+(diff>=DATA.longHours?' over':'')+'">'+signed(diff,1)+'</td><td class="n hide-sm">'+fmt(d.wage,1)+'</td><td class="n">'+fmt(hourly(d.wage,d.hours),0)+'원</td></tr>';
+  }).join('');
+  $('tfoot').innerHTML='<tr><td>전 산업</td><td class="n">'+fmt(hoursNow,1)+'</td><td class="n">기준</td><td class="n hide-sm">'+fmt(wageNow,1)+'</td><td class="n">'+fmt(hourly(wageNow,hoursNow),0)+'원</td></tr>';
+}
+each('.seg button',function(b){
+  b.addEventListener('click',function(){
+    each('.seg button',function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    render(b.dataset.sort);
+  });
+});
+render('wage');
+
+/* 상승률 선: 폭에 맞춰 다시 그려 글자가 작아지지 않는다. 마이너스 상승률도 그린다. */
+var W,H=260,L=44,R=58,T=16,B=32;
+function drawTrend(){
+  W=Math.max(280,$('plot').clientWidth||520);
+  var iw=W-L-R,ih=H-T-B,rs=G.map(function(g){return g.rate;});
+  var lo=Math.min(0,Math.min.apply(null,rs)),hi=Math.max(0,Math.max.apply(null,rs));
+  if(hi===lo)hi=1;
+  var st=[1,2,5,10,20,50,100].filter(function(s){return (hi-lo)/s<=5;})[0]||Math.ceil((hi-lo)/5);
+  lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  function x(i){return L+(G.length===1?iw/2:iw*i/(G.length-1));} function y(v){return T+ih*(hi-v)/(hi-lo);}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'" role="img" aria-label="전 산업 임금 상승률 '+G.map(function(g){return g.year+'년 '+pct(g.rate);}).join(', ')+'">';
+  for(var t=lo;t<=hi;t+=st)s+='<line class="'+(t===0?'base':'grid')+'" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text class="ax" x="'+(L-8)+'" y="'+(y(t)+4)+'" text-anchor="end">'+(t<0?'−':'')+Math.abs(t)+'%</text>';
+  var skip=Math.ceil(36/(iw/Math.max(1,G.length-1)));
+  G.forEach(function(g,i){if((G.length-1-i)%skip===0)s+='<text class="ax" x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle">'+g.year+'</text>';});
+  s+='<path d="'+G.map(function(g,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(g.rate).toFixed(1);}).join('')+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  s+='<text x="'+(W-R+8)+'" y="'+(y(gNow)+5)+'" font-size="14" font-weight="800" fill="var(--ink)">'+pct(gNow)+'</text>';
+  s+='<line id="cross" x1="0" x2="0" y1="'+T+'" y2="'+(T+ih)+'" stroke="var(--ink)" stroke-width="1" opacity="0"/><circle id="dot" r="4" fill="var(--accent)" stroke="var(--bg)" stroke-width="2" opacity="0"/>';
+  s+='<rect x="'+L+'" y="'+T+'" width="'+iw+'" height="'+ih+'" fill="transparent" id="hit"/></svg>';
+  $('plot').innerHTML=s;
+  var tip=$('tip'),cross=$('cross'),dot=$('dot'),hit=$('hit');
+  function show(e){
+    var r=$('plot').getBoundingClientRect(),i=Math.max(0,Math.min(G.length-1,Math.round((e.clientX-r.left-L)/iw*(G.length-1))||0));
+    var px=x(i),py=y(G[i].rate);
+    cross.setAttribute('x1',px);cross.setAttribute('x2',px);cross.setAttribute('opacity','.35');
+    dot.setAttribute('cx',px);dot.setAttribute('cy',py);dot.setAttribute('opacity','1');
+    tip.textContent=G[i].year+'년 '+pct(G[i].rate)+' · 월 '+fmt(G[i].wage,1)+'만원';
+    tip.style.left=Math.max(100,Math.min(W-100,px))+'px';tip.style.top=(py-8)+'px';tip.classList.add('on');
+  }
+  function hide(){tip.classList.remove('on');cross.setAttribute('opacity','0');dot.setAttribute('opacity','0');}
+  hit.addEventListener('pointermove',show);hit.addEventListener('pointerdown',show);hit.addEventListener('pointerleave',hide);
+}
+drawTrend();
+window.addEventListener('resize',drawTrend);
+var peak=G.reduce(function(a,b){return b.rate>a.rate?b:a;}),low=G.reduce(function(a,b){return b.rate<a.rate?b:a;}),cum=r1((wageNow/first[1]-1)*100);
+$('trendBasis').textContent='전 산업 월평균 임금의 전년 대비 증가율(%) · '+G[0].year+'~'+DATA.year+'년, 해마다 '+DATA.period;
+$('trendNote').textContent='가장 높은 해는 '+peak.year+'년 '+pct(peak.rate)+', 가장 낮은 해는 '+low.year+'년 '+pct(low.rate)+'입니다. '+first[0]+'년과 견주면 임금은 '+(cum===0?'같습니다.':pct(Math.abs(cum))+' '+(cum>0?'높습니다.':'낮습니다.'));
+})();
+</script>
+</body>
+</html>

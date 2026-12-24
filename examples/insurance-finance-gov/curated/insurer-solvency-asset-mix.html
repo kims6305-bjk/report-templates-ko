@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보험사 지급여력·자산운용 대시보드 (가상 데이터)</title>
+<style>
+:root{--paper:#F3F4F3;--field:#FBFBFA;--ink:#1F2120;--ink2:#565A57;--rule:#C9CCC9;--rule2:#8A8F8B;--bar:#B4B8B5;--tint:#E8E6DF;--accent:#6B5416;--bad:#A3261B;
+--g0:#2F3331;--g1:#4C514E;--g2:#696F6B;--g3:#878D89;--g4:#A2A7A4;--g5:#BCC1BD}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 24px 48px}
+.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+h1{font-size:19px;font-weight:600;margin:0;line-height:1.4}
+h2{font-size:17px;font-weight:600;margin:0;line-height:1.4}
+p{margin:0}
+.meta{color:var(--ink2);font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:16px;border-bottom:3px double var(--ink)}
+.ctl{display:flex;gap:8px;align-items:flex-end}
+.ctl label{display:block;font-size:13px;color:var(--ink2)}
+select,input,button{font:inherit;color:inherit;height:40px;border:1px solid var(--rule2);border-radius:2px;background:var(--field)}
+select{padding:0 8px}
+button{padding:0 14px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--tint)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 48px;padding:32px 0 36px;align-items:end}
+.hero>*{min-width:0}
+.big{font-size:112px;line-height:1.05;font-weight:600;letter-spacing:-.04em;color:var(--accent);margin:4px 0 8px}
+.big.long{font-size:52px}
+.big.bad{color:var(--bad)}
+.verdict{font-size:17px;max-width:34em}
+.facts{margin:0;border-top:1px solid var(--rule2)}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.facts dt{color:var(--ink2);font-size:14px}
+.facts dd{margin:0;text-align:right}
+section{border-top:1px solid var(--ink);padding:16px 0 40px}
+.sh{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.two{display:grid;gap:24px 48px;align-items:start}
+.two>*{min-width:0}
+.s1{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+.s2{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+svg{display:block;max-width:100%}
+svg text{font-size:13px;fill:var(--ink);font-variant-numeric:tabular-nums}
+svg .ax{fill:var(--ink2);font-size:12px}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:top}
+th{font-weight:400}
+thead th{color:var(--ink2);font-size:13px;border-bottom:1px solid var(--rule2);vertical-align:bottom;line-height:1.4}
+th:first-child{text-align:left}
+tfoot th,tfoot td{border-bottom:1px solid var(--ink);border-top:1px solid var(--ink);font-weight:600}
+.edit th,.edit td{padding:4px 8px;line-height:40px}
+.edit thead th{line-height:1.4;padding:8px}
+.edit th:first-child,.edit td:first-child{padding-left:0}
+.edit input{width:100px;text-align:right;padding:0 8px;font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border-color:var(--bad);border-width:2px}
+.err{display:block;color:var(--bad);font-size:12px;line-height:1.35;white-space:normal;width:100px;margin-left:auto;text-align:left}
+.err:empty{display:none}
+.low{color:var(--bad)}
+.rec{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:14px}
+.rec input{width:76px;text-align:right;padding:0 8px}
+.rec .err{width:auto;margin:0}
+.seg{display:flex;flex-wrap:wrap;margin-bottom:20px}
+.seg button{margin-right:-1px;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--field);position:relative}
+.sw{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px}
+.no{display:inline-block;width:1.3em}
+#donut{display:flex;justify-content:center}
+.trend .pick{background:var(--tint);font-weight:600}
+.trend tr.now th,.trend tr.now td{border-top:2px solid var(--accent);border-bottom:2px solid var(--accent)}
+.trend tr.now th:first-child{font-weight:600;color:var(--accent)}
+.note{color:var(--ink2);font-size:13px;margin-top:12px}
+.note:empty{display:none}
+footer{border-top:3px double var(--ink);padding-top:12px;color:var(--ink2);font-size:13px}
+@media (max-width:860px){.hero,.s1,.s2{grid-template-columns:minmax(0,1fr)}.big{font-size:88px}}
+@media (max-width:480px){.wrap{padding:16px 16px 32px}.big{font-size:68px}.big.long{font-size:36px}.hero{padding:24px 0 28px}.ctl{width:100%}.ctl>div{flex:1}select{width:100%}
+.edit input{width:84px;font-size:16px;padding:0 6px}.err{width:84px}.edit th,.edit td{padding-left:4px;padding-right:4px}.seg{display:grid;grid-template-columns:repeat(5,auto)}.seg button{padding:0 4px}}
+.fake{margin:0 0 16px;padding:10px 14px;border:2px solid #6B5416;background:#E8E6DF;color:#1F2120;font-size:14px;line-height:1.5}
+.fake b{display:inline-block;margin-right:8px;font-size:16px}
+.dataerr{margin:12px 0;padding:10px 14px;border:2px solid #A3261B;color:#A3261B;font-size:14px}
+[hidden]{display:none!important}
+.scroll{position:relative}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake" role="note"><b>가상 데이터</b>모든 숫자는 지어낸 값입니다. 실제 보험사나 업권의 실적이 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<header class="top">
+ <div><h1>보험사 지급여력·자산운용 대시보드</h1><p class="meta">단위 조원, % <span class="n" id="editState"></span></p></div>
+ <div class="ctl"><div><label for="quarter">기준 분기</label><select id="quarter"></select></div><button type="button" id="reset">처음 값으로</button></div>
+</header>
+<main>
+<div class="hero">
+ <div aria-live="polite"><p id="bigLabel"></p><p class="big n" id="big"></p><p class="verdict" id="verdict"></p></div>
+ <dl class="facts" id="facts"></dl>
+</div>
+
+<section aria-labelledby="h-a">
+ <div class="sh"><h2 id="h-a">1. 업권별 지급여력비율</h2><p class="meta"><span class="n" data-q></span> · 비율 = 가 ÷ 나 × 100</p></div>
+ <div class="two s1">
+  <div><div id="bars"></div>
+   <div class="rec"><label for="rec">감독 권고선</label><input id="rec" inputmode="decimal" autocomplete="off" aria-describedby="err-rec"><span>%, 모든 분기에 같은 값 적용</span><span class="err" id="err-rec" role="status"></span></div>
+   <p class="note">법정 기준과 권고선 처음 값은 2026-12-24 기준, 신고 전 원문 확인. 법정 100%는 보험업법 시행령 제65조의 유지 기준입니다. 권고선 130%는 보험종목 추가 허가, 자본감소, 후순위채 중도상환 등에 쓰는 기준이며 모든 보험사의 법정 최저선이 아닙니다. 2025-06-11 전에는 150%였으므로, 2025년 1분기말까지의 분기를 볼 때는 150으로 바꿔 보세요. 금융위원회가 2027-01-01 도입한다고 발표한 기본자본 지급여력비율 50% 기준은 최종 고시를 확인하지 못했고 이 화면에 넣지 않았습니다. 비율이 기준선에 아주 조금 못 미치면 반올림하지 않고 버려서 표시합니다.</p></div>
+  <div><div class="scroll" tabindex="0" role="region" aria-label="지급여력 금액 표"><table class="edit" id="capTable"><thead><tr><th scope="col">업권<br>(조원)</th><th scope="col">가. 지급<br>여력금액</th><th scope="col">나. 지급여력<br>기준금액</th><th scope="col">권고선까지<br>여유액</th></tr></thead><tbody id="capRows"></tbody><tfoot id="capFoot"></tfoot></table></div><p class="note" id="roomNote"></p></div>
+ </div>
+</section>
+
+<section aria-labelledby="h-b">
+ <div class="sh"><h2 id="h-b">2. 운용자산 구성: <span id="mixName"></span></h2><p class="meta"><span class="n" data-q></span></p></div>
+ <div class="seg" id="seg" role="group" aria-label="업권 선택"></div>
+ <div class="two s2">
+  <div id="donut"></div>
+  <div><div class="scroll" tabindex="0" role="region" aria-label="운용자산 표"><table class="edit" id="mixTable"><thead><tr><th scope="col">자산</th><th scope="col">금액<br>(조원)</th><th scope="col">비중</th><th scope="col">비중 증감<br>(전분기)</th></tr></thead><tbody id="mixRows"></tbody><tfoot id="mixFoot"></tfoot></table></div><p class="note" id="mixNote"></p></div>
+ </div>
+</section>
+
+<section aria-labelledby="h-c">
+ <div class="sh"><h2 id="h-c">3. 분기별 지급여력비율 추이</h2><p class="meta">분기말, %</p></div>
+ <div class="scroll" tabindex="0" role="region" aria-label="분기별 추이 표"><table class="trend" id="trend"></table></div>
+</section>
+</main>
+<footer><p>실데이터를 넣을 때 참고할 기관: 금융감독원, 공공데이터포털. 지급여력비율 = 지급여력금액 ÷ 지급여력기준금액 × 100</p><p>입력값은 저장·전송하지 않습니다.</p></footer>
+</div>
+<script>
+/*
+ DATA만 바꾸면 숫자, 표, 그래프, 설명 문장이 모두 따라옵니다. 지금 값은 전부 지어낸 가상 값입니다. 금액 단위는 모두 조원입니다.
+ quarters  '연도-분기', 오래된 순
+ assets    운용자산 종류 이름, 정확히 6개
+ lawPct    법정 기준 비율(%), recPct 감독 권고선의 처음 값(%). 권고선은 화면에서도 바꿀 수 있습니다.
+ sectors   k 영문 키(겹치지 않게), n 업권 이름
+           av  분기별 지급여력금액
+           rq  분기별 지급여력기준금액 (0보다 커야 함)
+           mix 분기별 [자산 6개 금액]
+ 비율, 비중, 전체 합계는 적지 않습니다. 화면이 계산합니다.
+*/
+const DATA = {
+  quarters: ['2024-4', '2025-1', '2025-2', '2025-3', '2025-4', '2026-1', '2026-2', '2026-3'],
+  assets: ['국공채', '회사채·특수채', '대출채권', '주식·수익증권', '부동산', '현금·기타'],
+  lawPct: 100,
+  recPct: 130,
+  sectors: [
+    { k: 'life', n: '생명',
+      av: [100, 102, 104, 106, 108, 110, 112, 114],
+      rq: [60, 61, 62, 63, 64, 65, 66, 67],
+      mix: [[400, 200, 150, 150, 50, 50], [410, 205, 150, 155, 45, 50], [420, 210, 150, 160, 40, 50], [430, 215, 150, 165, 35, 50], [440, 220, 150, 170, 30, 50], [450, 225, 150, 175, 25, 50], [460, 230, 150, 180, 20, 50], [470, 235, 150, 185, 15, 50]] },
+    { k: 'gen', n: '손해',
+      av: [60, 61, 62, 63, 64, 65, 66, 67],
+      rq: [30, 31, 32, 33, 34, 35, 36, 37],
+      mix: [[100, 80, 60, 80, 20, 20], [105, 82, 60, 82, 19, 21], [110, 84, 60, 84, 18, 22], [115, 86, 60, 86, 17, 23], [120, 88, 60, 88, 16, 24], [125, 90, 60, 90, 15, 25], [130, 92, 60, 92, 14, 26], [135, 94, 60, 94, 13, 27]] },
+    { k: 're', n: '재보험',
+      av: [5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7],
+      rq: [4, 4.05, 4.1, 4.15, 4.2, 4.25, 4.3, 4.35],
+      mix: [[5, 6, 1, 2, 1, 3], [5.2, 6.1, 1, 2.1, 1, 3], [5.4, 6.2, 1, 2.2, 1, 3], [5.6, 6.3, 1, 2.3, 1, 3], [5.8, 6.4, 1, 2.4, 1, 3], [6, 6.5, 1, 2.5, 1, 3], [6.2, 6.6, 1, 2.6, 1, 3], [6.4, 6.7, 1, 2.7, 1, 3]] },
+    { k: 'sur', n: '보증',
+      av: [8, 8.2, 8.4, 8.6, 8.8, 9, 9.2, 9.4],
+      rq: [2, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7],
+      mix: [[4, 4, 0.5, 1, 0.5, 0.5], [4.1, 4.1, 0.5, 1.1, 0.5, 0.5], [4.2, 4.2, 0.5, 1.2, 0.5, 0.5], [4.3, 4.3, 0.5, 1.3, 0.5, 0.5], [4.4, 4.4, 0.5, 1.4, 0.5, 0.5], [4.5, 4.5, 0.5, 1.5, 0.5, 0.5], [4.6, 4.6, 0.5, 1.6, 0.5, 0.5], [4.7, 4.7, 0.5, 1.7, 0.5, 0.5]] }
+  ]
+};
+
+(function(){
+'use strict';
+const Q=DATA.quarters,SEC=DATA.sectors,AST=DATA.assets,LAW=DATA.lawPct,REC0=DATA.recPct;
+const $=id=>document.getElementById(id),r2=x=>Math.round((x+Number.EPSILON)*100)/100,sum=a=>r2(a.reduce((x,y)=>x+y,0));
+let D,cur,sel,rec,edits;
+function init(){
+ D=Q.map((_,i)=>{const o={};SEC.forEach(s=>{o[s.k]={av:s.av[i],rq:s.rq[i],mix:s.mix[i].slice()}});return o});
+ cur=Q.length-1;sel='all';rec=REC0;edits=new Set();
+}
+const minus=s=>s.replace('-','−');
+const fx=(x,d)=>{let s=x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});if(/^-[0.,]+$/.test(s))s=s.slice(1);return minus(s)};
+const won=x=>fx(x,2)+'조원';
+const pick=(q,k)=>k=='all'?{av:sum(SEC.map(s=>D[q][s.k].av)),rq:sum(SEC.map(s=>D[q][s.k].rq)),mix:AST.map((_,j)=>sum(SEC.map(s=>D[q][s.k].mix[j])))}:D[q][k];
+const ratio=o=>o.av/o.rq*100,r1=x=>Math.round((x+1e-9)*10)/10,pct=x=>fx(r1(x),1)+'%';
+/* 지급여력비율 표시값. 기준선에 못 미치는데 반올림하면 기준선처럼 보일 때는 소수 첫째 자리에서 버린다 */
+const sv=x=>[LAW,rec].some(b=>x<b&&r1(x)>=b)?Math.floor(x*10)/10:r1(x),rp=x=>fx(sv(x),1)+'%',recTxt=()=>fx(rec,rec%1?(r1(rec)===rec?1:2):0)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const name=k=>k=='all'?'전체':esc(SEC.find(s=>s.k==k).n);
+const qn=q=>Q[q].replace('-','년 ')+'분기말';
+const diff=(a,b,f=r1)=>{const d=Math.round((f(a)-f(b))*10)/10;return d==0?'변동 없음':(d>0?'▲ ':'▼ ')+fx(Math.abs(d),1)+'%p'};
+/* 여유액은 버리고 모자란 돈은 올린다. 적힌 금액만큼 움직여도 기준선을 넘지 않게 */
+const room=o=>{const x=o.av-o.rq*rec/100;return Math.floor(x*100+1e-6)/100||0},up2=x=>Math.ceil(x*100-1e-6)/100;
+const low=x=>x<LAW||x<rec;
+
+function buildCap(){
+ $('capRows').innerHTML=SEC.map(s=>{const c=(f,l,v)=>`<td><input id="${f}-${s.k}" inputmode="decimal" autocomplete="off" aria-label="${esc(s.n)} ${l}(조원)" aria-describedby="err-${f}-${s.k}" value="${v.toFixed(2)}"><span class="err" id="err-${f}-${s.k}" role="status"></span></td>`;
+  const o=D[cur][s.k];return `<tr data-k="${s.k}"><th scope="row">${esc(s.n)}</th>${c('av','지급여력금액',o.av)}${c('rq','지급여력기준금액',o.rq)}<td id="room-${s.k}"></td></tr>`}).join('');
+ SEC.forEach(s=>['av','rq'].forEach(f=>bind($(f+'-'+s.k),f=='av'?0:.01,9999.99,v=>{D[cur][s.k][f]=v;mark(`${cur}/${s.k}/${f}`,v,SEC.find(x=>x.k==s.k)[f][cur])})));
+}
+function buildMix(){
+ const o=pick(cur,sel);
+ $('mixRows').innerHTML=AST.map((a,j)=>`<tr data-j="${j}"><th scope="row"><span class="no">${j+1}</span><span class="sw" id="sw-${j}"></span>${esc(a)}</th><td>${sel=='all'?`<span id="amt-${j}"></span>`:`<input id="mx-${j}" inputmode="decimal" autocomplete="off" aria-label="${name(sel)} ${esc(a)} 금액(조원)" aria-describedby="err-mx-${j}" value="${o.mix[j].toFixed(2)}"><span class="err" id="err-mx-${j}" role="status"></span>`}</td><td id="sh-${j}"></td><td id="dl-${j}"></td></tr>`).join('');
+ if(sel!='all')AST.forEach((_,j)=>bind($('mx-'+j),0,9999.99,v=>{o.mix[j]=v;mark(`${cur}/${sel}/m${j}`,v,SEC.find(s=>s.k==sel).mix[cur][j])}));
+}
+function mark(id,v,b){v===b?edits.delete(id):edits.add(id)}
+function parse(raw,lo,hi){const t=raw.trim().replace(/−/g,'-');if(!t)return{e:'값을 넣으세요'};if(!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(t))return{e:'숫자만 넣으세요(쉼표는 세 자리마다)'};if(/\.\d{3}/.test(t))return{e:'소수 둘째 자리까지'};const v=+t.replace(/,/g,'');if(v<lo)return{e:lo+' 이상'};if(v>hi)return{e:hi.toLocaleString('en-US')+' 이하'};return{v}}
+function bind(el,lo,hi,fn){el.addEventListener('input',()=>{const p=parse(el.value,lo,hi);$('err-'+el.id).textContent=p.e?p.e+'. 직전 값으로 계산 중':'';p.e?el.setAttribute('aria-invalid','true'):el.removeAttribute('aria-invalid');if(!p.e){fn(p.v);paint()}})}
+
+function ticks(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].find(m=>m*p>=raw*.9999)*p,o=[];for(let i=0;;i++){o.push(+(i*s).toPrecision(12));if(i*s>=max*.9999)break}return o}
+function bars(){
+ const box=$('bars'),W=Math.max(260,box.clientWidth),rows=[...SEC.map(s=>s.k),'all'].map(k=>({k,v:ratio(pick(cur,k))}));
+ const lab=r=>(low(r.v)?'▼ ':'')+rp(r.v),L=56,R=Math.max(64,...rows.map(r=>lab(r).length*8+12)),pw=Math.max(80,W-L-R);
+ const t=ticks(Math.max(rec,LAW,...rows.map(r=>r.v)),Math.max(2,Math.min(5,Math.floor(pw/(String(Math.round(Math.max(...rows.map(r=>r.v)))).length*9+12))))),mx=t.at(-1),x=v=>L+v/mx*pw,T=28,H=40,B=T+H*rows.length+8;
+ let s=t.map(v=>`<line x1="${x(v).toFixed(1)}" x2="${x(v).toFixed(1)}" y1="${T}" y2="${B}" stroke="var(--rule)"/><text class="ax" x="${x(v).toFixed(1)}" y="${B+18}" text-anchor="middle">${v.toLocaleString('en-US')}${v==mx?'%':''}</text>`).join('');
+ rows.forEach((r,i)=>{const y=T+8+i*H+(r.k=='all'?4:0),on=r.k==sel;s+=`<rect data-k="${r.k}" x="${L}" y="${y}" width="${(x(r.v)-L).toFixed(2)}" height="20" fill="var(--${on?'accent':'bar'})"/>`});
+ const a=x(LAW),b=x(rec),swap=rec<LAW,ln=(p,d)=>`<line x1="${p.toFixed(1)}" x2="${p.toFixed(1)}" y1="${T-6}" y2="${B}" stroke="var(--paper)" stroke-width="4"/><line x1="${p.toFixed(1)}" x2="${p.toFixed(1)}" y1="${T-6}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"${d?' stroke-dasharray="5 3"':''}/>`;
+ s+=ln(a,0)+(rec==LAW?'':ln(b,1));
+ const lt=(p,tx,left,id)=>`<text id="${id}" x="${(left?Math.max(L+4,p):p).toFixed(1)}" dx="${left?-4:4}" y="${T-12}" text-anchor="${left?'end':'start'}" style="font-size:12px">${tx}</text>`;
+ s+=lt(a,'법정 '+LAW+'%',!swap,'lawLab')+lt(b,'권고 '+recTxt(),swap,'recLab');
+ rows.forEach((r,i)=>{const y=T+23+i*H+(r.k=='all'?4:0),w=r.k==sel||r.k=='all'?600:400;s+=`<text x="0" y="${y}" font-weight="${w}">${name(r.k)}</text><text class="halo" data-v="${r.k}" x="${(x(r.v)+6).toFixed(1)}" y="${y}" font-weight="${w}"${low(r.v)?' style="fill:var(--bad)"':''}>${lab(r)}</text>`});
+ box.innerHTML=`<svg width="${W}" height="${B+26}" viewBox="0 0 ${W} ${B+26}" role="img" aria-label="${qn(cur)} 업권별 지급여력비율 막대. ${rows.map(r=>name(r.k)+' '+rp(r.v)+(r.v<LAW?' 법정 미달':r.v<rec?' 권고 미달':'')).join(', ')}. 기준선 법정 ${LAW}%, 권고 ${rec}%">${s}</svg>`;
+}
+function donut(o,tot,top){
+ const box=$('donut'),S=Math.min(300,Math.max(240,box.clientWidth)),c=S/2,R=c-24,r=R*.66,pt=(a,q)=>`${(c+q*Math.sin(a)).toFixed(2)} ${(c-q*Math.cos(a)).toFixed(2)}`;
+ let s='',at=0;const lb=[];
+ if(tot<=0)s=`<circle cx="${c}" cy="${c}" r="${(R+r)/2}" fill="none" stroke="var(--rule)"/>`;
+ else o.mix.forEach((v,j)=>{if(v<=0)return;const f=v/tot,a0=at*2*Math.PI,a1=(at+=f)*2*Math.PI,col=j==top?'accent':'g'+j;let d;
+  if(f>.99999){d=`M${pt(0,R)}A${R} ${R} 0 1 1 ${pt(Math.PI,R)}A${R} ${R} 0 1 1 ${pt(0,R)}ZM${pt(0,r)}A${r} ${r} 0 1 0 ${pt(Math.PI,r)}A${r} ${r} 0 1 0 ${pt(0,r)}Z`}
+  else{const b=f>.5?1:0;d=`M${pt(a0,R)}A${R} ${R} 0 ${b} 1 ${pt(a1,R)}L${pt(a1,r)}A${r} ${r} 0 ${b} 0 ${pt(a0,r)}Z`}
+  s+=`<path data-j="${j}" data-f="${f.toFixed(6)}" d="${d}" fill="var(--${col})" stroke="var(--paper)" stroke-width="${f>.99999?0:2}"/>`;lb.push({j,a:(a0+a1)/2})});
+ /* 조각 번호: 16px 이상 떨어지게 민다 */
+ const gap=16/(R+13);for(let n=0;n<200&&lb.length>1;n++){let mv=0;lb.forEach((p,i)=>{const q=lb[(i+1)%lb.length],g=q.a+(i==lb.length-1?2*Math.PI:0)-p.a;if(g<gap-1e-4){const m=(gap-g)/2;p.a-=m;q.a+=m;mv=1}});if(!mv)break}
+ s+=lb.map(p=>{const[x,y]=pt(p.a,R+13).split(' ');return `<text data-lab="${p.j}" x="${x}" y="${(+y+4.5).toFixed(2)}" text-anchor="middle"${p.j==top?' font-weight="600"':''}>${p.j+1}</text>`}).join('');
+ s+=`<text class="ax" x="${c}" y="${c-12}" text-anchor="middle" style="font-size:13px">${name(sel)} 합계</text><text id="mixTot" x="${c}" y="${c+13}" text-anchor="middle" font-weight="600" style="font-size:19px">${won(tot)}</text>`;
+ box.innerHTML=`<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="${qn(cur)} ${name(sel)} 운용자산 구성 도넛. ${tot>0?AST.map((a,j)=>esc(a)+' '+pct(o.mix[j]/tot*100)).join(', '):'금액 없음'}">${s}</svg>`;
+}
+function paint(){
+ const all=pick(cur,'all'),v=ratio(all),pv=cur?ratio(pick(cur-1,'all')):null,rm=room(all);
+ document.querySelectorAll('[data-q]').forEach(e=>e.textContent=qn(cur));
+ $('editState').textContent=edits.size?`· 수정한 칸 ${edits.size}개`:'';
+ $('bigLabel').innerHTML=`보험업권 전체 지급여력비율(K-ICS), <span class="n" id="bigQ">${qn(cur)}</span>`;
+ const big=$('big');big.textContent=rp(v);big.className='big n'+(rp(v).length>8?' long':'')+(low(v)?' bad':'');
+ const N=s=>`<span class="n">${s}</span>`,rs=recTxt();
+ $('verdict').innerHTML=v<LAW?`▼ 법정 ${N(LAW+'%')} 미달. ${N(won(up2(all.rq*LAW/100-all.av)))}을 채워야 법정 기준에 닿습니다.`:v<rec?`▼ 권고선 ${N(rs)} 미달. 지급여력금액 ${N(won(up2(all.rq*rec/100-all.av)))}이 모자랍니다.`:`지급여력금액이 ${N(won(rm))} 줄어도 권고선 ${N(rs)}를 지킵니다.`;
+ const lows=SEC.filter(s=>low(ratio(D[cur][s.k]))),avg=SEC.reduce((a,s)=>a+ratio(D[cur][s.k]),0)/SEC.length;
+ $('facts').innerHTML=[['전분기 대비',pv==null?'비교할 전분기 없음':`${diff(v,pv,sv)} (${rp(pv)})`],['지급여력금액 합계',won(all.av)],['지급여력기준금액 합계',won(all.rq)],['기준선 미달 업권',lows.length?`<span class="low">▼ ${lows.map(s=>esc(s.n)).join(', ')}</span>`:'없음'],['업권 단순평균(참고, 규모 무시)',pct(avg)]].map(([a,b],i)=>`<div><dt>${a}</dt><dd class="n" id="f${i}">${b}</dd></div>`).join('');
+ SEC.forEach(s=>{const m=room(D[cur][s.k]),e=$('room-'+s.k);e.textContent=(m<0?'▼ ':'')+fx(m,2);e.className=m<0?'low':''});
+ $('capFoot').innerHTML=`<tr><th scope="row">전체</th><td id="sumAv">${fx(all.av,2)}</td><td id="sumRq">${fx(all.rq,2)}</td><td id="sumRoom"${rm<0?' class="low"':''}>${rm<0?'▼ ':''}${fx(rm,2)}</td></tr>`;
+ $('roomNote').textContent=sum(SEC.map(s=>room(D[cur][s.k])))===rm?'':'여유액은 소수 둘째 자리 아래를 버려, 업권을 더한 값이 전체와 조금 다를 수 있습니다.';
+ bars();
+ const o=pick(cur,sel),tot=sum(o.mix),p=cur?pick(cur-1,sel):null,pt=p?sum(p.mix):0,top=o.mix.indexOf(Math.max(...o.mix));let acc=0;
+ $('mixName').textContent=name(sel);
+ AST.forEach((_,j)=>{const sh=tot>0?o.mix[j]/tot*100:null;if(sh!=null)acc+=r1(sh);$('sw-'+j).style.background=`var(--${j==top&&tot>0?'accent':'g'+j})`;if(sel=='all')$('amt-'+j).textContent=fx(o.mix[j],2);$('sh-'+j).textContent=sh==null?'—':pct(sh);$('dl-'+j).textContent=sh==null||!p||pt<=0?'—':diff(sh,p.mix[j]/pt*100)});
+ $('mixFoot').innerHTML=`<tr><th scope="row">합계</th><td id="mixSum">${fx(tot,2)}</td><td id="mixPct">${tot>0?'100.0%':'—'}</td><td></td></tr>`;
+ $('mixNote').textContent=[sel=='all'?'전체는 '+SEC.length+'개 업권 금액의 합입니다. 업권을 고르면 금액을 고칠 수 있습니다.':'',tot<=0?'금액이 모두 0이라 비중을 계산하지 않습니다.':r1(acc)!=100?`표시 비중의 합 ${pct(acc)}는 반올림 단수 차이입니다.`:''].filter(Boolean).join(' ');
+ donut(o,tot,top);
+ document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k==sel)));
+ const cols=[...SEC.map(s=>s.k),'all'],pc=k=>k==sel?' pick':'';
+ $('trend').innerHTML=`<thead><tr><th scope="col">분기</th>${cols.map(k=>`<th scope="col" class="${pc(k)}">${name(k)}</th>`).join('')}<th scope="col">${name(sel)}, 전분기 대비</th></tr></thead><tbody>${Q.map((q,i)=>`<tr data-i="${i}"${i==cur?' class="now" aria-current="true"':''}><th scope="row">${q.replace('-','년 ')}분기${i==cur?' (기준)':''}</th>${cols.map(k=>{const x=ratio(pick(i,k));return `<td data-k="${k}" class="${(low(x)?'low':'')+pc(k)}">${low(x)?'▼ ':''}${rp(x)}</td>`}).join('')}<td data-k="d">${i?diff(ratio(pick(i,sel)),ratio(pick(i-1,sel)),sv):'—'}</td></tr>`).join('')}</tbody>`;
+}
+function full(){$('quarter').value=String(cur);buildCap();buildMix();paint()}
+{const e=[],n=Q.length,ok=v=>typeof v==='number'&&isFinite(v)&&v>=0;
+ if(!n)e.push('quarters가 비었습니다');if(AST.length!==6)e.push('자산은 6개여야 합니다');if(!SEC.length)e.push('sectors가 비었습니다');if(!(LAW>0&&REC0>0))e.push('기준선이 잘못됐습니다');
+ SEC.forEach(s=>{if([s.av,s.rq,s.mix].some(a=>a.length!==n)||s.mix.some(m=>m.length!==AST.length))e.push(s.n+'의 개수가 분기나 자산 수와 다릅니다');else if(![...s.av,...s.rq,...s.mix.flat()].every(ok))e.push(s.n+'에 숫자가 아니거나 음수인 값이 있습니다');else if(s.rq.includes(0))e.push(s.n+'의 지급여력기준금액에 0이 있습니다')});
+ if(e.length){$('dataErr').hidden=false;$('dataErr').textContent='DATA를 확인하세요. '+e.join(' / ')+'. 고칠 때까지 그리지 않습니다.';return}}
+init();
+$('quarter').innerHTML=Q.map((q,i)=>`<option value="${i}">${q.replace('-','년 ')}분기</option>`).reverse().join('');
+$('seg').innerHTML=['all',...SEC.map(s=>s.k)].map(k=>`<button type="button" data-k="${k}">${name(k)}</button>`).join('');
+$('quarter').addEventListener('change',e=>{cur=+e.target.value;full()});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;buildMix();paint()}});
+$('rec').value=String(REC0);bind($('rec'),1,1000,v=>{rec=v;mark('rec',v,REC0)});
+$('reset').addEventListener('click',()=>{init();$('rec').value=String(REC0);$('rec').removeAttribute('aria-invalid');$('err-rec').textContent='';full()});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(paint,80)});
+full();
+})();
+</script>
+</body>
+</html>

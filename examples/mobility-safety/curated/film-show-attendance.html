@@ -1,0 +1,306 @@
+<!doctype html>
+<!-- 방향: 극장 상영 시간표. 흑갈색 바탕 + 바랜 금색 1색. 차트의 월 칸과 아래 시간표의 칸이 같은 세로줄에 놓인다. -->
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>영화·공연 관람 동향 (가상 데이터)</title>
+<style>
+:root{color-scheme:dark;--bg:#1a1511;--band:#2c241b;--line:#40362c;--rule:#7d6f5f;--ink:#f1e9dc;--ink2:#c0b3a1;--neutral:#8d7f6f;--gold:#d3b272;--good:#93c48d;--bad:#ec9583}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+.page{max-width:1248px;margin:0 auto;padding:24px 24px 64px}
+h1,h2,h3,p,fieldset,dl,dd{margin:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:20px;font-weight:600;line-height:1.4}
+h3{font-size:16px;font-weight:600;line-height:1.4}
+.n{white-space:nowrap}
+.src{color:var(--ink2);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+.top>div{padding-bottom:16px}
+.top small{font-size:14px;color:var(--ink2)}
+fieldset{border:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(var(--ny,5),88px)}
+.yr{position:relative}
+.yr input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.yr label{display:block;padding:8px 4px;text-align:center;line-height:1.35;color:var(--ink2);border-bottom:4px solid transparent;font-size:17px;white-space:nowrap}
+.yr label span{display:block;font-size:12px}
+.yr input:hover+label{color:var(--ink);background:var(--band)}
+.yr input:checked+label{color:var(--gold);border-bottom-color:var(--gold);font-weight:600}
+.yr input:focus-visible+label{outline:2px solid var(--gold);outline-offset:-2px}
+
+.kpi{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:48px;padding:32px 0 40px}
+.kpi h2{font-size:16px}
+.big{font-size:clamp(76px,15vw,184px);font-weight:600;line-height:1;letter-spacing:-.045em;white-space:nowrap;margin:16px 0 20px -.04em}
+.big span{font-size:max(18px,.17em);font-weight:400;letter-spacing:0;margin-left:.35em;color:var(--ink2)}
+.yoy{display:flex;flex-wrap:wrap;gap:0 16px;align-items:baseline;margin-bottom:8px}
+.yoy b{font-size:20px;font-weight:600;white-space:nowrap}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.yoy span{color:var(--ink2);white-space:nowrap}
+.side{border-left:1px solid var(--line);padding-left:32px}
+.mid{font-size:34px;font-weight:600;line-height:1.2;letter-spacing:-.02em;white-space:nowrap;margin:12px 0 8px}
+.mid span{font-size:16px;font-weight:400;letter-spacing:0;margin-left:6px;color:var(--ink2)}
+.side .yoy b{font-size:16px}
+.q{margin:16px 0}
+.q div{display:flex;align-items:baseline;gap:8px;line-height:2}
+.q dt{white-space:nowrap}
+.q i{flex:1;border-bottom:2px dotted var(--rule);transform:translateY(-4px)}
+.q dd{white-space:nowrap}
+
+.sec{border-top:1px solid var(--rule);padding:24px 0 40px}
+.lead{margin:4px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:0 20px;margin:12px 0 4px;color:var(--ink2);font-size:13px}
+.key span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.key svg{flex:none}
+.box{display:inline-block;width:14px;height:14px;background:var(--band);border:1px solid var(--gold)}
+#chart svg{display:block;width:100%}
+#chart text{font-size:13px;fill:var(--ink2);font-family:inherit}
+#chart .small text{font-size:12px}
+#chart .pk{fill:var(--gold);font-weight:600}
+#chart .last{fill:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%}
+th{font-weight:400;text-align:left;color:var(--ink2)}
+td,th{white-space:nowrap}
+.tt{table-layout:fixed;font-size:14px;border-bottom:1px solid var(--line)}
+.tt th,.tt td{padding:8px 0;border-top:1px solid var(--line);text-align:center}
+.tt tr>:first-child{text-align:left}
+.tt tr>:last-child{text-align:right}
+.tt .pk{background:var(--band);color:var(--gold)}
+.tt thead .pk{font-weight:600}
+.tt .main td{font-weight:600}
+.tt .sum{color:var(--ink)}
+.tv{font-size:14px;margin-top:8px;border-bottom:1px solid var(--line)}
+.tv th,.tv td{padding:7px 8px;border-top:1px solid var(--line);text-align:right}
+.tv tr>:first-child{text-align:left}
+.tv thead th{font-size:12px}
+.tv .pk th,.tv .pk td{background:var(--band)}
+.tv .pk th,.tv .pk td.m{color:var(--gold);font-weight:600}
+.tv tfoot th,.tv tfoot td{color:var(--ink);font-weight:600;border-top-color:var(--rule)}
+.foot{margin-top:12px}
+
+.genres{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:32px 48px;margin-top:20px}
+.g{font-size:14px;margin:12px 0 8px}
+.g,.g thead,.g tbody,.g tfoot{display:block}
+.g tr{display:grid;grid-template-columns:80px minmax(40px,1fr) repeat(var(--ny,5),42px) 50px;column-gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.g th,.g td{text-align:right;padding:0;min-width:0}
+.g tr>:first-child{text-align:left;color:var(--ink)}
+.g thead th,.g thead tr>:first-child{color:var(--ink2);font-size:12px}
+.g td{color:var(--ink2)}
+.g .on,.g thead .on{color:var(--gold);font-weight:600}
+.g .bar{text-align:left}
+.g .bar span{display:block;height:6px;background:var(--neutral);min-width:1px}
+.g .first .bar span{background:var(--gold)}
+.g .pp{color:var(--ink)}
+.g tfoot tr{border-top-color:var(--rule)}
+
+.s{font-size:14px;margin-top:12px}
+.s th,.s td{padding:10px 24px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+.s tbody th{color:var(--ink)}
+.s th:last-child,.s td:last-child{padding-right:0;width:99%}
+
+@media(max-width:1099px){.genres{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:959px){.kpi{grid-template-columns:minmax(0,1fr);gap:32px}.side{border-left:0;border-top:1px solid var(--line);padding:24px 0 0}}
+@media(max-width:767px){
+.s,.s tbody{display:block}
+.s thead{display:none}
+.s tr{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;border-top:1px solid var(--line);padding:10px 0}
+.s th,.s td,.s th:last-child,.s td:last-child{border:0;padding:0;width:auto}
+.s tbody th{grid-column:1/-1}
+.s .cmp{color:var(--ink2)}
+.s .cmp::before{content:"비교 "}
+.s td:last-child{grid-column:1/-1}
+}
+@media(max-width:599px){
+.page{padding:16px 16px 48px}
+.top>div{padding-bottom:0}
+fieldset{width:100%;grid-template-columns:repeat(var(--ny,5),minmax(0,1fr))}
+.kpi{padding:24px 0 32px}
+.g tr{grid-template-columns:78px repeat(var(--ny,5),minmax(0,1fr)) 48px;column-gap:4px;row-gap:8px}
+.g{font-size:13px}
+.g .bar{grid-column:1/-1;grid-row:2}
+.g thead .bar,.g tfoot .bar{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.yr label{transition:color .15s ease-out,background-color .15s ease-out}}
+[hidden]{display:none!important}
+.vd,.derr{margin:0 0 16px;padding:10px 14px;font-size:15px;line-height:1.5;background:#d3b272;color:#1a1511}
+.vd b{font-size:18px;margin-right:8px;white-space:nowrap}
+.derr{background:#fff;color:#a01212;border:2px solid #a01212}
+#table{position:relative}
+.g thead tr>*{white-space:nowrap}
+</style></head><body>
+<main class="page">
+<p class="vd" id="vd" role="note"><b>가상 데이터</b> 모든 숫자는 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="derr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+<header class="top">
+<div><h1>영화·공연 관람 동향</h1><small id="srcline"></small></div>
+<fieldset id="years"><legend class="sr">연도 선택</legend></fieldset>
+</header>
+
+<div class="kpi">
+<section aria-labelledby="k1"><h2 id="k1"></h2><p class="big" id="movie"></p><p class="yoy" id="movieYoy"></p><p class="src" id="movieSrc"></p></section>
+<section class="side" aria-labelledby="k2"><h2 id="k2"></h2><p class="mid" id="show"></p><p class="yoy" id="showYoy"></p><dl class="q" id="quarters"></dl><p class="src" id="showSrc"></p></section>
+</div>
+
+<section class="sec" aria-labelledby="k3">
+<h2 id="k3">월별 관객 수</h2><p class="lead" id="lead"></p>
+<div class="key" id="key"></div>
+<div id="chart"></div><div id="table"></div>
+<p class="src foot" id="monthSrc"></p>
+</section>
+
+<section class="sec" aria-labelledby="k4">
+<h2 id="k4">장르별 비중</h2>
+<div class="genres">
+<div><h3 id="g1">영화 관객</h3><p class="src" id="g1Src"></p><table class="g" id="gMovie" role="table" aria-labelledby="g1"></table></div>
+<div><h3 id="g2">공연 판매액</h3><p class="src" id="g2Src"></p><table class="g" id="gShow" role="table" aria-labelledby="g2"></table></div>
+</div>
+<p class="src" id="gNote"></p>
+</section>
+
+<section class="sec" aria-labelledby="k5">
+<h2 id="k5">기준 기간과 참고 기관</h2>
+<table class="s" role="table" aria-labelledby="k5"><thead role="rowgroup"><tr role="row"><th role="columnheader">지표</th><th role="columnheader">기준 기간</th><th role="columnheader">비교 기간</th><th role="columnheader">참고할 기관</th></tr></thead><tbody id="srcRows" role="rowgroup"></tbody></table>
+<p class="src foot">참고할 기관은 실데이터를 넣을 때 찾아볼 곳이며, 이 화면의 숫자는 두 기관의 자료가 아닙니다.</p>
+</section>
+<p class="sr" id="live" aria-live="polite"></p>
+</div></main>
+<script>
+/* 이 부분만 바꾸면 표·그래프·요약·문구가 모두 따라온다.
+   virtual: 실데이터를 넣으면 false   movie 단위: 만 명   show 단위: 억 원(티켓 판매액)
+   {연도:{장르:[1월, 2월, …]}}. 마지막 해만 12개월보다 짧아도 된다. 같은 해는 movie와 show의 달 수가 같아야 한다.
+   합계·비중·성수기는 모두 여기서 계산한다 */
+const DATA = {
+ virtual:true, source:'가상 데이터',
+ movie:{
+  2022:{"액션":[21,22,37,43,59,39,42,38,47,49,30,51],"드라마":[16,17,25,26,42,26,28,29,31,35,23,35],"애니메이션":[9,7,10,12,23,11,14,15,12,13,9,15],"코미디":[9,8,11,12,18,11,13,13,17,16,9,17],"SF·판타지":[7,8,13,14,19,12,13,13,13,17,11,17],"스릴러·공포":[4,4,6,6,10,6,9,7,7,9,5,9],"기타":[3,4,5,5,8,6,6,5,6,7,4,7]},
+  2023:{"액션":[37,33,41,49,69,42,46,40,51,59,33,50],"드라마":[25,23,30,35,51,29,33,30,39,41,24,39],"애니메이션":[20,12,17,21,38,18,23,21,20,25,15,20],"코미디":[14,9,13,15,23,13,14,12,20,20,11,15],"SF·판타지":[13,11,15,18,27,14,17,13,18,21,12,18],"스릴러·공포":[7,5,8,8,14,8,11,9,10,11,6,9],"기타":[5,4,6,7,11,6,7,6,7,10,5,8]},
+  2024:{"액션":[36,43,47,56,76,44,48,47,55,63,38,59],"드라마":[29,30,36,40,52,36,37,36,45,46,29,44],"애니메이션":[21,18,21,25,49,24,27,27,26,29,19,27],"코미디":[16,14,17,18,26,16,16,18,27,25,13,20],"SF·판타지":[12,12,16,17,24,15,16,16,17,19,13,17],"스릴러·공포":[7,7,9,10,13,8,10,11,10,11,7,10],"기타":[6,7,9,8,11,8,7,7,9,10,6,8]},
+  2025:{"액션":[36,34,40,45,52,38,45,38,42,63,32,44],"드라마":[36,27,35,41,55,38,40,38,40,54,28,43],"애니메이션":[26,17,23,25,46,22,29,28,23,32,17,28],"코미디":[17,11,15,16,23,14,17,16,21,26,12,16],"SF·판타지":[12,10,13,14,17,13,14,12,13,19,10,15],"스릴러·공포":[8,7,9,9,12,8,12,11,8,11,7,9],"기타":[6,5,7,7,9,6,7,7,6,10,5,7]},
+  2026:{"액션":[30,33,40,48,62,35,38,40,43,53,33],"드라마":[34,36,39,49,67,37,42,43,45,53,36],"애니메이션":[26,24,28,29,61,22,32,31,29,36,22],"코미디":[14,14,16,18,26,14,15,16,21,22,13],"SF·판타지":[10,11,13,15,22,13,12,13,15,17,12],"스릴러·공포":[6,8,9,9,16,8,10,10,10,11,7],"기타":[6,6,7,9,12,6,8,8,8,10,6]}
+ },
+ show:{
+  2022:{"뮤지컬":[52,47,48,55,68,57,56,48,54,66,69,81],"대중음악":[27,22,28,31,37,34,33,34,35,46,39,48],"연극":[9,7,9,9,10,10,9,9,10,11,11,15],"클래식":[6,5,6,6,10,7,7,6,8,8,8,10],"무용":[5,4,5,5,6,5,5,5,5,6,6,16],"국악":[2,1,2,2,2,2,2,1,2,2,2,3],"기타":[5,4,4,4,5,5,4,4,5,5,6,8]},
+  2023:{"뮤지컬":[57,54,59,63,79,68,64,57,66,74,87,98],"대중음악":[43,35,39,45,51,49,47,50,51,68,54,71],"연극":[11,8,10,11,15,11,11,10,11,13,14,18],"클래식":[8,7,7,9,12,9,8,8,8,9,11,13],"무용":[7,5,7,7,9,7,7,6,7,8,8,19],"국악":[2,2,2,2,3,3,3,2,3,3,3,4],"기타":[6,5,6,7,8,6,6,5,6,7,7,9]},
+  2024:{"뮤지컬":[61,54,62,69,86,72,73,65,77,78,90,109],"대중음악":[53,45,48,54,64,60,52,60,54,83,69,83],"연극":[12,9,11,11,14,12,12,10,13,13,13,18],"클래식":[8,7,8,8,12,10,9,8,10,11,11,16],"무용":[7,7,6,7,10,8,8,7,8,10,9,23],"국악":[2,2,2,2,3,3,3,2,3,3,3,4],"기타":[6,5,6,6,8,6,6,6,7,8,8,10]},
+  2025:{"뮤지컬":[65,57,66,71,86,83,79,65,72,88,85,106],"대중음악":[64,49,56,64,79,61,60,67,68,87,85,103],"연극":[12,11,14,14,16,15,15,13,15,17,16,21],"클래식":[9,8,9,10,13,9,9,8,10,11,11,15],"무용":[8,7,7,8,9,8,9,8,9,9,10,23],"국악":[2,2,2,3,3,3,3,2,3,3,3,4],"기타":[5,5,6,6,6,7,6,5,6,7,7,8]},
+  2026:{"뮤지컬":[66,61,68,78,86,82,74,65,81,82,97],"대중음악":[67,55,64,65,87,71,76,79,76,103,87],"연극":[13,11,12,14,17,14,13,11,15,16,17],"클래식":[9,8,9,10,13,11,9,8,10,11,12],"무용":[8,7,9,9,12,9,8,8,8,9,11],"국악":[2,2,2,3,3,3,2,2,3,3,4],"기타":[6,5,6,6,7,7,7,5,7,6,8]}
+ }
+};
+/* DATA 끝 */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* 받침에 맞는 조사 */
+const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
+const need=(ok,msg)=>{if(!ok)throw new Error(msg)};
+const nums=(a,n,where)=>need(Array.isArray(a)&&a.length===n&&a.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0),where+': 0 이상의 숫자 '+n+'개가 필요합니다');
+const uniq=(a,where)=>need(Array.isArray(a)&&a.length>0&&new Set(a).size===a.length,where+': 비어 있거나 겹치는 이름이 있습니다');
+/* DATA가 틀리면 이유를 보여 주고 결과를 내지 않는다 */
+function boot(check,run){
+  const g=i=>document.getElementById(i);
+  g('vd').hidden=DATA.virtual===false;
+  try{check()}catch(e){g('dataErr').textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+e.message;g('dataErr').hidden=false;g('app').hidden=true;return}
+  run();
+}
+
+(()=>{'use strict';
+const YEARS=Object.keys(DATA.movie).map(Number),PEAK=120;
+const ORG={movie:['영화진흥위원회'],show:['예술경영지원센터']};
+const has=y=>YEARS.includes(y);
+const $=i=>document.getElementById(i),sum=a=>a.reduce((x,y)=>x+y,0),fmt=v=>v.toLocaleString('en-US');
+const signed=(t,d=1)=>t===null?'—':t===0?'0':(t>0?'+':'−')+(Math.abs(t)/10).toFixed(d);          // t: 0.1 단위 정수
+const rate=(a,b)=>b>0?Math.round((a-b)*1000/b):null;                                 // 0.1% 단위 정수
+const count=y=>Object.values(DATA.movie[y])[0].length;
+const months=(k,y,n=12)=>{const g=Object.values(DATA[k][y]);return g[0].slice(0,n).map((_,i)=>sum(g.map(a=>a[i])))};
+const span=(y,n)=>`<span class="n">${y}년 ${n===1?'1월':`1~${n}월`}</span>`;
+const shares=(k,y,n=12)=>{const t=sum(months(k,y,n)),o={};for(const g in DATA[k][y])o[g]=t?Math.round(sum(DATA[k][y][g].slice(0,n))*1000/t):0;return o};
+const peaks=a=>a.map(v=>sum(a)>0&&v*a.length*100>=sum(a)*PEAK);
+const AXIS=(()=>{try{const m=Math.max(1,...YEARS.flatMap(y=>months('movie',y))),e=10**Math.floor(Math.log10(m/5)),step=Math.max(1,[1,2,2.5,5,10].map(k=>k*e).filter(Number.isInteger).find(s=>m/s<=5)||1);return{step,max:Math.ceil(m/step)*step}}catch(e){return null}})(); // DATA가 틀리면 boot가 이유를 알린다
+let year=YEARS.filter(y=>count(y)===12).pop()??YEARS[YEARS.length-1],drawn=0;
+
+function yoy(id,k,y,n,unit){
+ if(!has(y-1)){$(id).innerHTML=`<span>${y-1}년 자료가 없어 비교하지 않습니다</span>`;return}
+ const a=sum(months(k,y,n)),b=sum(months(k,y-1,n)),r=rate(a,b);
+ const badge=r===null?'<b>전년 값이 0이라 증감률 없음</b>':r===0?'<b>±0.0%</b>':`<b class="${r>0?'good':'bad'}">${r>0?'▲':'▼'} ${(Math.abs(r)/10).toFixed(1)}% ${r>0?'증가':'감소'}</b>`;
+ $(id).innerHTML=`${badge}<span>${n<12?'전년 같은 기간':'전년'} ${fmt(b)}${unit}</span>`;
+}
+
+function chart(cur,prev,pk){
+ const W=Math.max(280,Math.floor($('chart').clientWidth)||328),wide=W>=820;
+ const L=wide?96:38,R=wide?88:42,T=30,H=wide?340:250,B=wide?12:28,cw=(W-L-R)/12;
+ const X=i=>+(L+(i+.5)*cw).toFixed(1),Y=v=>+(T+(H-T-B)*(1-v/AXIS.max)).toFixed(1);
+ const path=a=>a.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');
+ let s='';
+ for(let i=0;i<cur.length;i++)if(pk[i]){let j=i;while(pk[j+1])j++;
+  const x=L+i*cw,w=(j-i+1)*cw;
+  s+=`<rect class="band" x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${H}" fill="var(--band)"/><text class="pk" x="${(x+w/2).toFixed(1)}" y="17" text-anchor="middle">성수기</text>`;i=j}
+ for(let v=0;v<=AXIS.max;v+=AXIS.step)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v?'--line':'--rule'})"/><text class="tick" x="${wide?0:L-6}" y="${Y(v)+4}" text-anchor="${wide?'start':'end'}">${fmt(v)}</text>`;
+ if(!wide)for(let i=0;i<12;i++)s+=`<text class="${pk[i]?'pk':''}" x="${X(i)}" y="${H-8}" text-anchor="middle">${i+1}</text>`;
+ if(prev)s+=`<path class="prev" d="${path(prev)}" fill="none" stroke="var(--neutral)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+ s+=`<path class="cur" d="${path(cur)}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ const l=cur.length-1;s+=`<text class="last" x="${X(l)+8}" y="${Y(cur[l])+5}">${fmt(cur[l])}</text>`;
+ const top=cur.indexOf(Math.max(...cur));
+ $('chart').innerHTML=`<svg class="${wide?'':'small'}" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${year}년 월별 관객 수 꺾은선. 최고 ${top+1}월 ${fmt(cur[top])}만 명, 마지막 ${l+1}월 ${fmt(cur[l])}만 명. 전체 값은 아래 표에 있습니다.">${s}</svg>`;
+ return wide;
+}
+
+function table(wide,cur,prev,show,pk){
+ const c=i=>pk[i]?' class="pk"':'',at=(a,i)=>i<a.length?fmt(a[i]):'—',M=[...Array(12).keys()];
+ const d=i=>prev&&i<cur.length?signed(rate(cur[i],prev[i])):'—',dt=prev?signed(rate(sum(cur),sum(prev))):'—';
+ const cap=`<caption class="sr">${year}년 월별 관객 수와 공연 판매액</caption>`;
+ if(wide){
+  const row=(h,f,t,cls='')=>`<tr class="${cls}"><th scope="row">${h}</th>${M.map(i=>`<td${c(i)}>${f(i)}</td>`).join('')}<td class="sum">${t}</td></tr>`;
+  $('table').innerHTML=`<table class="tt">${cap}<colgroup><col style="width:96px">${'<col>'.repeat(12)}<col style="width:88px"></colgroup><thead><tr><th scope="col">월</th>${M.map(i=>`<th scope="col"${c(i)}>${i+1}월${pk[i]?'<span class="sr"> 성수기</span>':''}</th>`).join('')}<th scope="col">합계</th></tr></thead><tbody>${row('관객 만 명',i=>at(cur,i),fmt(sum(cur)),'main')}${row('전년 대비 %',d,dt)}${row('공연 억 원',i=>at(show,i),fmt(sum(show)))}</tbody></table>`;
+ }else $('table').innerHTML=`<table class="tv">${cap}<thead><tr><th scope="col">월</th><th scope="col">관객 만 명</th><th scope="col">전년 대비 %</th><th scope="col">공연 억 원</th></tr></thead><tbody>${M.map(i=>`<tr${c(i)}><th scope="row">${i+1}월${pk[i]?' 성수기':''}</th><td class="m">${at(cur,i)}</td><td>${d(i)}</td><td>${at(show,i)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">합계</th><td>${fmt(sum(cur))}</td><td>${dt}</td><td>${fmt(sum(show))}</td></tr></tfoot></table>`;
+}
+
+function genre(id,k,y,n){
+ const all=YEARS.map(v=>shares(k,v)),now=all[YEARS.indexOf(y)],was=!has(y-1)?null:shares(k,y-1,n);
+ const top=Math.max(...all.flatMap(o=>Object.values(o))),on=v=>v===y?' on':'';
+ const names=Object.keys(now).sort((a,b)=>(a==='기타')-(b==='기타')||now[b]-now[a]);
+ const td=(c,t)=>`<td role="cell" class="${c}">${t}</td>`,p=v=>(v/10).toFixed(1);
+ $(id).innerHTML=`<thead role="rowgroup"><tr role="row"><th role="columnheader">장르</th><th role="columnheader" class="bar">${y}년 비중</th>${YEARS.map(v=>`<th role="columnheader" class="${on(v)}">${v}</th>`).join('')}<th role="columnheader">증감 %p</th></tr></thead><tbody role="rowgroup">${names.map((g,i)=>`<tr role="row" class="${i?'':'first'}"><th role="rowheader">${esc(g)}</th>${td('bar',`<span style="width:${(top?now[g]/top*100:0).toFixed(1)}%"></span>`)}${YEARS.map((v,j)=>td(on(v),p(all[j][g]))).join('')}${td('pp',was?signed(now[g]-was[g]):'—')}</tr>`).join('')}</tbody><tfoot role="rowgroup"><tr role="row"><th role="rowheader">합계</th>${td('bar','')}${YEARS.map((v,j)=>td(on(v),sum(Object.values(all[j]))?'100.0':'—')).join('')}${td('','')}</tr></tfoot>`;
+ return all.some(o=>![0,1000].includes(sum(Object.values(o))));
+}
+
+function monthly(){
+ const n=count(year),cur=months('movie',year),prev=!has(year-1)?null:months('movie',year-1,n),pk=peaks(cur);
+ table(chart(cur,prev,pk),cur,prev,months('show',year),pk);drawn=$('chart').clientWidth;
+}
+
+function render(){
+ const y=year,n=count(y),cur=months('movie',y),show=months('show',y),pk=peaks(cur),part=n<12;
+ const src=()=>`${span(y,n)} · 자료 ${esc(DATA.source)}`;
+ $('k1').innerHTML=`${y}년 ${part?`<span class="n">1~${n}월</span>`:'연간'} 영화 관객 수`;$('k2').innerHTML=`${part?'누적':'연간'} 공연 티켓 판매액`;
+ $('movie').innerHTML=`${fmt(sum(cur))}<span>만 명</span>`;$('show').innerHTML=`${fmt(sum(show))}<span>억 원</span>`;
+ yoy('movieYoy','movie',y,n,'만 명');yoy('showYoy','show',y,n,'억 원');
+ $('movieSrc').innerHTML='기준 '+src('movie');$('showSrc').innerHTML='기준 '+src('show');
+ $('quarters').innerHTML=[0,1,2,3].map(q=>{const a=show.slice(q*3,q*3+3);return`<div><dt>${q+1}분기${a.length&&a.length<3?` (${a.length===1?n:`${q*3+1}~${n}`}월)`:''}</dt><i aria-hidden="true"></i><dd>${a.length?fmt(sum(a)):'집계 전'}</dd></div>`}).join('');
+ const pm=pk.flatMap((b,i)=>b?[i+1]:[]),ps=sum(cur)?Math.round(sum(cur.filter((_,i)=>pk[i]))*1000/sum(cur)):0;
+ $('lead').innerHTML=pm.length?`<span class="n">${pm.join('·')}월</span> ${pm.length}개월에 ${part?'누적':'연간'} 관객의 <span class="n">${(ps/10).toFixed(1)}%</span>가 들었습니다.`:'월평균의 1.2배 이상인 달이 없습니다.';
+ const ln=(c,w,d)=>`<svg width="28" height="8" aria-hidden="true"><line x1="0" x2="28" y1="4" y2="4" stroke="var(${c})" stroke-width="${w}"${d}/></svg>`;
+ $('key').innerHTML=`<span>${ln('--gold',2.5,'')}${y}년</span>${!has(y-1)?'':`<span>${ln('--neutral',1.5,' stroke-dasharray="4 4"')}${y-1}년${part?' 같은 기간':''}</span>`}<span><i class="box"></i>성수기: 월평균의 1.2배 이상</span><span>단위 만 명</span>`;
+ $('monthSrc').innerHTML=`${src()}.${part?` ${n+1<12?`${n+1}~12월`:'12월'}은 집계 전이라 비워 두었습니다.`:''}`;
+ $('g1Src').innerHTML=`${src('movie')} · 단위 %`;$('g2Src').innerHTML=`${src('show')} · 단위 %`;
+ const off=[genre('gMovie','movie',y,n),genre('gShow','show',y,n)].some(Boolean),lp=YEARS.find(v=>count(v)<12);
+ $('gNote').innerHTML=[lp?`${lp}년 열은 <span class="n">1~${count(lp)}월</span> 누적${part?`이고, 증감은 ${y-1}년 같은 기간과 비교한 값`:''}입니다.`:'',off?'반올림한 비중을 그대로 더하면 100.0이 아닌 해가 있습니다. 단수 차이입니다.':''].join(' ');
+ const cmp=!has(y-1)?'없음':span(y-1,n);
+ $('srcRows').innerHTML=[['영화 관객 수(만 명)','movie'],['월별 관객 수(만 명)','movie'],['공연 티켓 판매액(억 원)','show'],['영화 장르 비중(관객 기준, %)','movie'],['공연 장르 비중(판매액 기준, %)','show']].map(([t,k])=>`<tr role="row"><th role="rowheader" scope="row">${t}</th><td role="cell">${span(y,n)}</td><td role="cell" class="cmp">${cmp}</td><td role="cell">${ORG[k][0]}</td></tr>`).join('');
+ monthly();
+}
+
+boot(()=>{
+ const last=YEARS[YEARS.length-1];need(YEARS.length>0,'movie: 연도가 없습니다');
+ need(Object.keys(DATA.show).join()===YEARS.join(),'movie와 show의 연도가 다릅니다');
+ for(const k of ['movie','show']){const g0=Object.keys(DATA[k][YEARS[0]]).join();for(const y of YEARS){need(Object.keys(DATA[k][y]).join()===g0,`${k} ${y}년: 장르 이름이나 순서가 다른 해와 다릅니다`);const n=count(y);need(n>=1&&n<=12&&(n===12||y===last),`${y}년: 마지막 해가 아니면 12개월이 필요합니다`);for(const g in DATA[k][y])nums(DATA[k][y][g],n,`${k} ${y}년 ${g}`)}}
+},()=>{
+$('srcline').textContent='자료: '+DATA.source;$('app').setAttribute('style','--ny:'+YEARS.length);
+$('years').insertAdjacentHTML('beforeend',YEARS.map(y=>`<div class="yr"><input type="radio" name="year" id="y${y}" value="${y}"${y===year?' checked':''}><label for="y${y}">${y}<span>${count(y)<12?`1~${count(y)}월`:'연간'}</span></label></div>`).join(''));
+$('years').addEventListener('change',e=>{year=+e.target.value;render();$('live').textContent=`${year}년 관객 ${fmt(sum(months('movie',year)))}만 명, 공연 판매액 ${fmt(sum(months('show',year)))}억 원`});
+render();
+const fit=()=>{if($('chart').clientWidth!==drawn)monthly()};
+if(window.ResizeObserver)new ResizeObserver(fit).observe($('chart'));else window.addEventListener('resize',fit);
+});
+})();
+</script></body></html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자금이체 수수료·한도 분할 시뮬레이터</title>
+<style>
+:root{--bg:#E9EDF1;--slip:#F8FAFB;--field:#FFFFFF;--ink:#1E2832;--sub:#4D5A67;--rule:#BCC6D0;--edge:#7C8995;--bar:#94A0AC;--accent:#8A6100;--tint:#F3EDDF;--bad:#A32A1E;
+--font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font);word-break:keep-all;overflow-wrap:break-word}
+main{max-width:1120px;margin:0 auto;padding:24px 24px 48px}
+h1{font-size:20px;font-weight:600;line-height:1.35;margin:0}
+h2{font-size:16px;font-weight:600;margin:0}
+p{margin:0}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--edge)}
+.top p,.note{font-size:13px;color:var(--sub)}
+.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--edge);border-radius:3px;min-height:40px;padding:0 14px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--field)}
+button:active{background:var(--tint)}
+button:disabled{color:var(--sub);border-color:var(--rule);cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.work{display:grid;grid-template-columns:minmax(0,392px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:28px 40px;margin-top:24px}
+.work>*{min-width:0}
+.amt{grid-column:1;grid-row:1}.tier{grid-column:1;grid-row:2}.res{grid-column:2;grid-row:1/span 2}
+.f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 12px;align-items:center;margin-top:12px}
+.f label{font-weight:500}
+.box{position:relative}
+.box span{position:absolute;right:10px;top:0;line-height:40px;color:var(--sub);font-size:13px;pointer-events:none}
+input[type=text]{width:100%;min-width:0;height:40px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:3px;padding:0 8px;text-align:right;font-variant-numeric:tabular-nums}
+.box input[type=text]{padding-right:32px}
+input[aria-invalid=true]{border-color:var(--bad)}
+.hint{grid-column:2;font-size:13px;color:var(--sub);text-align:right;min-height:20px;margin-top:2px}
+.hint.err,.err{color:var(--bad)}
+.err{font-size:13px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}
+.pair label{display:block;font-size:13px;margin-bottom:4px}
+.pair .hint{display:block}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 72px 40px 40px 40px;gap:0 6px;align-items:center;margin-top:6px}
+.thead{font-size:13px;color:var(--sub);border-bottom:1px solid var(--rule);padding:8px 0 4px;text-align:right}
+.thead .c{text-align:center}
+.trow .err{grid-column:1/-1;margin-top:2px}
+.trow .over{text-align:right;padding-right:9px}
+.chk{display:flex;align-items:center;justify-content:center;width:40px;height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.del{padding:0;width:40px;border-color:transparent;font-size:13px;color:var(--sub)}
+.tier>.note{margin-top:10px}
+#addTier{margin-top:10px}
+/* 전표 묶음 */
+.bundle{position:relative;margin:0 8px 8px 0}
+.bundle::before,.bundle::after{content:"";position:absolute;inset:0;background:var(--slip);border:1px solid var(--edge)}
+.bundle::before{transform:translate(8px,8px)}.bundle::after{transform:translate(4px,4px)}
+.slip{position:relative;z-index:1;background:var(--slip);border:1px solid var(--edge);display:grid;grid-template-columns:148px minmax(0,1fr)}
+.stub{border-right:2px dashed var(--edge);padding:20px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.stub b{display:block;font-size:30px;font-weight:600;line-height:1.2}
+.stub small,.stub span{font-size:13px;color:var(--sub)}
+.face{padding:20px 24px;min-width:0}
+.big{display:block;font-size:56px;font-weight:600;line-height:1.15;letter-spacing:-.02em;color:var(--accent);margin:2px 0 4px}
+.big small{font-size:22px;letter-spacing:0;margin-left:2px}
+.seg{display:flex;margin-bottom:16px}
+.seg button{flex:1 1 0;min-width:0;border-radius:0;padding:0 8px}
+.seg button+button{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--slip)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--rule);font-size:14px}
+.facts dt{color:var(--sub)}.facts dd{margin:0;text-align:right}
+.sec{margin-top:28px}
+.sec h2+*{margin-top:8px}
+svg{display:block;width:100%}
+svg text{font-family:var(--font);font-size:13px;fill:var(--ink);font-variant-numeric:tabular-nums}
+svg .ax{fill:var(--sub);font-size:12px}
+svg .on{fill:var(--accent);font-weight:600}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .b{fill:var(--bar)}svg .bon{fill:var(--accent)}svg .bref{fill:none;stroke:var(--edge);stroke-dasharray:4 3}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--sub);font-size:13px;text-align:right;white-space:nowrap;padding:8px;border-bottom:1px solid var(--edge)}
+td{padding:7px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+.now td{font-weight:600}
+.ledger{margin-top:36px;padding-top:20px;border-top:1px solid var(--edge)}
+.lhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.lhead div{flex:1 1 260px;min-width:0}
+.wide{position:relative;overflow-x:auto}
+.big.long{font-size:36px}
+.scroll{position:relative;overflow-x:auto;margin-top:12px;background:var(--slip);border:1px solid var(--edge);padding:0 16px}
+.scroll table{min-width:600px}
+.scroll td.l,.scroll th.l{text-align:left}
+.no{color:var(--accent);font-weight:600}
+tr.day td{border-top:1px solid var(--edge)}
+tfoot td{font-weight:600;border-top:3px double var(--edge);border-bottom:0;padding:12px 8px}
+#more{margin-top:12px}
+.foot{margin-top:32px;font-size:13px;color:var(--sub)}
+@media (max-width:860px){
+main{padding:16px 16px 40px}
+.work{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+.amt,.tier,.res{grid-column:1;grid-row:auto}
+}
+@media (max-width:520px){
+.slip{grid-template-columns:minmax(0,1fr)}
+.stub{border-right:0;border-bottom:2px dashed var(--edge);flex-direction:row;align-items:baseline;padding:12px 16px}
+.stub b{display:inline;font-size:24px;margin-left:8px}
+.face{padding:16px}
+.big{font-size:44px}.big.long{font-size:28px}
+.scroll{padding:0 12px}
+}
+.vd{margin:0;padding:8px 16px;background:#FFE9A8;color:#3A2A00;font-size:14px;line-height:1.5;text-align:center;border-bottom:1px solid #C79A1E}.vd b{margin-right:6px}
+</style>
+</head>
+<body>
+<p class="vd"><b>가상 데이터</b> 이체 금액, 한도, 수수료 구간표는 지어낸 값이며 실제 은행 수수료가 아닙니다. 거래 은행의 수수료표로 바꿔 쓰세요.</p>
+<main>
+<header class="top">
+  <div><h1>자금이체 수수료·한도 분할 시뮬레이터</h1><p>가상 샘플 구간표이며 실제 은행 수수료가 아닙니다</p></div>
+  <button type="button" id="reset">샘플 초기화</button>
+</header>
+
+<div class="work">
+  <section class="amt" aria-labelledby="hAmt">
+    <h2 id="hAmt">이체 조건</h2>
+    <div class="f"><label for="total">이체 총액</label><div class="box"><input type="text" inputmode="numeric" autocomplete="off" id="total" aria-describedby="totalH"><span>원</span></div><div class="hint n" id="totalH"></div></div>
+    <div class="f"><label for="limit">건당 한도</label><div class="box"><input type="text" inputmode="numeric" autocomplete="off" id="limit" aria-describedby="limitH"><span>원</span></div><div class="hint" id="limitH"></div></div>
+    <div class="f"><label for="daily">1일 한도</label><div class="box"><input type="text" inputmode="numeric" autocomplete="off" id="daily" aria-describedby="dailyH"><span>원</span></div><div class="hint" id="dailyH"></div></div>
+  </section>
+
+  <section class="res" aria-labelledby="hRes">
+    <div class="seg" role="group" aria-label="분할 방식">
+      <button type="button" id="mMax" aria-pressed="true">한도 최대 분할</button>
+      <button type="button" id="mEven" aria-pressed="false">균등 분할</button>
+    </div>
+    <div class="bundle"><div class="slip">
+      <div class="stub"><div><small>분할 건수</small><b class="n" id="count"></b></div><span class="n" id="range"></span></div>
+      <div class="face">
+        <h2 id="hRes"></h2>
+        <strong class="big n" id="fee" aria-live="polite"></strong>
+        <p id="verdict"></p>
+        <dl class="facts">
+          <dt>필요 일수</dt><dd id="days"></dd>
+          <dt>면제·우대로 줄어든 수수료</dt><dd class="n" id="saved"></dd>
+          <dt>총액과 수수료 합계</dt><dd class="n" id="outflow"></dd>
+        </dl>
+      </div>
+    </div></div>
+    <div class="sec"><h2>방식별 총 수수료 <span class="note n">(단위 원)</span></h2><div id="chart"></div></div>
+    <div class="sec"><h2 id="hWhat">건당 한도를 바꾸면</h2>
+      <div class="wide" tabindex="0" role="region" aria-labelledby="hWhat"><table aria-labelledby="hWhat"><thead><tr><th scope="col">건당 한도</th><th scope="col">건수</th><th scope="col">총 수수료</th></tr></thead><tbody id="what"></tbody></table></div>
+      <p class="note" id="whatN" hidden></p>
+    </div>
+  </section>
+
+  <section class="tier" aria-labelledby="hTier">
+    <h2 id="hTier">수수료 구간표</h2>
+    <div class="trow thead" aria-hidden="true"><span>건당 금액 (원 이하)</span><span>수수료</span><span class="c">면제</span><span class="c">우대</span><span></span></div>
+    <div id="tiers"></div>
+    <button type="button" id="addTier">구간 추가</button>
+    <p class="err" id="addErr" role="status"></p>
+    <div class="pair">
+      <div><label for="free">남은 월 면제 횟수</label><div class="box"><input type="text" inputmode="numeric" autocomplete="off" id="free" aria-describedby="freeH"><span>건</span></div><div class="hint err" id="freeH"></div></div>
+      <div><label for="rate">우대 할인율</label><div class="box"><input type="text" inputmode="numeric" autocomplete="off" id="rate" aria-describedby="rateH"><span>%</span></div><div class="hint err" id="rateH"></div></div>
+    </div>
+    <p class="note">면제에 체크한 구간은 0원, 우대에 체크한 구간은 할인율만큼 깎고 원 미만은 버립니다. 둘 다 체크하면 면제가 먼저입니다. 월 면제 횟수는 수수료가 남은 전표부터 번호 순으로 씁니다. 필요 일수는 전표를 번호 순으로 담은 결과라 순서를 바꾸면 줄어들 수도 있습니다. 한도를 낮추면 건수는 늘지만 더 싼 구간에 들어가면 총 수수료는 줄 수 있습니다.</p>
+  </section>
+</div>
+
+<section class="ledger" aria-labelledby="hPlan">
+  <div class="lhead"><div><h2 id="hPlan">분할 계획표</h2><p class="note" id="planN"></p></div>
+    <button type="button" id="copy">표 복사</button><button type="button" id="csv">CSV 저장</button></div>
+  <p class="note" id="msg" role="status"></p>
+  <div class="scroll" id="planBox" role="region" aria-labelledby="hPlan" tabindex="0"><table>
+    <thead><tr><th scope="col">전표 번호</th><th scope="col">일차</th><th scope="col">이체 금액</th><th scope="col">누계</th><th scope="col">적용 구간</th><th scope="col">수수료</th><th scope="col">비고</th></tr></thead>
+    <tbody id="plan"></tbody><tfoot id="planF"></tfoot></table></div>
+  <button type="button" id="more" hidden></button>
+</section>
+<p class="foot">결과는 참고용입니다. 집행이나 결산 전에 은행의 최신 수수료표와 원본 증빙을 확인하세요. 입력값은 이 화면에만 있고 새로고침하면 샘플로 돌아갑니다.</p>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var MAXN=1000,MAXAMT=1e13,PAGE=50;
+var NAME={max:'한도 최대 분할',even:'균등 분할'};
+var S,R=null;
+// 가상 샘플. total 이체 총액, limit 건당 한도, daily 1일 한도(원), tiers 구간 상한 cap과 수수료 fee(원)
+function sample(){return{total:'307000000',limit:'50000000',daily:'200000000',free:'0',rate:'50',method:'max',all:false,
+  tiers:[{cap:'1000000',fee:'300'},{cap:'10000000',fee:'500'},{cap:null,fee:'1000'}].map(function(t){t.ex=false;t.pr=false;return t})}}
+function comma(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function won(n){return comma(n)+'원'}
+function kor(n){var o=[],u=[[1e12,'조'],[1e8,'억'],[1e4,'만']];u.forEach(function(x){var q=Math.floor(n/x[0]);if(q){o.push(comma(q)+x[1]);n-=q*x[0]}});if(n||!o.length)o.push(comma(n));return o.join(' ')+' 원'}
+// 올바른 천 단위 쉼표와 끝의 '원'만 떼어 낸다. 금액 두 개를 붙이거나 '1만2천'을 12로 읽지 않는다
+function raw(s){var t=String(s).trim().replace(/\s*원$/,'');return /^[1-9]\d{0,2}(,\d{3})+$/.test(t)?t.replace(/,/g,''):t}
+// 정수 하나를 읽는다. {v} 또는 {e:안내}
+function read(s,min,max,unit){var t=raw(s);if(t==='')return{e:'값을 넣어 주세요'};if(/^[-\u2212]/.test(t))return{e:'음수는 넣을 수 없습니다'};if(!/^\d+$/.test(t))return{e:'숫자 하나만 넣어 주세요 (예: 1,200)'};var v=Number(t);
+  if(v<min)return{e:comma(min)+unit+' 이상이어야 합니다'};if(v>max)return{e:(max>=1e8?kor(max):comma(max)+unit)+' 이하만 계산합니다'};return{v:v}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+
+/* 계산 */
+function split(total,lim,m){var n=Math.ceil(total/lim),a=[],i;
+  if(m==='max'){for(i=0;i<n-1;i++)a.push(lim);a.push(total-lim*(n-1))}
+  else{var q=Math.floor(total/n),r=total-q*n;for(i=0;i<n;i++)a.push(q+(i<r?1:0))}
+  return a}
+function tierOf(x,T){for(var i=0;i<T.length;i++)if(T[i].cap===null||x<=T[i].cap)return i}
+function build(p,lim,m){lim=Math.min(lim,p.daily);var n=Math.ceil(p.total/lim);if(n>MAXN)return{n:n,over:true};
+  var left=p.free,day=1,sum=0,cum=0,fee=0,base=0;
+  var rows=split(p.total,lim,m).map(function(x,i){
+    if(sum+x>p.daily){day++;sum=0}sum+=x;cum+=x;
+    var k=tierOf(x,p.tiers),t=p.tiers[k],f=t.fee,why='';
+    if(t.ex){f=0;why='구간 면제'}else if(t.pr){f=Math.floor(t.fee*(100-p.rate)/100);why='우대 '+p.rate+'%'}
+    if(f>0&&left>0){left--;f=0;why='월 면제'}
+    fee+=f;base+=t.fee;return{no:i+1,day:day,amt:x,cum:cum,k:k,fee:f,why:why}});
+  return{n:n,rows:rows,fee:fee,base:base,days:day}}
+function tierName(T,i){return T[i].cap===null?(i?kor(T[i-1].cap)+' 초과':'전체'):kor(T[i].cap)+' 이하'}
+
+/* 입력 확인 */
+function hint(id,r,ok){var h=$(id+'H');$(id).setAttribute('aria-invalid',r.e?'true':'false');h.className='hint'+(r.e?' err':' n');h.textContent=r.e||ok||''}
+function parse(){
+  var a=read(S.total,1,MAXAMT,'원'),b=read(S.limit,1,MAXAMT,'원'),c=read(S.daily,1,MAXAMT,'원'),f=read(S.free,0,MAXN,'건'),r=read(S.rate,0,100,'%'),bad=false;
+  var need=null;
+  if(!a.e&&!b.e&&!c.e){var e=Math.min(b.v,c.v);need=Math.ceil(a.v/e);if(need>MAXN){var m='1,000건까지만 계산합니다. '+won(Math.ceil(a.v/MAXN))+' 이상으로 올려 주세요';if(b.v<=c.v)b={e:m};if(c.v<Math.ceil(a.v/MAXN))c={e:m};}}
+  hint('total',a,a.e?'':kor(a.v));hint('limit',b,b.e?'':kor(b.v));
+  hint('daily',c,c.e?'':kor(c.v));hint('free',f);hint('rate',r);
+  if(!c.e&&!b.e&&c.v<b.v){$('dailyH').className='hint';$('dailyH').textContent='건당 한도보다 작아 한 건을 '+won(c.v)+' 이하로 나눕니다'}
+  bad=!!(a.e||b.e||c.e||f.e||r.e);
+  var prev=0,T=S.tiers.map(function(t,i){var fe=read(t.fee,0,1e6,'원'),ca=t.cap===null?{v:null}:read(t.cap,1,MAXAMT,'원');
+    if(!ca.e&&t.cap!==null){if(ca.v<=prev)ca={e:'윗줄 상한 '+won(prev)+'보다 커야 합니다'};else prev=ca.v}
+    var box=$('tErr'+i),ci=$('tCap'+i);if(ci)ci.setAttribute('aria-invalid',ca.e?'true':'false');$('tFee'+i).setAttribute('aria-invalid',fe.e?'true':'false');
+    box.textContent=ca.e?'금액: '+ca.e:fe.e?'수수료: '+fe.e:'';box.hidden=!(ca.e||fe.e);if(ca.e||fe.e)bad=true;
+    return{cap:ca.v,fee:fe.v,ex:t.ex,pr:t.pr}});
+  var last=S.tiers.length-1,o=$('tOver');if(o)o.textContent=last&&T[last-1].cap?comma(T[last-1].cap)+' 초과':last?'그 초과':'전체 금액';
+  return bad?null:{total:a.v,limit:b.v,daily:c.v,free:f.v,rate:r.v,tiers:T}}
+
+/* 그리기 */
+function drawTiers(){$('tiers').innerHTML=S.tiers.map(function(t,i){var nm='구간 '+(i+1);
+  return '<div class="trow" role="group" aria-label="'+nm+'">'+
+  (t.cap===null?'<span class="over n" id="tOver"></span>':'<input type="text" inputmode="numeric" autocomplete="off" id="tCap'+i+'" data-i="'+i+'" data-k="cap" aria-label="'+nm+' 상한 금액" aria-describedby="tErr'+i+'" value="'+esc(show(t.cap))+'">')+
+  '<input type="text" inputmode="numeric" autocomplete="off" id="tFee'+i+'" data-i="'+i+'" data-k="fee" aria-label="'+nm+' 수수료" aria-describedby="tErr'+i+'" value="'+esc(show(t.fee))+'">'+
+  '<label class="chk"><input type="checkbox" id="tEx'+i+'" data-i="'+i+'" data-k="ex" aria-label="'+nm+' 면제"'+(t.ex?' checked':'')+'></label>'+
+  '<label class="chk"><input type="checkbox" id="tPr'+i+'" data-i="'+i+'" data-k="pr" aria-label="'+nm+' 우대"'+(t.pr?' checked':'')+'></label>'+
+  (t.cap===null?'<span></span>':'<button type="button" class="del" data-del="'+i+'" aria-label="'+nm+' 삭제">삭제</button>')+
+  '<p class="err" id="tErr'+i+'" hidden></p></div>'}).join('');
+  $('addTier').disabled=S.tiers.length>=8}
+function show(s){var t=raw(s);return /^\d+$/.test(t)?comma(Number(t)):s}
+function nice(max,cnt){if(max<=0)max=1000;var r=max/cnt,e=Math.pow(10,Math.floor(Math.log10(r))),s=[1,2,2.5,5,10].map(function(x){return x*e}).filter(function(x){return x>=r&&x>=1&&x%1===0})[0]||Math.ceil(r),o=[];for(var v=0;v<max+s;v+=s)o.push(v);return o}
+function chart(){var el=$('chart');if(!R){el.innerHTML='<p class="note">조건을 고치면 막대가 다시 나옵니다.</p>';return}
+  var B=[['max',NAME.max,R.max.fee],['even',NAME.even,R.even.fee],['ref','한도 없이 1건으로 보낼 때',R.one]];
+  var W=Math.max(260,Math.floor(el.clientWidth||600)),mx=Math.max.apply(null,B.map(function(b){return b[2]}));
+  var lab=comma(mx).length*8+20,ticks=nice(mx,W<420?3:5),top=ticks[ticks.length-1],pw=W-Math.max(20,lab),row=48,H=B.length*row+26;
+  var x=function(v){return Math.round(v/top*pw*10)/10};
+  var s='<svg role="img" aria-label="방식별 총 수수료. '+B.map(function(b){return b[1]+' '+won(b[2])}).join(', ')+'" viewBox="0 0 '+W+' '+H+'" height="'+H+'">';
+  ticks.forEach(function(t,i){var X=x(t);s+='<line class="grid" x1="'+(X+.5)+'" x2="'+(X+.5)+'" y1="4" y2="'+(H-20)+'"/><text class="ax" x="'+X+'" y="'+(H-4)+'" text-anchor="'+(i?'middle':'start')+'">'+comma(t)+'</text>'});
+  B.forEach(function(b,i){var y=i*row,on=b[0]===S.method;
+    s+='<text x="6" y="'+(y+18)+'"'+(on?' class="on"':'')+' style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">'+b[1]+(on?' (선택)':'')+'</text>'+
+    '<rect class="'+(on?'bon':b[0]==='ref'?'bref':'b')+'" data-m="'+b[0]+'" x="0.5" y="'+(y+25)+'" width="'+Math.max(b[2]?1:0,x(b[2]))+'" height="16"/>'+
+    '<text data-v="'+b[0]+'"'+(on?' class="on"':'')+' x="'+(x(b[2])+7)+'" y="'+(y+38)+'" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">'+comma(b[2])+'</text>'});
+  el.innerHTML=s+'</svg>'}
+function what(p){var tb=$('what'),nt=$('whatN'),m=S.method;nt.hidden=true;if(!p){tb.innerHTML='<tr><td>—</td><td>—</td><td>—</td></tr>';return}
+  var seen={},best=null;
+  tb.innerHTML=[p.limit*2,p.limit,Math.floor(p.limit/2),Math.floor(p.limit/4)].filter(function(l){if(l<1||l>MAXAMT||seen[l])return false;return seen[l]=true}).map(function(l){
+    var r=build(p,l,m),cur=l===p.limit;
+    return '<tr'+(cur?' class="now"':'')+'><td>'+kor(l)+(cur?' (현재)':'')+'</td><td>'+comma(r.n)+'건</td><td>'+(r.over?'1,000건 초과':won(r.fee))+'</td></tr>'}).join('');
+  // 구간 상한에 딱 맞춰 낮추면 더 싸지는지 본다
+  p.tiers.forEach(function(t){if(t.cap===null||t.cap>=Math.min(p.limit,p.daily))return;var r=build(p,t.cap,m);if(!r.over&&r.fee<R[m].fee&&(!best||r.fee<best.fee))best={cap:t.cap,fee:r.fee}});
+  if(best){nt.innerHTML='건당 <span class="n">'+kor(best.cap)+'</span>으로 맞추면 더 싼 구간에 들어가 <span class="n">'+won(best.fee)+'</span>으로 줄어듭니다.';nt.hidden=false}
+  else if(p.daily<p.limit*2){nt.innerHTML='1일 한도 <span class="n">'+kor(p.daily)+'</span>보다 큰 건당 한도는 1일 한도로 계산합니다.';nt.hidden=false}}
+function pad(n,N){return String(n).padStart(Math.max(3,String(N).length),'0')}
+function plan(p){var ok=!!p;$('copy').disabled=$('csv').disabled=!ok;$('planBox').hidden=!ok;$('more').hidden=true;
+  if(!ok){$('plan').innerHTML=$('planF').innerHTML='';$('planN').textContent='빨간 안내가 붙은 칸을 고치면 계획표가 나옵니다.';return}
+  var r=R[S.method],rows=S.all?r.rows:r.rows.slice(0,PAGE),d=1,a=r.rows[0].amt,z=r.rows[r.n-1].amt,same=r.rows.filter(function(x){return x.amt===a}).length;
+  $('planN').innerHTML=same===r.n?'<span class="n">'+won(a)+'</span>씩 '+comma(r.n)+'건':'<span class="n">'+won(a)+' '+comma(same)+'건</span>, <span class="n">'+won(z)+' '+comma(r.n-same)+'건</span>';
+  $('plan').innerHTML=rows.map(function(x){var nd=x.day!==d;d=x.day;
+    return '<tr'+(nd?' class="day"':'')+'><td class="no">'+pad(x.no,r.n)+'</td><td>'+comma(x.day)+'일차</td><td>'+comma(x.amt)+'</td><td>'+comma(x.cum)+'</td><td>'+tierName(p.tiers,x.k)+'</td><td>'+comma(x.fee)+'</td><td>'+(x.why||'정상')+'</td></tr>'}).join('');
+  $('planF').innerHTML='<tr><td>합계 '+comma(r.n)+'건</td><td>'+comma(r.days)+'일</td><td>'+comma(p.total)+'</td><td></td><td></td><td id="planFee">'+comma(r.fee)+'</td><td></td></tr>';
+  if(r.n>PAGE){$('more').hidden=false;$('more').textContent=S.all?'처음 '+PAGE+'건만 보기':'나머지 '+comma(r.n-PAGE)+'건 펼치기'}}
+var P=null;
+function render(){
+  P=parse();$('msg').textContent=$('addErr').textContent='';var m=S.method;
+  $('mMax').setAttribute('aria-pressed',m==='max');$('mEven').setAttribute('aria-pressed',m==='even');
+  $('hRes').textContent=NAME[m]+' 총 수수료';
+  if(!P){R=null;$('fee').textContent=$('count').textContent=$('days').textContent=$('saved').textContent=$('outflow').textContent='—';$('range').textContent='';$('verdict').textContent='입력값을 확인해 주세요.'}
+  else{R={max:build(P,P.limit,'max'),even:build(P,P.limit,'even')};
+    // 비교 기준: 한도 없이 1건. 면제·우대 조건은 같게 둔다
+    R.one=build({total:P.total,daily:P.total,free:P.free,rate:P.rate,tiers:P.tiers},P.total,'max').fee;
+    var r=R[m],o=m==='max'?'even':'max',d=r.fee-R[o].fee;
+    $('fee').innerHTML=comma(r.fee)+'<small>원</small>';$('fee').className='big n'+(comma(r.fee).length>9?' long':'');$('count').textContent=comma(r.n)+'건';
+    $('range').textContent='전표 '+pad(1,r.n)+(r.n>1?'–'+pad(r.n,r.n):'');
+    $('verdict').innerHTML=r.n===1?'한도 안이라 나누지 않고 1건으로 보냅니다.':d===0?NAME[o]+'도 수수료가 같습니다.':NAME[o]+' <span class="n">'+won(R[o].fee)+'</span>보다 <span class="n">'+won(Math.abs(d))+'</span> '+(d<0?'적습니다.':'많습니다.');
+    $('days').innerHTML='<span class="n">'+comma(r.days)+'일</span>';
+    $('saved').textContent=won(r.base-r.fee);$('outflow').textContent=won(P.total+r.fee)}
+  chart();what(P);plan(P)}
+
+/* 내보내기 */
+function grid(){var r=R[S.method],o=[['전표 번호','일차','이체 금액(원)','누계(원)','적용 구간','수수료(원)','비고']];
+  r.rows.forEach(function(x){o.push([pad(x.no,r.n),x.day,x.amt,x.cum,tierName(P.tiers,x.k),x.fee,x.why||'정상'])});
+  o.push(['합계',r.days,P.total,'','',r.fee,'']);
+  o.push(['분할 방식',NAME[S.method],'건당 한도(원)',P.limit,'1일 한도(원)',P.daily,'처음 구간표는 가상 데이터, 참고용']);return o}
+$('csv').addEventListener('click',function(){if(!R)return;
+  // 내보내는 칸은 도구가 만든 숫자와 정해진 문구뿐이라 수식으로 열릴 글자가 없다
+  var t='\ufeff'+grid().map(function(r){return r.map(function(c){c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n');
+  var u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='이체분할_'+NAME[S.method].replace(/ /g,'')+'_'+R[S.method].n+'건.csv';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+  $('msg').textContent='전표 '+comma(R[S.method].n)+'건과 합계를 CSV로 저장했습니다.'});
+$('copy').addEventListener('click',function(){if(!R)return;var t=grid().map(function(r){return r.join('\t')}).join('\n'),n=R[S.method].n;
+  var ok=function(){$('msg').textContent='전표 '+comma(n)+'건을 복사했습니다. 엑셀에 붙여 넣으면 칸이 나뉩니다.'};
+  var old=function(){var x=document.createElement('textarea'),done=false;x.value=t;x.setAttribute('aria-label','복사할 표');document.body.appendChild(x);x.select();try{done=document.execCommand('copy')}catch(e){}x.remove();if(done)ok();else $('msg').textContent='브라우저가 복사를 막았습니다. CSV 저장을 써 주세요.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old()});
+
+/* 이벤트 */
+var F=['total','limit','daily','free','rate'];
+function fill(){F.forEach(function(k){$(k).value=show(S[k])})}
+F.forEach(function(k){var e=$(k);e.addEventListener('input',function(){S[k]=e.value;S.all=false;render()});e.addEventListener('blur',function(){e.value=show(e.value)})});
+$('tiers').addEventListener('input',function(ev){var e=ev.target,k=e.dataset.k,t=S.tiers[+e.dataset.i];if(!k)return;t[k]=k==='ex'||k==='pr'?e.checked:e.value;render()});
+$('tiers').addEventListener('focusout',function(ev){var e=ev.target;if(e.dataset.k==='cap'||e.dataset.k==='fee')e.value=show(e.value)});
+$('tiers').addEventListener('click',function(ev){var b=ev.target.closest('[data-del]');if(!b)return;S.tiers.splice(+b.dataset.del,1);drawTiers();render();$('addTier').focus()});
+$('addTier').addEventListener('click',function(){var n=S.tiers.length;if(n>=8)return;var q=n>1?read(S.tiers[n-2].cap,1,MAXAMT,'원'):{v:0},a=q.v;
+  if(q.e){$('addErr').textContent='마지막 구간의 상한 금액을 먼저 고쳐 주세요';return}
+  if(a>=MAXAMT){$('addErr').textContent='마지막 구간 상한이 입력 최대인 '+kor(MAXAMT)+'이라 더 추가할 수 없습니다';return}
+  S.tiers.splice(n-1,0,{cap:String(Math.min(MAXAMT,(a||1e7)*(n>1?2:1))),fee:S.tiers[n-1].fee,ex:false,pr:false});drawTiers();render();$('tCap'+(n-1)).focus()});
+['max','even'].forEach(function(m){$(m==='max'?'mMax':'mEven').addEventListener('click',function(){S.method=m;S.all=false;render()})});
+$('more').addEventListener('click',function(){S.all=!S.all;plan(P)});
+$('reset').addEventListener('click',function(){S=sample();fill();drawTiers();render()});
+window.addEventListener('resize',chart);
+S=sample();fill();drawTiers();render();
+})();
+</script>
+</body>
+</html>

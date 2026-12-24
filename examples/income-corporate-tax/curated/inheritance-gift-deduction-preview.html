@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상속·증여세 공제 미리보기 계산기</title>
+<style>
+.virtual{margin:0 0 16px;padding:8px 12px;border:2px solid currentColor;font-size:14px;font-weight:700;line-height:1.5}
+.virtual span{font-weight:400}
+.ferr{display:block;margin:2px 0 0;font-size:12px;line-height:1.4;font-weight:600;text-align:left;white-space:normal}
+.ferr:empty{display:none}
+.virtual{margin:16px 0 0}.ferr{color:var(--bad);max-width:190px}
+input[aria-invalid="true"]{border-color:var(--bad)!important;outline:1px solid var(--bad)}
+:root{
+  color-scheme:dark;
+  --bg:#151617; --s1:#1d1f21; --s2:#26282b; --hair:#33363a; --ink:#ecebe7; --ink-2:#b8b6b0; --ink-3:#a19f99;
+  --acc:#d9ae45; --acc-dim:#4a3d1c; --bad:#e2867b; --good:#86c493;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);word-break:keep-all}
+.num,.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--hair)}
+.top h1{font-size:16px;font-weight:600;margin:0}
+.mode{display:flex;gap:4px}
+.mode button{background:none;border:0;color:var(--ink-3);font:inherit;font-size:22px;font-weight:600;padding:4px 10px;cursor:pointer;min-height:44px;border-bottom:2px solid transparent}
+.mode button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.notice{margin:16px 0 0;padding:10px 14px;border-left:3px solid var(--acc);background:var(--s1);font-size:13px;color:var(--ink-2)}
+.notice b{color:var(--ink);font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:14px 20px;padding:20px 0;border-bottom:1px solid var(--hair);align-items:start}
+.f{display:flex;flex-direction:column;gap:4px;max-width:min(100%,260px);font-size:13px;color:var(--ink-2)}
+.f select{max-width:100%}
+.f input,.f select{background:var(--s2);border:1px solid var(--hair);color:var(--ink);font:inherit;font-size:15px;padding:8px 10px;min-height:40px;font-variant-numeric:tabular-nums}
+.f input{width:150px;text-align:right}
+.f input.sm{width:76px}
+.f .u{font-size:12px;color:var(--ink-3)}
+.f.ck{flex-direction:row;align-items:center;gap:8px;min-height:40px;font-size:14px;color:var(--ink)}
+.f.ck input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h2{font-size:14px;font-weight:600;color:var(--ink-2);margin:0 0 10px}
+.ded{padding:22px 0;border-bottom:1px solid var(--hair)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 8px;text-align:right;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+thead th{font-size:12px;color:var(--ink-3);font-weight:500;border-bottom:1px solid var(--hair)}
+tbody td{border-bottom:1px solid var(--s2)}
+th:first-child,td:first-child{text-align:left}
+td.d{white-space:normal;color:var(--ink-3);font-size:13px;text-align:left;min-width:220px}
+tr.off td{color:var(--ink-3)}
+tr.off td.amt{text-decoration:line-through}
+tr.tot td{border-top:1px solid var(--ink-3);border-bottom:0;font-weight:600}
+label.row{display:inline-flex;align-items:center;gap:10px;cursor:pointer;min-height:36px}
+label.row input{width:18px;height:18px;accent-color:var(--acc)}
+.tblw{position:relative;overflow-x:auto}
+.res{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:40px;padding:24px 0}
+.res .k{font-size:13px;color:var(--ink-2);margin:0}
+.res .v{font-size:40px;font-weight:600;line-height:1.1;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.res .v small{font-size:16px;color:var(--ink-2);font-weight:500;margin-left:4px}
+.res .flow{font-size:14px;color:var(--ink-2);display:grid;gap:4px;margin-bottom:22px}
+.res .flow div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--hair);padding:3px 0}
+.res .flow div span:last-child{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp{display:grid;gap:10px}
+.cmp .ln{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;color:var(--ink-2)}
+.cmp .tr{height:14px;background:var(--s2)}
+.cmp .tr i{display:block;height:100%;background:var(--ink-3)}
+.cmp .tr i.a{background:var(--acc)}
+.cmp .ln b{color:var(--ink);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp .save{font-size:13px;color:var(--good)}
+tr.use td{color:var(--ink)}
+tr.use td.amt{color:var(--acc)}
+tr.idle td{color:var(--ink-3)}
+.h2s{font-weight:400}
+.brnote{font-size:13px;color:var(--ink-3);margin:12px 0 16px}
+footer{font-size:12px;color:var(--ink-3);border-top:1px solid var(--hair);padding-top:14px}
+button.reset{background:var(--s2);color:var(--ink);border:1px solid var(--hair);font:inherit;font-size:14px;padding:8px 14px;min-height:40px;cursor:pointer}
+@media (max-width:820px){
+  .wrap{padding:0 14px 40px}
+  .res{grid-template-columns:minmax(0,1fr);gap:24px}
+  .res .v{font-size:clamp(24px,7.4vw,40px)}
+  .f input{width:132px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>상속·증여세 공제 미리보기</h1>
+    <div class="mode" role="group" aria-label="계산 모드">
+      <button type="button" id="mInh" aria-pressed="true">상속</button>
+      <button type="button" id="mGift" aria-pressed="false">증여</button>
+    </div>
+  </div>
+  <p class="virtual" role="note">가상 데이터 <span>· 재산과 가족은 지어낸 값입니다. 고쳐서 쓰세요.</span></p>
+  <p class="notice"><b>참고용 추정치입니다.</b> 세율과 공제액은 2026-12-24 기준, 신고 전 원문 확인. 피상속인이 거주자이고 신고기한 안에 신고하는 경우만 계산합니다(비거주자는 기초공제만 받을 수 있음). 상속공제 종합한도, 사전증여 합산, 세대생략 할증, 장애인공제, 재산 평가는 빠져 있어 실제 세금이 더 많을 수 있으니 신고 전에 세무 전문가와 확인하십시오. 입력값은 이 브라우저 밖으로 전송되지 않습니다.</p>
+
+  <div class="facts" id="factsInh">
+    <label class="f">총 재산가액<input id="iTotal" inputmode="numeric" aria-describedby="iTotalErr"><span class="u">만원</span><span class="ferr" id="iTotalErr" role="status"></span></label>
+    <label class="f">채무·장례비<input id="iDebt" inputmode="numeric" aria-describedby="iDebtErr"><span class="u">만원</span><span class="ferr" id="iDebtErr" role="status"></span></label>
+    <label class="f">순금융재산(금융채무 뺀 금액)<input id="iFin" inputmode="numeric" aria-describedby="iFinErr"><span class="u">만원</span><span class="ferr" id="iFinErr" role="status"></span></label>
+    <label class="f ck"><input type="checkbox" id="iSp">배우자 있음</label>
+    <label class="f">배우자 실제 상속액<input id="iSpAmt" inputmode="numeric" aria-describedby="iSpAmtErr"><span class="u">만원</span><span class="ferr" id="iSpAmtErr" role="status"></span></label>
+    <label class="f">자녀 수<input id="iKids" class="sm" inputmode="numeric" aria-describedby="iKidsErr"><span class="u">명</span><span class="ferr" id="iKidsErr" role="status"></span></label>
+    <label class="f">자녀가 없을 때 배우자와 함께 상속하는 부모 등<input id="iPar" class="sm" inputmode="numeric" aria-describedby="iParErr"><span class="u">명</span><span class="ferr" id="iParErr" role="status"></span></label>
+    <label class="f">미성년 자녀가 19세가 될 때까지 연수 합(1년 미만은 1년)<input id="iMinor" class="sm" inputmode="numeric" aria-describedby="iMinorErr"><span class="u">년</span><span class="ferr" id="iMinorErr" role="status"></span></label>
+    <label class="f">65세 이상 상속인·동거가족(배우자 제외)<input id="iOld" class="sm" inputmode="numeric" aria-describedby="iOldErr"><span class="u">명</span><span class="ferr" id="iOldErr" role="status"></span></label>
+    <label class="f">동거주택 가액(담보채무 뺀 금액)<input id="iHouse" inputmode="numeric" aria-describedby="iHouseErr"><span class="u">만원</span><span class="ferr" id="iHouseErr" role="status"></span></label>
+  </div>
+  <div class="facts" id="factsGift" hidden>
+    <label class="f">증여재산가액<input id="gAmt" inputmode="numeric" aria-describedby="gAmtErr"><span class="u">만원</span><span class="ferr" id="gAmtErr" role="status"></span></label>
+    <label class="f">증여자와의 관계
+      <select id="gRel">
+        <option value="spouse">배우자로부터</option>
+        <option value="adult">부모 등 직계존속 → 성년 자녀</option>
+        <option value="minor">부모 등 직계존속 → 미성년 자녀</option>
+        <option value="desc">자녀 등 직계비속 → 부모</option>
+        <option value="other">기타 친족(4촌 이내 혈족, 3촌 이내 인척)</option>
+      </select>
+    </label>
+    <label class="f">함께 넘겨받는 채무<input id="gDebt" inputmode="numeric" aria-describedby="gDebtErr"><span class="u">만원</span><span class="ferr" id="gDebtErr" role="status"></span></label>
+  </div>
+
+  <p class="notice" id="warn" role="status" hidden></p>
+
+  <section class="ded">
+    <h2>공제 항목 <span class="nw h2s">· 체크를 풀면 그 공제를 빼고 계산합니다</span></h2>
+    <div class="tblw">
+      <table>
+        <thead><tr><th>공제</th><th>근거·산식</th><th>공제액(만원)</th></tr></thead>
+        <tbody id="dedBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="res" aria-live="polite">
+    <div>
+      <p class="k" id="taxLbl"></p>
+      <div class="v" id="big">0</div>
+      <div class="flow" id="flow"></div>
+      <h2>공제 전후 세액</h2>
+      <div class="cmp" id="cmp"></div>
+    </div>
+    <div>
+      <h2>세율 구간별 계산</h2>
+      <div class="tblw">
+        <table>
+          <thead><tr><th>과세표준 구간</th><th>세율</th><th>구간 해당액(만원)</th><th>구간 세액(원)</th></tr></thead>
+          <tbody id="brBody"></tbody>
+        </table>
+      </div>
+      <p class="brnote" id="brNote"></p>
+      <button type="button" class="reset" id="reset">샘플로 되돌리기</button>
+    </div>
+  </section>
+  <footer>가상 재산 샘플이며 실제 가족·재산 정보가 아닙니다. 세율: 1억 이하 10%, 5억 이하 20%, 10억 이하 30%, 30억 이하 40%, 30억 초과 50%(상속세 및 증여세법 제26조). 2026-12-24 기준, 신고 전 원문 확인. 배우자 법정상속분과 공제액은 만원 미만을, 신고세액공제는 1원 미만을 버립니다. 신고세액공제 3%는 신고기한 안에 신고할 때만 받습니다. 배우자상속공제를 5억보다 많이 받으려면 신고기한의 다음 날부터 9개월이 되는 날까지 배우자 상속재산을 나눠야 하고, 배우자에게 미리 증여한 재산이 있으면 한도가 줄어듭니다. 순금융재산에서 최대주주 등이 가진 주식과 신고기한 안에 신고하지 않은 타인 명의 금융재산은 뺍니다.</footer>
+</div>
+<script>
+"use strict";
+const BR=[{to:10000,r:10},{to:50000,r:20},{to:100000,r:30},{to:300000,r:40},{to:Infinity,r:50}]; // to는 만원, r은 %
+const REL={spouse:{v:60000,t:"배우자 6억"},adult:{v:5000,t:"직계존속 → 성년 5천만"},minor:{v:2000,t:"직계존속 → 미성년 2천만"},desc:{v:5000,t:"직계비속 5천만"},other:{v:1000,t:"기타 친족 1천만"}};
+const SAMPLE={mode:"inh",
+  inh:{total:250000,debt:15000,fin:60000,sp:true,spAmt:80000,kids:2,par:0,minor:0,old:0,house:0,on:{base:true,spouse:true,fin:true,house:false}},
+  gift:{amt:30000,rel:"adult",debt:0,on:{rel:true,marriage:false}}};
+let S;
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("ko-KR");
+/* 숫자 읽기: 칸 전체가 숫자일 때만 {v}. 아니면 {e:이유}. "1만2천"을 12로 읽는 식의 부분 해석을 하지 않는다. */
+function readNum(raw, o){
+  o = o || {};
+  var s = String(raw == null ? '' : raw).trim().replace(/\u2212/g, '-'), dec = o.dec || 0, unit = o.unit || '';
+  if (s === '') return {e:'빈칸입니다. 없으면 0을 넣으세요', blank:true};
+  if (s.charAt(0) === '-' && !o.neg) return {e:'음수는 넣을 수 없습니다'};
+  if (!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)) return {e:'숫자로만 넣으세요 (예: 1,200,000)'};
+  if ((s.split('.')[1] || '').length > dec) return {e: dec ? '소수 ' + dec + '자리까지 넣으세요' : '소수 없이 정수로 넣으세요'};
+  var v = Number(s.replace(/,/g, ''));
+  if (o.min != null && v < o.min) return {e: o.min.toLocaleString('ko-KR') + unit + ' 이상으로 넣으세요'};
+  if (o.max != null && Math.abs(v) > o.max) return {e: o.max.toLocaleString('ko-KR') + unit + ' 이하로 넣으세요'};
+  return {v:v};
+}
+const krw=m=>{m=Math.round(m);const e=Math.floor(m/10000),r=m%10000;return e>0?(r>0?`${e}억 ${fmt(r)}만`:`${e}억`):`${fmt(r)}만`;};
+
+// base는 만원 정수, 세액은 원 정수(만원 × 10,000 × % ÷ 100)
+function taxOf(base){
+  let prev=0,tax=0;const rows=[];
+  BR.forEach(b=>{const part=Math.max(0,Math.min(base,b.to)-prev);const t=part*b.r*100;tax+=t;rows.push({from:prev,to:b.to,r:b.r,part,t});prev=b.to;});
+  return {tax,rows};
+}
+function finDed(f){if(f<=2000)return f;if(f<=10000)return 2000;return Math.min(Math.floor(f/5),20000);}
+function dedInh(x){
+  const taxable=Math.max(0,x.total-x.debt);
+  const basic=20000+5000*x.kids+1000*x.minor+5000*x.old;
+  const lump=50000;
+  const alone=x.sp&&x.kids===0&&x.par===0; // 배우자 단독 상속은 일괄공제를 쓸 수 없다
+  const baseD=alone?basic:Math.max(basic,lump);
+  const heirs=x.kids||x.par; // 배우자 1.5 : 자녀(없으면 부모 등) 1
+  const legal=x.sp?Math.floor(taxable*3/(3+2*heirs)):0;
+  const spD=x.sp?Math.max(50000,Math.min(x.spAmt,legal,300000)):0;
+  const fD=finDed(x.fin);
+  const hD=Math.min(x.house,60000);
+  const items=[
+    {k:"base",name:alone||basic>=lump?"기초공제 + 인적공제":"일괄공제",how:alone?`기초 2억 + 미성년·연로자 = ${krw(basic)} (배우자 단독 상속은 일괄 5억을 쓸 수 없음)`:basic>=lump?`기초 2억 + 자녀 ${x.kids}명·미성년·연로자 = ${krw(basic)} (일괄 5억보다 큼)`:`일괄 5억 적용 (기초 2억 + 인적공제 ${krw(basic)}보다 큼)`,v:baseD},
+    {k:"spouse",name:"배우자상속공제",how:x.sp?`실제 상속액 ${krw(x.spAmt)}, 법정상속분 한도 ${krw(legal)} · 최소 5억 최대 30억`:"배우자 없음",v:spD},
+    {k:"fin",name:"금융재산상속공제",how:`순금융재산 ${krw(x.fin)}의 20% · 2천만 이하 전액 · 최소 2천만 · 최대 2억`,v:fD},
+    {k:"house",name:"동거주택상속공제",how:`주택가액(담보채무 뺀 금액) 100% · 최대 6억 · 직계비속이 10년 이상 계속 동거, 1세대 1주택, 상속인 무주택 등 요건을 모두 갖춘 경우만`,v:hD}
+  ];
+  return {taxable,items};
+}
+function dedGift(x){
+  const taxable=Math.max(0,x.amt-x.debt);
+  const items=[{k:"rel",name:"증여재산공제",how:`${REL[x.rel].t} (10년 합산 한도. 전에 쓴 공제가 있으면 그만큼 줄어듦)`,v:REL[x.rel].v}];
+  const eligible=x.rel==="adult";
+  items.push({k:"marriage",name:"혼인·출산 증여공제",how:eligible?"직계존속에게 받은 경우 혼인과 출산을 합쳐 1억 · 혼인일 전후 2년 이내 또는 자녀 출생일·입양일부터 2년 이내일 때만 체크":"이 화면은 직계존속 → 성년 자녀일 때만 계산",v:eligible?10000:0});
+  return {taxable,items};
+}
+function calc(st){
+  const m=st.mode, x=st[m];
+  const d=m==="inh"?dedInh(x):dedGift(x);
+  const used=d.items.reduce((a,i)=>a+(x.on[i.k]?i.v:0),0);
+  const ded=Math.min(used,d.taxable);
+  const base=Math.max(0,d.taxable-ded);
+  const T=taxOf(base), T0=taxOf(d.taxable);
+  const net=t=>t-Math.floor(t*3/100);
+  return {d,used,ded,base,T,T0,credit:T.tax-net(T.tax),pay:net(T.tax),pay0:net(T0.tax)};
+}
+const AMT={max:100000000,unit:"만원"},CNT={max:20,unit:"명"};
+const INH=[["iTotal","total",AMT],["iDebt","debt",AMT],["iFin","fin",AMT],["iSpAmt","spAmt",AMT],["iKids","kids",CNT],["iPar","par",{max:4,unit:"명"}],["iMinor","minor",{max:380,unit:"년"}],["iOld","old",CNT],["iHouse","house",AMT]];
+const GIFT=[["gAmt","amt",AMT],["gDebt","debt",AMT]];
+// 화면 칸을 읽어 S에 넣는다. 하나라도 틀리면 false
+function read(){
+  const m=S.mode,x=S[m],err={};
+  (m==="inh"?INH:GIFT).forEach(([id,k,o])=>{
+    if(k==="spAmt"&&!x.sp)return;
+    const q=readNum($(id).value,o);if(q.e)err[id]=q.e;else x[k]=q.v;
+  });
+  if(m==="inh"){
+    const over=(id,k,n)=>{if(!err.iTotal&&!err[id]&&x[k]>x.total)err[id]=n+" 총 재산가액보다 클 수 없습니다";};
+    over("iFin","fin","순금융재산은");over("iHouse","house","주택 가액은");if(x.sp)over("iSpAmt","spAmt","배우자 상속액은");
+    if(!err.iKids&&!err.iPar&&x.par>0&&(x.kids>0||!x.sp))err.iPar=x.kids>0?"자녀가 있으면 0을 넣으세요":"배우자가 있을 때만 넣습니다. 0을 넣으세요";
+    if(!err.iKids&&!err.iMinor&&x.minor>x.kids*19)err.iMinor="자녀 수 × 19년보다 클 수 없습니다";
+  }else if(!err.gAmt&&!err.gDebt&&x.debt>x.amt)err.gDebt="증여재산가액보다 클 수 없습니다";
+  (m==="inh"?INH:GIFT).forEach(([id])=>{$(id+"Err").textContent=err[id]||"";$(id).setAttribute("aria-invalid",String(!!err[id]));});
+  return !Object.keys(err).length;
+}
+function render(){
+  const ok=read(),x=S[S.mode],w=$("warn");
+  const msg=!ok?"":S.mode==="gift"?"같은 사람에게 10년 안에 받은 증여가 있으면 합산하므로 세금이 더 많아집니다. 이 화면은 이번 증여 한 건만 봅니다."
+    :x.sp&&x.kids===0?(x.par>0?`자녀 없이 부모 등 ${x.par}명과 함께 상속하는 것으로 보고 배우자 법정상속분을 1.5 : 1로 나눴습니다.`:"배우자 혼자 상속하는 것으로 보고 일괄공제 5억 대신 기초공제와 인적공제만 넣었습니다. 부모 등이 함께 상속하면 그 칸에 사람 수를 넣으세요.")+" 전문가와 확인하십시오."
+    :x.debt>x.total?"채무·장례비가 재산보다 많아 과세가액을 0으로 봤습니다.":"";
+  w.textContent=msg;w.hidden=!msg;
+  if(!ok){
+    $("big").textContent="—";["flow","dedBody","brBody","cmp"].forEach(id=>{$(id).innerHTML="";});
+    $("brNote").textContent="표시된 칸을 고치면 계산합니다.";return;
+  }
+  const r=calc(S);
+  $("big").innerHTML=`${fmt(r.pay)}<small>원</small>`;
+  $("flow").innerHTML=
+    `<div><span>${S.mode==="inh"?"상속세 과세가액":"증여세 과세가액"}</span><span>${fmt(r.d.taxable)}만원</span></div>`+
+    `<div><span>공제 합계${r.used>r.d.taxable?" (과세가액 한도)":""}</span><span>−${fmt(r.ded)}만원</span></div>`+
+    `<div><span>과세표준</span><span>${fmt(r.base)}만원</span></div>`+
+    `<div><span>산출세액</span><span>${fmt(r.T.tax)}원</span></div>`+
+    `<div><span>신고세액공제 3%</span><span>−${fmt(r.credit)}원</span></div>`;
+  $("dedBody").innerHTML="";
+  r.d.items.forEach(i=>{
+    const on=!!x.on[i.k];
+    const tr=document.createElement("tr");if(!on)tr.className="off";
+    tr.innerHTML=`<td><label class="row"><input type="checkbox" ${on?"checked":""} data-k="${i.k}">${i.name}</label></td><td class="d"></td><td class="amt">${fmt(i.v)}</td>`;
+    tr.querySelector(".d").textContent=i.how;
+    tr.querySelector("input").addEventListener("change",e=>{S[S.mode].on[i.k]=e.target.checked;render();const c=document.querySelector(`[data-k="${i.k}"]`);if(c)c.focus();});
+    $("dedBody").append(tr);
+  });
+  if(r.used>r.ded)$("dedBody").insertAdjacentHTML("beforeend",`<tr><td>과세가액을 넘어 쓰지 못한 공제</td><td></td><td>−${fmt(r.used-r.ded)}</td></tr>`);
+  $("dedBody").insertAdjacentHTML("beforeend",`<tr class="tot"><td>적용 공제 합계</td><td></td><td>${fmt(r.ded)}</td></tr>`);
+  const lbl=b=>b.to===Infinity?`${krw(b.from)} 초과`:(b.from===0?`${krw(b.to)} 이하`:`${krw(b.from)} 초과 ~ ${krw(b.to)}`);
+  $("brBody").innerHTML=r.T.rows.map(b=>`<tr class="${b.part>0?"use":"idle"}"><td>${lbl(b)}</td><td>${b.r}%</td><td>${fmt(b.part)}</td><td class="amt">${fmt(b.t)}</td></tr>`).join("")+
+    `<tr class="tot"><td>합계</td><td></td><td>${fmt(r.base)}</td><td>${fmt(r.T.tax)}</td></tr>`;
+  const top=r.T.rows.filter(b=>b.part>0).pop();
+  $("brNote").textContent=top?`최고 적용 세율 ${top.r}%. 과세표준 1만원이 늘 때마다 산출세액이 ${fmt(top.r*100)}원 늘어납니다(구간을 넘지 않을 때).`:"과세표준이 0이라 세액이 없습니다.";
+  const mx=Math.max(r.pay0,1);
+  $("cmp").innerHTML=
+    `<div class="ln"><span>공제 전</span><span class="tr"><i style="width:${r.pay0/mx*100}%"></i></span><b>${fmt(r.pay0)}원</b></div>`+
+    `<div class="ln"><span>공제 후</span><span class="tr"><i class="a" style="width:${r.pay/mx*100}%"></i></span><b>${fmt(r.pay)}원</b></div>`+
+    `<div class="save">공제로 줄어드는 세액 ${fmt(r.pay0-r.pay)}원</div>`;
+}
+function fill(){
+  INH.forEach(([id,k])=>{$(id).value=fmt(S.inh[k]);});
+  $("iSp").checked=S.inh.sp;$("iSpAmt").disabled=!S.inh.sp;
+  GIFT.forEach(([id,k])=>{$(id).value=fmt(S.gift[k]);});
+  $("gRel").value=S.gift.rel;
+  setMode(S.mode);
+}
+function setMode(m){
+  S.mode=m;$("mInh").setAttribute("aria-pressed",m==="inh");$("mGift").setAttribute("aria-pressed",m==="gift");
+  $("factsInh").hidden=m!=="inh";$("factsGift").hidden=m!=="gift";
+  $("taxLbl").textContent=(m==="inh"?"예상 상속세":"예상 증여세")+" 납부액(신고세액공제 3% 반영)";
+  render();
+}
+INH.concat(GIFT).forEach(([id])=>{
+  const el=$(id);
+  el.addEventListener("input",render);
+  el.addEventListener("focus",()=>{const q=readNum(el.value);if(!q.e)el.value=String(q.v);});
+  el.addEventListener("blur",()=>{const q=readNum(el.value);if(!q.e)el.value=fmt(q.v);});
+});
+$("iSp").addEventListener("change",e=>{S.inh.sp=e.target.checked;$("iSpAmt").disabled=!S.inh.sp;render();});
+$("gRel").addEventListener("change",e=>{S.gift.rel=e.target.value;render();});
+$("mInh").onclick=()=>setMode("inh");$("mGift").onclick=()=>setMode("gift");
+$("reset").onclick=()=>{const m=S.mode;S=JSON.parse(JSON.stringify(SAMPLE));S.mode=m;fill();};
+S=JSON.parse(JSON.stringify(SAMPLE));fill();
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>어업·수산물 생산 동향 (가상 데이터)</title>
+<style>
+:root{--s2:#8a8478;--s2lb:#5f5b53;--bg:#f4f2ec;--ink:#1c1b19;--muted:#57534b;--rule:#d8d3c8;--grid:#e3dfd5;--bar:#b9b3a6;--accent:#0b6b6f;--band:#e6efed;--good:#1f7a3a;--bad:#b3261e;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.5;word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
+.tag{font-size:12px;border:1px solid var(--muted);color:var(--muted);padding:1px 6px;white-space:nowrap}
+header .sp{flex:1}
+button{font:inherit;cursor:pointer}
+.reset{background:none;border:1px solid var(--ink);color:var(--ink);padding:6px 12px;min-height:36px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 40px;margin-top:24px}
+.side{border-right:1px solid var(--rule);padding-right:32px}
+.k-label{font-size:13px;color:var(--muted)}
+.hero{font-size:64px;font-weight:600;line-height:1;letter-spacing:-.02em;margin:8px 0 4px;white-space:nowrap}
+.hero small{font-size:20px;font-weight:500;margin-left:4px}
+.meta{font-size:12px;color:var(--muted)}
+.delta{font-size:14px;font-weight:600;white-space:nowrap}
+.up{color:var(--good)}.down{color:var(--bad)}
+dl{margin:28px 0 0;border-top:1px solid var(--rule)}
+dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+dt{font-size:14px}dt .meta{display:block}
+dd{margin:0;text-align:right;font-size:20px;font-weight:600;white-space:nowrap}
+dd .delta{display:block;font-size:12px}
+fieldset{border:0;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px}
+legend{font-size:13px;color:var(--muted);margin-bottom:6px;padding:0}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+#chips{display:flex;flex-wrap:wrap;gap:6px}.chip{position:relative}.chip span{display:inline-block;padding:6px 12px;border:1px solid var(--rule);min-height:36px;line-height:22px;white-space:nowrap}
+.chip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+h2{font-size:15px;font-weight:600;margin:0 0 2px}
+.sec{margin-bottom:28px}
+.sec .meta{margin-bottom:8px;display:block}
+svg{width:100%;height:auto;display:block}
+.tk{font-size:12px;fill:var(--muted)}.end{font-size:12px;font-weight:600}
+.lb{font-size:12px;fill:var(--ink)}.lb.on{font-weight:700}.val{font-size:12px;fill:var(--ink)}
+.pick{cursor:pointer}
+.key{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:4px 0 6px}
+.key i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.tbl{overflow-x:auto;border-top:2px solid var(--ink);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.side{border-right:0;padding-right:0;border-bottom:1px solid var(--rule);padding-bottom:20px;margin-bottom:24px}.hero{font-size:52px}}
+@media (max-width:400px){.wrap{padding:20px 14px 40px}.hero{font-size:44px}}
+[hidden]{display:none!important}
+.vd,.derr{margin:0 0 16px;padding:10px 14px;font-size:15px;line-height:1.5;background:#1c1b19;color:#f4f2ec}
+.vd b{font-size:18px;margin-right:8px;white-space:nowrap}
+.derr{background:#fff;color:#a01212;border:2px solid #a01212}
+.tbl{position:relative}
+.pick:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.say{margin:16px 0 0;font-size:14px}
+</style></head>
+<body><div class="wrap">
+<p class="vd" id="vd" role="note"><b>가상 데이터</b> 모든 숫자는 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="derr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+<header><h1>어업·수산물 생산 동향</h1><span class="sp"></span><button class="reset" id="reset" type="button">처음 화면으로</button></header>
+<div class="grid">
+<aside class="side" aria-label="핵심 지표">
+  <div class="k-label"><span id="hSp"></span> 생산량(어획+양식)</div>
+  <div class="hero"><span id="hVal">—</span><small>천 t</small></div>
+  <div class="delta" id="hDelta"></div>
+  <div class="meta basis"></div>
+  <dl>
+    <div><dt>위판금액<span class="meta basis"></span></dt><dd><span id="kAmt"></span> 억원<span class="delta" id="kAmtD"></span></dd></div>
+    <div><dt>어획<span class="meta basis"></span></dt><dd><span id="kCatch"></span> 천 t<span class="delta" id="kCatchD"></span></dd></div>
+    <div><dt>양식<span class="meta basis"></span></dt><dd><span id="kFarm"></span> 천 t<span class="delta" id="kFarmD"></span></dd></div>
+  </dl>
+  <p class="say" id="say" aria-live="polite"></p>
+</aside>
+<main>
+  <fieldset id="spSel"><legend>어종 선택</legend><span id="chips"></span></fieldset>
+  <section class="sec" aria-labelledby="t1">
+    <h2 id="t1"><span id="tSp"></span> 어획·양식 생산량 추이</h2>
+    <span class="meta" id="tMeta"></span>
+    <div class="key" aria-hidden="true"><span><i style="border-color:var(--accent)"></i>어획</span><span><i style="border-color:var(--s2);border-top-style:dashed"></i>양식</span></div>
+    <svg id="trend" role="img" aria-label="연도별 어획·양식 생산량 꺾은선"></svg>
+  </section>
+  <section class="sec" aria-labelledby="t2">
+    <h2 id="t2">어종별 생산량 비중</h2>
+    <span class="meta" id="sMeta"></span>
+    <svg id="share" role="group" aria-label="어종별 생산량 비중 막대"></svg>
+  </section>
+</main>
+</div>
+<section aria-labelledby="t3"><h2 id="t3">어종별 값</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="어종별 값 표, 가로로 밀어서 보기"><table id="vals"><thead><tr><th>어종</th><th>어획(천 t)</th><th>양식(천 t)</th><th>합계(천 t)</th><th>비중</th><th>위판금액(억원)</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+<p class="note" id="roundNote"></p>
+<p class="note">실데이터를 넣을 때 참고할 기관: 국가데이터처(옛 통계청)의 어업생산동향, 해양수산부(위판 자료). 어업생산동향의 공표 주기는 월이고, 이 화면은 연간 집계치를 씁니다. 공표 주기와 집계 범위는 2026-12-24 기준, 신고 전 원문 확인.</p>
+<p class="note" id="status"></p>
+</section>
+</div></div>
+<script>
+/* 이 부분만 바꾸면 표·그래프·요약·문구가 모두 따라온다.
+   virtual: 실데이터를 넣으면 false   years: 이른 해부터, 연간 집계치
+   status: 마지막 해 값의 구분. '잠정' 또는 '확정'(가상 데이터일 때만 '해당 없음')
+   species[]: name 어종, catch[연도] 어획(천 t, 정수), farm[연도] 양식(천 t, 정수), amount[연도] 위판금액(억원, 정수)
+   "전체 어종"은 어종을 더해 만든다 */
+const DATA = {
+ virtual:true, source:'가상 데이터', status:'해당 없음',
+ years:[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
+ species:[
+ {name:"멸치", catch:[14,14,13,12,12,12,11,11,11,11], farm:[0,0,0,0,0,0,0,0,0,0], amount:[43,44,42,39,40,41,38,39,40,40]},
+ {name:"고등어", catch:[23,22,23,23,24,24,25,25,25,26], farm:[0,0,0,0,0,0,0,0,0,0], amount:[101,99,105,107,114,116,123,125,128,135]},
+ {name:"오징어", catch:[31,30,25,25,23,21,19,18,16,14], farm:[0,0,0,0,0,0,0,0,0,0], amount:[285,282,239,244,229,213,196,189,171,152]},
+ {name:"김", catch:[0,0,0,0,0,0,0,0,0,0], farm:[17,18,21,22,22,24,24,27,28,30], amount:[99,106,127,135,138,153,156,179,188,205]},
+ {name:"굴", catch:[0,0,0,0,0,0,0,0,0,0], farm:[26,25,24,25,25,25,24,22,21,23], amount:[96,94,92,98,100,102,99,93,90,100]},
+ {name:"넙치", catch:[2,2,2,2,2,2,2,2,2,2], farm:[11,12,12,12,12,13,14,13,13,14], amount:[202,221,226,230,234,256,278,265,270,293]},
+ {name:"기타", catch:[38,38,36,38,35,36,35,34,34,33], farm:[28,28,31,31,29,29,30,31,33,31], amount:[323,330,341,358,339,350,357,363,381,370]}
+ ]
+};
+/* DATA 끝 */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* 받침에 맞는 조사 */
+const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
+const need=(ok,msg)=>{if(!ok)throw new Error(msg)};
+const nums=(a,n,where)=>need(Array.isArray(a)&&a.length===n&&a.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0),where+': 0 이상의 숫자 '+n+'개가 필요합니다');
+const uniq=(a,where)=>need(Array.isArray(a)&&a.length>0&&new Set(a).size===a.length,where+': 비어 있거나 겹치는 이름이 있습니다');
+/* DATA가 틀리면 이유를 보여 주고 결과를 내지 않는다 */
+function boot(check,run){
+  const g=i=>document.getElementById(i);
+  g('vd').hidden=DATA.virtual===false;
+  try{check()}catch(e){g('dataErr').textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+e.message;g('dataErr').hidden=false;g('app').hidden=true;return}
+  run();
+}
+
+const $=id=>document.getElementById(id), SP=DATA.species, YS=DATA.years, L=YS.length-1;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+let cur=-1;
+const fmt=(v,d=0)=>v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const val=(k,key,t)=>sum((k<0?SP:[SP[k]]).map(s=>s[key][t]));
+const total=(k,t)=>val(k,'catch',t)+val(k,'farm',t);
+const label=k=>k<0?'전체 어종':SP[k].name;
+const share=k=>total(-1,L)?total(k,L)/total(-1,L)*100:null;
+const pc=v=>v===null?'—':fmt(v,1)+'%';
+function change(a,b){return b===0?null:Math.round((a/b-1)*1000)/10}
+function delta(id,f){
+  const e=$(id);e.className='delta';
+  if(L<1){e.textContent='비교할 전년 없음';return}
+  const a=f(L),b=f(L-1),v=change(a,b);
+  if(v===null){e.textContent=a===0?'두 해 모두 0':'전년 0이라 증감률 없음';return}
+  e.textContent='전년 대비 '+(v>0?'▲ ':v<0?'▼ ':'±')+fmt(Math.abs(v),1)+'%';
+  if(v)e.className='delta '+(v>0?'up':'down');
+}
+function ticks(max){const raw=(max||1)/4,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,s=(m<=1?1:m<=2?2:m<=5?5:10)*p,top=Math.ceil((max||1)/s-1e-9)*s,t=[];for(let v=0;v<=top+s*1e-6;v+=s)t.push(+v.toFixed(6));return t}
+const width=e=>Math.max(300,Math.round(e.clientWidth||640));
+function drawTrend(){
+  const W=width($('trend').parentNode),H=W<480?220:260,l=48,r=W<480?84:104,T=24,B=28;
+  const c=YS.map((_,t)=>val(cur,'catch',t)),f=YS.map((_,t)=>val(cur,'farm',t)),tk=ticks(Math.max(...c,...f)),hi=tk[tk.length-1];
+  const x=i=>l+(L?i*(W-l-r)/L:0),y=v=>T+(1-v/hi)*(H-T-B),step=Math.ceil(YS.length/(W<480?4:6));
+  const path=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  let g=tk.map(v=>'<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--grid)"/><text x="'+(l-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="tk">'+v.toLocaleString('ko-KR')+'</text>').join('')+'<text x="'+(l-8)+'" y="12" text-anchor="end" class="tk">천 t</text>';
+  YS.forEach((q,i)=>{if((L-i)%step===0)g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" class="tk">'+esc(q)+'</text>'});
+  g+='<path d="'+path(f)+'" fill="none" stroke="var(--s2)" stroke-width="2" stroke-dasharray="6 4"/><path d="'+path(c)+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>';
+  let a=y(c[L]),b=y(f[L]);if(Math.abs(a-b)<16){const m=Math.min((a+b)/2,H-B-8),d=a<=b?-8:8;a=m+d;b=m-d}
+  g+='<text x="'+(x(L)+6)+'" y="'+(a+4)+'" class="end" fill="var(--accent)">어획 '+fmt(c[L])+'</text><text x="'+(x(L)+6)+'" y="'+(b+4)+'" class="end" fill="var(--s2lb)">양식 '+fmt(f[L])+'</text>';
+  $('trend').setAttribute('viewBox','0 0 '+W+' '+H);$('trend').innerHTML=g;
+  $('trend').setAttribute('aria-label',label(cur)+' 생산량. '+YS[0]+'년 어획 '+fmt(c[0])+', 양식 '+fmt(f[0])+'천 t, '+YS[L]+'년 어획 '+fmt(c[L])+', 양식 '+fmt(f[L])+'천 t');
+}
+const order=()=>SP.map((_,i)=>i).sort((a,b)=>total(b,L)-total(a,L));
+function drawShare(){
+  const W=width($('share').parentNode),lw=72,vw=64,rh=32,rows=order(),mx=total(rows[0],L)||1;
+  $('share').setAttribute('viewBox','0 0 '+W+' '+(rows.length*rh+4));
+  $('share').innerHTML=rows.map((k,i)=>{const y=2+i*rh,w=total(k,L)/mx*(W-lw-vw),on=k===cur;
+    return '<g class="pick" data-k="'+k+'" tabindex="0" role="button" aria-pressed="'+on+'" aria-label="'+esc(SP[k].name)+' '+pc(share(k))+'"><rect x="0" y="'+y+'" width="'+W+'" height="'+rh+'" fill="transparent"/><text x="'+(lw-8)+'" y="'+(y+rh/2+4)+'" text-anchor="end" class="lb'+(on?' on':'')+'">'+esc(SP[k].name)+'</text><rect x="'+lw+'" y="'+(y+7)+'" width="'+w.toFixed(1)+'" height="'+(rh-14)+'" fill="var('+(on?'--accent':'--bar')+')"/><text x="'+(lw+w+6).toFixed(1)+'" y="'+(y+rh/2+4)+'" class="val">'+pc(share(k))+'</text></g>'}).join('');
+}
+function drawTable(){
+  const row=(k,s)=>'<tr><td>'+esc(k<0?'합계':SP[k].name)+'</td><td>'+fmt(val(k,'catch',L))+'</td><td>'+fmt(val(k,'farm',L))+'</td><td>'+fmt(total(k,L))+'</td><td>'+s+'</td><td>'+fmt(val(k,'amount',L))+'</td></tr>';
+  document.querySelector('#vals tbody').innerHTML=order().map(k=>row(k,pc(share(k)))).join('');
+  document.querySelector('#vals tfoot').innerHTML=row(-1,pc(share(-1)));
+  const shown=sum(SP.map((_,k)=>Math.round((share(k)||0)*10)));
+  $('roundNote').textContent=share(-1)===null||shown===1000?'':'반올림한 비중을 그대로 더하면 '+fmt(shown/10,1)+'%입니다. 단수 차이이고 합계는 원래 값으로 계산했습니다.';
+}
+function say(){
+  const a=total(cur,0),b=total(cur,L),v=L?change(b,a):null,top=order()[0];
+  let s=L<1?'':v===null?YS[0]+'년 값이 0이라 장기 증감률을 내지 않습니다. ':YS[0]+'년보다 '+(v===0?'거의 같습니다. ':fmt(Math.abs(v),1)+'% '+(v>0?'늘었습니다. ':'줄었습니다. '));
+  $('say').textContent=s+YS[L]+'년에 가장 많이 난 어종 구분은 '+SP[top].name+', '+fmt(total(top,L))+'천 t('+pc(share(top))+').';
+}
+function render(){
+  $('hSp').textContent=label(cur);$('tSp').textContent=label(cur);
+  $('hVal').textContent=fmt(total(cur,L));$('kAmt').textContent=fmt(val(cur,'amount',L));$('kCatch').textContent=fmt(val(cur,'catch',L));$('kFarm').textContent=fmt(val(cur,'farm',L));
+  delta('hDelta',t=>total(cur,t));delta('kAmtD',t=>val(cur,'amount',t));delta('kCatchD',t=>val(cur,'catch',t));delta('kFarmD',t=>val(cur,'farm',t));
+  $('chips').querySelectorAll('input').forEach(i=>{i.checked=+i.value===cur});
+  drawTrend();drawShare();drawTable();say();
+}
+boot(()=>{
+  need(['잠정','확정'].includes(DATA.status)||(DATA.virtual!==false&&DATA.status==='해당 없음'),"status: 실데이터는 '잠정'이나 '확정'으로 적어야 합니다");
+  uniq(YS,'years');uniq(SP.map(s=>s.name),'species');need(YS.every((y,i)=>Number.isInteger(y)&&(!i||y===YS[i-1]+1)),'years: 해마다 빠짐없이 이어져야 합니다');
+  SP.forEach(s=>['catch','farm','amount'].forEach(k=>nums(s[k],YS.length,s.name+' '+k)));
+},()=>{
+  const yr=YS[L]+'년 연간'+(DATA.status==='해당 없음'?'':'('+DATA.status+')');
+  $('status').textContent='기준연도 '+YS[L]+'년. 마지막 해 값의 잠정·확정 구분: '+DATA.status+'.';
+  document.querySelectorAll('.basis').forEach(e=>{e.textContent=yr+' · '+DATA.source});
+  $('tMeta').textContent=YS[0]+'~'+yr+' · '+DATA.source;
+  $('sMeta').textContent=yr+' · 어획+양식 합계 대비 · 막대를 누르면 어종 선택';
+  $('chips').innerHTML=[-1,...SP.keys()].map(k=>'<label class="chip"><input type="radio" name="sp" value="'+k+'"><span>'+esc(label(k))+'</span></label>').join('');
+  $('spSel').addEventListener('change',e=>{cur=+e.target.value;render()});
+  const pick=e=>{const g=e.target.closest('g');if(!g)return;const k=+g.dataset.k;cur=cur===k?-1:k;render();const b=document.querySelector('#share g[data-k="'+k+'"]');if(b)b.focus()};
+  $('share').addEventListener('click',pick);
+  $('share').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+  $('reset').addEventListener('click',()=>{cur=-1;render()});
+  window.addEventListener('resize',()=>{drawTrend();drawShare()});
+  render();
+});
+</script>
+</body></html>

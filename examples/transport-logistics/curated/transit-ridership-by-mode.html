@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>철도·대중교통 이용 동향 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#141414; --plate:#1E1E1E; --rule:#333333; --rule-soft:#262626;
+  --ink:#F2F2F0; --ink-2:#B4B4B0; --ink-3:#8E8E8A;
+  --accent:#F2C200; --on-accent:#141414;
+  --up:#5DBB73; --down:#F0625D;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;word-break:keep-all;color-scheme:dark}
+.num,.tick,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px 48px}
+.sign{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 12px;border-bottom:1px solid var(--rule)}
+.sign h1{margin:0;font-size:18px;font-weight:600;letter-spacing:0}
+.sign p{margin:0;font-size:13px;color:var(--ink-3)}
+.tag{font-size:12px;color:var(--ink-2);border:1px solid var(--rule);padding:1px 6px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.picker{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+.picker button{font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:6px 16px;border:1px solid var(--rule);background:var(--plate);color:var(--ink);border-radius:2px;cursor:pointer}
+.picker button:hover{border-color:var(--ink-3)}
+.picker button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;margin-top:20px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.hero{padding:18px 28px 20px 0}
+.lbl{font-size:13px;color:var(--ink-2);margin:0}
+.big{font-size:72px;line-height:1;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap;margin:8px 0 6px}
+.big small{font-size:24px;font-weight:500;color:var(--ink-2);margin-left:6px}
+.delta{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.delta.up{color:var(--up)} .delta.down{color:var(--down)} .delta.flat{color:var(--ink-2)}
+.delta span{font-weight:400;color:var(--ink-3);margin-left:4px}
+.src{font-size:12px;color:var(--ink-3);margin:8px 0 0}
+.modes{border-left:1px solid var(--rule);display:flex;flex-direction:column}
+.mode{all:unset;box-sizing:border-box;display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:12px 0 12px 0;border-bottom:1px solid var(--rule-soft);cursor:pointer;flex:1}
+.mode:last-child{border-bottom:0}
+.mode:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.mode .bar{align-self:stretch;background:transparent}
+.mode[aria-pressed="true"] .bar{background:var(--accent)}
+.mode .nm{font-size:15px;font-weight:500}
+.mode .nm small{display:block;font-size:12px;font-weight:500}
+.mode .v{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:4px;text-align:right}
+.mode .v small{font-size:13px;color:var(--ink-3);margin-left:3px}
+.mid{padding:22px 0;border-bottom:1px solid var(--rule)}
+h2{font-size:14px;font-weight:600;margin:0 0 4px}
+.cap{font-size:12px;color:var(--ink-3);margin:0 0 12px}
+svg{display:block;width:100%;height:auto}
+.grid-l{stroke:var(--rule-soft);stroke-width:1}
+.tick{font-size:12px;fill:var(--ink-3)}
+.unit{font-size:12px;fill:var(--ink-2)}
+.ser{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.endlbl{font-size:13px;font-weight:600;fill:var(--accent)}
+.low{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px;padding:22px 0}
+.hb{display:grid;grid-template-columns:44px minmax(0,1fr) 72px;gap:6px 12px;align-items:center;font-size:13px}
+.hb .k{color:var(--ink-2);white-space:nowrap}
+.hb .t{height:16px;background:var(--rule-soft)}
+.hb .t i{display:block;height:100%;background:var(--ink-3)}
+.hb .t i.top1{background:var(--ink)}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb-unit{font-size:12px;color:var(--ink-3);margin:8px 0 0;text-align:right}
+.ratio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:baseline;margin-bottom:18px}
+.ratio b{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ratio span{font-size:13px;color:var(--ink-2)}
+.meter{grid-column:1/-1;height:8px;background:var(--rule-soft);margin-top:-4px}
+.meter i{display:block;height:100%;background:var(--ink-2)}
+.tbl{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:500;color:var(--ink-3);text-align:left;padding:6px 10px;border-bottom:1px solid var(--ink-3);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--rule-soft);white-space:nowrap}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--rule)}
+.foot p{margin:0;font-size:12px;color:var(--ink-3)}
+.btn{font:inherit;font-size:13px;min-height:40px;padding:6px 14px;border:1px solid var(--ink-2);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--bg)}
+@media (max-width:900px){
+  .wrap{padding:0 16px 40px}
+  .top{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-right:0}
+  .modes{border-left:0;border-top:1px solid var(--rule)}
+  .big{font-size:52px}
+  .low{grid-template-columns:minmax(0,1fr)}
+}
+[hidden]{display:none!important}
+.fake{margin:0 0 14px;padding:8px 12px;border:2px dashed #F2C200;background:#2b2400;color:#F2C200;font-size:14px;line-height:1.5}
+.fake strong{font-size:16px;margin-right:6px}
+.dataerr{margin:0 0 14px;padding:10px 12px;border:2px solid #F0625D;color:#F0625D;font-size:14px;font-weight:600}
+.fake{margin-top:16px}.warn{color:var(--down);font-size:13px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake" role="note"><strong>가상 데이터</strong>이 화면의 이름과 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<div id="view">
+<div class="sign">
+  <h1>철도·대중교통 이용 동향<span class="tag">가상 데이터</span></h1>
+  <p id="basis"></p>
+</div>
+<div class="picker" id="picker" role="group" aria-label="교통수단 선택"></div>
+
+<div class="top">
+  <div class="hero">
+    <p class="lbl" id="heroLbl">일평균 수송 인원</p>
+    <div class="big" id="heroVal">0</div>
+    <div class="delta" id="heroDelta"></div>
+    <p class="src" id="heroSrc"></p>
+  </div>
+  <div class="modes" id="modes"></div>
+</div>
+
+<div class="mid">
+  <h2 id="trendTitle">연도별 일평균 이용량</h2>
+  <p class="cap" id="trendCap"></p>
+  <div id="trend"></div>
+</div>
+
+<div class="low">
+  <div>
+    <h2 id="regTitle">지역별 일평균 이용량</h2>
+    <p class="cap" id="regCap"></p>
+    <div class="hb" id="regions"></div>
+    <p class="hb-unit" id="regSum"></p>
+    <p class="warn" id="regWarn" role="status"></p>
+  </div>
+  <div>
+    <h2 id="ratioTitle">환승·정기권 비중</h2>
+    <p class="cap" id="ratioCap"></p>
+    <div class="ratio" id="ratio"></div>
+  </div>
+</div>
+
+<h2>실데이터를 넣을 때 참고할 기관</h2>
+<p class="cap">이 화면의 숫자는 아래 기관에서 가져오지 않았습니다.</p>
+<div class="tbl"><table>
+  <thead><tr><th scope="col">지표</th><th scope="col">단위</th><th scope="col">참고할 기관</th><th scope="col">주소</th></tr></thead>
+  <tbody>
+    <tr><td>수단별 일평균 수송 인원, 연도별 추이</td><td>만 명</td><td>국토교통부</td><td class="num">www.molit.go.kr</td></tr>
+    <tr><td>지역별 이용량, 환승·정기권 비중</td><td>만 명, %</td><td>한국교통연구원</td><td class="num">www.koti.re.kr</td></tr>
+  </tbody>
+</table></div>
+<div class="foot">
+  <p id="noteTxt"></p>
+  <button type="button" class="btn" id="reset">처음 화면으로</button>
+</div>
+</div>
+</div>
+
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약 문구가 모두 따라 바뀝니다 =====
+   years  : 연도, 오래된 해부터 1년 간격 (2개 이상)
+   modes  : [{ name: 교통수단, trend: [연도별 일평균 수송 인원, 단위 만 명],
+               regions: [마지막 해 지역별 일평균, 단위 만 명, regionNames 순서. 합이 trend 마지막 값과 같아야 함],
+               transfer: 환승 승차 비중 %, pass: 정기권 승차 비중 % (마지막 해, 0~100) }]
+   note   : 집계 범위 설명. 지금 값은 모두 가상입니다. */
+const DATA = {
+  years: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  regionNames: ['가온시', '나래시', '다솜시', '라온시', '마루시', '보람시', '새온군'],
+  modes: [
+    { name: '지하철', trend: [80, 84, 88, 70, 74, 82, 90, 96, 100], regions: [40, 25, 15, 10, 6, 4, 0], transfer: 40, pass: 12 },
+    { name: '버스', trend: [150, 148, 145, 120, 124, 130, 136, 141, 140], regions: [50, 35, 20, 15, 10, 6, 4], transfer: 30, pass: 6 },
+    { name: '철도', trend: [40, 42, 43, 30, 33, 38, 44, 48, 50], regions: [20, 12, 8, 5, 3, 1, 1], transfer: 20, pass: 10 }
+  ],
+  note: '철도는 광역·일반·고속철도 합계, 지역은 승차 지역 기준으로 가정했습니다.'
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// DATA 검사: 개수가 다르거나 0 이상의 숫자가 아니면 계산하지 않고 이유를 적는다
+const errs=[];
+function need(name,a,n){
+  if(!Array.isArray(a)||a.length!==n){errs.push(name+': 값이 '+n+'개여야 하는데 '+(Array.isArray(a)?a.length:0)+'개입니다');return;}
+  a.forEach((v,i)=>{if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째 값 "'+v+'"은(는) 0 이상의 숫자가 아닙니다');});
+}
+function halt(){
+  if(!errs.length)return false;
+  const e=document.getElementById('dataErr');e.hidden=false;
+  e.textContent='DATA를 확인하세요. 계산하지 않았습니다. '+errs.slice(0,3).join(' / ')+(errs.length>3?' 외 '+(errs.length-3)+'건':'');
+  document.getElementById('view').hidden=true;return true;
+}
+
+(function(){
+  'use strict';
+  var YEARS = DATA.years, L = YEARS.length - 1, MODES = DATA.modes, ALL = '전체';
+  if (L < 1 || YEARS.some(function(y,i){ return !Number.isInteger(y) || (i && y !== YEARS[i-1]+1); })) errs.push('years는 1년 간격으로 2개 이상이어야 합니다');
+  if (!MODES.length) errs.push('modes가 비어 있습니다');
+  MODES.forEach(function(m){
+    need(m.name+' trend', m.trend, YEARS.length); need(m.name+' regions', m.regions, DATA.regionNames.length); need(m.name+' 비중', [m.transfer, m.pass], 2);
+    if (m.transfer > 100 || m.pass > 100) errs.push(m.name+' 비중이 100%를 넘습니다');
+  });
+  if (halt()) return;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var sel = -1; // -1 전체, 아니면 modes 순번
+  function picked(){ return sel < 0 ? MODES : [MODES[sel]]; }
+  function r1(x){ return Math.round(x*10 + 1e-9)/10; }
+  function add(f){ return r1(picked().reduce(function(a,m){ return a + f(m); },0)); }
+  function ratio(key){ // 수송 인원으로 가중 평균
+    var w = 0, t = 0; picked().forEach(function(m){ w += m.trend[L]; t += m.trend[L]*m[key]; });
+    return w ? r1(t/w) : null;
+  }
+  // 부호는 반올림한 값으로 정한다. 전년이 0이면 null
+  function yoy(a){ return a[L-1] ? Math.round((a[L]-a[L-1])/a[L-1]*1000)/10 : null; }
+  function deltaClass(x){ return x > 0 ? 'up' : x < 0 ? 'down' : 'flat'; }
+  function fmtDelta(x){ return x === null ? '비교 불가' : x === 0 ? '±0.0%' : (x>0?'+':'−') + Math.abs(x).toFixed(1) + '%'; }
+  function fmt(n){ return n.toLocaleString('ko-KR', {maximumFractionDigits:1}); }
+  function niceTicks(max, count){
+    if (!(max>0)) return [0,1];
+    var raw = max/count, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p;
+    var step = (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p, top = Math.ceil(max/step - 1e-9)*step, t=[];
+    for (var v=0; v<=top+step/2; v+=step) t.push(+v.toFixed(6));
+    return t;
+  }
+  function drawTrend(arr, nm){
+    var W=Math.max(280,Math.round($('trend').clientWidth||980)),H=260,L0=48,R=76,T=28,B=26;
+    var ticks = niceTicks(Math.max.apply(null, arr), 4), top = ticks[ticks.length-1];
+    var x = function(i){ return L0 + (W-L0-R)*i/L; }, y = function(v){ return T + (H-T-B)*(1 - v/top); };
+    var every = Math.max(1, Math.ceil(YEARS.length*40/(W-L0-R+40)));
+    var g = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(nm)+' 연도별 일평균 이용량, 단위 만 명. '+YEARS.map(function(q,i){ return q+'년 '+fmt(arr[i]); }).join(', ')+'">';
+    g += '<text class="unit" x="'+(L0-8)+'" y="14" text-anchor="end">만 명</text>';
+    ticks.forEach(function(t){ g += '<line class="grid-l" x1="'+L0+'" x2="'+(W-R)+'" y1="'+y(t).toFixed(1)+'" y2="'+y(t).toFixed(1)+'"/><text class="tick" x="'+(L0-8)+'" y="'+(y(t)+4).toFixed(1)+'" text-anchor="end">'+fmt(t)+'</text>'; });
+    YEARS.forEach(function(yr,i){ if ((L-i)%every===0) g += '<text class="tick" x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+yr+'</text>'; });
+    g += '<path class="ser" d="'+arr.map(function(v,i){ return (i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1); }).join('')+'"/>';
+    g += '<text class="endlbl" x="'+(W-R+8)+'" y="'+(y(arr[L])+4).toFixed(1)+'">'+fmt(arr[L])+'만 명</text>';
+    $('trend').innerHTML = g + '</svg>';
+  }
+  function render(){
+    var nm = sel < 0 ? ALL : MODES[sel].name, now = YEARS[L], tr = YEARS.map(function(_,i){ return add(function(m){ return m.trend[i]; }); }), d = yoy(tr);
+    $('picker').innerHTML = [ALL].concat(MODES.map(function(m){ return m.name; })).map(function(m,i){ return '<button type="button" data-m="'+(i-1)+'" aria-pressed="'+(i-1===sel)+'">'+esc(m)+'</button>'; }).join('');
+    $('basis').textContent = '일평균 수송 인원 · 단위 만 명 · ' + now + '년 기준';
+    $('heroLbl').textContent = (sel < 0 ? MODES.map(function(m){ return m.name; }).join('·') + ' 합계' : nm) + ' 일평균 수송 인원';
+    $('heroVal').innerHTML = fmt(tr[L]) + '<small>만 명</small>';
+    $('heroDelta').className = 'delta ' + deltaClass(d); $('heroDelta').innerHTML = fmtDelta(d) + '<span>'+YEARS[L-1]+'년 대비</span>';
+    $('heroSrc').textContent = now + '년 연간 일평균 · 가상 데이터';
+    $('modes').innerHTML = MODES.map(function(m,i){
+      var dm = yoy(m.trend);
+      return '<button type="button" class="mode" data-m="'+i+'" aria-pressed="'+(i===sel)+'"><span class="bar"></span><span class="nm">'+esc(m.name)+'<small class="delta '+deltaClass(dm)+'">'+fmtDelta(dm)+'</small></span><span class="v">'+fmt(m.trend[L])+'<small>만 명</small></span></button>';
+    }).join('');
+    $('trendTitle').textContent = nm + ' 연도별 일평균 이용량';
+    $('trendCap').textContent = YEARS[0] + '~' + now + '년 · 연간 일평균';
+    drawTrend(tr, nm);
+    var rg = DATA.regionNames.map(function(r,i){ return {region:r, v:add(function(m){ return m.regions[i]; })}; }), mx = Math.max.apply(null, rg.map(function(r){ return r.v; }));
+    var rs = r1(rg.reduce(function(a,r){ return a + r.v; },0));
+    $('regTitle').textContent = nm + ' 지역별 일평균 이용량';
+    $('regCap').textContent = now + '년 · 가장 많은 지역만 밝게 표시';
+    $('regions').innerHTML = rg.map(function(r){ return '<span class="k">'+esc(r.region)+'</span><span class="t"><i class="'+(mx>0&&r.v===mx?'top1':'')+'" style="width:'+(mx?r.v/mx*100:0).toFixed(1)+'%"></i></span><span class="v">'+fmt(r.v)+'</span>'; }).join('');
+    $('regSum').textContent = '지역 합계 ' + fmt(rs) + ' · 단위 만 명';
+    $('regWarn').textContent = rs === tr[L] ? '' : '지역 합계 ' + fmt(rs) + '와(과) 위 전체 값 ' + fmt(tr[L]) + '이(가) 다릅니다. DATA의 regions를 확인하세요.';
+    $('ratioTitle').textContent = nm + ' 환승·정기권 비중';
+    $('ratioCap').textContent = now + '년 · 승차 대비' + (sel < 0 ? ' · 수송 인원으로 가중 평균' : '');
+    $('ratio').innerHTML = [['transfer','환승 승차'],['pass','정기권 승차']].map(function(k){
+      var v = ratio(k[0]);
+      return '<b>'+(v === null ? '—' : v.toFixed(1)+'%')+'</b><span>'+k[1]+'</span><div class="meter"><i style="width:'+(v||0)+'%"></i></div>';
+    }).join('');
+    $('noteTxt').textContent = '수치는 모두 가상입니다. ' + DATA.note;
+  }
+  function onPick(e){
+    var b = e.target.closest('[data-m]'); if (!b) return;
+    sel = +b.getAttribute('data-m'); render();
+    var f = this.querySelector('[data-m="'+sel+'"]'); if (f) f.focus();
+  }
+  $('picker').addEventListener('click', onPick);
+  $('modes').addEventListener('click', onPick);
+  $('reset').addEventListener('click', function(){ sel = -1; render(); });
+  var seen = 0; window.addEventListener('resize', function(){ var w = $('trend').clientWidth; if (w !== seen) { seen = w; render(); } });
+  render();
+})();
+</script>
+</body>
+</html>

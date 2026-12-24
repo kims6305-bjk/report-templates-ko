@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>외국인 근로자 체류자격별 현황</title>
+<style>
+:root{
+  --bg:#FFFFFF; --ink:#1E1B1E; --ink2:#5B565B; --ink3:#6c666c; --line:#E4E0E4; --rule:#1E1B1E;
+  --accent:#6E3A6E; --t1:#6E3A6E; --t2:#8F5F8F; --t3:#B08AB0; --t4:#CDB4CD; --t5:#E6DAE6;
+  --up:#2F6B40; --down:#A3342C; --on-accent:#FFFFFF;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all}
+.num,.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wrap{max-width:1040px;margin:0 auto;padding:36px 24px 56px}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--accent);font-weight:700}
+h1{font-size:30px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.02em;font-weight:800;max-width:24em}
+.byline{font-size:13px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:6px 16px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.tag{border:1px solid var(--ink3);padding:0 6px;border-radius:2px;font-size:12px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0;align-items:center}
+.pick button{font:inherit;font-size:14px;background:transparent;border:1px solid var(--line);color:var(--ink);padding:7px 12px;min-height:40px;border-radius:20px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pick button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pick .sp{flex:1}
+select{font:inherit;font-size:14px;padding:7px 8px;min-height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:3px}
+.reset{font:inherit;font-size:14px;background:transparent;border:1px solid var(--ink);padding:7px 14px;min-height:40px;border-radius:3px;cursor:pointer}
+.kpi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:end;margin-top:26px}
+.kpi .k{font-size:13px;color:var(--ink2)}
+.kpi .big{font-size:76px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.kpi .big small{font-size:22px;font-weight:600;margin-left:4px;letter-spacing:0}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;color:var(--ink2);padding-bottom:6px}
+.facts b{color:var(--ink);font-size:18px;margin-right:2px}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--ink2)}
+section{margin-top:34px}
+h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.dek{font-size:14px;color:var(--ink2);margin:0 0 14px;max-width:46em}
+.stack{display:flex;height:56px;width:100%;border-top:2px solid var(--rule)}
+.stack div{position:relative;min-width:2px;display:flex;align-items:flex-end;padding:0 6px 6px;font-size:13px;font-weight:700;overflow:hidden}
+.stack div+div{border-left:2px solid var(--bg)}
+.s1{background:var(--t1);color:var(--on-accent)}.s2{background:var(--t2);color:var(--on-accent)}.s3{background:var(--t3);color:var(--ink)}.s4{background:var(--t4);color:var(--ink)}.s5{background:var(--t5);color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:8px}
+.keys div{padding:6px 8px 0 0;font-size:13px;border-top:1px solid var(--line)}
+.keys i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:0}
+.keys .p{font-size:20px;font-weight:750;display:block;color:var(--ink)}
+.keys .c{font-size:12px;color:var(--ink3)}
+.cmp{margin-top:20px;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;align-items:center;font-size:13px}
+.cmp .mini{display:flex;height:12px}
+.cmp .mini span{display:block;height:100%}
+.cmp .mini span+span{border-left:1px solid var(--bg)}
+.cmp .nm{color:var(--ink2)} .cmp .nm.on{color:var(--ink);font-weight:700}
+.g1{background:var(--t1)}.g2{background:var(--t2)}.g3{background:var(--t3)}.g4{background:var(--t4)}.g5{background:var(--t5)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px}
+svg{width:100%;display:block}
+.gr{stroke:var(--line)} .ax{font-size:12px;fill:var(--ink3)}
+.ln{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round}
+.lab{font-size:12px;font-weight:700;fill:var(--accent)}
+.tscroll{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--ink2);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--rule)}
+td.r,th.r{text-align:right}
+.src{margin-top:36px;border-top:1px solid var(--rule);padding-top:12px;font-size:13px;color:var(--ink2)}
+.src p{margin:4px 0}
+@media (max-width:820px){
+  .kpi{grid-template-columns:minmax(0,1fr);gap:10px}.kpi .big{font-size:62px}
+  .two{grid-template-columns:minmax(0,1fr);gap:28px}
+  .keys{grid-template-columns:repeat(3,minmax(0,1fr))}
+  h1{font-size:24px}
+  .pick .sp{flex-basis:100%;height:0}
+}
+@media (max-width:480px){.keys{grid-template-columns:repeat(2,minmax(0,1fr))}.stack div{font-size:12px;padding:0 3px 5px}}
+/* 가상 데이터 표시와 DATA 오류 */
+.fake{margin:0 0 20px;padding:10px 14px;border:2px solid currentColor;font-size:14px;line-height:1.5}
+.fake b{font-size:16px;margin-right:8px}
+.dataerr{margin:0 0 20px;padding:10px 14px;border:2px solid #9b2c20;color:#9b2c20;background:#fff;font-size:14px;white-space:pre-line}
+[hidden]{display:none!important}
+.fake{color:var(--accent)}
+tfoot td{font-weight:700;border-top:1px solid var(--rule)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="fake"><b>가상 데이터</b>가상 국가 ‘가온국’의 지어낸 숫자와 지역입니다. 실제 체류 통계가 아닙니다.</p>
+  <p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <div class="eyebrow">외국인 근로자 · 체류자격별</div>
+  <h1 id="headline"></h1>
+  <div class="byline"><span class="tag">가상 데이터</span><span class="nw">기준연도 <b id="yb"></b> 말</span><span>합계는 이 화면에 있는 자격만 더한 값</span></div>
+
+  <div class="pick" id="pick" role="group" aria-label="체류자격"></div>
+  <div class="pick">
+    <label class="nw" for="year" style="font-size:13px;color:var(--ink2)">기준연도</label><select id="year"></select>
+    <span class="sp"></span>
+    <button class="reset" id="reset" type="button">처음 조건으로</button>
+  </div>
+
+  <div class="kpi">
+    <div><div class="k" id="kk"></div><div class="big num" id="kv"></div></div>
+    <div class="facts" id="facts"></div>
+  </div>
+
+  <section>
+    <h2 id="ct"></h2>
+    <p class="dek" id="cd"></p>
+    <div class="stack" id="stack" role="img"></div>
+    <div class="keys" id="keys"></div>
+    <div class="cmp" id="cmp" role="group" aria-label="자격별 업종 구성 비교"></div>
+  </section>
+
+  <div class="two">
+    <section>
+      <h2 id="tt"></h2>
+      <p class="dek" id="td"></p>
+      <div id="trend"></div>
+    </section>
+    <section>
+      <h2 id="rt"></h2>
+      <p class="dek">가상 지역 · 단위 명</p>
+      <div class="tscroll" tabindex="0" role="region" aria-labelledby="rt"><table id="reg"></table></div>
+    </section>
+  </div>
+
+  <div class="src">
+    <p>실데이터를 넣을 때 참고할 기관: 법무부 출입국·외국인정책본부, 공공데이터포털(data.go.kr). 이 화면의 숫자는 이곳에서 가져오지 않았습니다.</p>
+    <p>구성비는 0.1% 단위 최대잉여법으로 나눠 항목 합이 늘 100.0%입니다.</p>
+    <p>체류자격 기호와 이름: 출입국관리법 시행령 별표 1의2(장기체류자격)와 별표 1의3(영주 F-5). 2026-12-24 기준, 신고 전 원문 확인. 자격마다 취업할 수 있는 범위가 다르므로 채용 판단에는 쓰지 마세요.</p>
+  </div>
+</div>
+
+<script>
+/* 가상 데이터. 실데이터를 넣을 때는 이 DATA만 바꾸면 표·그래프·요약 문구가 모두 따라옵니다.
+   years       연도 목록, 시간순·빠짐없이 (연말 기준)
+   industries  업종 이름 5개까지(막대 색이 5개)
+   regions     지역 이름. 마지막은 나머지를 모은 칸
+   visas       자격별 {code 기호, name 이름, byInd, byReg}
+     byInd     연도마다 [업종별 인원(명)], byReg 연도마다 [지역별 인원(명)]
+     같은 연도의 byInd 합과 byReg 합은 같아야 합니다. 다르면 화면이 알리고 멈춥니다.
+   총원·비중은 넣지 않습니다. 화면이 계산합니다. */
+const DATA = {
+  years: [2019,2020,2021,2022,2023,2024,2025],
+  industries: ["제조업","건설업","농축산·어업","음식·숙박업","기타 서비스"],
+  regions: ["가온도","나래도","다솔도","라온시","마루도","바람시","그 밖"],
+  visas: [
+    {code:"E-9", name:"비전문취업",
+     byInd:[[14320,1200,2800,400,1280],[12240,1020,2380,340,1020],[11580,960,2240,320,900],[13830,1140,2660,380,990],[16100,1320,3080,440,1060],[17660,1440,3360,480,1060],[18500,1500,3500,500,1000]],
+     byReg:[[6800,2800,2000,1000,2000,1400,4000],[5780,2380,1700,850,1700,1190,3400],[5440,2240,1600,800,1600,1120,3200],[6460,2660,1900,950,1900,1330,3800],[7480,3080,2200,1100,2200,1540,4400],[8160,3360,2400,1200,2400,1680,4800],[8500,3500,2500,1250,2500,1750,5000]]},
+    {code:"H-2", name:"방문취업",
+     byInd:[[4420,4800,320,3840,2620],[3640,3900,260,3120,2080],[3120,3300,220,2640,1720],[2590,2700,180,2160,1370],[2340,2400,160,1920,1180],[2220,2250,150,1800,1080],[2100,2100,140,1680,980]],
+     byReg:[[5440,960,960,3200,960,1280,3200],[4420,780,780,2600,780,1040,2600],[3740,660,660,2200,660,880,2200],[3060,540,540,1800,540,720,1800],[2720,480,480,1600,480,640,1600],[2550,450,450,1500,450,600,1500],[2380,420,420,1400,420,560,1400]]},
+    {code:"E-7", name:"특정활동",
+     byInd:[[710,120,40,240,890],[720,120,40,240,880],[810,130,40,260,960],[960,160,50,310,1120],[1200,190,60,380,1370],[1500,240,80,480,1700],[1810,290,100,580,2020]],
+     byReg:[[640,240,200,320,160,120,320],[640,240,200,320,160,120,320],[700,260,220,350,180,130,360],[830,310,260,420,210,160,410],[1020,380,320,510,260,190,520],[1280,480,400,640,320,240,640],[1540,580,480,770,380,290,760]]},
+    {code:"F-4", name:"재외동포",
+     byInd:[[4440,2700,300,3000,4560],[4650,2790,310,3100,4650],[4860,2880,320,3200,4740],[5080,2970,330,3300,4820],[5300,3060,340,3400,4900],[5530,3150,350,3500,4970],[5760,3240,360,3600,5040]],
+     byReg:[[5100,1200,900,2700,900,1200,3000],[5270,1240,930,2790,930,1240,3100],[5440,1280,960,2880,960,1280,3200],[5610,1320,990,2970,990,1320,3300],[5780,1360,1020,3060,1020,1360,3400],[5950,1400,1050,3150,1050,1400,3500],[6120,1440,1080,3240,1080,1440,3600]]},
+    {code:"F-5", name:"영주",
+     byInd:[[1280,400,200,900,2220],[1390,420,210,950,2330],[1480,450,220,1010,2440],[1610,480,240,1080,2590],[1740,510,260,1150,2740],[1890,540,270,1220,2880],[2010,580,290,1300,3020]],
+     byReg:[[1650,350,350,900,300,400,1050],[1750,370,370,950,320,420,1120],[1850,390,390,1010,340,450,1170],[1980,420,420,1080,360,480,1260],[2110,450,450,1150,380,510,1350],[2240,480,480,1220,410,540,1430],[2380,500,500,1300,430,580,1510]]},
+    {code:"E-8", name:"계절근로",
+     byInd:[[0,0,380,0,20],[0,0,90,0,10],[0,0,280,0,20],[0,0,1140,0,60],[0,0,1900,0,100],[0,0,2850,0,150],[0,0,3800,0,200]],
+     byReg:[[50,50,60,0,80,10,150],[10,10,20,0,20,0,40],[40,40,50,0,60,10,100],[140,140,190,10,240,20,460],[240,240,320,20,400,40,740],[360,360,480,30,600,60,1110],[480,480,640,40,800,80,1480]]}
+  ]
+};
+// DATA 끝
+
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+function fmt(v){return v.toLocaleString('ko-KR');}
+var YEARS=DATA.years,INDS=DATA.industries,REGS=DATA.regions,VISAS=DATA.visas;
+
+function problems(){
+  var e=[],ok=function(v){return typeof v==='number'&&isFinite(v)&&v>=0;};
+  if(!YEARS.length||!VISAS.length)e.push('연도와 자격이 하나 이상 있어야 합니다.');
+  if(INDS.length>5)e.push('업종은 5개까지만 구분해 그릴 수 있습니다.');
+  YEARS.forEach(function(y,i){if(i&&y!==YEARS[i-1]+1)e.push(YEARS[i-1]+'년 다음에 '+y+'년이 왔습니다. 연도를 빠짐없이 넣어 주세요.');});
+  VISAS.forEach(function(v){YEARS.forEach(function(y,i){
+    var a=v.byInd[i],b=v.byReg[i],n=v.code+' '+y+'년: ';
+    if(!a||!b||a.length!==INDS.length||b.length!==REGS.length||!a.concat(b).every(ok))e.push(n+'칸 수가 다르거나 0 이상의 숫자가 아닌 값이 있습니다.');
+    else if(sum(a)!==sum(b))e.push(n+'업종 합 '+fmt(sum(a))+'명과 지역 합 '+fmt(sum(b))+'명이 다릅니다.');
+  });});
+  return e;
+}
+var bad=problems();
+if(bad.length){$('dataErr').hidden=false;$('dataErr').textContent='DATA를 확인해 주세요. 결과를 그리지 않았습니다.\n'+bad.join('\n');return;}
+
+var st;function init(){st={v:0,y:YEARS.length-1};} // v=-1은 합계
+init();
+function counts(key,v,y){
+  var o=(key==='byInd'?INDS:REGS).map(function(){return 0;});
+  (v<0?VISAS:[VISAS[v]]).forEach(function(x){x[key][y].forEach(function(n,k){o[k]+=n;});});
+  return o;
+}
+function total(v,y){return sum(counts('byInd',v,y));}
+function shares(c){ // 0.1% 단위 최대잉여법. 총원이 0이면 null
+  var t=sum(c);if(!t)return c.map(function(){return null;});
+  var raw=c.map(function(n){return n*1000/t;}),fl=raw.map(Math.floor),left=1000-sum(fl);
+  raw.map(function(r,i){return [r-fl[i],i];}).sort(function(a,b){return b[0]-a[0]||a[1]-b[1];}).slice(0,left).forEach(function(x){fl[x[1]]++;});
+  return fl;
+}
+function pct(s){return s===null?'—':(s/10).toFixed(1)+'%';}
+function delta(cur,prev){
+  if(prev===null)return {cls:'flat',text:'자료 없음'};
+  if(!prev)return {cls:'flat',text:cur?'전년 0명':'±0.0%'};
+  var d=Math.round((cur/prev-1)*1000);
+  return {cls:d>0?'up':d<0?'down':'flat',text:(d>0?'▲ ':d<0?'▼ ':'±')+(Math.abs(d)/10).toLocaleString('ko-KR',{minimumFractionDigits:1})+'%'};
+}
+function man(v){return v>=10000?(Math.round(v/1000)/10).toLocaleString('ko-KR')+'만':fmt(v);}
+function label(v){return v<0?'전체 자격':VISAS[v].code+' '+VISAS[v].name;}
+var ALL=[-1].concat(VISAS.map(function(_,i){return i;}));
+$('year').innerHTML=YEARS.map(function(y,i){return '<option value="'+i+'">'+y+'</option>';}).reverse().join('');
+
+function trend(){
+  var v=[];for(var i=0;i<=st.y;i++)v.push(total(st.v,i));
+  var n=v.length,W=Math.max(280,$('trend').clientWidth||500),H=220,L=58,R=56,T=12,B=26,mx=Math.max.apply(null,v.concat(1)),raw=mx/4,mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  var step=Math.max(1,[1,2,5,10].map(function(f){return f*mag;}).filter(function(s){return s>=raw;})[0]),hi=Math.ceil(mx/step)*step;
+  var x=function(i){return n===1?(L+W-R)/2:L+i*(W-L-R)/(n-1);},y=function(a){return T+(H-T-B)*(1-a/hi);};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'" role="img" aria-label="'+esc(label(st.v))+' 연도별 인원 '+v.map(function(a,i){return YEARS[i]+'년 '+fmt(a)+'명';}).join(', ')+'">';
+  for(var t=0;t<=hi;t+=step)s+='<line class="gr" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text class="ax" x="'+(L-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+fmt(t)+'</text>';
+  var skip=n>1?Math.ceil(36/((W-L-R)/(n-1))):1;
+  v.forEach(function(_,i){if((n-1-i)%skip===0)s+='<text class="ax" x="'+x(i)+'" y="'+(H-7)+'" text-anchor="middle">'+YEARS[i]+'</text>';});
+  s+='<polyline class="ln" points="'+v.map(function(a,i){return x(i).toFixed(1)+','+y(a).toFixed(1);}).join(' ')+'"/>';
+  $('trend').innerHTML=s+'<text class="lab" x="'+(x(n-1)+6)+'" y="'+(y(v[n-1])+4)+'">'+man(v[n-1])+'</text></svg>';
+}
+function render(){
+  var y=YEARS[st.y],v=st.v,has=st.y>0,t=total(v,st.y),all=total(-1,st.y),d=delta(t,has?total(v,st.y-1):null);
+  var c=counts('byInd',v,st.y),p=shares(c),top=c.indexOf(Math.max.apply(null,c));
+  var foc=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-q');
+  $('pick').innerHTML=ALL.map(function(k){return '<button type="button" data-q="'+k+'" aria-pressed="'+(k===v)+'">'+esc(label(k))+'</button>';}).join('');
+  if(foc!=null){var f=document.querySelector('[data-q="'+foc+'"]');if(f)f.focus();}
+  $('year').value=String(st.y);$('yb').textContent=y;
+  $('headline').textContent=label(v)+' 근로자 '+man(t)+'명'+(t?', '+pct(p[top])+'가 '+INDS[top]:'');
+  $('kk').textContent=label(v)+' 인원 · '+y+'년 말';
+  $('kv').innerHTML=fmt(t)+'<small>명</small>';
+  $('facts').innerHTML='<span>전년 대비 <b class="num '+d.cls+'">'+d.text+'</b></span>'+(v<0?'':'<span>전체 자격의 <b class="num">'+pct(all?Math.round(t/all*1000):null)+'</b></span>')+'<span>전체 자격 <b class="num">'+fmt(all)+'</b>명</span>';
+  $('ct').textContent=label(v)+' 업종 구성';
+  $('cd').textContent=t?'막대 폭이 구성비입니다. 합계 '+fmt(t)+'명 · '+y+'년 말':y+'년 말 인원이 0명이라 구성비를 낼 수 없습니다.';
+  $('stack').innerHTML=c.map(function(n,k){return n?'<div class="s'+(k+1)+'" style="flex:'+n+' 0 0">'+(p[k]>=140?'<span class="num">'+pct(p[k])+'</span>':'')+'</div>':'';}).join('');
+  $('stack').setAttribute('aria-label',INDS.map(function(n,k){return n+' '+pct(p[k]);}).join(', '));
+  $('keys').innerHTML=INDS.map(function(n,k){return '<div><i class="g'+(k+1)+'"></i>'+esc(n)+'<span class="p num">'+pct(p[k])+'</span><span class="c num">'+fmt(c[k])+'명</span></div>';}).join('');
+  $('cmp').innerHTML=ALL.map(function(k){
+    var cc=counts('byInd',k,st.y),tt=sum(cc),pp=shares(cc),n=k<0?'전체':VISAS[k].code;
+    return '<span class="nm'+(k===v?' on':'')+'">'+esc(n)+'</span><span class="mini" role="img" aria-label="'+esc(n+' '+INDS.map(function(x,j){return x+' '+pct(pp[j]);}).join(', '))+'">'+cc.map(function(a,j){return a?'<span class="g'+(j+1)+'" style="width:'+(a/tt*100).toFixed(2)+'%"></span>':'';}).join('')+'</span>';
+  }).join('');
+  $('tt').textContent=label(v)+' 연도별 인원';
+  $('td').textContent=st.y?YEARS[0]+'년 '+man(total(v,0))+'명 → '+y+'년 '+man(t)+'명':y+'년 '+man(t)+'명';
+  trend();
+  $('rt').textContent='지역별 '+label(v)+' 인원';
+  var rc=counts('byReg',v,st.y),rs=shares(rc),rp=has?counts('byReg',v,st.y-1):null,end=REGS.length-1;
+  var rows=REGS.map(function(n,k){return {n:n,v:rc[k],s:rs[k],p:rp?rp[k]:null,k:k};}).sort(function(a,b){return (a.k===end)-(b.k===end)||b.v-a.v||a.k-b.k;}); // 나머지 칸은 늘 맨 아래
+  function tr(n,a,b,s){var dd=delta(a,b);return '<tr><td class="nw">'+esc(n)+'</td><td class="r num">'+fmt(a)+'</td><td class="r num '+dd.cls+'">'+dd.text+'</td><td class="r num">'+s+'</td></tr>';}
+  $('reg').innerHTML='<thead><tr><th>지역</th><th class="r">'+y+'</th><th class="r">전년비</th><th class="r">자격 내 비중</th></tr></thead><tbody>'+rows.map(function(r){return tr(r.n,r.v,r.p,pct(r.s));}).join('')+'</tbody><tfoot>'+tr('합계',t,has?total(v,st.y-1):null,t?'100.0%':'—')+'</tfoot>';
+}
+$('pick').addEventListener('click',function(e){var b=e.target.closest('[data-q]');if(b){st.v=+b.getAttribute('data-q');render();}});
+$('year').addEventListener('change',function(){st.y=+$('year').value;render();});
+$('reset').addEventListener('click',function(){init();render();});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(trend,120);});
+render();
+})();
+</script>
+</body>
+</html>

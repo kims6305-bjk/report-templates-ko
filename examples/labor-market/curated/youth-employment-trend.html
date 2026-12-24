@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>청년층 고용·취업 준비 동향</title>
+<style>
+:root{--paper:#e8edf1;--ink:#1a2027;--muted:#4b555f;--rule:#bfc9d1;--grid:#d3dbe1;--bar:#74818d;--accent:#12399e;--field:#f4f7f9}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+.page{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
+h1,h2,p,dl,dd,figure{margin:0}
+.n{white-space:nowrap}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:40px;border-top:1px solid var(--rule);padding:32px 0 40px}
+.row.top{border-top:2px solid var(--ink);padding-top:24px}
+.side{font-size:14px;line-height:1.65;color:var(--muted)}
+.side b{display:block;font-size:16px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.side p+p{margin-top:8px}
+.key{display:inline-block;vertical-align:middle;margin-right:4px}
+.mast{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:32px}
+h1{font-size:26px;line-height:1.35;font-weight:600}
+.mast p{color:var(--muted);font-size:15px;margin-top:4px}
+.year{display:flex;align-items:flex-end;gap:8px}
+.year label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--bar);border-radius:2px;min-height:44px;padding:0 12px;cursor:pointer}
+select{min-width:112px}
+button:hover,select:hover{border-color:var(--ink)}
+button[aria-disabled=true]{color:var(--muted);border-color:var(--rule);background:none;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.kpi{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);column-gap:40px;align-items:end}
+.lead dt{font-size:16px;font-weight:600}
+.lead .big{font-size:128px;line-height:1;font-weight:500;letter-spacing:-.04em;color:var(--accent);white-space:nowrap;margin:8px 0 12px -4px}
+.lead .big small{font-size:.42em;letter-spacing:0;margin-left:4px}
+.minor div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:baseline;padding:10px 0;border-top:1px solid var(--rule)}
+.minor div:first-child{border-top:0}
+.minor dt{font-size:15px}
+.minor .v{font-size:22px;font-weight:500;white-space:nowrap;text-align:right}
+.minor .d{grid-column:1/-1;font-size:14px;color:var(--muted)}
+h2{font-size:19px;line-height:1.45;font-weight:600}
+.find{color:var(--ink);margin-top:4px;max-width:62ch}
+.read{font-size:14px;color:var(--muted);min-height:24px;margin-top:12px}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-size:13px;fill:var(--muted)}
+svg .end{font-size:16px;font-weight:600;fill:var(--accent)}
+svg .end.q{fill:var(--ink)}
+.gl{stroke:var(--grid);stroke-width:1}
+.ax{stroke:var(--bar);stroke-width:1}
+.ln{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round}
+.ln.q{stroke:var(--ink);stroke-width:1.75}
+.cur{stroke:var(--ink);stroke-width:1}
+#c1{touch-action:pan-y;cursor:crosshair}
+.strip{margin-top:20px}
+.strip h3{font-size:15px;font-weight:600;margin:0 0 4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+caption{text-align:left;font-weight:600;font-size:19px;padding-bottom:12px}
+th,td{padding:10px 16px 10px 0;text-align:left;vertical-align:top;border-top:1px solid var(--rule);font-weight:400}
+thead th{border-top:0;font-size:14px;color:var(--muted);vertical-align:bottom}
+.num{text-align:right;white-space:nowrap;padding-right:0;padding-left:16px}
+th.num{white-space:normal}
+.plot{margin-top:16px}
+.plot th[scope=row],.plot .num{white-space:nowrap;width:1%;vertical-align:middle}
+.plot td.g,.plot th.g{padding:0;width:auto;vertical-align:middle}
+.plot tbody th,.plot tbody td{border-top:0;padding-top:0;padding-bottom:0;height:40px}
+.plot thead th{padding-top:0;padding-bottom:4px;white-space:nowrap}
+.plot tbody tr.sec th{height:36px;font-size:14px;color:var(--muted);vertical-align:bottom;padding-bottom:4px;border-top:1px solid var(--rule)}
+.plot tbody tr.sum th,.plot tbody tr.sum td{border-top:1px solid var(--rule)}
+.hot{color:var(--accent);font-weight:600}
+fieldset{border:0;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 24px}
+legend{float:left;font-size:14px;color:var(--muted);line-height:44px;padding:0;margin-right:16px}
+.opt{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.opt input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.years tr.on th,.years tr.on td{color:var(--accent);font-weight:600}
+a{color:var(--accent);text-underline-offset:3px}
+td a{display:inline-block;padding:10px 0;margin:-10px 0;white-space:nowrap}
+.note{font-size:14px;color:var(--muted);margin-top:16px;max-width:68ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:860px){
+ .page{padding:24px 16px 48px}
+ .row{grid-template-columns:minmax(0,1fr);row-gap:20px;padding:24px 0 32px}
+ .side b{margin-bottom:4px}
+ .kpi{grid-template-columns:minmax(0,1fr);row-gap:20px}
+ .lead .big{font-size:88px}
+ .num{padding-left:10px}
+ .read{min-height:48px}
+ .src,.src tbody,.src tr,.src td,.src tbody th{display:block}
+ .src thead{display:none}
+ .src caption{display:block}
+ .src tr{border-top:1px solid var(--rule);padding:12px 0}
+ .src td,.src tbody th{border:0;padding:0 0 4px}
+ .src tbody th{font-weight:600}
+ .src td[data-l]::before{content:attr(data-l) " ";color:var(--muted);font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 가상 데이터 표시와 DATA 오류 */
+.fake{margin:0 0 24px;padding:10px 14px;border:2px solid var(--accent);color:var(--accent);font-size:14px;line-height:1.5}
+.fake b{font-size:16px;margin-right:8px}
+.dataerr{margin:0 0 24px;padding:10px 14px;border:2px solid #9b2c20;color:#9b2c20;background:#fff;font-size:14px;white-space:pre-line}
+[hidden]{display:none!important}
+.tbox{position:relative;overflow-x:auto;min-width:0}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="fake"><b>가상 데이터</b>가상 국가 ‘가온국’의 지어낸 숫자입니다. 실제 고용 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<header class="mast">
+ <div><h1>청년층 고용·취업 준비 동향</h1><p id="basis"></p></div>
+ <div class="year"><button type="button" id="prev">이전 해</button><div><label for="yr">기준 연도</label><select id="yr"></select></div><button type="button" id="next">다음 해</button></div>
+</header>
+
+<section class="row top" aria-label="주요 지표">
+ <div class="side"><b id="kYear" aria-live="polite"></b><p>고용률은 청년 인구 가운데 취업자의 비율, 실업률은 취업자와 실업자를 더한 수 가운데 실업자의 비율입니다. 분모가 달라 두 값을 더해도 <span class="n">100%</span>가 되지 않습니다.</p></div>
+ <div class="kpi">
+  <dl class="lead"><dt>고용률</dt><dd class="big" id="kEmp"></dd><dd id="kEmpD"></dd></dl>
+  <dl class="minor" id="minor"></dl>
+ </div>
+</section>
+
+<section class="row">
+ <div class="side"><b>그림 1</b><p>세로축은 <span class="n">0%</span>에서 시작하지 않습니다. 기울기보다 눈금 값을 보세요.</p><p>선을 누르거나 좌우 화살표 키를 쓰면 그해 값이 나옵니다.</p></div>
+ <figure><h2 id="t1">연도별 고용률</h2><p class="find" id="f1"></p><p class="read" id="r1"></p>
+  <div id="c1" tabindex="0" role="slider" aria-labelledby="t1"></div></figure>
+</section>
+
+<section class="row">
+ <div class="side"><b>그림 2</b><p>세 선은 가로축이 같고 세로축은 저마다 다릅니다. 높이는 견주지 말고 꺾이는 해를 맞춰 보세요.</p></div>
+ <figure><h2>실업률과 취업까지 걸린 시간</h2><p class="find" id="f2"></p><div id="strips"></div></figure>
+</section>
+
+<section class="row">
+ <div class="side"><b>그림 3</b><p>막대는 기준 연도, <svg class="key" style="width:3px;height:16px" aria-hidden="true"><rect width="3" height="16" style="fill:var(--ink)"/></svg> 세로 금은 전년 비중입니다. 막대가 금을 넘으면 비중이 커진 구간입니다.</p><p>파란 막대가 <span class="n" data-long></span>입니다. 구간은 앞 값 이상, 뒤 값 미만입니다.</p></div>
+ <figure><h2 id="t3">취업 준비 기간 구간별 비중</h2><p class="find" id="f3"></p>
+  <table class="plot" aria-labelledby="t3"><thead id="h3"></thead><tbody id="b3"></tbody></table></figure>
+</section>
+
+<section class="row">
+ <div class="side"><b>그림 4</b><p>가운데 세로선이 청년 전체 값입니다. 오른쪽으로 뻗으면 전체보다 높고 왼쪽이면 낮습니다.</p><p>선분 길이가 벌어진 거리이고, 가장 먼 집단만 파란색입니다.</p></div>
+ <figure><h2 id="t4">성별·학력별 차이</h2><p class="find" id="f4"></p>
+  <fieldset><legend>지표</legend><label class="opt"><input type="radio" name="m" value="emp" checked>고용률</label><label class="opt"><input type="radio" name="m" value="une">실업률</label></fieldset>
+  <table class="plot" aria-labelledby="t4"><thead id="h4"></thead><tbody id="b4"></tbody></table></figure>
+</section>
+
+<section class="row">
+ <div class="side"><b>표 1</b><p>기준 연도 행이 파란색입니다. 증감은 표에 적힌 소수 첫째 자리 값끼리 뺍니다.</p></div>
+ <div class="tbox"><table class="years"><caption>연도별 값</caption><thead><tr><th scope="col">연도</th><th scope="col" class="num">고용률</th><th scope="col" class="num">실업률</th><th scope="col" class="num">첫 취업 소요</th><th scope="col" class="num">준비 <span class="n" data-long></span></th></tr></thead><tbody id="b5"></tbody></table></div>
+</section>
+
+<section class="row">
+ <div class="side"><b>표 2</b><p>실제 값을 찾을 때 볼 기관입니다. 이 화면의 숫자는 두 기관에서 가져오지 않았습니다.</p></div>
+ <div><table class="src"><caption>지표 정의와 실데이터를 넣을 때 참고할 기관</caption>
+ <thead><tr><th scope="col">지표</th><th scope="col">이 화면의 정의</th><th scope="col">참고할 기관</th><th scope="col">주소</th></tr></thead>
+ <tbody>
+ <tr><th scope="row" class="n">고용률</th><td>취업자 ÷ <span data-agerange></span> 인구</td><td data-l="참고">국가데이터처</td><td><span class="n">kostat.go.kr</span></td></tr>
+ <tr><th scope="row" class="n">실업률</th><td>실업자 ÷ (취업자 + 실업자)</td><td data-l="참고">국가데이터처</td><td><span class="n">kostat.go.kr</span></td></tr>
+ <tr><th scope="row" class="n">첫 취업 소요기간</th><td>졸업·중퇴 뒤 첫 일자리를 얻기까지 걸린 평균 개월 수</td><td data-l="참고">국가데이터처</td><td><span class="n">kostat.go.kr</span></td></tr>
+ <tr><th scope="row" class="n">취업 준비 기간</th><td>졸업·중퇴 뒤 일자리 없이 지낸 기간</td><td data-l="참고">국가데이터처</td><td><span class="n">kostat.go.kr</span></td></tr>
+ <tr><th scope="row" class="n">청년 고용 정책</th><td>수치 없음. 제도 안내를 찾을 때 참고</td><td data-l="참고">고용노동부</td><td><span class="n">www.moel.go.kr</span></td></tr>
+ </tbody></table>
+ <p class="note">통계청은 <span class="n">2025년 10월 1일</span> 국무총리 소속 국가데이터처로 격상·개편되었습니다. 2026-12-24 기준, 신고 전 원문 확인. 위 기관 주소는 확인하지 못했습니다.</p></div>
+</section>
+</main>
+<script>
+/* 가상 데이터. 실데이터를 넣을 때는 이 DATA만 바꾸면 표·그래프·요약 문구가 모두 따라옵니다.
+   ageRange  대상 연령, month 해마다 조사하는 달
+   edu       학력 이름(순서가 아래 칸 순서)
+   bins      취업 준비 기간 구간 이름, longFrom은 '오래 준비'로 묶을 첫 구간 순번(0부터), longLabel은 그 이름
+   rows      연도순·빠짐없이 2개 이상
+     [연도, [[남자 학력별 칸], [여자 학력별 칸]], 첫 취업까지 걸린 평균 개월 수(개월, 소수 첫째 자리), [구간별 취업 준비자(천명)]]
+     칸 = [인구(천명), 취업자(천명), 실업자(천명)]
+   고용률·실업률·비중은 넣지 않습니다. 화면이 계산합니다. */
+const DATA = {
+  ageRange: "15~29세",
+  month: "5월",
+  edu: ["고졸 이하","전문대졸","대졸 이상"],
+  bins: ["6개월 미만","6개월~1년","1~2년","2~3년","3년 이상"],
+  longFrom: 2,
+  longLabel: "1년 이상",
+  rows: [
+    [2015, [[[422,177,29],[222,138,17],[422,236,26]], [[402,153,21],[212,140,14],[452,271,24]]], 12.0, [40,26,24,14,20]],
+    [2016, [[[420,177,30],[220,137,18],[420,238,28]], [[400,153,22],[210,139,14],[450,273,25]]], 12.4, [41,25,24,15,20]],
+    [2017, [[[418,179,28],[218,138,16],[418,242,26]], [[398,154,20],[208,140,13],[448,277,23]]], 11.8, [42,27,24,15,22]],
+    [2018, [[[416,175,29],[216,135,17],[416,239,27]], [[396,150,21],[206,137,14],[446,274,24]]], 11.9, [40,26,24,16,22]],
+    [2019, [[[414,175,27],[214,135,16],[414,241,25]], [[394,151,19],[204,137,13],[444,276,22]]], 12.1, [41,26,26,15,23]],
+    [2020, [[[412,164,27],[212,129,16],[412,232,26]], [[392,140,19],[202,131,13],[442,267,23]]], 11.2, [41,28,25,16,23]],
+    [2021, [[[410,166,25],[210,129,15],[410,235,24]], [[390,142,18],[200,131,12],[440,270,21]]], 11.0, [40,25,25,15,24]],
+    [2022, [[[408,171,24],[208,131,13],[408,242,22]], [[388,147,17],[198,133,10],[438,277,18]]], 11.6, [40,26,25,16,24]],
+    [2023, [[[406,171,23],[206,131,13],[406,244,21]], [[386,147,16],[196,133,10],[436,280,17]]], 11.4, [41,28,26,17,26]],
+    [2024, [[[404,167,24],[204,129,13],[404,242,22]], [[384,144,17],[194,130,10],[434,277,19]]], 12.5, [42,26,27,17,27]],
+    [2025, [[[402,162,22],[202,126,12],[402,239,21]], [[382,139,15],[192,127,10],[432,274,17]]], 12.3, [41,27,28,19,28]],
+    [2026, [[[400,158,24],[200,123,14],[400,236,23]], [[380,135,17],[190,125,11],[430,270,20]]], 13.0, [40,28,27,17,29]]
+  ]
+};
+// DATA 끝
+
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+// 비율·개월은 모두 0.1 단위 정수로 다뤄 소수 오차를 없앤다
+const T=(a,b)=>Math.round(a*1000/b);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+(c>=44032&&c<=55203&&(c-44032)%28?a:b)};
+const f1=t=>(t<0?"−":"")+Math.floor(Math.abs(t)/10)+"."+Math.abs(t)%10;
+const sg=t=>(t>0?"+":"")+f1(t);
+const N=s=>`<span class="n">${s}</span>`;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const rates=c=>{const p=sum(c.map(x=>x[0])),e=sum(c.map(x=>x[1])),u=sum(c.map(x=>x[2]));return{emp:T(e,p),une:T(u,e+u)}};
+const problems=()=>{
+  const e=[],ok=v=>typeof v==="number"&&isFinite(v)&&v>=0;
+  if(DATA.rows.length<2)e.push("rows에는 2개 이상의 연도가 필요합니다.");
+  if(!(DATA.longFrom>0&&DATA.longFrom<DATA.bins.length))e.push("longFrom은 1부터 마지막 구간 순번 사이여야 합니다.");
+  DATA.rows.forEach(([y,c,job,d],i)=>{
+    if(i&&y!==DATA.rows[i-1][0]+1)e.push(`${DATA.rows[i-1][0]}년 다음에 ${y}년이 왔습니다. 연도를 빠짐없이 넣어 주세요.`);
+    if(c.length!==2||c.some(g=>g.length!==DATA.edu.length)||d.length!==DATA.bins.length||![job,...d,...c.flat(2)].every(ok)){e.push(`${y}년: 칸 수가 다르거나 0 이상의 숫자가 아닌 값이 있습니다.`);return}
+    if(c.flat().some(([p,w,u])=>w+u>p||w+u<=0))e.push(`${y}년: 취업자와 실업자의 합은 0보다 크고 인구보다 많지 않아야 합니다.`);
+    if(!(sum(d)>0))e.push(`${y}년: 취업 준비자가 0명입니다.`);
+  });
+  return e};
+const bad=problems();
+if(bad.length){$("dataErr").hidden=false;$("dataErr").textContent="DATA를 확인해 주세요. 결과를 그리지 않았습니다.\n"+bad.join("\n");return}
+$("basis").textContent=`${DATA.ageRange}, 각 연도 ${DATA.month} 기준`;
+document.querySelectorAll("[data-long]").forEach(e=>{e.textContent=DATA.longLabel});
+document.querySelectorAll("[data-agerange]").forEach(e=>{e.textContent=DATA.ageRange});
+const BINS=DATA.bins.map(esc),LONG=DATA.longLabel;
+const GROUPS=[["성별"],["남자","남자가",c=>c[0]],["여자","여자가",c=>c[1]],["학력"],...DATA.edu.map((t,i)=>[esc(t),esc(josa(t,"이","가")),c=>[c[0][i],c[1][i]]])];
+// 0.1% 단위 최대잉여법: 구간 비중의 합이 늘 100.0%이고, 묶음 비중은 보이는 구간 값의 합과 같다
+const lr=v=>{const t=sum(v),w=v.map(n=>n*1000/t),f=w.map(Math.floor);
+  w.map((x,i)=>[x-f[i],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,1000-sum(f)).forEach(x=>f[x[1]]++);return f};
+const Y=DATA.rows.map(([y,c,job,d])=>{const bins=lr(d);return{y,...rates(c.flat()),job:Math.round(job*10),n:sum(d),bins,long:sum(bins.slice(DATA.longFrom)),
+  g:GROUPS.map(g=>g[2]?rates(g[2](c)):null)}});
+const FIRST_PICK=Y[Math.min(4,Y.length-1)].y; // 추이가 되도록 5개 연도는 보이게. 전년이 있어야 하므로 첫해는 고를 수 없다
+const at=y=>Y.find(r=>r.y===y);
+let year=Y[Y.length-1].y,metric="emp",cursor=null;
+
+// 눈금: 1·2·5 배수로 반올림(값은 0.1 단위 정수)
+function ticks(lo,hi,count){if(lo===hi)hi=lo+1;const raw=(hi-lo)/count,step=[10,20,50,100,200,500].find(s=>s>=raw)||1000;
+  const a=[];for(let v=Math.floor(lo/step)*step;v<Math.ceil(hi/step)*step+1;v+=step)a.push(v);return a}
+const ext=k=>[Math.min(...Y.map(r=>r[k])),Math.max(...Y.map(r=>r[k]))];
+const move=(d,u)=>d===0?"전년과 같습니다":`전년보다 ${N(f1(Math.abs(d))+u)} ${d>0?"높습니다":"낮습니다"}`;
+const width=el=>Math.max(200,Math.floor(el.clientWidth||320));
+const L=56,Rm=76;
+
+function line(el,key,unit,h,count,quiet,label){
+  const W=width(el),rows=Y.filter(r=>r.y<=year),tk=ticks(...ext(key),count),lo=tk[0],hi=tk[tk.length-1],top=12,bot=h-26;
+  const x=y=>L+(W-L-Rm)*(y-rows[0].y)/(year-rows[0].y),yy=v=>bot-(bot-top)*(v-lo)/(hi-lo);
+  let s="";
+  for(const v of tk)s+=`<line class="gl" x1="${L}" x2="${W-Rm}" y1="${yy(v).toFixed(1)}" y2="${yy(v).toFixed(1)}"/><text x="${L-8}" y="${(yy(v)+4.5).toFixed(1)}" text-anchor="end">${v/10}${unit}</text>`;
+  const gap=(W-L-Rm)/(rows.length-1),every=Math.ceil(44/gap);
+  rows.forEach((r,i)=>{if((rows.length-1-i)%every===0)s+=`<text class="xt" x="${x(r.y).toFixed(1)}" y="${h-6}" text-anchor="middle">${r.y}</text>`});
+  if(cursor!==null&&key==="emp")s+=`<line class="cur" x1="${x(cursor).toFixed(1)}" x2="${x(cursor).toFixed(1)}" y1="${top}" y2="${bot}"/>`;
+  s+=`<path class="ln${quiet?" q":""}" d="${rows.map((r,i)=>(i?"L":"M")+x(r.y).toFixed(1)+" "+yy(r[key]).toFixed(1)).join("")}"/>`;
+  const last=rows[rows.length-1];
+  s+=`<text class="end${quiet?" q":""}" x="${W-Rm+8}" y="${(yy(last[key])+5.5).toFixed(1)}">${f1(last[key])}${unit}</text>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${h}" height="${h}" ${label?`role="img" aria-label="${label} ${rows[0].y}년 ${f1(rows[0][key])}${unit}, ${year}년 ${f1(last[key])}${unit}"`:'aria-hidden="true"'}>${s}</svg>`;
+  return{x0:L,x1:W-Rm,rows};
+}
+
+const STR=[["une","실업률","%"],["job","첫 취업 소요기간","개월"],["long",`취업 준비 ${esc(LONG)} 비중`,"%"]];
+$("strips").innerHTML=STR.map(([k,t,u])=>`<div class="strip"><h3>${t} (${u})</h3><div id="s-${k}"></div></div>`).join("");
+let geo;
+function drawMain(){
+  geo=line($("c1"),"emp","%",width($("c1"))<480?240:320,5,false);
+  const c=cursor===null?year:cursor,r=at(c),el=$("c1");
+  el.setAttribute("aria-valuemin",Y[0].y);el.setAttribute("aria-valuemax",year);el.setAttribute("aria-valuenow",c);
+  el.setAttribute("aria-valuetext",`${c}년 ${f1(r.emp)}%`);
+  $("r1").innerHTML=cursor===null?`표시 범위 ${N(Y[0].y+"~"+year+"년")}`:`짚은 해 ${N(`${c}년 ${f1(r.emp)}%`)}${c<year?`, ${N(year+"년")}과의 차이 ${N(sg(r.emp-at(year).emp)+"%p")}`:""}`;
+}
+function drawLines(){drawMain();STR.forEach(([k,t,u])=>line($("s-"+k),k,u,132,3,true,t))}
+
+function kpi(r,p){
+  $("kYear").textContent=`${r.y}년 ${DATA.month}`;
+  $("kEmp").innerHTML=`${f1(r.emp)}<small>%</small>`;
+  $("kEmpD").innerHTML=move(r.emp-p.emp,"%p")+".";
+  $("minor").innerHTML=[["실업률",r.une,p.une,"%","%p"],["첫 취업 소요기간",r.job,p.job,"개월","개월"],[`취업 준비 ${esc(LONG)} 비중`,r.long,p.long,"%","%p"]]
+   .map(([t,a,b,u,du])=>`<div><dt>${t}</dt><dd class="v">${f1(a)}${u}</dd><dd class="d">전년 ${N(f1(b)+u)}, ${N((a-b?sg(a-b):"0.0")+du)}</dd></div>`).join("");
+}
+function finds(r,p){
+  const a=Y[0],rows=Y.filter(q=>q.y<=year),d=r.emp-a.emp,pk=rows.reduce((m,q)=>q.emp>=m.emp?q:m);
+  $("f1").innerHTML=(d?`${N(a.y+"년")}보다 ${N(f1(Math.abs(d))+"%p")} ${d>0?"높고":"낮고"}, `:`${N(a.y+"년")}과 같고, `)+(pk.y===year?`표시한 기간 가운데 가장 높습니다.`:`가장 높았던 ${N(pk.y+"년")}보다 ${N(f1(pk.emp-r.emp)+"%p")} 낮습니다.`);
+  const mx=rows.reduce((m,q)=>q.job>=m.job?q:m),mu=rows.reduce((m,q)=>q.une>=m.une?q:m);
+  $("f2").innerHTML=`실업률은 ${N(mu.y+"년")}(${N(f1(mu.une)+"%")})에 가장 높았고, 첫 취업 소요기간은 ${N(mx.y+"년")}(${N(f1(mx.job)+"개월")})에 가장 길었습니다.`;
+  let b=0;r.bins.forEach((v,i)=>{if(Math.abs(v-p.bins[i])>Math.abs(r.bins[b]-p.bins[b]))b=i});const bd=r.bins[b]-p.bins[b];
+  $("f3").innerHTML=`취업 준비자 ${N(r.n.toLocaleString("ko-KR")+"천 명")}의 분포입니다. `+(bd?`전년과 가장 달라진 구간은 ${N(BINS[b])}으로, 비중이 ${N(f1(Math.abs(bd))+"%p")} ${bd>0?"늘었습니다":"줄었습니다"}.`:"모든 구간의 비중이 전년과 같습니다.");
+}
+function bars(r,p){
+  const tb=$("b3");
+  if(!tb.children.length){
+    $("h3").innerHTML='<tr><th scope="col">기간</th><th class="g" scope="col"><span class="sr">비중 막대</span><div id="ax3"></div></th><th scope="col" class="num">비중</th><th scope="col" class="num">전년비</th></tr>';
+    tb.innerHTML=BINS.map((b,i)=>`<tr><th scope="row">${b}</th><td class="g"><div id="b3-${i}"></div></td><td class="num" id="v3-${i}"></td><td class="num" id="d3-${i}"></td></tr>`).join("")+'<tr class="sum"><th scope="row">합계</th><td></td><td class="num" id="v3-s"></td><td></td></tr>';
+  }
+  const mx=Math.max(...Y.flatMap(q=>q.bins)),W=Math.max(80,Math.floor($("ax3").clientWidth||120)),st=W<260?200:100,hi=Math.ceil(mx/st)*st,x=v=>v/hi*(W-32);
+  const tk=[];for(let v=0;v<=hi;v+=st)tk.push(v);
+  $("ax3").innerHTML=`<svg viewBox="0 0 ${W} 20" height="20" aria-hidden="true">${tk.map(v=>`<text x="${x(v).toFixed(1)}" y="14" text-anchor="${v?"middle":"start"}">${v/10}%</text>`).join("")}</svg>`;
+  r.bins.forEach((v,i)=>{
+    $("b3-"+i).innerHTML=`<svg viewBox="0 0 ${W} 40" height="40" aria-hidden="true">${tk.map(t=>`<line class="${t?"gl":"ax"}" x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="0" y2="40"/>`).join("")}<rect class="bar" x="0" y="11" width="${x(v).toFixed(1)}" height="18" style="fill:var(--${i>=DATA.longFrom?"accent":"bar"})"/><rect x="${(x(p.bins[i])-1.5).toFixed(1)}" y="6" width="3" height="28" style="fill:var(--ink)"/></svg>`;
+    $("v3-"+i).textContent=f1(v)+"%";$("d3-"+i).textContent=(v-p.bins[i]?sg(v-p.bins[i]):"0.0")+"%p";
+  });
+  $("v3-s").textContent=f1(sum(r.bins))+"%";
+}
+function gaps(r){
+  const tb=$("b4"),name=metric==="emp"?"고용률":"실업률";
+  if(!tb.children.length){
+    $("h4").innerHTML='<tr><th scope="col">집단</th><th class="g" scope="col"><span class="sr">전체와의 거리</span><div id="ax4"></div></th><th scope="col" class="num">차이</th><th scope="col" class="num" id="h4m"></th></tr>';
+    tb.innerHTML=GROUPS.map((g,i)=>g[2]?`<tr><th scope="row">${g[0]}</th><td class="g"><div id="g-${i}"></div></td><td class="num" id="gd-${i}"></td><td class="num" id="gv-${i}"></td></tr>`:`<tr class="sec"><th scope="rowgroup" colspan="4">${g[0]}</th></tr>`).join("")+'<tr class="sum"><th scope="row">청년 전체</th><td></td><td class="num">기준</td><td class="num" id="gv-all"></td></tr>';
+  }
+  const all=Y.flatMap(q=>q.g.filter(Boolean).map(g=>Math.abs(g[metric]-q[metric]))),m=Math.max(...all),st=[10,20,50,100,150,200].find(s=>s>=m)||500;
+  const W=Math.max(80,Math.floor($("ax4").clientWidth||120)),c=W/2,x=v=>c+v/st*(c-26);
+  $("h4m").textContent=name;$("gv-all").textContent=f1(r[metric])+"%";
+  const half=st===150?50:st>=100?st/2:st,tk=[];if(W<320)tk.push(-st,0,st);else for(let v=-st;v<=st;v+=half)tk.push(v);
+  $("ax4").innerHTML=`<svg viewBox="0 0 ${W} 20" height="20" aria-hidden="true">${tk.map(v=>`<text x="${x(v).toFixed(1)}" y="14" text-anchor="middle">${v?(v>0?"+":"−")+Math.abs(v)/10+"%p":"0"}</text>`).join("")}</svg>`;
+  const ds=r.g.map(g=>g?g[metric]-r[metric]:0);let far=1;ds.forEach((d,i)=>{if(Math.abs(d)>Math.abs(ds[far]))far=i});
+  r.g.forEach((g,i)=>{if(!g)return;const d=ds[i],hot=i===far&&d!==0;
+    $("g-"+i).innerHTML=`<svg viewBox="0 0 ${W} 40" height="40" aria-hidden="true">${tk.filter(v=>v).map(v=>`<line class="gl" x1="${x(v).toFixed(1)}" x2="${x(v).toFixed(1)}" y1="0" y2="40"/>`).join("")}<line class="ax" x1="${c}" x2="${c}" y1="0" y2="40"/>${d?`<line class="seg" x1="${c}" x2="${x(d).toFixed(1)}" y1="20" y2="20" style="stroke:var(--${hot?"accent":"ink"});stroke-width:${hot?5:3}"/>`:""}</svg>`;
+    $("gd-"+i).textContent=(d?sg(d):"0.0")+"%p";$("gd-"+i).className="num"+(hot?" hot":"");$("gv-"+i).textContent=f1(g[metric])+"%"});
+  const mf=r.g[1][metric]-r.g[2][metric],d=ds[far];
+  $("f4").innerHTML=(d?`${GROUPS[far][1]} 전체보다 ${N(f1(Math.abs(d))+"%p")} ${d>0?"높아":"낮아"} 거리가 가장 멉니다. `:"")+(mf?`${mf>0?"남자가 여자보다":"여자가 남자보다"} ${N(f1(Math.abs(mf))+"%p")} 높습니다.`:`남녀 ${name}은 같습니다.`);
+}
+function yearsTable(){
+  $("b5").innerHTML=[...Y].reverse().map(r=>`<tr${r.y===year?' class="on" aria-current="true"':""}><th scope="row" class="n">${r.y}년</th><td class="num">${f1(r.emp)}%</td><td class="num">${f1(r.une)}%</td><td class="num">${f1(r.job)}개월</td><td class="num">${f1(r.long)}%</td></tr>`).join("");
+}
+function render(){
+  const r=at(year),p=at(year-1);
+  $("yr").value=String(year);
+  $("prev").setAttribute("aria-disabled",String(year<=FIRST_PICK));
+  $("next").setAttribute("aria-disabled",String(year>=Y[Y.length-1].y));
+  kpi(r,p);finds(r,p);drawLines();bars(r,p);gaps(r);yearsTable();
+}
+function pick(y){if(y<FIRST_PICK||!at(y))return;year=y;cursor=null;render()}
+
+$("yr").innerHTML=Y.filter(r=>r.y>=FIRST_PICK).reverse().map(r=>`<option value="${r.y}">${r.y}년</option>`).join("");
+$("yr").addEventListener("change",e=>pick(+e.target.value));
+$("prev").addEventListener("click",()=>pick(year-1));
+$("next").addEventListener("click",()=>pick(year+1));
+document.querySelectorAll('input[name="m"]').forEach(i=>i.addEventListener("change",()=>{if(i.checked){metric=i.value;gaps(at(year))}}));
+const c1=$("c1");
+const point=e=>{const b=c1.getBoundingClientRect(),f=(e.clientX-b.left-geo.x0)/(geo.x1-geo.x0),n=geo.rows.length-1,k=geo.rows[Math.max(0,Math.min(n,Math.round(f*n)))].y;if(k!==cursor){cursor=k;drawMain()}};
+c1.addEventListener("pointermove",point);c1.addEventListener("pointerdown",point);
+c1.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){cursor=null;drawMain()}});
+c1.addEventListener("keydown",e=>{const c=cursor===null?year:cursor,k={ArrowLeft:c-1,ArrowDown:c-1,ArrowRight:c+1,ArrowUp:c+1,Home:Y[0].y,End:year}[e.key];
+  if(e.key==="Escape"){cursor=null;drawMain();return}
+  if(k===undefined)return;e.preventDefault();cursor=Math.max(Y[0].y,Math.min(year,k));drawMain()});
+let lastW=0;
+const refit=()=>{const w=c1.clientWidth;if(w===lastW)return;lastW=w;const r=at(year);drawLines();bars(r,at(year-1));gaps(r)};
+render();lastW=c1.clientWidth;
+if("ResizeObserver" in window)new ResizeObserver(refit).observe(c1);else window.addEventListener("resize",refit);
+})();
+</script>
+</body>
+</html>

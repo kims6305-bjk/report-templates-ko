@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>농산물 도매가격과 식품 물가 동향</title>
+<style>
+:root{
+  --paper:#fafaf7;
+  --ink:#111111;
+  --ink-2:#4a4a46;
+  --ink-3:#63635c;
+  --rule:#111111;
+  --hair:#d9d8d0;
+  --tag:#f1f0e8;
+  --up:#c0281f;
+  --down:#1f7a3a;
+  --accent:#1d4e89;
+  --accent-tint:#e8eef6;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:15px;line-height:1.5;word-break:keep-all;
+  font-variant-numeric:tabular-nums;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 24px 48px}
+.nw{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--up)}
+.down{color:var(--down)}
+.flat{color:var(--ink-2)}
+
+/* masthead */
+.mast{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;
+  border-bottom:4px solid var(--rule);padding-bottom:10px}
+.mast h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.mast .sample{display:inline-block;margin-left:10px;padding:1px 7px;border:1.5px solid var(--ink);
+  font-size:12px;font-weight:700;vertical-align:3px}
+.mast .asof{font-size:13px;color:var(--ink-2)}
+
+.meta{font-size:12px;color:var(--ink-3);margin-top:4px}
+.meta b{font-weight:600;color:var(--ink-2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0;border-bottom:1.5px solid var(--rule)}
+.hero-main{padding:22px 28px 22px 0;border-right:1px solid var(--hair)}
+.label{font-size:13px;font-weight:700;color:var(--ink-2)}
+.big{font-size:84px;line-height:1;font-weight:900;letter-spacing:-.03em;margin:10px 0 6px}
+.big small{font-size:34px;font-weight:800;margin-left:2px}
+.hero-sub{font-size:15px;color:var(--ink-2)}
+.hero-sub .num{color:var(--ink);font-weight:700}
+.hero-line{margin:14px 0 0;font-size:15px;font-weight:600}
+.side{list-style:none;margin:0;padding:12px 0 12px 28px}
+.side li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--hair)}
+.side li:last-child{border-bottom:0}
+.side .k{font-size:13px;color:var(--ink-2)}
+.side .v{font-size:24px;font-weight:800;text-align:right}
+.side .meta{grid-column:1/-1;margin-top:0}
+
+/* section heads */
+.sec{margin-top:30px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;
+  border-bottom:1.5px solid var(--rule);padding-bottom:6px}
+.sec-head h2{margin:0;font-size:17px;font-weight:800}
+.sec-head .meta{margin:0}
+.hint{font-size:12px;color:var(--ink-3);margin:6px 0 0}
+
+/* board */
+.board{list-style:none;margin:0;padding:0}
+.board li{border-bottom:1px solid var(--hair)}
+.row{
+  all:unset;box-sizing:border-box;cursor:pointer;width:100%;
+  display:grid;grid-template-columns:118px 112px minmax(0,1fr) 72px;align-items:center;gap:0 14px;
+  padding:7px 10px;min-height:46px;outline:2px solid transparent;outline-offset:-2px;
+}
+.row:hover{background:var(--tag)}
+.row:focus-visible{outline:2px dashed var(--accent)}
+.row[aria-pressed="true"]{outline:3px solid var(--accent);background:var(--accent-tint)}
+.row .nm{font-weight:800;font-size:16px}
+.row .unit{display:block;font-size:12px;color:var(--ink-3);font-weight:400}
+.row .pr{font-weight:800;font-size:17px;text-align:right}
+.row .pct{font-weight:800;font-size:16px;text-align:right}
+.row svg{display:block;width:100%;height:22px}
+.zero{stroke:var(--ink);stroke-width:1}
+.grid{stroke:var(--hair);stroke-width:1}
+.bar-up{fill:var(--up)}
+.bar-down{fill:var(--down)}
+.scale{display:grid;grid-template-columns:118px 112px minmax(0,1fr) 72px;gap:0 14px;padding:4px 10px 0;font-size:12px;color:var(--ink-3)}
+.scale .ax{display:flex;justify-content:space-between;white-space:nowrap}
+
+/* trend */
+.trend{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 28px;margin-top:12px}
+.chart svg{display:block;width:100%;height:auto}
+.tick{font-size:12px;fill:var(--ink-3)}
+.axis{stroke:var(--ink);stroke-width:1}
+.line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.lastlab{font-size:14px;font-weight:800;fill:var(--accent)}
+.detail h3{margin:0;font-size:24px;font-weight:900}
+.detail h3 .unit{font-size:13px;font-weight:600;color:var(--ink-3);margin-left:6px}
+.price{font-size:40px;font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:6px 0 2px}
+.price small{font-size:16px;font-weight:700;margin-left:3px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0;font-size:14px}
+.facts dt{color:var(--ink-2)}
+.facts dd{margin:0;text-align:right;font-weight:700}
+.memo{border-top:1.5px solid var(--rule);padding-top:8px;font-size:14px}
+.memo b{display:block;font-size:12px;color:var(--ink-2);margin-bottom:2px}
+
+.tbl{position:relative;overflow-x:auto}
+/* source table */
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+th{font-size:12px;color:var(--ink-2);font-weight:700;white-space:nowrap;border-bottom:1.5px solid var(--rule)}
+td.src{white-space:nowrap;font-weight:600}
+.foot{margin-top:18px;font-size:12px;color:var(--ink-3)}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero-main{border-right:0;padding-right:0;border-bottom:1px solid var(--hair)}
+  .side{padding-left:0}
+  .trend{grid-template-columns:minmax(0,1fr)}
+  .detail{margin-top:16px}
+}
+@media (max-width:560px){
+  .wrap{padding:14px 14px 36px}
+  .big{font-size:64px}
+  .row,.scale{grid-template-columns:76px 84px minmax(0,1fr) 58px;gap:0 8px;padding-left:6px;padding-right:6px}
+  .row .nm{font-size:15px}
+  .row .pr{font-size:14px}
+  .row .pct{font-size:14px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .row{transition:background-color .12s}
+}
+
+/* 가상 데이터 표시와 DATA 오류 */
+.vbar{margin:0 0 16px;padding:10px 14px;background:#fff3c4;color:#3d2b00;border:2px solid #8a6100;font-size:14px;line-height:1.5;font-weight:700}
+.dataerr{margin:0 0 16px;padding:10px 14px;background:#fff;color:#a3261c;border:2px solid #a3261c;font-size:14px;font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="vbar virtual">가상 데이터 · 이 화면의 숫자는 모두 지어낸 값입니다. 실제 통계나 가격이 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<header class="mast">
+  <h1>농산물 도매가격과 식품 물가 동향</h1>
+  <div class="asof"><span class="nw">도매가격 기준월 <b id="asofPrice"></b></span> · <span class="nw">식품 물가 기준월 <b id="asofCpi"></b></span></div>
+</header>
+
+<section class="hero" aria-label="식품 물가 요약">
+  <div class="hero-main">
+    <div class="label"><span id="cpiName"></span> 전년동월비</div>
+    <div class="big num" id="cpiYoy"></div>
+    <div class="hero-sub"><span class="nw">지수 <span class="num" id="cpiIdx"></span></span> (<span id="cpiBase"></span>) · <span class="nw">전월비 <span class="num" id="cpiMom"></span></span></div>
+    <p class="hero-line" id="heroLine"></p>
+  </div>
+  <ul class="side" id="side"></ul>
+</section>
+
+<section class="sec" aria-labelledby="h-board">
+  <div class="sec-head">
+    <h2 id="h-board">품목별 도매가격 전년동월비</h2>
+    <div class="meta" id="boardMeta"></div>
+  </div>
+  <p class="hint">품목을 누르면 아래 추이 차트가 바뀝니다. 위·아래 방향키로 품목을 옮길 수 있습니다. 빨강(+)은 1년 전보다 비싸진 품목, 초록(−)은 싸진 품목입니다.</p>
+  <div class="scale" aria-hidden="true"><span>품목</span><span style="text-align:right">현재가(원)</span><span class="ax" id="axis"></span><span style="text-align:right">등락률</span></div>
+  <ul class="board" id="board" aria-label="품목 목록"></ul>
+</section>
+
+<section class="sec" aria-labelledby="h-trend">
+  <div class="sec-head">
+    <h2 id="h-trend">선택 품목 도매가격 추이</h2>
+    <div class="meta" id="trendMeta"></div>
+  </div>
+  <div class="trend">
+    <div class="chart" id="chart"></div>
+    <aside class="detail" id="detail" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-src">
+  <div class="sec-head"><h2 id="h-src">기준과 참고 기관</h2></div>
+  <div class="tbl" tabindex="0" role="region" aria-labelledby="h-src">
+  <table>
+    <thead><tr><th>지표</th><th>기준월</th><th>단위</th><th>실데이터를 넣을 때 참고할 기관</th></tr></thead>
+    <tbody id="srcRows"></tbody>
+  </table>
+  </div>
+  <p class="foot">전년동월비는 마지막 달을 12개월 전 같은 달과 비교합니다. 두 달 모두 한 달 전체 평균이어야 합니다. 월중 값을 넣으면 비교가 어긋납니다. <span class="virtual">현재 숫자는 화면 확인용으로 지어낸 값입니다.</span></p>
+</section>
+
+</div>
+
+<script>
+// 이 블록만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+// virtual : 지어낸 값이면 true. 실제 값을 넣었으면 false (화면의 "가상 데이터" 표시가 사라진다)
+// cpi     : 식품 소비자물가지수. first 첫 달 "YYYY-MM", idx 월별 지수(연속, 13개월 이상)
+// price   : 도매가격 공통. first 첫 달, source 참고 기관
+// items   : id 영문, name 품목, unit 거래단위, grade 등급, p 월평균 가격(원, 연속 13개월 이상, 모든 품목 같은 개수), memo 볼 점(숫자·방향을 적지 않는다)
+const DATA = {
+  virtual: true,
+  cpi: {name:"식품 소비자물가지수", base:"가상 기준시점=100", source:"통계청 KOSIS", first:"2025-11",
+    idx:[100,100.5,101,101.5,102,102.5,103,103.5,104,104.5,105,105.5,106]},
+  price: {first:"2025-11", source:"농산물유통정보 KAMIS"},
+  items: [
+    {id:"cabbage",name:"배추",unit:"원/10kg",grade:"상품",p:[1000,1100,1200,1300,1200,1100,1000,1200,1400,1600,1400,1300,1200],memo:"고랭지·가을·월동 배추의 출하가 바뀌는 시기, 폭염과 장마"},
+    {id:"radish",name:"무",unit:"원/20kg",grade:"상품",p:[2000,2100,2200,2300,2200,2100,2000,2200,2400,2600,2500,2400,2300],memo:"고랭지 무 작황, 월동 무 출하 시작 시기"},
+    {id:"onion",name:"양파",unit:"원/15kg",grade:"상품",p:[3000,3100,3200,3300,3200,3000,2800,2600,2500,2400,2500,2600,2700],memo:"햇양파 수확기와 저장 물량"},
+    {id:"leek",name:"대파",unit:"원/1kg",grade:"상품",p:[4000,4200,4400,4600,4400,4200,4000,3800,3600,3800,4000,4100,4000],memo:"한파에 따른 산지 작업, 봄 대파 출하 시기"},
+    {id:"apple",name:"사과",unit:"원/10kg",grade:"상품",p:[5000,5200,5400,5600,5800,6000,6200,5800,5000,4500,4300,4200,4250],memo:"햇사과 출하 시기와 저장 물량"},
+    {id:"pear",name:"배",unit:"원/15kg",grade:"상품",p:[6000,6100,6200,6300,6400,6500,6600,6500,6200,6000,6100,6200,6300],memo:"햇배 출하 시기, 명절 수요"},
+    {id:"rice",name:"쌀",unit:"원/20kg",grade:"상품",p:[7000,7000,7100,7100,7200,7200,7300,7400,7500,7600,7700,7700,7700],memo:"수확 직전 재고와 햅쌀 출하 시기"},
+    {id:"egg",name:"달걀",unit:"원/30구",grade:"특란",p:[8000,8100,8200,8300,8400,8500,8600,8700,8800,8900,9000,9000,8960],memo:"가축 전염병 발생과 산란계 마릿수"},
+    {id:"pork",name:"돼지고기",unit:"원/kg",grade:"지육",p:[9000,8900,8800,9000,9200,9400,9600,9400,9200,9000,8800,8700,8640],memo:"나들이철 수요와 도축 마릿수"},
+    {id:"mackerel",name:"고등어",unit:"원/kg",grade:"신선 중품",p:[10000,10200,10400,10600,10800,11000,11200,11300,11400,11500,11600,11700,11800],memo:"금어기, 수입 비중과 환율"}
+  ]
+};
+// DATA 끝
+(function(){
+"use strict";
+function nums(a,len,min){return Array.isArray(a)&&a.length===len&&a.every(function(v){return typeof v==="number"&&isFinite(v)&&v>=min;});}
+function showDataError(msg){var e=document.getElementById("dataErr");e.hidden=false;e.textContent="DATA를 확인하세요. "+msg+" 고칠 때까지 계산하지 않습니다.";}
+if(DATA.virtual===false)document.querySelectorAll(".virtual").forEach(function(e){e.hidden=true;});
+var CPI=DATA.cpi, ITEMS=DATA.items, SRC=DATA.price.source;
+function monthsFrom(first,n){
+  var y=Number(first.slice(0,4)),m=Number(first.slice(5)),out=[];
+  for(var i=0;i<n;i++){out.push(y+"-"+(m<10?"0":"")+m);if(++m>12){m=1;y++;}}
+  return out;
+}
+function checkData(){
+  var ym=/^\d{4}-(0[1-9]|1[0-2])$/;
+  if(!ym.test(CPI.first)||!ym.test(DATA.price.first))return "first는 2025-11처럼 적어야 합니다.";
+  if(!Array.isArray(CPI.idx)||CPI.idx.length<13||!nums(CPI.idx,CPI.idx.length,0.0001))return "cpi.idx는 0보다 큰 숫자 13개 이상이어야 합니다.";
+  if(!ITEMS.length||ITEMS[0].p.length<13)return "품목마다 13개월 이상의 가격이 있어야 합니다.";
+  for(var i=0;i<ITEMS.length;i++)if(!nums(ITEMS[i].p,ITEMS[0].p.length,0.0001))return ITEMS[i].name+"의 가격 개수가 다르거나 0보다 큰 숫자가 아닌 값이 있습니다.";
+  return "";
+}
+var dataError=checkData();
+if(dataError){showDataError(dataError);return;}
+var MONTHS=monthsFrom(DATA.price.first,ITEMS[0].p.length), CPIM=monthsFrom(CPI.first,CPI.idx.length);
+var LASTM=MONTHS[MONTHS.length-1], SPAN=MONTHS.length+"개월";
+
+var MINUS="\u2212";
+function fmt(n){return Math.round(n).toLocaleString("ko-KR");}
+function pctNum(a,b){return (a/b-1)*100;}
+function fmtPct(v,dp){
+  var d=dp==null?1:dp, r=Number(v.toFixed(d));
+  if(r===0) return (0).toFixed(d)+"%";
+  return (r>0?"+":MINUS)+Math.abs(r).toFixed(d)+"%";
+}
+function dirClass(v){var r=Number(v.toFixed(1));return r>0?"up":(r<0?"down":"flat");}
+function monthLabel(m,withYear){var y=m.slice(2,4),mm=String(Number(m.slice(5)));return withYear?y+"."+mm:mm+"월";}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+
+function rowsData(){
+  return ITEMS.map(function(it){
+    var cur=it.p[it.p.length-1], prev=it.p[it.p.length-2], ago=it.p[it.p.length-13];
+    var yoy=pctNum(cur,ago);
+    return {id:it.id,name:it.name,unit:it.unit,cur:cur,mom:pctNum(cur,prev),yoy:yoy,cls:dirClass(yoy)};
+  }).sort(function(a,b){return b.yoy-a.yoy;});
+}
+function findItem(id){for(var i=0;i<ITEMS.length;i++) if(ITEMS[i].id===id) return ITEMS[i];return null;}
+
+function niceStep(raw){
+  var p=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/p;
+  var n=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10;
+  return n*p;
+}
+function niceTicks(min,max,count){
+  if(max-min<1e-6){min-=1;max+=1;}
+  var step=niceStep((max-min)/(count||5));
+  var lo=Math.floor(min/step)*step, hi=Math.ceil(max/step)*step, t=[];
+  for(var v=lo;v<=hi+step*1e-9;v+=step) t.push(Math.round(v*1e6)/1e6);
+  return t;
+}
+
+/* 막대 눈금: 가장 큰 변동률을 담는 딱 떨어지는 값 */
+var BAR_MAX=(function(){var m=Math.max.apply(null,rowsData().map(function(r){return Math.abs(r.yoy);}));return m<=5?5:Math.ceil(m/10-1e-9)*10;})();
+function barSVG(yoy){
+  var W=200,H=22,mid=W/2,half=W/2-2;
+  var v=yoy;
+  var w=Math.abs(v)/BAR_MAX*half, x=v>=0?mid:mid-w;
+  var cls=v>=0?"bar-up":"bar-down";
+  var g="";
+  [-0.5,0.5].forEach(function(t){var gx=mid+t*half;g+='<line class="grid" x1="'+gx+'" x2="'+gx+'" y1="3" y2="'+(H-3)+'"/>';});
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+g+
+    '<rect class="'+cls+'" x="'+x.toFixed(2)+'" y="5" width="'+w.toFixed(2)+'" height="'+(H-10)+'"/>'+
+    '<line class="zero" x1="'+mid+'" x2="'+mid+'" y1="0" y2="'+H+'"/></svg>';
+}
+
+function boardHTML(rows,selId){
+  return rows.map(function(r){
+    var sel=r.id===selId;
+    var lab=r.name+", 현재 "+fmt(r.cur)+" "+r.unit+", 전년동월비 "+fmtPct(r.yoy);
+    return '<li><button type="button" class="row" data-id="'+esc(r.id)+'" aria-pressed="'+sel+'" tabindex="'+(sel?0:-1)+'" aria-label="'+esc(lab)+'">'+
+      '<span class="nm">'+esc(r.name)+'<span class="unit nw">'+esc(r.unit)+'</span></span>'+
+      '<span class="pr num">'+fmt(r.cur)+'</span>'+
+      barSVG(r.yoy)+
+      '<span class="pct num '+r.cls+'" data-dir="'+r.cls+'">'+fmtPct(r.yoy)+'</span></button></li>';
+  }).join("");
+}
+
+function trendModel(id){
+  var it=findItem(id); if(!it) return null;
+  var pts=it.p.slice(), mn=Math.min.apply(null,pts), mx=Math.max.apply(null,pts);
+  var ticks=niceTicks(mn,mx,4);
+  return {item:it,points:pts,months:MONTHS.slice(),ticks:ticks,last:pts[pts.length-1]};
+}
+function trendSVG(m){
+  var W=Math.max(280,document.getElementById("chart").clientWidth||720),small=W<520,H=small?240:300,L=small?54:64,R=small?58:96,T=16,B=34;
+  var lo=m.ticks[0],hi=m.ticks[m.ticks.length-1],n=m.points.length;
+  function X(i){return L+i*(W-L-R)/(n-1);}
+  function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B);}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(m.item.name+" "+SPAN+" 도매가격 추이, 마지막 값 "+fmt(m.last)+"원")+'">';
+  m.ticks.forEach(function(t){
+    var y=Y(t).toFixed(1);
+    s+='<line class="grid" x1="'+L+'" x2="'+(W-R+8)+'" y1="'+y+'" y2="'+y+'"/>';
+    s+='<text class="tick" x="'+(L-8)+'" y="'+y+'" dy="4" text-anchor="end">'+fmt(t)+'</text>';
+  });
+  s+='<line class="axis" x1="'+L+'" x2="'+(W-R+8)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>';
+  var prevY="";
+  var step=Math.max(1,Math.ceil(n/(small?4:7)));
+  for(var i=0;i<n;i+=step){
+    var yr=m.months[i].slice(0,4), wy=yr!==prevY; prevY=yr;
+    s+='<text class="tick" x="'+X(i).toFixed(1)+'" y="'+(H-B+20)+'" text-anchor="middle">'+monthLabel(m.months[i],wy)+'</text>';
+  }
+  var d=m.points.map(function(v,i){return (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);}).join(" ");
+  s+='<path class="line" d="'+d+'" data-last="'+m.last+'"/>';
+  var lx=X(n-1),ly=Y(m.last);
+  s+='<text class="lastlab" x="'+(lx+8).toFixed(1)+'" y="'+ly.toFixed(1)+'" dy="5" data-v="'+m.last+'">'+fmt(m.last)+'</text>';
+  return s+'</svg>';
+}
+function detailHTML(m){
+  var it=m.item,p=m.points,n=p.length,cur=p[n-1];
+  var mom=pctNum(cur,p[n-2]),yoy=pctNum(cur,p[n-13]);
+  var mx=Math.max.apply(null,p),mn=Math.min.apply(null,p);
+  var mxM=MONTHS[p.indexOf(mx)],mnM=MONTHS[p.indexOf(mn)];
+  return '<h3>'+esc(it.name)+'<span class="unit nw">'+esc(it.grade)+' · '+esc(it.unit)+'</span></h3>'+
+    '<div class="price num" id="curPrice" data-v="'+cur+'">'+fmt(cur)+'<small>원</small></div>'+
+    '<div class="meta"><b>기준월</b> <span class="nw">'+LASTM+' 월평균</span></div>'+
+    '<dl class="facts">'+
+      '<dt>전년동월비</dt><dd class="num '+dirClass(yoy)+'">'+fmtPct(yoy)+'</dd>'+
+      '<dt>전월비</dt><dd class="num '+dirClass(mom)+'">'+fmtPct(mom)+'</dd>'+
+      '<dt>'+SPAN+' 최고</dt><dd class="num">'+fmt(mx)+' <span class="flat">('+monthLabel(mxM,true)+')</span></dd>'+
+      '<dt>'+SPAN+' 최저</dt><dd class="num">'+fmt(mn)+' <span class="flat">('+monthLabel(mnM,true)+')</span></dd>'+
+    '</dl>'+
+    '<div class="memo"><b>살펴볼 점</b>'+esc(it.memo)+'</div>';
+}
+
+function cpiStats(){
+  var a=CPI.idx,n=a.length;
+  return {idx:a[n-1],yoy:pctNum(a[n-1],a[n-13]),mom:pctNum(a[n-1],a[n-2])};
+}
+function summary(rows){
+  var up=rows.filter(function(r){return r.cls==="up";}),dn=rows.filter(function(r){return r.cls==="down";});
+  // 표시 자릿수(0.1%)에서 같으면 공동 1위로 함께 적는다
+  function same(v){return rows.filter(function(r){return r.yoy.toFixed(1)===v.toFixed(1);}).map(function(r){return r.name;}).join(", ");}
+  return {up:up,dn:dn,top:rows[0],bottom:rows[rows.length-1],topNames:same(rows[0].yoy),bottomNames:same(rows[rows.length-1].yoy)};
+}
+
+var state={sel:null};
+function select(id,focus){
+  if(!findItem(id)) return false;
+  state.sel=id;
+  var btns=document.querySelectorAll("#board .row");
+  for(var i=0;i<btns.length;i++){
+    var on=btns[i].getAttribute("data-id")===id;
+    btns[i].setAttribute("aria-pressed",String(on));
+    btns[i].setAttribute("tabindex",on?"0":"-1");
+    if(on&&focus) btns[i].focus();
+  }
+  var m=trendModel(id);
+  document.getElementById("chart").innerHTML=trendSVG(m);
+  document.getElementById("detail").innerHTML=detailHTML(m);
+  return true;
+}
+
+function init(){
+  var rows=rowsData(), c=cpiStats(), s=summary(rows);
+  document.getElementById("cpiYoy").innerHTML=fmtPct(c.yoy).replace("%","<small>%</small>");
+  document.getElementById("cpiIdx").textContent=c.idx.toFixed(1);
+  document.getElementById("cpiMom").textContent=fmtPct(c.mom);
+  function put(id,t){document.getElementById(id).textContent=t;}
+  put("asofPrice",LASTM);put("asofCpi",CPIM[CPIM.length-1]);put("cpiName",CPI.name);put("cpiBase",CPI.base);
+  put("boardMeta",LASTM+" 월평균 대 "+MONTHS[MONTHS.length-13]+" 월평균");
+  put("trendMeta",MONTHS[0]+" ~ "+LASTM+", 월평균");
+  document.getElementById("heroLine").innerHTML="도매가 "+rows.length+"개 품목 중 "+s.up.length+"개가 1년 전보다 비쌉니다. "+
+    (s.up.length?"가장 많이 오른 품목은 "+esc(s.topNames)+' <span class="num up">'+fmtPct(s.top.yoy)+"</span>.":"오른 품목이 없습니다.");
+  var meta='<div class="meta"><b>기준월</b> '+LASTM+'</div>';
+  document.getElementById("side").innerHTML=
+    '<li><span class="k">1년 전보다 오른 품목</span><span class="v num" id="upCount">'+s.up.length+' / '+rows.length+'</span>'+meta+'</li>'+
+    '<li><span class="k">'+(s.up.length?'최대 상승 · '+esc(s.topNames):'오른 품목 없음')+'</span><span class="v num up">'+(s.up.length?fmtPct(s.top.yoy):"—")+'</span>'+meta+'</li>'+
+    '<li><span class="k">'+(s.dn.length?'최대 하락 · '+esc(s.bottomNames):'내린 품목 없음')+'</span><span class="v num down">'+(s.dn.length?fmtPct(s.bottom.yoy):"—")+'</span>'+meta+'</li>';
+  document.getElementById("srcRows").innerHTML=[
+    [CPI.name,CPIM[CPIM.length-1],CPI.base,CPI.source],
+    ["품목별 도매가격("+rows.length+"개)",LASTM+" 월평균","품목별 거래단위, 원",SRC],
+    ["전년동월비",LASTM+" 대 "+MONTHS[MONTHS.length-13],"%","위 도매가격으로 계산"]
+  ].map(function(x){return "<tr>"+x.map(function(c){return "<td>"+esc(c)+"</td>";}).join("")+"</tr>";}).join("");
+  document.getElementById("axis").innerHTML="<span>"+MINUS+BAR_MAX+"%</span><span>0</span><span>+"+BAR_MAX+"%</span>";
+  var board=document.getElementById("board");
+  board.innerHTML=boardHTML(rows,rows[0].id);
+  board.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest(".row"):null; if(b) select(b.getAttribute("data-id"));
+  });
+  board.addEventListener("keydown",function(e){
+    var k=e.key; if(k!=="ArrowDown"&&k!=="ArrowUp"&&k!=="Home"&&k!=="End") return;
+    var ids=rows.map(function(r){return r.id;}), i=ids.indexOf(state.sel);
+    i=k==="ArrowDown"?Math.min(ids.length-1,i+1):k==="ArrowUp"?Math.max(0,i-1):k==="Home"?0:ids.length-1;
+    e.preventDefault(); select(ids[i],true);
+  });
+  select(rows[0].id);
+}
+
+init();
+window.addEventListener("resize",function(){document.getElementById("chart").innerHTML=trendSVG(trendModel(state.sel));});
+})();
+</script>
+</body>
+</html>

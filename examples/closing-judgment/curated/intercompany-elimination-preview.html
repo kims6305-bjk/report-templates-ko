@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연결 내부거래 제거 미리보기</title>
+<style>
+:root{
+  --paper:#F6F3EA; --sheet:#FBF9F3; --ink:#1B1A17; --ink-2:#56524A; --ink-3:#655F54;
+  --rule:#D8D1C0; --rule-2:#BDB4A0; --accent:#B23616; --accent-soft:#F3E2D9;
+  --f:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --serif:"AppleMyungjo","Nanum Myeongjo","Batang","Noto Serif KR",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--f);word-break:keep-all}
+.num,td.n,th.n,input.amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding:22px 28px 14px;border-bottom:2px solid var(--ink)}
+h1{font:500 22px/1.3 var(--serif);margin:0;letter-spacing:0}
+header .meta{color:var(--ink-2);font-size:13px}
+header .tag{border:1px solid var(--accent);color:var(--accent);font-size:12px;padding:1px 7px;white-space:nowrap}
+header .sp{flex:1}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--rule-2);padding:7px 12px;min-height:36px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:0;min-height:calc(100vh - 70px)}
+aside{border-right:1px solid var(--rule-2);padding:20px 24px;background:var(--paper)}
+aside h2,section h2{font:500 14px/1.4 var(--f);margin:0 0 10px;color:var(--ink-2)}
+.glob{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px dashed var(--rule-2)}
+label{display:block;font-size:12px;color:var(--ink-2)}
+input,select{font:inherit;font-size:14px;color:var(--ink);background:var(--sheet);border:1px solid var(--rule-2);border-radius:2px;padding:6px 8px;width:100%;min-height:36px}
+input.amt{text-align:right}
+input[aria-invalid=true]{border:2px solid var(--accent)}
+.err{color:var(--accent);font-size:12px;margin:2px 0 0}
+.warnline{color:var(--accent);font-size:14px;font-weight:600;margin:0 0 12px}
+.warnline:empty{display:none}
+.tx{border-top:1px solid var(--rule);padding:12px 0}
+.tx-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.tx-h b{font:500 13px var(--serif);color:var(--accent);white-space:nowrap}
+.tx-h select{flex:1;min-width:0}
+.tx-h button{min-height:32px;padding:4px 9px;font-size:12px;color:var(--ink-2)}
+.tx-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tx-g .w{grid-column:1/-1}
+.hint{font-size:12px;color:var(--ink-3);margin:4px 0 0}
+.add{width:100%;margin-top:8px;border-style:dashed}
+.sheet{background:var(--sheet);padding:22px 28px 28px;min-width:0}
+.balance{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-bottom:18px}
+.seal{border:2px solid var(--accent);color:var(--accent);font:500 40px/1 var(--serif);padding:10px 16px 12px;white-space:nowrap}
+.seal.off{background:var(--accent);color:var(--sheet)}
+.sums{display:grid;grid-template-columns:auto auto;gap:2px 18px;align-items:baseline}
+.sums span{font-size:13px;color:var(--ink-2)}
+.sums strong{font:500 26px/1.2 var(--f);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.diff{font-size:13px;color:var(--ink-2)}
+.scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%}
+th{font-weight:500;font-size:12px;color:var(--ink-2);text-align:left;padding:6px 10px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n,th.n{text-align:right}
+td.acct{white-space:nowrap}
+td.cr{padding-left:28px}
+td.memo{color:var(--ink-3);font-size:12px;min-width:180px}
+td.no{color:var(--accent);font:500 13px var(--serif);white-space:nowrap}
+tr.grp td{border-top:1px solid var(--rule-2)}
+tfoot td{border-bottom:3px double var(--ink);border-top:1px solid var(--ink);font-weight:500}
+.journal{margin-bottom:30px}
+.unit{font-size:12px;color:var(--ink-3);margin:0 0 6px}
+.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+.nci dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14px}
+.nci dt{color:var(--ink-2)}
+.nci dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nci dd.big{font-size:22px;color:var(--accent)}
+.nci .line{grid-column:1/-1;border-top:1px solid var(--ink);margin:2px 0}
+.neg{color:var(--accent)}
+.foot{font-size:12px;color:var(--ink-3);margin-top:22px}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  aside{border-right:0;border-bottom:1px solid var(--rule-2)}
+  .lower{grid-template-columns:minmax(0,1fr)}
+  .sheet,aside,header{padding-left:16px;padding-right:16px}
+  .seal{font-size:32px}
+}
+.vd{margin:0;padding:8px 16px;background:#1f1d19;color:#fff;font-size:14px;line-height:1.5;text-align:center}.vd b{margin-right:8px;padding:1px 8px;background:#fff;color:#1f1d19}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> 화면에 처음 보이는 회사·금액·날짜는 모두 지어낸 값입니다.</p>
+<header>
+  <h1>연결 내부거래 제거 미리보기</h1>
+  <span class="meta">모회사 P · 자회사 S · 단위 백만원</span>
+  <span class="tag">가상 데이터</span>
+  <span class="sp"></span>
+  <button id="reset" type="button">샘플 초기화</button>
+</header>
+<main>
+  <aside>
+    <h2>지배구조</h2>
+    <div class="glob">
+      <div><label for="own">P의 S 지분율 (%)</label><input id="own" class="amt" type="text" inputmode="decimal" aria-describedby="e-own"><p class="err" id="e-own"></p></div>
+      <div><label for="sni">S 당기순이익</label><input id="sni" class="amt" type="text" inputmode="text" aria-describedby="e-sni"><p class="err" id="e-sni"></p></div>
+    </div>
+    <h2>단순합산 잔액 (P + S)</h2>
+    <div class="glob" id="sims"></div>
+    <h2>내부거래</h2>
+    <div id="txs"></div>
+    <button id="add" class="add" type="button">거래 행 추가</button>
+  </aside>
+  <div class="sheet">
+    <div class="balance" aria-live="polite">
+      <div id="seal" class="seal">차대 일치</div>
+      <div class="sums">
+        <span>차변 합계</span><strong id="dr" class="num">0</strong>
+        <span>대변 합계</span><strong id="cr" class="num">0</strong>
+      </div>
+      <div id="diff" class="diff"></div>
+    </div>
+    <p class="warnline" id="warn" role="status"></p>
+    <section class="journal">
+      <h2>연결 제거 분개</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>번호</th><th>차변 계정</th><th class="n">차변</th><th>대변 계정</th><th class="n">대변</th><th>적요</th></tr></thead>
+        <tbody id="jbody"></tbody>
+        <tfoot><tr><td></td><td>합계</td><td class="n" id="fdr"></td><td></td><td class="n" id="fcr"></td><td></td></tr></tfoot>
+      </table></div>
+    </section>
+    <div class="lower">
+      <section>
+        <h2>연결 후 잔액</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>계정</th><th class="n">단순합산</th><th class="n">제거</th><th class="n">연결</th></tr></thead>
+          <tbody id="bbody"></tbody>
+        </table></div>
+      </section>
+      <section class="nci">
+        <h2>비지배지분 배분</h2>
+        <dl id="nci"></dl>
+      </section>
+    </div>
+    <p class="foot">간이 모형: 미실현이익 = 거래금액 × 기말 재고 잔존율 × 매출총이익률. 미실현이익은 전액 제거합니다(K-IFRS 1110 문단 B86). 하향은 P가 모두 부담하고 상향은 지분율로 비지배지분에 나누는 것은 문단 B94의 귀속 원칙에 따른 통상적 실무 처리이며, 기준서에 그대로 적힌 규칙으로는 확인하지 못한 가정입니다(2026-12-24 기준, 신고 전 원문 확인). 법인세 효과, 투자자본 상계, 기초재고 미실현이익의 실현, 손실을 보고 판 내부거래는 넣지 않았습니다. 차대 일치는 분개의 금액이 맞다는 뜻이지 빠진 내부거래가 없다는 뜻은 아닙니다.</p>
+  </div>
+</main>
+<script>
+/* 금액은 백만원 × 100 정수, 비율은 % × 100 정수로 계산해 화면의 소수 둘째 자리와 합계가 어긋나지 않게 한다 */
+var ACCTS = ['매출','매출원가','재고자산','매출채권','매입채무','배당금수익'];
+var SAMPLE = {
+  own:'80', subNI:'900',
+  txs:[
+    {type:'sale', dir:'down', amt:'1,200', remain:'40', margin:'25'},
+    {type:'sale', dir:'up', amt:'500', remain:'30', margin:'20'},
+    {type:'ar', dir:'down', amt:'350', remain:'0', margin:'0'},
+    {type:'div', dir:'up', amt:'100', remain:'0', margin:'0'}
+  ],
+  simple:{'매출':'8,600','매출원가':'6,100','재고자산':'1,450','매출채권':'2,240','매입채무':'1,720','배당금수익':'80'}
+};
+var CAP = 100000000000; /* 10억 백만원 × 100 */
+function parseAmt(s, neg){
+  var t = String(s).trim();
+  if (t === '') return {e:'비어 있습니다'};
+  var m = /^([-−]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(t);
+  if (!m) return {e:'숫자만, 소수 2자리까지 (예: 1,200)'};
+  if (m[1] && !neg) return {e:'음수는 계산하지 않습니다'};
+  var v = Number(m[2].replace(/,/g, '')) * 100 + Number(((m[3] || '') + '00').slice(0, 2));
+  if (v > CAP) return {e:'10억 백만원까지만 계산합니다'};
+  return {v:m[1] && v ? -v : v};
+}
+function parsePct(s){
+  var t = String(s).trim().replace(/\s*%$/, '');
+  if (t === '') return {e:'비어 있습니다'};
+  if (/^[-−]/.test(t)) return {e:'음수는 계산하지 않습니다'};
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(t)) return {e:'숫자만, 소수 2자리까지'};
+  var v = Math.round(Number(t) * 100);
+  return v > 10000 ? {e:'100%를 넘을 수 없습니다'} : {v:v};
+}
+/* a × p%(× q%) 를 0.01 단위에서 반올림(0.5는 0에서 먼 쪽) */
+function part(a, p, q){
+  var n = BigInt(a) * BigInt(p) * BigInt(q === undefined ? 10000 : q), D = 100000000n, s = n < 0n ? -1n : 1n;
+  return Number(s * ((n * s * 2n + D) / (D * 2n)));
+}
+function compute(st){
+  var err = {}, own = parsePct(st.own), ni = parseAmt(st.subNI, true);
+  if (!own.e && own.v === 0) own = {e:'0%면 자회사가 아닙니다'};
+  if (own.e) err.own = own.e;
+  if (ni.e) err.sni = ni.e;
+  var tx = st.txs.map(function(t, i){
+    var a = parseAmt(t.amt), o = {type:t.type, dir:t.dir, a:a.v}; if (a.e) err['amt-' + i] = a.e;
+    if (t.type === 'sale'){
+      var r = parsePct(t.remain), g = parsePct(t.margin); o.r = r.v; o.g = g.v;
+      if (r.e) err['remain-' + i] = r.e; if (g.e) err['margin-' + i] = g.e;
+    }
+    return o;
+  });
+  var sim = ACCTS.map(function(k, i){ var v = parseAmt(st.simple[k], false); if (v.e) err['sim-' + i] = v.e; return v.v; });
+  var n = Object.keys(err).length;
+  if (n) return {err:err, bad:n};
+
+  var nci = 10000 - own.v, lines = [], upU = 0, downU = 0, upN = 0, nciAdj = 0, adj = {};
+  ACCTS.forEach(function(k){ adj[k] = 0; });
+  function L(no, dA, cA, v, memo, grp){ lines.push({no:no, dA:dA, dr:v, cA:cA, cr:v, memo:memo, grp:grp}); }
+  tx.forEach(function(t, i){
+    var a = t.a, no = 'E' + (i + 1);
+    if (t.type === 'sale'){
+      var U = part(a, t.r, t.g), up = t.dir === 'up';
+      L(no, '매출', '매출원가', a, (up ? 'S→P 상향' : 'P→S 하향') + ' 내부매출 상계', true);
+      adj['매출'] -= a; adj['매출원가'] -= a;
+      if (U > 0){
+        L('', '매출원가', '재고자산', U, '기말재고 미실현이익');
+        adj['매출원가'] += U; adj['재고자산'] -= U;
+        if (up){
+          var m = part(U, nci); upU += U; upN += m;
+          if (m > 0){ L('', '비지배지분', '비지배지분순이익', m, '상향 미실현이익 중 비지배 몫'); nciAdj -= m; }
+        } else downU += U;
+      }
+    } else if (t.type === 'ar'){
+      L(no, '매입채무', '매출채권', a, '내부 채권·채무 상계', true);
+      adj['매출채권'] -= a; adj['매입채무'] -= a;
+    } else {
+      var dp = part(a, own.v), dn = a - dp;
+      L(no, '배당금수익', '이익잉여금', dp, 'S 배당 중 P 수령분', true);
+      adj['배당금수익'] -= dp;
+      if (dn > 0){ L('', '비지배지분', '이익잉여금', dn, 'S 배당 중 비지배 몫'); nciAdj -= dn; }
+    }
+  });
+  var dr = 0, cr = 0; lines.forEach(function(l){ dr += l.dr; cr += l.cr; });
+  var bal = ACCTS.map(function(k, i){ return {acct:k, simple:sim[i], adj:adj[k], cons:sim[i] + adj[k]}; });
+  var niN = part(ni.v, nci);
+  return {err:err, bad:0, lines:lines, dr:dr, cr:cr, ok:dr === cr, bal:bal, over:bal.filter(function(b){ return b.cons < 0; }),
+    upU:upU, downU:downU, subNI:ni.v, nciPct:nci / 100, niN:niN, upN:upN, nciNI:niN - upN, nciAdj:nciAdj, own:own.v};
+}
+function fmt(x){ var s = (Math.abs(x) / 100).toLocaleString('ko-KR', {maximumFractionDigits:2}); return x < 0 ? '(' + s + ')' : s; }
+
+(function(){
+  var state;
+  var $ = function(id){ return document.getElementById(id); };
+  var TYPES = [['sale','매출·매입'],['ar','채권·채무'],['div','배당']];
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function field(id, label, wide, attr){
+    return '<div class="' + (wide ? 'w' : '') + '"><label for="' + id + '">' + label + '</label><input type="text" class="amt" inputmode="decimal" id="' + id + '" ' + attr + ' aria-describedby="e-' + id + '"><p class="err" id="e-' + id + '"></p></div>';
+  }
+  function drawForm(){
+    $('own').value = state.own; $('sni').value = state.subNI;
+    $('sims').innerHTML = ACCTS.map(function(k, i){ return field('sim-' + i, k, false, 'data-s="' + i + '"'); }).join('');
+    ACCTS.forEach(function(k, i){ $('sim-' + i).value = state.simple[k]; });
+    $('txs').innerHTML = state.txs.map(function(t, i){
+      var h = '<div class="tx" data-i="' + i + '"><div class="tx-h"><b>E' + (i + 1) + '</b><select data-f="type" id="type-' + i + '" aria-label="E' + (i + 1) + ' 거래 유형">' +
+        TYPES.map(function(o){ return '<option value="' + o[0] + '"' + (t.type === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+        '</select><button type="button" data-del="' + i + '" aria-label="E' + (i + 1) + ' 삭제">삭제</button></div><div class="tx-g">';
+      if (t.type === 'sale'){
+        h += '<div class="w"><label for="dir-' + i + '">방향</label><select data-f="dir" id="dir-' + i + '"><option value="down"' + (t.dir === 'down' ? ' selected' : '') + '>P→S 하향</option><option value="up"' + (t.dir === 'up' ? ' selected' : '') + '>S→P 상향</option></select></div>' +
+          field('amt-' + i, '거래금액', true, 'data-f="amt"') + field('remain-' + i, '기말 재고 잔존율 (%)', false, 'data-f="remain"') + field('margin-' + i, '매출총이익률 (%)', false, 'data-f="margin"');
+      } else if (t.type === 'ar') h += field('amt-' + i, '기말 채권·채무 잔액', true, 'data-f="amt"');
+      else h += field('amt-' + i, 'S 배당 선언 총액', true, 'data-f="amt"') + '<p class="hint w">P 수령분은 지분율로 나뉩니다</p>';
+      return h + '</div></div>';
+    }).join('');
+    state.txs.forEach(function(t, i){ ['amt','remain','margin'].forEach(function(k){ var e = document.getElementById(k + '-' + i); if (e) e.value = t[k]; }); });
+  }
+  function render(){
+    var R = compute(state);
+    document.querySelectorAll('aside input').forEach(function(e){
+      var m = R.err[e.id] || ''; e.setAttribute('aria-invalid', m ? 'true' : 'false'); $('e-' + e.id).textContent = m;
+    });
+    if (R.bad){
+      $('seal').textContent = '입력 확인'; $('seal').className = 'seal off';
+      ['dr','cr','fdr','fcr'].forEach(function(k){ $(k).textContent = '—'; });
+      $('diff').textContent = '잘못된 입력 ' + R.bad + '칸을 고치면 분개와 연결 잔액을 만듭니다.';
+      $('jbody').innerHTML = '<tr><td colspan="6">입력을 고칠 때까지 분개를 만들지 않습니다</td></tr>';
+      $('bbody').innerHTML = '<tr><td colspan="4">—</td></tr>'; $('nci').innerHTML = '<dt>비지배지분순이익</dt><dd>—</dd>'; $('warn').textContent = '';
+      return;
+    }
+    $('seal').textContent = R.ok ? '차대 일치' : '차대 불일치';
+    $('seal').className = 'seal' + (R.ok ? '' : ' off');
+    $('dr').textContent = fmt(R.dr); $('cr').textContent = fmt(R.cr);
+    $('fdr').textContent = fmt(R.dr); $('fcr').textContent = fmt(R.cr);
+    $('diff').textContent = '분개 ' + R.lines.length + '줄 · 차액 ' + fmt(R.dr - R.cr);
+    var w = [];
+    if (R.over.length) w.push('제거액이 단순합산보다 큰 계정: ' + R.over.map(function(b){ return b.acct; }).join(', ') + '. 단순합산 잔액이나 거래금액을 확인하십시오.');
+    if (R.own <= 5000) w.push('지분율이 50% 이하입니다. 지배력이 있는지 따로 판단한 뒤 쓰십시오.');
+    $('warn').textContent = w.join(' ');
+    $('jbody').innerHTML = R.lines.map(function(l){
+      return '<tr' + (l.grp ? ' class="grp"' : '') + '><td class="no">' + l.no + '</td><td class="acct">' + l.dA + '</td><td class="n">' + fmt(l.dr) + '</td><td class="acct cr">' + l.cA + '</td><td class="n">' + fmt(l.cr) + '</td><td class="memo">' + l.memo + '</td></tr>'; }).join('') || '<tr><td colspan="6">거래 행을 추가하면 분개가 생깁니다</td></tr>';
+    $('bbody').innerHTML = R.bal.map(function(b){ return '<tr><td class="acct">' + b.acct + '</td><td class="n">' + fmt(b.simple) + '</td><td class="n' + (b.adj < 0 ? ' neg' : '') + '">' + fmt(b.adj) + '</td><td class="n' + (b.cons < 0 ? ' neg' : '') + '">' + fmt(b.cons) + '</td></tr>'; }).join('');
+    $('nci').innerHTML = '<dt>비지배지분율</dt><dd>' + R.nciPct + '%</dd>' +
+      '<dt>S 당기순이익</dt><dd>' + fmt(R.subNI) + '</dd>' +
+      '<dt>그중 비지배 몫</dt><dd>' + fmt(R.niN) + '</dd>' +
+      '<dt>상향 미실현이익 ' + fmt(R.upU) + ' 중 비지배 몫</dt><dd class="neg">' + fmt(-R.upN) + '</dd>' +
+      '<dd class="line"></dd>' +
+      '<dt>비지배지분순이익</dt><dd class="big">' + fmt(R.nciNI) + '</dd>' +
+      '<dt>분개상 비지배지분 증감</dt><dd>' + fmt(R.nciAdj) + '</dd>';
+  }
+  function load(){ state = clone(SAMPLE); drawForm(); render(); }
+  $('own').addEventListener('input', function(e){ state.own = e.target.value; render(); });
+  $('sni').addEventListener('input', function(e){ state.subNI = e.target.value; render(); });
+  $('sims').addEventListener('input', function(e){ var i = e.target.getAttribute('data-s'); if (i === null) return; state.simple[ACCTS[+i]] = e.target.value; render(); });
+  $('txs').addEventListener('input', function(e){
+    var f = e.target.getAttribute('data-f'); if (!f) return;
+    var i = +e.target.closest('.tx').getAttribute('data-i'), t = state.txs[i];
+    if (t[f] === e.target.value) return;
+    t[f] = e.target.value;
+    if (f === 'type'){ if (t.type === 'sale'){ t.remain = t.remain || '0'; t.margin = t.margin || '0'; } drawForm(); $('type-' + i).focus(); }
+    render();
+  });
+  $('txs').addEventListener('click', function(e){ var d = e.target.getAttribute('data-del'); if (d !== null){ state.txs.splice(+d, 1); drawForm(); render(); $('add').focus(); } });
+  $('add').addEventListener('click', function(){ state.txs.push({type:'sale', dir:'down', amt:'300', remain:'50', margin:'20'}); drawForm(); render(); });
+  $('reset').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

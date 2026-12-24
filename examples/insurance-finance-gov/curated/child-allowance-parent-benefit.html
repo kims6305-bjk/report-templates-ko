@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아동수당·부모급여 수급 동향 대시보드 (가상 데이터)</title>
+<style>
+:root{--ground:#F2F0EB;--ink:#26231D;--muted:#5F5A4F;--line:#D3CEC2;--step:#CDC7B9;--faint:#E7E3DA;--accent:#7A5A0C;--on-accent:#FBFAF7}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+h1,h2,p,dl,dd,table{margin:0}
+h1{font-size:17px;font-weight:600;line-height:1.4}
+h2{font-size:18px;font-weight:600;line-height:1.4}
+.n{white-space:nowrap}
+.sub{color:var(--muted);font-size:14px}
+header{padding:24px 0 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.controls{display:flex;flex-wrap:wrap;gap:16px 32px;padding:0 0 20px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend,.lab{display:block;padding:0;margin:0 0 4px;font-size:13px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap}
+.seg button{margin-left:-1px}
+.seg button:first-child{margin-left:0}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:var(--ground);border:1px solid var(--muted);border-radius:0;min-height:40px;padding:0 12px;cursor:pointer;white-space:nowrap}
+button:hover,select:hover{background:var(--faint)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-accent);position:relative}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;position:relative;z-index:1}
+.state{position:sticky;top:0;z-index:5;background:var(--ground);border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.state .wrap{display:flex;flex-wrap:wrap;gap:0 16px;padding-top:9px;padding-bottom:9px;font-size:14px;align-items:baseline}
+.state strong{font-weight:600;font-size:16px}
+.state span{white-space:nowrap}
+.lead{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px 56px;padding:32px 0 36px;align-items:end}
+.big{font-size:clamp(46px,9.2vw,104px);font-weight:600;line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.big small{font-size:.28em;font-weight:400;letter-spacing:0;margin-left:.15em}
+.why{margin-top:12px;max-width:44em}
+dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:10px 0;border-top:1px solid var(--line)}
+dt{font-size:14px;color:var(--muted)}
+dd{text-align:right;font-size:18px;font-weight:600;white-space:nowrap}
+dd+dd{grid-column:1/-1;font-size:13px;font-weight:400;color:var(--muted)}
+section{border-top:1px solid var(--ink);padding:20px 0 36px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:end;margin-bottom:16px}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-size:13px;fill:var(--ink)}
+svg .m{fill:var(--muted);font-size:12px}
+svg .b{font-weight:600}
+svg .w{fill:var(--on-accent)}
+svg [role=button]{cursor:pointer}
+svg [role=button]:focus-visible{outline:none}
+svg [role=button]:focus-visible .hit{stroke:var(--accent);stroke-width:3}
+svg [role=button]:hover .hit{stroke:var(--muted);stroke-width:1}
+.hit{fill:transparent}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;font-size:14px;color:var(--muted)}
+.key i{display:inline-block;width:14px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--step);border-top:2px solid var(--ink)}
+.key i.p{background:var(--accent);border:0}
+.key i.o{background:none;border:1px solid var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 48px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 0 8px 14px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-size:13px;color:var(--muted);border-bottom:1px solid var(--ink);vertical-align:bottom}
+thead th[aria-sort]{color:var(--ink);font-weight:600}
+tfoot th,tfoot td{border-top:1px solid var(--ink);border-bottom:0;font-weight:600}
+#rt td,#rt tbody th{padding-top:0;padding-bottom:0;height:41px}
+#rt tbody th button{border:0;background:none;padding:0 8px 0 0;min-width:44px;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+tr.on td,tr.on th{background:var(--faint);font-weight:600}
+#rt tr.on th button{font-weight:600;text-decoration-color:var(--accent);color:var(--ink)}
+#yt{margin-top:16px}
+.dv{display:inline-block;position:relative;width:96px;height:12px;margin-right:10px;vertical-align:-1px;border-left:0}
+.dv::before{content:"";position:absolute;left:50%;top:-6px;height:24px;border-left:1px solid var(--muted)}
+.dv i{position:absolute;top:0;height:12px;background:var(--muted)}
+tr.on .dv i{background:var(--accent)}
+.sort{display:flex;gap:8px;align-items:end}
+.note{margin-top:12px;font-size:14px;color:var(--muted)}
+details{border-top:1px solid var(--ink);padding:8px 0 48px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+summary::before{content:"+";width:20px;font-weight:400}
+details[open] summary::before{content:"−"}
+details li{margin:4px 0}
+details ul{margin:16px 0 0;padding-left:20px}
+a{color:var(--accent);white-space:nowrap;display:inline-block;padding:9px 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+ .wrap{padding:0 16px}
+ .controls{gap:12px 20px}
+ .lead{grid-template-columns:minmax(0,1fr);padding:24px 0 28px}
+ .big{font-size:clamp(40px,14.4vw,84px)}
+ .dv{display:none}
+ th,td{padding-left:10px}
+}
+@media(max-width:420px){#ages button{padding:0 9px;font-size:13px}#ages small{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.fake{margin:0 0 16px;padding:10px 14px;border:2px solid #7A5A0C;background:#FBFAF7;color:#26231D;font-size:14px;line-height:1.5}
+.fake b{display:inline-block;margin-right:8px;font-size:16px}
+.dataerr{margin:12px 0;padding:10px 14px;border:2px solid #9b2c1f;color:#9b2c1f;font-size:14px}
+[hidden]{display:none!important}
+.fake{margin:16px 0 0}
+.scroll{position:relative}
+details li{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake" role="note"><b>가상 데이터</b>인원과 지역 이름은 모두 지어낸 값입니다. 실제 통계가 아닙니다. 지급 단가만 제도에서 옮겼습니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<header><h1>아동수당·부모급여 수급 동향</h1><p class="sub">연도·지역·연령별 인원과 지급액</p></header>
+<div class="controls">
+ <fieldset><legend>연도</legend><div class="seg" id="years"></div></fieldset>
+ <div><label class="lab" for="region">지역</label><select id="region"></select></div>
+ <fieldset><legend>연령 구간</legend><div class="seg" id="ages"></div></fieldset>
+ <fieldset><legend>그래프 지표</legend><div class="seg" id="metrics"></div></fieldset>
+</div>
+</div>
+<div class="state" id="state" role="status" aria-label="지금 보는 조건"><div class="wrap"><strong class="n" id="sWhere"></strong><span id="sAge"></span><span id="sMetric"></span><span id="sSort"></span></div></div>
+<main class="wrap">
+<div class="lead">
+ <div><p id="bigLab"></p><p class="big" id="big"></p><p class="why" id="why"></p></div>
+ <dl>
+  <div><dt id="payLab">연간 지급액(보육료 포함)</dt><dd id="pay"></dd><dd id="payD"></dd></div>
+  <div><dt>1인당 월 지급액(보육료 포함)</dt><dd id="per"></dd><dd id="perD"></dd></div>
+  <div><dt>두 급여를 함께 받는 아동</dt><dd id="both"></dd><dd id="bothD"></dd></div>
+ </dl>
+</div>
+<section aria-labelledby="h1a">
+ <div class="head"><div><h2 id="h1a"></h2><p class="sub" id="stairSub"></p></div></div>
+ <div id="stair"></div>
+ <div class="key" id="key"></div>
+</section>
+<div class="two">
+<section aria-labelledby="h2a">
+ <div class="head"><div><h2 id="h2a"></h2><p class="sub" id="trendSub"></p></div></div>
+ <div id="trend"></div>
+ <div class="scroll" tabindex="0" role="region" aria-label="연도별 수치 표"><table id="yt"><caption class="vh">연도별 급여별 수치</caption><thead><tr id="ytH"></tr></thead><tbody id="ytB"></tbody></table></div>
+</section>
+<section aria-labelledby="h3a">
+ <div class="head"><h2 id="h3a">지역별 1인당 월 지급액</h2>
+  <div class="sort"><div><label class="lab" for="sort">정렬 기준</label><select id="sort"><option value="per">1인당 지급액</option><option value="n">수급 아동</option><option value="won">연간 지급액</option><option value="name">지역명</option></select></div><button type="button" id="dir"></button></div></div>
+ <div class="scroll" tabindex="0" role="region" aria-label="지역 비교 표"><table id="rt"><caption class="vh">지역별 비교</caption><thead><tr><th scope="col" data-k="name">지역</th><th scope="col" data-k="per">1인당(원)</th><th scope="col">차이(원)</th><th scope="col" data-k="n">아동(명)</th><th scope="col" data-k="won">연간(억)</th></tr></thead><tbody id="rtB"></tbody><tfoot id="rtF"></tfoot></table></div>
+ <p class="note">차이는 전국 1인당 금액과 견준 값입니다. 지역 이름을 누르면 위 숫자와 그래프가 그 지역으로 바뀝니다. <span id="sumNote"></span></p>
+</section>
+</div>
+<details open><summary>적용한 지급 기준과 집계 방법</summary>
+ <div class="scroll" tabindex="0" role="region" aria-label="지급 기준 표"><table><caption class="vh">연도별 월 지급 단가</caption><thead><tr><th scope="col">연도</th><th scope="col">부모급여 0세</th><th scope="col">부모급여 1세</th><th scope="col">아동수당 연령</th><th scope="col">아동수당 월액</th></tr></thead><tbody id="rate"></tbody></table></div>
+ <ul>
+ <li><b>2026-12-24 기준, 신고 전 원문 확인.</b> <span id="ruleNow"></span> 바뀐 연령과 금액은 그해 <span class="n">1월분</span>부터 12개월 모두 적용한 것으로 봅니다. 2026년 확대분은 1월분부터 소급되며 실제 지급은 4월부터였습니다.</li>
+ <li id="next">2027년부터 아동수당은 10세 미만(0~9세)으로 넓어집니다. 이미 공포된 법률 제21489호 부칙 제2조에 따른 것이고, 이후 2028년 11세, 2029년 12세, 2030년 13세 미만이 됩니다. 부모급여와 아동수당을 개편하는 다른 개정안은 2026-12-24 보도 기준 본회의 의결 전이라 넣지 않았습니다. 2027년 값을 넣기 전에 다시 확인하세요.</li>
+ <li>인구감소지역에서만, 지역사랑상품권으로 지급할 때 월 1만 원 상당을 더 줍니다. 조례를 거쳐 시행해 지역마다 다를 수 있고 1월분 소급 대상에서도 확인되지 않아 넣지 않았습니다. 수도권이라도 인구감소지역이면 추가 지급 대상이므로 실제 값을 넣을 때는 대상지역 고시를 확인해 그 인원을 따로 적어야 합니다.</li>
+ <li>수급 아동은 한 해의 월평균 인원이고, 두 급여를 함께 받아도 한 명으로 셉니다. 연간 지급액은 월평균 인원 × 월 단가 × 12입니다.</li>
+ <li>부모급여는 어린이집을 이용하는 아동의 보육료 바우처까지 넣은 전액 기준이라 현금으로 받는 돈이 아닙니다. 어린이집을 이용하면 보육료를 뺀 차액만 현금으로 줍니다. 2026년 1세는 보육료(월 51만 5천 원)가 부모급여(월 50만 원)보다 커서 차액이 없고, 실제 지원액은 이 화면의 값보다 큽니다.</li>
+ <li>연령은 만 나이입니다. 전입·전출은 따로 나누지 않습니다.</li>
+ </ul>
+ <p class="note">실데이터를 넣을 때 참고할 기관: 보건복지부, 복지로</p>
+</details>
+</main>
+<script>
+/*
+ DATA만 바꾸면 숫자, 표, 그래프, 설명 문장이 모두 따라옵니다. 지금 인원은 전부 지어낸 가상 값입니다.
+ regions  지역 이름. capital 그중 수도권(비수도권 추가분을 받지 않는 지역)
+ rates    연도별 지급 기준. 단위 원/월
+          parent 부모급여 [0세, 1세], base 아동수당 기본액, maxAge 아동수당 마지막 연령(만 나이)
+          ext    그해에만 한 살 더 받는 출생연도가 있을 때 { age: maxAge + 1, born: 출생연도 }. 없으면 생략
+          add    아동수당 추가분 [비수도권, 인구감소 우대지역, 인구감소 특별지역]
+ records  연도 × 지역마다 한 줄. 단위 명(월평균 인원)
+          allow  만 0세부터 가장 넓은 해의 마지막 연령까지 아동수당 수급 아동(지금은 0~9세 10칸). 지급 대상이 아닌 연령은 null
+          parent 부모급여 수급 아동 [0세, 1세]. 아동수당도 함께 받으므로 allow보다 클 수 없습니다.
+          pref, spec  allow 가운데 인구감소 우대지역·특별지역에 사는 아동 (없으면 생략). 수도권 지역에도 넣을 수 있습니다.
+*/
+const DATA = {
+  regions: ["가람", "나래", "다솜", "라온", "마루", "바론", "새솔", "아라", "자람", "차오", "카온", "타래", "파랑", "하늘", "그린", "누리", "도담"],
+  capital: ["가람", "나래", "다솜"],
+  rates: {
+    2023: { parent: [700000, 350000], base: 100000, maxAge: 7, add: [0, 0, 0] },
+    2024: { parent: [1000000, 500000], base: 100000, maxAge: 7, add: [0, 0, 0] },
+    2025: { parent: [1000000, 500000], base: 100000, maxAge: 7, add: [0, 0, 0] },
+    2026: { parent: [1000000, 500000], base: 100000, maxAge: 8, ext: { age: 9, born: 2017 }, add: [5000, 10000, 20000] }
+  },
+  records: [
+    { y: 2023, r: "가람", allow: [6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, null, null], parent: [5900, 6400] },
+    { y: 2023, r: "나래", allow: [4800, 5200, 5600, 6000, 6400, 6800, 7200, 7600, null, null], parent: [4700, 5100] },
+    { y: 2023, r: "다솜", allow: [3600, 3900, 4200, 4500, 4800, 5100, 5400, 5700, null, null], parent: [3500, 3800] },
+    { y: 2023, r: "라온", allow: [3600, 3900, 4200, 4500, 4800, 5100, 5400, 5700, null, null], parent: [3500, 3800] },
+    { y: 2023, r: "마루", allow: [2400, 2600, 2800, 3000, 3200, 3400, 3600, 3800, null, null], parent: [2300, 2500] },
+    { y: 2023, r: "바론", allow: [2400, 2600, 2800, 3000, 3200, 3400, 3600, 3800, null, null], parent: [2300, 2500] },
+    { y: 2023, r: "새솔", allow: [1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, null, null], parent: [1100, 1200] },
+    { y: 2023, r: "아라", allow: [1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, null, null], parent: [1100, 1200] },
+    { y: 2023, r: "자람", allow: [2400, 2600, 2800, 3000, 3200, 3400, 3600, 3800, null, null], parent: [2300, 2500] },
+    { y: 2023, r: "차오", allow: [1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, null, null], parent: [1100, 1200] },
+    { y: 2023, r: "카온", allow: [1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, null, null], parent: [1100, 1200] },
+    { y: 2023, r: "타래", allow: [1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, null, null], parent: [1100, 1200] },
+    { y: 2023, r: "파랑", allow: [2400, 2600, 2800, 3000, 3200, 3400, 3600, 3800, null, null], parent: [2300, 2500] },
+    { y: 2023, r: "하늘", allow: [2400, 2600, 2800, 3000, 3200, 3400, 3600, 3800, null, null], parent: [2300, 2500] },
+    { y: 2023, r: "그린", allow: [1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, null, null], parent: [1100, 1200] },
+    { y: 2023, r: "누리", allow: [1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, null, null], parent: [1100, 1200] },
+    { y: 2023, r: "도담", allow: [1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, null, null], parent: [1100, 1200] },
+    { y: 2024, r: "가람", allow: [6000, 6000, 6500, 7000, 7500, 8000, 8500, 9000, null, null], parent: [5900, 5900] },
+    { y: 2024, r: "나래", allow: [4800, 4800, 5200, 5600, 6000, 6400, 6800, 7200, null, null], parent: [4700, 4700] },
+    { y: 2024, r: "다솜", allow: [3600, 3600, 3900, 4200, 4500, 4800, 5100, 5400, null, null], parent: [3500, 3500] },
+    { y: 2024, r: "라온", allow: [3600, 3600, 3900, 4200, 4500, 4800, 5100, 5400, null, null], parent: [3500, 3500] },
+    { y: 2024, r: "마루", allow: [2400, 2400, 2600, 2800, 3000, 3200, 3400, 3600, null, null], parent: [2300, 2300] },
+    { y: 2024, r: "바론", allow: [2400, 2400, 2600, 2800, 3000, 3200, 3400, 3600, null, null], parent: [2300, 2300] },
+    { y: 2024, r: "새솔", allow: [1200, 1200, 1300, 1400, 1500, 1600, 1700, 1800, null, null], parent: [1100, 1100] },
+    { y: 2024, r: "아라", allow: [1200, 1200, 1300, 1400, 1500, 1600, 1700, 1800, null, null], parent: [1100, 1100] },
+    { y: 2024, r: "자람", allow: [2400, 2400, 2600, 2800, 3000, 3200, 3400, 3600, null, null], parent: [2300, 2300] },
+    { y: 2024, r: "차오", allow: [1200, 1200, 1300, 1400, 1500, 1600, 1700, 1800, null, null], parent: [1100, 1100] },
+    { y: 2024, r: "카온", allow: [1200, 1200, 1300, 1400, 1500, 1600, 1700, 1800, null, null], parent: [1100, 1100] },
+    { y: 2024, r: "타래", allow: [1200, 1200, 1300, 1400, 1500, 1600, 1700, 1800, null, null], parent: [1100, 1100] },
+    { y: 2024, r: "파랑", allow: [2400, 2400, 2600, 2800, 3000, 3200, 3400, 3600, null, null], parent: [2300, 2300] },
+    { y: 2024, r: "하늘", allow: [2400, 2400, 2600, 2800, 3000, 3200, 3400, 3600, null, null], parent: [2300, 2300] },
+    { y: 2024, r: "그린", allow: [1200, 1200, 1300, 1400, 1500, 1600, 1700, 1800, null, null], parent: [1100, 1100] },
+    { y: 2024, r: "누리", allow: [1200, 1200, 1300, 1400, 1500, 1600, 1700, 1800, null, null], parent: [1100, 1100] },
+    { y: 2024, r: "도담", allow: [1200, 1200, 1300, 1400, 1500, 1600, 1700, 1800, null, null], parent: [1100, 1100] },
+    { y: 2025, r: "가람", allow: [6500, 6000, 6000, 6500, 7000, 7500, 8000, 8500, null, null], parent: [6400, 5900] },
+    { y: 2025, r: "나래", allow: [5200, 4800, 4800, 5200, 5600, 6000, 6400, 6800, null, null], parent: [5100, 4700] },
+    { y: 2025, r: "다솜", allow: [3900, 3600, 3600, 3900, 4200, 4500, 4800, 5100, null, null], parent: [3800, 3500] },
+    { y: 2025, r: "라온", allow: [3900, 3600, 3600, 3900, 4200, 4500, 4800, 5100, null, null], parent: [3800, 3500] },
+    { y: 2025, r: "마루", allow: [2600, 2400, 2400, 2600, 2800, 3000, 3200, 3400, null, null], parent: [2500, 2300] },
+    { y: 2025, r: "바론", allow: [2600, 2400, 2400, 2600, 2800, 3000, 3200, 3400, null, null], parent: [2500, 2300] },
+    { y: 2025, r: "새솔", allow: [1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, null, null], parent: [1200, 1100] },
+    { y: 2025, r: "아라", allow: [1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, null, null], parent: [1200, 1100] },
+    { y: 2025, r: "자람", allow: [2600, 2400, 2400, 2600, 2800, 3000, 3200, 3400, null, null], parent: [2500, 2300] },
+    { y: 2025, r: "차오", allow: [1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, null, null], parent: [1200, 1100] },
+    { y: 2025, r: "카온", allow: [1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, null, null], parent: [1200, 1100] },
+    { y: 2025, r: "타래", allow: [1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, null, null], parent: [1200, 1100] },
+    { y: 2025, r: "파랑", allow: [2600, 2400, 2400, 2600, 2800, 3000, 3200, 3400, null, null], parent: [2500, 2300] },
+    { y: 2025, r: "하늘", allow: [2600, 2400, 2400, 2600, 2800, 3000, 3200, 3400, null, null], parent: [2500, 2300] },
+    { y: 2025, r: "그린", allow: [1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, null, null], parent: [1200, 1100] },
+    { y: 2025, r: "누리", allow: [1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, null, null], parent: [1200, 1100] },
+    { y: 2025, r: "도담", allow: [1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, null, null], parent: [1200, 1100] },
+    { y: 2026, r: "가람", allow: [7000, 6500, 6000, 6000, 6500, 7000, 7500, 8000, 8500, 4500], parent: [6900, 6400] },
+    { y: 2026, r: "나래", allow: [5600, 5200, 4800, 4800, 5200, 5600, 6000, 6400, 6800, 3600], parent: [5500, 5100] },
+    { y: 2026, r: "다솜", allow: [4200, 3900, 3600, 3600, 3900, 4200, 4500, 4800, 5100, 2700], parent: [4100, 3800] },
+    { y: 2026, r: "라온", allow: [4200, 3900, 3600, 3600, 3900, 4200, 4500, 4800, 5100, 2700], parent: [4100, 3800] },
+    { y: 2026, r: "마루", allow: [2800, 2600, 2400, 2400, 2600, 2800, 3000, 3200, 3400, 1800], parent: [2700, 2500] },
+    { y: 2026, r: "바론", allow: [2800, 2600, 2400, 2400, 2600, 2800, 3000, 3200, 3400, 1800], parent: [2700, 2500] },
+    { y: 2026, r: "새솔", allow: [1400, 1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, 900], parent: [1300, 1200] },
+    { y: 2026, r: "아라", allow: [1400, 1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, 900], parent: [1300, 1200] },
+    { y: 2026, r: "자람", allow: [2800, 2600, 2400, 2400, 2600, 2800, 3000, 3200, 3400, 1800], parent: [2700, 2500] },
+    { y: 2026, r: "차오", allow: [1400, 1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, 900], parent: [1300, 1200], pref: [140, 130, 120, 120, 130, 140, 150, 160, 170, 90], spec: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { y: 2026, r: "카온", allow: [1400, 1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, 900], parent: [1300, 1200], pref: [140, 130, 120, 120, 130, 140, 150, 160, 170, 90], spec: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { y: 2026, r: "타래", allow: [1400, 1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, 900], parent: [1300, 1200], pref: [140, 130, 120, 120, 130, 140, 150, 160, 170, 90], spec: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { y: 2026, r: "파랑", allow: [2800, 2600, 2400, 2400, 2600, 2800, 3000, 3200, 3400, 1800], parent: [2700, 2500], pref: [280, 260, 240, 240, 260, 280, 300, 320, 340, 180], spec: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { y: 2026, r: "하늘", allow: [2800, 2600, 2400, 2400, 2600, 2800, 3000, 3200, 3400, 1800], parent: [2700, 2500], pref: [280, 260, 240, 240, 260, 280, 300, 320, 340, 180], spec: [280, 260, 240, 240, 260, 280, 300, 320, 340, 180] },
+    { y: 2026, r: "그린", allow: [1400, 1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, 900], parent: [1300, 1200], pref: [140, 130, 120, 120, 130, 140, 150, 160, 170, 90], spec: [140, 130, 120, 120, 130, 140, 150, 160, 170, 90] },
+    { y: 2026, r: "누리", allow: [1400, 1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, 900], parent: [1300, 1200], pref: [140, 130, 120, 120, 130, 140, 150, 160, 170, 90], spec: [140, 130, 120, 120, 130, 140, 150, 160, 170, 90] },
+    { y: 2026, r: "도담", allow: [1400, 1300, 1200, 1200, 1300, 1400, 1500, 1600, 1700, 900], parent: [1300, 1200], pref: [140, 130, 120, 120, 130, 140, 150, 160, 170, 90], spec: [140, 130, 120, 120, 130, 140, 150, 160, 170, 90] }
+  ]
+};
+
+(function(){
+'use strict';
+var D=DATA,YEARS=Object.keys(D.rates).map(Number);
+/* LAST 그해 마지막 지급 연령(예외 포함), TOP 모든 해를 통틀어 가장 높은 연령 */
+var LAST=function(y){var r=D.rates[y];return r.ext?r.ext.age:r.maxAge},TOP=Math.max.apply(null,YEARS.map(LAST)),AGES=[];for(var g0=0;g0<=TOP;g0++)AGES.push(g0);
+var bad=(function(){
+ var e=[],ok=function(v){return typeof v==='number'&&v>=0&&v%1===0},seen={};
+ if(D.regions.indexOf('전국')>=0)e.push("지역 이름으로 '전국'은 쓸 수 없습니다");
+ YEARS.forEach(function(y){var r=D.rates[y];if(r.ext&&(r.ext.age!==r.maxAge+1||!ok(r.ext.born)))e.push(y+'년 ext가 잘못됐습니다(age는 maxAge + 1)')});
+ D.records.forEach(function(o){
+  var id=o.y+'년 '+o.r,rt=D.rates[o.y];
+  if(!rt||D.regions.indexOf(o.r)<0){e.push(id+'이 rates나 regions에 없습니다');return}
+  if(seen[id])e.push(id+' 줄이 두 번 나옵니다');seen[id]=1;
+  if(o.allow.length!==AGES.length||o.allow.some(function(v,i){return i<=LAST(o.y)?!ok(v):v!==null}))e.push(id+' allow가 지급 연령과 맞지 않습니다');
+  else if(o.parent.length!==2||o.parent.some(function(v,i){return !ok(v)||v>o.allow[i]}))e.push(id+' 부모급여 인원이 잘못됐거나 아동수당 인원보다 많습니다');
+  else for(var i=0;i<=LAST(o.y);i++){var u=o.pref?o.pref[i]:0,s=o.spec?o.spec[i]:0;if(!ok(u)||!ok(s)||u+s>o.allow[i]){e.push(id+' '+i+'세 우대·특별지역 인원이 잘못됐습니다');break}}
+ });
+ YEARS.forEach(function(y){D.regions.forEach(function(r){if(!seen[y+'년 '+r])e.push(y+'년 '+r+' 줄이 없습니다')})});
+ return e;
+})();
+if(bad.length){var box=document.getElementById('dataErr');box.hidden=false;box.textContent='DATA를 확인하세요. '+bad.slice(0,5).join(' / ')+(bad.length>5?' 외 '+(bad.length-5)+'건':'')+'. 고칠 때까지 그리지 않습니다.';return}
+var $=function(i){return document.getElementById(i)};
+var RANGES=[[0,TOP,'전체',''],[0,1,'0~1세',' 부모급여'],[2,4,'2~4세',''],[5,TOP,'5~'+TOP+'세','']];
+var S={y:YEARS[YEARS.length-1],r:'전국',a:0,b:TOP,m:'n',k:'per',desc:true};
+var IDX={};D.records.forEach(function(o){IDX[o.y+o.r]=o});
+
+/* 집계: 지역·연도·연령 구간 → 인원과 원. 대상 연령이 하나도 없으면 null */
+function agg(y,r,a,b){
+ var rt=D.rates[y],rs=r==='전국'?D.regions:[r],hi=Math.min(b,LAST(y));
+ if(a>hi)return null;
+ var t={n:0,p:0,aw:0,pw:0};
+ rs.forEach(function(g){var o=IDX[y+g],cap=D.capital.indexOf(g)>=0;
+  for(var i=a;i<=hi;i++){var n=o.allow[i],u=o.pref?o.pref[i]:0,s=o.spec?o.spec[i]:0;
+   t.n+=n;t.aw+=n*rt.base;
+   t.aw+=(cap?0:(n-u-s)*rt.add[0])+u*rt.add[1]+s*rt.add[2];
+   if(i<rt.parent.length){t.p+=o.parent[i];t.pw+=o.parent[i]*rt.parent[i]}}});
+ t.aw*=12;t.pw*=12;t.won=t.aw+t.pw;t.per=t.n?t.won/12/t.n:null;return t}
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var c=function(v){return Math.round(v).toLocaleString('ko-KR')};
+function sg(v){v=Math.round(v);return v>0?'+'+c(v):v<0?'−'+c(-v):'0'}
+function eok(v){v=Math.round(v/1e8);var j=Math.floor(v/1e4),e=v%1e4;return j?j+'조'+(e?' '+c(e)+'억':'')+' 원':c(v)+'억 원'}
+/* 화면에 보이는 (억 원으로 반올림한) 두 값의 차 */
+function dEok(a,b){var r=Math.round(a/1e8)-Math.round(b/1e8);return r===0?'변동 없음':(r>0?'+':'−')+eok(Math.abs(r)*1e8)}
+function man(v){return v%1000===0?v/10000+'만 원':c(v)+'원'}
+function N(s){return '<span class="n">'+s+'</span>'}
+function unit(mx,m){
+ if(m==='n')return mx>=1e5?{d:1e4,f:1,u:'만 명'}:mx>=1e4?{d:1e4,f:2,u:'만 명'}:{d:1,f:0,u:'명'};
+ return mx>=1e12?{d:1e12,f:2,u:'조 원'}:{d:1e8,f:mx<1e10?1:0,u:'억 원'}}
+function fmt(v,u){return (v/u.d).toLocaleString('ko-KR',{minimumFractionDigits:u.f,maximumFractionDigits:u.f})}
+function ticks(mx){var p=Math.pow(10,Math.floor(Math.log10(mx/3))),q=mx/3/p,s=(q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*p,o=[],i=0;while(true){o.push(+(i*s).toPrecision(12));if(i*s>=mx)break;i++}return o}
+function ageTxt(a,b){return a===b?a+'세':a+'~'+b+'세'}
+function val(t){return t?(S.m==='n'?t.n:t.won):null}
+
+/* 조작 버튼: 한 번만 만들고 눌림 상태만 바꾼다 */
+function seg(id,items,on){$(id).innerHTML=items.map(function(x){return '<button type="button" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('');
+ $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(b){on(b.getAttribute('data-v'));draw()}})}
+function press(id,v){$(id).querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===String(v)))})}
+seg('years',YEARS.map(function(y){return[y,y]}),function(v){S.y=+v});
+seg('ages',RANGES.map(function(r){return[r[0]+'-'+r[1],r[2]+(r[3]?'<small>'+r[3]+'</small>':'')]}),function(v){v=v.split('-');S.a=+v[0];S.b=+v[1]});
+seg('metrics',[['n','수급 아동'],['won','지급액']],function(v){S.m=v});
+$('region').innerHTML=['전국'].concat(D.regions).map(function(r){return '<option value="'+esc(r)+'">'+esc(r)+'</option>'}).join('');
+$('region').addEventListener('change',function(){S.r=this.value;draw()});
+$('sort').addEventListener('change',function(){S.k=this.value;S.desc=S.k!=='name';draw()});
+$('dir').addEventListener('click',function(){S.desc=!S.desc;draw()});
+$('rtB').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var r=b.getAttribute('data-r');S.r=S.r===r?'전국':r;draw();
+ var n=$('rtB').querySelector('button[data-r="'+r+'"]');if(n)n.focus()});
+function pick(e){var g=e.target.closest('[data-age]');if(!g)return;var i=+g.getAttribute('data-age');
+ if(S.a===i&&S.b===i){S.a=0;S.b=TOP}else{S.a=S.b=i}draw();var n=$('stair').querySelector('[data-age="'+i+'"]');if(n&&n.focus)n.focus()}
+$('stair').addEventListener('click',pick);
+$('stair').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+
+function dirTxt(){return S.k==='name'?(S.desc?'역순':'기본순'):(S.desc?'높은 순':'낮은 순')}
+
+function head(){
+ press('years',S.y);press('ages',S.a+'-'+S.b);press('metrics',S.m);
+ $('region').value=S.r;$('sort').value=S.k;$('dir').textContent=dirTxt();$('dir').setAttribute('aria-label','정렬 방향, 지금 '+dirTxt());
+ $('sWhere').textContent=S.y+'년 '+S.r;
+ var mx=LAST(S.y);$('sAge').textContent='만 '+ageTxt(S.a,S.b)+(S.b>mx?' ('+ageTxt(Math.max(S.a,mx+1),S.b)+'는 대상 아님)':'');
+ $('sMetric').textContent='그래프 '+(S.m==='n'?'수급 아동':'지급액');
+ $('sSort').textContent='표 '+{per:'1인당 지급액',n:'수급 아동',won:'연간 지급액',name:'지역명'}[S.k]+' '+dirTxt()}
+
+function kpi(){
+ var t=agg(S.y,S.r,S.a,S.b),q=D.rates[S.y-1]?agg(S.y-1,S.r,S.a,S.b):undefined;
+ $('bigLab').textContent='수급 아동, 월평균 · 중복 제외';
+ if(!t){$('big').textContent='—';
+  var from=YEARS.filter(function(y){return LAST(y)>=S.a})[0],fx=from&&D.rates[from].ext;
+  $('why').innerHTML=(!from?'':fx&&S.a===fx.age?N(ageTxt(S.a,S.b))+'는 '+N(from+'년')+'에 '+N(fx.born+'년생')+'만 예외로 받습니다. ':N(ageTxt(S.a,S.b))+'는 '+N(from+'년')+'부터 아동수당을 받습니다. ')+N(S.y+'년')+'에는 지급 대상이 아닙니다.';
+  ['pay','per','both'].forEach(function(i){$(i).textContent='—';$(i+'D').textContent=''});return}
+ $('big').innerHTML=c(t.n)+'<small>명</small>';
+ var w;
+ if(q===undefined)w=N((S.y-1)+'년')+' 자료가 없어 전년과 비교하지 않습니다.';
+ else if(q===null){var x=D.rates[S.y].ext;w=x&&S.a===x.age?N(x.born+'년생')+'만 예외로 받는 연령이라 전년 수치가 없습니다.':'올해 처음 지급 대상이 된 연령이라 전년 수치가 없습니다.'}
+ else{w=t.n===q.n?'전년과 같습니다.':'전년보다 '+N(c(Math.abs(t.n-q.n))+'명')+' '+(t.n>q.n?'많습니다.':'적습니다.');
+  var mx=LAST(S.y),om=LAST(S.y-1);
+  if(mx>om&&S.b>om&&S.a<=om){var add=agg(S.y,S.r,om+1,S.b).n;w+=' 새로 들어온 '+N(ageTxt(om+1,Math.min(S.b,mx)))+' '+N(c(add)+'명')+'을 빼면 '+(t.n-add===q.n?'전년과 같습니다.':'전년보다 '+N(c(Math.abs(t.n-add-q.n))+'명')+' '+(t.n-add>q.n?'많습니다.':'적습니다.'))}}
+ $('why').innerHTML=w;
+ $('pay').textContent=eok(t.won);$('payD').textContent=q?'전년 대비 '+dEok(t.won,q.won):'';
+ $('per').textContent=t.per===null?'—':c(t.per)+'원';
+ if(S.r==='전국')$('perD').textContent=q?'전년 대비 '+sg(Math.round(t.per)-Math.round(q.per))+'원':'';
+ else{var z=agg(S.y,'전국',S.a,S.b);var g=Math.round(t.per)-Math.round(z.per);$('perD').textContent='전국 '+c(z.per)+'원'+(g===0?'과 같음':'보다 '+c(Math.abs(g))+'원 '+(g>0?'많음':'적음'))}
+ if(S.a>1){$('both').textContent='—';$('bothD').textContent='부모급여는 0~1세만 받습니다'}
+ else{$('both').textContent=c(t.p)+'명';$('bothD').textContent=t.n?'수급 아동의 '+(t.p/t.n*100).toFixed(1)+'%':''}}
+
+function stair(){
+ var W=Math.max(280,$('stair').clientWidth||1096),small=W<600,rt=D.rates[S.y],cw=W/AGES.length,la=LAST(S.y),ex=rt.ext,top=96,H=small?232:270,base=top+H,un,mx=0,rows=AGES.map(function(i){var t=agg(S.y,S.r,i,i);if(t)mx=Math.max(mx,val(t));return t});
+ mx=mx||1;un=unit(mx,S.m);
+ var Y=function(v){return base-v/mx*(H-24)},o='',path='',inS=function(i){return i>=S.a&&i<=S.b};
+ var lo=rt.base,rec=IDX[S.y+S.r],has=function(k){return !!(rec&&rec[k]&&rec[k].some(function(v){return v>0}))},hi=rt.base+(S.r==='전국'||has('spec')?rt.add[2]:has('pref')?rt.add[1]:D.capital.indexOf(S.r)>=0?0:rt.add[0]),lo2=S.r!=='전국'&&D.capital.indexOf(S.r)<0?rt.base+rt.add[0]:lo;
+ var aTxt='아동수당 0~'+rt.maxAge+'세'+(ex?'('+ex.born+'년생은 '+ex.age+'세도)':'')+' · 월 '+(lo2===hi?man(hi):lo2/1e4+'만~'+man(hi));
+ /* 지급 구간 띠 두 줄: 겹치는 폭이 곧 중복 수급 연령 */
+ o+='<rect x="0" y="0" width="'+cw*2+'" height="26" style="fill:var(--accent)"/><text class="b" x="'+(cw*2+8)+'" y="18">부모급여 0~1세 · 월 '+rt.parent.map(function(v){return v/1e4+'만'}).join(', ')+' 원</text>';
+ o+='<rect x="0" y="28" width="'+cw*(la+1)+'" height="26" style="fill:var(--step)"/><text class="b" x="10" y="46">'+aTxt+'</text>';
+ o+='<line x1="'+cw*2+'" x2="'+cw*2+'" y1="54" y2="'+base+'" style="stroke:var(--accent)" stroke-dasharray="2 4"/>';
+ AGES.forEach(function(i){var t=rows[i],x=i*cw,mid=x+cw/2,on=inS(i),v=val(t),lab,g='';
+  if(!t){g+='<rect x="'+(x+1)+'" y="'+(base-40)+'" width="'+(cw-2)+'" height="40" fill="none" style="stroke:var(--muted)" stroke-dasharray="3 3"/><text class="m" x="'+mid+'" y="'+(base-48)+'" text-anchor="middle">—</text>';lab=i+'세, '+S.y+'년 지급 대상 아님'}
+  else{var y=Y(v),pv=S.m==='n'?t.p:t.pw,ph=pv/mx*(H-24);
+   g+='<rect data-bar="'+i+'" x="'+x+'" y="'+y+'" width="'+cw+'" height="'+(base-y)+'" style="fill:var('+(on?'--step':'--faint')+')"/>';
+   if(pv){var pad=S.m==='n'?cw*.24:0,py=S.m==='n'?base-ph:y,po=on?'fill:var(--accent)':'fill:var(--faint);stroke:var(--muted)';
+    g+='<rect data-parent="'+i+'" x="'+(x+pad)+'" y="'+py+'" width="'+(cw-pad*2)+'" height="'+ph+'" style="'+po+'"/>';
+    if(cw>84)g+='<text class="'+(on?'w':'m')+'" x="'+mid+'" y="'+(py+22)+'" text-anchor="middle">'+fmt(pv,un)+'</text>'}
+   g+='<text data-val="'+i+'" class="'+(on?'b':'m')+'" x="'+mid+'" y="'+(y-8)+'" text-anchor="middle"'+(cw<44?' style="font-size:12px"':'')+'>'+fmt(v,un)+'</text>';
+   if(D.rates[S.y-1]&&i>LAST(S.y-1))g+='<text class="m" x="'+mid+'" y="'+(y-24)+'" text-anchor="middle">'+(ex&&i===ex.age?'예외':'신규')+'</text>';
+   path+=(path?'V':'M'+x+' ')+y+'H'+(x+cw);
+   lab=i+'세'+(ex&&i===ex.age?'('+ex.born+'년생만)':'')+', 수급 아동 '+c(t.n)+'명, 부모급여 '+(t.p?c(t.p)+'명':'없음')+', 연간 '+eok(t.won)}
+  g+='<text class="'+(on?'b':'m')+'" x="'+mid+'" y="'+(base+20)+'" text-anchor="middle">'+i+'세</text>';
+  o+='<g role="button" tabindex="0" data-age="'+i+'" aria-pressed="'+(S.a===i&&S.b===i)+'" aria-label="'+lab+'"><title>'+lab+'</title>'+g+'<rect class="hit" x="'+(x+1.5)+'" y="60" width="'+(cw-3)+'" height="'+(base-60+28)+'"/></g>'});
+ o+='<path d="'+path+'" fill="none" style="stroke:var(--ink);pointer-events:none" stroke-width="2"/><line x1="0" x2="'+W+'" y1="'+base+'" y2="'+base+'" style="stroke:var(--ink)"/>';
+ $('stair').innerHTML='<svg viewBox="0 0 '+W+' '+(base+30)+'" height="'+(base+30)+'" role="group" aria-label="연령별 막대그래프">'+o+'</svg>';
+ $('h1a').textContent=S.m==='n'?'연령별 수급 아동':'연령별 연간 지급액';
+ $('stairSub').textContent='단위 '+un.u+', 만 나이입니다. '+(ex?ex.age+'세는 '+ex.born+'년생만 예외로 받습니다. ':'')+'막대를 누르면 그 연령만 집계합니다.';
+ $('key').innerHTML='<span><i></i>아동수당</span><span><i class="p"></i>부모급여'+(S.m==='n'?'(아동수당과 겹침)':'(위에 쌓음)')+'</span>'+(S.a>0||S.b<TOP?'<span><i class="o"></i>집계에서 빠진 연령</span>':'')}
+
+function trend(){
+ var pts=YEARS.map(function(y){return{y:y,t:agg(y,S.r,S.a,S.b)}}),mx=Math.max.apply(null,pts.map(function(p){return val(p.t)||0})),W=Math.max(280,$('trend').clientWidth||420),H=230,L=46,R=62,T=24,B=30,si=YEARS.indexOf(S.y),LI=YEARS.length-1;mx=mx||1;var un=unit(mx,S.m);
+ var tk=ticks(mx/un.d),tm=tk[tk.length-1],X=function(i){return L+(LI?(W-L-R)*i/LI:0)},Y=function(v){return H-B-v/un.d/tm*(H-T-B)},o='',a='',z='';
+ tk.forEach(function(v){var y=Y(v*un.d);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" style="stroke:var('+(v?'--line':'--ink')+')"/><text class="m" x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+v.toLocaleString('ko-KR')+'</text>'});
+ pts.forEach(function(p,i){o+='<text class="'+(i===si?'b':'m')+'" x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+p.y+'</text>';
+  if(!p.t)return;var q=X(i)+' '+Y(val(p.t));if(i<=si)a+=(a?'L':'M')+q;if(i>=si)z+=(z?'L':'M')+q});
+ if(si<LI&&z.indexOf('L')>0)o+='<path d="'+z+'" fill="none" style="stroke:var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+ if(a.indexOf('L')>0)o+='<path d="'+a+'" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/>';
+ var cur=pts[si].t;
+ if(cur){var x=X(si),y=Y(val(cur));
+  if(a.indexOf('L')<0)o+='<line x1="'+(x-10)+'" x2="'+(x+2)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--accent)" stroke-width="2.5"/>';
+  o+='<text id="tEnd" class="b" x="'+(si===LI?x+8:x)+'" y="'+(si===LI?y+5:y-10)+'"'+(si===LI?'':' text-anchor="middle"')+'>'+fmt(val(cur),un)+'</text>'}
+ $('trend').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'" role="img" aria-label="연도별 추이 선그래프, 수치는 아래 표에 있습니다">'+o+'</svg>';
+ $('h2a').textContent=S.m==='n'?'연도별 수급 아동':'연도별 지급액';
+ $('trendSub').textContent='단위 '+un.u+(si<LI?', 점선은 '+S.y+'년 이후':'');
+ var n=S.m==='n',eo=function(v){return c(v/1e8)};
+ $('ytH').innerHTML='<th scope="col">연도</th>'+(n?['아동수당(명)','부모급여(명)','중복 제외(명)']:['아동수당(억)','부모급여(억)','합계(억 원)']).map(function(x){return '<th scope="col">'+x+'</th>'}).join('');
+ $('ytB').innerHTML=pts.map(function(p){var t=p.t;return '<tr'+(p.y===S.y?' class="on"':'')+'><th scope="row">'+p.y+'</th>'+(t?'<td>'+(n?c(t.n):eo(t.aw))+'</td><td>'+(S.a>1?'—':n?c(t.p):eo(t.pw))+'</td><td>'+(n?c(t.n):eo(t.won))+'</td>':'<td>—</td><td>—</td><td>—</td>')+'</tr>'}).join('')}
+
+function table(){
+ var all=agg(S.y,'전국',S.a,S.b),rows=D.regions.map(function(r,i){return{r:r,i:i,t:agg(S.y,r,S.a,S.b)}}),k=S.k,s=S.desc?-1:1;
+ rows.sort(function(p,q){if(k==='name'||!all)return (k==='name'?s:1)*(p.i-q.i);return s*(p.t[k]-q.t[k])||p.i-q.i});
+ var ref=all?Math.round(all.per):0,df=function(x){return Math.round(x.t.per)-ref},md=all?Math.max.apply(null,rows.map(function(x){return Math.abs(df(x))})):0;
+ $('rtB').innerHTML=rows.map(function(x){var t=x.t,d,w,on=x.r===S.r,h='<tr'+(on?' class="on"':'')+'><th scope="row"><button type="button" data-r="'+esc(x.r)+'" aria-pressed="'+on+'">'+esc(x.r)+'</button></th>';
+  if(!t)return h+'<td>—</td><td>—</td><td>—</td><td>—</td></tr>';
+  d=df(x);w=md?Math.abs(d)/md*48:0;
+  return h+'<td>'+c(t.per)+'</td><td><span class="dv" aria-hidden="true"><i style="width:'+w.toFixed(1)+'px;left:'+(d<0?48-w:48).toFixed(1)+'px"></i></span>'+sg(d)+'</td><td>'+c(t.n)+'</td><td>'+c(t.won/1e8)+'</td></tr>'}).join('');
+ $('rtF').innerHTML='<tr><th scope="row">전국</th>'+(all?'<td>'+(all.per===null?'—':c(all.per))+'</td><td>기준</td><td>'+c(all.n)+'</td><td>'+c(all.won/1e8)+'</td>':'<td>—</td><td>—</td><td>—</td><td>—</td>')+'</tr>';
+ var gapWon=all?rows.reduce(function(s,x){return s+Math.round(x.t.won/1e8)},0)-Math.round(all.won/1e8):0;
+ $('sumNote').textContent=!all?'':gapWon?'연간 금액은 억 원에서 반올림해, 지역 행을 더하면 전국보다 '+Math.abs(gapWon)+'억 원 '+(gapWon>0?'많습니다.':'적습니다.'):'지역 행을 더하면 전국 행과 같습니다.';
+ $('rt').querySelectorAll('thead th').forEach(function(h){if(h.getAttribute('data-k')===k)h.setAttribute('aria-sort',!S.desc?'ascending':'descending');else h.removeAttribute('aria-sort')})}
+
+function draw(){head();kpi();stair();trend();table()}
+var LY=YEARS[YEARS.length-1],LR=D.rates[LY];
+$('ruleNow').textContent=LY+'년 아동수당은 0~'+LR.maxAge+'세에게 '+(LR.ext?'(예외로 '+LR.ext.born+'년생은 '+LR.ext.age+'세가 되어도 그해 끝까지) ':'')+(LR.add[2]?'수도권 월 '+man(LR.base)+', 비수도권 '+man(LR.base+LR.add[0])+', 인구감소 우대지역 '+man(LR.base+LR.add[1])+', 인구감소 특별지역 '+man(LR.base+LR.add[2]):'월 '+man(LR.base))+'으로 셈했습니다.';
+$('rate').innerHTML=YEARS.map(function(y){var r=D.rates[y];return '<tr><th scope="row">'+y+'</th><td>'+man(r.parent[0])+'</td><td>'+man(r.parent[1])+'</td><td>0~'+r.maxAge+'세'+(r.ext?' ('+r.ext.born+'년생은 '+r.ext.age+'세도)':'')+'</td><td>'+(r.add[2]?r.base/1e4+'만~'+man(r.base+r.add[2]):man(r.base))+'</td></tr>'}).join('');
+draw();
+var tm,lw=window.innerWidth;window.addEventListener('resize',function(){if(window.innerWidth===lw)return;lw=window.innerWidth;clearTimeout(tm);tm=setTimeout(function(){stair();trend()},120)});
+})();
+</script>
+</body>
+</html>

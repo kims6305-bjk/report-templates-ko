@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>파생상품 거래·미결제약정 동향 (가상 데이터)</title>
+<style>
+:root{--bg:#1A1B1D;--raise:#232528;--line:#36383C;--ink:#ECEDEE;--ink2:#A9ACB1;--bar:#6B7078;--bar2:#8D929A;--accent:#3FB8AF;--on:#111214;--err:#F0A08C;
+--f:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f);font-variant-numeric:tabular-nums;word-break:keep-all}
+.page{max-width:1160px;margin:0 auto;padding:20px 24px 40px}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:16px;font-weight:600}
+h2{font-size:16px;font-weight:600}
+.n{white-space:nowrap}
+.mute{color:var(--ink2);font-size:13px}
+button{font:inherit;color:var(--ink2);background:none;border:1px solid var(--line);border-radius:4px;min-height:40px;padding:0 12px;cursor:pointer}
+button:hover{color:var(--ink);background:var(--raise)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top button{flex:none}
+.tabs{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:12px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-radius:0;padding:0;min-height:44px;border-bottom:3px solid transparent}
+.tabs button:hover{background:none}
+.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 56px;align-items:end;padding:28px 0 32px}
+.hero>*,.low>*{min-width:0}
+.big{font-size:72px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:var(--accent);white-space:nowrap}
+.big small{font-size:18px;font-weight:400;letter-spacing:0;color:var(--ink2);margin-left:8px}
+.delta{font-size:17px;margin-top:8px}
+.story{color:var(--ink2);margin-top:8px;max-width:36em}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.facts dt{color:var(--ink2)}
+.facts dd{text-align:right;white-space:nowrap}
+.sec{border-top:1px solid var(--line);padding:24px 0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.seg{display:flex}
+.seg button:first-child{border-radius:4px 0 0 4px}
+.seg button:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
+.seg button[aria-pressed=true],.inv button[aria-pressed=true]{color:var(--on);background:var(--ink);border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:8px;width:10px;height:14px;background:var(--bar)}
+.legend i.l{width:20px;height:3px;background:var(--accent)}
+.read{margin-top:8px;min-height:24px}
+.plot{margin-top:8px;touch-action:pan-y}
+svg{display:block}
+svg text{font:12px var(--f);fill:var(--ink2);font-variant-numeric:tabular-nums}
+svg .strong{fill:var(--ink)}
+svg .oi{fill:var(--accent);font-size:14px;font-weight:600}
+svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.g{stroke:var(--line);stroke-width:1}
+.zero{stroke:var(--ink2);stroke-width:1}
+.exp{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 4}
+.cur{stroke:var(--ink);stroke-width:1}
+.vb{fill:var(--bar)}
+.ln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.pb{fill:var(--bar)}
+.pb.max{fill:var(--ink)}
+.pb.rest{fill:none;stroke:var(--bar2);stroke-dasharray:3 3}
+.sg{fill:var(--bar)}
+.sg.on{fill:var(--accent)}
+details{margin-top:12px}
+summary{cursor:pointer;min-height:40px;line-height:40px;color:var(--ink2);width:max-content}
+.tbl{position:relative;overflow:auto;max-height:340px}
+table{border-collapse:collapse;width:100%;max-width:640px;font-size:14px}
+th,td{padding:8px 0 8px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child{text-align:left;padding-left:0}
+thead th{color:var(--ink2);position:sticky;top:0;background:var(--bg)}
+.low{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:0 56px;border-top:1px solid var(--line)}
+.low .sec{border-top:0}
+.inv{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.conc{font-size:32px;font-weight:600;line-height:1.2;margin-top:12px;white-space:nowrap}
+.conc small{font-size:15px;font-weight:400;color:var(--ink2);margin-right:8px}
+.terms{margin-top:12px}
+.terms button{display:grid;grid-template-columns:minmax(0,1fr) auto 56px;gap:8px;align-items:center;width:100%;text-align:right;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:56px;line-height:1.4}
+.terms button>span:first-child{text-align:left}
+.terms small{display:block;font-size:13px;white-space:nowrap}
+.terms button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.terms button[aria-pressed=true] b{color:var(--accent)}
+.terms b{font-weight:600}
+.lim{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+input{font:inherit;color:var(--ink);background:var(--raise);border:1px solid var(--bar2);border-radius:4px;width:72px;height:40px;padding:0 8px;text-align:right}
+input[aria-invalid=true]{border-color:var(--err)}
+.err{color:var(--err);font-size:13px}
+footer{border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:13px}
+@media (max-width:760px){
+.page{padding:12px 24px 32px}
+.hero,.low{grid-template-columns:minmax(0,1fr)}
+.hero{padding:20px 0 24px}
+.big{font-size:48px}
+.big small{font-size:15px;margin-left:6px}
+.tabs{gap:0 20px}
+.low .sec+.sec{border-top:1px solid var(--line)}
+}
+/* 공통 표시 */
+[hidden]{display:none!important}
+.vd{margin:0;padding:8px 16px;font-size:14px;line-height:1.5;text-align:center;background:#3FB8AF;color:#111214}
+.vd b{font-size:15px;font-weight:700}
+#dataError{margin:16px;padding:12px 16px;border:2px solid currentColor;font-size:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> · 상품 이름과 계약 수는 모두 지어낸 값입니다. 실제 시장 통계가 아닙니다.</p>
+<div id="dataError" role="alert" hidden></div>
+<div class="page" id="view">
+<header>
+<div class="top"><div><h1>파생상품 거래·미결제약정 동향</h1><p class="mute">가상 데이터 · <span class="n" id="asof"></span> 장 마감 기준</p></div>
+<button type="button" id="reset">보기 초기화</button></div>
+<div class="tabs" id="tabs" role="group" aria-label="상품 선택"></div>
+</header>
+<main>
+<section class="hero" aria-labelledby="oiName">
+<div><p id="oiName"></p><p class="big"><span id="oi"></span><small>계약</small></p><p class="delta" id="delta"></p><p class="story" id="story"></p></div>
+<dl class="facts" id="facts"></dl>
+</section>
+<section class="sec" aria-labelledby="h-t">
+<div class="head"><h2 id="h-t">거래량과 미결제약정</h2><div class="seg" id="range" role="group" aria-label="기간"></div></div>
+<div class="legend mute"><span><i></i>거래량, 왼쪽 축 <span class="n">(만 계약)</span></span><span><i class="l"></i>미결제약정, 오른쪽 축 <span class="n">(만 계약)</span></span></div>
+<p class="read" id="read" aria-live="polite"></p>
+<div class="plot" id="trend" tabindex="0" role="group" aria-label="추세 차트. 왼쪽·오른쪽 화살표 키로 날짜를 옮깁니다"></div>
+<details><summary>일별 수치 표</summary><div class="tbl" tabindex="0" role="region" aria-label="일별 거래량과 미결제약정"><table><thead><tr><th scope="col">날짜</th><th scope="col">거래량</th><th scope="col">미결제약정</th><th scope="col">전일 대비</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</section>
+<div class="low">
+<section class="sec" aria-labelledby="h-p">
+<h2 id="h-p">투자자군별 순포지션</h2>
+<p class="mute">매수 미결제에서 매도 미결제를 뺀 계약 수. 끈 투자자군은 ‘나머지’ 한 줄로 합칩니다. 공표 통계에는 없을 수 있는 항목이라 실데이터를 넣을 때는 집계 근거를 따로 확인하세요.</p>
+<div class="inv" id="inv" role="group" aria-label="따로 볼 투자자군"></div>
+<div id="pos"></div>
+<p class="mute" id="posSum"></p>
+</section>
+<section class="sec" aria-labelledby="h-e">
+<h2 id="h-e">만기 구간별 미결제 집중도</h2>
+<p class="conc" id="conc"></p>
+<p class="mute" id="concSub"></p>
+<div id="stack" style="margin-top:12px"></div>
+<div class="terms" id="terms" role="group" aria-label="만기 구간 선택"></div>
+<div class="lim"><label for="lim">집중 기준</label><input id="lim" type="text" inputmode="decimal" value="60" aria-describedby="limMsg"><span>%</span><span id="limMsg" role="status" class="mute"></span></div>
+</section>
+</div>
+</main>
+<footer><p>상품 이름, 만기일, 수치는 모두 지어낸 값이며 투자 권유가 아닙니다. 만기일은 DATA에 적힌 날짜를 그대로 쓰고 D-일수는 달력 날짜로 셉니다.</p><p>실데이터를 넣을 때 참고할 기관: 한국거래소</p></footer>
+</div>
+<script>
+'use strict';
+/*
+DATA 모양 (단위: 계약)
+  dates      거래일 'YYYY-MM-DD' 오래된 날부터, 20개 이상. 마지막 날이 기준일
+  investors  투자자군 이름
+  products   상품. name 이름, oi 날마다의 미결제약정, vol 날마다의 거래량 (dates와 같은 개수, 0 이상)
+             expiries 지난 만기일(dates 안의 날짜. 없으면 [])
+             terms 만기 구간. name 이름, date 만기일, later 그 날짜부터 전부면 true, oi 미결제약정.
+                   oi를 모두 더하면 마지막 날 미결제약정과 같아야 함
+             net 투자자군별 순포지션, chg 전일 대비 (investors 순서. 보통 합이 0)
+*/
+const DATA = {
+  dates: ["2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"],
+  investors: ["외국인","금융투자","투신","은행","연기금","개인","기타법인"],
+  products: [
+    {
+      name: "가상주가지수 선물",
+      oi: [10000,10100,10200,10300,10400,10500,10600,10700,10800,10900,11000,11100,11200,11300,11400,11500,11600,11700,11800,11900,12000,12100,12200,12300,12400,12500,12600,12700,12800,12900,13000,13100,13200,10200,10300,10400,10500,10600,10700,10800],
+      vol: [5000,5100,5200,5300,5400,5000,5100,5200,5300,5400,5000,5100,5200,5300,5400,5000,5100,5200,5300,5400,5000,5100,5200,5300,5400,5000,5100,5200,5300,5400,5000,5100,5200,10000,5400,5000,5100,5200,5300,5400],
+      expiries: ["2026-12-10"],
+      terms: [
+        { name: "최근월물", date: "2027-03-11", later: false, oi: 8100 },
+        { name: "차근월물", date: "2027-06-10", later: false, oi: 1620 },
+        { name: "셋째 결제월", date: "2027-09-09", later: false, oi: 540 },
+        { name: "그 이후", date: "2027-12-09", later: true, oi: 540 }
+      ],
+      net: [1500,-900,200,-100,300,-800,-200],
+      chg: [100,-60,20,-10,10,-50,-10]
+    },
+    {
+      name: "가상주가지수 옵션",
+      oi: [20000,20200,20400,20600,20800,21000,21200,21400,21600,21800,22000,22200,22400,18400,18600,18800,19000,19200,19400,19600,19800,20000,20200,20400,20600,20800,21000,21200,21400,21600,21800,22000,22200,18200,18400,18600,18800,19000,19200,19400],
+      vol: [10000,10200,10400,10600,10800,10000,10200,10400,10600,10800,10000,10200,10400,20000,10800,10000,10200,10400,10600,10800,10000,10200,10400,10600,10800,10000,10200,10400,10600,10800,10000,10200,10400,20000,10800,10000,10200,10400,10600,10800],
+      expiries: ["2026-11-12","2026-12-10"],
+      terms: [
+        { name: "최근월물", date: "2027-01-14", later: false, oi: 9700 },
+        { name: "차근월물", date: "2027-02-11", later: false, oi: 3880 },
+        { name: "셋째 결제월", date: "2027-03-11", later: false, oi: 3880 },
+        { name: "그 이후", date: "2027-04-08", later: true, oi: 1940 }
+      ],
+      net: [1200,-1000,100,-50,150,-300,-100],
+      chg: [-80,60,10,-10,10,20,-10]
+    },
+    {
+      name: "가상성장지수 선물",
+      oi: [6000,6050,6100,6150,6200,6250,6300,6350,6400,6450,6500,6550,6600,6650,6700,6750,6800,6850,6900,6950,7000,7050,7100,7150,7200,7250,7300,7350,7400,7450,7500,7550,7600,6600,6650,6700,6750,6800,6850,6900],
+      vol: [2500,2550,2600,2650,2700,2500,2550,2600,2650,2700,2500,2550,2600,2650,2700,2500,2550,2600,2650,2700,2500,2550,2600,2650,2700,2500,2550,2600,2650,2700,2500,2550,2600,5000,2700,2500,2550,2600,2650,2700],
+      expiries: ["2026-12-10"],
+      terms: [
+        { name: "최근월물", date: "2027-03-11", later: false, oi: 6210 },
+        { name: "차근월물", date: "2027-06-10", later: false, oi: 410 },
+        { name: "셋째 결제월", date: "2027-09-09", later: false, oi: 140 },
+        { name: "그 이후", date: "2027-12-09", later: true, oi: 140 }
+      ],
+      net: [-700,900,-100,-20,60,-120,-20],
+      chg: [-50,70,-10,0,10,-30,10]
+    },
+    {
+      name: "가상국채 선물",
+      oi: [8000,8040,8080,8120,8160,8200,8240,8280,8320,8360,8400,8440,8480,8520,8560,8600,8640,8680,8720,8760,8800,8840,8880,8920,8960,9000,9040,9080,9120,9160,9200,9240,9280,9320,9360,9400,8200,8240,8280,8320],
+      vol: [2000,2040,2080,2120,2160,2000,2040,2080,2120,2160,2000,2040,2080,2120,2160,2000,2040,2080,2120,2160,2000,2040,2080,2120,2160,2000,2040,2080,2120,2160,2000,2040,2080,2120,2160,2000,4000,2080,2120,2160],
+      expiries: ["2026-12-15"],
+      terms: [
+        { name: "최근월물", date: "2027-03-16", later: false, oi: 8150 },
+        { name: "차근월물", date: "2027-06-15", later: false, oi: 170 }
+      ],
+      net: [800,-600,150,-300,50,-50,-50],
+      chg: [30,-20,10,-10,0,-10,0]
+    },
+    {
+      name: "가상통화 선물",
+      oi: [9000,9060,9120,9180,9240,9300,9360,9420,9480,9540,9600,9660,9720,9780,9840,8340,8400,8460,8520,8580,8640,8700,8760,8820,8880,8940,9000,9060,9120,9180,9240,9300,9360,9420,9480,7980,8040,8100,8160,8220],
+      vol: [3000,3060,3120,3180,3240,3000,3060,3120,3180,3240,3000,3060,3120,3180,3240,6000,3060,3120,3180,3240,3000,3060,3120,3180,3240,3000,3060,3120,3180,3240,3000,3060,3120,3180,3240,6000,3060,3120,3180,3240],
+      expiries: ["2026-11-16","2026-12-14"],
+      terms: [
+        { name: "최근월물", date: "2027-01-18", later: false, oi: 2060 },
+        { name: "차근월물", date: "2027-02-15", later: false, oi: 4930 },
+        { name: "셋째 결제월", date: "2027-03-15", later: false, oi: 820 },
+        { name: "그 이후", date: "2027-04-19", later: true, oi: 410 }
+      ],
+      net: [-900,500,400,-500,100,300,100],
+      chg: [60,-30,-20,-20,0,10,0]
+    }
+  ]
+};
+/* DATA 끝 — 아래는 고치지 않아도 됩니다 */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const isName = v => typeof v === 'string' && v.trim() !== '';
+const numArr = (a, n, min = -Infinity) => Array.isArray(a) && a.length === n && a.every(v => isNum(v) && v >= min);
+const ymNo = m => /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m.slice(0, 4) * 12 + Number(m.slice(5)) - 1 : NaN;
+const monthsOk = a => Array.isArray(a) && a.length > 0 && a.every((m, i) => isNum(ymNo(m)) && (!i || ymNo(m) === ymNo(a[i - 1]) + 1));
+const dayNo = d => { const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00Z') : NaN; return isNum(t) && new Date(t).toISOString().slice(0, 10) === d ? t / 864e5 : NaN; };
+const datesOk = a => Array.isArray(a) && a.length > 0 && a.every((d, i) => isNum(dayNo(d)) && (!i || dayNo(d) > dayNo(a[i - 1])));
+/* DATA가 약속한 모양과 다르면 이유를 적고 결과를 내지 않는다 */
+function stopIfBad(list) {
+  if (!list.length) return;
+  const e = document.getElementById('dataError');
+  e.hidden = false;
+  e.textContent = 'DATA 오류: ' + list.join(' / ') + ' — 고칠 때까지 결과를 내지 않습니다.';
+  document.getElementById('view').hidden = true;
+  throw new Error('DATA 오류: ' + list.join(' / '));
+}
+stopIfBad([
+  !(datesOk(DATA.dates) && DATA.dates.length >= 20) && 'dates는 오래된 날부터 YYYY-MM-DD 20개 이상이어야 합니다',
+  !(Array.isArray(DATA.investors) && DATA.investors.length && DATA.investors.every(isName)) && 'investors에 이름이 필요합니다',
+  !(Array.isArray(DATA.products) && DATA.products.length) && 'products가 비었습니다',
+  ...(DATA.products || []).flatMap((q, i) => { const n = DATA.dates.length, w = (i + 1) + '번째 상품의 '; return [
+    !isName(q.name) && w + '이름이 비었습니다',
+    !(numArr(q.oi, n, 0) && numArr(q.vol, n, 0)) && w + 'oi와 vol은 날마다 0 이상인 숫자여야 합니다',
+    !(Array.isArray(q.expiries) && q.expiries.every(d => DATA.dates.includes(d))) && w + 'expiries는 dates 안의 날짜여야 합니다',
+    !(numArr(q.net, DATA.investors.length) && numArr(q.chg, DATA.investors.length)) && w + 'net과 chg는 투자자군마다 숫자여야 합니다',
+    !(Array.isArray(q.terms) && q.terms.length && datesOk(q.terms.map(t => t.date)) && dayNo(q.terms[0].date) >= dayNo(DATA.dates[n - 1]) && q.terms.every(t => isName(t.name) && isNum(t.oi) && t.oi >= 0)) && w + 'terms는 기준일 이후 만기일 순서와 0 이상인 oi가 필요합니다',
+    Array.isArray(q.terms) && Array.isArray(q.oi) && q.terms.reduce((a, t) => a + t.oi, 0) !== q.oi[n - 1] && w + 'terms 합계가 마지막 날 미결제약정과 다릅니다',
+    Array.isArray(q.oi) && q.oi[n - 1] === 0 && w + '마지막 날 미결제약정이 0이라 비중을 낼 수 없습니다']; })
+].filter(Boolean));
+const $=id=>document.getElementById(id),DAY=864e5,DATES=DATA.dates.map(d=>dayNo(d)*DAY),N=DATES.length,BASE=DATES[N-1],INV=DATA.investors,RANGES=[20,40].filter(n=>n<=N);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const z=n=>String(n).padStart(2,'0'),md=t=>{const d=new Date(t);return z(d.getUTCMonth()+1)+'.'+z(d.getUTCDate())},ymd=t=>new Date(t).getUTCFullYear()+'.'+md(t);
+const f=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('ko-KR'),sf=n=>(n>0?'+':'')+f(n);
+const pc=(n,sg)=>{const r=Math.round(Math.abs(n)*10)/10;if(n&&!r)return '0.1% 미만';return (r===0?'':n<0?'−':sg?'+':'')+r.toFixed(1)+'%'};
+const mv=n=>n>0?'▲ '+f(n):n<0?'▼ '+f(-n):'변동 없음';
+const nw=s=>'<span class="n">'+s+'</span>';
+const P=DATA.products.map(d=>{
+ const p={name:esc(d.name),oi:d.oi[N-1],o:d.oi,v:d.vol,n:d.net,c:d.chg};
+ p.exp=d.expiries.map(x=>DATA.dates.indexOf(x)).filter(i=>i>0);
+ p.t=d.terms.map(q=>{const t=dayNo(q.date)*DAY,left=(t-BASE)/DAY;return{name:esc(q.name),v:q.oi,when:ymd(t)+(q.later?'부터':left?' · D-'+left:' · 오늘 만기')}});
+ return p});
+let S;const init=()=>({p:0,r:RANGES[RANGES.length-1],on:INV.map(()=>true),b:0,cur:null});
+const NICE=[1,2,2.5,5,10];
+const nice=x=>{if(!(x>0))return 1;const e=10**Math.floor(Math.log10(x));return NICE.find(k=>k*e>=x*(1-1e-9))*e};
+const man=v=>(v<0?'−':'')+(Math.abs(v)/1e4).toLocaleString('ko-KR',{maximumFractionDigits:4});
+const width=el=>Math.max(260,Math.floor(el.clientWidth));
+let geo;
+function trend(p){
+ const el=$('trend'),W=width(el),H=W<600?290:360,L=36,R=40,T=26,B=26,from=N-S.r,o=p.o.slice(from),v=p.v.slice(from),n=S.r;
+ const pw=W-L-R,ph=H-T-B,st=nice(Math.max(...o)*1.1/5),k=Math.ceil(Math.max(...o)*1.1/st),vs=nice(Math.max(...v)*1.5/k);
+ const x=i=>L+pw*(i+.5)/n,yo=a=>T+ph*(1-a/(st*k)),yv=a=>T+ph*(1-a/(vs*k)),bw=Math.max(2,pw/n*.62);let h='';
+ for(let i=0;i<=k;i++){const y=yo(st*i);h+=`<line class="${i?'g':'zero'}" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${man(vs*i)}</text><text x="${W-R+6}" y="${y+4}">${man(st*i)}</text>`}
+ v.forEach((a,i)=>h+=`<rect class="vb" x="${(x(i)-bw/2).toFixed(1)}" y="${yv(a).toFixed(1)}" width="${bw.toFixed(1)}" height="${(T+ph-yv(a)).toFixed(1)}"/>`);
+ for(let i=0;i<n;i+=n===40?10:5)h+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${md(DATES[from+i])}</text>`;
+ p.exp.filter(e=>e>=from).forEach(e=>{const a=x(e-from);h+=`<line class="exp" x1="${a}" x2="${a}" y1="${T-6}" y2="${T+ph}"/><text x="${a}" y="${T-12}" text-anchor="middle">만기 ${md(DATES[e])}</text>`});
+ h+=`<path class="ln" d="${o.map((a,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+yo(a).toFixed(1)).join('')}"/>`;
+ // 마지막 값 라벨: 라벨 폭 안에 있는 선·막대보다 위에 둔다
+ const over=(arr,y,w)=>Math.min(...arr.map((a,i)=>x(i)>=W-R-w?y(a):H));
+ const lo=over(o,yo,70)-9;let lv=over(v,yv,60)-7;const lowest=Math.max(...o.map((a,i)=>x(i)>=W-R-60?yo(a):0));if(lv-12<lowest)lv=lowest+18;
+ h+=`<text class="oi halo" data-l="oi" x="${W-R}" y="${lo.toFixed(1)}" text-anchor="end">${f(o[n-1])}</text><text class="strong halo" data-l="vol" x="${W-R}" y="${lv.toFixed(1)}" text-anchor="end">${f(v[n-1])}</text>`;
+ h+=`<line class="cur" id="cur" x1="0" x2="0" y1="${T}" y2="${T+ph}" visibility="hidden"/>`;
+ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.name} 최근 ${n}거래일. 미결제약정 ${f(o[0])}에서 ${f(o[n-1])}계약, 마지막 날 거래량 ${f(v[n-1])}계약">${h}</svg>`;
+ geo={L,pw,n,from,x};cursor();
+}
+function cursor(){
+ const p=P[S.p],i=S.cur==null?geo.n-1:S.cur,g=geo.from+i,c=$('cur');
+ if(S.cur==null)c.setAttribute('visibility','hidden');else{c.setAttribute('visibility','visible');c.setAttribute('x1',geo.x(i));c.setAttribute('x2',geo.x(i))}
+ $('read').innerHTML=`${nw(md(DATES[g]))} <span class="mute">거래량</span> ${nw(f(p.v[g]))} <span class="mute">미결제</span> ${nw(f(p.o[g]))}`;
+}
+function positions(p){
+ const rows=INV.map((name,i)=>({name:esc(name),v:p.n[i],c:p.c[i],on:S.on[i]})),show=rows.filter(r=>r.on).sort((a,b)=>b.v-a.v),off=rows.filter(r=>!r.on);
+ if(!show.length){$('pos').innerHTML='<p>투자자군을 하나 이상 켜면 막대가 나옵니다.</p>';$('posSum').textContent='';return}
+ if(off.length)show.push({name:'나머지',rest:true,v:sum(off.map(r=>r.v)),c:sum(off.map(r=>r.c))});
+ const W=width($('pos')),L=62,R=92,rh=44,T=24,H=T+rh*show.length+24,mx=Math.max(1,...show.map(r=>Math.abs(r.v))),top=nice(mx),pw=W-L-R,x=a=>L+pw*(a+top)/(2*top),big=Math.max(...show.filter(r=>!r.rest).map(r=>Math.abs(r.v)));
+ const xe=T+rh*show.length;let h=`<text x="${x(0)-8}" y="14" text-anchor="end">매도 우위</text><text x="${x(0)+8}" y="14">매수 우위</text>`;
+ [-top,-top/2,0,top/2,top].forEach((t,i)=>{if(i%2===0||W>520)h+=`<text x="${x(t)}" y="${H-6}" text-anchor="middle">${man(t)}</text>`;h+=`<line class="${t?'g':'zero'}" x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${xe}"/>`});
+ show.forEach((r,i)=>{const y=T+rh*i,a=x(Math.min(0,r.v)),w=Math.max(r.v?1.5:0,Math.abs(x(r.v)-x(0)));
+  h+=`<text class="strong" x="0" y="${y+26}">${r.name}</text><rect class="pb${r.rest?' rest':Math.abs(r.v)===big?' max':''}" data-n="${r.name}" x="${a.toFixed(1)}" y="${y+12}" width="${w.toFixed(1)}" height="20"/><text class="strong" data-v="${r.name}" x="${W}" y="${y+20}" text-anchor="end">${sf(r.v)}</text><text x="${W}" y="${y+36}" text-anchor="end">전일비 ${sf(r.c)}</text>`});
+ const say=r=>r.name+' '+sf(r.v);
+ $('pos').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.name} 순포지션(계약). ${show.map(say).join(', ')}">${h}</svg>`;
+ $('posSum').innerHTML=`축 단위 ${nw('만 계약')}. 표시한 ${nw(show.length+'줄')}을 모두 더하면 ${nw(f(sum(show.map(r=>r.v)))+'계약')}.${sum(p.n)?' <b>전체 합이 0이 아니니 순포지션 값을 확인하세요.</b>':''}`;
+}
+function terms(p){
+ const b=Math.min(S.b,p.t.length-1),el=$('stack'),W=width(el),sh=v=>v/p.oi*100,t=p.t[b];let a=0,h='';
+ p.t.forEach((q,i)=>{const w=(W-2*(p.t.length-1))*q.v/p.oi;h+=`<rect class="sg${i===b?' on':''}" data-b="${i}" x="${a.toFixed(1)}" y="${i===b?0:8}" width="${Math.max(1,w).toFixed(1)}" height="${i===b?36:20}"/>`;a+=w+2});
+ $('conc').innerHTML=`<small>${t.name}</small>${pc(sh(t.v))}`;
+ $('concSub').innerHTML=`${nw(f(p.oi)+'계약')} 중 ${nw(f(t.v)+'계약')}. 비중은 반올림 값이라 더하면 100%와 조금 다를 수 있습니다.`;
+ el.innerHTML=`<svg width="${W}" height="36" viewBox="0 0 ${W} 36" role="img" aria-label="만기 구간별 비중. ${p.t.map(q=>q.name+' '+pc(sh(q.v))).join(', ')}. 선택: ${t.name}">${h}</svg>`;
+ $('terms').innerHTML=p.t.map((q,i)=>`<button type="button" data-b="${i}" aria-pressed="${i===b}"><span>${q.name}<small>${q.when}</small></span><span class="n">${f(q.v)}</span><b class="n">${pc(sh(q.v))}</b></button>`).join('');
+ limit(p);
+}
+function limit(p){
+ const raw=$('lim').value.trim(),v=/^\d{1,3}(\.\d+)?$/.test(raw)?Number(raw):NaN,ok=v>0&&v<=100,m=$('limMsg');
+ $('lim').setAttribute('aria-invalid',String(!ok));m.className=ok?'mute':'err';
+ if(!ok){m.textContent='0보다 크고 100 이하인 숫자만 넣으세요. 고칠 때까지 초과 여부를 판정하지 않습니다.';return}
+ const hit=p.t.filter(q=>q.v/p.oi*100>v);
+ m.textContent=hit.length?hit.map(q=>q.name).join(', ')+' 기준 초과 (반올림 전 비중으로 비교)':'넘는 구간 없음';
+}
+function kpi(p){
+ const o=p.o,L=N-1,d=o[L]-o[L-1],e=p.exp[p.exp.length-1],a=sum(p.v.slice(-20))/20,w=o.slice(N-S.r),mx=Math.max(...w);
+ $('oiName').textContent=p.name+' 미결제약정';$('oi').textContent=f(o[L]);
+ $('delta').innerHTML=`전일 대비 ${nw(mv(d)+(d?'계약':''))} ${nw(o[L-1]?'('+pc(d/o[L-1]*100,1)+')':'(증감률 계산 불가)')}`;
+ const move=x=>x?nw(f(Math.abs(x))+'계약')+(x<0?'이 줄었고':'이 늘었고'):'변동이 없었고',tail=x=>x?nw(f(Math.abs(x))+'계약')+(x<0?'이 줄었습니다':'이 늘었습니다'):'변동이 없었습니다';
+ $('story').innerHTML=e===undefined?'조회 기간에 지난 만기일이 없습니다.':e===L?`오늘이 만기일이고 전일 대비 ${tail(d)}.`:`${nw(md(DATES[e]))} 만기일에 ${move(o[e]-o[e-1])}, 이후 ${nw(L-e+'거래일')} 동안 ${tail(o[L]-o[e])}.`;
+ $('facts').innerHTML=[['거래량',f(p.v[L])+'계약'],['거래량, 최근 20일 평균 대비',a?pc((p.v[L]/a-1)*100,1):'—'],['거래량 ÷ 미결제약정',o[L]?(p.v[L]/o[L]).toFixed(2)+'배':'—'],[S.r+'거래일 최고 미결제',f(mx)+' ('+md(DATES[N-S.r+w.indexOf(mx)])+')']].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+ $('rows').innerHTML=w.map((_,i)=>{const g=L-i;return `<tr><th scope="row">${md(DATES[g])}</th><td>${f(p.v[g])}</td><td>${f(o[g])}</td><td>${g?mv(o[g]-o[g-1]):'—'}</td></tr>`}).join('');
+}
+function render(){
+ const p=P[S.p];
+ $('tabs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===S.p)));
+ $('range').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===S.r)));
+ $('inv').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(S.on[i])));
+ kpi(p);trend(p);positions(p);terms(p);
+}
+$('asof').textContent=ymd(BASE);
+$('range').innerHTML=RANGES.map(n=>`<button type="button" data-r="${n}">${n}거래일</button>`).join('');
+$('tabs').innerHTML=P.map((p,i)=>`<button type="button" data-p="${i}">${p.name}</button>`).join('');
+$('inv').innerHTML=INV.map((n,i)=>`<button type="button" data-i="${i}">${esc(n)}</button>`).join('');
+const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b.dataset)});
+on('tabs',d=>{S.p=+d.p;S.b=0;render()});
+on('range',d=>{S.r=+d.r;S.cur=null;render()});
+on('inv',d=>{S.on[+d.i]=!S.on[+d.i];render()});
+on('terms',d=>{S.b=+d.b;terms(P[S.p]);$('terms').querySelector(`[data-b="${d.b}"]`).focus()});
+$('lim').addEventListener('input',()=>limit(P[S.p]));
+$('reset').addEventListener('click',()=>{S=init();$('lim').value='60';render()});
+const T=$('trend'),pick=e=>{const r=T.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-geo.L)/geo.pw*geo.n);S.cur=Math.min(geo.n-1,Math.max(0,i));cursor()};
+T.addEventListener('pointermove',pick);T.addEventListener('pointerdown',pick);
+T.addEventListener('pointerleave',()=>{S.cur=null;cursor()});T.addEventListener('blur',()=>{S.cur=null;cursor()});
+T.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();S.cur=Math.min(geo.n-1,Math.max(0,(S.cur==null?geo.n-1:S.cur)+d));cursor()});
+S=init();render();
+let lw=innerWidth;window.addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;render()}});
+</script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>매출채권 팩토링 비용·소구권 조건표</title>
+<style>
+:root{--paper:#EFEFED;--field:#FAFAF9;--ink:#1D1D1F;--sub:#55555A;--line:#CDCDCA;--rule:#1D1D1F;--accent:#8E1F3C;--on:#FFFFFF;--mid:#6C6C72;--pale:#B4B4B4}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.sheet{max-width:1120px;margin:0 auto;padding:32px 24px 56px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:17px;font-weight:600;line-height:1.4}
+h3{font-size:14px;font-weight:600;color:var(--ink)}
+.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{color:var(--sub);font-size:14px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px}
+header>div{min-width:0}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--mid);border-radius:2px;min-height:40px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#reset{flex:none;white-space:nowrap}
+.deals{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);border-top:3px double var(--rule);border-bottom:1px solid var(--rule)}
+.deals button{min-width:0;border:0;border-radius:0;border-left:1px solid var(--line);border-bottom:3px solid transparent;text-align:left;padding:12px 16px;color:var(--sub);font-size:14px;line-height:1.5}
+.deals button:first-child{border-left-width:0}
+.deals button b{display:block;font-weight:400;color:var(--ink)}
+.deals button[aria-pressed=true]{border-bottom-color:var(--accent)}
+.deals button[aria-pressed=true] b{font-weight:600}
+.top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;padding:32px 0 40px}
+.top>*,.two>*{min-width:0}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 32px;margin-top:4px}
+#rate{font-size:84px;font-weight:600;line-height:1.05;letter-spacing:-.03em;color:var(--accent)}
+#rate small{font-size:36px;font-weight:400;letter-spacing:0;margin-left:4px}
+.verdict{border-left:1px solid var(--rule);padding-left:16px}
+#verdict{display:block;font-size:30px;font-weight:600;line-height:1.25}
+#lead{margin-top:20px;font-size:17px;max-width:34em}
+.formula{margin-top:8px}
+.basis{margin-top:28px;border-top:1px solid var(--line)}
+.basis div{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.basis dt{color:var(--sub)}
+.basis dd:last-child{font-weight:600;text-align:right}
+#why{margin-top:12px;font-size:14px}
+.terms{border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row label,.row .lab{font-size:14px;line-height:1.45}
+.row .lab span,.row label span{display:block;color:var(--sub);font-size:13px}
+.in{display:flex;align-items:center;gap:8px}
+.in i{font-style:normal;color:var(--sub);font-size:13px;width:42px;white-space:nowrap}
+input{font:inherit;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;width:112px;height:40px;padding:0 10px;background:var(--field);border:1px solid var(--mid);border-radius:2px}
+input[aria-invalid=true]{border:2px solid var(--accent)}
+.err{grid-column:1/-1;color:var(--accent);font-size:13px;text-align:right}
+.err:empty{display:none}
+.seg{display:flex}
+.seg button{border-radius:0;min-width:52px;padding:8px 10px;font-size:14px;white-space:nowrap;color:var(--sub)}
+.seg button+button{margin-left:-1px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.seg button:disabled{cursor:not-allowed;border-style:dashed}
+section{border-top:1px solid var(--rule);padding:20px 0 40px}
+section>.sub{margin-top:4px}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;margin-top:20px}
+.side{grid-template-columns:minmax(0,5fr) minmax(0,8fr)}
+svg{display:block;width:100%;margin-top:8px}
+svg text{font-size:13px;fill:var(--ink);font-variant-numeric:tabular-nums}
+svg .t{fill:var(--sub)}
+svg .w{fill:var(--on)}
+svg .s{font-weight:600}
+.scroll{position:relative;overflow-x:auto}
+.row[hidden]{display:none}
+.est{margin-top:12px;padding:8px 12px;border:1px solid var(--accent);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#scn{min-width:540px}
+th,td{padding:9px 0 9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:400}
+th:first-child{text-align:left;padding-left:0}
+thead th{color:var(--sub);font-size:13px;border-bottom-color:var(--rule)}
+tr.sum>*{font-weight:600;border-bottom-color:var(--rule)}
+.pick{font-weight:600}
+thead .pick{color:var(--accent);border-bottom:2px solid var(--accent)}
+.sw{display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--accent)}.sw.b{background:var(--mid)}.sw.c{background:var(--pale)}
+.note{margin-top:12px;font-size:14px;color:var(--sub)}
+footer{border-top:3px double var(--rule);padding-top:16px;font-size:13px;color:var(--sub)}
+@media(max-width:820px){
+.sheet{padding:20px 16px 40px}
+.top,.two,.side{grid-template-columns:minmax(0,1fr);gap:28px}
+.top{padding:24px 0 32px}
+}
+@media(max-width:560px){
+.deals{grid-template-columns:minmax(0,1fr)}
+.deals button{border-bottom:0;border-left:3px solid transparent;border-top:1px solid var(--line);padding:8px 8px 8px 12px;display:flex;justify-content:space-between;gap:8px}
+.deals button:first-child{border-top:0;border-left-width:3px}
+.deals button[aria-pressed=true]{border-left-color:var(--accent)}
+#rate{font-size:62px}#rate small{font-size:28px}
+#verdict{font-size:24px}
+.hero{gap:8px 20px}
+#lead{font-size:16px}
+input{width:100px}
+}
+@media print{button{display:none}.deals button{display:block}}
+.vd{margin:0;padding:8px 16px;background:#FFE9A8;color:#3A2A00;font-size:14px;line-height:1.5;text-align:center;border-bottom:1px solid #C79A1E}.vd b{margin-right:6px}
+</style>
+</head>
+<body>
+<p class="vd"><b>가상 데이터</b> 채권 3건의 상호, 금액, 요율, 약정 조건은 지어낸 값입니다. 받은 제안서와 계약서의 조건으로 바꿔 쓰세요.</p>
+<main class="sheet">
+<header>
+<div><h1>매출채권 팩토링 비용·소구권 조건표</h1><p class="sub">가상 샘플 채권 3건. 입력값은 저장하거나 전송하지 않습니다.</p></div>
+<button type="button" id="reset">샘플 초기화</button>
+</header>
+<div class="deals" role="group" aria-label="샘플 채권 선택" id="deals"></div>
+
+<div class="top">
+<div>
+<p class="sub">실효 비용, 연율</p>
+<div class="hero" aria-live="polite">
+<div id="rate" class="n"></div>
+<div class="verdict"><span class="sub">회계처리 방향</span><strong id="verdict"></strong></div>
+</div>
+<p class="est">처리 방향은 입력한 다섯 가지 조건만으로 단순화한 추정입니다. 계약서의 다른 조항을 놓칠 수 있으니 사람이 확인하세요. 기준서 문단은 2026-12-24 기준, 신고 전 원문 확인.</p>
+<p id="lead"></p>
+<p class="sub formula">실효 연율 = 총비용 ÷ 실수령액 × 365 ÷ 일수 (단리)</p>
+<dl class="basis" id="basis" aria-label="처리 방향 판단 단계"></dl>
+<p id="why"></p>
+</div>
+
+<div>
+<h2>거래 조건</h2>
+<div class="terms" style="margin-top:8px">
+<div class="row"><label for="amt">채권액</label><div class="in"><input id="amt" inputmode="decimal" autocomplete="off" aria-describedby="amtE"><i>백만원</i></div><div class="err" id="amtE"></div></div>
+<div class="row"><label for="fee">수수료율<span>기간과 무관한 고정 수수료</span></label><div class="in"><input id="fee" inputmode="decimal" autocomplete="off" aria-describedby="feeE"><i>%</i></div><div class="err" id="feeE"></div></div>
+<div class="row"><label for="dis">할인율<span>일수에 비례해 선공제</span></label><div class="in"><input id="dis" inputmode="decimal" autocomplete="off" aria-describedby="disE"><i>연 %</i></div><div class="err" id="disE"></div></div>
+<div class="row"><label for="day">기간<span>양도일부터 만기까지</span></label><div class="in"><input id="day" inputmode="numeric" autocomplete="off" aria-describedby="dayE"><i>일</i></div><div class="err" id="dayE"></div></div>
+<div class="row"><label for="alt">비교할 단기차입 금리</label><div class="in"><input id="alt" inputmode="decimal" autocomplete="off" aria-describedby="altE"><i>연 %</i></div><div class="err" id="altE"></div></div>
+<div class="row"><div class="lab" id="recL">소구권<span>미회수 시 전액 되갚을 의무</span></div><div class="seg" role="group" aria-labelledby="recL"><button type="button" data-k="rec" data-v="0">없음</button><button type="button" data-k="rec" data-v="1">있음</button></div></div>
+<div class="row"><div class="lab" id="creL">부도 위험<span id="creS">보증·환매약정·후순위 인수 여부</span></div><div class="seg" role="group" aria-labelledby="creL"><button type="button" data-k="cre" data-v="1">이전</button><button type="button" data-k="cre" data-v="0">보유</button></div></div>
+<div class="row"><div class="lab" id="latL">연체 위험<span>만기 뒤 이자를 누가 내는지</span></div><div class="seg" role="group" aria-labelledby="latL"><button type="button" data-k="lat" data-v="1">이전</button><button type="button" data-k="lat" data-v="0">보유</button></div></div>
+<div class="row"><div class="lab" id="ctlL">양수인의 재매도<span>제약 없이 제3자에게 팔 수 있는지</span></div><div class="seg" role="group" aria-labelledby="ctlL"><button type="button" data-k="ctl" data-v="1">가능</button><button type="button" data-k="ctl" data-v="0">제한</button></div></div>
+<div class="row"><div class="lab" id="trfL">채권 권리 양도<span>대금을 받을 권리를 넘겼는지. 권리를 둔 채 받은 돈을 넘길 의무만 지면 문단 3.2.5 조건을 충족할 때 완료</span></div><div class="seg" role="group" aria-labelledby="trfL"><button type="button" data-k="trf" data-v="1">완료</button><button type="button" data-k="trf" data-v="0">미완료</button></div></div>
+<div class="row" id="guaRow"><label for="gua">남긴 의무의 부채 금액<span>매각 뒤 회사에 남는 보증·이자 의무의 공정가치</span></label><div class="in"><input id="gua" inputmode="decimal" autocomplete="off" aria-describedby="guaE"><i>백만원</i></div><div class="err" id="guaE"></div></div>
+</div>
+</div>
+</div>
+
+<section aria-labelledby="h-cost">
+<h2 id="h-cost">비용 구성</h2>
+<div class="two">
+<div><h3>팩토링과 단기차입의 연율 비교 (%)</h3><div id="bar"></div></div>
+<div class="scroll"><table id="cost"><thead><tr><th scope="col">항목</th><th scope="col">백만원</th><th scope="col">연율</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div style="margin-top:28px"><h3>기간에 따른 실효 연율 (%)</h3><p class="sub" id="lineS"></p><div id="line"></div></div>
+</section>
+
+<section aria-labelledby="h-debt">
+<h2 id="h-debt">부채비율, 양도 직후</h2>
+<div class="two side">
+<div class="terms">
+<div class="row"><label for="ast">양도 전 자산총계</label><div class="in"><input id="ast" inputmode="decimal" autocomplete="off" aria-describedby="astE"><i>백만원</i></div><div class="err" id="astE"></div></div>
+<div class="row"><label for="lia">양도 전 부채총계</label><div class="in"><input id="lia" inputmode="decimal" autocomplete="off" aria-describedby="liaE"><i>백만원</i></div><div class="err" id="liaE"></div></div>
+<div class="row"><div class="lab" id="payL">받은 현금의 사용</div><div class="seg" role="group" aria-labelledby="payL"><button type="button" data-k="pay" data-v="0">보유</button><button type="button" data-k="pay" data-v="1">빚 상환</button></div></div>
+</div>
+<div><div class="scroll"><table id="debt"><thead></thead><tbody></tbody></table></div><p class="note" id="debtN"></p></div>
+</div>
+</section>
+
+<section aria-labelledby="h-scn">
+<h2 id="h-scn">조기 회수·연체 손익</h2>
+<div class="two side">
+<div class="terms">
+<div class="row"><label for="ear">조기 회수</label><div class="in"><input id="ear" inputmode="numeric" autocomplete="off" aria-describedby="earE"><i>일 먼저</i></div><div class="err" id="earE"></div></div>
+<div class="row"><label for="ref">남은 기간 할인료 환급률</label><div class="in"><input id="ref" inputmode="decimal" autocomplete="off" aria-describedby="refE"><i>%</i></div><div class="err" id="refE"></div></div>
+<div class="row"><label for="ovd">연체</label><div class="in"><input id="ovd" inputmode="numeric" autocomplete="off" aria-describedby="ovdE"><i>일 늦게</i></div><div class="err" id="ovdE"></div></div>
+<div class="row"><label for="lrt">연체이율<span>채권액 기준</span></label><div class="in"><input id="lrt" inputmode="decimal" autocomplete="off" aria-describedby="lrtE"><i>연 %</i></div><div class="err" id="lrtE"></div></div>
+</div>
+<div><div class="scroll" tabindex="0" role="region" aria-label="시나리오 손익 표"><table id="scn"><thead><tr><th scope="col">상황</th><th scope="col">자금 사용</th><th scope="col">추가 손익</th><th scope="col">총손익</th><th scope="col">실효 연율</th></tr></thead><tbody></tbody></table></div><p class="note" id="scnN"></p></div>
+</div>
+</section>
+
+<footer>
+<p>참고용 계산입니다. 처리 방향은 K-IFRS 제1109호 문단 3.2.4~3.2.9의 순서를 단순화했고, 위험 이전 정도는 문단 3.2.7에 따라 양도 전후 현금흐름 변동을 비교해 정합니다. 결산 전에 계약서 원본과 최신 기준서를 확인하세요. 문단 번호는 2026-12-24에 IFRS 9 영문 원문(2026년판)과 대조했습니다. K-IFRS 국문 원문은 확인하지 못해 번호가 같다고 본 것이니 국문본을 확인하세요. 남긴 의무의 부채 금액은 실효 연율에 넣지 않습니다.</p>
+</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+// 가상 샘플. amt 채권액(백만원), fee 수수료율(%), dis 할인율(연 %), day 일수, rec 소구권, cre·lat 위험 이전, ctl 재매도, trf 권리 양도, gua 남긴 의무(백만원)
+var DEALS=[
+{nm:'가나유통',amt:500,fee:.8,dis:6.5,day:60,rec:0,cre:1,lat:1,ctl:1,trf:1,gua:null},
+{nm:'다라건설',amt:1200,fee:.4,dis:5.2,day:90,rec:1,cre:1,lat:0,ctl:0,trf:1,gua:null},
+{nm:'마바전자',amt:300,fee:1.2,dis:7.8,day:120,rec:0,cre:1,lat:0,ctl:0,trf:1,gua:null}];
+var CO={alt:5.5,ast:12000,lia:7500,pay:0,ear:15,ref:50,ovd:30,lrt:12};
+var F={ // 최소, 최대, 정수, 안내
+amt:[.01,1e6,0,'0.01 이상 1,000,000 이하인 금액'],gua:[0,1e6,0,'0 이상 1,000,000 이하인 금액'],fee:[0,20,0,'0~20 사이의 비율'],dis:[0,30,0,'0~30 사이의 연이율'],day:[1,365,1,'1~365 사이의 정수'],
+alt:[0,30,0,'0~30 사이의 연이율'],ast:[.01,1e8,0,'0.01 이상 100,000,000 이하인 금액'],lia:[0,1e8,0,'0 이상 100,000,000 이하인 금액'],
+ear:[0,364,1,'0~364 사이의 정수'],ref:[0,100,0,'0~100 사이의 비율'],ovd:[0,365,1,'0~365 사이의 정수'],lrt:[0,30,0,'0~30 사이의 연이율']};
+var deals,co,cur,raw;
+var isDeal=function(k){return k in DEALS[0]};
+var obj=function(k){return isDeal(k)?deals[cur]:co};
+function num(v,d){var s=Math.abs(v).toFixed(d);var neg=v<0&&+s!==0;var p=s.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+$)/g,',');return(neg?'\u2212':'')+p.join('.')}
+function n(v,d,u){return'<span class="n">'+num(v,d)+(u||'')+'</span>'}
+function inp(v){if(v===null)return'';var p=String(v).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+$)/g,',');return p.join('.')}
+// 올바른 천 단위 쉼표와 소수 4자리까지만 받는다. 빈칸이 낀 두 숫자나 '1,5'는 거절한다
+function parse(s){s=s.trim().replace('\u2212','-');return /^-?(\d+|[1-9]\d{0,2}(,\d{3})+)(\.\d{1,4})?$/.test(s)?+s.replace(/,/g,''):null}
+
+// 계산
+function cost(d){var f=d.amt*d.fee/100,i=d.amt*d.dis/100*d.day/365,t=f+i,net=d.amt-t,k=365/d.day*100/net;return{f:f,i:i,t:t,net:net,rf:f*k,ri:i*k,r:t*k}}
+function judge(d){
+var cre=d.rec?0:d.cre;
+if(!d.trf)return{v:'차입',c:'b',risk:null};
+if(d.rec||(!cre&&!d.lat))return{v:'차입',c:'b',risk:'대부분 보유'};
+if(cre&&d.lat)return{v:'매각',c:'s',risk:'대부분 이전'};
+return d.ctl?{v:'매각',c:'s',risk:'일부만 이전',ctl:'양수인에게 있음'}:{v:'지속적 관여',c:'m',risk:'일부만 이전',ctl:'회사가 보유'}}
+
+// 위험 일부를 남긴 매각이면 남긴 의무를 부채로 잡아야 하므로 금액이 필요하다
+function needG(d){var j=judge(d);return j.c==='s'&&!!j.ctl}
+function errs(){var e={};Object.keys(F).forEach(function(k){if(k==='gua'&&!needG(deals[cur]))return;var o=obj(k),v=raw[k]!==undefined?raw[k]:o[k],r=F[k];
+if(typeof v==='string'){var p=parse(v);if(v.trim()==='')e[k]='값을 넣으세요: '+r[3];else if(p===null)e[k]='숫자만 넣으세요(소수 4자리까지): '+r[3];else if(p<r[0]||p>r[1]||(r[2]&&p%1))e[k]=r[3]+'만 됩니다'}else if(v===null)e[k]='값을 넣으세요: '+r[3]});
+var d=deals[cur];
+if(!e.ear&&!e.day&&co.ear>=d.day)e.ear='기간 '+d.day+'일보다 짧아야 합니다';
+if(!e.ast&&!e.amt&&co.ast<d.amt)e.ast='채권액 '+inp(d.amt)+'백만원 이상이어야 합니다';
+return e}
+
+function ticks(max){var r=max/4,p=Math.pow(10,Math.floor(Math.log(r)/Math.LN10+1e-9)),s=[1,2,2.5,5,10].filter(function(m){return m*p>=r*(1-1e-9)})[0]*p,o=[];for(var i=0;i*s<max*(1-1e-9)+s;i++)o.push(+(i*s).toPrecision(8));return o}
+function tk(v){return inp(v)}
+var tx=function(x,y,s,c,a){return'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'"'+(c?' class="'+c+'"':'')+(a?' text-anchor="'+a+'"':'')+'>'+s+'</text>'};
+var rc=function(x,y,w,h,c){return'<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+Math.max(0,w).toFixed(1)+'" height="'+h+'" fill="var(--'+c+')"/>'};
+var ln=function(a,b,c,d,s,x){return'<line x1="'+a.toFixed(1)+'" y1="'+b.toFixed(1)+'" x2="'+c.toFixed(1)+'" y2="'+d.toFixed(1)+'" stroke="var(--'+s+')"'+(x||'')+'/>'};
+function svg(w,h,l,b){return'<svg role="img" aria-label="'+l+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+b+'</svg>'}
+
+function drawBar(c){
+var W=Math.max(260,$('bar').clientWidth||600),ts=ticks(Math.max(c.r,co.alt,.01)),mx=ts[ts.length-1],R=64,x=function(v){return v/mx*(W-R)},b='',H=172;
+ts.forEach(function(t,i){b+=ln(x(t)+.5,0,x(t)+.5,H-24,'line');b+=tx(x(t),H-6,tk(t),'t',i?'middle':'start')});
+b+=tx(0,16,'팩토링');b+=rc(0,24,x(c.rf),36,'accent');b+=rc(x(c.rf),24,x(c.ri),36,'mid');
+if(x(c.rf)>92)b+=tx(8,47,'수수료 '+num(c.rf,2),'w');
+if(x(c.ri)>92)b+=tx(x(c.rf)+8,47,'할인료 '+num(c.ri,2),'w');
+b+=tx(x(c.r)+8,47,num(c.r,2)+'%','s');
+b+=tx(0,84,'단기차입');b+=rc(0,92,x(co.alt),36,'pale');b+=tx(x(co.alt)+8,115,num(co.alt,2)+'%');
+b+=ln(.5,20,.5,H-24,'ink');
+$('bar').innerHTML=svg(W,H,'연율 비교 막대. 팩토링 '+num(c.r,2)+'%(수수료 '+num(c.rf,2)+', 할인료 '+num(c.ri,2)+'), 단기차입 '+num(co.alt,2)+'%',b)}
+
+function drawLine(d,c){
+if(d.day<4){$('lineS').textContent='기간이 4일 이상이면 선으로 그립니다.';$('line').innerHTML='';return}
+var lo=Math.ceil(d.day/4),half=Math.round(d.day/2),at=function(t){var q={};for(var k in d)q[k]=d[k];q.day=t;return cost(q).r},P=[];
+for(var t=lo;t<=d.day;t++)P.push([t,at(t)]);
+var h=at(half),up=num(h,2)!==num(c.r,2);
+$('lineS').innerHTML=n(half,0,'일')+'만 쓰면 '+n(h,2,'%')+(up?', '+n(d.day,0,'일')+'을 다 쓸 때보다 '+n(Math.abs(+h.toFixed(2)-+c.r.toFixed(2)),2,'%p')+(h>c.r?' 높습니다. 고정 수수료를 더 짧은 기간이 떠안기 때문입니다.':' 낮습니다. 고정 수수료가 없거나 작으면, 기간이 길수록 선공제가 커져 실수령액이 줄기 때문입니다.'):'로 차이가 없습니다.');
+var W=Math.max(260,$('line').clientWidth||900),H=240,L=38,R=72,T=14,B=44,mx=Math.max.apply(null,P.map(function(p){return p[1]}).concat(co.alt,.01)),ts=ticks(mx);mx=ts[ts.length-1];
+var x=function(v){return L+(v-lo)/(d.day-lo)*(W-L-R)},y=function(v){return T+(1-v/mx)*(H-T-B)},b='';
+ts.forEach(function(v){b+=ln(L,y(v),W-R,y(v),v?'line':'ink');b+=tx(L-8,y(v)+4,tk(v),'t','end')});
+var span=d.day-lo,xs=ticks(span/ (W<500?1:2)).filter(function(v){return v})[0],s=xs;while(span/s>(W<500?4:8))s*=2;s=Math.max(1,s);s=[1,2,5,10,20,25,50,100].filter(function(v){return v>=s})[0]||100;
+for(var v=Math.ceil(lo/s)*s;v<=d.day;v+=s)b+=tx(x(v),H-B+20,String(v),'t','middle');
+b+=tx(W-R,H-4,'기간(일)','t','end');
+b+=ln(L,y(co.alt),W-R,y(co.alt),'mid',' stroke-width="1.5" stroke-dasharray="5 4"');
+b+='<path fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" d="'+P.map(function(p,i){return(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)}).join('')+'"/>';
+var ya=y(c.r)+4,yb=y(co.alt)+4;if(Math.abs(ya-yb)<34){var m=(ya+yb)/2,g=c.r>=co.alt?-1:1;ya=m+g*17;yb=m-g*17;var lowest=H-B+2,o=Math.max(ya,yb+16)-lowest;if(o>0){ya-=o;yb-=o}var tp=Math.min(ya,yb)-12;if(tp<0){ya-=tp;yb-=tp}}
+b+=tx(W-R+8,ya,num(c.r,2)+'%','s')+tx(W-R+8,yb,'단기차입','t')+tx(W-R+8,yb+16,num(co.alt,2)+'%','t');
+$('line').innerHTML=svg(W,H,'기간 '+lo+'일에서 '+d.day+'일까지 실효 연율 선. '+lo+'일 '+num(P[0][1],2)+'%, '+d.day+'일 '+num(c.r,2)+'%. 점선은 단기차입 '+num(co.alt,2)+'%',b)}
+
+function draw(){
+var d=deals[cur],E=errs(),j=judge(d),ng=needG(d),g=ng?d.gua:0;$('guaRow').hidden=!ng;
+Object.keys(F).forEach(function(k){$(k+'E').textContent=E[k]||'';$(k).setAttribute('aria-invalid',E[k]?'true':'false')});
+document.querySelectorAll('.seg button').forEach(function(b){var k=b.getAttribute('data-k'),v=+b.getAttribute('data-v'),x=obj(k)[k];if(k==='cre'){x=d.rec?0:x;b.disabled=!!d.rec}b.setAttribute('aria-pressed',x===v?'true':'false')});
+$('creS').textContent=d.rec?'소구권이 있어 회사가 보유':'보증·환매약정·후순위 인수 여부';
+document.querySelectorAll('#deals button').forEach(function(b,i){var q=deals[i];b.setAttribute('aria-pressed',i===cur?'true':'false');b.innerHTML='<b>'+q.nm+'</b><span><span class="n">'+(i===cur&&(E.amt||E.day)?'입력 확인 필요':num(q.amt,q.amt%1?2:0)+'백만원</span> · <span class="n">'+q.day+'일')+'</span> · <span class="n">'+(q.rec?'소구권 있음':'소구권 없음')+'</span></span>'});
+$('verdict').textContent=j.v;
+var B=[['3.2.4','대금을 받을 권리(3.2.5 포함)',d.trf?'이전':'미이전'],['3.2.6','위험과 보상',j.risk||'판단 전 종료'],['3.2.9','채권에 대한 통제',j.ctl||'해당 없음']];
+$('basis').innerHTML=B.map(function(r){return'<div><dt class="n">문단 '+r[0]+'</dt><dd>'+r[1]+'</dd><dd>'+r[2]+'</dd></div>'}).join('');
+var bad=E.amt||E.fee||E.dis||E.day,badC=bad||E.alt,c=bad?null:cost(d);
+$('why').innerHTML=!d.trf?'권리를 넘기지 않았고 문단 <span class="n">3.2.5</span>의 지급의무 조건도 충족하지 않는 경우입니다. 매출채권을 그대로 두고 받은 돈은 차입금으로 잡습니다.':j.c==='m'?'부도와 연체 중 한쪽 위험만 넘겼고 양수인이 되팔 수도 없습니다. 관여하는 범위만큼 채권과 관련 부채를 남깁니다(문단 <span class="n">3.2.16</span>). 남길 금액은 보증 한도를 알아야 정해집니다.':
+j.c==='b'?(d.rec?'채무자가 못 갚으면 회사가 물어내므로 ':'부도와 연체 위험이 모두 회사에 남아 ')+'매출채권을 제거하지 않습니다.'+(c?' 차) 현금 '+n(c.net,2)+' / 대) 단기차입금 '+n(c.net,2)+'. 비용 '+n(c.t,2)+'백만원은 만기까지 이자비용으로 나눕니다.':''):
+(ng?'위험을 일부 남겼지만 양수인이 자유롭게 되팔 수 있어 채권을 제거하고, 남은 의무는 부채로, 남은 권리는 자산으로 따로 잡습니다. 이 계산에는 남은 권리가 들어 있지 않으니 있으면 더하세요.'+(E.gua?' 거래 조건에 남긴 의무의 부채 금액을 넣으면 분개가 나옵니다.':''):'부도와 연체 위험을 모두 넘겨 채권을 제거합니다.')+(c&&!E.gua?' 차) 현금 '+n(c.net,2)+', 매출채권처분손실 '+n(d.amt+g-c.net,2)+' / 대) 매출채권 '+n(d.amt,2)+(ng?', 남긴 의무 부채 '+n(g,2):'')+' (백만원)':'');
+var tb=$('cost').querySelector('tbody'),dash='<td>—</td>';
+if(badC){$('rate').textContent='—';$('lead').textContent='거래 조건에서 표시된 칸을 고치면 다시 계산합니다.';$('bar').innerHTML=$('line').innerHTML='';$('lineS').textContent='계산할 수 없습니다.';
+tb.innerHTML=['고정 수수료','할인료','총비용','실수령액'].map(function(t){return'<tr><th scope="row">'+t+'</th>'+dash+dash+'</tr>'}).join('')}
+else{
+$('rate').innerHTML=num(c.r,2)+'<small>%</small>';
+var ai=c.net*co.alt/100*d.day/365,gap=+c.t.toFixed(2)-+ai.toFixed(2);
+$('lead').innerHTML=n(d.day,0,'일')+' 동안 '+n(c.net,2,'백만원')+'을 쓰는 값이 '+n(c.t,2,'백만원')+'입니다. '+(gap===0?'같은 돈을 연 '+n(co.alt,2,'%')+'로 빌릴 때와 비용이 소수 둘째 자리까지 같습니다.':'같은 돈을 연 '+n(co.alt,2,'%')+'로 빌리면 '+n(ai,2,'백만원')+', 팩토링이 '+n(Math.abs(gap),2,'백만원')+(gap>0?' 더 듭니다.':' 덜 듭니다.'));
+var rows=[['고정 수수료',c.f,c.rf],['할인료',c.i,c.ri],['총비용',c.t,c.r],['실수령액',c.net,null],['같은 돈의 차입 이자',ai,co.alt]];
+tb.innerHTML=rows.map(function(r,i){return'<tr'+(i===2?' class="sum"':'')+'><th scope="row">'+(['<span class="sw"></span>','<span class="sw b"></span>','','','<span class="sw c"></span>'][i])+r[0]+'</th><td>'+num(r[1],2)+'</td><td>'+(r[2]===null?'—':num(r[2],2)+'%')+'</td></tr>'}).join('')+(((+c.rf.toFixed(2)+ +c.ri.toFixed(2)).toFixed(2)!==c.r.toFixed(2)||(+c.f.toFixed(2)+ +c.i.toFixed(2)).toFixed(2)!==c.t.toFixed(2))?'<tr><td colspan="3" style="text-align:left;padding-left:0;color:var(--sub);border:0">단수 차이로 합계 끝자리가 다릅니다</td></tr>':'');
+drawBar(c);drawLine(d,c)}
+
+// 부채비율
+var hd=['항목 (백만원)','양도 전','매각 처리','차입 처리'],pk=j.c==='s'?2:j.c==='b'?3:0,cl=function(i){return i===pk?' class="pick"':''};
+$('debt').querySelector('thead').innerHTML='<tr>'+hd.map(function(h,i){return'<th scope="col"'+cl(i)+'>'+h+'</th>'}).join('')+'</tr>';
+var body=$('debt').querySelector('tbody'),R=['자산','부채','자본','부채비율','양도 전 대비'];
+if(bad||E.ast||E.lia){body.innerHTML=R.map(function(t){return'<tr><th scope="row">'+t+'</th>'+dash+dash+dash+'</tr>'}).join('');$('debtN').textContent='금액 칸을 고치면 비교 값이 나옵니다.'}
+else{
+var a=co.ast,l=co.lia,ps=co.pay?Math.min(c.net,l):0,S=[[a,l],E.gua?null:[a-c.t-ps,l-ps+g],[a+c.net-ps,l+c.net-ps]].map(function(q){if(!q)return null;var e=q[0]-q[1];return{a:q[0],l:q[1],e:e,r:e>1e-9?q[1]/e*100:null}});
+var rr=function(s){return s.r===null?'산정 불가':num(s.r,1)+'%'};
+var df=function(s){if(s.r===null||S[0].r===null)return'비교 불가';var v=+num(s.r,1).replace(/,/g,'').replace('\u2212','-')-(+num(S[0].r,1).replace(/,/g,''));return Math.abs(v)<.05?'변동 없음':(v>0?'▲ ':'▼ ')+num(Math.abs(v),1)+'%p'};
+var line=function(t,f,c2){return'<tr'+(c2?' class="sum"':'')+'><th scope="row">'+t+'</th>'+S.map(function(s,i){return'<td'+cl(i+1)+'>'+(s?f(s,i):'—')+'</td>'}).join('')+'</tr>'};
+body.innerHTML=line(R[0],function(s){return num(s.a,1)})+line(R[1],function(s){return num(s.l,1)})+line(R[2],function(s){return num(s.e,1)})+line(R[3],rr,1)+line(R[4],function(s,i){return i?df(s):'—'});
+$('debtN').innerHTML=S.some(function(s){return s&&s.r===null})?'자본이 0 이하면 부채비율을 내지 않습니다.':(pk?'굵은 열이 현재 조건의 처리입니다. ':'지속적 관여는 남기는 부채만큼 매각 열에서 차입 열 쪽으로 움직입니다. ')+(ng?(E.gua?'남긴 의무의 부채 금액을 넣어야 매각 열이 나옵니다.':'매각 열의 부채에는 남긴 의무 '+n(g,2)+'백만원이 들어 있습니다.'):'만기에 채무자가 대금을 내면 차입금이 상계되어 두 열의 부채비율이 같아집니다.')}
+
+// 시나리오
+var sb=$('scn').querySelector('tbody'),credit=d.rec||!d.cre,late=!d.lat,rowsS=[];
+var add=function(t,days,ex,ok){rowsS.push(!ok?'<tr><th scope="row">'+t+'</th>'+dash+dash+dash+dash+'</tr>':'<tr><th scope="row">'+t+'</th><td>'+(days?num(days,0)+'일':'—')+'</td><td>'+(Math.abs(ex)<.005?'0.00':(ex>0?'+':'')+num(ex,2))+'</td><td>'+num(ex-c.t,2)+'</td><td>'+(days?num((c.t-ex)/c.net*365/days*100,2)+'%':'—')+'</td></tr>')};
+var okE=!bad&&!E.ear&&!E.ref,okO=!bad&&!E.ovd&&!E.lrt;
+add('만기 회수',d.day,0,!bad);
+add(E.ear?'조기 회수':co.ear+'일 조기 회수',d.day-co.ear,okE?c.i*co.ear/d.day*co.ref/100:0,okE);
+add(E.ovd?'연체':co.ovd+'일 연체',d.day+co.ovd,okO&&late?-d.amt*co.lrt/100*co.ovd/365:0,okO);
+add('부도, 전액 미회수',0,!bad&&credit?-d.amt:0,!bad);
+sb.innerHTML=rowsS.join('');
+$('scnN').innerHTML='단위 백만원, 비용은 음수. '+(credit?'연체이자는 '+(late?'회사가 내고':'양수인이 부담하고')+', 부도가 나면 회사가 '+(d.rec?'':'최대 ')+(bad?'채권액':n(d.amt,d.amt%1?2:0,'백만원'))+'을 물어냅니다.':late?'연체이자는 회사가 내고 부도 손실은 양수인이 부담합니다.':'연체이자와 부도 손실은 양수인이 부담합니다.');
+}
+function fill(){Object.keys(F).forEach(function(k){$(k).value=inp(obj(k)[k])});raw={}}
+function init(){deals=DEALS.map(function(d){var o={};for(var k in d)o[k]=d[k];return o});co={};for(var k in CO)co[k]=CO[k];cur=0;fill();draw()}
+$('deals').innerHTML=DEALS.map(function(d,i){return'<button type="button" data-i="'+i+'"></button>'}).join('');
+document.querySelectorAll('#deals button').forEach(function(b){b.addEventListener('click',function(){cur=+b.getAttribute('data-i');fill();draw()})});
+document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-k');obj(k)[k]=+b.getAttribute('data-v');draw()})});
+Object.keys(F).forEach(function(k){
+$(k).addEventListener('input',function(){raw[k]=$(k).value;var p=parse(raw[k]),r=F[k];if(p!==null&&p>=r[0]&&p<=r[1]&&!(r[2]&&p%1)){obj(k)[k]=p;delete raw[k]}draw()});
+$(k).addEventListener('blur',function(){if(raw[k]===undefined)$(k).value=inp(obj(k)[k])})});
+$('reset').addEventListener('click',init);
+init();
+var w=0,tm;if(window.ResizeObserver)new ResizeObserver(function(){var v=$('line').clientWidth;if(v!==w){w=v;clearTimeout(tm);tm=setTimeout(draw,60)}}).observe($('line'));
+})();
+</script>
+</body>
+</html>

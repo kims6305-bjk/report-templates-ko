@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하천 구간별 BOD·녹조와 계절 비교 (가상 데이터)</title>
+<style>
+:root{--ground:#ebe8e1;--bed:#d2ccc0;--rule:#c3bcae;--stone:#a59d8d;--ink:#23241d;--sub:#5a564b;--moss:#3c4a20;--bad:#97301f;
+--g1:#f4f3e9;--g2:#d9dac3;--g3:#bcc19b;--g4:#96a06f;--g5:#56662f;--g6:#3a4820;--g7:#232d10;--on-dark:#f7f6ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+.in{max-width:1280px;margin:0 auto;padding:0 32px}
+h1{font-size:20px;font-weight:600;line-height:1.35;margin:0}
+h2{font-size:18px;font-weight:600;line-height:1.4;margin:0}
+p{margin:0}
+.n{white-space:nowrap}
+.sub{color:var(--sub);font-size:14px}
+.bad{color:var(--bad);font-weight:600}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+header{padding:20px 0 16px}
+.head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-bottom:16px}
+.sample{font-size:14px;color:var(--moss);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.f label,.f legend{display:block;font-size:13px;color:var(--sub);padding:0;margin-bottom:4px}
+select{font:inherit;color:inherit;height:44px;padding:0 8px;background:var(--g1);border:1px solid var(--stone);border-radius:2px;max-width:100%}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.seg{display:flex}
+.seg label{margin:0;position:relative;font-size:15px;color:var(--ink)}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;height:44px;padding:0 14px;border:1px solid var(--stone);margin-left:-1px;background:var(--g1)}
+.seg input:checked+span{background:var(--ink);color:var(--on-dark);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px;position:relative}
+
+.river{background:var(--bed);border-top:3px solid var(--ink);border-bottom:1px solid var(--stone)}
+.river .in{max-width:none;padding:0}
+.reach:first-child{padding-left:32px}
+.band{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:start;min-height:248px;padding-bottom:12px}
+.reach{font:inherit;text-align:left;color:var(--ink);border:0;border-radius:0;cursor:pointer;margin:0;padding:12px 16px;display:flex;flex-direction:column;height:calc(132px + 104px*var(--d));min-width:0}
+.reach+.reach{border-left:1px solid var(--ground)}
+.reach .nm{font-size:14px}
+.reach .gr{font-size:20px;font-weight:600;line-height:1.3}
+.reach .bo{font-size:14px}
+.reach .dy{margin-top:auto;font-size:14px;font-weight:600}
+.reach[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-4px}
+.reach[aria-pressed=true] .nm{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.reach.reach:focus-visible{outline:4px solid var(--ink);outline-offset:3px;position:relative;z-index:1}
+.G1{background:var(--g1)}.G2{background:var(--g2)}.G3{background:var(--g3)}.G4{background:var(--g4)}
+.G5,.G6,.G7{color:var(--on-dark)}.G5{background:var(--g5)}.G6{background:var(--g6)}.G7{background:var(--g7)}
+.G5[aria-pressed=true],.G6[aria-pressed=true],.G7[aria-pressed=true]{outline-color:var(--on-dark)}
+.band .reach:focus-visible{outline-color:var(--ink)}
+#dist{color:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:4px 24px;padding-top:12px}
+.narrow{display:none}
+
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;padding-top:36px}
+.hero{font-size:112px;line-height:1;font-weight:600;letter-spacing:-.03em;color:var(--moss);white-space:nowrap;margin:8px 0 8px}
+.hero small{font-size:32px;letter-spacing:0;margin-left:4px;font-weight:500}
+.yoy{font-size:17px}
+.facts{margin:24px 0 0;border-top:1px solid var(--rule)}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.facts dt{color:var(--sub)}.facts dd{margin:0;text-align:right}
+.facts b{font-weight:600}
+#chart{margin-top:12px;min-height:270px}
+#chart svg{display:block;width:100%;height:270px}
+#chart text{font:400 13px -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;fill:var(--sub);font-variant-numeric:tabular-nums}
+#chart text.last{font-size:18px;font-weight:600;fill:var(--ink)}
+#chart text.lastg{fill:var(--ink)}
+summary{cursor:pointer;min-height:40px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+
+section.block{margin-top:48px;padding-top:20px;border-top:1px solid var(--stone)}
+.verdict{font-size:22px;line-height:1.45;font-weight:600;margin:8px 0 4px;max-width:44em}
+.split{display:flex;flex-wrap:wrap;gap:4px 32px;margin:8px 0 16px}
+.split b{font-weight:600}
+.srow{display:grid;grid-template-columns:120px minmax(0,1fr) 80px 170px 210px;gap:24px;align-items:end;padding:12px 0;border-top:1px solid var(--rule)}
+.srow.hd{color:var(--sub);font-size:13px;border:0;padding:0 0 6px}
+.srow.on{background:var(--g1);margin:0 -12px;padding:12px}
+.sn b{display:block;font-size:17px;font-weight:600}
+.days{font-size:20px;font-weight:600;text-align:right;white-space:nowrap}
+.hd>:nth-child(3){text-align:right}
+.bars{display:flex;gap:4px;align-items:flex-end;height:60px;border-bottom:1px solid var(--sub);max-width:360px}
+.bars i{flex:1;background:var(--stone);height:calc(100%*var(--h))}
+.bars i:last-child{background:var(--moss)}
+.yrs{display:flex;justify-content:space-between;max-width:360px;font-size:13px;color:var(--sub)}
+.lb{display:none}
+
+.scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse}
+th,td{padding:10px 24px 10px 0;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule);font-weight:400}
+th:first-child,td.t,th.t{text-align:left}
+thead th{color:var(--sub);font-size:13px;border-bottom:1px solid var(--sub);vertical-align:bottom}
+tbody th{font-weight:600}
+#tbl{width:100%}
+#tbl th:last-child,#tbl td:last-child{padding-right:0}
+tfoot th,tfoot td{border-bottom:0;border-top:1px solid var(--sub);font-weight:600}
+tr.on{background:var(--g1)}
+#tbl th:first-child{padding-left:8px}
+.sw{display:inline-block;width:14px;height:14px;border:1px solid var(--sub);vertical-align:-2px;margin-right:8px}
+.std{display:flex;flex-wrap:wrap;gap:4px 20px;margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+footer{margin-top:48px;padding:20px 0 40px;border-top:1px solid var(--stone);font-size:14px;color:var(--sub)}
+footer p+p{margin-top:8px}
+footer a{color:var(--ink);white-space:nowrap;display:inline-flex;align-items:center;min-height:40px;margin-right:16px;text-underline-offset:4px}
+
+@media(max-width:900px){
+.reach,.reach:first-child{padding-left:10px;padding-right:8px}
+.reach .gr{font-size:17px}
+.top{grid-template-columns:minmax(0,1fr);gap:36px}
+.srow{grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}
+.srow.hd{display:none}
+.sn{grid-column:1}.days{grid-column:2;grid-row:1}
+.barbox,.dl,.tr{grid-column:1/-1}
+.bars,.yrs{max-width:none}
+.lb{display:inline;color:var(--sub);margin-right:6px}
+}
+@media(max-width:640px){
+.in{padding:0 16px}
+.wide{display:none}.narrow{display:inline}
+.band{grid-template-columns:minmax(0,1fr);min-height:0;padding:0}
+.reach{height:auto;min-height:60px;width:calc(232px + (100% - 232px)*var(--d));display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:baseline;padding:8px 16px}
+.reach:first-child{padding-left:16px}
+.reach+.reach{border-left:0;border-top:1px solid var(--ground)}
+.reach .gr{font-size:17px}
+.reach .dy{margin:0}
+.hero{font-size:88px}
+.verdict{font-size:19px}
+.seg span{padding:0 12px}
+th,td{padding-right:16px}
+}
+@media(prefers-reduced-motion:no-preference){.reach{transition:background-color .15s ease-out}}
+.virtual{margin:0 0 14px;padding:8px 12px;font-size:14px;line-height:1.5;border:2px solid var(--moss);background:var(--g1);color:var(--ink)}
+.virtual b{font-size:16px;margin-right:8px}
+.scroll,.tscroll,.tbl,.tbl-wrap,.log,.years{position:relative}
+</style>
+</head>
+<body>
+<header><div class="in">
+<p class="virtual" role="note"><b>가상 데이터</b>하천 이름과 모든 숫자는 지어낸 값이며 실제 측정값이 아닙니다.</p>
+<div class="head"><h1>하천 수질·녹조 발생 동향</h1></div>
+<div class="filters">
+<div class="f"><label for="river">지역·하천</label><select id="river"></select></div>
+<div class="f"><label for="reach">구간</label><select id="reach"></select></div>
+<div class="f"><label for="from">시작 연도</label><select id="from"></select></div>
+<div class="f"><label for="to">기준 연도</label><select id="to"></select></div>
+<fieldset class="f"><legend>계절</legend><div class="seg" id="season"></div></fieldset>
+</div>
+</div></header>
+
+<main>
+<div class="river"><div class="in"><div class="band" id="band" role="group" aria-label="상류에서 하류까지 구간별 등급. 누르면 그 구간만 봅니다"></div></div></div>
+<div class="in">
+<div class="key sub"><span class="wide">왼쪽이 상류, 오른쪽이 하류</span><span class="narrow">위가 상류, 아래가 하류</span><span>색이 짙을수록 BOD 등급이 나쁨</span><span class="wide">칸이 깊을수록 녹조 일수가 많음</span><span class="narrow">칸이 길수록 녹조 일수가 많음</span><span>칸을 누르면 그 구간만 표시</span><span id="dist"></span></div>
+
+<div class="top">
+<section aria-labelledby="heroT">
+<h2 id="heroT"></h2>
+<p class="hero" id="hero"></p>
+<p class="yoy" id="yoy"></p>
+<dl class="facts" id="facts"></dl>
+<p class="sub" style="margin-top:12px" id="heroNote"></p>
+</section>
+<section aria-labelledby="chartT">
+<h2 id="chartT"></h2>
+<div id="chart"></div>
+<details><summary>연도별 값 표로 보기</summary><div class="scroll" tabindex="0" role="region" aria-label="연도별 값"><table id="ytbl"></table></div></details>
+</section>
+</div>
+
+<section class="block" aria-labelledby="seaT">
+<h2 id="seaT">계절 탓인지, 추세인지</h2>
+<p class="verdict" id="verdict" aria-live="polite"></p>
+<p class="sub"><b>직선 하나로 어림한 판정이라 실제 변화를 놓칠 수 있습니다. 사람이 연도별 값을 확인하세요.</b></p>
+<div class="split" id="split"></div>
+<div id="seasons"></div>
+<p class="sub" style="margin-top:12px">계절별 BOD에 직선을 맞춰 <span class="n">연 ±0.05 mg/L</span> 이상 움직이면 변화로 봅니다. 세 계절 이상이 같은 쪽이면 추세, 한두 계절만 움직이면 계절 요인으로 봅니다. 이 기준은 화면이 정한 것이며 공식 판정이 아닙니다.</p>
+</section>
+
+<section class="block" aria-labelledby="tblT">
+<h2 id="tblT"></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="구간별 표"><table id="tbl"></table></div>
+</section>
+
+<section class="block" aria-labelledby="stdT">
+<h2 id="stdT">등급과 녹조 기준</h2>
+<ul class="std" id="std"></ul>
+<p class="sub" style="margin-top:8px">환경정책기본법 시행령 별표 1의 하천 생활환경기준 중 BOD만 적용했습니다. 등급 상한은 <b>별표 원문을 확인하지 못한 가정</b>입니다<span class="n">(2026-12-24 기준, 신고 전 원문 확인)</span>. 총인·총유기탄소 기준도 따로 있는 것으로 보이며, 여러 항목을 묶어 등급을 정하는 방법은 확인하지 못했습니다. 실제 등급과 다를 수 있습니다.</p>
+<p class="sub" style="margin-top:4px">녹조 발생일은 남조류가 <span class="n">1,000세포/mL</span> 이상인 날로, 이 화면의 집계 기준입니다. 조류경보 <b>상수원 구간</b> ‘관심’ 단계의 세포수이고 친수활동 구간에는 맞지 않습니다. 실제 경보는 <span class="n">2회 연속</span> 기준 이상일 때 발령되고 조류독소 측정값도 함께 봅니다. 세포수와 2회 연속 조건은 <b>별표 원문을 확인하지 못한 가정</b>입니다(물환경보전법 시행령 별표 3, 2025-12-30 개정. 2026-12-24 기준, 신고 전 원문 확인).</p>
+</section>
+</div>
+</main>
+<footer><div class="in">
+<p>한 해는 <span class="n">전년 12월~그해 11월</span>입니다. 겨울이 두 해로 쪼개지지 않아 같은 계절끼리 비교됩니다.</p>
+<p>BOD는 월별 값의 산술평균입니다. 실데이터를 넣을 때 참고할 기관: 국립환경과학원 물환경정보시스템, 국가통계포털(kosis.kr), 공공데이터포털(www.data.go.kr)</p>
+</div></footer>
+
+<script>
+/* 가상 데이터. 이 부분만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+   firstYear: 첫 연도. 한 해는 전년 12월~그해 11월
+   reaches: 구간 이름(상류→하류)
+   rivers[]: id(영문), name(하천 이름)
+     bod[구간][연도][12개월] 월별 BOD(mg/L, 소수 첫째 자리), algae[구간][연도][12개월] 월별 녹조 발생 일수(일)
+     열두 칸의 순서는 12, 1, 2, …, 11월. 모든 구간의 연도 수가 같고 세 해 이상이어야 한다 */
+const DATA = {
+ firstYear:2021,
+ reaches:["상류","중상류","중류","중하류","하류"],
+ rivers:[
+  {
+   id:"g",
+   name:"북부 · 가온강",
+   bod:[
+    [
+     [0.8,0.8,1,1.2,1.3,1.2,1.3,1.2,1.4,1.1,1,1.1],
+     [0.9,0.9,1,1.2,1.2,1.4,1.5,1.4,1.4,1.3,1.1,1.1],
+     [1,0.9,1.1,1.2,1.4,1.5,1.4,1.5,1.5,1.3,1.2,1.2],
+     [1.1,0.9,1.1,1.3,1.4,1.5,1.5,1.5,1.5,1.3,1.3,1.1],
+     [1,1,1,1.3,1.4,1.5,1.5,1.4,1.7,1.4,1.3,1.2],
+     [1.2,1.1,1.1,1.3,1.4,1.6,1.6,1.5,1.6,1.5,1.3,1.2]
+    ],
+    [
+     [1.4,1.3,1.4,1.7,1.9,2,2.2,2.1,2.2,1.8,1.8,1.6],
+     [1.5,1.5,1.5,1.8,1.9,2,2.1,2.1,2.2,1.9,1.8,1.5],
+     [1.5,1.5,1.5,1.9,2,2.1,2.3,2.1,2.4,2,1.8,1.7],
+     [1.5,1.6,1.6,2,2.1,2.2,2.3,2.2,2.4,2.1,1.9,1.8],
+     [1.7,1.7,1.8,2,2.2,2.3,2.4,2.3,2.4,2.1,2,1.8],
+     [1.7,1.7,1.9,2.1,2.3,2.4,2.5,2.4,2.6,2.2,2.1,1.9]
+    ],
+    [
+     [1.7,1.8,1.8,2.2,2.4,2.6,2.8,2.6,2.8,2.5,2.3,2.1],
+     [1.9,1.7,1.9,2.3,2.5,2.7,2.8,2.7,2.9,2.6,2.4,2.1],
+     [1.9,1.9,2.1,2.5,2.7,2.8,2.9,2.8,3,2.6,2.4,2.1],
+     [2,2,2.1,2.6,2.8,2.8,3,3,3.1,2.7,2.5,2.2],
+     [2.2,2.1,2.2,2.6,2.9,3,3.1,3,3.2,2.9,2.6,2.4],
+     [2.2,2.3,2.4,2.8,2.9,3.1,3.3,3.2,3.3,2.8,2.7,2.5]
+    ],
+    [
+     [2.3,2.2,2.3,2.9,3.1,3.3,3.5,3.4,3.5,3.1,2.9,2.5],
+     [2.4,2.3,2.6,3,3.2,3.4,3.5,3.6,3.7,3.3,3,2.7],
+     [2.4,2.5,2.7,3.1,3.3,3.6,3.8,3.6,3.7,3.3,3.1,2.8],
+     [2.5,2.6,2.8,3.3,3.4,3.6,3.8,3.7,3.9,3.4,3.1,3],
+     [2.8,2.6,2.8,3.4,3.6,3.8,4,3.8,4.1,3.6,3.3,3],
+     [2.9,2.9,3,3.4,3.6,3.9,4.1,4,4.1,3.7,3.5,3.2]
+    ],
+    [
+     [2.8,2.7,3,3.6,3.9,4.2,4.5,4.4,4.6,3.9,3.6,3.3],
+     [3.1,3,3.2,3.8,4.2,4.5,4.6,4.5,4.8,4.2,3.7,3.4],
+     [3.2,3.1,3.4,4,4.3,4.6,4.8,4.6,4.8,4.2,4,3.6],
+     [3.3,3.2,3.5,4.2,4.4,4.8,5,4.7,5.1,4.4,4.1,3.7],
+     [3.5,3.4,3.7,4.3,4.5,4.9,5.1,5,5.2,4.7,4.2,4],
+     [3.8,3.6,3.8,4.5,4.8,5.1,5.2,5.1,5.4,4.7,4.4,4.1]
+    ]
+   ],
+   algae:[
+    [
+     [0,0,0,0,0,0,1,1,2,0,1,0],
+     [0,0,0,0,0,0,2,1,1,1,0,0],
+     [0,0,0,0,0,1,1,3,2,0,1,0],
+     [0,0,0,0,0,0,1,1,2,2,1,0],
+     [0,0,0,0,0,1,2,2,4,2,0,0],
+     [0,0,0,0,0,0,2,3,3,2,1,0]
+    ],
+    [
+     [0,0,0,0,0,0,2,4,4,1,0,0],
+     [0,0,0,0,0,2,3,4,6,3,2,0],
+     [0,0,0,0,0,0,2,5,5,3,1,0],
+     [0,0,0,0,0,0,2,5,6,2,2,0],
+     [0,0,0,0,0,2,3,6,8,5,1,0],
+     [0,0,0,0,0,2,3,5,7,5,2,0]
+    ],
+    [
+     [0,0,0,0,0,2,3,7,11,4,2,0],
+     [0,0,0,0,0,2,4,10,11,5,2,0],
+     [0,0,0,0,0,1,6,9,13,7,3,0],
+     [0,0,0,0,0,1,6,11,13,6,1,0],
+     [0,0,0,0,0,2,7,13,15,8,1,0],
+     [0,0,0,0,0,3,6,13,16,7,2,0]
+    ],
+    [
+     [0,0,0,0,0,1,6,12,16,8,1,0],
+     [0,0,0,0,0,3,7,13,17,9,3,0],
+     [0,0,0,0,0,3,7,14,19,9,3,0],
+     [0,0,0,0,0,3,8,15,19,11,3,0],
+     [0,0,0,0,0,4,9,17,23,12,3,0],
+     [0,0,0,0,0,2,10,19,23,13,4,0]
+    ],
+    [
+     [0,0,0,0,0,3,7,15,18,10,2,0],
+     [0,0,0,0,0,3,9,18,21,12,3,0],
+     [0,0,0,0,0,3,11,19,23,11,4,0],
+     [0,0,0,0,0,3,12,21,27,14,4,0],
+     [0,0,0,0,0,4,13,22,29,14,3,0],
+     [0,0,0,0,0,4,12,25,31,15,6,0]
+    ]
+   ]
+  },
+  {
+   id:"s",
+   name:"중부 · 새별강",
+   bod:[
+    [
+     [0.7,0.6,0.7,1,1,1.1,1.1,1,1.2,1,0.8,0.7],
+     [0.6,0.7,0.7,0.9,1.1,1.1,1.2,1.1,1.3,1,0.9,0.8],
+     [0.7,0.7,0.7,0.9,1,1.1,1.2,1.2,1.3,1,1,0.8],
+     [0.7,0.6,0.7,1,1,1,1.3,1.3,1.3,0.9,0.8,0.8],
+     [0.7,0.7,0.8,1,1,1.1,1.4,1.3,1.4,1,0.9,0.9],
+     [0.7,0.8,0.7,0.9,1.1,1,1.5,1.5,1.5,1,0.9,0.8]
+    ],
+    [
+     [1.1,1.1,1.1,1.4,1.6,1.7,1.7,1.8,1.8,1.5,1.4,1.3],
+     [1.1,1,1.1,1.4,1.5,1.7,1.9,1.8,1.9,1.5,1.3,1.2],
+     [1.1,1,1.2,1.4,1.5,1.7,1.9,1.9,1.9,1.5,1.3,1.2],
+     [1.1,1,1.1,1.4,1.6,1.7,2.1,2,2.1,1.6,1.3,1.2],
+     [1.1,1,1.2,1.4,1.5,1.7,2.2,2.1,2.2,1.5,1.5,1.3],
+     [1.1,1.1,1.2,1.4,1.5,1.7,2.3,2.3,2.3,1.5,1.4,1.2]
+    ],
+    [
+     [1.5,1.4,1.6,1.9,2.1,2.2,2.4,2.3,2.4,2.2,1.9,1.6],
+     [1.5,1.4,1.6,2,2.1,2.2,2.6,2.4,2.6,2.1,1.9,1.7],
+     [1.4,1.5,1.5,1.9,2.1,2.3,2.8,2.6,2.7,2.1,2,1.7],
+     [1.5,1.5,1.5,1.9,2.2,2.4,2.8,2.8,2.9,2.1,1.9,1.8],
+     [1.4,1.5,1.6,2,2.1,2.3,2.9,2.9,3,2.2,1.9,1.8],
+     [1.4,1.4,1.6,1.9,2.2,2.2,3,3,3.2,2.2,2,1.7]
+    ],
+    [
+     [2,2,2.1,2.6,2.9,3.1,3.3,3.2,3.3,2.9,2.6,2.3],
+     [2.1,1.9,2.1,2.7,2.9,3.1,3.5,3.4,3.5,2.9,2.6,2.3],
+     [2,1.9,2.1,2.6,2.9,3.1,3.7,3.5,3.8,2.9,2.6,2.3],
+     [2,2,2.1,2.7,2.8,3.1,3.9,3.8,3.9,2.9,2.6,2.3],
+     [2,2,2.1,2.7,2.9,3.2,4,3.9,4.1,2.9,2.6,2.4],
+     [2,2,2.1,2.6,2.8,3.1,4.3,4.2,4.3,2.9,2.6,2.3]
+    ],
+    [
+     [2.5,2.3,2.6,3.1,3.4,3.8,4,3.8,3.9,3.5,3.1,2.8],
+     [2.4,2.3,2.6,3.2,3.5,3.7,4.2,4,4.2,3.4,3.2,2.8],
+     [2.5,2.3,2.5,3.1,3.4,3.7,4.3,4.2,4.5,3.4,3.1,2.7],
+     [2.4,2.3,2.5,3.2,3.5,3.7,4.6,4.5,4.8,3.4,3,2.7],
+     [2.4,2.3,2.5,3.2,3.5,3.7,4.8,4.6,5,3.4,3.1,2.8],
+     [2.4,2.4,2.5,3.2,3.5,3.7,5.1,5,5.2,3.5,3,2.8]
+    ]
+   ],
+   algae:[
+    [
+     [0,0,0,0,0,1,1,1,2,1,0,0],
+     [0,0,0,0,0,0,2,0,2,0,1,0],
+     [0,0,0,0,0,0,1,2,3,0,0,0],
+     [0,0,0,0,0,0,1,3,3,2,0,0],
+     [0,0,0,0,0,0,0,2,4,0,1,0],
+     [0,0,0,0,0,1,2,2,4,0,0,0]
+    ],
+    [
+     [0,0,0,0,0,0,3,4,6,3,0,0],
+     [0,0,0,0,0,1,3,4,6,3,1,0],
+     [0,0,0,0,0,0,2,5,7,4,1,0],
+     [0,0,0,0,0,0,2,6,7,3,1,0],
+     [0,0,0,0,0,1,3,8,7,3,0,0],
+     [0,0,0,0,0,1,5,8,9,3,0,0]
+    ],
+    [
+     [0,0,0,0,0,2,4,8,10,5,2,0],
+     [0,0,0,0,0,2,5,9,11,5,2,0],
+     [0,0,0,0,0,2,7,11,14,5,2,0],
+     [0,0,0,0,0,1,7,11,15,4,1,0],
+     [0,0,0,0,0,2,6,13,18,4,1,0],
+     [0,0,0,0,0,1,8,14,19,4,2,0]
+    ],
+    [
+     [0,0,0,0,0,1,6,11,14,8,1,0],
+     [0,0,0,0,0,2,7,15,17,6,2,0],
+     [0,0,0,0,0,1,9,15,21,6,2,0],
+     [0,0,0,0,0,2,9,18,23,8,3,0],
+     [0,0,0,0,0,3,10,20,25,7,3,0],
+     [0,0,0,0,0,2,13,22,28,8,2,0]
+    ],
+    [
+     [0,0,0,0,0,3,7,15,19,9,3,0],
+     [0,0,0,0,0,2,9,18,22,9,3,0],
+     [0,0,0,0,0,3,12,19,25,9,2,0],
+     [0,0,0,0,0,4,12,23,28,10,4,0],
+     [0,0,0,0,0,4,13,25,31,10,2,0],
+     [0,0,0,0,0,3,15,28,31,10,2,0]
+    ]
+   ]
+  },
+  {
+   id:"n",
+   name:"남부 · 너울강",
+   bod:[
+    [
+     [1.3,1.1,1.3,1.6,1.6,1.7,1.9,1.9,1.8,1.7,1.4,1.4],
+     [1.1,1,1.1,1.5,1.6,1.8,1.8,1.8,1.9,1.6,1.4,1.2],
+     [1.1,1,1.1,1.4,1.5,1.6,1.7,1.7,1.7,1.5,1.4,1.1],
+     [1,0.9,1,1.3,1.5,1.5,1.6,1.5,1.6,1.5,1.2,1],
+     [0.8,0.9,0.9,1.3,1.3,1.4,1.6,1.5,1.6,1.3,1.2,1],
+     [0.8,0.8,0.9,1.2,1.3,1.4,1.5,1.5,1.5,1.3,1.1,1]
+    ],
+    [
+     [1.8,1.6,1.8,2.2,2.5,2.6,2.8,2.7,2.8,2.5,2.3,2.1],
+     [1.7,1.5,1.7,2.1,2.3,2.4,2.6,2.5,2.6,2.3,2.2,1.9],
+     [1.6,1.4,1.6,2,2.2,2.4,2.6,2.4,2.5,2.2,2,1.8],
+     [1.4,1.3,1.6,1.9,2.1,2.3,2.5,2.3,2.4,2.1,1.9,1.7],
+     [1.4,1.3,1.3,1.8,1.9,2.2,2.2,2.2,2.3,2,1.8,1.6],
+     [1.3,1.1,1.3,1.7,1.9,2,2.2,2,2.3,1.8,1.7,1.4]
+    ],
+    [
+     [2.6,2.6,2.8,3.3,3.6,3.9,4,4,4.1,3.7,3.3,3],
+     [2.5,2.4,2.7,3.2,3.4,3.8,3.9,3.9,4,3.4,3.2,2.8],
+     [2.4,2.3,2.4,3.1,3.3,3.6,3.7,3.7,3.8,3.3,3,2.7],
+     [2.1,2.1,2.3,2.9,3.1,3.3,3.6,3.4,3.7,3.2,2.8,2.4],
+     [2,1.9,2.1,2.7,2.9,3.3,3.4,3.3,3.4,3,2.6,2.4],
+     [1.8,1.7,1.9,2.6,2.8,3,3.2,3.2,3.3,2.7,2.4,2.1]
+    ],
+    [
+     [3.6,3.6,3.8,4.7,5.1,5.4,5.7,5.5,5.8,5,4.6,4.1],
+     [3.4,3.4,3.6,4.5,4.8,5.2,5.5,5.3,5.6,4.8,4.3,3.9],
+     [3.2,3.1,3.4,4.3,4.7,5,5.3,5,5.4,4.6,4.1,3.7],
+     [3,2.9,3.2,4,4.4,4.7,5,4.8,5.1,4.3,4,3.4],
+     [2.8,2.7,2.9,3.8,4.1,4.5,4.8,4.5,4.9,4.2,3.7,3.3],
+     [2.6,2.4,2.8,3.6,3.9,4.2,4.6,4.4,4.6,4,3.4,3]
+    ],
+    [
+     [4.5,4.4,4.7,5.7,6.2,6.6,7,6.7,7,6.2,5.6,5.1],
+     [4.2,4.1,4.5,5.4,5.9,6.3,6.7,6.5,6.8,5.8,5.4,4.8],
+     [3.8,3.8,4.1,5.1,5.5,6,6.4,6.2,6.4,5.6,5.1,4.5],
+     [3.6,3.6,3.9,4.8,5.4,5.8,6.1,5.8,6.2,5.4,4.7,4.2],
+     [3.4,3.3,3.5,4.5,5,5.5,5.8,5.6,5.9,5,4.5,3.9],
+     [3.1,3,3.3,4.3,4.8,5.2,5.5,5.4,5.7,4.7,4.1,3.6]
+    ]
+   ],
+   algae:[
+    [
+     [0,0,0,0,0,0,2,2,4,0,0,0],
+     [0,0,0,0,0,0,0,1,3,2,1,0],
+     [0,0,0,0,0,0,0,2,3,1,0,0],
+     [0,0,0,0,0,0,1,1,1,2,1,0],
+     [0,0,0,0,0,0,0,0,2,2,0,0],
+     [0,0,0,0,0,0,0,1,3,0,0,0]
+    ],
+    [
+     [0,0,0,0,0,2,3,6,7,3,2,0],
+     [0,0,0,0,0,1,3,5,8,2,1,0],
+     [0,0,0,0,0,1,3,6,7,4,0,0],
+     [0,0,0,0,0,0,3,3,4,2,1,0],
+     [0,0,0,0,0,0,2,5,5,3,1,0],
+     [0,0,0,0,0,0,1,4,3,2,0,0]
+    ],
+    [
+     [0,0,0,0,0,3,6,12,16,8,3,0],
+     [0,0,0,0,0,1,6,10,14,7,2,0],
+     [0,0,0,0,0,2,6,10,13,6,3,0],
+     [0,0,0,0,0,2,5,9,10,5,3,0],
+     [0,0,0,0,0,1,3,7,9,5,2,0],
+     [0,0,0,0,0,1,3,6,9,4,0,0]
+    ],
+    [
+     [0,0,0,0,0,3,9,18,22,11,3,0],
+     [0,0,0,0,0,4,9,17,20,11,3,0],
+     [0,0,0,0,0,2,8,13,20,10,2,0],
+     [0,0,0,0,0,3,7,14,16,9,1,0],
+     [0,0,0,0,0,1,6,11,15,8,2,0],
+     [0,0,0,0,0,1,6,10,13,6,1,0]
+    ],
+    [
+     [0,0,0,0,0,4,13,22,30,14,5,0],
+     [0,0,0,0,0,4,11,20,28,14,3,0],
+     [0,0,0,0,0,3,10,19,23,13,3,0],
+     [0,0,0,0,0,3,8,18,22,11,3,0],
+     [0,0,0,0,0,2,7,14,20,9,4,0],
+     [0,0,0,0,0,2,7,12,16,8,3,0]
+    ]
+   ]
+  }
+ ]
+};
+// DATA 끝
+
+(function(){
+'use strict';
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})};
+var RIVERS=DATA.rivers.map(function(r){return[r.id,r.name]});
+var REACH=DATA.reaches,ALLR=REACH.map(function(_,i){return i});
+var FY=DATA.firstYear,YEARS=DATA.rivers[0].bod[0].map(function(_,i){return FY+i});
+var SEA=[['all','연간'],['0','겨울'],['1','봄'],['2','여름'],['3','가을']];
+var MON=['전년 12월~2월','3월~5월','6월~8월','9월~11월'];
+var GR=[['매우 좋음',1],['좋음',2],['약간 좋음',3],['보통',5],['약간 나쁨',8],['나쁨',10],['매우 나쁨',Infinity]];
+// BOD는 0.1 mg/L 정수로 더해 소수 오차를 막는다
+var M={};DATA.rivers.forEach(function(r){M[r.id]=REACH.map(function(_,p){return[[].concat.apply([],r.bod[p]).map(function(x){return Math.round(x*10)}),[].concat.apply([],r.algae[p])]})});
+var S={river:RIVERS[0][0],reach:'all',from:FY,to:YEARS[YEARS.length-1],sea:'all'};
+var $=function(i){return document.getElementById(i)};
+var r1=function(x){return Math.round(x*10+1e-9)/10};
+var f1=function(x){return r1(x).toFixed(1)};
+var gi=function(x){var v=r1(x);for(var i=0;i<7;i++)if(v<=GR[i][1])return i};
+var gn=function(x){return GR[gi(x)][0]};
+
+// 구간 목록·연도·계절로 월 값을 모은다. BOD는 평균, 일수는 합계
+function agg(reaches,year,sea){
+ var y=(year-FY)*12,a=sea==='all'?0:+sea*3,b=sea==='all'?12:a+3,sum=0,c=0,d=0;
+ reaches.forEach(function(p){for(var m=a;m<b;m++){sum+=M[S.river][p][0][y+m];c++;d+=M[S.river][p][1][y+m]}});
+ return{bod:sum/c/10,days:d};
+}
+function sel(){return S.reach==='all'?ALLR:[+S.reach]}
+function yrs(){return YEARS.filter(function(y){return y>=S.from&&y<=S.to})}
+function slope(v){var n=v.length,mx=(n-1)/2,my=v.reduce(function(a,b){return a+b},0)/n,p=0,q=0;v.forEach(function(y,i){p+=(i-mx)*(y-my);q+=(i-mx)*(i-mx)});return p/q}
+function r2(x){var v=Math.round(Math.abs(x)*100+1e-9)/100;return v===0?0:x<0?-v:v}
+function sg(x,d){return(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(d)}
+function dDays(now,prev){var d=now-prev;
+ if(!d)return'<span class="n">전년과 같음</span>';
+ return'<span class="n'+(d>0?' bad':'')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+'일 '+(d>0?'늘어남':'줄어듦')+'</span>'}
+function dBod(now,prev){var d=r1(r1(now)-r1(prev));
+ if(!d)return'<span class="n">변동 없음</span>';
+ return'<span class="n'+(d>0?' bad':'')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+(d>0?' 나빠짐':' 나아짐')+'</span>'}
+
+function band(){
+ var mx=1;ALLR.forEach(function(p){YEARS.forEach(function(y){mx=Math.max(mx,agg([p],y,S.sea).days)})});
+ var cnt=[0,0,0,0,0,0,0];
+ [].forEach.call($('band').children,function(b,p){var a=agg([p],S.to,S.sea),g=gi(a.bod);cnt[g]++;
+  b.className='reach G'+(g+1);b.setAttribute('aria-pressed',String(S.reach===String(p)));
+  b.style.setProperty('--d',(a.days/mx).toFixed(3));
+  b.innerHTML='<span class="nm">'+esc(REACH[p])+'</span> <span class="gr n">'+GR[g][0]+'</span> <span class="bo n">BOD '+f1(a.bod)+'</span> <span class="dy n">녹조 '+a.days+'일</span>'});
+ $('dist').innerHTML=S.to+'년 등급 분포: '+cnt.map(function(c,i){return c?'<span class="n">'+GR[i][0]+' '+c+'곳</span>':''}).filter(Boolean).join(', ');
+}
+function seaName(){return S.sea==='all'?'':SEA[+S.sea+1][1]+' '}
+function hero(){
+ var R=sel(),a=agg(R,S.to,S.sea),b=agg(R,S.to-1,S.sea),d=a.days-b.days;
+ $('heroT').innerHTML='<span class="n">'+S.to+'년</span> '+seaName()+'녹조 발생 일수';
+ $('hero').innerHTML=a.days+'<small>일</small>';
+ $('yoy').innerHTML='<span class="n">전년 같은 기간 '+b.days+'일</span>, '+dDays(a.days,b.days)+(d&&b.days>=5?' <span class="n">('+sg(Math.round(d/b.days*100),0)+'%)</span>':'');
+ $('heroNote').textContent=S.reach==='all'?REACH.length+'개 구간의 일수를 더한 값이라 한 해 365일을 넘을 수 있습니다.':REACH[+S.reach]+' 한 구간의 일수입니다.';
+ $('facts').innerHTML='<div><dt>BOD 평균</dt><dd><b class="n" id="bodNow">'+f1(a.bod)+' mg/L</b> <span class="n">'+gn(a.bod)+'</span></dd></div><div><dt>BOD 전년 대비</dt><dd>'+dBod(a.bod,b.bod)+'</dd></div>'+(function(){
+  if(S.reach!=='all')return'';var ds=ALLR.map(function(p){return agg([p],S.to,S.sea).days}),m=Math.max.apply(0,ds);
+  return m>0?'<div><dt>녹조가 가장 잦은 구간</dt><dd>'+esc(REACH.filter(function(_,p){return ds[p]===m}).join('·'))+' <span class="n">'+m+'일</span></dd></div>':''})();
+}
+function chart(){
+ var Y=yrs(),R=sel(),v=Y.map(function(y){return agg(R,y,S.sea).bod});
+ $('chartT').innerHTML='<span class="n">'+S.from+'~'+S.to+'년</span> '+seaName()+'BOD <span class="sub n">mg/L, 낮을수록 깨끗함</span>';
+ var W=Math.max(280,$('chart').clientWidth||600),H=270,L=36,Rr=82,T=20,B=32;
+ var lo=Math.min.apply(0,v),hi=Math.max.apply(0,v),st=[.1,.2,.5,1,2].filter(function(s){return Math.ceil(hi/s+.2)-Math.floor(lo/s-.2)<=5})[0]||2;
+ var a=Math.max(0,Math.floor(lo/st-.2)),b=Math.ceil(hi/st+.2);while(b-a<3){b++}
+ var px=function(i){return L+(W-L-Rr)*i/(Y.length-1)},py=function(x){return T+(H-T-B)*(1-(x/st-a)/(b-a))},h='';
+ for(var t=a;t<=b;t++){var yy=py(t*st).toFixed(1);h+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--rule)"/><text x="'+(L-8)+'" y="'+(+yy+4)+'" text-anchor="end">'+(t*st).toFixed(st<1?1:0)+'</text>'}
+ Y.forEach(function(y,i){h+='<text x="'+px(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+y+'</text>'});
+ h+='<path fill="none" stroke="var(--moss)" stroke-width="3" stroke-linejoin="round" d="'+v.map(function(x,i){return(i?'L':'M')+px(i).toFixed(1)+' '+py(x).toFixed(1)}).join('')+'"/>';
+ var e=v[v.length-1];
+ h+='<text class="last" x="'+(W-Rr+16)+'" y="'+(py(e)+3).toFixed(1)+'">'+f1(e)+'</text><text class="lastg" x="'+(W-Rr+16)+'" y="'+(py(e)+21).toFixed(1)+'">'+gn(e)+'</text>';
+ $('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="연도별 BOD: '+Y.map(function(y,i){return y+'년 '+f1(v[i])}).join(', ')+'">'+h+'</svg>';
+ $('ytbl').innerHTML='<thead><tr><th scope="col">연도</th><th scope="col">BOD mg/L</th><th scope="col" class="t">등급</th><th scope="col">녹조 일수</th></tr></thead><tbody>'+Y.map(function(y){var q=agg(R,y,S.sea);return'<tr><th scope="row">'+y+'</th><td>'+f1(q.bod)+'</td><td class="t">'+gn(q.bod)+'</td><td>'+q.days+'일</td></tr>'}).join('')+'</tbody>';
+}
+function seasons(){
+ var Y=yrs(),R=sel(),up=[],dn=[],mean=[],sl=[],mx=1,rows=[0,1,2,3].map(function(s){var q=Y.map(function(y){return agg(R,y,String(s))});
+  q.forEach(function(x){mx=Math.max(mx,x.days)});
+  var bs=q.map(function(x){return x.bod}),k=slope(bs);mean.push(bs.reduce(function(a,b){return a+b},0)/bs.length);sl.push(k);
+  k=r2(k);if(k>=.05)up.push(SEA[s+1][1]);if(k<=-.05)dn.push(SEA[s+1][1]);return{q:q,k:k}});
+ var rest=4-up.length-dn.length,V;
+ if(Y.length<3)V='비교 연도가 두 해뿐이라 판단을 미룹니다. 세 해 이상 고르면 추세를 가립니다.';
+ else if(up.length>=3)V='BOD가 '+(up.length===4?'네 계절 모두':up.join('·')+'에')+' 올랐습니다. 수질이 나빠지는 추세로 보입니다.';
+ else if(dn.length>=3)V='BOD가 '+(dn.length===4?'네 계절 모두':dn.join('·')+'에')+' 내렸습니다. 수질이 나아지는 추세로 보입니다.';
+ else if(rest===4)V='네 계절 모두 BOD가 제자리입니다. 한 해 안의 오르내림은 계절 차이로 보입니다.';
+ else V='BOD가 '+(up.length?up.join('·')+(dn.length?'에 오르고 ':'에만 올랐습니다. '):'')+(dn.length?dn.join('·')+(up.length?'에 내렸습니다. ':'에만 내렸습니다. '):'')+'전체 추세보다 계절 요인으로 보입니다.';
+ if($('verdict').textContent!==V)$('verdict').textContent=V;
+ var i1=mean.indexOf(Math.max.apply(0,mean)),i0=mean.indexOf(Math.min.apply(0,mean)),av=r2(sl.reduce(function(a,b){return a+b},0)/4);
+ $('split').innerHTML='<span>BOD 계절 차이 <b class="n">'+f1(r1(mean[i1])-r1(mean[i0]))+' mg/L</b> <span class="sub n">('+SEA[i0+1][1]+' '+f1(mean[i0])+', '+SEA[i1+1][1]+' '+f1(mean[i1])+')</span></span><span>같은 계절끼리 본 해마다 변화 <b class="n">'+sg(av,2)+' mg/L</b></span>';
+ $('seasons').innerHTML='<div class="srow hd" aria-hidden="true"><span>계절</span><span>연도별 녹조 일수</span><span>'+S.to+'년</span><span>전년 같은 계절 대비</span><span>BOD 해마다 변화</span></div>'+rows.map(function(o,s){var n=o.q.length,a=o.q[n-1].days,b=o.q[n-2].days,nm=SEA[s+1][1];
+  return'<div class="srow'+(S.sea===String(s)?' on':'')+'"><div class="sn"><b>'+nm+'</b><span class="sub n">'+MON[s]+'</span></div><div class="barbox"><div class="bars" role="img" aria-label="'+nm+' 녹조 일수: '+Y.map(function(y,i){return y+'년 '+o.q[i].days+'일'}).join(', ')+'">'+o.q.map(function(x){return'<i style="--h:'+(x.days/mx).toFixed(3)+'"></i>'}).join('')+'</div><div class="yrs" aria-hidden="true"><span>'+S.from+'</span><span>'+S.to+'</span></div></div><div class="days">'+a+'일</div><div class="dl"><span class="lb">전년 같은 계절 대비</span>'+dDays(a,b)+'</div><div class="tr"><span class="lb">BOD 해마다 변화</span><span class="n'+(o.k>=.05?' bad':'')+'">'+sg(o.k,2)+' mg/L '+(o.k>=.05?'나빠짐':o.k<=-.05?'나아짐':'비슷함')+'</span></div></div>'}).join('');
+}
+function table(){
+ var row=function(R,name,on){var a=agg(R,S.to,S.sea),b=agg(R,S.to-1,S.sea);
+  return'<tr'+(on?' class="on"':'')+'><th scope="row">'+name+'</th><td class="t"><span class="sw G'+(gi(a.bod)+1)+'"></span>'+gn(a.bod)+'</td><td class="t">'+gn(b.bod)+'</td><td>'+f1(a.bod)+'</td><td>'+dBod(a.bod,b.bod)+'</td><td>'+a.days+'일</td><td>'+dDays(a.days,b.days)+'</td></tr>'};
+ $('tblT').innerHTML='<span class="n">'+S.to+'년</span> '+seaName()+'구간별 등급과 녹조';
+ $('tbl').innerHTML='<thead><tr><th scope="col">구간</th><th scope="col" class="t">등급</th><th scope="col" class="t">전년 등급</th><th scope="col">BOD mg/L</th><th scope="col">BOD 전년 대비</th><th scope="col">녹조 일수</th><th scope="col">녹조 전년 대비</th></tr></thead><tbody>'+REACH.map(function(n,p){return row([p],esc(n),S.reach===String(p))}).join('')+'</tbody><tfoot>'+row(ALLR,'BOD 평균·일수 합계')+'</tfoot>';
+}
+function limit(){
+ [].forEach.call($('from').options,function(o){o.disabled=+o.value>=S.to});
+ [].forEach.call($('to').options,function(o){o.disabled=+o.value<=S.from});
+}
+function draw(){limit();band();hero();chart();seasons();table()}
+function opts(id,a,v){$(id).innerHTML=a.map(function(o){return'<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')}
+
+opts('river',RIVERS,S.river);
+opts('reach',[['all','전 구간']].concat(REACH.map(function(n,i){return[i,n]})),S.reach);
+opts('from',YEARS.slice(0,-1).map(function(y){return[y,y+'년']}),S.from);
+opts('to',YEARS.slice(1).map(function(y){return[y,y+'년']}),S.to);
+$('season').innerHTML=SEA.map(function(o){return'<label><input type="radio" name="sea" value="'+o[0]+'"'+(o[0]===S.sea?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('');
+$('band').style.setProperty('--n',REACH.length);
+$('band').innerHTML=REACH.map(function(n,p){return'<button type="button" class="reach" data-p="'+p+'"></button>'}).join('');
+$('std').innerHTML=GR.map(function(g,i){return'<li class="n"><span class="sw G'+(i+1)+'"></span>'+g[0]+' '+(i<6?g[1]+' 이하':'10 초과')+'</li>'}).join('');
+$('river').addEventListener('change',function(){S.river=this.value;draw()});
+$('reach').addEventListener('change',function(){S.reach=this.value;draw()});
+$('from').addEventListener('change',function(){S.from=+this.value;draw()});
+$('to').addEventListener('change',function(){S.to=+this.value;draw()});
+$('season').addEventListener('change',function(e){S.sea=e.target.value;draw()});
+[].forEach.call($('band').children,function(b){b.addEventListener('click',function(){var p=b.getAttribute('data-p');S.reach=S.reach===p?'all':p;$('reach').value=S.reach;draw()})});
+var w0=0;window.addEventListener('resize',function(){var w=$('chart').clientWidth;if(w!==w0){w0=w;chart()}});
+draw();w0=$('chart').clientWidth;
+})();
+</script>
+</body>
+</html>

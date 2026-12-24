@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공원별 탐방객 전년 비교 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#ECE8E0; --paper:#F5F2EB; --rule:#D2CBBE; --rule-soft:#E1DBD0;
+  --ink:#38332D; --ink-2:#5E574E; --muted:#625B51;
+  --pine:#2F6B3F; --pine-soft:#DCE6DD; --bar-off:#B4AC9F;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num,.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 24px 40px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.meta{color:var(--ink-2);font-size:13px}
+.tag{display:inline-block;border:1px solid var(--ink-2);padding:0 6px;font-size:12px;margin-left:6px;border-radius:2px}
+.lede{margin:10px 0 0;color:var(--ink-2);font-size:14px}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:13px;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
+.sec-h b{color:var(--pine);font-variant-numeric:tabular-nums}
+.sec-h .sub{font-weight:400;color:var(--muted)}
+
+/* KPI */
+.kpi{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:0;margin:22px 0 28px;border-bottom:1px dashed var(--rule)}
+.kpi>div{padding:4px 18px 18px;border-left:1px solid var(--rule)}
+.kpi>div:first-child{padding-left:0;border-left:0}
+.kpi .lab{font-size:13px;color:var(--ink-2)}
+.kpi .val{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.kpi .val small{font-size:14px;font-weight:500;margin-left:2px;color:var(--ink-2)}
+.kpi .lead .val{font-size:52px;line-height:1.1;color:var(--pine);letter-spacing:-.035em}
+.kpi .lead .val small{font-size:18px}
+.kpi .foot{font-size:13px;color:var(--muted);margin-top:4px}
+.kpi .foot strong{color:var(--ink);font-weight:600}
+
+/* mid */
+.mid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;margin-bottom:28px}
+.panel{background:var(--paper);border:1px solid var(--rule-soft);border-radius:4px;padding:18px 18px 14px}
+.bars{list-style:none;margin:0;padding:0}
+.bars li{margin:0}
+.bar-btn{all:unset;box-sizing:border-box;display:grid;grid-template-columns:6.2em minmax(0,1fr) 4.6em;align-items:center;gap:10px;width:100%;min-height:36px;padding:3px 6px;border-radius:3px;cursor:pointer}
+.bar-btn:hover{background:var(--rule-soft)}
+.bar-btn:focus-visible{outline:2px solid var(--pine);outline-offset:1px}
+.bar-btn .nm{font-size:14px}
+.bar-btn .trk{height:14px;position:relative}
+.bar-btn .fill{position:absolute;left:0;top:0;bottom:0;background:var(--pine);border-radius:0 4px 4px 0}
+.bar-btn .v{text-align:right;font-size:13px;color:var(--ink-2)}
+.bars.has-sel .bar-btn .fill{background:var(--bar-off)}
+.bars.has-sel .bar-btn[aria-pressed="true"] .fill{background:var(--pine)}
+.bar-btn[aria-pressed="true"]{background:var(--pine-soft)}
+.bar-btn[aria-pressed="true"] .nm{font-weight:700}
+.hint{font-size:12.5px;color:var(--muted);margin:10px 6px 0}
+.reset{all:unset;cursor:pointer;color:var(--pine);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-left:auto;padding:6px 0}
+.reset[hidden]{display:none}
+.reset:focus-visible{outline:2px solid var(--pine)}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--rule-soft);text-align:left}
+th{font-weight:600;color:var(--ink-2);font-size:12.5px;border-bottom:1.5px solid var(--ink-2);white-space:nowrap}
+td.r,th.r{text-align:right}
+tr.sel td{background:var(--pine-soft);font-weight:600}
+tfoot td{border-bottom:0;border-top:1.5px solid var(--ink-2);font-weight:700}
+.dn{color:var(--muted)}
+
+/* line */
+.chart-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:6px}
+.chart-head h2{margin:0;font-size:18px;font-weight:700}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink-2)}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--pine);vertical-align:middle;margin-right:5px}
+.legend i.prev{border-top:2px dashed var(--bar-off)}
+.chart-box{position:relative}
+#line{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12.5px;padding:6px 9px;border-radius:3px;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.peak{font-size:13.5px;color:var(--ink-2);margin:8px 0 0}
+
+footer.src{margin-top:26px;padding-top:12px;border-top:1px dashed var(--rule);font-size:12.5px;color:var(--muted)}
+footer.src a{color:var(--pine);font-weight:600}
+@media (max-width:900px){
+  .kpi{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .kpi .lead{grid-column:1/-1;padding-bottom:16px;border-bottom:1px solid var(--rule-soft);margin-bottom:12px}
+  .kpi>div:nth-child(2){border-left:0;padding-left:0}
+  .mid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .wrap{padding:20px 14px 32px}
+  .kpi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .kpi>div{padding:4px 12px 12px}
+  .kpi>div:nth-child(4){border-left:0;padding-left:0}
+  .kpi .lead .val{font-size:44px}
+  .kpi .val{font-size:22px}
+  .panel{padding:14px 10px 12px}
+  .bar-btn{grid-template-columns:5.4em minmax(0,1fr) 4.2em;gap:8px}
+  th,td{padding:7px 4px}
+}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+.virtual{margin:0 0 14px;padding:8px 12px;font-size:14px;line-height:1.5;border:2px solid var(--pine);background:var(--paper);color:var(--ink)}
+.virtual b{font-size:16px;margin-right:8px}
+.scroll{overflow-x:auto}
+.scroll,.tscroll,.tbl,.tbl-wrap,.log,.years{position:relative}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="virtual" role="note"><b>가상 데이터</b>공원 이름과 탐방객 수는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+  <header class="top">
+    <h1>공원별 탐방객 전년 비교</h1>
+    <div class="meta"><span class="nw" id="span"></span> 누적 · 전년 같은 기간 비교 · 단위 만 명</div>
+  </header>
+  <p class="lede" id="lede"></p>
+
+  <section class="kpi" aria-label="핵심 지표">
+    <div class="lead">
+      <div class="lab">총 탐방객</div>
+      <div class="val num" id="kTotal"></div>
+      <div class="foot" id="kTotalFoot"></div>
+    </div>
+    <div>
+      <div class="lab">집계 공원</div>
+      <div class="val num" id="kParks"></div>
+      <div class="foot" id="kParksFoot"></div>
+    </div>
+    <div>
+      <div class="lab">최다 집중월</div>
+      <div class="val num" id="kPeak"></div>
+      <div class="foot" id="kPeakFoot"></div>
+    </div>
+    <div>
+      <div class="lab" id="kLastLab"></div>
+      <div class="val num" id="kLast"></div>
+      <div class="foot" id="kLastFoot"></div>
+    </div>
+  </section>
+
+  <div class="mid">
+    <section class="panel" aria-labelledby="h-bars">
+      <div class="sec-h" id="h-bars"><b>01</b>공원별 탐방객<span class="sub">많은 순</span>
+        <button class="reset" id="reset" type="button" hidden>전체 보기</button></div>
+      <ul class="bars" id="bars"></ul>
+      <p class="hint">공원을 누르면 아래 월별 추이가 그 공원으로 바뀝니다.</p>
+    </section>
+    <section class="panel" aria-labelledby="h-tbl">
+      <div class="sec-h" id="h-tbl"><b>02</b>전년 동기 대비 증감<span class="sub" id="span2"></span></div>
+      <div class="scroll"><table>
+        <thead><tr><th>공원</th><th class="r" id="thCur"></th><th class="r" id="thPrev"></th><th class="r">증감</th></tr></thead>
+        <tbody id="tbody"></tbody>
+        <tfoot id="tfoot"></tfoot>
+      </table></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h-line">
+    <div class="sec-h"><b>03</b>월별 탐방객 추이</div>
+    <div class="chart-head">
+      <h2 id="h-line"></h2>
+      <div class="legend"><span><i></i><span id="lgCur"></span></span><span><i class="prev"></i><span id="lgPrev"></span></span></div>
+    </div>
+    <div class="chart-box" id="chartBox">
+      <svg id="line" role="img" aria-label="월별 탐방객 꺾은선 그래프"></svg>
+      <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    </div>
+    <p class="peak" id="peakNote"></p>
+  </section>
+
+  <footer class="src">
+    화면의 숫자는 모두 지어낸 값입니다. 실데이터를 넣을 때 참고할 기관: 국립공원공단(www.knps.or.kr), 공공데이터포털(www.data.go.kr). 합계는 월별 값(만 명, 소수 첫째 자리)을 더한 값입니다.
+  </footer>
+</div>
+
+<script>
+/* 가상 데이터. 이 부분만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+   year: 기준 연도(전년은 year-1)
+   parks[]: name(공원 이름), cur(기준 연도 1월부터의 월별 탐방객, 만 명, 소수 첫째 자리), prev(전년 같은 달)
+   모든 cur·prev의 개수가 같아야 한다. 개수가 곧 집계한 달 수다(11개면 1~11월) */
+const DATA = {
+ year:2026,
+ parks:[
+  {
+   name:"가온산",
+   cur:[1.1,1.4,2.1,3,3.2,2.8,2.9,3.3,3,7.8,5.1],
+   prev:[1.1,1.6,2.1,2.9,3.1,2.8,3,3.5,3.5,8,5.3]
+  },
+  {
+   name:"나래산",
+   cur:[3.9,3.8,5.6,7.4,6.7,6,4.9,4.8,6.6,7.9,6.7],
+   prev:[3.8,3.8,5.6,6.3,6.6,5.3,5,4.8,6,7.6,6]
+  },
+  {
+   name:"다솜산",
+   cur:[1.3,1.5,2.3,3,3.3,2.7,2,2.5,2.7,4.7,4],
+   prev:[1.2,1.5,2.4,2.9,3.1,2.7,2.1,2.3,2.6,4.7,3.6]
+  },
+  {
+   name:"라온해상",
+   cur:[1.3,1.2,2,3,3.7,5,8.2,8,4.1,2.8,2.1],
+   prev:[1.2,1.1,1.9,2.8,3.3,4.6,7.7,8,3.9,2.7,2]
+  },
+  {
+   name:"마루해안",
+   cur:[0.8,0.8,1.4,1.8,2.5,3.1,5.4,5.5,2.7,1.8,1.4],
+   prev:[0.8,0.8,1.4,2,2.5,3.2,5.3,5.3,3,1.9,1.4]
+  },
+  {
+   name:"바름해상",
+   cur:[0.7,0.8,1.2,1.8,2.1,2.8,4.6,4.7,2.5,1.7,1.3],
+   prev:[0.7,0.6,1.1,1.5,1.9,2.6,4,4.1,2.2,1.5,1.1]
+  },
+  {
+   name:"새솔산",
+   cur:[1.3,1.3,1.9,2.3,2.3,2,1.8,1.7,2.2,2.6,2.1],
+   prev:[1.4,1.4,2.1,2.6,2.4,2.1,1.7,1.9,2.2,2.6,2.3]
+  },
+  {
+   name:"아라산",
+   cur:[1,1.1,1.6,1.9,2,1.6,1.4,1.5,1.8,2.3,1.7],
+   prev:[1.1,1.1,1.6,2,2,1.6,1.4,1.5,1.8,2.1,1.9]
+  },
+  {
+   name:"자람산",
+   cur:[0.5,0.7,1.1,1.3,1.5,1.3,1.3,1.6,1.6,3.6,2.4],
+   prev:[0.5,0.7,1,1.2,1.4,1.2,1.3,1.5,1.4,3.4,2.3]
+  },
+  {
+   name:"한빛산",
+   cur:[0.5,0.6,1,1.1,1.3,1.1,1.2,1.3,1.4,3,2.1],
+   prev:[0.5,0.6,1,1.2,1.5,1.3,1.2,1.4,1.4,3.3,2.4]
+  }
+ ]
+};
+// DATA 끝
+
+const YEAR = DATA.year, MONTHS = DATA.parks[0].cur.length;
+const SPAN = MONTHS === 1 ? '1월' : '1~'+MONTHS+'월';
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const josa = w => { const c = w.charCodeAt(w.length-1)-44032; return c>=0 && c<11172 && c%28>0 ? '이' : '가'; };
+const r1 = v => Math.round(v*10)/10;
+const sum = a => r1(a.reduce((x,y)=>x+y,0));
+function buildParks(raw){
+  return raw.map(({name,cur,prev}) => ({ name, months:cur, prevMonths:prev, total:sum(cur), prevTotal:sum(prev) }));
+}
+function sortDesc(parks){ return [...parks].sort((a,b)=>b.total-a.total); }
+function series(parks, name){
+  const list = name ? parks.filter(p=>p.name===name) : parks;
+  const cur = [], prev = [];
+  for (let i=0;i<MONTHS;i++){ cur.push(r1(list.reduce((s,p)=>s+p.months[i],0))); prev.push(r1(list.reduce((s,p)=>s+p.prevMonths[i],0))); }
+  return { cur, prev };
+}
+function delta(cur, prev){
+  if (prev == null || prev === 0) return ['비교 불가','flat'];
+  const d = (cur-prev)/prev*100;
+  if (Math.abs(d) < 0.05) return ['±0.0%','flat'];
+  return [(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+'%', d>0?'up':'down'];
+}
+function niceTicks(max, n=4){
+  if (!(max > 0)) return [0,1];
+  const raw = max/n, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1,2,2.5,5,10].map(k=>k*p).find(s=>s>=raw);
+  const top = Math.ceil(max/step)*step, t=[];
+  for (let v=0; v<=top+1e-9; v+=step) t.push(Math.round(v*100)/100);
+  return t;
+}
+function peakMonths(a){ const m = Math.max(...a); return a.map((v,i)=>v===m?i+1:0).filter(Boolean).join('·'); }
+const share = (v,t) => t > 0 ? (v/t*100).toFixed(1)+'%' : '—';
+const fmt = v => v.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmt0 = v => Math.round(v).toLocaleString('ko-KR');
+
+const PARKS = sortDesc(buildParks(DATA.parks));
+const TOTAL = sum(PARKS.map(p=>p.total)), PREV = sum(PARKS.map(p=>p.prevTotal));
+let selected = null;
+const $ = id => document.getElementById(id);
+$('span').textContent = YEAR+'년 '+SPAN; $('span2').textContent = SPAN;
+$('thCur').textContent = YEAR; $('thPrev').textContent = YEAR-1;
+$('lgCur').textContent = YEAR+'년'; $('lgPrev').textContent = (YEAR-1)+'년';
+
+function renderKpi(){
+  const [dt] = delta(TOTAL, PREV);
+  $('kTotal').innerHTML = fmt(TOTAL)+'<small>만 명</small>';
+  $('kTotalFoot').innerHTML = '전년 동기 <span class="num">'+fmt(PREV)+'만</span> · <strong class="num">'+dt+'</strong>';
+  $('kParks').innerHTML = PARKS.length+'<small>곳</small>';
+  const up = PARKS.filter(p=>p.total>p.prevTotal).length, down = PARKS.filter(p=>p.total<p.prevTotal).length, same = PARKS.length-up-down;
+  $('kParksFoot').innerHTML = '증가 <span class="num">'+up+'곳</span> · 감소 <span class="num">'+down+'곳</span>'+(same?' · 같음 <span class="num">'+same+'곳</span>':'');
+  const all = series(PARKS).cur, mx = Math.max(...all), pm = peakMonths(all);
+  $('kPeak').innerHTML = pm+'<small>월</small>';
+  $('kPeakFoot').innerHTML = '<span class="num">'+fmt(mx)+'만 명</span> · 누적의 <span class="num">'+share(mx,TOTAL)+'</span>';
+  const top = PARKS.filter(p=>p.total===PARKS[0].total).map(p=>p.name).join('·');
+  $('lede').textContent = top+josa(top)+' '+fmt(PARKS[0].total)+'만 명으로 가장 많고, 전체로는 '+pm+'월에 한 달 '+fmt(mx)+'만 명으로 가장 많았습니다.';
+}
+function renderBars(){
+  const max = PARKS[0].total || 1, ul = $('bars');
+  ul.classList.toggle('has-sel', !!selected);
+  ul.innerHTML = PARKS.map(p => '<li><button type="button" class="bar-btn" data-name="'+esc(p.name)+'" aria-pressed="'+(p.name===selected)+'">'+
+    '<span class="nm">'+esc(p.name)+'</span><span class="trk"><span class="fill" style="width:'+(p.total/max*100).toFixed(2)+'%"></span></span>'+
+    '<span class="v num">'+fmt(p.total)+'만</span></button></li>').join('');
+  $('reset').hidden = !selected;
+}
+function renderTable(){
+  $('tbody').innerHTML = PARKS.map(p => { const [t,c] = delta(p.total,p.prevTotal);
+    return '<tr'+(p.name===selected?' class="sel"':'')+'><td>'+esc(p.name)+'</td><td class="r num">'+fmt(p.total)+'</td><td class="r num">'+fmt(p.prevTotal)+'</td><td class="r num'+(c==='down'?' dn':'')+'">'+t+'</td></tr>'; }).join('');
+  $('tfoot').innerHTML = '<tr><td>합계</td><td class="r num">'+fmt(TOTAL)+'</td><td class="r num">'+fmt(PREV)+'</td><td class="r num">'+delta(TOTAL,PREV)[0]+'</td></tr>';
+}
+let geo = null;
+function renderLine(){
+  const s = series(PARKS, selected), svg = $('line');
+  const W = Math.max(320, $('chartBox').clientWidth), H = W < 520 ? 240 : 300;
+  const m = {l:44, r:W<520?62:72, t:16, b:28}, iw = W-m.l-m.r, ih = H-m.t-m.b;
+  const ticks = niceTicks(Math.max(...s.cur, ...s.prev)), top = ticks[ticks.length-1];
+  const x = i => m.l + (MONTHS>1 ? iw*i/(MONTHS-1) : iw/2), y = v => m.t + ih*(1-v/top);
+  const path = a => a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('');
+  let g = '';
+  ticks.forEach(t => { g += '<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="'+(t===0?'#776F64':'#DDD6CA')+'" stroke-width="1"/>'+
+    '<text x="'+(m.l-8)+'" y="'+(y(t)+4)+'" text-anchor="end" font-size="12" fill="#625B51">'+fmt0(t)+'</text>'; });
+  for (let i=0;i<MONTHS;i++) if (W>=520 || i%2===0) g += '<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="#625B51">'+(i+1)+'월</text>';
+  const L = MONTHS-1, last = s.cur[L];
+  g += '<path d="'+path(s.prev)+'" fill="none" stroke="#B4AC9F" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>';
+  g += '<path d="'+path(s.cur)+'" fill="none" stroke="#2F6B3F" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  g += '<text x="'+(x(L)+8)+'" y="'+(y(last)+4)+'" font-size="12" font-weight="700" fill="#38332D">'+fmt(last)+'만</text>';
+  g += '<line id="xh" x1="0" x2="0" y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="#38332D" stroke-width="1" opacity="0"/>';
+  g += '<rect x="'+m.l+'" y="'+m.t+'" width="'+iw+'" height="'+ih+'" fill="transparent" id="hit"/>';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.setAttribute('width',W); svg.setAttribute('height',H);
+  svg.innerHTML = g;
+  geo = {x, y, s, W, m, iw};
+  $('h-line').textContent = selected ? selected : '전체 '+PARKS.length+'개 공원';
+  $('kLastLab').textContent = (selected ? selected+' ' : '')+MONTHS+'월 탐방객';
+  $('kLast').innerHTML = fmt(last)+'<small>만 명</small>';
+  const [dt] = delta(last, s.prev[L]);
+  $('kLastFoot').innerHTML = '전년 '+MONTHS+'월 <span class="num">'+fmt(s.prev[L])+'만</span> · <strong class="num">'+dt+'</strong>';
+  const mx = Math.max(...s.cur), tot = sum(s.cur);
+  $('peakNote').innerHTML = esc(selected||'전체')+' 최다 월은 <strong class="num">'+peakMonths(s.cur)+'월 '+fmt(mx)+'만 명</strong>으로, '+SPAN+' 누적 <span class="num">'+fmt(tot)+'만 명</span>의 <span class="num">'+share(mx,tot)+'</span>입니다.';
+  $('line').setAttribute('aria-label', (selected||'전체')+' 월별 탐방객, '+MONTHS+'월 '+fmt(last)+'만 명');
+}
+function select(name){
+  selected = (name && name !== selected) ? name : null;
+  renderBars(); renderTable(); renderLine();
+}
+$('bars').addEventListener('click', e => { const b = e.target.closest('.bar-btn'); if (b) select(b.dataset.name); });
+$('reset').addEventListener('click', () => select(null));
+$('line').addEventListener('pointermove', e => {
+  if (!geo) return; const svg=$('line'), r = svg.getBoundingClientRect(), sc = geo.W / r.width;
+  const px = (e.clientX - r.left)*sc;
+  const i = Math.max(0, Math.min(MONTHS-1, Math.round((px-geo.m.l)/geo.iw*(MONTHS-1))));
+  const xh = document.getElementById('xh'); xh.setAttribute('x1',geo.x(i)); xh.setAttribute('x2',geo.x(i)); xh.setAttribute('opacity','.35');
+  const tip = $('tip'); tip.innerHTML = '<b>'+(i+1)+'월</b> · '+YEAR+' '+fmt(geo.s.cur[i])+'만 · '+(YEAR-1)+' '+fmt(geo.s.prev[i])+'만';
+  const left = Math.max(125, Math.min(r.width-125, geo.x(i)/sc));
+  tip.style.left = left+'px'; tip.style.top = (geo.y(Math.max(geo.s.cur[i],geo.s.prev[i]))/sc - 8)+'px'; tip.classList.add('on');
+});
+$('line').addEventListener('pointerleave', () => { $('tip').classList.remove('on'); const xh=document.getElementById('xh'); if(xh) xh.setAttribute('opacity','0'); });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderLine, 120); });
+renderKpi(); select(null);
+</script>
+</body>
+</html>

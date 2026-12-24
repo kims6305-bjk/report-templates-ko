@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산불 발생 계절·연도 추이 (가상 데이터)</title>
+<style>
+:root{--bg:#efe9df;--ink:#2a2420;--muted:#5e554c;--rule:#d3c9ba;--grid:#ddd4c6;--bar:#b5aa9a;--accent:#9a3c0b;--band:#e6d6c5;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all;font-variant-numeric:tabular-nums}
+.w{max-width:1100px;margin:0 auto;padding:32px 28px 56px}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end}
+h1{font-size:15px;font-weight:600;margin:0;color:var(--muted)}
+.tag{font-size:12px;border:1px dashed var(--muted);padding:0 6px;margin-left:8px;white-space:nowrap;font-weight:400}
+button{font:inherit;cursor:pointer}
+.years{grid-column:1/-1;display:flex;gap:0;overflow-x:auto;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);margin-top:12px}
+.years button{background:none;border:0;border-right:1px solid var(--rule);padding:8px 14px;min-height:44px;color:var(--muted);white-space:nowrap}
+.years button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.reset{background:none;border:1px solid var(--muted);color:var(--ink);padding:6px 12px;min-height:36px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px;margin-top:28px;align-items:start}
+.big{font-size:120px;font-weight:200;line-height:.9;letter-spacing:-.04em;white-space:nowrap}
+.big small{font-size:22px;font-weight:500;letter-spacing:0;margin-left:6px}
+.k{font-size:14px;margin-bottom:10px}
+.meta{font-size:12px;color:var(--muted)}
+.line{margin-top:14px;font-size:14px}
+.line b{font-weight:600;white-space:nowrap}
+.facts{margin-top:22px;border-top:1px solid var(--rule)}
+.facts div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.facts .v{font-size:18px;font-weight:600;white-space:nowrap;text-align:right}
+.facts .meta{grid-column:1/-1}
+h2{font-size:15px;font-weight:600;margin:0}
+.sec>.meta{display:block;margin:2px 0 10px}
+.row2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;margin-top:36px}
+svg{width:100%;height:auto;display:block}
+.tk{font-size:12px;fill:var(--muted)}.tk.strong{fill:var(--accent);font-weight:600}.end{font-size:12px;font-weight:600}
+.lb{font-size:12px;fill:var(--ink)}.val{font-size:12px;fill:var(--ink)}
+.tbl{overflow-x:auto;margin-top:36px;border-top:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:500;color:var(--muted)}
+.note{font-size:12px;color:var(--muted)}
+@media (max-width:860px){.top,.row2{grid-template-columns:minmax(0,1fr);gap:28px}.big{font-size:88px}}
+@media (max-width:400px){.w{padding:22px 14px 40px}.big{font-size:72px}}
+.virtual{margin:0 0 14px;padding:8px 12px;font-size:14px;line-height:1.5;border:2px solid var(--accent);color:var(--ink)}
+.virtual b{font-size:16px;margin-right:8px}
+.scroll,.tscroll,.tbl,.tbl-wrap,.log,.years{position:relative}
+</style></head>
+<body><div class="w">
+<p class="virtual" role="note"><b>가상 데이터</b>지역 이름과 모든 건수·면적은 지어낸 값이며 실제 통계가 아닙니다.</p>
+<div class="hd"><h1>산불 발생 동향</h1><button class="reset" id="reset" type="button">마지막 연도로</button>
+<div class="years" role="group" aria-label="연도 선택" id="years"></div></div>
+<div class="top">
+  <div>
+    <div class="k"><span id="yL"></span>년 산불 발생</div>
+    <div class="big"><span id="bV">—</span><small>건</small></div>
+    <div class="meta"><span id="yL2"></span>년 1~12월</div>
+    <p class="line" id="spring"></p>
+    <div class="facts">
+      <div><span>피해 면적</span><span class="v"><span id="fA"></span> ha</span><span class="meta"><span class="yy"></span>년 연간</span></div>
+      <div><span>건당 피해 면적</span><span class="v"><span id="fP"></span> ha</span><span class="meta"><span class="yy"></span>년 연간 · 피해 면적÷발생 건수</span></div>
+      <div><span>조림 실적</span><span class="v"><span id="fR"></span> ha</span><span class="meta"><span class="yy"></span>년 연간</span></div>
+      <div><span>산림 면적</span><span class="v"><span id="fF"></span> 만 ha</span><span class="meta"><span class="yy"></span>년 말</span></div>
+    </div>
+  </div>
+  <section class="sec" aria-labelledby="t1"><h2 id="t1">월별 발생 건수</h2>
+    <span class="meta"><span class="yy"></span>년 · 건 · 진한 막대가 봄철(3~5월)</span>
+    <svg id="mon" role="img" aria-label="월별 산불 발생 건수 막대 차트"></svg></section>
+</div>
+<div class="row2">
+  <section class="sec" aria-labelledby="t2"><h2 id="t2">연도별 피해 면적</h2>
+    <span class="meta"><span id="yrs"></span> · ha · 점선은 선택한 연도</span>
+    <svg id="area" role="img" aria-label="연도별 피해 면적 꺾은선 차트"></svg></section>
+  <section class="sec" aria-labelledby="t3"><h2 id="t3">지역별 발생 비중</h2>
+    <span class="meta"><span class="yy"></span>년 · 발생 건수 기준</span>
+    <svg id="reg" role="img" aria-label="지역별 산불 발생 비중 막대 차트"></svg>
+    <p class="note" id="regNote"></p></section>
+</div>
+<div class="tbl"><table><thead><tr><th>연도</th><th>발생(건)</th><th>봄철(건)</th><th>피해 면적(ha)</th><th>조림 실적(ha)</th><th>산림 면적(만 ha)</th></tr></thead><tbody id="yT"></tbody></table></div>
+<p class="note">실데이터를 넣을 때 참고할 기관: 산림청 산불통계·산림기본통계(www.forest.go.kr)</p>
+</div>
+<script>
+/* 가상 데이터. 이 부분만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+   regions: 지역 이름(기타가 있으면 맨 아래에 그린다)
+   years[]: 오래된 해부터 한 해에 한 칸
+     year 연도, monthly 1~12월 발생 건수(건, 12개), byRegion 지역별 발생 건수(건, regions와 같은 순서·개수)
+     area 피해 면적(ha), planted 조림 실적(ha), forest 연말 산림 면적(만 ha)
+   연간 건수는 monthly 합계다. byRegion 합이 다르면 화면이 알린다 */
+const DATA = {
+ regions:["가온도","나래도","다솜도","라온도","마루도","바름도","기타"],
+ years:[
+  {
+   year:2015,
+   monthly:[15,18,50,56,18,8,3,3,1,11,11,18],
+   byRegion:[50,25,34,17,16,17,53],
+   area:120,
+   planted:5000,
+   forest:200
+  },
+  {
+   year:2016,
+   monthly:[17,26,31,44,16,6,3,1,2,6,9,28],
+   byRegion:[40,29,35,21,17,11,36],
+   area:90,
+   planted:4900,
+   forest:199.7
+  },
+  {
+   year:2017,
+   monthly:[10,25,44,34,20,7,3,2,2,8,15,22],
+   byRegion:[36,31,34,18,18,15,40],
+   area:340,
+   planted:4800,
+   forest:199.4
+  },
+  {
+   year:2018,
+   monthly:[15,17,32,43,16,8,2,2,1,10,11,17],
+   byRegion:[39,25,30,19,13,13,35],
+   area:210,
+   planted:4700,
+   forest:199.1
+  },
+  {
+   year:2019,
+   monthly:[15,25,38,30,18,5,2,2,2,8,13,24],
+   byRegion:[33,24,35,17,17,11,45],
+   area:560,
+   planted:4600,
+   forest:198.8
+  },
+  {
+   year:2020,
+   monthly:[16,21,35,50,13,6,2,2,2,5,13,16],
+   byRegion:[40,22,28,17,17,14,43],
+   area:480,
+   planted:4500,
+   forest:198.5
+  },
+  {
+   year:2021,
+   monthly:[11,17,48,37,20,8,3,2,2,11,13,26],
+   byRegion:[45,27,31,21,20,17,37],
+   area:150,
+   planted:4400,
+   forest:198.2
+  },
+  {
+   year:2022,
+   monthly:[11,19,31,28,18,10,2,2,2,6,15,27],
+   byRegion:[39,28,26,17,12,15,34],
+   area:900,
+   planted:4300,
+   forest:197.9
+  },
+  {
+   year:2023,
+   monthly:[12,25,33,51,14,7,2,2,2,11,13,33],
+   byRegion:[35,31,38,17,19,18,47],
+   area:620,
+   planted:4200,
+   forest:197.6
+  },
+  {
+   year:2024,
+   monthly:[9,29,47,38,20,10,1,3,2,5,11,16],
+   byRegion:[42,29,33,15,16,16,40],
+   area:80,
+   planted:4100,
+   forest:197.3
+  }
+ ]
+};
+// DATA 끝
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+function fmt(v,d){d=d||0;if(v==null||!isFinite(v))return '—';var s=Math.abs(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});if(s.replace(/[0.,]/g,'')==='')return s;return (v<0?'−':'')+s;}
+function pct(v,d){if(v==null||!isFinite(v))return '—';d=d==null?1:d;return (v>0?'+':'')+fmt(v,d)+'%';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function cw(svg){var r=svg.getBoundingClientRect?svg.getBoundingClientRect().width:0;return r>0?Math.max(300,Math.round(r)):640;}
+function onResize(f){var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(f,120);});}
+function niceStep(r,n){var raw=r/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p;}
+function niceTicks(lo,hi,n){n=n||4;if(lo===hi){hi=lo+1;}var st=niceStep(hi-lo,n),a=Math.floor(lo/st+1e-9)*st,b=Math.ceil(hi/st-1e-9)*st,t=[];for(var v=a;v<=b+st*1e-6;v+=st)t.push(+v.toFixed(8));return t;}
+function spread(items,gap,lo,hi){items.sort(function(a,b){return a.y-b.y;});for(var i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;var over=items.length?items[items.length-1].y-hi:0;if(over>0)for(var j=items.length-1;j>=0;j--){items[j].y-=over;if(j>0&&items[j].y-items[j-1].y>=gap)break;}return items;}
+/* line chart: lines only, rounded ticks, label only last value */
+function lineChart(svg,o){
+  var W=o.w||cw(svg),H=o.h||(W<480?220:260),m={l:o.ml||52,r:o.mr||(W<480?88:110),t:24,b:28};
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  var all=[];o.series.forEach(function(s){s.values.forEach(function(v){if(v!=null)all.push(v);});});
+  var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);if(o.zero)lo=Math.min(0,lo);
+  var tk=niceTicks(lo,hi,o.nt||4);lo=tk[0];hi=tk[tk.length-1];
+  var n=o.labels.length,pw=W-m.l-m.r,x=function(i){return m.l+(n<2?pw/2:i*pw/(n-1));},y=function(v){return m.t+(hi-v)*(H-m.t-m.b)/(hi-lo||1);};
+  var tdec=o.td!=null?o.td:(String(+(tk[1]-tk[0]).toFixed(6)).split('.')[1]||'').length,g='',tf=o.tickFmt||function(v){return fmt(v,tdec);};
+  if(o.band){var half=n>1?pw/(n-1)/2:10;g+='<rect x="'+(x(o.band[0])-half)+'" y="'+m.t+'" width="'+(x(o.band[1])-x(o.band[0])+2*half)+'" height="'+(H-m.t-m.b)+'" fill="var(--band)"/>';}
+  tk.forEach(function(t){g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--grid)"/><text x="'+(m.l-8)+'" y="'+(y(t)+4)+'" text-anchor="end" class="tk">'+esc(tf(t))+'</text>';});
+  if(o.unit)g+='<text x="'+(m.l-8)+'" y="12" text-anchor="end" class="tk">'+esc(o.unit)+'</text>';
+  var step=Math.ceil(n/(o.maxX||6));
+  for(var i=0;i<n;i++){if((n-1-i)%step===0)g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" class="tk">'+esc(o.labels[i])+'</text>';}
+  if(o.vline!=null)g+='<line x1="'+x(o.vline)+'" x2="'+x(o.vline)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="var(--muted)" stroke-dasharray="2 3"/>';
+  var ends=[];
+  o.series.forEach(function(s){var d='',pen=false;s.values.forEach(function(v,i){if(v==null){pen=false;return;}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true;});
+    g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.width||2)+'" stroke-linejoin="round" stroke-linecap="round"'+(s.dash?' stroke-dasharray="'+s.dash+'"':'')+(s.opacity?' opacity="'+s.opacity+'"':'')+'/>';
+    var li=-1;for(var k=s.values.length-1;k>=0;k--)if(s.values[k]!=null){li=k;break;}
+    if(li>=0&&!s.nolabel)ends.push({y:y(s.values[li])+4,x:x(li)+6,t:(s.name?s.name+' ':'')+(s.fmt||tf)(s.values[li]),c:s.labelColor||s.color});});
+  spread(ends,14,m.t,H-m.b).forEach(function(e){g+='<text x="'+e.x+'" y="'+e.y+'" class="end" fill="'+e.c+'">'+esc(e.t)+'</text>';});
+  svg.innerHTML=g;
+}
+/* horizontal bars */
+function hBars(svg,o){
+  var W=o.w||cw(svg),rh=o.rh||26,lw=o.lw||72,vw=o.vw||120,H=o.rows.length*rh+(o.unit?20:4);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  var mx=Math.max.apply(null,o.rows.map(function(r){return r.value;}))||1,pw=W-lw-vw,g='',top=o.unit?18:2;
+  if(o.unit)g+='<text x="'+W+'" y="12" text-anchor="end" class="tk">'+esc(o.unit)+'</text>';
+  o.rows.forEach(function(r,i){var yy=top+i*rh,bw=Math.max(1,r.value/mx*pw);
+    g+='<g'+(o.onPick?' class="pick" data-k="'+esc(r.key||r.label)+'"':'')+'><rect x="0" y="'+yy+'" width="'+W+'" height="'+rh+'" fill="transparent"/>'+
+    '<text x="'+(lw-8)+'" y="'+(yy+rh/2+4)+'" text-anchor="end" class="lb'+(r.hl?' on':'')+'">'+esc(r.label)+'</text>'+
+    '<rect x="'+lw+'" y="'+(yy+5)+'" width="'+bw.toFixed(1)+'" height="'+(rh-10)+'" fill="'+(r.color||(r.hl?'var(--accent)':'var(--bar)'))+'"/>'+
+    '<text x="'+(lw+bw+6)+'" y="'+(yy+rh/2+4)+'" class="val">'+esc(r.text||fmt(r.value))+'</text>'+(r.side?'<text x="'+W+'" y="'+(yy+rh/2+4)+'" text-anchor="end" class="val" fill="'+(r.sideColor||'var(--muted)')+'">'+esc(r.side)+'</text>':'')+'</g>';});
+  svg.innerHTML=g;
+  if(o.onPick)Array.prototype.forEach.call(svg.querySelectorAll('.pick'),function(el){el.addEventListener('click',function(){o.onPick(el.getAttribute('data-k'));});});
+}
+/* vertical bars */
+function vBars(svg,o){
+  var W=o.w||cw(svg),H=o.h||220,m={l:o.ml||44,r:8,t:24,b:26};svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  var tk=niceTicks(0,Math.max.apply(null,o.values),4),hi=tk[tk.length-1],n=o.values.length,bwid=(W-m.l-m.r)/n,y=function(v){return m.t+(hi-v)*(H-m.t-m.b)/hi;},g='';
+  if(o.band)g+='<rect x="'+(m.l+o.band[0]*bwid)+'" y="'+(m.t-18)+'" width="'+((o.band[1]-o.band[0]+1)*bwid)+'" height="'+(H-m.b-m.t+18)+'" fill="var(--band)"/>'+(o.bandLabel?'<text x="'+(m.l+o.band[0]*bwid+6)+'" y="'+(m.t-6)+'" class="tk strong">'+esc(o.bandLabel)+'</text>':'');
+  tk.forEach(function(t){g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--grid)"/><text x="'+(m.l-8)+'" y="'+(y(t)+4)+'" text-anchor="end" class="tk">'+esc(fmt(t))+'</text>';});
+  if(o.unit)g+='<text x="'+(m.l-8)+'" y="12" text-anchor="end" class="tk">'+esc(o.unit)+'</text>';
+  o.values.forEach(function(v,i){var x0=m.l+i*bwid+bwid*0.18,w=bwid*0.64,inb=o.band&&i>=o.band[0]&&i<=o.band[1];
+    g+='<rect x="'+x0.toFixed(1)+'" y="'+y(v).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(H-m.b-y(v)).toFixed(1)+'" fill="'+(inb?'var(--accent)':'var(--bar)')+'"><title>'+esc(o.labels[i]+' '+fmt(v)+(o.vunit||''))+'</title></rect>';
+    g+='<text x="'+(x0+w/2)+'" y="'+(H-8)+'" text-anchor="middle" class="tk">'+esc(o.labels[i])+'</text>';
+    if(o.labelIdx&&o.labelIdx.indexOf(i)>=0)g+='<text x="'+(x0+w/2)+'" y="'+(y(v)-5)+'" text-anchor="middle" class="val">'+esc(fmt(v))+'</text>';});
+  svg.innerHTML=g;
+}
+
+var Y=DATA.years,YRS=Y.map(function(o){return o.year;}),AREA=Y.map(function(o){return o.area;});
+var MON=['1','2','3','4','5','6','7','8','9','10','11','12'];
+// 비중을 0.1% 정수로 나눠 합이 100.0%가 되게 한다(최대잉여법)
+function share10(a){var t=sum(a);if(!t)return a.map(function(){return null;});
+  var b=a.map(function(v){return Math.floor(v*1000/t);}),o=a.map(function(v,i){return i;}).sort(function(i,j){return a[j]*1000%t-a[i]*1000%t||i-j;}),left=1000-sum(b);
+  for(var k=0;k<left;k++)b[o[k]]++;return b;}
+document.getElementById('yrs').textContent=YRS[0]+'~'+YRS[YRS.length-1]+'년';
+document.getElementById('yT').innerHTML=Y.slice().reverse().map(function(o){var m=o.monthly;return '<tr><td>'+o.year+'</td><td>'+fmt(sum(m))+'</td><td>'+fmt(m[2]+m[3]+m[4])+'</td><td>'+fmt(o.area)+'</td><td>'+fmt(o.planted)+'</td><td>'+fmt(o.forest,1)+'</td></tr>';}).join('');
+var cur=YRS.length-1,yb=document.getElementById('years');
+YRS.forEach(function(y,i){var b=document.createElement('button');b.type='button';b.textContent=y;b.setAttribute('aria-pressed',i===cur?'true':'false');b.addEventListener('click',function(){cur=i;render();});yb.appendChild(b);});
+function render(){
+  var o=Y[cur],y=o.year,mo=o.monthly,tot=sum(mo),sp=mo[2]+mo[3]+mo[4],sh=sp/tot*100,mv=Math.max.apply(null,mo);
+  Array.prototype.forEach.call(yb.children,function(b,i){b.setAttribute('aria-pressed',i===cur?'true':'false');});
+  ['yL','yL2'].forEach(function(id){document.getElementById(id).textContent=y;});
+  Array.prototype.forEach.call(document.querySelectorAll('.yy'),function(e){e.textContent=y;});
+  document.getElementById('bV').textContent=fmt(tot);
+  document.getElementById('spring').innerHTML=tot?'봄철(3~5월) <b>'+fmt(sp)+'건</b>, 연간의 <b>'+fmt(sh,1)+'%</b>. 가장 많은 달은 <b>'+MON.filter(function(_,i){return mo[i]===mv;}).join('·')+'월('+fmt(mv)+'건)</b>입니다.':'이 해에는 발생 건수가 없어 비중을 내지 않습니다.';
+  document.getElementById('fA').textContent=fmt(o.area);document.getElementById('fP').textContent=fmt(o.area/tot,2);
+  document.getElementById('fR').textContent=fmt(o.planted);document.getElementById('fF').textContent=fmt(o.forest,1);
+  var ms=document.getElementById('mon'),nar=cw(ms)<520;
+  vBars(ms,{labels:MON.map(function(m){return nar?m:m+'월';}),values:mo,band:[2,4],bandLabel:'봄철 '+fmt(sh,1)+(tot?'%':''),unit:'건',vunit:'건',labelIdx:mo.map(function(v,i){return v===mv&&tot?i:-1;}),h:240});
+  lineChart(document.getElementById('area'),{labels:YRS.map(String),zero:true,unit:'ha',vline:cur,mr:70,series:[{values:AREA,color:'var(--accent)',width:2.5}]});
+  var rs=share10(o.byRegion),rt=sum(o.byRegion),rows=DATA.regions.map(function(r,k){return {label:r,value:o.byRegion[k],text:rs[k]==null?'—':fmt(rs[k]/10,1)+'%'};}).sort(function(a,b){return (a.label==='기타')-(b.label==='기타')||b.value-a.value;});
+  hBars(document.getElementById('reg'),{rows:rows,lw:56,vw:56});
+  document.getElementById('regNote').textContent=rt===tot?'비중은 합계가 100.0%가 되도록 0.1%p 단위로 나눠 맞췄습니다.':'지역별 건수 합계 '+fmt(rt)+'건이 월별 합계 '+fmt(tot)+'건과 다릅니다. DATA를 확인하세요.';
+}
+document.getElementById('reset').addEventListener('click',function(){cur=YRS.length-1;render();});
+render();onResize(render);
+</script></body></html>

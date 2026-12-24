@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>현금및현금성자산 범위·제한예금 분류 체크</title>
+<style>
+:root{--desk:#EFEBE0;--sheet:#FAF8F1;--sel:#EFE8DA;--rule:#D2CBBB;--ctl:#7F7869;--ink:#24211C;--sub:#5C564A;--copper:#8C4A1F;--bad:#A3271F;--on:#FFFDF8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+.paper{max-width:1240px;margin:24px auto;background:var(--sheet);border:1px solid var(--ctl)}
+h1,h2,p,dl,dd,ol,ul,fieldset,legend{margin:0;padding:0}
+fieldset{border:0;min-width:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:16px;font-weight:600;line-height:1.5}
+.n{white-space:nowrap}
+.sub{color:var(--sub);font-size:13px}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;border-bottom:1px solid var(--ctl)}
+.head>div{padding:12px 24px;border-right:1px solid var(--rule)}
+.head>div:last-child{border-right:0}
+.ref{display:flex;flex-direction:column;justify-content:center}
+.ref b{font-size:20px;font-weight:600;line-height:1.4}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);grid-template-areas:"list sum" "list ask" "memo ask";grid-template-rows:auto auto 1fr}
+.body>section{padding:24px;min-width:0}
+.sum{grid-area:sum;border-left:1px solid var(--rule);border-bottom:1px solid var(--ctl)}
+.list{grid-area:list}
+.ask{grid-area:ask;border-left:1px solid var(--rule)}
+.memo{grid-area:memo;border-top:1px solid var(--rule)}
+.big{font-size:44px;font-weight:600;line-height:1.2;letter-spacing:-.02em;white-space:nowrap;margin-top:4px;padding-bottom:8px;border-bottom:4px double var(--copper);color:var(--copper);text-align:right}
+.big small{font-size:16px;font-weight:400;letter-spacing:0;margin-left:4px}
+.big.l{font-size:32px}.big.xl{font-size:22px}
+.delta{min-height:24px;margin-top:8px;font-size:13px;color:var(--sub);text-align:right}
+table{border-collapse:collapse;width:100%}
+.led{margin-top:8px;font-size:14px}
+.led th{font-weight:400;text-align:left;padding:4px 8px 4px 0}
+.led td{text-align:right;white-space:nowrap;padding:4px 0}
+.led .cap th{padding-top:16px;color:var(--sub);font-size:13px}
+.led .tot th,.led .tot td{border-top:1px solid var(--ctl);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:14px;min-height:40px;padding:8px 12px;border:1px solid var(--ctl);background:var(--sheet);color:var(--ink);border-radius:2px;cursor:pointer}
+button:hover{background:var(--sel)}
+button.pri{background:var(--ink);color:var(--on);border-color:var(--ink)}
+button.pri:hover{background:var(--sub)}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.wrap{position:relative;overflow-x:auto}
+.items th{font-size:13px;font-weight:400;color:var(--sub);text-align:left;padding:8px;border-top:1px solid var(--ctl);border-bottom:1px solid var(--ctl);white-space:nowrap}
+.items td{padding:4px 8px;border-bottom:1px solid var(--rule);font-size:14px;vertical-align:middle}
+.items .r{text-align:right;white-space:nowrap}
+.items tbody tr{cursor:pointer}
+.items tbody tr:hover{background:var(--sel)}
+.items tr.on{background:var(--sel);box-shadow:inset 2px 0 0 var(--copper)}
+.items .no{color:var(--sub);width:32px}
+.items button{border:0;background:none;text-align:left;padding:4px 0;min-height:44px;width:100%;line-height:1.4}
+.items button span{display:block;font-size:12px;color:var(--sub)}
+.items tr.on button{font-weight:600}
+.items tr.on button span{font-weight:400}
+.items .in{font-weight:600}
+.items tfoot td{border-bottom:0;padding-top:12px;color:var(--sub);font-size:13px}
+.f{display:block;font-size:13px;color:var(--sub)}
+input[type=text],input[type=date],select{display:block;width:100%;min-width:0;min-height:40px;margin-top:4px;padding:4px 8px;font:inherit;font-size:15px;color:var(--ink);background:var(--on);border:1px solid var(--ctl);border-radius:2px;font-variant-numeric:tabular-nums}
+[aria-invalid=true]{border-color:var(--bad)!important}
+.num{text-align:right}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.idf{display:grid;gap:12px;margin-top:12px}
+.verdict{margin:16px 0 0;padding:12px 0;border-top:1px solid var(--ctl);border-bottom:1px solid var(--ctl)}
+.verdict b{display:block;font-size:18px;font-weight:600;line-height:1.4}
+.verdict p{font-size:14px;color:var(--sub)}
+.verdict.hold b{color:var(--bad)}
+.q{padding:16px 0;border-bottom:1px solid var(--rule)}
+.qh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;margin-bottom:8px}
+.qh .t{font-weight:600;font-size:15px}
+.qh .a{font-size:13px;white-space:nowrap;color:var(--sub)}
+.qh .a.no{color:var(--ink);font-weight:600}
+.rad{display:flex;flex-wrap:wrap;gap:0 20px}
+.rad label,.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-size:14px}
+input[type=radio],input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--copper);flex:none}
+.pre{margin-top:8px}
+.line{position:relative;height:32px;margin:16px 0 4px;border-bottom:1px solid var(--ctl)}
+.line i{position:absolute;bottom:0;display:block}
+.line .held{height:12px;background:var(--rule)}
+.line .lim{width:0;height:32px;border-left:2px solid var(--copper)}
+.line .end{width:0;height:24px;border-left:1px dashed var(--ink)}
+.key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:13px}
+.key div{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.key dt{color:var(--sub)}
+.key s{display:inline-block;width:12px;height:12px;flex:none;text-decoration:none}
+.k1{background:var(--rule)}.k2{border-left:2px solid var(--copper);margin-left:5px;width:7px!important}.k3{border-left:1px dashed var(--ink);margin-left:5px;width:7px!important}
+.note{font-size:14px;margin-top:8px}
+.err{color:var(--bad);font-size:13px;margin-top:4px}
+.guide{margin-top:12px;padding:12px;border:1px solid var(--copper);font-size:14px}
+.guide h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--copper)}
+.guide ul{padding-left:20px}
+.guide li{margin-top:4px}
+.foot2{display:flex;justify-content:flex-end;margin-top:16px}
+pre{margin:0;font:inherit;font-size:14px;white-space:pre-wrap;border-top:1px solid var(--ctl);padding-top:12px}
+.base{border-top:1px solid var(--ctl);padding:16px 24px 24px;font-size:13px;color:var(--sub)}
+.base p{max-width:92ch;margin-top:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:960px){
+.paper{margin:0;border:0}
+.body{grid-template-columns:minmax(0,1fr);grid-template-areas:"sum" "list" "ask" "memo";grid-template-rows:none}
+.sum,.ask{border-left:0}.ask{border-top:1px solid var(--ctl)}
+input[type=text],input[type=date],select{font-size:16px}
+}
+@media(max-width:600px){
+.head{grid-template-columns:auto minmax(0,1fr)}
+.head>div{padding:12px 16px}
+.head>div:nth-child(2){border-right:0}
+.head>div:last-child{grid-column:1/-1;border-top:1px solid var(--rule)}
+.body>section{padding:20px 16px}
+.items .d,.items .no{display:none}
+.items th,.items td{padding-left:8px;padding-right:4px}
+.big{font-size:40px}.big.l{font-size:26px}.big.xl{font-size:16px}
+.base{padding:16px}
+input[type=date]{padding:4px}
+}
+@media(max-width:380px){.g2.dates{grid-template-columns:minmax(0,1fr)}}
+.vd{margin:0;padding:8px 16px;background:#1f1d19;color:#fff;font-size:14px;line-height:1.5;text-align:center}.vd b{margin-right:8px;padding:1px 8px;background:#fff;color:#1f1d19}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> 화면에 처음 보이는 회사·금액·날짜는 모두 지어낸 값입니다.</p>
+<main class="paper">
+<header class="head">
+ <div class="ref"><span class="sub">조서번호</span><b>A-1</b></div>
+ <div><h1>현금및현금성자산 범위·제한예금 분류 체크</h1><p class="sub">가상 데이터 8건, 단위 원. 항목을 고르고 질문에 답하면 분류와 합계가 바뀝니다.</p></div>
+ <div><label class="f" for="rep">보고기간말</label><input type="date" id="rep"><p class="err" id="repErr" hidden></p><p class="sub" id="n1118" role="status" hidden></p></div>
+</header>
+<div class="body">
+<section class="sum" aria-labelledby="sumH">
+ <h2 id="sumH">재무상태표 현금및현금성자산</h2>
+ <p class="big" id="big"></p>
+ <p class="delta" id="delta" aria-live="polite"></p>
+ <table class="led"><caption class="sr">분류별 합계</caption><tbody id="led"></tbody></table>
+</section>
+<section class="list" aria-labelledby="listH">
+ <div class="bar"><h2 id="listH">항목표</h2><div class="btns"><button type="button" id="undo" hidden>되돌리기</button><button type="button" id="reset">샘플로 초기화</button><button type="button" id="add">항목 추가</button></div></div>
+ <div class="wrap"><table class="items"><thead><tr><th class="no" scope="col">번호</th><th scope="col">항목</th><th class="r" scope="col">금액</th><th scope="col">분류</th><th class="d" scope="col">취득일 / 만기일</th></tr></thead><tbody id="rows"></tbody><tfoot><tr><td colspan="5" id="cnt"></td></tr></tfoot></table></div>
+</section>
+<section class="ask" id="ask" aria-labelledby="askH">
+ <h2 id="askH">질문 판정</h2><p class="sub">답변에 따른 추정입니다. 약정서로 사람이 확인하십시오.</p>
+ <div id="form">
+ <div class="idf">
+  <label class="f">항목명<input type="text" id="name" maxlength="40" autocomplete="off"></label>
+  <div class="g2"><label class="f">종류<select id="kind"></select></label>
+  <label class="f">금액<input type="text" class="num" id="amt" inputmode="numeric" autocomplete="off" aria-describedby="amtErr"></label></div>
+  <p class="err" id="amtErr" hidden></p>
+ </div>
+ <div class="verdict" id="ver" aria-live="polite"><b id="verT"></b><p id="verP"></p></div>
+
+ <div class="q" id="qDem"><div class="qh"><span class="t">요구불예금·보유현금</span><span class="a">현금</span></div><p class="sub">만기와 가치변동 질문은 건너뜁니다. 사용 제한만 확인합니다.</p></div>
+
+ <div class="q" id="qMat"><div class="qh"><span class="t">취득일부터 만기까지 3개월 이내인가</span><span class="a" id="aMat"></span></div>
+  <div id="dates"><div class="g2 dates"><label class="f">취득일<input type="date" id="acq"></label><label class="f">만기일<input type="date" id="mat"></label></div>
+  <div class="btns pre" role="group" aria-label="취득일 기준 만기 채우기"><button type="button" data-m="1">1개월</button><button type="button" data-m="3">3개월</button><button type="button" data-m="6">6개월</button><button type="button" data-m="12">1년</button></div>
+  <p class="err" id="dErr" hidden></p>
+  <div id="viz"><div class="line" id="line" role="img"></div>
+  <dl class="key"><div><s class="k1"></s><dt>보유기간</dt><dd id="kDays"></dd></div><div><s class="k2"></s><dt>3개월 기한</dt><dd id="kLim"></dd></div><div><s class="k3"></s><dt>보고기간말</dt><dd id="kRep"></dd></div></dl>
+  <p class="note" id="trap" hidden></p></div></div>
+  <p class="sub" id="noMat">만기 없이 수시로 환매하는 상품입니다. 아래 확정 금액 질문에서 갈립니다.</p>
+ </div>
+ <fieldset class="q" id="qFix"><div class="qh"><span class="t" id="tFix">확정된 금액의 현금으로 쉽게 바꿀 수 있는가</span><span class="a" id="aFix"></span></div><div class="rad" role="radiogroup" aria-labelledby="tFix"><label><input type="radio" name="fix" id="fixY" value="y">예</label><label><input type="radio" name="fix" id="fixN" value="n">아니오</label></div><p class="sub" id="fixHint"></p></fieldset>
+ <fieldset class="q" id="qRisk"><div class="qh"><span class="t" id="tRisk">가치변동 위험이 경미한가</span><span class="a" id="aRisk"></span></div><div class="rad" role="radiogroup" aria-labelledby="tRisk"><label><input type="radio" name="risk" id="riskY" value="y">예</label><label><input type="radio" name="risk" id="riskN" value="n">아니오</label></div></fieldset>
+ <fieldset class="q" id="qAim"><div class="qh"><span class="t" id="tAim">단기 현금수요에 쓰려고 보유하는가</span><span class="a" id="aAim"></span></div><div class="rad" role="radiogroup" aria-labelledby="tAim"><label><input type="radio" name="aim" id="aimY" value="y">예</label><label><input type="radio" name="aim" id="aimN" value="n">아니오, 투자 목적</label></div></fieldset>
+
+ <fieldset class="q" id="qCall"><div class="qh"><span class="t" id="tCall">은행이 요구하면 즉시 갚아야 하는가</span><span class="a" id="aCall"></span></div><div class="rad" role="radiogroup" aria-labelledby="tCall"><label><input type="radio" name="call" id="callY" value="y">예</label><label><input type="radio" name="call" id="callN" value="n">아니오</label></div></fieldset>
+ <fieldset class="q" id="qMng"><div class="qh"><span class="t" id="tMng">현금관리의 일부인가</span><span class="a" id="aMng"></span></div><div class="rad" role="radiogroup" aria-labelledby="tMng"><label><input type="radio" name="mng" id="mngY" value="y">예</label><label><input type="radio" name="mng" id="mngN" value="n">아니오</label></div><p class="sub">통장 잔고가 예금과 차월 사이를 자주 오가면 해당합니다.</p></fieldset>
+
+ <div class="q" id="qRes"><label class="chk"><input type="checkbox" id="res"><b>담보·사용 제한이 있음</b></label>
+  <div id="resBox">
+   <div class="g2 dates"><label class="f">제한 사유<select id="why"></select></label><label class="f">제한 해제일 (선택)<input type="date" id="rel"></label></div>
+   <p class="err" id="relErr" hidden></p>
+   <p class="note" id="tOut">제한 중에도 요구하면 인출할 수 있는가</p>
+   <div class="rad" role="radiogroup" aria-labelledby="tOut"><label><input type="radio" name="out" id="outN" value="n">인출 불가</label><label><input type="radio" name="out" id="outY" value="y">인출 가능, 용도만 제한</label></div>
+   <div class="guide" id="guide" role="status"><h3 id="gT"></h3><ul id="gL"></ul></div>
+  </div></div>
+ <div class="foot2"><button type="button" id="del">이 항목 삭제</button></div>
+ </div>
+ <p id="none" class="note" hidden>항목이 없습니다. 항목 추가를 누르면 여기에 질문이 나옵니다.</p>
+</section>
+<section class="memo" aria-labelledby="memoH">
+ <div class="bar"><h2 id="memoH">판정 근거 메모</h2><div class="btns"><button type="button" id="cp1">이 항목 복사</button><button type="button" class="pri" id="cpA">전체 조서 복사</button></div></div>
+ <pre id="memo"></pre>
+ <p class="sub" id="cpMsg" role="status"></p>
+</section>
+</div>
+<footer class="base">
+ <p>2026년 12월 결산에 적용되는 K-IFRS 제1007호 문단 6~8·45·48, 제1001호 문단 55·66 기준의 참고용 판정이라 놓치는 사정이 있을 수 있고 사람이 확인해야 합니다. 결산 반영 전 약정서, 은행조회서, 최신 기준서를 확인하십시오. 3개월은 문단 7이 예로 든 기간이라 절대 기준은 아니며, 취득일에서 달력으로 석 달을 더해 셉니다. 12개월은 보고기간말부터 재며, 보고기간말이 월말이면 12개월 뒤도 월말로 봅니다.</p>
+ <p>용도만 제한된 요구불예금의 처리는 IFRS 해석위원회의 2022년 안건결정을 따랐습니다. 이 결정은 제3자와의 계약에 따른 제한을 다루며, 제한이 예금의 성격을 바꾸면 현금이 아닐 수 있습니다. 원문은 한국회계기준원(kasb.or.kr)과 IFRS 재단(ifrs.org)에서 찾습니다. 문단 번호와 3개월·12개월 기준은 2026-12-24 기준, 신고 전 원문 확인.</p>
+ <p>공식 원문으로 확인하지 못한 가정: 제1007호 문단 6~8(현금성자산의 만기, 당좌차월), 제1107호 문단 14(담보 공시), 제1032호 문단 42(상계). 2027-01-01 이후 시작하는 회계연도부터 제1118호가 제1001호를 대신해 문단 번호가 바뀝니다. 새 번호는 확인하지 못해 적지 않았습니다.</p>
+ <p>입력값은 저장하거나 전송하지 않으며, 새로고침하면 샘플로 돌아갑니다.</p>
+</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var KIND={dem:'보통·당좌예금, 현금',td:'정기예금·적금',rp:'환매조건부채권(RP)',cd:'CD·CP·단기사채',mmf:'MMF·수시환매 펀드',od:'당좌차월'};
+var WHY={pl:'담보·질권 설정',use:'계약상 용도 지정',seal:'압류·지급정지',etc:'기타 약정'};
+var CLS={cash:'현금',ce:'현금성자산',st:'단기금융상품',lt:'장기금융상품',fv:'공정가치 측정 금융자산',rst:'사용제한 단기금융상품',rlt:'사용제한 장기금융상품',od:'단기차입금',hold:'판정 보류'};
+var MAX=1e15,DAY=864e5;
+function mk(name,kind,amt,acq,mat,fix,risk,aim,o){var r={name:name,kind:kind,amt:amt,acq:acq,mat:mat,fix:fix,risk:risk,aim:aim,res:false,why:'pl',out:'n',rel:'',call:'',mng:''};for(var k in o||{})r[k]=o[k];return r}
+function sample(){return [
+ mk('운영자금 보통예금','dem','842300000','','','','',''),
+ mk('RP 30일물','rp','300000000','2026-12-10','2027-01-09','y','y','y'),
+ mk('CD, 유통시장 매입','cd','400000000','2026-12-03','2027-02-26','y','y','y'),
+ mk('정기예금 1년','td','1000000000','2026-02-10','2027-02-10','y','y','y'),
+ mk('시가평가형 MMF','mmf','250000000','','','n','y','y'),
+ mk('차입 담보 정기예금','td','200000000','2026-12-01','2027-02-26','y','y','y',{res:true,why:'pl',out:'n',rel:'2027-06-30'}),
+ mk('국책과제 전용 보통예금','dem','150000000','','','','','',{res:true,why:'use',out:'y',rel:'2027-09-30'}),
+ mk('주거래 통장 당좌차월','od','120000000','','','','','',{call:'y',mng:'y'})]}
+var S={rep:'2026-12-31',items:sample(),sel:1},prev=null,undo=null;
+
+function pd(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m||+m[1]<1990||+m[1]>2100)return null;var d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return d.getUTCMonth()===m[2]-1&&d.getUTCDate()===+m[3]?d:null}
+function iso(d){return d.toISOString().slice(0,10)}
+function addM(d,n){var y=d.getUTCFullYear(),m=d.getUTCMonth()+n,last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return new Date(Date.UTC(y,m,Math.min(d.getUTCDate(),last)))}
+/* 보고기간말이 월말이면 12개월 뒤도 월말로 본다(2027-02-28 → 2028-02-29) */
+function addEnd(d,n){var x=addM(d,n);return iso(addM(d,0))===iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)))?new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)):x}
+function days(a,b){return Math.round((b-a)/DAY)}
+function num(s){s=String(s).trim();if(s==='')return{e:'금액을 입력하십시오.'};if(/^[-−]/.test(s))return{e:'금액은 0 이상으로 넣습니다. 차월도 양수로 적습니다.'};if(!/^(\d{1,3}(,\d{3})+|\d+)\s*원?$/.test(s))return{e:'원 단위 정수 하나만 받습니다(예: 1,000,000). 합계에서 뺐습니다.'};var v=Number(s.replace(/[^\d]/g,''));return v>MAX?{e:'1,000조 원까지 계산합니다.'}:{v:v}}
+function won(v){return (v<0?'−':'')+(v<0?-v:v).toLocaleString('ko-KR')}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nm(it){return it.name.trim()||'이름 없는 항목'}
+
+/* 항목 1건 판정: cls, why(근거 문장 배열), guide, 날짜 계산값 */
+function judge(it){
+ var R=pd(S.rep),a=num(it.amt),j={amt:a.v||0,amtE:a.e||'',dE:'',relE:'',why:[],guide:null,cls:'hold',cf:0,lead:''};
+ var hold=function(t){j.cls='hold';j.lead=t;if(it.res&&it.kind!=='od')j.guide={t:'표시 판단 보류',l:['입력을 마치면 제한 금액의 표시와 유동·비유동을 안내합니다.']};return j};
+ if(it.kind==='od'){
+  if(!R)return hold('보고기간말을 먼저 입력하십시오.');
+  if(a.e)return hold(a.e);
+  if(!it.call||!it.mng)return hold('당좌차월 질문 두 개에 답하십시오.');
+  j.cls='od';var both=it.call==='y'&&it.mng==='y';
+  if(both){j.cf=-a.v;j.lead='재무상태표에서는 부채입니다. 현금흐름표 기말 현금에서는 차감합니다.';j.why.push('요구 시 즉시 상환하고 현금관리의 일부이므로 현금흐름표 현금및현금성자산의 구성요소에 포함(제1007호 문단 8)')}
+  else{j.lead='부채이며, 현금흐름표에서도 재무활동 차입으로 봅니다.';j.why.push((it.call==='n'?'요구 시 즉시 상환 조건이 아님':'현금관리의 일부가 아님')+'. 현금흐름은 재무활동으로 분류(제1007호 문단 8)')}
+  j.why.push('예금과의 상계는 제1032호 문단 42 요건을 충족할 때만 가능');return j}
+ var fail=[],miss=[],far=false,A,M;
+ if(it.kind!=='dem'){
+  if(it.kind!=='mmf'){
+   A=pd(it.acq);M=pd(it.mat);
+   if(!A||!M)j.dE='취득일과 만기일을 모두 입력하십시오.';
+   else if(M<A)j.dE='만기일이 취득일보다 빠릅니다.';
+   else if(R&&A>R)j.dE='취득일이 보고기간말 뒤입니다. 기말 잔액이 아닙니다.';
+   else if(R&&M<=R)j.dE='보고기간말까지 만기가 지났습니다. 입금된 계좌 잔액으로 확인하십시오.';
+   if(A&&M&&M>=A){j.A=A;j.M=M;j.L=addM(A,3);j.span=days(A,M);j.okM=M<=j.L;j.left=R?days(R,M):null;
+    if(j.okM)j.why.push('취득일 '+it.acq+'부터 만기 '+it.mat+'까지 '+won(j.span)+'일로 3개월 기한('+iso(j.L)+') 이내');
+    else{fail.push('취득일부터 만기까지 3개월 초과');j.why.push('취득일 '+it.acq+'부터 만기 '+it.mat+'까지 '+won(j.span)+'일. 3개월 기한('+iso(j.L)+')을 '+won(days(j.L,M))+'일 넘김')}
+    if(R)far=M>addEnd(R,12)}
+  }else j.why.push('만기 없이 수시 환매');
+  [['fix','확정된 금액의 현금으로 전환 용이','확정된 금액으로 전환되지 않음'],['risk','가치변동 위험 경미','가치변동 위험이 경미하지 않음'],['aim','단기 현금수요 충족 목적 보유','투자 목적 보유']].forEach(function(q){
+   if(it[q[0]]==='y')j.why.push(q[1]);else if(it[q[0]]==='n'){fail.push(q[2]);j.why.push(q[2])}else miss.push(q[1])});
+ }else j.why.push('요구하면 인출하는 예금 또는 보유현금(제1007호 문단 6)');
+ var relD=null,year=R?addEnd(R,12):null;
+ if(it.res){
+  if(it.rel){relD=pd(it.rel);if(!relD)j.relE='해제일 날짜를 확인하십시오.';else if(R&&relD<=R)j.relE='보고기간말까지 제한이 풀렸습니다. 제한을 끄거나 날짜를 고치십시오.'}
+  var amtT=a.e?'해당 금액':won(a.v)+'원',end=relD?'해제일 '+it.rel:'해제일 미정';
+  if(it.out==='y'){
+   j.why.push(WHY[it.why]+' 제한이 있으나 요구하면 인출 가능('+end+')');
+   j.guide=fail.length?{t:'별도 표시 후 제한 주석',l:['제한과 관계없이 현금성자산 조건을 채우지 못해 이미 현금및현금성자산 밖입니다. '+amtT+'을 금융상품 계정에 표시합니다.','제한 사유, 금액, 해제일을 주석에 적습니다.']}:{t:'구분 표시와 주석 필요',l:[(it.why==='seal'?'압류처럼 계약이 아닌 제한에는 2022년 안건결정을 그대로 적용할 수 없습니다. 현금에 둘 수 있는지 따로 확인하십시오. 금액이':'계약에 따른 용도 제한은 예금의 성격을 바꾸지 않는 한 현금에서 빠지지 않습니다. 금액이')+' 중요하면 '+amtT+'을 현금및현금성자산 안에서 별도 항목으로 나눕니다(제1001호 문단 55).','연결실체가 쓸 수 없는 유의적인 금액이면 경영진 설명과 함께 주석에 적습니다(제1007호 문단 48).',relD&&year&&relD>=year?'제한이 보고기간 후 12개월 이상 이어집니다. 비유동 표시를 검토하십시오(제1001호 문단 66).':relD?'제한이 12개월 안에 끝나므로 유동으로 둡니다.':'해제일을 넣으면 유동·비유동을 나눕니다.']};
+  }else{
+   j.why.push(WHY[it.why]+'으로 요구해도 인출 불가('+end+')');
+   var longR=(relD&&year&&relD>year)||far;
+   j.guide={t:'현금및현금성자산과 별도 표시',l:[amtT+'을 현금및현금성자산에서 빼고 '+CLS[longR?'rlt':'rst']+' 같은 별도 계정으로 표시합니다.',it.why==='pl'?'담보로 제공한 금액과 조건을 주석에 적습니다(제1107호 문단 14).':'제한 사유, 금액, 해제 조건을 주석에 적습니다.',longR?'해제일이나 만기가 보고기간 후 12개월을 넘어 비유동입니다.':relD?year&&relD.getTime()===year.getTime()?'해제일이 12개월 기준선과 같은 날이라 유동으로 봤습니다. 현금으로 보는 예금이면 12개월 이상 제한에 해당해 비유동이 될 수 있으니 확인하십시오(제1001호 문단 66).':'12개월 안에 제한과 만기가 모두 끝나 유동입니다.':'해제일을 넣지 않아 만기만으로 유동 여부를 봤습니다. 약정서에서 확인하십시오.']};
+   j.longR=longR}
+ }
+ if(!R)return hold('보고기간말을 먼저 입력하십시오.');
+ if(a.e)return hold(a.e);
+ if(j.dE)return hold(j.dE);
+ if(j.relE)return hold(j.relE);
+ if(it.res&&it.out==='n'&&!relD&&(it.kind==='dem'||it.kind==='mmf'))return hold('인출할 수 없는데 만기도 해제일도 없어 유동·비유동을 나눌 수 없습니다. 현금및현금성자산에는 넣지 않았습니다. 해제일을 확인하십시오.');
+ if(it.res&&it.out==='n'){j.cls=j.longR?'rlt':'rst';j.lead='인출할 수 없어 현금및현금성자산에서 제외합니다.';return j}
+ if(fail.length){j.cls=it.kind==='mmf'?'fv':far?'lt':'st';j.lead='현금및현금성자산 제외. '+fail.join(', ')+'.';return j}
+ if(miss.length)return hold('답하지 않은 질문: '+miss.join(', ')+'.');
+ j.cls=it.kind==='dem'?'cash':'ce';j.cf=a.v;j.lead=it.res?'포함하되 사용 제한 금액을 구분합니다.':'재무상태표 현금및현금성자산에 포함합니다.';return j}
+
+/* 제1118호 적용 여부는 회계연도 시작일에 달려 있어 조건으로 알린다 */
+function new18(){return pd(S.rep)&&S.rep>='2027-01-01'?'회계연도가 2027-01-01 이후에 시작했다면 제1001호 대신 제1118호가 적용됩니다. 화면의 제1001호 문단 번호를 그대로 쓰지 마십시오.':''}
+/* 합계는 BigInt로 더해 1원도 잃지 않는다 */
+function calc(){var T={};Object.keys(CLS).forEach(function(k){T[k]=0n});var js=S.items.map(judge),cf=0n,rin=0n;
+ js.forEach(function(j,i){T[j.cls]+=BigInt(j.amt);cf+=BigInt(j.cf);if(S.items[i].res&&(j.cls==='cash'||j.cls==='ce'))rin+=BigInt(j.amt)});
+ var od=0n;js.forEach(function(j){if(j.cf<0)od+=BigInt(-j.cf)});
+ return{js:js,T:T,bs:T.cash+T.ce,cf:cf,od:od,rin:rin,hold:js.filter(function(j){return j.cls==='hold'}).length}}
+function para(i,j){var it=S.items[i];return (i+1)+'. '+nm(it)+' ('+KIND[it.kind]+')\n금액: '+(j.amtE?'미확정':won(j.amt)+'원')+'\n분류: '+CLS[j.cls]+'\n판정: '+j.lead+(j.why.length?'\n근거: '+j.why.join('; ')+'.':'')+(j.guide?'\n표시·주석: '+j.guide.l.join(' '):'')}
+function full(c){return '[조서 A-1] 현금및현금성자산 분류 검토\n보고기간말: '+(pd(S.rep)?S.rep:'미입력')+'\n\n재무상태표 현금및현금성자산: '+won(c.bs)+'원 (현금 '+won(c.T.cash)+' + 현금성자산 '+won(c.T.ce)+')\n이 중 사용 제한: '+won(c.rin)+'원\n차감할 당좌차월: '+won(c.od)+'원\n현금흐름표 기말 현금및현금성자산: '+won(c.cf)+'원'+(c.hold?'\n판정 보류: '+c.hold+'건 (합계 미포함)':'')+'\n\n'+c.js.map(function(j,i){return para(i,j)}).join('\n\n')+'\n\n참고용 판정. K-IFRS 제1007호·제1001호, 2026년 12월 결산 기준. 원본 증빙 확인 필요.'+(new18()?'\n'+new18():'')}
+
+function show(id,on){$(id).hidden=!on}
+function msg(id,t,inp){$(id).textContent=t;$(id).hidden=!t;(inp||[]).forEach(function(x){$(x).setAttribute('aria-invalid',t?'true':'false')})}
+function ans(id,v){var e=$(id);e.textContent=v===''||v==null?'미답':v==='y'?'충족':'미충족';e.classList.toggle('no',v==='n')}
+function setRad(n,v){$(n+'Y').checked=v==='y';$(n+'N').checked=v==='n'}
+
+function draw(){
+ var c=calc(),rOk=!!pd(S.rep),b=rOk?won(c.bs):'—';
+ $('big').innerHTML=esc(b)+'<small>원</small>';$('big').className='big'+(b.length>17?' xl':b.length>13?' l':'');
+ $('delta').textContent=prev?'직전보다 0원':'';
+ if(prev){var d=c.bs-prev.bs;if(d!==0n){var ch=null;S.items.forEach(function(it,i){if(prev.map&&prev.map.get(it)&&prev.map.get(it)!==c.js[i].cls)ch=nm(it)+': '+CLS[prev.map.get(it)]+' → '+CLS[c.js[i].cls]});$('delta').innerHTML='직전보다 <span class="n">'+(d>0?'+':'')+won(d)+'원</span>'+(ch?'<br>'+esc(ch):'')}}
+ prev={bs:c.bs,map:new Map(S.items.map(function(it,i){return[it,c.js[i].cls]}))};
+ var row=function(t,v,k){return '<tr'+(k?' class="'+k+'"':'')+'><th scope="row">'+t+'</th><td>'+v+'</td></tr>'};
+ var h=row('현금',won(c.T.cash))+row('현금성자산',won(c.T.ce))+(c.rin?row('<span class="sub">위 금액 중 사용 제한</span>','<span class="sub">'+won(c.rin)+'</span>'):'');
+ h+=row('차감할 당좌차월',won(-c.od))+row('현금흐름표 기말 현금및현금성자산',won(c.cf),'tot');
+ if(c.T.od)h+='<tr class="cap"><th scope="rowgroup" colspan="2">부채로 표시</th></tr>'+row(CLS.od+'(당좌차월)',won(c.T.od),'tot');
+ var ex=['st','lt','fv','rst','rlt'].filter(function(k){return c.js.some(function(j){return j.cls===k})});
+ if(ex.length)h+='<tr class="cap"><th scope="rowgroup" colspan="2">현금및현금성자산에서 제외한 자산</th></tr>'+ex.map(function(k){return row(CLS[k],won(c.T[k]))}).join('')+row('제외 합계',won(ex.reduce(function(s,k){return s+c.T[k]},0n)),'tot');
+ if(c.hold)h+='<tr class="cap"><th scope="row">판정 보류 (합계 미포함)</th><td>'+c.hold+'건</td></tr>';
+ $('led').innerHTML=rOk?h:row('보고기간말을 입력하면 합계를 냅니다','—');
+ $('rows').innerHTML=S.items.map(function(it,i){var j=c.js[i],inn=j.cls==='cash'||j.cls==='ce';
+  return '<tr data-i="'+i+'"'+(i===S.sel?' class="on"':'')+'><td class="no">'+(i+1)+'</td><td><button type="button" data-i="'+i+'"'+(i===S.sel?' aria-current="true"':'')+'>'+esc(nm(it))+'<span>'+esc(KIND[it.kind])+'</span></button></td><td class="r">'+(j.amtE?'미확정':won(it.kind==='od'?-j.amt:j.amt))+'</td><td'+(inn?' class="in"':'')+'>'+CLS[j.cls]+(it.res&&it.kind!=='od'&&inn?', 제한':'')+'</td><td class="d">'+(it.kind==='dem'?'<span class="sub">요구불</span>':it.kind==='od'?'<span class="sub">'+(it.call==='y'?'요구불':it.call==='n'?'즉시 상환 조건 아님':'미답')+'</span>':it.kind==='mmf'?'<span class="sub">수시 환매</span>':'<span class="n">'+(pd(it.acq)?it.acq:'미입력')+'</span><br><span class="n">'+(pd(it.mat)?it.mat:'미입력')+'</span>')+'</td></tr>'}).join('');
+ $('cnt').textContent=S.items.length+'건 중 현금및현금성자산 '+c.js.filter(function(j){return j.cls==='cash'||j.cls==='ce'}).length+'건, 굵은 글씨로 표시';
+ $('n1118').textContent=new18();$('n1118').hidden=!new18();
+ msg('repErr',pd(S.rep)?'':'날짜를 입력하십시오.',['rep']);
+ var it=S.items[S.sel];show('form',!!it);show('none',!it);$('cp1').disabled=!it;$('cpA').disabled=!it||!rOk;
+ if(!it){$('memo').textContent='판정할 항목이 없습니다.';return}
+ var j=c.js[S.sel],k=it.kind,od=k==='od',inv=!od&&k!=='dem',dt=inv&&k!=='mmf';
+ show('qDem',k==='dem');show('qMat',inv);show('dates',dt);show('noMat',k==='mmf');show('qFix',inv);show('qRisk',inv);show('qAim',inv);show('qCall',od);show('qMng',od);show('qRes',!od);show('resBox',it.res);
+ $('verT').textContent=CLS[j.cls];$('verP').textContent=j.lead;$('ver').classList.toggle('hold',j.cls==='hold');
+ msg('amtErr',j.amtE,['amt']);msg('dErr',dt?j.dE:'',['acq','mat']);msg('relErr',j.relE,['rel']);
+ var am=$('aMat');if(k==='mmf'){am.textContent='만기 없음';am.classList.remove('no')}else ans('aMat',j.span==null||j.dE?'':j.okM?'y':'n');
+ ans('aFix',it.fix);ans('aRisk',it.risk);ans('aAim',it.aim);ans('aCall',it.call);ans('aMng',it.mng);
+ $('fixHint').textContent=k==='mmf'?'환매금액이 기준가로 정해지면 언제든 환매할 수 있어도 확정 금액이 아닙니다.':'중도해지 때 받을 금액을 취득 시점에 알 수 있는지 봅니다.';
+ var R=pd(S.rep);show('viz',dt&&j.span!=null&&!!R);
+ if(dt&&j.span!=null&&R){
+  var end=Math.max(j.M,j.L,R),st=Math.min(j.A,R),w=Math.max(end-st,DAY),p=function(d){return Math.round((d-st)/w*980)/10};
+  $('line').innerHTML='<i class="held" style="left:'+p(j.A)+'%;width:'+Math.max(p(j.M)-p(j.A),.5)+'%"></i><i class="lim" style="left:'+p(j.L)+'%"></i><i class="end" style="left:'+p(R)+'%"></i>';
+  $('line').setAttribute('aria-label','취득 '+it.acq+', 3개월 기한 '+iso(j.L)+', 만기 '+it.mat+', 보고기간말 '+S.rep);
+  $('kDays').textContent=won(j.span)+'일';$('kLim').textContent=iso(j.L);$('kRep').textContent=S.rep;
+  var tr=!j.okM&&!j.dE&&j.M<=addM(R,3);$('trap').textContent=tr?'보고기간말 기준 잔존만기는 '+j.left+'일이지만 판정은 취득일로 합니다.':'';$('trap').hidden=!tr}
+ if(j.guide){$('gT').textContent=j.guide.t;$('gL').innerHTML=j.guide.l.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')}
+ $('memo').textContent=para(S.sel,j)}
+
+function fill(){var it=S.items[S.sel];$('rep').value=S.rep;if(!it)return;
+ $('name').value=it.name;$('kind').value=it.kind;var a=num(it.amt);$('amt').value=a.e?it.amt:won(a.v);$('acq').value=it.acq;$('mat').value=it.mat;
+ ['fix','risk','aim','call','mng','out'].forEach(function(n){setRad(n,it[n])});$('res').checked=it.res;$('why').value=it.why;$('rel').value=it.rel}
+function opts(id,o){$(id).innerHTML=Object.keys(o).map(function(k){return '<option value="'+k+'">'+esc(o[k])+'</option>'}).join('')}
+opts('kind',KIND);opts('why',WHY);
+function bind(id,ev,key){$(id).addEventListener(ev,function(){var it=S.items[S.sel];if(!it)return;it[key]=$(id).value;draw()})}
+bind('name','input','name');bind('amt','input','amt');bind('acq','input','acq');bind('mat','input','mat');bind('rel','input','rel');bind('kind','change','kind');bind('why','change','why');
+$('amt').addEventListener('change',function(){var a=num($('amt').value);if(!a.e)$('amt').value=won(a.v)});
+['fix','risk','aim','call','mng','out'].forEach(function(n){['Y','N'].forEach(function(x){$(n+x).addEventListener('change',function(){if(!$(n+x).checked)return;S.items[S.sel][n]=$(n+x).value;draw()})})});
+$('res').addEventListener('change',function(){S.items[S.sel].res=$('res').checked;draw()});
+$('rep').addEventListener('input',function(){S.rep=$('rep').value;draw()});
+Array.prototype.forEach.call(document.querySelectorAll('[data-m]'),function(b){b.addEventListener('click',function(){var it=S.items[S.sel],A=pd(it.acq);if(!A){msg('dErr','취득일을 먼저 입력하십시오.',['acq']);return}it.mat=iso(addM(A,+b.dataset.m));$('mat').value=it.mat;draw()})});
+$('rows').addEventListener('click',function(e){var t=e.target.closest('tr');if(!t)return;S.sel=+t.dataset.i;$('cpMsg').textContent='';fill();draw();
+ var b=$('rows').querySelector('button[data-i="'+S.sel+'"]');if(b)b.focus({preventScroll:true});
+ if(window.matchMedia('(max-width:960px)').matches)$('ask').scrollIntoView({block:'start'})});
+function snap(){undo=JSON.stringify(S);$('undo').hidden=false}
+$('add').addEventListener('click',function(){snap();S.items.push(mk('새 항목','td','0','','','','',''));S.sel=S.items.length-1;fill();draw();$('name').focus();$('name').select()});
+$('del').addEventListener('click',function(){snap();S.items.splice(S.sel,1);S.sel=Math.min(S.sel,S.items.length-1);fill();draw();$('undo').focus()});
+$('reset').addEventListener('click',function(){snap();S={rep:'2026-12-31',items:sample(),sel:1};fill();draw()});
+$('undo').addEventListener('click',function(){if(!undo)return;S=JSON.parse(undo);undo=null;$('undo').hidden=true;fill();draw();$('add').focus()});
+function copy(t,done){var ok=function(){$('cpMsg').textContent=done},no=function(){$('cpMsg').textContent='복사가 막혔습니다. 메모를 직접 선택해 복사하십시오.'};
+ var old=function(){var x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.focus();x.select();var r=false;try{r=document.execCommand('copy')}catch(e){}x.remove();r?ok():no()};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old()}
+$('cp1').addEventListener('click',function(){copy(para(S.sel,judge(S.items[S.sel])),'선택한 항목의 메모를 복사했습니다.')});
+$('cpA').addEventListener('click',function(){copy(full(calc()),S.items.length+'건 전체 조서를 복사했습니다.')});
+fill();draw();
+})();
+</script>
+</body>
+</html>

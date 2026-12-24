@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>택배·우편 월별 물동량과 명절 피크 (가상 데이터)</title>
+<style>
+:root{
+  --kraft:#D8CDBB; --kraft-deep:#C9BCA5; --paper:#F4EFE6;
+  --ink:#1A1610; --ink-soft:#4B4335; --prev:#6A5F4C;
+  --peak:#AE420A;
+  --rule:4px solid var(--ink); --thin:1px solid var(--ink);
+  --pad:32px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--kraft);color:var(--ink);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+h1,h2,p,ol,dl,dd{margin:0;padding:0}
+ol{list-style:none}
+.nw{white-space:nowrap}
+button{font:inherit;color:inherit;background:transparent;border:2px solid var(--ink);border-radius:0;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600;white-space:nowrap}
+button+button{margin-left:-2px}
+button:hover{background:var(--kraft-deep)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.seg{display:flex}
+.src{font-size:13px;line-height:1.5;color:var(--ink-soft)}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px var(--pad);border-bottom:var(--rule)}
+.top h1{font-size:20px;line-height:1.4;font-weight:700}
+.top p{font-size:14px;margin-right:auto}
+
+.label{display:grid;grid-template-columns:auto minmax(0,1.5fr) minmax(0,2fr);border-bottom:var(--rule)}
+.year{background:var(--ink);color:var(--paper);display:flex;align-items:center;padding:0 24px 0 var(--pad);font-size:56px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.total{padding:16px 24px}
+.total h2{font-size:15px;font-weight:600}
+.big{font-size:80px;font-weight:700;line-height:1.1;letter-spacing:-.03em;white-space:nowrap}
+.big small{font-size:24px;letter-spacing:0;margin-left:8px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:var(--rule)}
+.fields>div{padding:16px;min-width:0}
+.fields>div+div{border-left:var(--thin)}
+.fields dt{font-size:14px;font-weight:600}
+.fields .v{font-size:24px;font-weight:700;line-height:1.4;white-space:nowrap}
+.fields .peak{background:var(--peak);color:var(--paper)}
+.fields .peak .src{color:inherit}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px var(--pad) 8px}
+.bar h2,.low h2{font-size:17px;font-weight:700;line-height:1.4}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-right:auto}
+.key span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.key i{width:28px;border-top:3px solid var(--ink)}
+.key .p i{border-top:2px dashed var(--prev)}
+.chart svg{display:block;width:100%}
+.band{fill:var(--kraft-deep)}
+.grid{stroke:var(--ink);stroke-opacity:.28;stroke-width:1}
+.tick{fill:var(--ink-soft);font-size:13px}
+.cur,.old,.hot{fill:none;stroke-linejoin:round}
+.cur{stroke:var(--ink);stroke-width:3.5}
+.old{stroke:var(--prev);stroke-width:1.75;stroke-dasharray:6 4}
+.hot{stroke:var(--peak);stroke-width:6}
+.drop{stroke:var(--peak);stroke-width:2}
+.tag{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+.tagt{fill:var(--ink);font-size:13px;font-weight:600}
+.ptag{fill:var(--peak)}
+.ptagt{fill:var(--paper);font-size:13px;font-weight:700}
+.last{fill:var(--ink);font-size:18px;font-weight:700;stroke:var(--kraft);stroke-width:5;paint-order:stroke;stroke-linejoin:round}
+
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border-top:var(--rule)}
+.months li{padding:8px 4px 12px;text-align:center;line-height:1.4;white-space:nowrap}
+.months li+li{border-left:var(--thin)}
+.months b{display:block;font-size:13px;font-weight:600}
+.months strong{display:block;font-size:18px;font-weight:700}
+.months span{display:block;font-size:13px}
+.months .on{background:var(--peak);color:var(--paper)}
+.note{padding:8px var(--pad) 12px;border-top:var(--thin)}
+
+.low{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-top:var(--rule)}
+.low>section{padding:20px var(--pad) 24px;min-width:0}
+.low>section+section{border-left:var(--rule)}
+.low .src{margin:4px 0 16px}
+.share{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px 12px;align-items:center}
+.share .y{font-size:15px}
+.share .y.sel{font-weight:700;background:var(--ink);color:var(--paper);text-align:center}
+.stack{display:flex;height:32px;border:2px solid var(--ink);font-size:14px;line-height:28px}
+.stack div{white-space:nowrap;overflow:hidden;padding:0 8px}
+.stack .a{background:var(--ink);color:var(--paper)}
+.stack .b{background:var(--paper);text-align:right}
+.scroll{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 12px;text-align:right;white-space:nowrap;border-bottom:var(--thin)}
+th{font-size:14px;font-weight:600}
+thead tr:last-child th{border-bottom:2px solid var(--ink)}
+.l{text-align:left}
+.split{border-left:2px solid var(--ink)}
+td.max{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+tr.sel th{background:var(--ink);color:var(--paper)}
+.origin{border-top:var(--rule);padding:20px var(--pad) 40px}
+.origin h2{font-size:17px;margin-bottom:8px}
+.origin table{width:auto;min-width:60%}
+a{color:inherit;display:inline-block;padding:8px 0;text-underline-offset:3px}
+
+@media (max-width:1100px){
+  .label{grid-template-columns:auto minmax(0,1fr)}
+  .fields{grid-column:1/-1;border-left:0;border-top:var(--rule)}
+  .fields>div:first-child{padding-left:var(--pad)}
+  .months span{font-size:12px}
+  .low{grid-template-columns:minmax(0,1fr)}
+  .low>section+section{border-left:0;border-top:var(--rule)}
+}
+@media (max-width:760px){
+  :root{--pad:16px}
+  .top p{width:100%}
+  .top .seg,.bar .seg{width:100%}
+  .seg button{flex:1;padding:0 4px}
+  .label{grid-template-columns:minmax(0,1fr)}
+  .year{font-size:28px;padding:8px 16px}
+  .total{padding:12px 16px}
+  .big{font-size:60px}
+  .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fields>div{padding:12px 16px}
+  .fields>div:first-child{grid-column:1/-1}
+  .fields>div:nth-child(2){border-left:0}
+  .fields>div:nth-child(n+2){border-top:var(--thin)}
+  .months{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .months li:nth-child(n+7){border-top:var(--thin)}
+  .months li:nth-child(7){border-left:0}
+  .months strong{font-size:16px}
+  .fields .v{font-size:22px}
+  .share{grid-template-columns:44px minmax(0,1fr);gap:8px}
+  .stack{font-size:12px}
+  .stack div{padding:0 4px}
+  th,td{padding:8px}
+}
+[hidden]{display:none!important}
+.fake{margin:0 0 14px;padding:8px 12px;border:2px dashed #1A1610;background:#fff4d6;color:#1A1610;font-size:14px;line-height:1.5}
+.fake strong{font-size:16px;margin-right:6px}
+.dataerr{margin:0 0 14px;padding:10px 12px;border:2px solid #8c2f00;color:#8c2f00;font-size:14px;font-weight:600}
+.fake,.dataerr{margin:12px var(--pad)}
+.dataerr{background:var(--paper)}
+</style>
+</head>
+<body>
+<p class="fake" role="note"><strong>가상 데이터</strong>이 화면의 이름과 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<div id="view">
+<header class="top">
+  <h1>택배·우편 물동량 동향</h1>
+  <p>가상 데이터. 월별 값은 화면 설명용으로 지어냈습니다.</p>
+  <div class="seg" id="years" role="group" aria-label="연도"></div>
+</header>
+<main>
+  <div class="label">
+    <div class="year" id="yr"></div>
+    <div class="total" aria-live="polite">
+      <h2 id="ttl"></h2>
+      <p class="big"><span id="total"></span><small>억 건</small></p>
+      <p class="src" data-src></p>
+    </div>
+    <dl class="fields" id="fields"></dl>
+  </div>
+
+  <section aria-labelledby="ch">
+    <div class="bar">
+      <h2 id="ch"></h2>
+      <div class="key" id="key"></div>
+      <div class="seg" id="series" role="group" aria-label="구분"></div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <ol class="months" id="months"></ol>
+    <p class="src note" id="note"></p>
+  </section>
+
+  <div class="low">
+    <section>
+      <h2>택배와 우편 비중</h2>
+      <p class="src">각 연도 <span class="nw">1~12월</span> 건수 합계</p>
+      <div class="share" id="share"></div>
+    </section>
+    <section>
+      <h2 id="hh"></h2>
+      <p class="src" id="hs"></p>
+      <p class="src" id="hw" style="font-weight:700"></p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="hh"><table>
+        <thead>
+          <tr><th rowspan="2" scope="col" class="l">연도</th><th colspan="3" scope="colgroup" class="l split">설</th><th colspan="3" scope="colgroup" class="l split">추석</th></tr>
+          <tr><th scope="col" class="split">날짜</th><th scope="col">전월</th><th scope="col">당월</th><th scope="col" class="split">날짜</th><th scope="col">전월</th><th scope="col">당월</th></tr>
+        </thead>
+        <tbody id="hol"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section class="origin">
+    <h2>지표별 기준 기간과 참고할 기관</h2>
+    <p class="src">실데이터를 넣을 때 참고할 기관입니다. 이 화면의 숫자는 그곳에서 가져오지 않았습니다. 기관 통계가 월별로 나오지 않으면 자사의 월별 접수 건수를 넣으세요.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="지표별 기준 기간과 참고할 기관 표"><table>
+      <thead><tr><th class="l" scope="col">지표</th><th class="l" scope="col">기준 기간</th><th scope="col">값</th><th class="l" scope="col">참고할 기관</th></tr></thead>
+      <tbody id="origin"></tbody>
+    </table></div>
+  </section>
+</main>
+</div>
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약 문구가 모두 따라 바뀝니다 =====
+   연도: { p: [1~12월 택배 건수], m: [1~12월 우편 건수], 단위 백만 건(정수)
+           s: [설 월, 일], c: [추석 월, 일] }
+   연도는 여러 개 넣을 수 있고, 바로 앞 해가 있어야 전년 비교가 나옵니다. 지금 건수는 모두 가상입니다.
+   명절 날짜 2021~2025년은 2026-12-24에 한국천문연구원 달력자료와 대조했습니다(공식 월력요항 원문은 열람하지 못함).
+   대조한 날짜와 다르거나 다른 연도를 넣으면 화면에 "공휴일 미확인 연도"로 표시됩니다. */
+const DATA = {
+  2021: { p: [20,20,22,21,22,21,23,21,28,22,25,24], m: [40,38,42,40,39,38,38,37,41,38,39,41], s: [2,12], c: [9,21] },
+  2022: { p: [27,22,25,24,25,25,26,27,30,25,29,28], m: [38,35,40,38,37,36,36,35,38,35,37,39], s: [2,1], c: [9,10] },
+  2023: { p: [32,28,30,29,30,30,31,31,37,31,35,34], m: [36,33,38,36,35,34,33,33,36,32,34,36], s: [1,22], c: [9,29] },
+  2024: { p: [35,38,36,35,36,36,37,38,44,37,42,40], m: [34,32,36,34,32,31,31,30,33,30,32,34], s: [2,10], c: [9,17] },
+  2025: { p: [45,38,40,39,41,40,42,42,50,43,48,46], m: [32,29,33,31,30,29,29,28,31,28,30,32], s: [1,29], c: [10,6] }
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// DATA 검사: 개수가 다르거나 0 이상의 숫자가 아니면 계산하지 않고 이유를 적는다
+const errs=[];
+function need(name,a,n){
+  if(!Array.isArray(a)||a.length!==n){errs.push(name+': 값이 '+n+'개여야 하는데 '+(Array.isArray(a)?a.length:0)+'개입니다');return;}
+  a.forEach((v,i)=>{if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째 값 "'+v+'"은(는) 0 이상의 숫자가 아닙니다');});
+}
+function halt(){
+  if(!errs.length)return false;
+  const e=document.getElementById('dataErr');e.hidden=false;
+  e.textContent='DATA를 확인하세요. 계산하지 않았습니다. '+errs.slice(0,3).join(' / ')+(errs.length>3?' 외 '+(errs.length-3)+'건':'');
+  document.getElementById('view').hidden=true;return true;
+}
+
+(function () {
+'use strict';
+const MOLIT = '국토교통부 (www.molit.go.kr)', POST = '우정사업본부 (www.koreapost.go.kr)';
+const SERIES = {
+  p: { name: '택배', full: '택배 물동량' },
+  m: { name: '우편', full: '우편물 접수량' },
+  t: { name: '합계', full: '택배·우편 합계' }
+};
+// 2026-12-24에 한국천문연구원 달력자료와 대조한 설·추석 날짜
+const CHECKED = { 2021: '2.12 9.21', 2022: '2.1 9.10', 2023: '1.22 9.29', 2024: '2.10 9.17', 2025: '1.29 10.6' };
+const YEARS = Object.keys(DATA).map(Number);
+if (!YEARS.length) errs.push('DATA가 비어 있습니다');
+YEARS.forEach(y => {
+  const d = DATA[y];
+  [['p', '택배'], ['m', '우편']].forEach(([k, n]) => { need(y + '년 ' + n, d[k], 12); if (Array.isArray(d[k]) && d[k].some(v => v % 1)) errs.push(y + '년 ' + n + ': 백만 건 단위 정수로 넣으세요'); });
+  [['s', '설'], ['c', '추석']].forEach(([k, n]) => {
+    const [m, day] = d[k] || [], t = new Date(Date.UTC(y, m - 1, day));
+    if (!Number.isInteger(m) || !Number.isInteger(day) || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== day) errs.push(y + '년 ' + n + ' 날짜 ' + m + '.' + day + '은(는) 없는 날짜입니다');
+  });
+});
+if (halt()) return;
+const state = { year: YEARS[YEARS.length - 1], key: 'p' };
+const $ = id => document.getElementById(id);
+const sum = a => a.reduce((x, y) => x + y, 0);
+const vals = (y, k) => !DATA[y] ? null : k === 't' ? DATA[y].p.map((v, i) => v + DATA[y].m[i]) : DATA[y][k];
+const eok = (v, d) => (v / 100).toFixed(d);
+const nw = s => '<span class="nw">' + s + '</span>';
+function delta(cur, prev) {
+  if (prev == null) return '—';
+  if (prev === 0) return '비교 불가';
+  const d = Math.round((cur - prev) / prev * 1000) / 10;
+  return d === 0 ? '±0.0%' : (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '%';
+}
+function axis(lo, hi) {
+  const mag = 10 ** Math.floor(Math.log10(Math.max(hi - lo, 1)));
+  const step = [.2, .5, 1, 2].map(k => k * mag).find(s => s >= 1 && (hi - lo) / s <= 5) || 5 * mag;
+  const a = Math.floor(lo / step) * step, b = Math.max(a + step, Math.ceil(hi / step) * step), out = [];
+  for (let v = a; v <= b; v += step) out.push(v);
+  return out;
+}
+
+function drawChart(cur, old, peak, hol) {
+  const W = Math.max(280, Math.round($('chart').clientWidth || 800)), small = W < 760;
+  const H = small ? 280 : 344, top = 76, bot = 20, left = small ? 52 : 0;
+  const cw = (W - left) / 12, all = old ? cur.concat(old) : cur;
+  const ticks = axis(Math.min(...all), Math.max(...all)), a = ticks[0], b = ticks[ticks.length - 1];
+  const X = i => left + (i + .5) * cw, Y = v => top + (H - top - bot) * (b - v) / (b - a);
+  const line = v => v.map((n, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(n).toFixed(1)).join('');
+  const clamp = (x, w) => Math.min(Math.max(x, w / 2 + 2), W - w / 2 - 2);
+  let s = '';
+  hol.forEach(h => { s += `<rect class="band" data-month="${h.m}" x="${(left + (h.m - 1) * cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}"/>`; });
+  ticks.forEach(t => { s += `<line class="grid" x1="${left}" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}"/><text class="tick" x="4" y="${(Y(t) + (small ? 4 : -4)).toFixed(1)}">${eok(t, 2)}억</text>`; });
+  s += `<line class="drop" x1="${X(peak).toFixed(1)}" x2="${X(peak).toFixed(1)}" y1="60" y2="${Y(cur[peak]).toFixed(1)}"/>`;
+  if (old) s += `<path class="old" d="${line(old)}"/>`;
+  s += `<path class="cur" d="${line(cur)}"/>`;
+  const mid = j => `${((X(peak) + X(j)) / 2).toFixed(1)} ${((Y(cur[peak]) + Y(cur[j])) / 2).toFixed(1)}`;
+  const pts = [];
+  if (peak > 0) pts.push(mid(peak - 1));
+  pts.push(X(peak).toFixed(1) + ' ' + Y(cur[peak]).toFixed(1));
+  if (peak < 11) pts.push(mid(peak + 1));
+  s += `<path class="hot" d="M${pts.join('L')}"/>`;
+  hol.forEach(h => {
+    const w = h.n.length * 13 + 48, x = clamp(X(h.m - 1), w);
+    s += `<rect class="tag" x="${(x - w / 2).toFixed(1)}" y="6" width="${w}" height="24"/><text class="tagt" text-anchor="middle" x="${x.toFixed(1)}" y="23">${h.n} ${h.m}.${h.d}</text>`;
+  });
+  const pw = 72, px = clamp(X(peak), pw);
+  s += `<rect class="ptag" x="${(px - pw / 2).toFixed(1)}" y="36" width="${pw}" height="24"/><text class="ptagt" text-anchor="middle" x="${px.toFixed(1)}" y="53">피크 ${peak + 1}월</text>`;
+  const falling = cur[11] < cur[10];
+  s += `<text class="last" text-anchor="middle" x="${clamp(X(11), 48).toFixed(1)}" y="${Math.min(H - 4, Y(cur[11]) + (falling ? 26 : -14)).toFixed(1)}">${eok(cur[11], 2)}</text>`;
+  const S = SERIES[state.key];
+  $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${state.year}년 월별 ${S.full} 꺾은선. 피크 ${peak + 1}월 ${eok(cur[peak], 2)}억 건, 12월 ${eok(cur[11], 2)}억 건">${s}</svg>`;
+  return a;
+}
+
+function render() {
+  const { year, key } = state, S = SERIES[key], D = DATA[year];
+  const cur = vals(year, key), old = vals(year - 1, key);
+  const total = sum(cur), prev = old ? sum(old) : null, avg = total / 12;
+  const peak = cur.indexOf(Math.max(...cur));
+  const org = nw('가상 데이터'), period = `${year}.1~12월`, src = `${nw(period)}, ${org}`;
+  const hol = [{ n: '설', m: D.s[0], d: D.s[1] }, { n: '추석', m: D.c[0], d: D.c[1] }];
+
+  document.querySelectorAll('#years button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.y === year)));
+  document.querySelectorAll('#series button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === key)));
+  $('yr').textContent = year;
+  $('ttl').textContent = '연간 ' + S.full;
+  $('total').textContent = eok(total, 2);
+  document.querySelector('[data-src]').innerHTML = src;
+  $('fields').innerHTML =
+    `<div><dt>전년 대비</dt><dd class="v" id="yoy">${delta(total, prev)}</dd><dd class="src">${prev == null ? nw(year - 1 + '년 자료 없음') : nw(`${year - 1}년 ${eok(prev, 2)}억 건`)}</dd><dd class="src">${src}</dd></div>` +
+    `<div class="peak"><dt>피크 월</dt><dd class="v" id="peak">${peak + 1}월 ${eok(cur[peak], 2)}억</dd><dd class="src">${nw(`월평균보다 ${delta(cur[peak], avg)}`)}</dd><dd class="src">${src}</dd></div>` +
+    `<div><dt>월평균</dt><dd class="v" id="avg">${eok(avg, 2)}억</dd><dd class="src">${nw(`최저 ${cur.indexOf(Math.min(...cur)) + 1}월 ${eok(Math.min(...cur), 2)}억`)}</dd><dd class="src">${src}</dd></div>`;
+
+  $('ch').textContent = `월별 ${S.full}`;
+  $('key').innerHTML = `<span><i></i>${year}년</span>` + (old ? `<span class="p"><i></i>${year - 1}년</span>` : '');
+  const base = drawChart(cur, old, peak, hol);
+  $('months').innerHTML = cur.map((v, i) => {
+    const h = hol.find(x => x.m === i + 1);
+    return `<li${i === peak ? ' class="on"' : ''}><b>${i + 1}월${h ? ' ' + h.n : ''}</b><strong>${eok(v, 2)}</strong><span>${delta(v, old ? old[i] : null)}</span></li>`;
+  }).join('');
+  $('note').innerHTML = `단위 ${nw('억 건')}, 아랫줄은 전년 같은 달 대비. 세로축은 ${nw(eok(base, 2) + '억')}부터 시작. ${src}`;
+
+  $('share').innerHTML = YEARS.map(y => {
+    const p = sum(DATA[y].p), m = sum(DATA[y].m), r = p + m ? Math.round(p / (p + m) * 1000) / 10 : 0;
+    return `<div class="y${y === year ? ' sel' : ''}">${y}</div><div class="stack" role="img" aria-label="${y}년 택배 ${r.toFixed(1)}%, 우편 ${(100 - r).toFixed(1)}%"><div class="a" style="width:${r.toFixed(2)}%">택배 ${r.toFixed(1)}%</div><div class="b" style="width:${(100 - r).toFixed(2)}%">우편 ${(100 - r).toFixed(1)}%</div></div>`;
+  }).join('');
+
+  let early = 0, n = 0;
+  $('hol').innerHTML = YEARS.map(y => {
+    const v = vals(y, key), last = vals(y - 1, key);
+    const part = ([m, d]) => {
+      const now = v[m - 1], before = m > 1 ? v[m - 2] : last ? last[11] : null;
+      if (before != null) { n++; if (before > now) early++; }
+      return `<td class="split">${m}.${d}</td><td${before > now ? ' class="max"' : ''}>${before == null ? '—' : eok(before, 2)}</td><td${before != null && now > before ? ' class="max"' : ''}>${eok(now, 2)}</td>`;
+    };
+    return `<tr${y === year ? ' class="sel"' : ''}><th scope="row" class="l">${y}</th>${part(DATA[y].s)}${part(DATA[y].c)}</tr>`;
+  }).join('');
+  $('hh').textContent = `명절 ${n}번 중 ${early}번은 전월 ${S.name} 물량이 더 많음`;
+  const okY = YEARS.filter(y => CHECKED[y] === DATA[y].s.join('.') + ' ' + DATA[y].c.join('.')), noY = YEARS.filter(y => !okY.includes(y));
+  $('hw').textContent = [
+    noY.length ? `공휴일 미확인 연도: ${noY.join(', ')}년. 이 연도의 명절 날짜는 대조하지 않았거나 대조한 날짜와 다릅니다.` : '',
+    okY.length ? `${okY.join(', ')}년 명절 날짜는 한국천문연구원 달력자료와 대조했습니다. 공식 월력요항 원문은 열람하지 못했습니다.` : '',
+    '2026-12-24 기준, 쓰기 전 원문 확인.'].filter(Boolean).join(' ');
+  $('hs').innerHTML = `단위 ${nw('억 건')}, 밑줄은 둘 중 많은 달. ${nw(`${YEARS[0]}~${YEARS[YEARS.length - 1]}년`)}, ${org}`;
+
+  const tp = sum(D.p), tm = sum(D.m), pp = vals(year - 1, 'p'), pm = vals(year - 1, 'm');
+  const both = MOLIT + ' / ' + POST;
+  $('origin').innerHTML = [
+    ['택배 물동량', period, eok(tp, 2) + '억 건', MOLIT],
+    ['우편물 접수량', period, eok(tm, 2) + '억 건', POST],
+    ['택배 전년 대비', pp ? `${year - 1}년과 ${year}년` : period, delta(tp, pp && sum(pp)), MOLIT],
+    ['우편 전년 대비', pm ? `${year - 1}년과 ${year}년` : period, delta(tm, pm && sum(pm)), POST],
+    ['택배 비중', period, tp + tm ? (tp / (tp + tm) * 100).toFixed(1) + '%' : '—', both]
+  ].map(r => `<tr><th scope="row" class="l">${r[0]}</th><td class="l">${r[1]}</td><td>${r[2]}</td><td class="l">${r[3]}</td></tr>`).join('');
+}
+
+$('years').innerHTML = YEARS.map(y => `<button type="button" data-y="${y}">${y}</button>`).join('');
+$('series').innerHTML = Object.keys(SERIES).map(k => `<button type="button" data-k="${k}">${SERIES[k].name}</button>`).join('');
+document.querySelectorAll('#years button').forEach(b => b.addEventListener('click', () => { state.year = +b.dataset.y; render(); }));
+document.querySelectorAll('#series button').forEach(b => b.addEventListener('click', () => { state.key = b.dataset.k; render(); }));
+let seen = 0;
+window.addEventListener('resize', () => { const w = $('chart').clientWidth; if (w !== seen) { seen = w; render(); } });
+render();
+})();
+</script>
+</body>
+</html>

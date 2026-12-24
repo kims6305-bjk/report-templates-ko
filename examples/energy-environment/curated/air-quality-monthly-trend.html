@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미세먼지 월별 농도와 기준 비교 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#E9EAE8; --paper:#F3F4F2; --ink:#262624; --ink2:#5C5C58; --ink3:#5F5F5A; --line:#CFD0CC;
+  --accent:#6B4F3A; --accent-soft:#D9CFC6; --warn:#B3261E; --warn-soft:#F1D9D6; --good:#2E6B3F;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.5;word-break:keep-all}
+.num,.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 24px 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.tag{font-size:12px;color:var(--ink2);border:1px solid var(--ink3);padding:1px 6px;border-radius:3px;margin-left:8px;vertical-align:2px}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:16px 0 4px}
+.seg{display:inline-flex;border:1px solid var(--ink3);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 12px;min-height:40px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
+.seg button:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label.ctl{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+select{font:inherit;font-size:14px;padding:7px 8px;min-height:40px;border:1px solid var(--ink3);background:var(--paper);border-radius:4px;color:var(--ink)}
+.reset{margin-left:auto;border:1px solid var(--ink);background:transparent;padding:8px 14px;min-height:40px;border-radius:4px;font:inherit;font-size:14px;cursor:pointer}
+.hero{display:grid;grid-template-columns:minmax(260px,1.1fr) minmax(0,2fr);gap:0;margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.big{padding:20px 24px 20px 0;border-right:1px solid var(--line)}
+.big .lbl{font-size:13px;color:var(--ink2)}
+.big .val{font-size:72px;font-weight:700;line-height:1;letter-spacing:-.03em;margin:8px 0 6px}
+.big .val small{font-size:18px;font-weight:500;color:var(--ink2);margin-left:6px;letter-spacing:0}
+.big .val.over{color:var(--warn)}
+.big .meta{font-size:13px;color:var(--ink2)}
+.badge{display:inline-block;font-size:13px;padding:2px 8px;border-radius:3px;font-weight:600}
+.badge.good{color:var(--good);border:1px solid var(--good)}
+.badge.bad{color:var(--warn);border:1px solid var(--warn)}
+.badge.flat{color:var(--ink2);border:1px solid var(--ink3)}
+.side{display:grid;grid-template-columns:repeat(3,auto);gap:0;align-content:center}
+.side div{padding:14px 20px}
+.side div+div{border-left:1px solid var(--line)}
+.side .l{font-size:12px;color:var(--ink2)}
+.side .v{font-size:26px;font-weight:650}
+.side .v.over{color:var(--warn)}
+.side .s{font-size:12px;color:var(--ink3)}
+section{margin-top:28px}
+h2{font-size:15px;margin:0 0 4px}
+.sub{font-size:13px;color:var(--ink2);margin:0 0 10px}
+.chart svg{width:100%;height:auto;display:block}
+.ax{font-size:12px;fill:var(--ink3)}
+.grid{stroke:var(--line);stroke-width:1}
+.ln{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.ln.over{stroke:var(--warn)}
+.ln.prev{stroke:var(--ink3);stroke-width:1.4;stroke-dasharray:4 4}
+.thr{stroke:var(--warn);stroke-width:1.2;stroke-dasharray:6 3}
+.thrband{fill:var(--warn-soft);opacity:.55}
+.mean{stroke:var(--accent);stroke-width:1;stroke-dasharray:2 3}
+.lab{font-size:12px;font-weight:600;fill:var(--ink)}
+.lab.over{fill:var(--warn)}
+.labthr{font-size:12px;fill:var(--warn)}
+.labmean{font-size:12px;fill:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--ink2);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:6px}
+.legend i.p{border-top:1px dashed var(--ink3)}
+.legend i.w{border-top:2px solid var(--warn)}
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.bars button{all:unset;cursor:pointer;padding:4px 0;min-height:28px}
+.bars button:focus-visible{outline:2px solid var(--accent)}
+.bars .sel{font-weight:700;color:var(--accent)}
+.track{position:relative;height:14px;background:var(--paper)}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent-soft)}
+.fill.over{background:var(--warn-soft);border-right:3px solid var(--warn)}
+.fill.cur{background:var(--accent)}
+.fill.cur.over{background:var(--warn);border-right:0}
+.tick{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed var(--warn)}
+.bars .v.over{color:var(--warn);font-weight:600}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink2);white-space:nowrap;border-bottom:1px solid var(--ink)}
+td.n{text-align:right}
+.note{font-size:12px;color:var(--ink3);margin-top:10px}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .big{border-right:0;border-bottom:1px solid var(--line);padding-right:0}
+  .side{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .side div{padding:12px 10px}
+  .bottom{grid-template-columns:minmax(0,1fr)}
+  .big .val{font-size:60px}
+  .reset{margin-left:0}
+}
+@media (max-width:480px){.side{grid-template-columns:minmax(0,1fr)}.side div+div{border-left:0;border-top:1px solid var(--line)}}
+.virtual{margin:0 0 14px;padding:8px 12px;font-size:14px;line-height:1.5;border:2px solid var(--accent);background:var(--paper);color:var(--ink)}
+.virtual b{font-size:16px;margin-right:8px}
+.scroll,.tscroll,.tbl,.tbl-wrap,.log,.years{position:relative}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="virtual" role="note"><b>가상 데이터</b>지역 이름과 모든 농도·일수는 지어낸 값이며 실제 측정값이 아닙니다.</p>
+<header>
+  <h1>미세먼지·대기질 동향</h1>
+  <span class="nw" style="font-size:13px;color:var(--ink2)" id="basis"></span>
+</header>
+
+<div class="controls">
+  <div class="seg" role="group" aria-label="지표" id="metricSeg"></div>
+  <label class="ctl">지역 <select id="region"></select></label>
+  <label class="ctl">비교 기준 <select id="std"></select></label>
+  <button class="reset" id="reset" type="button">처음 조건으로</button>
+</div>
+
+<div class="hero">
+  <div class="big" id="big"></div>
+  <div class="side" id="side"></div>
+</div>
+
+<section class="chart">
+  <h2 id="chartTitle"></h2>
+  <p class="sub" id="chartSub"></p>
+  <div id="trend"></div>
+  <div class="legend"><span><i></i><span id="lgCur"></span> 월평균</span><span><i class="w"></i>기준치 초과 구간</span><span><i class="p"></i><span id="lgPrev"></span> 월평균</span></div>
+</section>
+
+<div class="bottom">
+  <section>
+    <h2 id="barTitle"></h2>
+    <p class="sub">막대를 누르면 위 추이가 그 지역으로 바뀝니다. 점선은 연평균 기준치.</p>
+    <div class="bars" id="bars"></div>
+  </section>
+  <section>
+    <h2>지표 정의와 기준</h2>
+    <p class="sub">국내 환경기준은 법령 별표 원문을 확인하지 못한 가정입니다. 환경기준·WHO 권고·나쁨 구간 모두 2026-12-24 기준, 신고 전 원문 확인.</p>
+    <div class="tscroll"><table id="src"></table></div>
+    <p class="note">실데이터를 넣을 때 참고할 기관: 한국환경공단 에어코리아(airkorea.or.kr)</p>
+  </section>
+</div>
+<p class="note">단순화: 연평균은 월평균의 산술평균이라 일평균으로 낸 공식 연평균과 다를 수 있습니다. 월별 초과 표시는 월평균을 연평균 기준치와 견준 참고 값이며 법정 초과 판정이 아닙니다.</p>
+</div>
+
+<script>
+/* 가상 데이터. 이 부분만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+   year: 기준 연도(전년은 year-1)
+   regions[]: id(영문), name(지역 이름)
+     pm25·pm10: cur(기준 연도 1~12월 월평균 12개, ㎍/㎥), prev(전년 같은 달 12개), bad([기준 연도, 전년] 나쁨 이상 일수(나쁨+매우나쁨), 일)
+   연평균·초과 월 수는 화면이 계산한다. 환경기준은 아래 STD에 따로 둔다(통계가 아니라 기준값) */
+const DATA = {
+ year:2025,
+ regions:[
+  {
+   id:"gaon",
+   name:"가온시",
+   pm25:{
+    cur:[30.2,28.3,30.6,24.9,19.7,15.6,12.7,12.1,12.4,19.1,22.3,25.5],
+    prev:[33.5,29.1,31.8,23.5,19.4,16.8,13.6,12.7,14.2,18.1,24.8,28],
+    bad:[23,27]
+   },
+   pm10:{
+    cur:[60.3,63.6,60.5,51.1,38.8,30.7,26.2,24.9,28.5,39.3,50.4,57.1],
+    prev:[62,62.5,64.2,52.7,41.9,33.4,27.7,24.8,29.9,40,49,57.9],
+    bad:[16,18]
+   }
+  },
+  {
+   id:"narae",
+   name:"나래시",
+   pm25:{
+    cur:[34.4,32.8,34,28,22.3,17.4,14.3,13.3,14.7,20.8,25.6,28.7],
+    prev:[36.5,35.2,36.7,27.8,23.3,17.9,15.2,13.5,15.1,22.8,28.3,32.5],
+    bad:[28,31]
+   },
+   pm10:{
+    cur:[77.7,69.6,75.2,57.5,48.6,39.3,29.2,27.5,32.7,42,55.7,67.7],
+    prev:[80,74.7,77.9,61.2,48.7,39.4,33,29.2,34.2,44.5,62.8,70.3],
+    bad:[20,22]
+   }
+  },
+  {
+   id:"dasom",
+   name:"다솜시",
+   pm25:{
+    cur:[26.8,25.2,28.6,20.7,16.9,14,11.4,10.3,11.1,16.2,19.9,25.3],
+    prev:[27.8,28,29.5,23.6,19,15.8,11.3,10.7,12.5,17.1,22.9,25.4],
+    bad:[21,24]
+   },
+   pm10:{
+    cur:[59.8,57,58,47,36.3,29.9,24.3,21.9,24.3,35.4,46.1,52.7],
+    prev:[57.4,56.2,59.7,44.5,37,31.7,25.3,22.4,26.2,35.2,44.5,53.6],
+    bad:[14,16]
+   }
+  },
+  {
+   id:"raon",
+   name:"라온시",
+   pm25:{
+    cur:[20.2,20.3,21.3,15.2,13.2,9.9,8.4,7.5,8.5,12.3,14.7,18.4],
+    prev:[20.7,19.9,21.8,16.6,13.7,11.6,8.6,8.6,8.7,12.9,16.6,17.9],
+    bad:[14,16]
+   },
+   pm10:{
+    cur:[47.5,47,48.3,35,31.8,24.3,19,18.9,21.1,27.2,38,40.7],
+    prev:[46.8,46.2,47.6,40,32.9,25.9,18.9,18.8,22.3,29.6,36.7,42.2],
+    bad:[11,13]
+   }
+  },
+  {
+   id:"maru",
+   name:"마루군",
+   pm25:{
+    cur:[21.8,22.3,23.4,17.5,15,11.3,9.7,8.4,10.5,13.2,17.1,19.2],
+    prev:[24.6,23.2,25.1,17.9,14.8,11.8,9.4,9.3,10,15.4,18.2,20.5],
+    bad:[16,19]
+   },
+   pm10:{
+    cur:[48,47.3,50.6,39.3,34.1,26.6,20.5,18.5,21.1,31.2,39.7,44.1],
+    prev:[49.6,52.1,54.8,39,32.2,26.6,20.6,19.6,23.2,31.8,42.1,46.5],
+    bad:[12,14]
+   }
+  },
+  {
+   id:"bareum",
+   name:"바름시",
+   pm25:{
+    cur:[22.2,20.7,20.8,17.1,13.8,11.1,9,8.7,9.4,13.2,17.3,18.5],
+    prev:[23.7,21.9,24.1,18.8,15.4,12.3,9.3,8.3,10.1,13,17.7,18.9],
+    bad:[15,18]
+   },
+   pm10:{
+    cur:[46.4,40.3,46.8,36.1,27,22.8,17.1,17.1,18.2,26.2,32.9,38.7],
+    prev:[47.8,46.4,49.6,35.9,31.1,24.2,18.9,17.1,20.4,28.1,34.1,39.9],
+    bad:[10,12]
+   }
+  },
+  {
+   id:"saesol",
+   name:"새솔군",
+   pm25:{
+    cur:[17.4,17.2,18.4,14.2,12,10.2,7.6,7.2,8.5,11.8,15,16.5],
+    prev:[20.1,18.1,19.1,15.4,13.3,10.4,7.5,7.3,8.8,12.3,15.6,18],
+    bad:[12,15]
+   },
+   pm10:{
+    cur:[39.3,36.5,39.2,32,26.3,20.6,16.5,14.9,16.9,22.7,32.2,37.1],
+    prev:[39.7,40.1,41.8,34,28.3,20.7,16.5,15.4,18.6,24.7,32.4,39.2],
+    bad:[8,10]
+   }
+  },
+  {
+   id:"ara",
+   name:"아라군",
+   pm25:{
+    cur:[15.1,15.5,16.9,13,10.3,8.3,6.4,6.3,6.9,9.5,12.5,13.9],
+    prev:[15.8,15.7,17.9,13.6,11.4,8.8,6.5,6.5,7,10.6,13,14.2],
+    bad:[9,12]
+   },
+   pm10:{
+    cur:[37.4,34.6,34.8,28.9,21.7,17.5,14.3,14.1,16.1,20.5,27.8,31.9],
+    prev:[37.5,34.7,38,28.9,23.1,19.8,14.9,13.8,15.5,23.5,28.9,34.4],
+    bad:[7,9]
+   }
+  }
+ ]
+};
+// DATA 끝
+
+var CORE = (function(){
+  var YEAR = DATA.year, REGIONS = DATA.regions;
+  var esc = function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});};
+  var MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  // 연평균·일평균 기준(㎍/㎥). 2026-12-24 기준, 신고 전 원문 확인
+  var STD = {
+    kr:{label:'국내 환경기준', basis:'환경정책기본법 시행령 별표 1. 부처 안내 페이지 수치와 같으나 별표 원문은 확인하지 못함', pm25:{annual:15,daily:35}, pm10:{annual:50,daily:100}},
+    who:{label:'WHO 권고(2021)', basis:'2021 권고. WHO 보도자료와 대조함. 법적 구속력 없음', pm25:{annual:5,daily:15}, pm10:{annual:15,daily:45}}
+  };
+  var METRICS = {pm25:{label:'PM2.5',unit:'㎍/㎥',bad:36,badTo:75}, pm10:{label:'PM10',unit:'㎍/㎥',bad:81,badTo:150}};
+  var r1 = function(x){return Math.round(x*10)/10;};
+  function region(id){for(var i=0;i<REGIONS.length;i++) if(REGIONS[i].id===id) return REGIONS[i]; return REGIONS[0];}
+  function series(id, metric, prev){return region(id)[metric][prev?'prev':'cur'];}
+  function mean(a){return r1(a.reduce(function(x,y){return x+y;},0)/a.length);}
+  function overFlags(vals, thr){return vals.map(function(v){return v>thr;});}
+
+  function niceTicks(lo, hi, n){
+    var span = hi-lo, raw = span/(n||4), mag = Math.pow(10,Math.floor(Math.log10(raw)));
+    var step = [1,2,2.5,5,10].map(function(f){return f*mag;}).filter(function(s){return s>=raw;})[0];
+    var a = Math.floor(lo/step)*step, b = Math.ceil(hi/step)*step, out=[];
+    for(var v=a; v<=b+1e-9; v+=step) out.push(Math.round(v*1000)/1000);
+    return out;
+  }
+  function delta(cur, prev){
+    var d = r1(cur-prev);
+    var cls = d===0 ? 'flat' : (d<0?'good':'bad'); // 농도는 낮을수록 개선
+    var word = cls==='flat'?'전년과 같음':(d<0?'개선':'악화');
+    var sign = d>0?'▲ ':(d<0?'▼ ':'');
+    return {cls:cls, text: sign+Math.abs(d).toFixed(1)+' ('+word+')', d:d};
+  }
+  function fmt(v){return (Math.round(v*10)/10).toFixed(1);}
+  function trendSVG(cur, prev, thr, avg, W){
+    var H=W<520?220:260,L=40,R=84,T=14,B=28;
+    var all = cur.concat(prev,[thr,avg]); var lo=0, hi=Math.max.apply(null,all)*1.05;
+    var ticks = niceTicks(lo,hi,4); hi = ticks[ticks.length-1];
+    var x = function(i){return L+i*(W-L-R)/11;}, y=function(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo));};
+    var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월별 농도 추이. '+cur.map(function(v,i){return MONTHS[i]+' '+fmt(v);}).join(', ')+'">';
+    ticks.forEach(function(t){s+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text class="ax" x="'+(L-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+'</text>';});
+    if(thr<hi) s+='<rect class="thrband" x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(y(thr)-T)+'"/>';
+    MONTHS.forEach(function(m,i){ if(W<520 ? i%3===2 : i%2===1) s+='<text class="ax" x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+m+'</text>';});
+    s+='<line class="thr" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(thr)+'" y2="'+y(thr)+'"/>';
+    s+='<line class="mean" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(avg)+'" y2="'+y(avg)+'"/>';
+    s+='<polyline class="ln prev" points="'+prev.map(function(v,i){return x(i)+','+y(v);}).join(' ')+'"/>';
+    // 구간별로 쪼개 기준 초과분은 경고색
+    var segs = segments(cur,thr);
+    segs.forEach(function(g){
+      s+='<polyline class="ln'+(g.over?' over':'')+'" data-over="'+(g.over?1:0)+'" points="'+g.pts.map(function(p){return x(p[0])+','+y(p[1]);}).join(' ')+'"/>';
+    });
+    var last=cur[11], lo2 = last>thr;
+    // 끝 라벨 셋은 선이 없는 오른쪽 여백에 두고 15px 이상 띄운다
+    var lb=[{y:y(last),c:'lab'+(lo2?' over':''),t:'12월 '+fmt(last)},{y:y(thr),c:'labthr',t:'기준 '+thr},{y:y(avg),c:'labmean',t:'연평균 '+fmt(avg)}].sort(function(a,b){return a.y-b.y;});
+    for(var i=1;i<lb.length;i++) lb[i].y=Math.max(lb[i].y,lb[i-1].y+15);
+    for(var j=lb.length-1,mxY=H-B;j>=0;j--){lb[j].y=Math.min(lb[j].y,mxY);mxY=lb[j].y-15;}
+    lb.forEach(function(o){s+='<text class="'+o.c+'" x="'+(W-R+6)+'" y="'+(o.y+4)+'">'+o.t+'</text>';});
+    return s+'</svg>';
+  }
+  // 기준선과의 교차점을 보간해 초과/미달 구간 분리
+  function segments(vals, thr){
+    var out=[], curSeg=null;
+    for(var i=0;i<vals.length;i++){
+      var o = vals[i]>thr;
+      if(!curSeg){curSeg={over:o,pts:[[i,vals[i]]]};continue;}
+      if(o===curSeg.over){curSeg.pts.push([i,vals[i]]);continue;}
+      var a=vals[i-1], b=vals[i], t=(thr-a)/(b-a), xi=i-1+t;
+      curSeg.pts.push([xi,thr]); out.push(curSeg);
+      curSeg={over:o,pts:[[xi,thr],[i,vals[i]]]};
+    }
+    out.push(curSeg); return out;
+  }
+  function barsHTML(metric, thr, selId){
+    var rows = REGIONS.map(function(r){return {id:r.id,name:r.name,v:mean(r[metric].cur)};}).sort(function(a,b){return b.v-a.v;});
+    var mx = Math.max(thr, rows[0].v)*1.1, h='';
+    rows.forEach(function(r){
+      var o=r.v>thr, sel=r.id===selId;
+      h+='<button type="button" data-region="'+esc(r.id)+'" class="'+(sel?'sel':'')+'" aria-pressed="'+sel+'">'+esc(r.name)+'</button>'+
+        '<div class="track"><div class="fill'+(o?' over':'')+(sel?' cur':'')+'" style="width:'+(r.v/mx*100).toFixed(1)+'%"></div><div class="tick" style="left:'+(thr/mx*100).toFixed(1)+'%"></div></div>'+
+        '<span class="num v'+(o?' over':'')+'">'+fmt(r.v)+'</span>';
+    });
+    return h;
+  }
+
+  var SOURCES = [
+    {k:'연평균 농도',def:'월평균의 산술평균',unit:'㎍/㎥',year:YEAR+' · '+(YEAR-1)},
+    {k:'월평균 농도',def:'측정소 일평균의 월별 평균',unit:'㎍/㎥',year:YEAR+' · '+(YEAR-1)},
+    {k:'나쁨 이상 일수',def:'일평균이 PM2.5 '+METRICS.pm25.bad+' 이상 / PM10 '+METRICS.pm10.bad+' 이상인 날. 예보등급 나쁨('+METRICS.pm25.bad+'~'+METRICS.pm25.badTo+' / '+METRICS.pm10.bad+'~'+METRICS.pm10.badTo+')과 그보다 높은 매우나쁨을 합침',unit:'일',year:YEAR+' · '+(YEAR-1)},
+    {k:'기준치 초과 월',def:'월평균이 연평균 기준치를 넘은 달',unit:'개월',year:YEAR+' · '+(YEAR-1)}
+  ].concat(Object.keys(STD).map(function(k){var s=STD[k];
+    return {k:s.label,def:'PM2.5 연 '+s.pm25.annual+'·일 '+s.pm25.daily+', PM10 연 '+s.pm10.annual+'·일 '+s.pm10.daily,unit:'㎍/㎥',year:s.basis};}));
+  function srcHTML(){
+    var h='<thead><tr><th>지표</th><th>정의</th><th>단위</th><th>기간·근거</th></tr></thead><tbody>';
+    SOURCES.forEach(function(s){h+='<tr><td class="nw">'+s.k+'</td><td>'+s.def+'</td><td class="nw">'+s.unit+'</td><td>'+s.year+'</td></tr>';});
+    return h+'</tbody>';
+  }
+  function model(state){
+    var mt = state.metric, thr = STD[state.std][mt].annual;
+    var cur = series(state.region,mt), prev = series(state.region,mt,true), bad = region(state.region)[mt].bad;
+    var top = Math.max.apply(null,cur);
+    var avg = mean(cur), pavg = mean(prev);
+    return {thr:thr, cur:cur, prev:prev, avg:avg, pavg:pavg, d:delta(avg,pavg),
+      bad:bad[0], pbad:bad[1],
+      overMonths: overFlags(cur,thr).filter(Boolean).length, pOverMonths: overFlags(prev,thr).filter(Boolean).length, peak: top, peakM: MONTHS.filter(function(_,i){return cur[i]===top;}).join('·')};
+  }
+  return {YEAR:YEAR,esc:esc,MONTHS:MONTHS,REGIONS:REGIONS,STD:STD,METRICS:METRICS,SOURCES:SOURCES,series:series,mean:mean,overFlags:overFlags,niceTicks:niceTicks,delta:delta,trendSVG:trendSVG,segments:segments,barsHTML:barsHTML,srcHTML:srcHTML,model:model,region:region,fmt:fmt};
+})();
+
+(function(){
+  var C = CORE, Y = C.YEAR, esc = C.esc, DEF = {metric:'pm25', region:C.REGIONS[0].id, std:'kr'}, st = JSON.parse(JSON.stringify(DEF));
+  var $ = function(id){return document.getElementById(id);};
+  $('region').innerHTML = C.REGIONS.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>';}).join('');
+  $('std').innerHTML = Object.keys(C.STD).map(function(k){return '<option value="'+k+'">'+C.STD[k].label+'</option>';}).join('');
+  $('basis').textContent = '기준 연도 '+Y+' · 비교 '+(Y-1); $('lgCur').textContent = Y; $('lgPrev').textContent = Y-1;
+  function render(){
+    var m = C.model(st), M = C.METRICS[st.metric], rn = esc(C.region(st.region).name), sl = C.STD[st.std].label;
+    $('metricSeg').innerHTML = Object.keys(C.METRICS).map(function(k){return '<button type="button" data-m="'+k+'" aria-pressed="'+(k===st.metric)+'">'+C.METRICS[k].label+'</button>';}).join('');
+    $('region').value = st.region; $('std').value = st.std;
+    var bd = m.bad-m.pbad, bdTxt = '전년 '+m.pbad+'일'+(bd===0?'과 같음':' · '+(bd>0?'▲ ':'▼ ')+Math.abs(bd)+'일');
+    $('big').innerHTML = '<div class="lbl">'+rn+' '+M.label+' 연평균 · '+Y+'</div>'+
+      '<div class="val num'+(m.avg>m.thr?' over':'')+'">'+C.fmt(m.avg)+'<small>'+M.unit+'</small></div>'+
+      '<div class="meta"><span class="badge '+m.d.cls+' num">'+m.d.text+'</span> <span class="nw">'+(Y-1)+'년 '+C.fmt(m.pavg)+'</span></div>'+
+      '<div class="meta" style="margin-top:8px">'+sl+' 연평균 <span class="num">'+m.thr+M.unit+'</span> 대비 <b class="num" style="color:'+(m.avg>m.thr?'var(--warn)':'var(--good)')+'">'+(m.avg>m.thr?'+':'')+C.fmt(m.avg-m.thr)+'</b></div>';
+    $('side').innerHTML =
+      '<div><div class="l">나쁨 이상 일수 · '+Y+'</div><div class="v num">'+m.bad+'<span style="font-size:14px">일</span></div><div class="s num">'+bdTxt+'</div></div>'+
+      '<div><div class="l">기준 초과 월 · '+Y+'</div><div class="v num'+(m.overMonths?' over':'')+'">'+m.overMonths+'<span style="font-size:14px">/'+m.cur.length+'</span></div><div class="s">월평균 &gt; '+m.thr+'</div></div>'+
+      '<div><div class="l">최고 월평균 · '+Y+'</div><div class="v num'+(m.peak>m.thr?' over':'')+'">'+C.fmt(m.peak)+'</div><div class="s nw">'+m.peakM+'</div></div>';
+    $('chartTitle').innerHTML = rn+' '+M.label+' 월별 농도';
+    $('chartSub').innerHTML = '기준치 초과 월: '+(Y-1)+'년 <b class="num">'+m.pOverMonths+'</b>개월 → '+Y+'년 <b class="num">'+m.overMonths+'</b>개월. 붉은 띠가 기준 '+m.thr+M.unit+' 위 영역입니다.';
+    $('trend').innerHTML = C.trendSVG(m.cur, m.prev, m.thr, m.avg, Math.max(300, Math.round($('trend').clientWidth||760)));
+    $('barTitle').innerHTML = '지역별 '+M.label+' 연평균 <span class="nw" style="font-weight:400;color:var(--ink2);font-size:13px">'+Y+'</span>';
+    $('bars').innerHTML = C.barsHTML(st.metric, m.thr, st.region);
+  }
+  $('src').innerHTML = C.srcHTML();
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-m],[data-region]'); if(!t) return;
+    if(t.dataset.m) st.metric = t.dataset.m; else st.region = t.dataset.region; render();
+  });
+  $('region').addEventListener('change', function(e){st.region=e.target.value;render();});
+  $('std').addEventListener('change', function(e){st.std=e.target.value;render();});
+  $('reset').addEventListener('click', function(){st=JSON.parse(JSON.stringify(DEF));render();});
+  var rt; window.addEventListener('resize', function(){clearTimeout(rt); rt=setTimeout(render,120);});
+  render();
+})();
+</script>
+</body>
+</html>

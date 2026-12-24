@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중복 행 탐지·키 기준 병합 미리보기</title>
+<style>
+:root{
+  --bg:#ffffff; --ink:#18181b; --ink2:#5a5a63; --line:#e2e2e5; --soft:#f5f5f6;
+  --acc:#c2410c; --acc-soft:#fdeee6; --diff:#fff4c2; --bad:#b42318;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 22px 48px}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.02em}
+.lead{color:var(--ink2);font-size:13px;margin:2px 0 18px}
+.lead em{font-style:normal;border:1px solid var(--line);padding:0 6px;font-size:13px;font-weight:700;margin-left:6px;color:var(--bad);border-color:var(--bad)}
+.inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.inputs label{display:block;font-size:12px;font-weight:700;margin-bottom:4px}
+.inputs label span{font-weight:400;color:var(--ink2);margin-left:6px}
+textarea{width:100%;height:190px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);background:var(--soft);padding:8px 10px;resize:vertical;white-space:pre;overflow:auto;color:var(--ink)}
+.lead em[hidden]{display:none}
+.err{color:var(--bad);font-size:12px;min-height:18px}
+input,select,button{font:inherit;color:inherit}
+select{border:1px solid var(--ink);background:#fff;padding:6px 8px;min-height:36px}
+button{border:1px solid var(--ink);background:#fff;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.keybar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin-top:8px}
+.keybar .lbl{font-size:12px;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{border:0;min-height:34px}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.spacer{flex:1}
+.result{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:28px;margin-top:20px}
+.big{min-width:0;overflow-x:auto}
+.big .lbl{font-size:12px;color:var(--ink2)}
+.big .v{font-size:76px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.big .v small{font-size:22px;font-weight:600;margin-left:4px}
+.big .delta{font-size:14px;margin-top:6px}
+.big .delta b{color:var(--acc)}
+.facts{margin-top:16px;border-top:1px solid var(--line)}
+.facts div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.facts div span:first-child{color:var(--ink2)}
+h2{font-size:13px;font-weight:700;margin:22px 0 6px}
+h2:first-child{margin-top:0}
+.dups{position:relative;overflow-x:auto;font-size:13px}
+.dups table{border-collapse:collapse;width:100%}
+.dups td,.dups th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+.dups th{font-size:12px;color:var(--ink2);font-weight:600;white-space:nowrap}
+.dups td.r,.dups th.r{text-align:right}
+.dups td.mul{color:var(--acc);font-weight:700}
+.scroll{position:relative;overflow-x:auto;border:1px solid var(--line)}
+table.prev{border-collapse:collapse;min-width:100%;font-size:13px}
+table.prev th,table.prev td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.prev th{background:var(--soft);font-size:12px;color:var(--ink2);font-weight:600}
+table.prev td.k{font-weight:700}
+table.prev td.d{background:var(--diff)}
+table.prev td.d s{color:var(--ink2);margin-right:6px}
+table.prev tr.only td{color:var(--ink2)}
+table.prev tr.only td.tag{color:var(--acc)}
+table.prev tr.dup td.tag{color:var(--acc);font-weight:700}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+.note{font-size:12px;color:var(--ink2);margin-top:26px;max-width:76ch}
+@media (max-width:860px){.inputs,.result{grid-template-columns:minmax(0,1fr)}.big .v{font-size:58px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>중복 행 탐지 · 키 기준 병합 미리보기</h1>
+  <p class="lead">엑셀에서 복사한 표(탭 구분)나 CSV를 붙여넣으면 첫 줄을 열 이름으로 읽습니다.<em id="fake">가상 데이터</em></p>
+
+  <div class="inputs">
+    <div><label for="ta">표 A<span>왼쪽 · 기준 표</span></label><textarea id="ta" spellcheck="false"></textarea><div class="err" id="ea" role="status"></div></div>
+    <div><label for="tb">표 B<span>오른쪽 · 붙일 표</span></label><textarea id="tb" spellcheck="false"></textarea><div class="err" id="eb" role="status"></div></div>
+  </div>
+
+  <div class="keybar">
+    <span class="lbl">키 열</span>
+    <select id="key" aria-label="키 열"></select>
+    <span class="lbl">병합 방식</span>
+    <div class="seg" role="group" aria-label="병합 방식">
+      <button type="button" data-join="left" aria-pressed="true">왼쪽 기준</button>
+      <button type="button" data-join="inner" aria-pressed="false">양쪽 일치만</button>
+      <button type="button" data-join="outer" aria-pressed="false">전체</button>
+    </div>
+    <span class="spacer"></span>
+    <button type="button" id="reset">샘플로 초기화</button>
+  </div>
+
+  <div class="result">
+    <div>
+      <div class="big">
+        <div class="lbl" id="bigLbl">병합 후 예상 행수</div>
+        <div class="v num" id="rowsOut">0<small>행</small></div>
+        <div class="delta" id="delta" role="status"></div>
+      </div>
+      <div class="facts" id="facts"></div>
+      <h2>중복 키</h2>
+      <div class="dups" id="dups"></div>
+    </div>
+    <div>
+      <h2>병합 결과 미리보기</h2>
+      <div class="legend"><span><i style="background:var(--diff)"></i>값 불일치(A값 취소선 → B값)</span><span><i style="background:var(--bg)"></i>회색 글자: 한쪽에만 있는 키</span></div>
+      <div class="scroll"><table class="prev" id="prev"></table></div>
+      <p class="note" id="cut" style="margin-top:6px"></p>
+    </div>
+  </div>
+  <p class="note">예상 행수는 키 값별로 A 행 수 × B 행 수를 더해 계산합니다. 칸 앞뒤 공백은 무시하고 대소문자는 구분합니다. 키가 빈 행은 어느 행과도 잇지 않습니다. 값은 글자 그대로 비교하므로 1,000과 1000, 001과 1은 다른 값입니다. 입력값은 저장되지 않으며 새로고침하면 샘플로 돌아갑니다.</p>
+</div>
+<script>
+var SA='거래처코드\t거래처명\t담당자\t지역\n'+
+'C001\t가상거래처 가\t김민지\t서울\n'+
+'C002\t가상거래처 나\t이준호\t부산\n'+
+'C003\t가상거래처 다\t박서연\t대전\n'+
+'C003\t가상거래처 다\t박서연\t대전\n'+
+'C004\t가상거래처 라\t최현우\t인천\n'+
+'C005\t가상거래처 마\t정다은\t광주\n'+
+'C006\t가상거래처 바\t한도윤\t수원\n'+
+'C008\t가상거래처 사\t오세린\t울산';
+var SB='거래처코드\t지역\t신용등급\t여신한도\n'+
+'C001\t서울\tA\t50,000,000\n'+
+'C002\t부산\tB+\t30,000,000\n'+
+'C003\t대전\tA-\t40,000,000\n'+
+'C003\t세종\tA-\t40,000,000\n'+
+'C004\t인천\tB\t20,000,000\n'+
+'C005\t전주\tA\t35,000,000\n'+
+'C007\t창원\tC\t5,000,000\n'+
+'C007\t창원\tC\t5,000,000';
+var join='left';
+var SHOW=300, WORK=200000;
+/* 탭 표와 CSV를 같은 방식으로 읽는다. 행은 {열 번호: 값} 배열이라 열 이름이 무엇이든 섞이지 않는다 */
+function parse(txt){
+  var none={cols:[],rows:[],notes:[]}, first=txt.replace(/^\uFEFF/,'');
+  if(!first.trim())return Object.assign(none,{err:'표가 비어 있습니다.'});
+  txt=first;
+  var head=txt.replace(/^\s*[\r\n]+/,'').split(/\r?\n|\r/)[0], sep=head.indexOf('\t')>=0?'\t':',';
+  var recs=[],rec=[],cur='',q=false,closed=true;
+  for(var i=0;i<txt.length;i++){var c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c;continue}
+    if(c==='"'&&cur.trim()===''&&(sep===','||/^"(?:[^"]|"")*"(?=[\t\r\n]|$)/.test(txt.slice(i)))){q=true;cur='';continue}
+    if(c===sep){rec.push(cur.trim());cur='';continue}
+    if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;rec.push(cur.trim());recs.push(rec);rec=[];cur='';continue}
+    cur+=c}
+  closed=!q;rec.push(cur.trim());recs.push(rec);
+  if(!closed)return Object.assign(none,{err:'큰따옴표가 닫히지 않은 칸이 있어 읽지 않았습니다.'});
+  recs=recs.filter(function(r){return r.some(function(v){return v!==''})});
+  var cols=recs[0].map(function(n,i){return n||'(이름 없는 열 '+(i+1)+')'});
+  var twice=cols.filter(function(n,i){return cols.indexOf(n)<i});
+  if(twice.length)return Object.assign(none,{err:'열 이름이 겹칩니다: '+twice.join(', ')+'. 이름을 다르게 고쳐 주세요.'});
+  var rows=recs.slice(1),W=cols.length;
+  var odd=rows.filter(function(r){return r.length!==W}).length, over=rows.filter(function(r){return r.slice(W).some(function(v){return v!==''})}).length;
+  if(over)return Object.assign(none,{err:'머리글보다 칸이 많은 행이 '+over+'개 있어 읽지 않았습니다. 따옴표 없는 쉼표(예: 1,200)로 칸이 밀렸는지 확인하세요.'});
+  rows=rows.map(function(r){var a=r.slice(0,W);while(a.length<W)a.push('');return a});
+  return {cols:cols,rows:rows,err:rows.length?'':'데이터 행이 없습니다.',notes:odd?['칸이 모자란 행 '+odd+'개는 빈칸으로 채웠습니다.']:[]};
+}
+/* 키가 빈 행은 어느 행과도 잇지 않으므로 따로 모은다 */
+function groupBy(rows,col){var m=new Map(),blank=[];rows.forEach(function(r,i){var k=r[col];if(k===''){blank.push(i);return}
+  if(m.has(k))m.get(k).push(i);else m.set(k,[i])});return {m:m,blank:blank}}
+function sameRows(rows){var seen=new Set(),n=0;rows.forEach(function(r){var k=JSON.stringify(r);if(seen.has(k))n++;else seen.add(k)});return n}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function compute(A,B,ka,kb,mode){
+  var gA=groupBy(A.rows,ka), gB=groupBy(B.rows,kb), keys=Array.from(gA.m.keys());
+  gB.m.forEach(function(_,k){if(!gA.m.has(k))keys.push(k)});
+  var inner=0,leftOnly=gA.blank.length,rightOnly=gB.blank.length;
+  keys.forEach(function(k){var a=(gA.m.get(k)||[]).length,b=(gB.m.get(k)||[]).length;
+    if(a&&b)inner+=a*b; else if(a)leftOnly+=a; else rightOnly+=b});
+  var total=mode==='inner'?inner:mode==='left'?inner+leftOnly:inner+leftOnly+rightOnly;
+  return {gA:gA,gB:gB,keys:keys,inner:inner,leftOnly:leftOnly,rightOnly:rightOnly,total:total};
+}
+var keyName='';
+function $(id){return document.getElementById(id)}
+function nf(n){return n.toLocaleString('ko-KR')}
+function refreshKeys(A,B){
+  var common=A.cols.filter(function(c){return B.cols.indexOf(c)>=0});
+  if(common.indexOf(keyName)<0)keyName=common[0]||'';
+  /* 열 이름은 공백까지 그대로 비교해야 하므로 value에는 순번을 넣는다 */
+  $('key').innerHTML=common.length?common.map(function(c,i){return '<option value="'+i+'"'+(c===keyName?' selected':'')+'>'+esc(c)+'</option>'}).join(''):'<option value="">공통 열 없음</option>';
+  return common;
+}
+function render(){
+  var A=parse($('ta').value),B=parse($('tb').value);
+  $('ea').textContent=A.err||A.notes.join(' ');$('eb').textContent=B.err||B.notes.join(' ');
+  $('fake').hidden=$('ta').value!==SA&&$('tb').value!==SB;
+  var common=refreshKeys(A,B), key=keyName;
+  if(!key||A.err||B.err){
+    $('rowsOut').innerHTML='-<small>행</small>';
+    $('delta').textContent=A.err||B.err?'위 표의 문제를 고치면 계산합니다.':'두 표에 같은 이름의 열이 있어야 합니다.';
+    ['facts','dups','prev','cut'].forEach(function(id){$(id).innerHTML=''});return;
+  }
+  var ka=A.cols.indexOf(key),kb=B.cols.indexOf(key),c=compute(A,B,ka,kb,join);
+  var names={left:'왼쪽 기준',inner:'양쪽 일치만',outer:'전체'};
+  $('bigLbl').textContent='병합 후 예상 행수 · '+names[join];
+  $('rowsOut').innerHTML=nf(c.total)+'<small>행</small>';
+  var diff=c.total-A.rows.length;
+  $('delta').innerHTML='표 A <span class="num">'+nf(A.rows.length)+'행</span> 대비 '+(diff>0?'<b class="num">+'+nf(diff)+'행</b> 늘어남':diff<0?'<b class="num">'+nf(diff)+'행</b> 줄어듦':'변화 없음');
+  var cntOf=function(g,k){return (g.m.get(k)||[]).length};
+  var dupRows=[];
+  c.keys.forEach(function(k){var a=cntOf(c.gA,k),b=cntOf(c.gB,k);if(a>1||b>1)dupRows.push({k:k,a:a,b:b,m:a*b})});
+  // 양쪽에 다 있는 열: [A 열 번호, B 열 번호]
+  var both=common.filter(function(x){return x!==key}).map(function(x){return [A.cols.indexOf(x),B.cols.indexOf(x),x]});
+  var mismatchCells=0, mismatchRows=0, heavy=c.inner>WORK, out=[];
+  c.keys.forEach(function(k){
+    var ia=c.gA.m.get(k)||[], ib=c.gB.m.get(k)||[], isDup=ia.length>1||ib.length>1;
+    if(ia.length&&ib.length){
+      for(var x=0;x<ia.length;x++)for(var y=0;y<ib.length;y++){
+        if(heavy&&out.length>=SHOW)return;
+        var a=A.rows[ia[x]],b=B.rows[ib[y]],n=0;
+        both.forEach(function(p){if(a[p[0]]!==b[p[1]])n++});
+        mismatchCells+=n;if(n)mismatchRows++;
+        if(out.length<SHOW)out.push({k:k,a:a,b:b,type:isDup?'dup':'match'});
+      }
+    }
+    else if(ia.length){if(join!=='inner')ia.forEach(function(x){if(out.length<SHOW)out.push({k:k,a:A.rows[x],b:null,type:'onlyA'})})}
+    else if(join==='outer')ib.forEach(function(y){if(out.length<SHOW)out.push({k:k,a:null,b:B.rows[y],type:'onlyB'})});
+  });
+  if(join!=='inner')c.gA.blank.forEach(function(x){if(out.length<SHOW)out.push({k:'(빈 키)',a:A.rows[x],b:null,type:'onlyA'})});
+  if(join==='outer')c.gB.blank.forEach(function(y){if(out.length<SHOW)out.push({k:'(빈 키)',a:null,b:B.rows[y],type:'onlyB'})});
+  var line=function(l,v){return '<div><span>'+l+'</span><span class="num">'+v+'</span></div>'};
+  $('facts').innerHTML=
+    line('키 일치 조합',nf(c.inner)+'행')+line('A에만 있는 행',nf(c.leftOnly)+'행')+line('B에만 있는 행',nf(c.rightOnly)+'행')+
+    line('키가 빈 행(잇지 않음)','A '+nf(c.gA.blank.length)+' · B '+nf(c.gB.blank.length))+
+    line('완전히 같은 중복 행','A '+nf(sameRows(A.rows))+' · B '+nf(sameRows(B.rows)))+
+    line('값이 다른 병합 행',heavy?'조합이 많아 세지 않음':nf(mismatchRows)+'행 · '+nf(mismatchCells)+'칸');
+  $('dups').innerHTML=dupRows.length?'<table><thead><tr><th scope="col">키</th><th scope="col" class="r">A 행</th><th scope="col" class="r">B 행</th><th scope="col" class="r">병합 시</th></tr></thead><tbody>'+
+    dupRows.slice(0,SHOW).map(function(r){return '<tr><td>'+esc(r.k)+'</td><td class="r num">'+nf(r.a)+'</td><td class="r num">'+nf(r.b)+'</td><td class="r num'+(r.m>1?' mul':'')+'">'+(r.a&&r.b?nf(r.m)+'행':'한쪽만')+'</td></tr>'}).join('')+'</tbody></table>'+(dupRows.length>SHOW?'<p>중복 키 '+nf(dupRows.length)+'개 중 앞의 '+SHOW+'개만 보입니다.</p>':''):'<p>중복 키가 없습니다.</p>';
+  var inBoth=function(x){return x===key||both.some(function(p){return p[2]===x})};
+  var aOnly=A.cols.map(function(_,i){return i}).filter(function(i){return !inBoth(A.cols[i])});
+  var bOnly=B.cols.map(function(_,i){return i}).filter(function(i){return !inBoth(B.cols[i])});
+  var head=['구분',key].concat(aOnly.map(function(i){return A.cols[i]}),both.map(function(p){return p[2]}),bOnly.map(function(i){return B.cols[i]}));
+  var tag={match:'일치',dup:'중복 키',onlyA:'A만',onlyB:'B만'};
+  var html='<thead><tr>'+head.map(function(hh){return '<th scope="col">'+esc(hh)+'</th>'}).join('')+'</tr></thead><tbody>';
+  out.forEach(function(o){
+    var cls=o.type==='onlyA'||o.type==='onlyB'?'only':o.type==='dup'?'dup':'';
+    html+='<tr class="'+cls+'"><td class="tag">'+tag[o.type]+'</td><td class="k">'+esc(o.k)+'</td>';
+    aOnly.forEach(function(i){html+='<td>'+(o.a?esc(o.a[i]):'')+'</td>'});
+    both.forEach(function(p){
+      if(o.a&&o.b&&o.a[p[0]]!==o.b[p[1]])html+='<td class="d"><s>'+esc(o.a[p[0]]||'(빈칸)')+'</s>'+esc(o.b[p[1]]||'(빈칸)')+'</td>';
+      else html+='<td>'+esc(o.a?o.a[p[0]]:o.b[p[1]])+'</td>';
+    });
+    bOnly.forEach(function(i){html+='<td>'+(o.b?esc(o.b[i]):'')+'</td>'});
+    html+='</tr>';
+  });
+  $('prev').innerHTML=html+'</tbody>';
+  $('cut').textContent=c.total>out.length?'예상 '+nf(c.total)+'행 중 앞의 '+nf(out.length)+'행만 보입니다. 행수와 건수는 전체 기준입니다.':'';
+}
+function reset(){$('ta').value=SA;$('tb').value=SB;keyName='';render()}
+document.getElementById('ta').addEventListener('input',render);
+document.getElementById('tb').addEventListener('input',render);
+$('key').addEventListener('change',function(){var A=parse($('ta').value),B=parse($('tb').value);keyName=A.cols.filter(function(c){return B.cols.indexOf(c)>=0})[+this.value]||'';render()});
+document.querySelectorAll('[data-join]').forEach(function(b){b.addEventListener('click',function(){
+  join=b.getAttribute('data-join');
+  document.querySelectorAll('[data-join]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});render();
+})});
+document.getElementById('reset').addEventListener('click',reset);
+reset();
+</script>
+</body>
+</html>

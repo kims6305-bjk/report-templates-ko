@@ -1,0 +1,348 @@
+[
+ {
+  "slug": "lease-liability-yearly-split",
+  "title": "리스부채·사용권자산 연차별 배분",
+  "source_id": "2026-12-18-app",
+  "topic": "결산·회계",
+  "shape": "calculator",
+  "description": "월 리스료, 기간, 할인율, 지급 시점을 넣으면 최초 리스부채와 사용권자산, 연차별 이자·원금·감가상각 표가 나온다.",
+  "fixed": [
+   "매월 초 지급이면 개시일에 낸 첫 달 리스료까지 리스부채에 넣던 것을 빼고 사용권자산에 더함",
+   "글자·음수·빈칸을 지우거나 0으로 바꿔 계산하던 것을 칸 옆 오류로 알리고 결과를 내지 않음",
+   "계산 뒤 입력을 바꿔도 예전 결과가 남고 CSV로 나가던 것을 막음",
+   "할인율 0%에서 민감도 아래쪽 칸이 기준과 같은 값으로 나오던 것을 '해당 없음'으로 표시",
+   "부채가 0원일 때 비율 계산과 그래프가 깨질 수 있던 것을 막음",
+   "그래프를 실제 폭으로 그려 좁은 화면에서도 글자가 12px 유지",
+   "2차: 첫 화면과 기본값 버튼에서 샘플로 계산한 결과를 바로 보여 줌",
+   "2차: 사용권자산 결과 옆에 받은 리스 인센티브·리스개설직접원가·복구원가 추정치 미반영을 적음",
+   "2차: 잔존가치보증 칸에 보증금액 전액이 아니라 지급 예상액임을 적고, 원문으로 확인하지 못한 규칙 3개를 화면에 밝힘"
+  ],
+  "law_constants": [
+   {
+    "name": "리스부채 최초 측정",
+    "value": "개시일에 지급되지 않은 리스료의 현재가치",
+    "basis": "K-IFRS 1116 문단 26 (기준서 원문으로 확인하지 못함, 문단 번호 포함. 실무해설과는 부합)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.taxnet.co.kr/contents/practicecommentary/practicecommentary-detail?id=7528&practiceCode=PG0030"
+   },
+   {
+    "name": "사용권자산 원가 구성",
+    "value": "리스부채 + 개시일이나 그 전에 지급한 리스료",
+    "basis": "K-IFRS 1116 (기준서 원문으로 확인하지 못함. 받은 리스 인센티브 차감, 리스개설직접원가, 복구원가 추정치는 미반영이라고 화면에 적음)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.taxnet.co.kr/contents/practicecommentary/practicecommentary-detail?id=7528&practiceCode=PG0030"
+   },
+   {
+    "name": "잔존가치보증 예상 지급액",
+    "value": "리스부채 측정에 포함",
+    "basis": "K-IFRS 1116 (기준서 원문으로 확인하지 못함. 보증금액 전액이 아니라 지급 예상액)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-16-leases/"
+   }
+  ]
+ },
+ {
+  "slug": "value-in-use-dcf",
+  "title": "무형자산 사용가치 DCF 간이 계산기",
+  "source_id": "2026-12-20-app-2",
+  "topic": "결산·회계",
+  "shape": "calculator",
+  "description": "5년 현금흐름, 할인율, 영구성장률, 장부금액을 넣으면 사용가치와 사용가치 기준 손상차손, 민감도 표가 나온다.",
+  "fixed": [
+   "빈칸·글자를 0으로 계산하던 것을 칸 옆 오류로 알리고 결과를 비움",
+   "장부금액 0이면 0으로 나누던 것과 음수 장부금액을 막음",
+   "연도별 현재가치의 합이 표시된 사용가치와 다르던 것을 잔존가치 칸에서 맞춤",
+   "반올림한 금액으로 손상을 판정하던 것을 원 단위 비교로 바꿈",
+   "5년차 현금흐름이 음수일 때 음수 잔존가치를 내던 것을 막고, 사용가치가 음수면 손상을 장부금액까지로 제한",
+   "사용가치만으로 손상차손을 '인식'한다고 단정하던 문구를 '사용가치 기준'으로 좁히고 순공정가치 안내를 결과 옆에 적음",
+   "할인율과 성장률이 가까울 때 경고, 오류 때 옛 표와 막대가 남던 것 정리, 흐린 글자색 보정",
+   "2차: 회수가능액 정의와 세전 할인율이 원문으로 확인하지 못한 가정이며 관련 국제 개정안이 미확정임을 화면에 적음"
+  ],
+  "law_constants": [
+   {
+    "name": "회수가능액",
+    "value": "순공정가치와 사용가치 중 큰 금액",
+    "basis": "K-IFRS 1036 (기준서 원문으로 확인하지 못함. IFRS 재단 소개 페이지와는 부합)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-36-impairment-of-assets/"
+   },
+   {
+    "name": "사용가치 할인율",
+    "value": "세전 할인율",
+    "basis": "K-IFRS 1036 (기준서 원문으로 확인하지 못함. 세전 요구를 없애는 국제 개정안은 재심의 중)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/content/ifrs/home/news-and-events/updates/iasb/2025/iasb-update-july-2025.html"
+   }
+  ]
+ },
+ {
+  "slug": "borrowing-cost-capitalization",
+  "title": "차입원가 자본화 계산기",
+  "source_id": "2026-12-21-app-2",
+  "topic": "결산·회계",
+  "shape": "calculator",
+  "description": "월별 공사 지출, 차입금, 중단 기간을 넣으면 자본화할 차입원가와 당기비용, 분개 예시가 나온다.",
+  "fixed": [
+   "첫 지출 전 달의 특정차입금 이자까지 자본화하던 것을 첫 지출월부터로 고침",
+   "숫자가 아닌 글자를 지우고 읽거나 빈칸을 0으로 보던 것을 칸 옆 오류로 알리고 결과를 비움",
+   "월별·차입금별 금액을 먼저 반올림한 뒤 더해 표와 합계, 분개가 맞게 함",
+   "소수 지출이 칸을 벗어나면 정수로 보이던 것을 고침",
+   "일반차입금 실제 이자 한도가 걸리면 그 사실을 표시",
+   "넓은 표를 스크롤 상자에 넣고 그래프 글자 12px 유지",
+   "2차: 근거 문단 12·14·17·20·21을 적고 개시 요건을 \"최초로 모두 충족한 날\"로 고침",
+   "2차: 짧은 중단이나 필수적인 일시적 지연은 중단으로 보지 않는다는 예외를 중단 칸 옆에 적음",
+   "2차: 투자수익은 특정차입금 자본화액에서만 뺀다고 적음"
+  ],
+  "law_constants": [
+   {
+    "name": "특정차입금 자본화액",
+    "value": "실제 발생 차입원가 − 해당 차입금의 일시투자수익",
+    "basis": "K-IFRS 1023 문단 12 (IFRS 재단 2026년판 영문 원문과 대조, 국문 원문은 열지 못함)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias23.html"
+   },
+   {
+    "name": "일반차입금 자본화",
+    "value": "지출액 × 자본화이자율(차입원가의 가중평균), 당해 기간 실제 발생액 한도",
+    "basis": "K-IFRS 1023 문단 14 (IFRS 재단 2026년판 영문 원문과 대조, 국문 원문은 열지 못함)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias23.html"
+   },
+   {
+    "name": "자본화 개시",
+    "value": "지출·차입원가 발생·필요한 활동 수행을 최초로 모두 충족한 날",
+    "basis": "K-IFRS 1023 문단 17 (IFRS 재단 2026년판 영문 원문과 대조, 국문 원문은 열지 못함)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias23.html"
+   },
+   {
+    "name": "자본화 중단",
+    "value": "적극적인 개발활동을 장기간 중단한 기간. 상당한 기술·관리활동 기간과 필수적인 일시적 지연은 중단하지 않음(문단 21)",
+    "basis": "K-IFRS 1023 문단 20·21 (IFRS 재단 2026년판 영문 원문과 대조, 국문 원문은 열지 못함)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias23.html"
+   }
+  ]
+ },
+ {
+  "slug": "fair-value-input-sensitivity",
+  "title": "공정가치 투입변수 민감도 표",
+  "source_id": "2026-12-22-app-14",
+  "topic": "공시·내부통제",
+  "shape": "compare",
+  "description": "기준 공정가치, 할인율, 영구성장률과 변화폭을 넣으면 조합별 민감도 표와 공시 문장 초안이 나온다.",
+  "fixed": [
+   "정확히 임계값인 조합이 소수 오차로 초과 표시되던 것을 고침",
+   "표시 금액과 공시 초안의 증감액이 어긋나던 것을 같은 반올림으로 맞추고 입력한 소수 자리까지 표시",
+   "산정할 수 없는 조합이 있는데 표의 최대값을 범위의 상한처럼 쓰던 것을 '상한 없음'으로 바꾸고 공시 문장도 고침",
+   "서로 다른 할인율이 같은 머리글로 보이던 것을 셋째 자리까지 표시",
+   "띄어 쓴 숫자를 붙여 읽던 것을 막고 소수 자리를 제한",
+   "흐리게 처리하던 직전 결과를 회색과 점선 테두리로 바꿔 읽을 수 있게 함",
+   "2차: 유의성을 측정치 전체로 판단한다고 공시 초안과 안내를 고침",
+   "2차: 수치 효과 공시 조건을 반복적 측정, 수준 3, 유의적 변동까지 적고 서술형 설명 대상과 구분"
+  ],
+  "law_constants": [
+   {
+    "name": "공정가치 서열체계 수준 3",
+    "value": "측정치 전체에 유의적인 관측할 수 없는 투입변수를 쓰면 수준 3",
+    "basis": "K-IFRS 1113 문단 73·75·86 (IFRS 재단 2026년판 영문 원문과 대조, 국문 원문은 열지 못함)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ifrs13.html"
+   },
+   {
+    "name": "수준 3 민감도 수치 공시 대상",
+    "value": "반복적으로 측정하는 수준 3 금융자산·금융부채 중 대체 가정으로 공정가치가 유의적으로 달라지는 경우",
+    "basis": "K-IFRS 1113 문단 93(h)(ii) (IFRS 재단 2026년판 영문 원문과 대조, 국문 원문은 열지 못함)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ifrs13.html"
+   }
+  ]
+ },
+ {
+  "slug": "depreciation-disposal-gain",
+  "title": "감가상각·고정자산 처분손익 시뮬레이터",
+  "source_id": "2026-12-22-up-10-990999",
+  "topic": "결산·회계",
+  "shape": "calculator",
+  "description": "취득일, 취득가액, 내용연수, 처분일과 처분가액을 넣으면 정액법·정률법 상각표와 처분손익이 나온다.",
+  "fixed": [
+   "잔존가치 빈칸을 0으로 보던 것을 오류로 알림",
+   "없는 날짜(2월 29일 등)와 두 자리 연도가 다른 날짜로 바뀌던 것을 막음",
+   "처분일을 덜 적었을 때 처분이 없는 것으로 보던 것을 오류로 알림",
+   "띄어 쓴 숫자를 붙여 읽던 것을 막음",
+   "처분일 당일을 보유 기간에 넣지 않는다는 규칙과 상각률 반올림 자리를 화면에 적음",
+   "CSV 자산명이 탭으로 시작할 때도 수식으로 열리지 않게 함",
+   "2차: 차트의 금액 라벨이 점선과 겹치면 점선 위나 아래로 옮김",
+   "2차: 정률법 5%는 세무상 정률법에만 적용되고 가산하는 연도가 다를 수 있음을 적음",
+   "2차: 월수는 사업에 사용한 날부터 센다는 점과 근거 조문, 내용연수 별표 2~6과 ±25% 신고 범위를 적음",
+   "2차: 2027-01-01 시행 조세특례제한법 개정은 반영하지 않는다고 적음"
+  ],
+  "law_constants": [
+   {
+    "name": "정률법 잔존가치",
+    "value": "취득가액의 5% (세무상 정률법만. 정액법은 0)",
+    "basis": "법인세법 시행령 제26조 제6항 (시행 2026-12-03)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=법인세법시행령&joNo=002600000&mode=2"
+   },
+   {
+    "name": "1개월 미만 일수",
+    "value": "사업에 사용한 날부터 세고 1개월 미만은 1개월로 봄",
+    "basis": "법인세법 시행령 제26조 제9항 (시행 2026-12-03)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=법인세법시행령&joNo=002600000&mode=2"
+   },
+   {
+    "name": "세무상 내용연수",
+    "value": "법인세법 시행규칙 제15조, 별표 2~6 참고 안내 (개별 연수는 대조하지 않음)",
+    "basis": "법인세법 시행규칙 제15조, 시행령 제28조 제1항",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=법인세법시행규칙&joNo=001500000&mode=2"
+   }
+  ]
+ },
+ {
+  "slug": "fixed-asset-depreciation-ledger",
+  "title": "고정자산 감가상각 스케줄",
+  "source_id": "2026-12-22-up-5",
+  "topic": "결산·회계",
+  "shape": "calculator",
+  "description": "여러 자산의 취득원가, 내용연수, 결산월을 넣으면 정액·정률·연수합계법 비교와 연도별 상각표, 전체 합계가 나온다.",
+  "fixed": [
+   "'1원2'처럼 숫자 사이의 글자를 지우고 읽던 것을 막음",
+   "잔존가치 빈칸을 0으로 보던 것과 없는 날짜를 오류로 알림",
+   "상각률을 45.1%로 보여주고 실제로는 반올림 전 값으로 계산하던 차이를 셋째 자리 표시와 설명으로 바로잡음",
+   "결산월이 다른 자산을 더한 합계에 안내를 붙임",
+   "CSV 줄바꿈·탭 처리 보강, 내부 메모 주석 삭제",
+   "2차: 5% 기준을 법령 용어인 취득가액으로 고치고 세무 기준이며 가산 연도가 다를 수 있음을 적음",
+   "2차: 상각률 0.451은 별표 원문으로 확인하지 못했고 계산에 쓰지 않는다고 적음"
+  ],
+  "law_constants": [
+   {
+    "name": "정률법 잔존가치 0일 때 기준",
+    "value": "취득가액의 5%",
+    "basis": "법인세법 시행령 제26조 제6항 단서 (시행 2026-12-03)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLinkCommonInfo.do?ancYnChk=&chrClsCd=010202&lsJoLnkSeq=1018139875"
+   },
+   {
+    "name": "세법 정률법 상각률 5년",
+    "value": "0.451",
+    "basis": "법인세법 시행규칙 별표 4 (원문 표의 수치를 직접 읽지 못함. 계산에는 쓰지 않음)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=150656831&bylClsCd=110201"
+   }
+  ]
+ },
+ {
+  "slug": "impairment-indicator-review",
+  "title": "자산손상 징후 검토표",
+  "source_id": "2026-12-24-up-3",
+  "topic": "결산·회계",
+  "shape": "checklist",
+  "description": "자산군별로 손상 징후를 체크하고 유형을 고르면 회수가능액 추정 필요 여부, 검토 순위, 근거 문장이 나온다.",
+  "fixed": [
+   "시가총액 비교 설명이 사업부 추정 가치까지 체크하게 하던 것을 보고기업 전체 기준으로 고침",
+   "'추정 불필요'를 '체크한 징후로는 추정 불필요'로 좁히고 놓칠 수 있으니 사람이 확인하라는 문구를 결과 옆에 적음",
+   "제목에서 점수로 판정하는 듯한 말을 뺌",
+   "가중치에 1e0 같은 표기를 받던 것을 막음",
+   "실제 지명·업종이 든 자산 이름을 가상 이름으로 바꿈",
+   "2차: 예산 미달 징후를 유의적인 미달로 고치고 영업손익을 포함함",
+   "2차: 매년 검사 대상은 징후를 중요하지 않다고 보아도 생략할 수 없다고 판정 이유에 적음",
+   "2차: 배당금 징후가 표에 없음을 결과 옆에 적고, 영업권을 사업결합으로 취득한 영업권으로 고침",
+   "2차: 원문으로 확인하지 못한 문단을 화면에 밝힘"
+  ],
+  "law_constants": [
+   {
+    "name": "징후가 있으면 회수가능액 추정",
+    "value": "보고기간 말마다 징후 검토",
+    "basis": "K-IFRS 1036 문단 9 (기준서 원문으로 확인하지 못함. 재게시본과 부합)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1036"
+   },
+   {
+    "name": "매년 검사 대상",
+    "value": "사업결합으로 취득한 영업권, 비한정 내용연수 무형자산, 아직 사용할 수 없는 무형자산",
+    "basis": "K-IFRS 1036 문단 10 (IFRS 재단 소개 페이지와 대조, 문단 번호는 재게시본으로만 확인)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-36-impairment-of-assets/"
+   },
+   {
+    "name": "외부·내부 징후 목록",
+    "value": "문단 12(1)~(7) 항목",
+    "basis": "K-IFRS 1036 문단 12 (기준서 원문으로 확인하지 못함. 배당금 징후 (8)이 빠졌을 가능성이 커 화면에 적음)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://standards.aasb.gov.au/node/920"
+   },
+   {
+    "name": "영업현금흐름 예산 미달",
+    "value": "내부 보고 증거",
+    "basis": "K-IFRS 1036 문단 14(2) (기준서 원문으로 확인하지 못함. 유의적인 악화라고 화면 문구를 보완)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1036"
+   },
+   {
+    "name": "중요성",
+    "value": "중요하지 않은 징후는 추정 생략 가능",
+    "basis": "K-IFRS 1036 문단 15 (기준서 원문으로 확인하지 못함. 문단 10의 매년 검사 대상은 생략할 수 없다고 화면에 적음)",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://standards.aasb.gov.au/node/920"
+   }
+  ]
+ },
+ {
+  "slug": "revaluation-model-simulator",
+  "title": "유형자산 재평가모형 시뮬레이터",
+  "source_id": "2026-12-24-up-4",
+  "topic": "결산·회계",
+  "shape": "calculator",
+  "description": "자산별 장부금액, 공정가치, 기존 잉여금과 과거 손실을 넣으면 당기손익·기타포괄손익 배분과 재평가 후 상각표가 나온다.",
+  "fixed": [
+   "연차별 상각비를 더하면 합계와 다르던 것을 기말 장부금액 기준 누적 반올림으로 맞춤",
+   "상각비는 소수 첫째 자리, 기말 장부금액은 정수로 섞여 있던 자리수를 통일",
+   "띄어 쓴 숫자를 붙여 읽던 것을 막음",
+   "CSV 상각표를 화면과 같은 금액으로 맞추고 수식으로 읽히는 글자를 막음",
+   "이전 지적 9건을 다시 돌려 고쳐졌음을 확인하고 테스트로 고정",
+   "2차: 한도는 자산마다 따로 보며 다른 자산과 상계하지 않는다고 적음"
+  ],
+  "law_constants": [
+   {
+    "name": "재평가 증가액",
+    "value": "같은 자산의 과거 당기손실 인식액까지 당기손익, 나머지 기타포괄손익",
+    "basis": "K-IFRS 1016 문단 39 (IFRS 재단 2026년판 영문 원문과 대조, 국문 원문은 열지 못함)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias16.html"
+   },
+   {
+    "name": "재평가 감소액",
+    "value": "그 자산의 기존 재평가잉여금까지 기타포괄손익, 나머지 당기손익",
+    "basis": "K-IFRS 1016 문단 40 (IFRS 재단 2026년판 영문 원문과 대조, 국문 원문은 열지 못함)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias16.html"
+   }
+  ]
+ }
+]

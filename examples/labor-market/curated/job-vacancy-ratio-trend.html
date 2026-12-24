@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빈일자리·구인배수 동향</title>
+<style>
+:root{
+  --bg:#ffffff; --ink:#1d1f22; --ink2:#55595f; --ink3:#666b72;
+  --line:#d9dce0; --line2:#eceef0; --grid:#eef0f2;
+  --accent:#bb3f28; --accent-soft:#fbf1ee; --bar:#c3c7cc; --ref:#a5aab0; --axis:#e3e5e8;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:15px;line-height:1.55;word-break:keep-all}
+.gridbg{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+.num,td.n,th.n,.hero-num,.tick,.vlabel{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh;max-width:1320px;margin:0 auto}
+/* 왼쪽 레일 */
+.rail{border-right:1px solid var(--line);padding:32px 28px 28px;display:flex;flex-direction:column;gap:22px;background:rgba(255,255,255,.86)}
+.memo-head{font-size:12px;letter-spacing:.08em;color:var(--ink3);border-bottom:1px solid var(--ink);padding-bottom:8px}
+.memo-head b{color:var(--ink);letter-spacing:0;font-size:13px}
+h1{font-size:19px;line-height:1.35;margin:0;font-weight:700}
+.hero-lab{font-size:13px;color:var(--ink2);margin:0 0 2px}
+.hero-num{font-size:76px;line-height:1;font-weight:700;letter-spacing:-.03em;color:var(--accent)}
+.hero-num small{font-size:28px;font-weight:600;margin-left:2px;letter-spacing:0}
+.hero-sub{margin:10px 0 0;font-size:14px;color:var(--ink)}
+.hero-delta{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.basis{font-size:13px;color:var(--ink);border-left:3px solid var(--accent);padding:2px 0 2px 10px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:var(--ink2);font-weight:600}
+select,button{font:inherit;font-size:14px;color:var(--ink);min-height:40px;border:1px solid var(--line);background:#fff;border-radius:3px;padding:6px 10px}
+select:focus-visible,button:focus-visible,.bar-hit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;text-align:left}
+button:hover{border-color:var(--ink3)}
+.rail-foot{margin-top:auto;font-size:12px;color:var(--ink3);line-height:1.6}
+/* 본문 */
+main{padding:32px 36px 40px;display:flex;flex-direction:column;gap:34px;min-width:0}
+.kpis{display:flex;flex-wrap:wrap;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.kpi{padding:12px 28px 12px 0;margin-right:28px;border-right:1px solid var(--line2)}
+.kpi:last-child{border-right:0}
+.kpi dt{font-size:12px;color:var(--ink2)}
+.kpi dd{margin:2px 0 0;font-size:21px;font-weight:600}
+.kpi dd span{font-size:13px;font-weight:400;color:var(--ink2);margin-left:3px}
+section h2{font-size:15px;margin:0 0 2px;font-weight:700}
+section .cap{font-size:13px;color:var(--ink2);margin:0 0 12px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+svg text{font-family:var(--font)}
+.bar-hit{cursor:pointer}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--ink2);margin:0 0 6px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.tablewrap{position:relative;overflow-x:auto;border-top:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line2);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--ink2);font-weight:600;background:#fafafa}
+td.n,th.n{text-align:right}
+tr.sum td{font-weight:700;border-top:1px solid var(--line)}
+td.hl{color:var(--accent);font-weight:700}
+.src{font-size:12px;color:var(--ink3);margin:8px 0 0}
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .rail{border-right:0;border-bottom:1px solid var(--line);padding:24px 18px}
+  main{padding:24px 18px 32px}
+  .hero-num{font-size:64px}
+  .rail-foot{margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 가상 데이터 표시와 DATA 오류 */
+.fake{margin:0 0 20px;padding:10px 14px;border:2px solid currentColor;font-size:14px;line-height:1.5}
+.fake b{font-size:16px;margin-right:8px}
+.dataerr{margin:0 0 20px;padding:10px 14px;border:2px solid #9b2c20;color:#9b2c20;background:#fff;font-size:14px;white-space:pre-line}
+[hidden]{display:none!important}
+.fake{margin:0;color:var(--accent)}
+.dataerr{margin:16px}
+.rail{min-width:0}
+.top{max-width:1320px;margin:0 auto;padding:16px 18px 0}
+</style>
+</head>
+<body>
+<svg class="gridbg" aria-hidden="true"><defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>
+<div class="top">
+  <p class="fake"><b>가상 데이터</b>가상 국가 ‘가온국’의 지어낸 숫자입니다. 실제 고용 통계가 아닙니다.</p>
+  <p class="dataerr" id="dataErr" role="alert" hidden></p>
+</div>
+<div class="wrap">
+  <aside class="rail">
+    <div class="memo-head">인사 브리핑 메모 · <b>채용시장</b></div>
+    <h1>빈일자리·구인배수 동향</h1>
+    <div>
+      <p class="hero-lab" id="heroLab"></p>
+      <div class="hero-num" id="hero"></div>
+      <p class="hero-sub" id="heroSub"></p>
+      <p class="hero-delta num" id="heroDelta"></p>
+    </div>
+    <div class="basis" id="basis"></div>
+    <div class="field">
+      <label for="selInd">산업</label>
+      <select id="selInd"></select>
+    </div>
+    <div class="field">
+      <label for="selQ">기준 분기</label>
+      <select id="selQ"></select>
+    </div>
+    <button type="button" id="reset">처음 조건으로</button>
+    <div class="rail-foot">구인배수 = 신규 구인인원 ÷ 신규 구직자.<br>1배보다 작으면 새로 구직한 사람이 새 구인인원보다 많습니다.<br>구직자는 희망 산업으로 나눈 것으로 가정합니다.</div>
+  </aside>
+  <main>
+    <dl class="kpis" id="kpis"></dl>
+    <section>
+      <h2>산업별 빈일자리 수</h2>
+      <p class="cap" id="barCap"></p>
+      <div id="bars"></div>
+    </section>
+    <div class="lower">
+      <section>
+        <h2>분기별 구인배수 추이</h2>
+        <p class="cap" id="lineCap"></p>
+        <div class="legend" id="legend"></div>
+        <div id="line"></div>
+      </section>
+      <section>
+        <h2>사업체 규모별 비교</h2>
+        <p class="cap" id="tblCap"></p>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="사업체 규모별 비교 표, 가로 스크롤">
+          <table id="tbl"><thead><tr>
+            <th>산업</th><th>사업체 규모</th><th class="n">빈일자리 수</th><th class="n">전분기 대비</th><th class="n">빈일자리율</th><th class="n">전분기 대비</th><th class="n">신규 구인</th><th class="n">전분기 대비</th>
+          </tr></thead><tbody id="tbody"></tbody></table>
+        </div>
+        <p class="src">빈일자리율 = 빈일자리 ÷ (근로자 + 빈일자리). 구직자는 어느 규모의 사업체에도 속하지 않으므로 규모별 구인배수는 내지 않습니다.</p>
+        <p class="src">실데이터를 넣을 때 참고할 기관: 고용노동부 사업체노동력조사(빈일자리), 한국고용정보원(구인·구직), 공공데이터포털(data.go.kr). 이 화면의 숫자는 이곳에서 가져오지 않았습니다.</p>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+/* 가상 데이터. 실데이터를 넣을 때는 이 DATA만 바꾸면 표·그래프·요약 문구가 모두 따라옵니다.
+   quarters    분기 목록, 시간순·빠짐없이 [연도, 분기]
+   sizes       사업체 규모 이름
+   industries  산업별 {name, q}. q는 분기마다 한 줄, quarters와 개수·순서가 같아야 합니다.
+     한 줄 = [[규모별 근로자(명)], [규모별 빈일자리(명, 분기말)], [규모별 신규 구인인원(명, 분기 합)], 신규 구직자(명, 분기 합)]
+   합계·구인배수·빈일자리율은 넣지 않습니다. 화면이 계산합니다. */
+const DATA = {
+  quarters: [[2024,4],[2025,1],[2025,2],[2025,3],[2025,4],[2026,1],[2026,2],[2026,3]],
+  sizes: ["1~4인","5~29인","30~299인","300인 이상"],
+  industries: [
+    {name:"제조업", q:[
+      [[30000,60000,80000,50000],[900,2400,2400,400],[1170,2880,2640,400],13600],
+      [[29980,59980,79980,49980],[850,2290,2280,350],[1110,2750,2510,350],13900],
+      [[29960,59960,79960,49960],[880,2330,2350,420],[1140,2800,2590,420],14000],
+      [[29940,59940,79940,49940],[820,2200,2190,350],[1070,2640,2410,350],14300],
+      [[29920,59920,79920,49920],[820,2190,2200,380],[1070,2630,2420,380],14500],
+      [[29900,59900,79900,49900],[770,2060,2050,310],[1000,2470,2260,310],15000],
+      [[29880,59880,79880,49880],[780,2070,2080,360],[1010,2480,2290,360],15000],
+      [[29860,59860,79860,49860],[750,1990,1990,330],[980,2390,2190,330],15500]]},
+    {name:"건설업", q:[
+      [[12000,20000,10000,4000],[380,600,200,30],[490,720,220,30],3700],
+      [[11980,19980,9980,3980],[370,570,190,30],[480,680,210,30],3800],
+      [[11960,19960,9960,3960],[380,590,200,30],[490,710,220,30],3800],
+      [[11940,19940,9940,3940],[350,550,180,30],[460,660,200,30],4000],
+      [[11920,19920,9920,3920],[350,550,190,30],[460,660,210,30],4000],
+      [[11900,19900,9900,3900],[330,520,170,20],[430,620,190,20],4300],
+      [[11880,19880,9880,3880],[340,530,180,30],[440,640,200,30],4400],
+      [[11860,19860,9860,3860],[320,510,170,30],[420,610,190,30],4600]]},
+    {name:"도매 및 소매업", q:[
+      [[24000,26000,14000,6000],[600,570,220,50],[780,680,240,50],3600],
+      [[23980,25980,13980,5980],[570,540,210,50],[740,650,230,50],3700],
+      [[23960,25960,13960,5960],[600,580,230,60],[780,700,250,60],3800],
+      [[23940,25940,13940,5940],[560,540,210,50],[730,650,230,50],3800],
+      [[23920,25920,13920,5920],[570,550,220,50],[740,660,240,50],3800],
+      [[23900,25900,13900,5900],[540,510,200,40],[700,610,220,40],3900],
+      [[23880,25880,13880,5880],[550,530,210,50],[720,640,230,50],3900],
+      [[23860,25860,13860,5860],[540,510,200,50],[700,610,220,50],4000]]},
+    {name:"운수 및 창고업", q:[
+      [[8000,14000,12000,6000],[270,420,290,70],[350,500,320,70],1800],
+      [[7980,13980,11980,5980],[260,410,280,70],[340,490,310,70],1800],
+      [[7960,13960,11960,5960],[270,420,290,80],[350,500,320,80],1800],
+      [[7940,13940,11940,5940],[260,400,280,70],[340,480,310,70],1800],
+      [[7920,13920,11920,5920],[260,410,280,70],[340,490,310,70],1800],
+      [[7900,13900,11900,5900],[250,390,270,60],[330,470,300,60],1800],
+      [[7880,13880,11880,5880],[260,400,280,70],[340,480,310,70],1800],
+      [[7860,13860,11860,5860],[250,390,270,70],[330,470,300,70],1800]]},
+    {name:"숙박 및 음식점업", q:[
+      [[22000,20000,6000,2000],[970,720,160,30],[1260,860,180,30],3500],
+      [[21980,19980,5980,1980],[930,690,150,30],[1210,830,170,30],3600],
+      [[21960,19960,5960,1960],[950,710,150,30],[1240,850,170,30],3600],
+      [[21940,19940,5940,1940],[900,670,140,20],[1170,800,150,20],3500],
+      [[21920,19920,5920,1920],[900,670,140,30],[1170,800,150,30],3600],
+      [[21900,19900,5900,1900],[850,630,130,20],[1110,760,140,20],3600],
+      [[21880,19880,5880,1880],[860,640,140,20],[1120,770,150,20],3600],
+      [[21860,19860,5860,1860],[830,620,130,20],[1080,740,140,20],3600]]},
+    {name:"정보통신업", q:[
+      [[6000,12000,10000,8000],[110,220,140,80],[140,260,150,80],1300],
+      [[5980,11980,9980,7980],[100,200,130,70],[130,240,140,70],1200],
+      [[5960,11960,9960,7960],[110,220,140,80],[140,260,150,80],1300],
+      [[5940,11940,9940,7940],[100,200,130,70],[130,240,140,70],1300],
+      [[5920,11920,9920,7920],[100,200,130,80],[130,240,140,80],1400],
+      [[5900,11900,9900,7900],[90,180,120,60],[120,220,130,60],1300],
+      [[5880,11880,9880,7880],[90,190,120,70],[120,230,130,70],1400],
+      [[5860,11860,9860,7860],[90,180,120,70],[120,220,130,70],1400]]},
+    {name:"전문·과학·기술 서비스업", q:[
+      [[8000,14000,10000,6000],[160,280,160,60],[210,340,180,60],1400],
+      [[7980,13980,9980,5980],[150,260,150,50],[200,310,170,50],1400],
+      [[7960,13960,9960,5960],[160,280,160,60],[210,340,180,60],1400],
+      [[7940,13940,9940,5940],[150,260,150,50],[200,310,170,50],1400],
+      [[7920,13920,9920,5920],[150,270,150,60],[200,320,170,60],1400],
+      [[7900,13900,9900,5900],[140,250,140,50],[180,300,150,50],1400],
+      [[7880,13880,9880,5880],[150,260,150,60],[200,310,170,60],1500],
+      [[7860,13860,9860,5860],[140,250,140,50],[180,300,150,50],1400]]},
+    {name:"보건 및 사회복지 서비스업", q:[
+      [[14000,34000,20000,8000],[420,950,480,110],[550,1140,530,110],2600],
+      [[14040,34040,20040,8040],[420,940,470,110],[550,1130,520,110],2600],
+      [[14080,34080,20080,8080],[450,1010,510,120],[590,1210,560,120],2600],
+      [[14120,34120,20120,8120],[440,980,500,120],[570,1180,550,120],2600],
+      [[14160,34160,20160,8160],[450,1030,520,120],[590,1240,570,120],2600],
+      [[14200,34200,20200,8200],[450,1000,500,120],[590,1200,550,120],2600],
+      [[14240,34240,20240,8240],[470,1060,540,130],[610,1270,590,130],2700],
+      [[14280,34280,20280,8280],[470,1060,540,130],[610,1270,590,130],2600]]}
+  ]
+};
+// DATA 끝
+
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function add(a,b){return a+b;}
+var IND=DATA.industries,SIZES=DATA.sizes,Q=DATA.quarters;
+var LONG=Q.map(function(q){return q[0]+"년 "+q[1]+"분기";}),SHORT=Q.map(function(q){return String(q[0]).slice(2)+"."+q[1]+"Q";});
+
+function problems(){
+  var e=[],ok=function(v){return typeof v==="number"&&isFinite(v)&&v>=0;};
+  if(!Q.length||!IND.length)e.push("분기와 산업이 하나 이상 있어야 합니다.");
+  Q.forEach(function(q,i){if(i&&q[0]*4+q[1]!==Q[i-1][0]*4+Q[i-1][1]+1)e.push(LONG[i-1]+" 다음에 "+LONG[i]+"가 왔습니다. 분기를 빠짐없이 넣어 주세요.");});
+  IND.forEach(function(d){
+    if(d.q.length!==Q.length){e.push(d.name+": 분기 수가 quarters와 다릅니다.");return;}
+    d.q.forEach(function(r,i){
+      var bad=!ok(r[3])||[0,1,2].some(function(k){return r[k].length!==SIZES.length||!r[k].every(ok);});
+      if(bad)e.push(d.name+" "+LONG[i]+": 규모 수가 다르거나 0 이상의 숫자가 아닌 값이 있습니다.");
+    });
+  });
+  return e;
+}
+var bad=problems();
+if(bad.length){$("dataErr").hidden=false;$("dataErr").textContent="DATA를 확인해 주세요. 결과를 그리지 않았습니다.\n"+bad.join("\n");return;}
+
+var DEF={ind:-1,q:Q.length-1},state={ind:DEF.ind,q:DEF.q};
+function pack(emp,vac,off,seek){
+  return {emp:emp,vac:vac,off:off,seek:seek,
+    ratio:seek>0?Math.round(off/seek*100):null,          // 0.01배 단위 정수
+    rate:emp+vac>0?Math.round(vac/(emp+vac)*1000):null}; // 0.1% 단위 정수
+}
+function agg(i,q){ // i=-1은 전체 산업
+  var t=[0,0,0,0];
+  (i<0?IND:[IND[i]]).forEach(function(d){var r=d.q[q];for(var k=0;k<3;k++)t[k]+=r[k].reduce(add,0);t[3]+=r[3];});
+  return pack(t[0],t[1],t[2],t[3]);
+}
+function sizeRow(i,q,z){var r=IND[i].q[q];return pack(r[0][z],r[1][z],r[2][z],0);}
+function fmtN(n){return n.toLocaleString("ko-KR");}
+function fmtR(r){return r===null?"—":(r/100).toFixed(2)+"배";}
+function fmtP(r){return r===null?"—":(r/10).toFixed(1)+"%";}
+function sgn(d,text){return d===0?"±0":(d<0?"−":"+")+text;}
+function dN(a,b){return sgn(a-b,fmtN(Math.abs(a-b))+"명");}
+function dU(a,b,div,dig,unit){return a===null||b===null?"—":sgn(a-b,(Math.abs(a-b)/div).toFixed(dig)+unit);}
+function dPct(a,b){if(!(b>0))return "—";var d=Math.round((a/b-1)*1000);return sgn(d,(Math.abs(d)/10).toFixed(1)+"%");}
+function name(i){return i<0?"전체 산업":IND[i].name;}
+function el(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
+
+function opt(v,t){var o=document.createElement("option");o.value=v;o.textContent=t;return o;}
+$("selInd").appendChild(opt("-1",name(-1)));
+IND.forEach(function(d,k){$("selInd").appendChild(opt(k,d.name));});
+LONG.forEach(function(t,k){$("selQ").appendChild(opt(k,t));});
+$("selInd").addEventListener("change",function(){state.ind=Number($("selInd").value);render();});
+$("selQ").addEventListener("change",function(){state.q=Number($("selQ").value);render();});
+$("reset").addEventListener("click",function(){state={ind:DEF.ind,q:DEF.q};render();});
+
+function renderRail(a,p){
+  $("selInd").value=String(state.ind);$("selQ").value=String(state.q);
+  $("heroLab").textContent=name(state.ind)+" 구인배수";
+  $("hero").innerHTML=a.ratio===null?"—":(a.ratio/100).toFixed(2)+"<small>배</small>";
+  $("heroSub").textContent=a.ratio===null?"신규 구직자가 0명이라 구인배수를 낼 수 없습니다":"구직자 100명당 신규 구인 "+fmtN(a.ratio)+"명";
+  $("heroDelta").textContent=p?"전분기 "+fmtR(p.ratio)+", "+dU(a.ratio,p.ratio,100,2,"배"):"전분기 자료 없음";
+  $("basis").textContent="기준 분기: "+LONG[state.q];
+}
+function renderKpis(a,p){
+  var items=[["빈일자리 수",fmtN(a.vac),"명"],["빈일자리 전분기 대비",p?dPct(a.vac,p.vac):"—",""],["신규 구인인원",fmtN(a.off),"명"],["신규 구직자",fmtN(a.seek),"명"]];
+  $("kpis").innerHTML=items.map(function(it){return "<div class='kpi'><dt>"+it[0]+"</dt><dd class='num'>"+it[1]+"<span>"+it[2]+"</span></dd></div>";}).join("");
+}
+function niceStep(range,n){var raw=range/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p;}
+
+function renderBars(){
+  var q=state.q,box=$("bars"),W=Math.max(280,box.clientWidth||700),rowH=30,labW=Math.min(190,W*0.46),padR=60,top=22;
+  var rows=IND.map(function(d,k){return {k:k,name:d.name,v:agg(k,q).vac};}).sort(function(a,b){return b.v-a.v||a.k-b.k;});
+  var max=Math.max(rows[0].v,1),step=Math.max(1,niceStep(max,W<500?2:4)),axMax=Math.ceil(max/step)*step,plotW=W-labW-padR;
+  var H=top+rows.length*rowH+4,foc=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute("data-k");
+  var svg=el("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H,role:"group","aria-label":"산업별 빈일자리 수 막대 차트, "+LONG[q]});
+  for(var t=0;t<=axMax;t+=step){var x=labW+plotW*t/axMax;
+    svg.appendChild(el("line",{x1:x,x2:x,y1:top-4,y2:H,stroke:"var(--axis)"}));
+    svg.appendChild(el("text",{x:x,y:12,"text-anchor":"middle","font-size":12,fill:"var(--ink3)",class:"tick"},fmtN(t)));}
+  rows.forEach(function(r,i){
+    var y=top+i*rowH,sel=r.k===state.ind,w=plotW*r.v/axMax;
+    var g=el("g",{class:"bar-hit",tabindex:0,role:"button","data-k":r.k,"aria-pressed":sel,"aria-label":r.name+" "+fmtN(r.v)+"명"});
+    g.appendChild(el("rect",{x:0,y:y,width:W,height:rowH,fill:sel?"var(--accent-soft)":"transparent"}));
+    // 좁은 화면에서 긴 이름은 왼쪽이 잘리지 않게 폭에 맞춘다
+    var lab=el("text",{x:labW-10,y:y+rowH/2+4,"text-anchor":"end","font-size":W<500?12:13,fill:sel?"var(--accent)":"var(--ink)","font-weight":sel?700:400},r.name);
+    if(r.name.length*12>labW-12){lab.setAttribute("textLength",Math.floor(labW-12));lab.setAttribute("lengthAdjust","spacingAndGlyphs");}
+    g.appendChild(lab);
+    g.appendChild(el("rect",{x:labW,y:y+7,width:Math.max(r.v?1:0,w),height:rowH-14,fill:sel?"var(--accent)":"var(--bar)"}));
+    g.appendChild(el("text",{x:labW+w+6,y:y+rowH/2+4,"font-size":12,fill:sel?"var(--accent)":"var(--ink2)",class:"vlabel","font-weight":sel?700:400},fmtN(r.v)));
+    function pick(){state.ind=(state.ind===r.k)?-1:r.k;render();}
+    g.addEventListener("click",pick);
+    g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+    svg.appendChild(g);
+  });
+  box.innerHTML="";box.appendChild(svg);
+  if(foc!=null){var again=box.querySelector('[data-k="'+foc+'"]');if(again)again.focus();}
+  $("barCap").textContent=LONG[q]+" · "+IND.length+"개 산업 합계 "+fmtN(agg(-1,q).vac)+"명 · 막대를 누르면 산업이 선택됩니다";
+}
+
+function renderLine(){
+  var q=state.q,box=$("line"),W=Math.max(280,box.clientWidth||700),H=230,pl=44,pr=66,pt=14,pb=28,n=q+1;
+  function series(i){var s=[];for(var k=0;k<n;k++)s.push(agg(i,k).ratio);return s;}
+  var tot=series(-1),selS=state.ind<0?null:series(state.ind),mainS=selS||tot;
+  var all=tot.concat(selS||[]).filter(function(v){return v!==null;});
+  $("legend").innerHTML="<span><i style='border-color:var(--accent)'></i>"+esc(name(state.ind))+"</span>"+(selS?"<span><i style='border-color:var(--ref)'></i>전체 산업</span>":"");
+  $("lineCap").textContent=LONG[0]+" ~ "+LONG[q]+" · 단위 배 · 세로축은 0에서 시작하지 않을 수 있습니다";
+  if(!all.length){box.textContent="구인배수를 낼 수 있는 분기가 없습니다.";return;}
+  var lo=Math.max(0,Math.min.apply(null,all)-2),hi=Math.max.apply(null,all)+2,step=Math.max(5,niceStep(hi-lo,4)); // 0.01배 단위
+  lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  var pw=W-pl-pr,ph=H-pt-pb;
+  function X(i){return n===1?pl+pw/2:pl+pw*i/(n-1);}
+  function Y(v){return pt+ph*(hi-v)/(hi-lo);}
+  var svg=el("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H,role:"img","aria-label":name(state.ind)+" 분기별 구인배수 "+mainS.map(function(v,i){return LONG[i]+" "+fmtR(v);}).join(", ")});
+  for(var t=lo;t<=hi;t+=step){
+    svg.appendChild(el("line",{x1:pl,x2:W-pr,y1:Y(t),y2:Y(t),stroke:"var(--axis)"}));
+    svg.appendChild(el("text",{x:pl-8,y:Y(t)+4,"text-anchor":"end","font-size":12,fill:"var(--ink3)",class:"tick"},(t/100).toFixed(2)));}
+  var skip=n>1?Math.ceil(44/(pw/(n-1))):1;
+  for(var k=0;k<n;k++)if((n-1-k)%skip===0)svg.appendChild(el("text",{x:X(k),y:H-8,"text-anchor":"middle","font-size":12,fill:"var(--ink3)",class:"tick"},SHORT[k]));
+  function path(s){var up=true;return s.map(function(v,i){if(v===null){up=true;return "";}var c=(up?"M":"L")+X(i).toFixed(1)+" "+Y(v).toFixed(1);up=false;return c;}).join("");}
+  if(selS)svg.appendChild(el("path",{d:path(tot),fill:"none",stroke:"var(--ref)","stroke-width":1.5,"stroke-linejoin":"round"}));
+  svg.appendChild(el("path",{d:path(mainS),fill:"none",stroke:"var(--accent)","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
+  var last=mainS[n-1];
+  if(last!==null)svg.appendChild(el("text",{x:X(n-1)+8,y:Y(last)+4,"font-size":13,"font-weight":700,fill:"var(--accent)",class:"vlabel"},fmtR(last)));
+  box.innerHTML="";box.appendChild(svg);
+}
+
+function renderTable(){
+  var q=state.q,list=state.ind<0?IND.map(function(_,k){return k;}):[state.ind];
+  function tr(a,p,n1,n2,cls){
+    return "<tr"+(cls?" class='sum'":"")+"><td>"+esc(n1)+"</td><td>"+esc(n2)+"</td><td class='n'>"+fmtN(a.vac)+"</td><td class='n'>"+(p?dN(a.vac,p.vac):"—")+"</td><td class='n"+(state.ind>=0?" hl":"")+"'>"+fmtP(a.rate)+"</td><td class='n'>"+(p?dU(a.rate,p.rate,10,1,"%p"):"—")+"</td><td class='n'>"+fmtN(a.off)+"</td><td class='n'>"+(p?dN(a.off,p.off):"—")+"</td></tr>";
+  }
+  var h="";
+  list.forEach(function(i){SIZES.forEach(function(s,z){h+=tr(sizeRow(i,q,z),q>0?sizeRow(i,q-1,z):null,IND[i].name,s);});});
+  h+=tr(agg(state.ind,q),q>0?agg(state.ind,q-1):null,name(state.ind),"합계",true);
+  $("tbody").innerHTML=h;
+  $("tblCap").textContent=name(state.ind)+" · "+LONG[q]+" · "+list.length*SIZES.length+"행과 합계";
+}
+
+function render(){
+  var a=agg(state.ind,state.q),p=state.q>0?agg(state.ind,state.q-1):null;
+  renderRail(a,p);renderKpis(a,p);renderBars();renderLine();renderTable();
+}
+var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){renderBars();renderLine();},120);});
+render();
+})();
+</script>
+</body>
+</html>

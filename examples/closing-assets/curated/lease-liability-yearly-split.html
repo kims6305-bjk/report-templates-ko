@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리스료·사용권자산 간이 계산기 (K-IFRS 1116)</title>
+<style>
+:root{
+  --paper:#f6f3ec;
+  --sheet:#fbf9f4;
+  --rule:#d9d3c5;
+  --rule-strong:#b9b19f;
+  --ink:#1f2421;
+  --ink-2:#4a504c;
+  --ink-3:#5f645f;
+  --accent:#0f6b63;
+  --accent-ink:#ffffff;
+  --accent-soft:#e3eeec;
+  --accent-line:#8fbab5;
+  --bad:#a63a2b;
+  --good:#2f6b3a;
+  --head:#efeae0;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.vdata{display:inline-block;font-size:14px;font-weight:700;line-height:1.4;color:#fff;background:#8a2c1f;padding:3px 10px;border-radius:3px;white-space:nowrap}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;word-break:keep-all;-webkit-text-size-adjust:100%}
+.num,td,th.n,.kpi-val,.sens-val,input{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 56px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+header.top h1{font-size:22px;margin:0;letter-spacing:-0.01em}
+header.top h1 small{font-size:13px;font-weight:500;color:var(--ink-3);margin-left:6px}
+.stamp{font-size:12px;color:var(--ink-2);border:1px solid var(--rule-strong);padding:2px 8px;border-radius:2px;white-space:nowrap}
+.lede{margin:10px 0 0;color:var(--ink-2);font-size:14px}
+
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px;margin-top:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* input column */
+form.inputs{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:18px 18px 20px}
+.sec-title{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.04em;margin:0 0 10px;text-transform:none}
+.field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:10px 0;border-bottom:1px dashed var(--rule)}
+.field:last-of-type{border-bottom:0}
+.field label{font-size:13px;font-weight:600;color:var(--ink)}
+.field .hint{font-size:12px;color:var(--ink-3)}
+.inbox{display:flex;align-items:center;border:1px solid var(--rule-strong);border-radius:3px;background:var(--sheet)}
+.inbox:focus-within{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+.inbox input{flex:1;min-width:0;border:0;background:transparent;padding:9px 10px;font:inherit;font-size:16px;text-align:right;color:var(--ink);outline:none}
+.inbox .unit{padding:0 10px;color:var(--ink-3);font-size:13px;white-space:nowrap;border-left:1px solid var(--rule)}
+.err{color:var(--bad);font-size:12px;min-height:0}
+.err:empty{display:none}
+.timing{display:flex;gap:0;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden}
+.timing label{flex:1;text-align:center;padding:8px 6px;font-size:13px;font-weight:500;cursor:pointer;background:var(--sheet);color:var(--ink-2)}
+.timing label+label{border-left:1px solid var(--rule-strong)}
+.timing input{position:absolute;opacity:0;pointer-events:none}
+.timing input:checked+span{color:var(--accent);font-weight:700}
+.timing label:has(input:checked){background:var(--accent-soft)}
+.timing label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+.actions{display:flex;gap:8px;margin-top:16px}
+button{font:inherit;cursor:pointer;border-radius:3px;min-height:44px;padding:0 16px;font-size:14px;font-weight:600}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-primary{flex:1;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-ghost{background:transparent;color:var(--ink-2);border:1px solid var(--rule-strong)}
+.btn-ghost:hover{border-color:var(--ink-2);color:var(--ink)}
+.btn-ghost:disabled{opacity:.45;cursor:not-allowed}
+.assume{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3)}
+.assume li{margin:2px 0}
+.assume ul{margin:4px 0 0;padding-left:16px}
+
+/* results */
+.results{min-width:0}
+.empty{border:1px dashed var(--rule-strong);border-radius:4px;padding:40px 24px;color:var(--ink-3);font-size:14px;text-align:left;background:var(--sheet)}
+.empty strong{color:var(--ink)}
+.summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);border:1px solid var(--rule);background:var(--sheet);border-radius:4px}
+@media (max-width:560px){.summary{grid-template-columns:minmax(0,1fr)}}
+.kpi-main{padding:20px 22px;border-right:1px solid var(--rule)}
+@media (max-width:560px){.kpi-main{border-right:0;border-bottom:1px solid var(--rule)}}
+.kpi-label{font-size:13px;color:var(--ink-2);font-weight:600}
+.kpi-main .kpi-val{font-size:40px;font-weight:700;letter-spacing:-0.02em;color:var(--accent);line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
+.kpi-main .kpi-val .u{font-size:18px;font-weight:600;margin-left:4px;color:var(--ink-2)}
+.kpi-sub{font-size:13px;color:var(--ink-3);margin-top:6px}
+.kpi-side{display:flex;flex-direction:column}
+.kpi-row{padding:12px 18px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.kpi-row:last-child{border-bottom:0}
+.kpi-row .kpi-val{font-size:19px;font-weight:700;white-space:nowrap}
+.kpi-row .kpi-val .u{font-size:13px;font-weight:500;color:var(--ink-3);margin-left:2px}
+.kpi-row .kpi-note{flex-basis:100%;font-size:12px;color:var(--ink-3)}
+
+h2{font-size:15px;margin:28px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h2 .aside{font-size:12px;font-weight:500;color:var(--ink-3)}
+
+/* sensitivity */
+.sens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:4px;background:var(--sheet)}
+.sens > div{padding:12px 14px;border-right:1px solid var(--rule)}
+.sens > div:last-child{border-right:0}
+.sens .base{background:var(--accent-soft)}
+.sens-rate{font-size:12px;color:var(--ink-3);font-weight:600}
+.sens-val{font-size:17px;font-weight:700;overflow-wrap:anywhere;margin-top:2px}
+.sens-diff{font-size:12px;color:var(--ink-2)}
+.sens-diff.up{color:var(--bad)}
+.sens-diff.down{color:var(--good)}
+@media (max-width:560px){.sens{grid-template-columns:minmax(0,1fr)}.sens > div{border-right:0;border-bottom:1px solid var(--rule)}.sens > div:last-child{border-bottom:0}}
+.sens-note{font-size:12px;color:var(--ink-3);margin:6px 0 0}
+
+/* table */
+.tbl-wrap{position:relative;overflow-x:auto;border:1px solid var(--rule);border-radius:4px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+thead th{background:var(--head);font-weight:700;font-size:12px;color:var(--ink-2);text-align:right;border-bottom:1px solid var(--rule-strong)}
+thead th:first-child,tbody td:first-child,tfoot td:first-child{text-align:left}
+td{text-align:right}
+tbody tr:hover td{background:var(--accent-soft)}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:3px double var(--ink);background:var(--sheet)}
+td.check{color:var(--accent)}
+.tbl-tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbl-tools button{min-height:36px;font-size:13px;padding:0 12px}
+.toast{font-size:12px;color:var(--accent);min-height:18px;margin-top:6px}
+.recon{font-size:13px;margin-top:8px;color:var(--ink-2)}
+.recon b{color:var(--good)}
+.recon b.bad{color:var(--bad)}
+
+/* chart */
+.chart-box{border:1px solid var(--rule);border-radius:4px;background:var(--sheet);padding:12px 8px 6px}
+.chart-box svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);padding:0 8px 6px}
+.legend i{display:inline-block;width:12px;height:10px;margin-right:5px;vertical-align:-1px}
+.legend .lg-bar{background:var(--accent-line)}
+.legend .lg-line{height:2px;vertical-align:3px;background:var(--accent)}
+svg .bar{fill:var(--accent-line)}
+svg .bar:hover{fill:var(--accent)}
+svg .ln{fill:none;stroke:var(--accent);stroke-width:2.25;stroke-linejoin:round}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .axis{stroke:var(--rule-strong);stroke-width:1}
+svg text{font-family:var(--font);font-size:12px;fill:var(--ink-3);font-variant-numeric:tabular-nums}
+svg text.end{fill:var(--accent);font-weight:700;font-size:12px}
+
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:480px){.wrap{padding:20px 14px 40px}.kpi-main .kpi-val{font-size:32px}header.top h1{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>리스부채·사용권자산 간이 계산 <small>K-IFRS 1116</small></h1>
+    <span class="vdata">가상 데이터</span>
+  </header>
+  <p class="lede">월 리스료, 기간, 할인율로 최초 측정액을 구하고 연차별 이자비용·원금상환·감가상각을 나눕니다. 처음 들어 있는 금액은 지어낸 값이며, 처음 보이는 결과도 그 값으로 계산한 것입니다. 검토용 근사치이며 원 단위로 반올림합니다.</p>
+
+  <div class="grid">
+    <form class="inputs" id="form" novalidate>
+      <p class="sec-title">입력 · 가상 데이터</p>
+      <div class="field">
+        <label for="pay">월 리스료</label>
+        <div class="inbox"><input id="pay" inputmode="numeric" autocomplete="off" value="3,000,000"><span class="unit">원</span></div>
+        <div class="err" id="pay-err"></div>
+      </div>
+      <div class="field">
+        <label for="term">리스기간</label>
+        <div class="inbox"><input id="term" inputmode="numeric" autocomplete="off" value="60"><span class="unit">개월</span></div>
+        <div class="err" id="term-err"></div>
+      </div>
+      <div class="field">
+        <label for="rate">연 할인율 (증분차입이자율)</label>
+        <div class="inbox"><input id="rate" inputmode="decimal" autocomplete="off" value="4.5"><span class="unit">%</span></div>
+        <div class="hint">월 할인율 = 연 할인율 ÷ 12</div>
+        <div class="err" id="rate-err"></div>
+      </div>
+      <div class="field">
+        <span class="kpi-label" id="timing-lbl">지급 시점</span>
+        <div class="timing" role="radiogroup" aria-labelledby="timing-lbl">
+          <label><input type="radio" name="timing" value="end" checked><span>매월 말 (후급)</span></label>
+          <label><input type="radio" name="timing" value="begin"><span>매월 초 (선급)</span></label>
+        </div>
+        <div class="hint">매월 초를 고르면 첫 달 리스료는 개시일에 낸 것으로 보아 리스부채에서 빼고 사용권자산에 더합니다</div>
+      </div>
+      <div class="field">
+        <label for="prepaid">개시일 전 선급 리스료</label>
+        <div class="inbox"><input id="prepaid" inputmode="numeric" autocomplete="off" value="0"><span class="unit">원</span></div>
+        <div class="hint">개시일 전에 이미 낸 금액. 사용권자산에만 더합니다. 없으면 0</div>
+        <div class="err" id="prepaid-err"></div>
+      </div>
+      <div class="field">
+        <label for="rvg">잔존가치 보증 예상 지급액</label>
+        <div class="inbox"><input id="rvg" inputmode="numeric" autocomplete="off" value="0"><span class="unit">원</span></div>
+        <div class="hint">보증금액 전액이 아니라 만기에 지급할 것으로 예상하는 금액. 없으면 0. 예상액이 바뀐 뒤의 재측정은 계산하지 않습니다</div>
+        <div class="err" id="rvg-err"></div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary" id="calc">계산</button>
+        <button type="button" class="btn-ghost" id="reset">기본값</button>
+      </div>
+      <div class="assume">
+        가정
+        <ul>
+          <li>사용권자산은 리스기간 동안 정액 상각, 잔존가치 0</li>
+          <li>계산 순서: 월별 잔액은 반올림하지 않고, 연말 잔액만 원 단위로 반올림한 뒤 이자를 차이로 구해 합계를 맞춤</li>
+          <li>연차는 개시월부터 12개월 단위</li>
+          <li>받은 리스 인센티브 차감, 리스개설직접원가, 복구원가 추정치는 사용권자산에 반영하지 않음</li>
+        </ul>
+      </div>
+    </form>
+
+    <section class="results" aria-live="polite">
+      <div class="empty" id="empty">입력을 고친 뒤 <strong>계산</strong> 버튼을 누르면 요약, 민감도, 연차별 표와 차트가 여기에 채워집니다.</div>
+      <div id="out" hidden>
+        <div class="summary">
+          <div class="kpi-main">
+            <div class="kpi-label">최초 리스부채 (현재가치)</div>
+            <div class="kpi-val" id="k-liab"></div>
+            <div class="kpi-sub" id="k-liab-sub"></div>
+          </div>
+          <div class="kpi-side">
+            <div class="kpi-row"><span class="kpi-label">사용권자산 최초 금액</span><span class="kpi-val" id="k-rou"></span><span class="kpi-note" id="k-rou-note"></span><span class="kpi-note">받은 리스 인센티브, 리스개설직접원가, 복구원가 추정치는 미반영. 있으면 이 금액과 달라집니다.</span></div>
+            <div class="kpi-row"><span class="kpi-label">총비용 (이자+감가상각)</span><span class="kpi-val" id="k-cost"></span><span class="kpi-note" id="k-cost-note"></span></div>
+          </div>
+        </div>
+
+        <h2>할인율 민감도 <span class="aside">±1%p, 나머지 조건 동일</span></h2>
+        <div class="sens" id="sens"></div>
+        <p class="sens-note">할인율은 0% 아래로 내리지 않습니다. 0%보다 낮아지는 칸은 0%로 계산하고 그 할인율을 적었습니다.</p>
+
+        <h2>연차별 배분표
+          <span class="tbl-tools">
+            <button type="button" class="btn-ghost" id="copy">CSV 복사</button>
+            <button type="button" class="btn-ghost" id="dl">CSV 다운로드</button>
+          </span>
+        </h2>
+        <div class="tbl-wrap">
+          <table id="tbl">
+            <thead><tr id="thead"></tr></thead>
+            <tbody id="tbody"></tbody>
+            <tfoot id="tfoot"></tfoot>
+          </table>
+        </div>
+        <div class="recon" id="recon"></div>
+        <div class="toast" id="toast" role="status"></div>
+
+        <h2>리스부채 잔액과 누적 원금상환 <span class="aside">단위: 백만원</span></h2>
+        <div class="chart-box" id="chart-box">
+          <div class="legend"><span><i class="lg-bar"></i>연말 리스부채 잔액</span><span><i class="lg-line"></i>누적 원금상환</span></div>
+          <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="연차별 리스부채 잔액 막대와 누적 원금상환 선"></svg>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>K-IFRS 1116 리스부채 측정(문단 26, 개시일에 지급되지 않은 리스료의 현재가치)과 사용권자산 원가 구성, 잔존가치보증 예상 지급액의 부채 포함: 2026-12-24 기준, 신고 전 원문 확인. 세 규칙과 문단 번호는 실무해설 등 2차 자료와만 맞춰 보았고 기준서 원문으로 확인하지 못한 가정입니다. 가상 데이터로 만든 검토용 도구입니다. 외부 서버로 전송하는 값은 없습니다. 실제 회계처리는 계약 조건(연장·종료 선택권, 변동리스료 등)을 따로 검토해야 합니다.</footer>
+</div>
+
+<script>
+/* ===== pure calculation (testable) ===== */
+var LeaseCalc = (function(){
+  // 개시일에 지급되지 않은 리스료만 할인한다. 매월 초 지급이면 첫 달 리스료는 개시일에 냈으므로 뺀다.
+  function presentValue(pay, n, annualPct, rvg, timing){
+    var i = annualPct / 100 / 12;
+    var cnt = timing === 'begin' ? n - 1 : n;
+    var annuity, rvPv;
+    if (i === 0){ annuity = pay * cnt; rvPv = rvg; }
+    else {
+      annuity = pay * (1 - Math.pow(1 + i, -cnt)) / i;
+      rvPv = rvg * Math.pow(1 + i, -n);
+    }
+    return annuity + rvPv;
+  }
+  // monthly schedule -> yearly rows (rounded to won, principal sums exactly to rounded liability)
+  function schedule(inp){
+    var pay = inp.pay, n = inp.term, rvg = inp.rvg || 0, prepaid = inp.prepaid || 0, timing = inp.timing || 'end';
+    var i = inp.rate / 100 / 12;
+    var liab = presentValue(pay, n, inp.rate, rvg, timing);
+    var liabR = Math.round(liab);
+    var first = timing === 'begin' ? pay : 0;   // 개시일에 낸 첫 달 리스료
+    var rou = liabR + prepaid + first;
+    var rouR = rou;
+    var bal = liab;
+    var years = Math.ceil(n / 12);
+    var rows = [];
+    var prevBalR = liabR, prevBookR = rouR;
+    var m = 0;
+    for (var y = 1; y <= years; y++){
+      var paySum = 0;
+      var monthsInYear = 0;
+      for (var k = 0; k < 12 && m < n; k++, m++){
+        var p = pay + (m === n - 1 ? rvg : 0);
+        if (timing === 'begin'){
+          // 첫 달분은 개시일에 냈고 부채에 없다. 둘째 달부터 월초에 갚고 남은 잔액에 이자가 붙는다
+          if (m === 0) p -= pay; else bal -= pay;
+          bal += bal * i;
+          if (m === n - 1) bal -= rvg;
+        } else {
+          bal += bal * i;
+          bal -= p;
+        }
+        paySum += p;
+        monthsInYear++;
+      }
+      var balR = (m === n) ? 0 : Math.round(bal);
+      var principal = prevBalR - balR;
+      var payR = Math.round(paySum);
+      var interest = payR - principal;
+      var bookR = (m === n) ? 0 : Math.round(rou * (n - m) / n);
+      var dep = prevBookR - bookR;
+      rows.push({year:y, months:monthsInYear, payment:payR, interest:interest, principal:principal, endLiability:balR, depreciation:dep, endRou:bookR, expense:interest + dep});
+      prevBalR = balR; prevBookR = bookR;
+    }
+    var tot = rows.reduce(function(a,r){ a.payment+=r.payment; a.interest+=r.interest; a.principal+=r.principal; a.depreciation+=r.depreciation; a.expense+=r.expense; return a; }, {payment:0,interest:0,principal:0,depreciation:0,expense:0});
+    return {liability:liabR, rou:rouR, first:first, rows:rows, totals:tot, monthlyRate:i};
+  }
+  var COLS = [
+    ['year','연차'],['months','개월'],['payment','리스부채 지급액'],['interest','이자비용'],['principal','원금상환'],
+    ['endLiability','연말 리스부채'],['depreciation','감가상각비'],['endRou','연말 사용권자산'],['expense','비용 합계']
+  ];
+  function toCsv(res){
+    var lines = [COLS.map(function(c){return c[1];}).join(',')];
+    res.rows.forEach(function(r){ lines.push(COLS.map(function(c){ return c[0]==='year' ? r.year + '차년도' : String(r[c[0]]); }).join(',')); });
+    var t = res.totals;
+    lines.push(['합계','',t.payment,t.interest,t.principal,'',t.depreciation,'',t.expense].join(','));
+    return lines.join('\r\n');
+  }
+  return {presentValue:presentValue, schedule:schedule, toCsv:toCsv, COLS:COLS};
+})();
+if (typeof module !== 'undefined') module.exports = LeaseCalc;
+/* ===== end pure calculation ===== */
+
+if (typeof document !== 'undefined') (function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var DEF = {pay:'3,000,000', term:'60', rate:'4.5', prepaid:'0', rvg:'0'};
+  var last = null;
+  var fmt = function(v){ return Math.round(v).toLocaleString('ko-KR'); };
+  var won = function(v){ return fmt(v) + '<span class="u">원</span>'; };
+  // 전체가 숫자일 때만 읽는다. 일부만 읽거나 빈칸을 0으로 보지 않는다
+  function parseNum(id, dec){
+    var s = $(id).value.trim().replace(/[−–]/g,'-');
+    if (s === '') return {e:'빈칸입니다. 값을 적으세요.'};
+    if (dec ? !/^[+-]?\d+(\.\d+)?$/.test(s) : !/^[+-]?\d[\d,]*(\.\d+)?$/.test(s)) return {e:'숫자만 적으세요. "1만2천" 같은 글자는 읽지 않습니다.'};
+    var d = (s.split('.')[1] || '').length;
+    if (d > dec) return {e: dec ? '소수 ' + dec + '자리까지 적으세요.' : '소수점 없이 적으세요.'};
+    return {v:Number(s.replace(/,/g,''))};
+  }
+
+  ['pay','prepaid','rvg'].forEach(function(id){
+    var el = $(id);
+    el.addEventListener('input', function(){
+      // 숫자와 콤마뿐일 때만 콤마를 다시 찍는다. 다른 글자는 지우지 않고 오류로 알린다
+      if (/^\d[\d,]*$/.test(el.value) && el.value.replace(/,/g,'').length <= 15) el.value = Number(el.value.replace(/,/g,'')).toLocaleString('ko-KR');
+    });
+  });
+
+  function readInputs(){
+    var ok = true;
+    var v = {timing:document.querySelector('input[name=timing]:checked').value}, MAX = 1e12;
+    function chk(id, dec, cond, msg){
+      var p = parseNum(id, dec), e = p.e || (cond(p.v) ? '' : msg);
+      $(id+'-err').textContent = e; $(id).setAttribute('aria-invalid', e ? 'true' : 'false');
+      if (e) ok = false; else v[id] = p.v;
+    }
+    chk('pay', 0, function(x){ return x > 0 && x <= MAX; }, '0보다 크고 1조 원 이하인 금액을 입력하세요.');
+    chk('term', 0, function(x){ return x >= 1 && x <= 600; }, '1~600개월 사이 정수를 입력하세요.');
+    chk('rate', 4, function(x){ return x >= 0 && x <= 30; }, '0~30% 범위로 입력하세요.');
+    chk('prepaid', 0, function(x){ return x >= 0 && x <= MAX; }, '0 이상 1조 원 이하 금액을 입력하세요.');
+    chk('rvg', 0, function(x){ return x >= 0 && x <= MAX; }, '0 이상 1조 원 이하 금액을 입력하세요.');
+    return ok ? v : null;
+  }
+
+  function hide(msg){ last = null; $('out').hidden = true; $('empty').hidden = false; $('empty').textContent = msg; }
+  function render(v){
+    var res = LeaseCalc.schedule(v);
+    last = res;
+    $('empty').hidden = true; $('out').hidden = false;
+    var undisc = res.totals.payment;
+    $('k-liab').innerHTML = won(res.liability);
+    $('k-liab-sub').innerHTML = '할인 전 지급총액' + (res.first ? '(개시일 지급분 제외)' : '') + ' <span class="nw">' + fmt(undisc) + '원</span> · 할인효과 <span class="nw">' + fmt(undisc - res.liability) + '원</span>';
+    $('k-rou').innerHTML = won(res.rou);
+    $('k-rou-note').innerHTML = (v.prepaid > 0 || res.first) ? '리스부채' + (res.first ? ' + 개시일에 낸 첫 달 리스료 <span class="nw">' + fmt(res.first) + '원</span>' : '') + (v.prepaid > 0 ? ' + 선급 리스료 <span class="nw">' + fmt(v.prepaid) + '원</span>' : '') : '리스부채와 같음 (선급 리스료 없음)';
+    $('k-cost').innerHTML = won(res.totals.expense);
+    $('k-cost-note').innerHTML = '이자 <span class="nw">' + fmt(res.totals.interest) + '원</span> + 감가상각 <span class="nw">' + fmt(res.totals.depreciation) + '원</span>';
+
+    // sensitivity
+    var rates = [Math.max(0, v.rate - 1), v.rate, v.rate + 1];
+    var html = rates.map(function(r, idx){
+      if (idx === 0 && v.rate === 0) return '<div><div class="sens-rate">0% 아래</div><div class="sens-val">해당 없음</div><div class="sens-diff">할인율을 더 내릴 수 없음</div></div>';
+      var pv = Math.round(LeaseCalc.presentValue(v.pay, v.term, r, v.rvg, v.timing));
+      var d = pv - res.liability;
+      var cls = idx === 1 ? 'base' : '';
+      var diff = idx === 1 ? '<div class="sens-diff">기준</div>'
+        : '<div class="sens-diff ' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '±') + fmt(Math.abs(d)) + '원' + (res.liability > 0 ? ' (' + (d > 0 ? '+' : d < 0 ? '−' : '') + (Math.abs(d) / res.liability * 100).toFixed(2) + '%)' : '') + '</div>';
+      return '<div class="' + cls + '"><div class="sens-rate nw">연 ' + Number(r.toFixed(4)) + '%' + (idx===1?' (입력값)':'') + '</div><div class="sens-val">' + fmt(pv) + '원</div>' + diff + '</div>';
+    }).join('');
+    $('sens').innerHTML = html;
+
+    // table
+    $('thead').innerHTML = LeaseCalc.COLS.map(function(c){ return '<th scope="col">' + c[1] + '</th>'; }).join('');
+    $('tbody').innerHTML = res.rows.map(function(r){
+      return '<tr>' + LeaseCalc.COLS.map(function(c){ return '<td>' + (c[0]==='year' ? r.year + '차년도' : c[0]==='months' ? r.months : fmt(r[c[0]])) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    var t = res.totals;
+    $('tfoot').innerHTML = '<tr><td>합계</td><td></td><td>' + fmt(t.payment) + '</td><td>' + fmt(t.interest) + '</td><td class="check">' + fmt(t.principal) + '</td><td></td><td>' + fmt(t.depreciation) + '</td><td></td><td>' + fmt(t.expense) + '</td></tr>';
+    var match = t.principal === res.liability;
+    $('recon').innerHTML = '대사: 원금상환 합계 <span class="nw">' + fmt(t.principal) + '원</span> − 최초 리스부채 <span class="nw">' + fmt(res.liability) + '원</span> = <b class="' + (match?'':'bad') + ' nw">' + fmt(t.principal - res.liability) + '원' + (match ? ' (일치)' : ' (불일치)') + '</b>';
+    $('toast').textContent = '';
+    $('chart-box').hidden = !(res.liability > 0);
+    if (res.liability > 0) drawChart(res);
+  }
+
+  function niceStep(max){
+    var raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    var s = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+    return s * mag;
+  }
+  function drawChart(res){
+    var svg = $('chart'), W = Math.max(280, Math.round(svg.clientWidth || 720)), H = 280, L = 52, R = 96, T = 16, B = 34;
+    var pts = [{label:'개시', bal:res.liability, cum:0}];
+    var cum = 0;
+    res.rows.forEach(function(r){ cum += r.principal; pts.push({label:r.year + '년차', bal:r.endLiability, cum:cum}); });
+    var unit = 1e6;
+    var maxV = res.liability / unit;
+    var step = niceStep(maxV), top = Math.ceil(maxV / step) * step || 1;
+    var pw = W - L - R, ph = H - T - B;
+    var y = function(v){ return T + ph - (v / unit) / top * ph; };
+    var bw = pw / pts.length;
+    var x = function(i){ return L + bw * i + bw / 2; };
+    var out = '';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);   // 폭을 재서 그려 좁은 화면에서도 글자가 줄지 않는다
+    for (var g = 0; g <= top + 1e-9; g += step){
+      var gy = T + ph - g / top * ph;
+      out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '"/>';
+      out += '<text x="' + (L - 8) + '" y="' + (gy + 4) + '" text-anchor="end">' + (+g.toFixed(2)).toLocaleString('ko-KR') + '</text>';
+    }
+    var labelEvery = Math.max(1, Math.ceil(46 / bw));
+    pts.forEach(function(p, i){
+      var h = T + ph - y(p.bal);
+      var w = Math.max(4, bw * 0.56);
+      out += '<rect class="bar" x="' + (x(i) - w/2) + '" y="' + y(p.bal) + '" width="' + w + '" height="' + Math.max(0, h) + '"><title>' + p.label + ' 잔액 ' + fmt(p.bal) + '원</title></rect>';
+      if (i === pts.length - 1 || (i % labelEvery === 0 && pts.length - 1 - i >= labelEvery)) out += '<text x="' + x(i) + '" y="' + (H - 12) + '" text-anchor="middle">' + p.label + '</text>';
+    });
+    out += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '"/>';
+    var d = pts.map(function(p, i){ return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.cum).toFixed(1); }).join(' ');
+    out += '<path class="ln" d="' + d + '"/>';
+    var lp = pts[pts.length - 1];
+    out += '<text class="end" x="' + (x(pts.length - 1) + 10) + '" y="' + (y(lp.cum) + 4) + '">' + (lp.cum / unit).toFixed(1) + '</text>';
+    out += '<text x="' + (x(pts.length - 1) + 10) + '" y="' + (y(lp.cum) + 19) + '">= 최초 부채</text>';
+    svg.innerHTML = out;
+  }
+
+  function flash(msg){ $('toast').textContent = msg; }
+  $('form').addEventListener('submit', function(e){ e.preventDefault(); var v = readInputs(); if (v) render(v); else hide('표시된 칸을 고친 뒤 계산을 누르세요. 잘못된 값으로는 결과를 내지 않습니다.'); });
+  function changed(){ if (last) hide('입력이 바뀌었습니다. 계산을 누르면 새 결과가 나옵니다.'); }
+  $('form').addEventListener('input', changed);
+  $('form').addEventListener('change', changed);
+  window.addEventListener('resize', function(){ if (last && last.liability > 0) drawChart(last); });
+  $('reset').addEventListener('click', function(){
+    Object.keys(DEF).forEach(function(k){ $(k).value = DEF[k]; $(k+'-err').textContent=''; $(k).setAttribute('aria-invalid','false'); });
+    document.querySelector('input[name=timing][value=end]').checked = true;
+    render(readInputs());
+  });
+  $('copy').addEventListener('click', function(){
+    if (!last) return;
+    var csv = LeaseCalc.toCsv(last);
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(csv).then(function(){ flash('CSV ' + (last.rows.length + 2) + '줄을 클립보드에 복사했습니다.'); }, function(){ flash('복사 권한이 없어 실패했습니다. 다운로드를 이용하세요.'); });
+    } else flash('이 브라우저는 클립보드 복사를 지원하지 않습니다. 다운로드를 이용하세요.');
+  });
+  $('dl').addEventListener('click', function(){
+    if (!last) return;
+    var blob = new Blob(['\ufeff' + LeaseCalc.toCsv(last)], {type:'text/csv;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'lease_schedule_k-ifrs1116.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    flash('lease_schedule_k-ifrs1116.csv 파일을 저장했습니다.');
+  });
+  render(readInputs());   // 첫 화면부터 샘플 결과를 보여 준다
+})();
+</script>
+</body>
+</html>

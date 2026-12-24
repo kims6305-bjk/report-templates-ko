@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부실채권 회수 시나리오·현재가치 계산기</title>
+<style>
+:root{
+  --bg:#fafaf9; --ink:#111; --ink2:#5f6368; --line:#dedcd8; --mute:#c9c6c0;
+  --acc:#0f766e; --acc-soft:#e1f0ee; --bad:#b42318;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line)}
+.bar-top h1{margin:0;font-size:16px;font-weight:700}
+.bar-top span{font-size:12px;color:var(--ink2)}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:0}
+.inputs{padding:20px 24px;border-right:1px solid var(--line)}
+.inputs h2,.out h2{font-size:12px;letter-spacing:.04em;color:var(--ink2);font-weight:600;margin:0 0 10px}
+.field{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+.field label{font-size:13px}
+input,button{font:inherit;color:inherit}
+.field input{width:150px;text-align:right;border:1px solid var(--line);background:#fff;padding:6px 8px;min-height:34px}
+.field input.sm{width:90px}
+input[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:12px;text-align:right;margin:-4px 0 6px}
+.err:empty{display:none}
+button{border:1px solid var(--ink);background:#fff;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{background:#f0efed}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sc{border-top:1px solid var(--line);padding:12px 0 6px;margin-top:10px}
+.sc-h{display:flex;justify-content:space-between;align-items:baseline}
+.sc-h input{border:0;border-bottom:1px dashed var(--mute);background:transparent;font-weight:700;font-size:14px;padding:2px 0;width:150px}
+.rank{font-size:12px;color:var(--ink2);white-space:nowrap}
+.rank.first{color:var(--acc);font-weight:700}
+.out{padding:20px 28px 40px;min-width:0}
+.hero{display:flex;gap:36px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
+.hero .lbl{font-size:13px;color:var(--ink2)}
+.hero .v{font-size:58px;font-weight:300;letter-spacing:-.02em;line-height:1.05}
+.hero .v b{font-weight:700}
+.hero .v small{font-size:20px;margin-left:4px}
+.hero .aside{font-size:13px;color:var(--ink2);max-width:40ch}
+.hero .aside b{color:var(--ink)}
+.chart{width:100%;max-width:760px}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin:6px 0 24px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.scroll{position:relative;overflow-x:auto}
+table{border-collapse:collapse;min-width:560px}
+th,td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:12px;color:var(--ink2);font-weight:600;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr.base td{background:var(--acc-soft)}
+td.best{font-weight:700;color:var(--acc)}
+.cap{font-size:12px;color:var(--ink2);margin:6px 0 0}
+.note{font-size:12px;color:var(--ink2);margin-top:28px;max-width:72ch}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}.inputs{padding:20px 16px}.inputs{border-right:0;border-bottom:1px solid var(--line)}.out{padding:20px 16px}.hero .v{font-size:44px}.hero .v.long{font-size:30px}}
+.vd{margin:0;padding:8px 16px;background:#FFE9A8;color:#3A2A00;font-size:14px;line-height:1.5;text-align:center;border-bottom:1px solid #C79A1E}.vd b{margin-right:6px}
+</style>
+</head>
+<body>
+<p class="vd"><b>가상 데이터</b> 채권 잔액, 회수율, 시점, 비용률은 지어낸 값입니다. 검토 중인 채권의 조건으로 바꿔 쓰세요.</p>
+<div class="bar-top"><h1>부실채권 회수 시나리오 · 현재가치</h1><span>가상 샘플 채권 · 실제 거래처·금액 아님</span></div>
+<div class="layout">
+<section class="inputs">
+  <h2>채권과 할인율</h2>
+  <div class="field"><label for="face">채권 잔액(원)</label><input type="text" inputmode="numeric" autocomplete="off" id="face" aria-describedby="eface"></div><div class="err" id="eface"></div>
+  <div class="field"><label for="rate">연 할인율(%)</label><input type="text" inputmode="decimal" autocomplete="off" id="rate" aria-describedby="erate"></div><div class="err" id="erate"></div>
+  <div id="scs"></div>
+  <div style="margin-top:14px"><button type="button" id="reset">샘플로 초기화</button></div>
+</section>
+<section class="out">
+  <div class="hero">
+    <div>
+      <div class="lbl" id="bestLbl">최고 현재가치</div>
+      <div class="v num" id="bestV">0<small>원</small></div>
+    </div>
+    <div class="aside" id="aside" role="status"></div>
+  </div>
+  <h2>시나리오별 명목 순회수액과 현재가치</h2>
+  <div class="chart" id="chart"></div>
+  <div class="legend"><span><i style="background:var(--mute)"></i>명목 순회수액</span><span><i style="background:var(--acc)"></i>현재가치</span></div>
+  <h2>할인율 민감도 <span id="unit"></span></h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="할인율 민감도 표"><table id="sens"></table></div>
+  <p class="cap">음영 행이 현재 입력한 할인율입니다. 각 행에서 가장 큰 값을 굵게 표시했고, 같은 값이면 함께 표시합니다.</p>
+  <p class="note">현재가치 = 채권 잔액 × 회수율 × (1 − 회수비용률) ÷ (1 + 연 할인율)<sup style="font-size:12px">개월/12</sup>. 회수는 해당 시점에 한 번에 들어온다고 가정합니다. 회수율은 사용자가 정한 추정치이고 확률이나 회수 가능성을 이 화면이 평가하지 않습니다. 결과는 참고용이며 실제 협상·손상 판단 전 원본 자료와 내부 기준을 확인하세요. 입력값은 저장되지 않습니다.</p>
+</section>
+</div>
+<script>
+(function(){
+'use strict';
+// 가상 샘플. face 채권 잔액(원), rate 연 할인율(%), scs 시나리오: rec 회수율(%), mon 회수 시점(개월 후), cost 회수비용률(%)
+var SAMPLE={face:500000000,rate:8,scs:[
+  {name:'A 일시 합의',rec:42,mon:3,cost:2},
+  {name:'B 분할 상환안',rec:58,mon:18,cost:4},
+  {name:'C 담보 경매',rec:71,mon:30,cost:9}
+]};
+// 칸별 최소, 최대, 소수 자리
+var LIM={face:[1,1e13,0],rate:[0,50,2],rec:[0,100,2],mon:[0,240,0],cost:[0,100,2]};
+// 숫자, 올바른 천 단위 쉼표, 소수점만 받는다. '1만2천'이나 '1,5'를 부분만 읽지 않는다.
+function readNum(s,min,max,dec){
+  var t=String(s).trim().replace(/\u2212/g,'-');
+  if(t==='')return{e:'값을 넣으세요'};
+  if(/^-[\d.,]+$/.test(t))return{e:'음수는 넣을 수 없습니다'};
+  if(!/^(\d+|[1-9]\d{0,2}(,\d{3})+)(\.\d+)?$/.test(t))return{e:'숫자만 넣으세요 (예: 1,200)'};
+  t=t.replace(/,/g,'');
+  if((t.split('.')[1]||'').length>dec)return{e:dec?'소수 '+dec+'자리까지만 됩니다':'정수로 넣으세요'};
+  var v=+t;
+  if(v<min||v>max)return{e:min.toLocaleString('ko-KR')+'~'+max.toLocaleString('ko-KR')+' 범위로 넣으세요'};
+  return{v:v};
+}
+var $=function(id){return document.getElementById(id)},raw,last=null,lastW=0;
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function net(face,s){return face*s.rec/100*(1-s.cost/100)}
+function pv(face,s,r){return net(face,s)/Math.pow(1+r/100,s.mon/12)}
+function won(n){return Math.round(n).toLocaleString('ko-KR')}
+function mil(n){return (n/1e6).toLocaleString('ko-KR',{maximumFractionDigits:1,minimumFractionDigits:1})}
+function cut(s,n){return s.length>n?s.slice(0,Math.max(1,n-1))+'…':s}
+function reset(){
+  $('face').value=won(SAMPLE.face);$('rate').value=String(SAMPLE.rate);
+  raw=SAMPLE.scs.map(function(s){return {name:s.name,rec:String(s.rec),mon:String(s.mon),cost:String(s.cost)}});
+  renderInputs();render();
+}
+function renderInputs(){
+  var f=function(i,k,label,mode){var id=k+i;return '<div class="field"><label for="'+id+'">'+label+'</label><input class="sm" type="text" inputmode="'+mode+'" autocomplete="off" id="'+id+'" data-i="'+i+'" data-k="'+k+'" aria-describedby="e'+id+'" value="'+esc(raw[i][k])+'"></div><div class="err" id="e'+id+'"></div>'};
+  $('scs').innerHTML=raw.map(function(s,i){
+    return '<div class="sc"><div class="sc-h"><input aria-label="시나리오 '+(i+1)+' 이름" id="name'+i+'" maxlength="20" autocomplete="off" data-i="'+i+'" data-k="name" value="'+esc(s.name)+'"><span class="rank" id="rank'+i+'"></span></div>'+
+    f(i,'rec','회수율(%)','decimal')+f(i,'mon','회수 시점(개월 후)','numeric')+f(i,'cost','회수비용률(%)','decimal')+'</div>';
+  }).join('');
+}
+function take(id,s,k){var p=readNum(s,LIM[k][0],LIM[k][1],LIM[k][2]);$(id).setAttribute('aria-invalid',p.e?'true':'false');$('e'+id).textContent=p.e||'';return p}
+function join(a){return a.map(function(o){return o.name}).join(', ')}
+function render(){
+  var bad=0,g=function(id,s,k){var p=take(id,s,k);if(p.e)bad++;return p.v};
+  var face=g('face',$('face').value,'face'),r=g('rate',$('rate').value,'rate');
+  var scs=raw.map(function(s,i){return {i:i,name:s.name.trim()||'시나리오 '+(i+1),rec:g('rec'+i,s.rec,'rec'),mon:g('mon'+i,s.mon,'mon'),cost:g('cost'+i,s.cost,'cost')}});
+  last=null;
+  if(bad){
+    raw.forEach(function(_,i){$('rank'+i).textContent='—';$('rank'+i).className='rank'});
+    $('bestLbl').textContent='최고 현재가치';$('bestV').textContent='—';$('bestV').className='v num';
+    $('aside').textContent='입력 '+bad+'칸을 고치면 다시 계산합니다.';$('chart').innerHTML='';$('sens').innerHTML='';$('unit').textContent='';return;
+  }
+  // 순위와 동률은 화면에 보이는 원 단위 값으로 정한다
+  var res=scs.map(function(s){return {i:s.i,name:s.name,net:Math.round(net(face,s)),pv:Math.round(pv(face,s,r))}});
+  var mxNet=Math.max.apply(null,res.map(function(o){return o.net})),big=mxNet>=1e7,U=big?'백만원':'원',show=big?mil:won;
+  res.forEach(function(o){
+    var k=1+res.filter(function(x){return x.pv>o.pv}).length,tie=res.filter(function(x){return x.pv===o.pv}).length>1;
+    $('rank'+o.i).textContent=(tie?'공동 ':'')+k+'위 · '+show(o.pv)+U;$('rank'+o.i).className='rank'+(k===1?' first':'')});
+  var top=Math.max.apply(null,res.map(function(o){return o.pv})),win=res.filter(function(o){return o.pv===top}),rest=res.filter(function(o){return o.pv<top}).sort(function(a,b){return b.pv-a.pv});
+  var nom=res.filter(function(o){return o.net===mxNet}),t=won(top);
+  $('bestLbl').textContent='최고 현재가치 · '+join(win)+(win.length>1?' (동률)':'');
+  $('bestV').innerHTML='<b>'+t+'</b><small>원</small>';$('bestV').className='v num'+(t.length>13?' long':'');
+  $('aside').innerHTML=mxNet===0?'모든 시나리오의 순회수액이 0원입니다.':'채권 잔액 대비 <b class="num">'+(top/face*100).toFixed(1)+'%</b>. '+
+    (win.length>1?win.length+'개 시나리오의 현재가치가 같습니다. ':'')+
+    (rest.length?'다음 순위 '+esc(rest[0].name)+'보다 <b class="num" id="gap">'+won(top-rest[0].pv)+'원</b> 많습니다. ':'')+
+    '명목 순회수액이 가장 큰 쪽은 '+esc(join(nom))+'입니다.';
+  last={res:res,mx:mxNet,big:big,show:show,U:U};chart();
+  $('unit').textContent='(현재가치, '+U+')';
+  var rates=[-6,-4,-2,0,2,4,6].map(function(d){return Math.round((r+d)*100)/100}).filter(function(x){return x>=LIM.rate[0]&&x<=LIM.rate[1]});
+  $('sens').innerHTML='<thead><tr><th scope="col">할인율</th>'+scs.map(function(s){return '<th scope="col">'+esc(s.name)+'</th>'}).join('')+'<th scope="col">1위</th></tr></thead><tbody>'+rates.map(function(x){
+    var v=scs.map(function(s){return Math.round(pv(face,s,x))}),m=Math.max.apply(null,v);
+    return '<tr class="'+(x===r?'base':'')+'"><td class="num">'+x.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:2})+'%</td>'+v.map(function(y){return '<td class="num'+(y===m?' best':'')+'">'+show(y)+'</td>'}).join('')+'<td>'+esc(join(scs.filter(function(_,j){return v[j]===m})))+'</td></tr>'}).join('')+'</tbody>';
+}
+function step(v){var p=Math.pow(10,Math.floor(Math.log10(v)+1e-9)),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
+function chart(){
+  var el=$('chart');if(!last)return;
+  if(last.mx===0){el.innerHTML='<p class="cap">그릴 회수액이 없습니다.</p>';return}
+  // 상자 폭에 맞춰 다시 그려 글자가 줄어들지 않게 한다
+  var W=lastW=Math.max(280,Math.min(760,Math.floor(el.clientWidth||720))),H=260,L=W<480?52:64,R=8,T=30,B=36;
+  var div=last.big?1e6:1,st=Math.max(last.big?0:1,step(last.mx*1.05/4)),n=Math.ceil(last.mx*1.05/st),mx=st*n,sc=(H-T-B)/mx,dec=last.big?Math.max(0,-Math.floor(Math.log10(st/div)+1e-9)):0;
+  var h='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'" role="img" aria-label="시나리오별 명목 순회수액과 현재가치 막대 그래프. '+last.res.map(function(o){return esc(o.name)+' 명목 '+last.show(o.net)+', 현재가치 '+last.show(o.pv)+last.U}).join('; ')+'">';
+  for(var k=0;k<=n;k++){var y=H-B-st*k*sc;
+    h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+(k?'#e7e5e1':'#111')+'"/><text class="tick" x="'+(L-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="12" fill="#5f6368">'+(st*k/div).toLocaleString('ko-KR',{minimumFractionDigits:dec,maximumFractionDigits:dec})+'</text>'}
+  h+='<text x="0" y="12" font-size="12" fill="#5f6368">'+last.U+'</text>';
+  var gw=(W-L-R)/last.res.length,bw=Math.min(54,gw*0.28);
+  last.res.forEach(function(o,i){
+    var cx=L+gw*i+gw/2,b=H-B,a=o.net*sc,c=o.pv*sc;
+    h+='<rect class="net" x="'+(cx-bw-3).toFixed(1)+'" y="'+(b-a).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+a.toFixed(1)+'" fill="#c9c6c0"/><rect class="pv" x="'+(cx+3).toFixed(1)+'" y="'+(b-c).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+c.toFixed(1)+'" fill="#0f766e"/>'+
+    '<text x="'+(cx+3+bw/2).toFixed(1)+'" y="'+(b-c-6).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#111" stroke="#fafaf9" stroke-width="3" paint-order="stroke">'+last.show(o.pv)+'</text>'+
+    '<text x="'+cx.toFixed(1)+'" y="'+(b+20)+'" text-anchor="middle" font-size="12" fill="#111">'+esc(cut(o.name,Math.floor(gw/12)))+'</text>'});
+  el.innerHTML=h+'</svg>';
+}
+$('scs').addEventListener('input',function(e){var i=e.target.getAttribute('data-i');if(i===null)return;raw[+i][e.target.getAttribute('data-k')]=e.target.value;render()});
+$('face').addEventListener('input',render);$('rate').addEventListener('input',render);
+$('face').addEventListener('blur',function(){var p=readNum($('face').value,1,1e13,0);if(!p.e)$('face').value=won(p.v)});
+$('reset').addEventListener('click',reset);
+reset();
+if(window.ResizeObserver)new ResizeObserver(function(){if(Math.abs($('chart').clientWidth-lastW)>1)chart()}).observe($('chart'));
+})();
+</script>
+</body>
+</html>

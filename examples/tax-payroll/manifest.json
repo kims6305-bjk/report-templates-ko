@@ -766,7 +766,7 @@
    {
     "name": "월 가산 적용 기준",
     "value": "고지서별·세목별 세액 150만원 이상",
-    "basis": "의뢰인 대조 결과 메모(조문 번호 없음)",
+    "basis": "제작자 대조 결과 메모(조문 번호 없음)",
     "verdict": "맞음",
     "checked_at": "2026-12-24",
     "source_url": "https://www.law.go.kr/LSW//lsLinkProc.do?gubun=admRul&lsNm=국세기본법 시행령&mode=10&datClsCd=010102&joNo=002704000&chrClsCd=010202"

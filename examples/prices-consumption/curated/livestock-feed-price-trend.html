@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>축산물·사료 가격 동향 대시보드</title>
+<style>
+/* 방향: 도매시장 시세판. 흰 바탕, 굵은 검은 괘선, 고른 품목에만 적갈색 */
+:root{--paper:#fff;--ink:#141210;--mute:#5a5550;--hair:#c9c4be;--tint:#f5f3f0;--prior:#8a837b;--accent:#7d2a18;
+--sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 48px}
+h1,h2,p{margin:0}
+h1{font-size:26px;line-height:1.3;font-weight:700}
+h2{font-size:18px;line-height:1.4;font-weight:700}
+.nw,.num,td.num{white-space:nowrap}
+.mute{color:var(--mute)}
+a{color:inherit;text-underline-offset:3px}
+a.src{display:inline-block;padding:9px 0;white-space:nowrap}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.top p{margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 16px}
+.ctl label{display:block;font-size:13px;color:var(--mute)}
+select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--ink);border-radius:0;height:40px;padding:0 8px;min-width:112px}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;text-align:left;cursor:pointer}
+
+/* 시세표 */
+.board{width:100%;border-collapse:collapse;border-top:5px solid var(--ink);border-bottom:5px solid var(--ink)}
+.board th,.board td{padding:0 16px;text-align:right;vertical-align:middle;font-weight:400}
+.board thead th{font-size:13px;height:40px;border-bottom:2px solid var(--ink);white-space:nowrap}
+.board th:first-child{text-align:left;padding-left:0}
+.board td:last-child{padding-right:0}
+.board .row>*{border-top:1px solid var(--ink);height:64px}
+.board .row:first-child>*{border-top:0}
+.board .row>*+*,.board thead th+th{border-left:1px solid var(--hair)}
+.board .row{cursor:pointer}
+.board .row:hover{background:var(--tint)}
+.pick{display:flex;align-items:center;gap:12px;min-height:48px;width:100%}
+.pick b{font-size:18px;font-weight:700;white-space:nowrap}
+.pick span{color:var(--mute);font-size:14px}
+.mark{flex:none;width:12px;height:12px;position:relative}
+.mark::before,.mark::after{content:"";position:absolute;left:0;top:5px;width:12px;height:2px;background:var(--ink)}
+.mark::after{transform:rotate(90deg)}
+.on .mark::after{display:none}
+.on .mark::before{background:var(--accent)}
+.price{font-size:22px;font-weight:700}
+.unit{font-size:13px;font-weight:400;margin-left:4px;color:var(--mute)}
+.on .price{font-size:52px;line-height:1.1;color:var(--accent);letter-spacing:-.02em}
+.on>*{padding-top:12px!important;padding-bottom:8px!important}
+.yoy{display:inline-block;border:1px solid var(--ink);padding:1px 8px;font-weight:700;white-space:nowrap}
+.won{display:block;font-size:13px;color:var(--mute);white-space:nowrap;margin-top:2px}
+.lab{display:none}
+.board .detail td{padding:4px 0 20px;text-align:left}
+
+/* 차트 */
+.cap{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;margin:8px 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.key i{width:24px;height:0;border-top:3px solid var(--accent)}
+.key .k2{border-top:2px dashed var(--ink)}
+.key .k3{border-top:2px solid var(--prior)}
+.read{min-height:24px;font-size:14px}
+.board{position:relative}
+.plot{position:relative;touch-action:pan-y}
+.plot svg{display:block;width:100%}
+svg text{font-family:var(--sans);font-size:13px;fill:var(--mute)}
+.grid{stroke:var(--hair);stroke-width:1}
+.base{stroke:var(--ink);stroke-width:1}
+.main{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round}
+.prev{fill:none;stroke:var(--prior);stroke-width:2;stroke-linejoin:round}
+.feed{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+svg .endm{fill:var(--accent);font-weight:700;font-size:15px}
+svg .endf{fill:var(--ink);font-weight:700;font-size:15px}
+.cur{stroke:var(--ink);stroke-width:1}
+.range{font-size:14px;display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:8px}
+details{margin-top:8px}
+summary{cursor:pointer;min-height:40px;padding:9px 0;font-size:14px;width:max-content;max-width:100%}
+.scroll{position:relative;overflow-x:auto}
+.mini{border-collapse:collapse;font-size:14px}
+.mini th,.mini td{border-top:1px solid var(--hair);padding:8px 16px 8px 0;text-align:right;white-space:nowrap;font-weight:400}
+.mini thead th{border-top:0;border-bottom:1px solid var(--ink);color:var(--mute)}
+.mini th:first-child{text-align:left}
+
+/* 아래: 비교 차트와 사료 단 */
+.low{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:40px;margin-top:40px}
+.low section>.sub{font-size:14px;margin-top:2px}
+.feeds{border-top:5px solid var(--ink);padding-top:12px}
+.cmp{border-top:1px solid var(--ink);padding-top:16px}
+.ft{width:100%;border-collapse:collapse;margin-top:8px}
+.ft th,.ft td{font-weight:400;text-align:right;padding:0;white-space:nowrap}
+.ft th:first-child{text-align:left}
+.ft thead th{font-size:13px;color:var(--mute);height:32px;border-bottom:2px solid var(--ink)}
+.ft .fr>*{border-top:1px solid var(--hair);height:44px}
+.ft .fr:first-child>*{border-top:0}
+.ft .fr.avg>*{border-top:2px solid var(--ink)}
+.ft button{min-height:44px;width:100%;white-space:nowrap}
+.ft .sel button{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.ft .ix{font-weight:700;font-size:17px}
+.ft .bar td{height:14px;padding-bottom:8px;vertical-align:top}
+.ft svg{display:block;width:100%;height:10px}
+.b0{fill:var(--mute)}.b1{fill:var(--ink)}
+.scale{position:relative;height:20px;font-size:12px;color:var(--mute)}
+.scale span{position:absolute;transform:translateX(-50%)}
+.scale span:first-child{transform:none}
+.scale span:last-child{transform:translateX(-100%)}
+.gap{margin-top:8px}
+.gap b{white-space:nowrap}
+.srcs{margin-top:40px;border-top:1px solid var(--ink);padding-top:16px}
+.srcs .mini{width:100%;margin-top:8px}
+.srcs .mini td:last-child,.srcs .mini th:last-child{padding-right:0}
+.srcs .mini td{padding-top:0;padding-bottom:0;height:42px}
+.srcs .mini .l{text-align:left}
+.note{font-size:14px;margin-top:12px;max-width:72ch}
+
+@media (max-width:960px){
+.low{grid-template-columns:minmax(0,1fr)}
+.feeds{order:-1}
+}
+@media (max-width:1200px){.board th,.board td{padding:0 10px}}
+@media (max-width:760px){
+.wrap{padding:20px 16px 40px}
+h1{font-size:22px}
+.ctl{width:100%;gap:12px}
+.ctl div{flex:1 1 92px;min-width:0}
+.ctl select{width:100%;min-width:0}
+.pick{gap:8px}
+.pick b{font-size:17px}
+}
+@media (max-width:1040px){
+.board,.board tbody{display:block}
+.board thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.board .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;border-top:1px solid var(--ink);padding:8px 0}
+.board .row:first-child{border-top:0}
+.board .row>*{border:0!important;height:auto;padding:0!important}
+.board .row>td:nth-child(3),.board .row>td:nth-child(5){text-align:left;font-size:14px}
+.on .price{font-size:40px}
+.lab{display:inline;color:var(--mute);margin-right:6px;font-size:13px}
+.won{display:inline;margin:0 0 0 8px}
+.on>th{grid-column:1/-1}
+.on>td:nth-child(2){grid-column:1/-1;text-align:left}
+.board .row>td:nth-child(4){text-align:right}
+.board .detail{display:block}
+.board .detail td{display:block}
+}
+@media (max-width:1040px){.board .row>td:nth-child(6){font-size:14px}}
+@media print{.ctl,details,.read{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 가상 데이터 표시와 DATA 오류 */
+.vbar{margin:0 0 16px;padding:10px 14px;background:#fff3c4;color:#3d2b00;border:2px solid #8a6100;font-size:14px;line-height:1.5;font-weight:700}
+.dataerr{margin:0 0 16px;padding:10px 14px;background:#fff;color:#a3261c;border:2px solid #a3261c;font-size:14px;font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="vbar virtual">가상 데이터 · 이 화면의 숫자는 모두 지어낸 값입니다. 실제 통계나 가격이 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<header class="top">
+ <div>
+  <h1>축산물·사료 가격 동향</h1>
+  <p id="lead"></p>
+ </div>
+ <div class="ctl">
+  <div><label for="month">기준 월</label><select id="month"></select></div>
+  <div><label for="span">추이 기간</label><select id="span"></select></div>
+  <div><label for="base">지수 100인 달</label><select id="base"></select></div>
+ </div>
+</header>
+<main>
+<table class="board" role="table" aria-label="축산물 도매가격 시세표">
+ <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">품목</th><th role="columnheader" scope="col" id="hp">도매가격</th><th role="columnheader" scope="col">전년 동월</th><th role="columnheader" scope="col">전년 동월 대비</th><th role="columnheader" scope="col" id="hi">지수</th><th role="columnheader" scope="col">기준 월</th></tr></thead>
+ <tbody role="rowgroup" id="rows"></tbody>
+</table>
+<div class="low">
+ <section class="cmp" aria-labelledby="ct">
+  <h2 id="ct"></h2>
+  <p class="gap" id="gap"></p>
+  <div class="cap"><div class="key"><span><i></i><em id="k1" style="font-style:normal"></em></span><span><i class="k2"></i><em id="k2" style="font-style:normal"></em></span></div></div>
+  <div class="read nw" id="read2" aria-live="polite"></div>
+  <div class="plot" id="plot2" tabindex="0" role="group"></div>
+ </section>
+ <section class="feeds" aria-labelledby="fh">
+  <h2 id="fh">사료 원료 지수</h2>
+  <p class="sub mute" id="fsub"></p>
+  <table class="ft">
+   <thead><tr><th scope="col">원료</th><th scope="col">지수</th><th scope="col">전년 동월 대비</th></tr></thead>
+   <tbody id="frows"></tbody>
+  </table>
+  <div class="scale" id="scale" aria-hidden="true"></div>
+  <p class="note mute">원료를 누르면 비교 차트의 점선이 그 원료로 바뀝니다.</p>
+ </section>
+</div>
+<section class="srcs" aria-labelledby="sh">
+ <h2 id="sh">지표별 기준 월과 참고할 기관</h2>
+ <div class="scroll" tabindex="0" role="region" aria-labelledby="sh"><table class="mini">
+  <thead><tr><th scope="col">지표</th><th scope="col">기준 월 값</th><th scope="col">기준 월</th><th scope="col" class="l">실데이터를 넣을 때 참고할 기관</th></tr></thead>
+  <tbody id="srows"></tbody>
+ </table></div>
+ <p class="note mute">지수는 각 달 가격을 위에서 고른 달의 가격으로 나눠 100을 곱했고, 사료 평균은 원료 지수의 단순 평균이라 실제 배합 비율과 다릅니다. 두 지수가 함께 움직여도 원인과 결과라는 뜻은 아닙니다.</p>
+</section>
+</main>
+</div>
+<script>
+// 이 블록만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+// virtual : 지어낸 값이면 true. 실제 값을 넣었으면 false (화면의 "가상 데이터" 표시가 사라진다)
+// first   : 첫 달 "YYYY-MM". 모든 v는 이 달부터 빠진 달 없이 이어지고 개수가 같다(24개월 이상, 36개월 추이는 48개월 이상)
+// items   : id 영문, name 품목, spec 규격, v 월평균 도매가격(원/kg)
+// feeds   : id 영문, name 사료 원료, v 월평균 가격(원/kg)
+const DATA = {
+  virtual: true,
+  first: "2021-12",
+  itemSource: "축산물품질평가원",
+  feedSource: "농림축산식품부",
+  items: [
+    {id:"h1pp",name:"한우 1++등급",spec:"지육",v:[50000,50500,51000,51500,51000,50500,50000,49500,49000,48500,49000,49500,49000,49500,50000,50500,50000,49500,49000,48500,48000,47500,48000,48500,48000,48500,49000,49500,49000,48500,48000,47500,47000,46500,47000,47500,47000,47500,48000,48500,48000,47500,47000,46500,46000,45500,46000,46500,46000,46500,47000,47500,47000,46500,46000,45500,45000,44500,45000,45500]},
+    {id:"h1",name:"한우 1등급",spec:"지육",v:[40000,40000,40500,40500,41000,41000,41500,41500,41000,41000,40500,40500,41000,41000,40500,40500,40000,40000,39500,39500,40000,40000,40500,40500,42000,42000,42500,42500,43000,43000,43500,43500,43000,43000,42500,42500,43000,43000,42500,42500,42000,42000,41500,41500,42000,42000,42500,42500,44000,44000,44500,44500,45000,45000,45500,45500,45000,45000,44500,44500]},
+    {id:"yuk",name:"육우",spec:"지육",v:[30000,30500,31000,31500,31000,30500,30000,29500,29000,28500,29000,29500,30000,30500,31000,31500,31000,30500,30000,29500,29000,28500,29000,29500,30000,30500,31000,31500,31000,30500,30000,29500,29000,28500,29000,29500,30000,30500,31000,31500,31000,30500,30000,29500,29000,28500,29000,29500,30000,30500,31000,31500,31000,30500,30000,29500,29000,28500,29000,29500]},
+    {id:"pork",name:"돼지고기",spec:"지육, 탕박",v:[20000,21000,22000,23000,22000,21000,20000,19000,18000,17000,18000,19000,21000,22000,23000,24000,23000,22000,21000,20000,19000,18000,19000,20000,22000,23000,24000,25000,24000,23000,22000,21000,20000,19000,20000,21000,23000,24000,25000,26000,25000,24000,23000,22000,21000,20000,21000,22000,24000,25000,26000,27000,26000,25000,24000,23000,22000,21000,22000,23000]},
+    {id:"chick",name:"닭고기",spec:"도계, 10호",v:[10000,10500,11000,11500,11000,10500,10000,9500,9000,8500,9000,9500,10500,11000,11500,12000,11500,11000,10500,10000,9500,9000,9500,10000,11000,11500,12000,12500,12000,11500,11000,10500,10000,9500,10000,10500,11500,12000,12500,13000,12500,12000,11500,11000,10500,10000,10500,11000,12000,12500,13000,13500,13000,12500,12000,11500,11000,10500,11000,11500]}
+  ],
+  feeds: [
+    {id:"corn",name:"옥수수",v:[1000,1000,1020,1020,1040,1040,1060,1060,1040,1040,1020,1020,1050,1050,1030,1030,1010,1010,990,990,1010,1010,1030,1030,1100,1100,1120,1120,1140,1140,1160,1160,1140,1140,1120,1120,1150,1150,1130,1130,1110,1110,1090,1090,1110,1110,1130,1130,1200,1200,1220,1220,1240,1240,1260,1260,1240,1240,1220,1220]},
+    {id:"wheat",name:"소맥",v:[2000,2050,2100,2150,2100,2050,2000,1950,1900,1850,1900,1950,1900,1950,2000,2050,2000,1950,1900,1850,1800,1750,1800,1850,1800,1850,1900,1950,1900,1850,1800,1750,1700,1650,1700,1750,1700,1750,1800,1850,1800,1750,1700,1650,1600,1550,1600,1650,1600,1650,1700,1750,1700,1650,1600,1550,1500,1450,1500,1550]},
+    {id:"soy",name:"대두박",v:[3000,3000,3100,3100,3200,3200,3300,3300,3200,3200,3100,3100,3150,3150,3050,3050,2950,2950,2850,2850,2950,2950,3050,3050,3300,3300,3400,3400,3500,3500,3600,3600,3500,3500,3400,3400,3450,3450,3350,3350,3250,3250,3150,3150,3250,3250,3350,3350,3600,3600,3700,3700,3800,3800,3900,3900,3800,3800,3700,3700]},
+    {id:"ddgs",name:"주정박",v:[4000,4100,4200,4300,4200,4100,4000,3900,3800,3700,3800,3900,4000,4100,4200,4300,4200,4100,4000,3900,3800,3700,3800,3900,4000,4100,4200,4300,4200,4100,4000,3900,3800,3700,3800,3900,4000,4100,4200,4300,4200,4100,4000,3900,3800,3700,3800,3900,4000,4100,4200,4300,4200,4100,4000,3900,3800,3700,3800,3900]}
+  ]
+};
+// DATA 끝
+(function(){
+'use strict';
+function nums(a,len,min){return Array.isArray(a)&&a.length===len&&a.every(function(v){return typeof v==="number"&&isFinite(v)&&v>=min;});}
+function showDataError(msg){var e=document.getElementById("dataErr");e.hidden=false;e.textContent="DATA를 확인하세요. "+msg+" 고칠 때까지 계산하지 않습니다.";}
+if(DATA.virtual===false)document.querySelectorAll(".virtual").forEach(function(e){e.hidden=true;});
+var P={},ITEMS=DATA.items.map(function(x){P[x.id]=x.v;return[x.id,esc(x.name),esc(x.spec)]}),FEEDS=DATA.feeds.map(function(x){P[x.id]=x.v;return[x.id,esc(x.name)]});
+var NF=FEEDS.length,START=[Number(DATA.first.slice(0,4)),Number(DATA.first.slice(5))],N=DATA.items[0].v.length;
+FEEDS.push(['avg',NF+'종 평균']);
+var EK=esc(DATA.itemSource),MA=esc(DATA.feedSource);
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function checkData(){
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(DATA.first))return'first는 2021-12처럼 적어야 합니다.';
+ if(N<24)return'24개월 이상이 있어야 12개월 추이와 전년 비교를 그릴 수 있습니다.';
+ var a=DATA.items.concat(DATA.feeds);
+ for(var i=0;i<a.length;i++){if(!nums(a[i].v,N,0.0001))return a[i].name+'의 가격 개수가 다르거나 0보다 큰 숫자가 아닌 값이 있습니다.';if(!/^[\w-]+$/.test(a[i].id)||a[i].id==='avg')return a[i].name+'의 id는 avg가 아닌 영문이어야 합니다.'}
+ return''}
+var dataError=checkData();
+if(dataError){showDataError(dataError);return}
+var S={item:ITEMS[Math.min(3,ITEMS.length-1)][0],feed:'avg',m:N-1,span:N>=36?24:12,base:0,c1:null,c2:null};
+var $=function(i){return document.getElementById(i)};
+function ym(i){var t=START[0]*12+START[1]-1+i;return Math.floor(t/12)+'-'+('0'+(t%12+1)).slice(-2)}
+function won(v){return v==null?'—':String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,',')}
+// 지수와 증감률은 0.1 단위 정수로 다뤄 소수 오차를 피한다
+function tenth(a,b){var r=Math.round(Math.abs(a)*1000/b+1e-9);return a<0?-r:r}
+function dec(t){return (Math.abs(t)/10).toFixed(1)}
+function ixT(k,i){
+ if(k==='avg'){var s=0;for(var f=0;f<NF;f++)s+=ixT(FEEDS[f][0],i);return Math.round(s/NF+1e-9)}
+ return tenth(P[k][i],P[k][S.base])}
+function val(k,i){return k==='avg'?ixT(k,i):P[k][i]}
+function yoyT(k,i){var a=val(k,i),b=val(k,i-12);return tenth(a-b,b)}
+function sign(t){return t>0?'▲ '+dec(t)+'%':t<0?'▼ '+dec(t)+'%':'보합 0.0%'}
+function name(list,k){for(var i=0;i<list.length;i++)if(list[i][0]===k)return list[i][1]}
+function josa(w,a,b){var c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172&&c%28?a:b)}
+
+function build(){
+ var h='',i;
+ for(i=N-1;i>=Math.max(23,N-12);i--)h+='<option value="'+i+'">'+ym(i)+'</option>';
+ $('month').innerHTML=h;
+ // 지수 100인 달은 자료에 있는 해의 1월. 1월이 없으면 첫 달
+ var js=[];for(i=0;i<N;i++)if(/-01$/.test(ym(i)))js.push(i);if(!js.length)js=[0];
+ S.base=js[Math.max(0,js.length-3)];
+ $('base').innerHTML=js.map(function(j){return '<option value="'+j+'"'+(j===S.base?' selected':'')+'>'+ym(j)+'</option>'}).join('');
+ spans();
+ $('rows').innerHTML=ITEMS.map(function(t){return '<tr class="row" role="row" id="r-'+t[0]+'" data-k="'+t[0]+'"><th role="rowheader" scope="row"><button type="button" class="pick" id="b-'+t[0]+'" aria-controls="detail" data-k="'+t[0]+'"><i class="mark"></i><b>'+t[1]+'</b><span>'+t[2]+'</span></button></th>'+
+ '<td role="cell" class="num"><span class="price" id="p-'+t[0]+'"></span><span class="unit">원/kg</span></td>'+
+ '<td role="cell" class="num"><span class="lab">전년 동월</span><span id="q-'+t[0]+'"></span><span class="unit">원/kg</span></td>'+
+ '<td role="cell" class="num"><span class="yoy" id="y-'+t[0]+'"></span><span class="won" id="w-'+t[0]+'"></span></td>'+
+ '<td role="cell" class="num"><span class="lab">지수</span><span id="x-'+t[0]+'"></span></td>'+
+ '<td role="cell" class="num"><span class="lab">기준 월</span><span class="mo"></span></td></tr>'}).join('')+
+ '<tr class="detail" role="row" id="detail"><td role="cell" colspan="6">'+
+ '<div class="cap"><div class="key"><span><i></i><em id="k0" style="font-style:normal"></em></span><span><i class="k3"></i>1년 전 같은 달</span></div></div>'+
+ '<div class="read nw" id="read1" aria-live="polite"></div><div class="plot" id="plot1" tabindex="0" role="group"></div>'+
+ '<div class="range" id="range"></div><details><summary>월별 수치 보기</summary><div class="scroll" tabindex="0" role="region" aria-label="월별 수치"><table class="mini"><thead><tr><th scope="col">월</th><th scope="col">가격(원/kg)</th><th scope="col">전년 동월(원/kg)</th><th scope="col">전년 동월 대비</th></tr></thead><tbody id="mrows"></tbody></table></div></details></td></tr>';
+ $('frows').innerHTML=FEEDS.map(function(f){return '<tr class="fr'+(f[0]==='avg'?' avg':'')+'" id="fr-'+f[0]+'"><th scope="row"><button type="button" id="f-'+f[0]+'" data-f="'+f[0]+'">'+f[1]+'</button></th><td class="ix" id="fi-'+f[0]+'"></td><td id="fy-'+f[0]+'"></td></tr><tr class="bar" aria-hidden="true"><td colspan="3" id="fb-'+f[0]+'"></td></tr>'}).join('');
+}
+
+function nice(lo,hi,n){
+ if(hi-lo<2){hi+=1;lo-=1}
+ var raw=(hi-lo)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),c=[1,2,5,10],s=10*p;
+ for(var i=0;i<4;i++)if(c[i]*p>=raw-1e-9){s=c[i]*p;break}
+ var a=Math.floor(lo/s+1e-9),b=Math.ceil(hi/s-1e-9),t=[];for(i=a;i<=b;i++)t.push(Math.round(i*s*10)/10);return t}
+
+// 추이 기간: 1년 전 값까지 있는 기간만 고르게 한다
+function spans(){
+ var ok=[12,24,36].filter(function(n){return S.m-n+1-12>=0});if(ok.indexOf(S.span)<0)S.span=ok[ok.length-1];
+ $('span').innerHTML=ok.map(function(n){return '<option value="'+n+'"'+(n===S.span?' selected':'')+'>'+n+'개월</option>'}).join('')}
+
+var geo={};
+// series: [{cls,vals,end}] vals는 화면 값, end가 있으면 마지막 값 라벨
+function draw(id,series,unit,label,ref){
+ var el=$(id),W=Math.max(280,el.clientWidth||800),small=W<560,H=small?240:300,L=52,R=60,T=30,B=30;
+ var from=S.m-S.span+1,all=[];
+ series.forEach(function(s){s.vals.forEach(function(v){all.push(v)})});if(ref!=null)all.push(ref);
+ var tk=nice(Math.min.apply(0,all),Math.max.apply(0,all),4),lo=tk[0],hi=tk[tk.length-1];
+ var X=function(i){return L+(W-L-R)*i/(S.span-1)},Y=function(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo))};
+ var g='<text x="0" y="14">'+unit+'</text>';
+ tk.forEach(function(t){g+='<line class="'+(ref===t?'base':'grid')+'" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t).toFixed(1)+'" y2="'+Y(t).toFixed(1)+'"/><text class="tick" x="'+(L-8)+'" y="'+(Y(t)+4.5).toFixed(1)+'" text-anchor="end">'+(t%1?t.toFixed(1):won(t))+'</text>'});
+ var step=S.span/(small?4:6);
+ for(var i=S.span-1;i>=0;i-=step)g+='<text class="mon" x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+ym(from+i).slice(2).replace('-','.')+'</text>';
+ var ends=[];
+ series.forEach(function(s){
+  g+='<path class="'+s.cls+'" d="'+s.vals.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join('')+'"/>';
+  if(s.end)ends.push({t:s.end,c:s.ec,y:Y(s.vals[s.vals.length-1])+5});
+ });
+ ends.sort(function(a,b){return a.y-b.y});
+ if(ends.length>1&&ends[1].y-ends[0].y<18){var m=(ends[0].y+ends[1].y)/2;ends[0].y=m-9;ends[1].y=m+9;if(ends[1].y>H-B+4){ends[1].y=H-B+4;ends[0].y=ends[1].y-18}}
+ ends.forEach(function(e){g+='<text class="'+e.c+'" x="'+(W-R+6)+'" y="'+e.y.toFixed(1)+'">'+e.t+'</text>'});
+ g+='<line class="cur" id="'+id+'c" y1="'+T+'" y2="'+(H-B)+'" x1="0" x2="0" visibility="hidden"/>';
+ el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'" role="img" aria-label="'+label+'">'+g+'</svg>';
+ el.setAttribute('aria-label',label+'. 좌우 화살표로 달을 옮깁니다');
+ geo[id]={W:W,L:L,R:R,X:X};
+}
+function win(f){var o=[];for(var i=S.m-S.span+1;i<=S.m;i++)o.push(f(i));return o}
+
+function chart1(){
+ var k=S.item,n=name(ITEMS,k);
+ draw('plot1',[{cls:'prev',vals:win(function(i){return P[k][i-12]})},{cls:'main',vals:win(function(i){return P[k][i]}),end:won(P[k][S.m]),ec:'endm'}],'원/kg',n+' 월별 도매가격, '+ym(S.m-S.span+1)+'부터 '+ym(S.m)+'까지');
+ read(1);
+}
+function chart2(){
+ var a=name(ITEMS,S.item),b=name(FEEDS,S.feed);
+ draw('plot2',[{cls:'feed',vals:win(function(i){return ixT(S.feed,i)/10}),end:dec(ixT(S.feed,S.m)),ec:'endf'},{cls:'main',vals:win(function(i){return ixT(S.item,i)/10}),end:dec(ixT(S.item,S.m)),ec:'endm'}],'지수('+ym(S.base)+'=100)',a+'와 사료 '+b+' 지수',100);
+ read(2);
+}
+function read(n){
+ var c=S['c'+n],i=c==null?S.m:S.m-S.span+1+c,k=S.item,g=geo['plot'+n],ln=$('plot'+n+'c');
+ if(c==null)ln.setAttribute('visibility','hidden');
+ else{ln.setAttribute('visibility','visible');ln.setAttribute('x1',g.X(c).toFixed(1));ln.setAttribute('x2',g.X(c).toFixed(1))}
+ $('read'+n).textContent=c==null?'차트를 짚으면 달별 값이 나옵니다':n===1?ym(i)+'  '+won(P[k][i])+'원/kg, 1년 전 '+won(P[k][i-12])+'원/kg':ym(i)+'  '+name(ITEMS,k)+' '+dec(ixT(k,i))+', '+name(FEEDS,S.feed)+' '+dec(ixT(S.feed,i));
+}
+
+function board(){
+ var up=0,dn=0,big=null;
+ ITEMS.forEach(function(t){
+  var k=t[0],a=P[k][S.m],b=P[k][S.m-12],y=yoyT(k,S.m),d=a-b,on=k===S.item;
+  if(y>0)up++;if(y<0)dn++;if(!big||Math.abs(y)>Math.abs(big[1]))big=[t[1],y,1];else if(Math.abs(y)===Math.abs(big[1]))big[2]++;
+  $('p-'+k).textContent=won(a);$('q-'+k).textContent=won(b);$('y-'+k).textContent=sign(y);
+  $('w-'+k).textContent=(d>0?'+':d<0?'−':'')+won(Math.abs(d))+'원';
+  $('x-'+k).textContent=dec(ixT(k,S.m));
+  $('r-'+k).classList.toggle('on',on);$('b-'+k).setAttribute('aria-expanded',on?'true':'false');
+  $('r-'+k).querySelector('.mo').textContent=ym(S.m);
+ });
+ $('hi').textContent='지수('+ym(S.base)+'=100)';
+ var r=$('r-'+S.item),d=$('detail');if(r.nextElementSibling!==d)r.after(d);
+ $('lead').innerHTML='축산물 '+ITEMS.length+'개 품목 중 '+up+'개가 전년 동월보다 올랐고 '+dn+'개가 내렸습니다. '+(big[1]===0?'움직인 품목이 없습니다.':'변동 폭은 '+(big[2]>1?big[0]+' 등 '+big[2]+'개 품목이':josa(big[0],'이','가'))+' <span class="nw">'+(big[2]>1?dec(big[1])+'%':sign(big[1]))+'</span>로 가장 큽니다.');
+}
+function detail(){
+ var k=S.item,v=win(function(i){return P[k][i]}),from=S.m-S.span+1,hi=0,lo=0;
+ v.forEach(function(x,i){if(x>v[hi])hi=i;if(x<v[lo])lo=i});
+ $('k0').textContent=name(ITEMS,k);
+ $('range').innerHTML='<span class="nw">최고 '+ym(from+hi)+' <b>'+won(v[hi])+'원/kg</b></span><span class="nw">최저 '+ym(from+lo)+' <b>'+won(v[lo])+'원/kg</b></span><span class="mute">세로축은 0부터 시작하지 않습니다</span>';
+ var h='';for(var i=S.m;i>=from;i--)h+='<tr><th scope="row">'+ym(i)+'</th><td>'+won(P[k][i])+'</td><td>'+won(P[k][i-12])+'</td><td>'+sign(yoyT(k,i))+'</td></tr>';
+ $('mrows').innerHTML=h;
+}
+function feeds(){
+ var v=FEEDS.map(function(f){return ixT(f[0],S.m)}),far=0;
+ v.forEach(function(x){far=Math.max(far,Math.abs(x-1000))});
+ var h=Math.max(10,Math.ceil(far/100-1e-9)*10);
+ FEEDS.forEach(function(f,i){
+  var k=f[0],y=yoyT(k,S.m),w=(v[i]/10-100)/h*150,x=w<0?150+w:150;
+  $('fi-'+k).textContent=dec(v[i]);$('fy-'+k).textContent=sign(y);
+  $('fr-'+k).classList.toggle('sel',k===S.feed);$('f-'+k).setAttribute('aria-pressed',k===S.feed?'true':'false');
+  $('fb-'+k).innerHTML='<svg viewBox="0 0 300 10" preserveAspectRatio="none"><rect class="'+(k===S.feed?'b1':'b0')+'" x="'+x.toFixed(1)+'" y="1" width="'+Math.max(.6,Math.abs(w)).toFixed(1)+'" height="7"/><rect class="b1" x="149.5" y="0" width="1" height="10"/></svg>';
+ });
+ $('scale').innerHTML='<span style="left:0">'+(100-h)+'</span><span style="left:50%">100</span><span style="left:100%">'+(100+h)+'</span>';
+ $('fsub').innerHTML='<span class="nw">'+ym(S.m)+' 기준</span>, <span class="nw">'+ym(S.base)+'=100</span>';
+}
+function compare(){
+ var a=name(ITEMS,S.item),b=name(FEEDS,S.feed),f=S.feed==='avg'?'사료 '+b:b,x=ixT(S.item,S.m),y=ixT(S.feed,S.m),d=x-y;
+ $('ct').textContent=josa(a,'과','와')+' '+f+' 지수 비교';$('k1').textContent=a;$('k2').textContent=f;
+ $('gap').innerHTML=d===0?'두 지수가 같습니다.':'<span class="nw">'+ym(S.m)+'</span> '+josa(a,'이','가')+' <b>'+dec(d)+'포인트</b> '+(d>0?'높습니다.':'낮습니다.');
+}
+function sources(){
+ var h='';
+ function r(n,v,s){h+='<tr><th scope="row">'+n+'</th><td>'+v+'</td><td>'+ym(S.m)+'</td><td class="l">'+s+'</td></tr>'}
+ ITEMS.forEach(function(t){r(t[1]+' 도매가격',won(P[t[0]][S.m])+'원/kg',EK)});
+ FEEDS.forEach(function(f){r(f[0]==='avg'?'사료 원료 '+NF+'종 평균 지수':f[1]+' 가격',f[0]==='avg'?dec(ixT('avg',S.m)):won(P[f[0]][S.m])+'원/kg',MA)});
+ $('srows').innerHTML=h;
+}
+function charts(){chart1();chart2()}
+function all(){board();detail();feeds();compare();sources();charts()}
+function pick(k){if(k===S.item)return;S.item=k;S.c1=S.c2=null;board();detail();compare();charts()}
+
+build();all();
+$('rows').addEventListener('click',function(e){
+ if(e.target.closest('a')||e.target.closest('.detail'))return;
+ var r=e.target.closest('.row');if(r)pick(r.getAttribute('data-k'))});
+$('rows').addEventListener('keydown',function(e){
+ var b=e.target.closest('.pick');if(!b||(e.key!=='ArrowDown'&&e.key!=='ArrowUp'))return;
+ e.preventDefault();var i=0;ITEMS.forEach(function(t,j){if(t[0]===b.getAttribute('data-k'))i=j});
+ i=Math.min(ITEMS.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)));$('b-'+ITEMS[i][0]).focus()});
+$('frows').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.feed=b.getAttribute('data-f');S.c2=null;feeds();compare();chart2()});
+$('month').addEventListener('change',function(){S.m=+this.value;S.c1=S.c2=null;spans();all()});
+$('span').addEventListener('change',function(){S.span=+this.value;S.c1=S.c2=null;detail();charts()});
+$('base').addEventListener('change',function(){S.base=+this.value;S.c2=null;all()});
+[1,2].forEach(function(n){
+ var el=$('plot'+n);
+ function at(e){var b=el.getBoundingClientRect(),g=geo['plot'+n],i=Math.round((e.clientX-b.left-g.L)/(g.W-g.L-g.R)*(S.span-1));S['c'+n]=Math.min(S.span-1,Math.max(0,i));read(n)}
+ el.addEventListener('pointermove',at);el.addEventListener('pointerdown',at);
+ el.addEventListener('pointerleave',function(e){if(e.pointerType!=='touch'){S['c'+n]=null;read(n)}});
+ el.addEventListener('keydown',function(e){
+  var c=S['c'+n];if(c==null)c=S.span-1;
+  if(e.key==='ArrowLeft')c--;else if(e.key==='ArrowRight')c++;else if(e.key==='Home')c=0;else if(e.key==='End')c=S.span-1;else if(e.key==='Escape'){S['c'+n]=null;read(n);return}else return;
+  e.preventDefault();S['c'+n]=Math.min(S.span-1,Math.max(0,c));read(n)});
+});
+var lastW=[$('plot1').clientWidth,$('plot2').clientWidth].join();
+window.addEventListener('resize',function(){var w=[$('plot1').clientWidth,$('plot2').clientWidth].join();if(w!==lastW){lastW=w;charts()}});
+})();
+</script>
+</body>
+</html>

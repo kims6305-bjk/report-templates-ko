@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기업 부도·어음부도율 동향 (가상 데이터)</title>
+<style>
+:root{
+  --fake:#a8322a;
+  --bg:#efede8; --panel:#f7f6f2; --line:#d9d5cc; --line-soft:#e4e1d9;
+  --ink:#1a1916; --ink-2:#4a4741; --ink-3:#625e56;
+  --accent:#985012; --accent-soft:#f1e3d3;
+  --bad:#a8322a; --good:#2f6b4a;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num,.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+a{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 28px 48px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--ink-3);margin:0 0 4px}
+h1{font-size:24px;line-height:1.3;margin:0;font-weight:700;letter-spacing:-.02em}
+.sample{display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:600;border-radius:3px;vertical-align:3px;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;background:transparent;color:var(--ink);border:0;padding:9px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#f7f6f2}
+.seg button:hover:not([aria-pressed="true"]){background:var(--accent-soft)}
+
+/* KPI */
+.kpi{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:22px;border-bottom:1px solid var(--line)}
+.kpi > div{padding:6px 22px 20px}
+.kpi > div + div{border-left:1px solid var(--line)}
+.kpi > div:first-child{padding-left:0}
+.k-label{font-size:13px;color:var(--ink-2);margin:0 0 6px;font-weight:600}
+.k-hero{font-size:64px;line-height:1;font-weight:750;letter-spacing:-.03em;margin:4px 0 10px}
+.k-hero small{font-size:28px;font-weight:600;margin-left:2px;color:var(--ink-2)}
+.k-val{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:4px 0 8px}
+.k-val small{font-size:15px;font-weight:500;color:var(--ink-2);margin-left:2px}
+.delta{font-size:14px;font-weight:600}
+.delta.bad{color:var(--bad)} .delta.good{color:var(--good)} .delta.flat{color:var(--ink-3)}
+.prev{color:var(--ink-3);font-size:13px;margin-left:6px}
+.meta{font-size:12px;color:var(--ink-3);margin-top:10px}
+.meta a{color:var(--ink-3)}
+
+/* sections */
+section.block{margin-top:30px}
+.bh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:10px}
+h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
+.bh .meta{margin:0}
+.chartbox{position:relative;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 10px 6px 4px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.ax text{font-size:12px;fill:var(--ink-3);font-variant-numeric:tabular-nums}
+.grid line{stroke:var(--line-soft);stroke-width:1}
+.base{stroke:var(--ink-3);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#f7f6f2;font-size:12px;padding:6px 9px;border-radius:3px;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);transition:opacity .12s}
+.tip b{font-size:14px;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--ink-2);margin:8px 2px 0}
+details{margin-top:8px;font-size:13px;color:var(--ink-2)}
+summary{cursor:pointer;padding:6px 0}
+
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px}
+/* bars */
+.bars{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.bars li{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.2em 3.6em;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
+.bars .track{height:12px}
+.bars .bar{height:12px;background:var(--ink-2);border-radius:0 3px 3px 0}
+.bars li.top .bar{background:var(--accent)}
+.bars .v{text-align:right;font-weight:600}
+.bars .s{text-align:right;color:var(--ink-3);font-size:13px}
+.bars li.total{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
+/* table */
+.tscroll{position:relative;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line-soft);text-align:left;white-space:nowrap}
+thead th{font-size:12px;color:var(--ink-2);font-weight:600;border-bottom:1px solid var(--ink);border-top:1px solid var(--ink)}
+th.r,td.r{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;border-top:1px solid var(--ink);border-bottom:0}
+td .hi{color:var(--bad);font-weight:600}
+.legend{font-size:12px;color:var(--ink-3);margin-top:8px}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+
+@media (max-width:860px){
+  .lower{grid-template-columns:minmax(0,1fr)}
+  .kpi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .kpi > div:first-child{grid-column:1/-1;padding:6px 0 18px;border-bottom:1px solid var(--line)}
+  .kpi > div:nth-child(2){padding-left:0;border-left:0;padding-top:16px}
+  .kpi > div:nth-child(3){padding-top:16px}
+}
+@media (max-width:520px){
+  .wrap{padding:18px 16px 36px}
+  h1{font-size:20px}
+  .k-hero{font-size:52px}
+  .k-val{font-size:24px}
+  .kpi > div:nth-child(3){padding-left:14px;padding-right:0}
+  .bars li{grid-template-columns:5.6em minmax(0,1fr) 3.8em 3.2em;gap:6px;font-size:13px}
+  th,td{padding:8px 5px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+
+/* 공통 보강 */
+.fake{margin:0 0 16px;padding:8px 12px;border:2px solid var(--fake);font-size:14px;line-height:1.5}
+.fake b{margin-right:8px;font-size:17px;color:var(--fake)}
+.dataerr{margin:12px 0;padding:10px 12px;border:2px solid var(--fake);font-weight:700}
+.dataerr[hidden]{display:none}
+.sv{position:relative;overflow-x:auto;max-width:100%}
+button:disabled{opacity:1;cursor:not-allowed;text-decoration:line-through}
+.plot{position:relative;min-width:760px}
+.bars li>*{min-width:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="fake" role="note"><b>가상 데이터</b>이 화면의 숫자는 모두 지어낸 값입니다. 실제 통계나 특정 기관의 실적이 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <header class="top">
+    <div>
+      <p class="eyebrow">거래처 신용위험 · 거시 지표</p>
+      <h1>기업 부도·어음부도율 동향<span class="sample">가상 데이터</span></h1>
+    </div>
+    <div class="seg" id="seg" role="group" aria-label="조회 기간"></div>
+  </header>
+  <div class="kpi" id="kpi"></div>
+  <section class="block" aria-labelledby="h-trend">
+    <div class="bh"><h2 id="h-trend">월별 어음부도율 추이 <span class="nw" id="trendRange"></span></h2><p class="meta" id="trendMeta"></p></div>
+    <div class="chartbox" id="chartbox" tabindex="0" role="region" aria-label="월별 추이 그래프, 좁은 화면에서는 옆으로 밉니다">
+      <div class="plot"><svg id="chart" viewBox="0 0 760 260" role="img"></svg><div class="tip" id="tip" role="status" aria-live="polite"></div></div>
+    </div>
+    <p class="note" id="trendNote"></p>
+    <details><summary>월별 수치 표로 보기</summary><div class="tscroll"><table id="trendTable"></table></div></details>
+  </section>
+  <div class="lower">
+    <section class="block" aria-labelledby="h-ind">
+      <div class="bh"><h2 id="h-ind">업종별 부도 업체 수</h2><p class="meta" id="indMeta"></p></div>
+      <ul class="bars" id="bars"></ul>
+    </section>
+    <section class="block" aria-labelledby="h-reg">
+      <div class="bh"><h2 id="h-reg">지역별 비교</h2><p class="meta" id="regMeta"></p></div>
+      <div class="tscroll" tabindex="0" role="region" aria-label="지역별 비교 표"><table id="regTable"></table></div>
+      <p class="legend" id="regLegend"></p>
+    </section>
+  </div>
+  <footer>
+    부도율은 금액 기준(부도 어음 금액 ÷ 교환 회부 금액, %)이고, 기간 부도율은 달마다의 비율을 평균한 값이 아니라 기간 금액을 모두 더해 나눈 값입니다.
+    업체 수는 당좌거래정지 업체(법인+개인사업자)를 넣는 칸입니다. 실데이터를 넣을 때 참고할 기관: 한국은행, 금융결제원.
+  </footer>
+</div>
+<script>
+/* ===== 실데이터로 바꿀 때는 아래 DATA만 고친다. 표·그래프·요약·설명 문구가 모두 따라온다. =====
+start       첫 달 'YYYY-MM'. months 한 줄이 한 달이고 빠지는 달 없이 이어진다(13줄 이상).
+   industries  업종 이름, regions 지역 이름
+   flagGap     전국보다 이만큼(%p) 이상 높은 지역을 빨갛게 표시
+   months[i] = { ind: [업종별 부도 업체 수(곳)],
+                 reg: [지역별 [부도 업체 수(곳), 부도 어음 금액(백만원), 교환 회부 금액(억원)]] }
+   한 달의 업종별 업체 수 합과 지역별 업체 수 합은 같아야 한다. 부도율(%)은 금액으로 계산하므로 따로 넣지 않는다.
+*/
+const DATA = {
+  start: "2023-12",
+  industries: ["제조업","건설업","도소매업","서비스업","기타"],
+  regions: ["가 지역","나 지역","다 지역","라 지역","마 지역","바 지역","사 지역","그 밖의 지역"],
+  flagGap: 0.3,
+  months: [
+    {"ind":[29,26,21,17,7],"reg":[[23,3850,2400],[22,4400,2100],[7,1850,800],[9,2300,1000],[9,1900,800],[6,1750,700],[5,1100,600],[19,3350,1800]]},
+    {"ind":[35,28,20,16,7],"reg":[[28,4500,2500],[19,4550,2100],[8,1850,800],[12,2350,1000],[8,2150,800],[6,2050,700],[7,1300,600],[18,3550,1800]]},
+    {"ind":[36,27,20,18,10],"reg":[[27,4400,2500],[21,4350,2000],[10,2000,800],[12,2700,1000],[8,2400,800],[9,2150,700],[7,1250,600],[17,3350,1700]]},
+    {"ind":[33,27,23,22,11],"reg":[[24,4500,2400],[26,4650,1900],[10,2200,800],[10,2800,1000],[10,2300,800],[9,2050,700],[6,1300,600],[21,3700,1700]]},
+    {"ind":[32,29,26,23,10],"reg":[[29,4650,2300],[25,4700,1900],[8,2050,800],[12,2650,1000],[10,2350,800],[7,2250,700],[7,1450,600],[22,3600,1600]]},
+    {"ind":[36,32,26,20,8],"reg":[[33,4300,2300],[21,4550,2000],[10,2050,800],[14,2800,1000],[9,2500,800],[8,2250,700],[8,1350,600],[19,3500,1700]]},
+    {"ind":[41,32,23,18,9],"reg":[[28,4350,2400],[25,5000,2100],[12,2150,800],[12,2750,1000],[9,2300,800],[10,2000,700],[8,1300,600],[19,3600,1700]]},
+    {"ind":[40,29,22,21,11],"reg":[[26,4700,2500],[28,4850,2100],[9,1950,800],[11,2450,1000],[11,2150,800],[9,2050,700],[6,1350,600],[23,3800,1800]]},
+    {"ind":[34,28,25,23,11],"reg":[[31,4200,2500],[24,4100,2000],[8,1800,800],[13,2500,1000],[10,2250,800],[7,2050,700],[7,1200,600],[21,3300,1800]]},
+    {"ind":[32,30,26,22,10],"reg":[[31,3800,2400],[21,3950,1900],[11,1900,800],[14,2450,1000],[8,2050,800],[9,1800,700],[8,1100,600],[18,3150,1700]]},
+    {"ind":[36,32,24,18,8],"reg":[[25,3900,2300],[25,4000,1900],[11,1800,800],[11,2200,1000],[10,1950,800],[10,1850,700],[7,1200,600],[19,3050,1600]]},
+    {"ind":[39,30,21,17,9],"reg":[[26,3750,2300],[26,3700,1900],[8,1700,800],[11,2300,1000],[10,2100,800],[7,1950,700],[6,1150,600],[22,2850,1600]]},
+    {"ind":[37,27,21,20,10],"reg":[[31,3700,2300],[21,4150,2000],[8,1900,800],[13,2550,1000],[9,2150,800],[7,1850,700],[7,1150,600],[19,3150,1700]]},
+    {"ind":[32,27,24,22,10],"reg":[[29,4600,2500],[21,4850,2100],[11,1950,800],[12,2450,1000],[8,2100,800],[9,1950,700],[8,1300,600],[17,3750,1800]]},
+    {"ind":[32,29,25,21,9],"reg":[[24,4800,2500],[26,4800,2100],[10,2000,800],[10,2650,1000],[10,2450,800],[9,2250,700],[6,1400,600],[21,3750,1800]]},
+    {"ind":[36,32,24,18,8],"reg":[[28,4800,2500],[25,4950,2000],[8,2300,800],[11,3050,1000],[10,2600,800],[7,2250,700],[7,1350,600],[22,3750,1700]]},
+    {"ind":[41,31,22,18,10],"reg":[[33,5250,2400],[21,5300,1900],[9,2400,800],[14,3000,1000],[9,2550,800],[8,2350,700],[8,1550,600],[20,4050,1600]]},
+    {"ind":[39,30,24,22,12],"reg":[[29,5250,2300],[25,5150,1900],[12,2300,800],[13,3100,1000],[9,2800,800],[11,2650,700],[8,1650,600],[20,3950,1600]]},
+    {"ind":[36,31,28,26,12],"reg":[[28,4950,2300],[30,5500,2000],[11,2550,800],[11,3400,1000],[12,2950,800],[10,2550,700],[7,1550,600],[24,4150,1700]]},
+    {"ind":[38,36,30,25,10],"reg":[[36,5550,2400],[28,6250,2100],[9,2600,800],[14,3250,1000],[11,2700,800],[8,2500,700],[8,1600,600],[25,4800,1800]]},
+    {"ind":[45,38,29,22,10],"reg":[[38,5800,2500],[25,5850,2100],[12,2350,800],[17,3100,1000],[10,2800,800],[10,2650,700],[10,1650,600],[22,4550,1800]]},
+    {"ind":[50,38,27,23,12],"reg":[[32,5200,2500],[31,5200,2000],[14,2400,800],[14,3250,1000],[12,2850,800],[13,2500,700],[9,1500,600],[25,3950,1700]]},
+    {"ind":[47,36,29,28,14],"reg":[[34,5050,2400],[34,5200,1900],[11,2400,800],[14,3050,1000],[14,2500,800],[10,2250,700],[8,1450,600],[29,3900,1600]]},
+    {"ind":[42,38,34,30,14],"reg":[[42,4850,2300],[30,4850,1900],[11,2150,800],[17,2750,1000],[12,2500,800],[9,2400,700],[10,1500,600],[27,3700,1600]]},
+    {"ind":[45,42,34,27,12],"reg":[[40,4350,2300],[29,4700,2000],[15,2150,800],[17,2950,1000],[11,2600,800],[13,2300,700],[11,1350,600],[24,3600,1700]]},
+    {"ind":[52,43,31,24,11],"reg":[[34,4650,2400],[35,5300,2100],[14,2250,800],[14,2900,1000],[14,2400,800],[13,2100,700],[9,1350,600],[28,3850,1700]]},
+    {"ind":[53,40,29,25,13],"reg":[[38,5250,2500],[34,5350,2100],[11,2150,800],[15,2700,1000],[14,2450,800],[9,2300,700],[9,1500,600],[30,4150,1800]]},
+    {"ind":[47,36,31,30,15],"reg":[[43,5050,2500],[28,4900,2000],[12,2200,800],[18,3050,1000],[11,2700,800],[10,2450,700],[11,1450,600],[26,3750,1700]]},
+    {"ind":[42,38,34,30,13],"reg":[[37,5100,2400],[30,5300,1900],[15,2500,800],[16,3250,1000],[12,2700,800],[13,2350,700],[10,1500,600],[24,4200,1700]]},
+    {"ind":[44,41,33,26,11],"reg":[[33,5550,2300],[35,5650,1900],[13,2500,800],[13,3150,1000],[14,2800,800],[11,2650,700],[8,1700,600],[28,4300,1600]]},
+    {"ind":[50,41,29,22,11],"reg":[[38,5500,2300],[31,5800,2000],[10,2550,800],[15,3500,1000],[13,3200,800],[9,2900,700],[9,1750,600],[28,4200,1600]]},
+    {"ind":[50,37,28,25,13],"reg":[[41,5850,2400],[26,6700,2100],[13,2900,800],[17,3800,1000],[11,3150,800],[11,2750,700],[10,1700,600],[24,4800,1700]]},
+    {"ind":[44,35,31,29,14],"reg":[[34,6800,2500],[31,7100,2100],[15,2850,800],[14,3600,1000],[12,3100,800],[13,2950,700],[9,1950,600],[25,5500,1800]]},
+    {"ind":[41,38,33,29,13],"reg":[[34,6550,2500],[35,6600,2100],[11,2750,800],[13,3750,1000],[14,3400,800],[10,3150,700],[8,1900,600],[29,5150,1800]]},
+    {"ind":[46,42,33,25,11],"reg":[[41,6250,2500],[30,6500,2000],[11,3000,800],[17,3950,1000],[12,3300,800],[9,2850,700],[10,1750,600],[27,4900,1700]]},
+    {"ind":[53,42,30,24,12],"reg":[[41,6100,2300],[29,6350,1900],[15,2850,800],[18,3550,1000],[11,3050,800],[12,2850,700],[11,1850,600],[24,4850,1600]]}
+  ]
+};
+/* DATA 끝 */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const MINUS = '\u2212';
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const total = a => a.reduce((x, y) => x + y, 0);
+const round = (v, d) => { const p = 10 ** d, r = Math.round((Math.abs(v) + 1e-9) * p) / p; return r === 0 ? 0 : v < 0 ? -r : r; };
+/* 숫자 글자. 값이 없으면 줄표. */
+const fmt = (v, d = 0) => !isNum(v) ? '—' : (round(v, d) < 0 ? MINUS : '') + Math.abs(round(v, d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+/* 부호를 붙인 증감 글자 */
+const signed = (v, d = 0) => !isNum(v) ? '—' : (round(v, d) > 0 ? '+' : '') + fmt(v, d);
+/* 증감은 화면에 보이는 자릿수로 반올림한 값끼리 뺀다. 표에서 손으로 빼도 맞는다. */
+const diff = (cur, prev, d) => isNum(cur) && isNum(prev) ? round(round(cur, d) - round(prev, d), d) : null;
+/* 0.1% 단위 비중. 가장 큰 나머지부터 채워 표시값의 합이 정확히 100.0이 된다. 합이 0이면 없음. */
+function shares(vals) {
+  const sum = total(vals);
+  if (!(sum > 0)) return vals.map(() => null);
+  const raw = vals.map(v => v / sum * 1000), base = raw.map(v => Math.floor(v + 1e-9));
+  raw.map((r, i) => [r - base[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
+    .slice(0, 1000 - total(base)).forEach(([, i]) => { base[i]++; });
+  return base.map(v => v / 10);
+}
+function niceTicks(lo, hi, n) {
+  if (!(hi > lo)) { lo -= 1; hi += 1; }
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), x = raw / p;
+  const step = (x <= 1 ? 1 : x <= 2 ? 2 : x <= 2.5 ? 2.5 : x <= 5 ? 5 : 10) * p, t = [];
+  for (let k = Math.floor(lo / step + 1e-9); k <= Math.ceil(hi / step - 1e-9); k++) t.push(+(k * step).toFixed(10));
+  return { t, step, dec: Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (x > 2 && x <= 2.5 ? 1 : 0)) };
+}
+/* 'YYYY-MM'에서 i달 뒤 */
+function ymAt(start, i) { const [y, m] = start.split('-').map(Number), t = y * 12 + m - 1 + i; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); }
+const isYm = s => /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+const ymKo = k => k.slice(0, 4) + '년 ' + Number(k.slice(5)) + '월';
+/* 자료가 잘못됐으면 0으로 채우지 않고 알린 뒤 멈춘다. */
+function badData(list) {
+  if (!list.length) return false;
+  $('dataErr').hidden = false;
+  $('dataErr').textContent = 'DATA가 맞지 않아 계산하지 않았습니다. ' + list.slice(0, 5).join(' / ');
+  return true;
+}
+
+(function () {
+  const { industries: INDS, regions: REGS, months: MS, start: START } = DATA, N = MS.length;
+  const errs = [];
+  if (!isYm(START)) errs.push('start는 YYYY-MM');
+  if (N < 2) errs.push('months는 두 달 이상');
+  MS.forEach((m, i) => {
+    const at = isYm(START) ? ymKo(ymAt(START, i)) : i + 1 + '번째 줄', good = v => isNum(v) && v >= 0;
+    if (m.ind.length !== INDS.length || !m.ind.every(good)) return errs.push(at + ' 업종 값');
+    if (m.reg.length !== REGS.length || !m.reg.every(r => r.length === 3 && r.every(good))) return errs.push(at + ' 지역 값');
+    if (total(m.ind) !== total(m.reg.map(r => r[0]))) errs.push(at + ' 업종 합과 지역 합이 다름');
+  });
+  if (badData(errs)) return;
+
+  const rate = pairs => { const bad = total(pairs.map(r => r[1])), ex = total(pairs.map(r => r[2])); return ex > 0 ? bad / ex : null; }; // 백만원 ÷ 억원 = %
+  const pct = v => isNum(v) ? fmt(v, 2) + '%' : '—';
+  const tone = d => !isNum(d) || d === 0 ? 'flat' : d > 0 ? 'bad' : 'good';
+  const deltaText = (d, dec, unit) => !isNum(d) ? '비교 불가' : d === 0 ? '전월과 같음' : (d > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d), dec) + unit;
+  const W = 760, H = 260, L = 48, R = 70, T = 14, B = 30;
+
+  function render(n) {
+    const s = MS.slice(N - n), off = N - n, cur = MS[N - 1], prev = MS[N - 2];
+    const key = i => ymAt(START, off + i), lastL = ymKo(key(n - 1)), range = ymKo(key(0)) + '–' + lastL;
+    const meta = ref => '<span class="nw">기준 ' + ref + '</span> · 가상 데이터';
+    document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
+    const rNow = rate(cur.reg), rPrev = rate(prev.reg), d1 = diff(rNow, rPrev, 2);
+    const fNow = total(cur.ind), fPrev = total(prev.ind), d2 = fNow - fPrev;
+    const periodRate = rate(s.flatMap(m => m.reg)), firms = total(s.map(m => total(m.ind)));
+    $('kpi').innerHTML =
+      '<div><p class="k-label">어음부도율 (전국, 금액 기준)</p><p class="k-hero num" id="kRate">' + (isNum(rNow) ? fmt(rNow, 2) + '<small>%</small>' : '—') + '</p>' +
+      '<span class="delta num ' + tone(d1) + '" id="kRateD">' + deltaText(d1, 2, '%p') + '</span><span class="prev num">전월 ' + pct(rPrev) + '</span><p class="meta">' + meta(lastL) + '</p></div>' +
+      '<div><p class="k-label">부도 업체 수 (당월)</p><p class="k-val num" id="kFirm">' + fmt(fNow) + '<small>곳</small></p>' +
+      '<span class="delta num ' + tone(d2) + '" id="kFirmD">' + deltaText(d2, 0, '곳') + '</span><span class="prev num">전월 ' + fmt(fPrev) + '곳</span><p class="meta">' + meta(lastL) + '</p></div>' +
+      '<div><p class="k-label">' + n + '개월 누적 부도 업체</p><p class="k-val num" id="kSum">' + fmt(firms) + '<small>곳</small></p>' +
+      '<span class="prev num" style="margin-left:0" id="kPeriod">기간 부도율 ' + pct(periodRate) + '</span><p class="meta">' + meta(range) + '</p></div>';
+
+    const series = s.map(m => rate(m.reg)), known = series.filter(isNum);
+    const hi = known.length ? Math.max(...known) : null, hiAt = series.indexOf(hi);
+    $('trendRange').textContent = '· ' + n + '개월';
+    $('trendMeta').innerHTML = meta(range);
+    $('trendNote').textContent = hi === null ? '교환 회부 금액이 없어 부도율을 계산할 수 없습니다.' : '기간 최고 ' + pct(hi) + ' (' + ymKo(key(hiAt)) + '), 기간 부도율 ' + pct(periodRate);
+    draw(series, key);
+    $('trendTable').innerHTML = '<thead><tr><th scope="col">월</th><th scope="col" class="r">어음부도율</th><th scope="col" class="r">부도 업체</th></tr></thead><tbody>' +
+      s.map((m, i) => '<tr><td>' + ymKo(key(i)) + '</td><td class="r">' + pct(series[i]) + '</td><td class="r">' + fmt(total(m.ind)) + '곳</td></tr>').reverse().join('') + '</tbody>';
+
+    const iv = INDS.map((_, k) => total(s.map(m => m.ind[k]))), sh = shares(iv), vmax = Math.max(...iv);
+    $('indMeta').innerHTML = meta(range);
+    $('bars').innerHTML = INDS.map((name, k) => ({ name, v: iv[k], s: sh[k] })).sort((a, b) => b.v - a.v).map(d =>
+      '<li class="' + (d.v === vmax && vmax > 0 ? 'top' : '') + '"><span>' + esc(d.name) + '</span><span class="track"><span class="bar" style="display:block;width:' + (vmax > 0 ? (d.v / vmax * 100).toFixed(1) : 0) + '%"></span></span>' +
+      '<span class="v num">' + fmt(d.v) + '곳</span><span class="s num">' + (d.s === null ? '—' : fmt(d.s, 1) + '%') + '</span></li>').join('') +
+      '<li class="total"><span>합계</span><span></span><span class="v num">' + fmt(firms) + '곳</span><span class="s num">' + (firms > 0 ? '100.0%' : '—') + '</span></li>';
+
+    $('regMeta').innerHTML = meta(lastL);
+    $('regLegend').textContent = '빨간 글씨와 ▲: 기준월 부도율이 전국보다 ' + fmt(DATA.flagGap, 2) + '%p 이상 높은 지역';
+    $('regTable').innerHTML = '<thead><tr><th scope="col">지역</th><th scope="col" class="r">' + Number(key(n - 1).slice(5)) + '월 부도율</th><th scope="col" class="r">' + n + '개월 부도율</th><th scope="col" class="r">누적 부도</th></tr></thead><tbody>' +
+      REGS.map((name, k) => ({ name, last: rate([cur.reg[k]]), all: rate(s.map(m => m.reg[k])), f: total(s.map(m => m.reg[k][0])) }))
+        .sort((a, b) => (b.last ?? -1) - (a.last ?? -1)).map(d => {
+          const gap = diff(d.last, rNow, 2), flag = isNum(gap) && gap >= DATA.flagGap;
+          return '<tr><td>' + esc(d.name) + '</td><td class="r">' + (flag ? '<span class="hi">▲ ' + pct(d.last) + '</span>' : pct(d.last)) + '</td><td class="r">' + pct(d.all) + '</td><td class="r">' + fmt(d.f) + '곳</td></tr>';
+        }).join('') + '</tbody><tfoot><tr><td>전국</td><td class="r">' + pct(rNow) + '</td><td class="r">' + pct(periodRate) + '</td><td class="r">' + fmt(firms) + '곳</td></tr></tfoot>';
+    $('chartbox').scrollLeft = $('chartbox').scrollWidth || 0;
+  }
+
+  function draw(vals, key) {
+    const n = vals.length, li = n - 1, known = vals.filter(isNum), svg = $('chart'), tip = $('tip');
+    if (!known.length) { svg.innerHTML = ''; return; }
+    const tk = niceTicks(Math.min(...known), Math.max(...known), 5), lo = tk.t[0], hi = tk.t[tk.t.length - 1];
+    const x = i => L + (W - L - R) * i / (li || 1), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    svg.setAttribute('aria-label', ymKo(key(0)) + '부터 ' + ymKo(key(li)) + '까지 월별 어음부도율. 마지막 값 ' + pct(vals[li]));
+    let g = '<g class="grid">' + tk.t.map(v => '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>').join('') + '</g><g class="ax">' +
+      tk.t.map(v => '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v.toFixed(tk.dec) + '%</text>').join('');
+    const every = n > 24 ? 6 : 3;
+    for (let i = li; i >= 0; i -= every) g += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + key(i).slice(2).replace('-', '.') + '</text>';
+    let d = '', pen = false;
+    vals.forEach((v, i) => { if (!isNum(v)) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
+    g += '</g><line class="base" x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/><path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (isNum(vals[li])) g += '<text x="' + (x(li) + 8) + '" y="' + (y(vals[li]) + 4) + '" style="font-size:13px;font-weight:700;fill:var(--ink)">' + pct(vals[li]) + '</text>';
+    g += '<line id="xh" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--ink-3)" stroke-dasharray="3 3" style="display:none"/>' +
+      '<rect id="hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent" tabindex="0" role="img" aria-label="그래프 값 보기: 좌우 방향키"/>';
+    svg.innerHTML = g;
+    const hit = $('hit'), xh = $('xh'); let idx = li;
+    function show(i) {
+      idx = Math.max(0, Math.min(li, i));
+      const k = (svg.getBoundingClientRect().width || W) / W;
+      xh.setAttribute('x1', x(idx)); xh.setAttribute('x2', x(idx)); xh.style.display = '';
+      tip.innerHTML = ymKo(key(idx)) + '<br><b>' + pct(vals[idx]) + '</b>';
+      tip.style.left = Math.max(60, Math.min(W * k - 60, x(idx) * k)) + 'px'; tip.style.top = Math.max(48, (y(vals[idx] ?? lo) - 8) * k) + 'px'; tip.style.opacity = 1;
+    }
+    function hide() { xh.style.display = 'none'; tip.style.opacity = 0; }
+    hide();
+    hit.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); show(Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * li)); });
+    hit.addEventListener('pointerleave', hide); hit.addEventListener('blur', hide); hit.addEventListener('focus', () => show(idx));
+    hit.addEventListener('keydown', e => { const go = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (go) { e.preventDefault(); show(idx + go); } });
+  }
+
+  const opts = [12, 24, 36].filter(n => n <= N); if (!opts.length) opts.push(N);
+  $('seg').innerHTML = opts.map(n => '<button type="button" data-n="' + n + '" aria-pressed="false">최근 ' + n + '개월</button>').join('');
+  document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => render(+b.dataset.n)));
+  render(opts[0]);
+})();
+</script>
+</body>
+</html>

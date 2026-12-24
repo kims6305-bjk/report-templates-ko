@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>출생·혼인·가구 동향 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#f3ede2; --paper:#f8f4ec; --ink:#2b2724; --ink-2:#5c554e; --ink-3:#6b6259;
+  --rule:#d9cfbf; --rule-2:#c6b9a5; --accent:#b4532f; --accent-soft:#ecd9cc; --series2:#3d3a37;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;word-break:keep-all}
+.num,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.page{max-width:980px;padding:40px 28px 64px;margin:0}
+header.mast{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:28px}
+.kicker{font-size:13px;letter-spacing:.08em;color:var(--ink-3);margin:0 0 6px}
+h1{font-size:30px;line-height:1.25;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+.lede{margin:0;color:var(--ink-2);max-width:62ch}
+.badge{display:inline-block;font-size:12px;border:1px solid var(--rule-2);padding:1px 7px;border-radius:3px;color:var(--ink-2);margin-left:6px;vertical-align:2px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:0 0 28px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.controls label{display:flex;flex-direction:column;font-size:13px;color:var(--ink-2);gap:4px}
+select,button{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--rule-2);border-radius:4px;min-height:44px;padding:8px 12px}
+button{cursor:pointer}
+button:hover,select:hover{border-color:var(--ink-3)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:0}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:4px 0 0 4px;margin-left:0}
+.seg button:last-child{border-radius:0 4px 4px 0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+section{margin:0 0 40px}
+h2{font-size:19px;margin:0 0 4px;font-weight:700}
+.sub{margin:0 0 14px;color:var(--ink-2);font-size:14px}
+.src{font-size:12.5px;color:var(--ink-3);margin:10px 0 0}
+/* KPI: hero + 3 small */
+.kpis{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 36px;align-items:start}
+.hero .lab{font-size:14px;color:var(--ink-2)}
+.hero .val{font-size:84px;line-height:1;font-weight:700;letter-spacing:-.03em;margin:6px 0 8px;color:var(--ink)}
+.hero .val small{font-size:22px;font-weight:500;color:var(--ink-2);margin-left:6px;letter-spacing:0}
+.hero .note{font-size:14px;color:var(--ink-2)}
+.side{border-left:1px solid var(--rule);padding-left:24px}
+.mini{padding:10px 0;border-bottom:1px solid var(--rule)}
+.mini:last-child{border-bottom:0}
+.mini .lab{font-size:13px;color:var(--ink-2)}
+.mini .val{font-size:24px;font-weight:700}
+.mini .val small{font-size:13px;font-weight:500;color:var(--ink-2);margin-left:3px}
+.mini .d{font-size:13px;color:var(--ink-2);margin-left:8px}
+.mini .val.acc{color:#a04526}
+.mini .d{white-space:normal;display:inline-block}
+/* chart */
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13.5px;color:var(--ink-2);margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:26px;height:0;border-top:2.5px solid var(--accent)}
+.sw.dash{border-top:2px dashed var(--series2)}
+.chartbox{position:relative;overflow-x:auto}
+svg{display:block;font-family:var(--font);font-variant-numeric:tabular-nums}
+.virtual{margin:0 0 20px;padding:8px 12px;border:2px solid var(--accent);font-size:14px}
+.virtual b{color:#a04526;margin-right:6px}
+.msg{flex-basis:100%;margin:0;font-size:14px;font-weight:600;color:#a04526}
+.msg:empty{display:none}
+.tip{position:absolute;top:8px;pointer-events:none;background:var(--paper);border:1px solid var(--rule-2);padding:6px 10px;font-size:13px;border-radius:3px;display:none;white-space:nowrap}
+/* table */
+.tablewrap{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--ink-2);font-size:13px;background:var(--paper)}
+td.n,th.n{text-align:right}
+tfoot td{font-weight:700;border-top:1px solid var(--ink);border-bottom:0}
+.bar{display:inline-block;height:8px;background:var(--series2);vertical-align:middle;margin-right:8px}
+tr.hl .bar{background:var(--accent)}
+tr.hl td:first-child{font-weight:700}
+/* region */
+.regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 32px}
+.rg{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:14px;padding:4px 0;border-bottom:1px solid var(--rule)}
+.rg .track{position:relative;height:10px}
+.rg .fill{position:absolute;left:0;top:0;bottom:0;background:var(--series2)}
+.rg .nat{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent)}
+.rg .v{text-align:right}
+.rg.above .v{font-weight:700}
+footer{border-top:1px solid var(--rule);padding-top:14px;font-size:13px;color:var(--ink-3)}
+@media (max-width:720px){
+  .page{padding:24px 16px 48px}
+  h1{font-size:24px}
+  .kpis{grid-template-columns:minmax(0,1fr)}
+  .side{border-left:0;padding-left:0;border-top:1px solid var(--rule);margin-top:14px}
+  .hero .val{font-size:64px}
+  .regions{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+  <p class="virtual"><b>가상 데이터</b>지역 이름과 숫자는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+  <header class="mast">
+    <p class="kicker">인구 구조 연보 · <span id="range"></span></p>
+    <h1>출생·혼인·가구 동향<span class="badge">가상 데이터</span></h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <div class="controls" role="group" aria-label="보기 설정">
+    <label>기준 연도
+      <select id="year" aria-label="기준 연도"></select>
+    </label>
+    <label>시작 연도
+      <select id="from" aria-label="차트 시작 연도"></select>
+    </label>
+    <div>
+      <div style="font-size:13px;color:var(--ink-2);margin-bottom:4px">지역 정렬</div>
+      <div class="seg" role="group" aria-label="지역 정렬">
+        <button type="button" data-sort="desc" aria-pressed="true">높은 순</button>
+        <button type="button" data-sort="name" aria-pressed="false">가나다순</button>
+      </div>
+    </div>
+    <button type="button" id="reset">처음 상태로</button>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+
+  <section aria-labelledby="h-kpi">
+    <h2 id="h-kpi" class="sr" style="position:absolute;left:-9999px">핵심 지표</h2>
+    <div class="kpis">
+      <div class="hero">
+        <div class="lab" id="k-tfr-lab">합계출산율</div>
+        <div class="val num" id="k-tfr"></div>
+        <div class="note" id="k-tfr-note"></div>
+      </div>
+      <div class="side">
+        <div class="mini"><div class="lab">출생아 수</div><div class="val acc num"><span id="k-birth"></span><span class="d" id="k-birth-d"></span></div></div>
+        <div class="mini"><div class="lab">혼인 건수</div><div class="val num"><span id="k-mar"></span><span class="d" id="k-mar-d"></span></div></div>
+        <div class="mini"><div class="lab" id="k-one-lab">1인 가구 비중</div><div class="val num"><span id="k-one"></span><span class="d" id="k-one-d"></span></div></div>
+      </div>
+    </div>
+    <p class="src">합계출산율과 출생·혼인은 연간, 가구 유형은 5년 주기 조사 값입니다.</p>
+  </section>
+
+  <section aria-labelledby="h-chart">
+    <h2 id="h-chart">출생아 수와 혼인 건수</h2>
+    <p class="sub" id="chart-sub"></p>
+    <div class="legend" aria-hidden="true">
+      <span><i class="sw"></i>출생아 수 (왼쪽 축, 명)</span>
+      <span><i class="sw dash"></i>혼인 건수 (오른쪽 축, 건)</span>
+    </div>
+    <div class="chartbox" id="chartbox">
+      <svg id="chart" role="img" aria-label="연도별 출생아 수와 혼인 건수"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-hh">
+    <h2 id="h-hh">가구 유형별 비중</h2>
+    <p class="sub" id="hh-sub"></p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="가구 유형별 표">
+      <table>
+        <thead><tr><th scope="col">가구 유형</th><th scope="col" class="n">비중</th><th scope="col">분포</th><th scope="col" class="n" id="hh-prev-h">이전 조사 대비</th><th scope="col" class="n">가구 수</th></tr></thead>
+        <tbody id="hh-body"></tbody>
+        <tfoot><tr><td>합계</td><td class="n" id="hh-sum"></td><td></td><td></td><td class="n" id="hh-total"></td></tr></tfoot>
+      </table>
+    </div>
+    <p class="src" id="hh-note"></p>
+  </section>
+
+  <section aria-labelledby="h-rg">
+    <h2 id="h-rg">지역별 합계출산율</h2>
+    <p class="sub" id="rg-sub"></p>
+    <div class="legend" aria-hidden="true"><span><i class="sw" style="width:2px;height:14px;border-top:0;background:var(--accent)"></i>세로선 = 전체 합계출산율</span></div>
+    <div class="regions" id="regions"></div>
+  </section>
+
+  <footer>실데이터를 넣을 때 참고할 기관: 통계청(현 국가데이터처) 인구동향조사·인구총조사. 이 화면의 숫자는 그곳 자료가 아닙니다.</footer>
+</main>
+
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약·문장이 모두 따라온다 =====
+   years     : 연도 목록(연간 통계, 오름차순)
+   births    : 출생아 수, 명 / tfr : 합계출산율, 명(여성 1명당) / marriages : 혼인 건수, 건. 모두 years와 같은 개수
+   houseTypes: 가구 유형 이름
+   census    : 5년마다 하는 가구 조사. 조사연도 → 유형별 가구 수(가구), houseTypes와 같은 순서. 비중과 합계는 화면이 계산한다
+   regions   : 지역별 {name, tfr}. tfr은 years와 같은 개수. 전체 합계출산율은 지역 평균이 아니라 위 tfr을 쓴다
+   값은 모두 지어낸 것이다. */
+const DATA = {
+  years: [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
+  births: [9820,9910,10240,9660,9480,9530,9010,8420,7960,7610,7080,6890,6720,6430,6610,6780],
+  tfr: [2.12,2.14,2.21,2.08,2.05,2.06,1.97,1.86,1.77,1.71,1.61,1.58,1.55,1.49,1.53,1.57],
+  marriages: [7140,7210,7160,7050,6820,6750,6430,6120,6010,5740,5210,4930,4950,5020,5390,5610],
+  houseTypes: ["1인 가구","부부","부부와 자녀","한부모와 자녀","3세대 이상","기타"],
+  census: {
+    2010: [74984,63455,152454,37925,48644,34643],
+    2015: [99008,72587,149206,45281,45740,36343],
+    2020: [126503,81775,142386,48596,38981,42834],
+    2025: [154128,89752,132860,50232,33514,46709]
+  },
+  regions: [
+    {"name":"가온","tfr":[1.74,1.74,1.77,1.66,1.63,1.64,1.55,1.45,1.37,1.33,1.24,1.21,1.19,1.13,1.15,1.19]},
+    {"name":"나루","tfr":[1.9,1.94,2.01,1.89,1.87,1.89,1.8,1.72,1.62,1.57,1.5,1.46,1.43,1.37,1.43,1.47]},
+    {"name":"다솔","tfr":[2.29,2.32,2.38,2.22,2.18,2.2,2.11,1.99,1.86,1.79,1.69,1.68,1.64,1.56,1.62,1.65]},
+    {"name":"라온","tfr":[2.5,2.49,2.6,2.45,2.43,2.46,2.35,2.23,2.14,2.06,1.96,1.93,1.87,1.82,1.89,1.93]},
+    {"name":"마루","tfr":[1.82,1.86,1.9,1.81,1.78,1.79,1.69,1.62,1.53,1.47,1.39,1.36,1.34,1.27,1.33,1.37]},
+    {"name":"버들","tfr":[2.19,2.2,2.28,2.12,2.1,2.11,2.01,1.87,1.76,1.7,1.62,1.57,1.55,1.47,1.48,1.54]},
+    {"name":"새별","tfr":[2.38,2.4,2.49,2.35,2.33,2.36,2.25,2.12,2.02,1.95,1.84,1.81,1.78,1.71,1.77,1.83]},
+    {"name":"아름","tfr":[1.75,1.76,1.8,1.72,1.66,1.69,1.59,1.51,1.44,1.39,1.3,1.27,1.24,1.19,1.22,1.24]},
+    {"name":"이든","tfr":[1.94,1.98,2.05,1.92,1.91,1.94,1.86,1.77,1.69,1.62,1.54,1.51,1.48,1.44,1.48,1.54]},
+    {"name":"자람","tfr":[2.32,2.31,2.42,2.27,2.25,2.25,2.12,2.04,1.93,1.85,1.76,1.73,1.69,1.62,1.65,1.7]},
+    {"name":"초롱","tfr":[2.69,2.69,2.79,2.62,2.56,2.58,2.43,2.3,2.17,2.1,1.97,1.94,1.89,1.79,1.86,1.9]},
+    {"name":"카람","tfr":[1.85,1.88,1.95,1.84,1.83,1.81,1.74,1.65,1.59,1.53,1.46,1.43,1.4,1.34,1.38,1.42]},
+    {"name":"타래","tfr":[2.23,2.24,2.29,2.18,2.13,2.15,2.06,1.94,1.84,1.77,1.64,1.63,1.58,1.52,1.55,1.59]},
+    {"name":"파랑","tfr":[2.41,2.45,2.51,2.41,2.39,2.37,2.31,2.18,2.06,2.01,1.89,1.89,1.86,1.78,1.82,1.87]},
+    {"name":"하늘","tfr":[1.77,1.79,1.85,1.75,1.72,1.71,1.65,1.54,1.48,1.43,1.33,1.32,1.3,1.25,1.27,1.31]},
+    {"name":"햇살","tfr":[2.16,2.14,2.2,2.09,2.01,2.04,1.94,1.81,1.72,1.65,1.56,1.53,1.49,1.42,1.47,1.5]},
+    {"name":"해솔","tfr":[2.33,2.36,2.44,2.32,2.29,2.3,2.18,2.07,1.98,1.92,1.81,1.76,1.73,1.67,1.74,1.78]}
+  ]
+};
+/* DATA 끝 */
+(function(){
+'use strict';
+const Y=DATA.years,A=Y[0],Z=Y[Y.length-1],$=id=>document.getElementById(id);
+const init=()=>({year:Z,from:A,sort:'desc',msg:''});
+let st=init(),plot=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const n0=v=>v.toLocaleString('ko-KR'),f1=v=>v.toFixed(1),f2=v=>v.toFixed(2);
+const r1=v=>Math.round(v*10+1e-9)/10,r2=v=>Math.round(v*100)/100;
+const at=y=>Y.indexOf(y);
+const sign=(v,f,u)=>v===0?'변화 없음':(v>0?'▲ ':'▼ ')+f(Math.abs(v))+u;
+const moved=(v,u)=>v===0?'그대로다':n0(Math.abs(v))+u+(v>0?' 늘었다':' 줄었다');
+const surveys=Object.keys(DATA.census).map(Number).sort((a,b)=>a-b);
+const surveyFor=y=>surveys.filter(k=>k<=y).pop()||null;
+/* 비중은 가구 수를 합계로 나눠 0.1% 단위로 반올림한다 */
+const shares=c=>{const t=DATA.census[c].reduce((a,b)=>a+b,0);return DATA.census[c].map(v=>t>0?r1(v/t*100):0)};
+
+function renderKPI(){
+  const i=at(st.year),p=i-1,d=(a,u)=>p>=0?'전년 대비 '+sign(a[i]-a[p],n0,u):'전년 자료 없음';
+  $('k-tfr').innerHTML=f2(DATA.tfr[i])+'<small>명</small>';
+  $('k-tfr-lab').textContent='합계출산율 · '+st.year+'년';
+  $('k-tfr-note').textContent=(p>=0?'전년 '+f2(DATA.tfr[p])+'명, '+sign(r2(DATA.tfr[i]-DATA.tfr[p]),f2,'명')+' · ':'')+A+'년 '+f2(DATA.tfr[0])+'명';
+  $('k-birth').innerHTML=n0(DATA.births[i])+'<small>명</small>';$('k-birth-d').textContent=d(DATA.births,'명');
+  $('k-mar').innerHTML=n0(DATA.marriages[i])+'<small>건</small>';$('k-mar-d').textContent=d(DATA.marriages,'건');
+  const c=surveyFor(st.year),pc=c&&surveyFor(c-1),name=DATA.houseTypes[0];
+  $('k-one-lab').textContent=name+' 비중'+(c?' · '+c+'년 조사':'');
+  $('k-one').innerHTML=c?f1(shares(c)[0])+'<small>%</small>':'—';
+  $('k-one-d').textContent=!c?'이 해까지 조사 자료 없음':pc?pc+'년 조사 대비 '+sign(r1(shares(c)[0]-shares(pc)[0]),f1,'%p'):'';
+  $('lede').textContent=st.year+'년 출생아 '+n0(DATA.births[i])+'명, 혼인 '+n0(DATA.marriages[i])+'건.'+(i?' '+A+'년과 견주면 출생아는 '+moved(DATA.births[i]-DATA.births[0],'명')+'.':'');
+  $('msg').textContent=st.msg;
+}
+function axis(v){const raw=Math.max(...v,1)/5,p=10**Math.floor(Math.log10(raw));return Math.max(1,[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw-1e-9))}
+function renderChart(){
+  const a=at(st.from),b=at(st.year),ys=Y.slice(a,b+1),bs=DATA.births.slice(a,b+1),ms=DATA.marriages.slice(a,b+1),n=ys.length;
+  const W=Math.max(320,$('chartbox').clientWidth||0),H=360,L=56,R=56,T=30,B=36,pw=W-L-R,ph=H-T-B,sb=axis(bs),sm=axis(ms);
+  const x=k=>n<2?L+pw/2:L+pw*k/(n-1),yl=v=>T+ph*(1-v/(sb*5)),yr=v=>T+ph*(1-v/(sm*5));
+  const t=(X,Yy,s,fill,anchor,w)=>'<text x="'+X.toFixed(1)+'" y="'+Yy.toFixed(1)+'" font-size="12" fill="'+fill+'"'+(anchor?' text-anchor="'+anchor+'"':'')+(w?' font-weight="700"':'')+'>'+esc(s)+'</text>';
+  let g=t(4,16,'출생(명)','#a04526','',1)+t(W-4,16,'혼인(건)','#3d3a37','end',1);
+  for(let s=0;s<=5;s++){const v=yl(sb*s);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+v+'" y2="'+v+'" stroke="'+(s?'#e3d9ca':'#c6b9a5')+'"/>'+t(L-6,v+4,n0(sb*s),'#a04526','end')+t(W-R+6,v+4,n0(sm*s),'#3d3a37')}
+  const ev=Math.max(1,Math.ceil(n*44/pw));
+  ys.forEach((y,k)=>{if((n-1-k)%ev===0)g+=t(x(k),H-12,y,'#5c554e','middle')});
+  const path=(v,f)=>v.map((q,k)=>(k?'L':'M')+x(k).toFixed(1)+' '+f(q).toFixed(1)).join(' ');
+  g+='<path d="'+path(ms,yr)+'" fill="none" stroke="#3d3a37" stroke-width="2" stroke-dasharray="6 5"/><path d="'+path(bs,yl)+'" fill="none" stroke="#b4532f" stroke-width="3"/>';
+  /* 한 해만 고르면 선이 없으므로 끝점을 늘 찍는다 */
+  const e=n-1,by=yl(bs[e]),my=yr(ms[e]);
+  g+='<circle cx="'+x(e)+'" cy="'+by.toFixed(1)+'" r="4" fill="#b4532f"/><circle cx="'+x(e)+'" cy="'+my.toFixed(1)+'" r="4" fill="#3d3a37"/>';
+  const up=by<=my;
+  g+=t(x(e)-8,up?by-10:by+20,n0(bs[e])+'명','#a04526','end',1)+t(x(e)-8,up?my+20:my-10,n0(ms[e])+'건','#3d3a37','end',1);
+  g+='<line id="guide" y1="'+T+'" y2="'+(T+ph)+'" x1="0" x2="0" stroke="#7a7168" visibility="hidden"/>';
+  $('chart').setAttribute('viewBox','0 0 '+W+' '+H);$('chart').setAttribute('width',W);$('chart').setAttribute('height',H);
+  $('chart').setAttribute('aria-label','연도별 출생아 수와 혼인 건수. '+ys.map((y,k)=>y+'년 '+n0(bs[k])+'명, '+n0(ms[k])+'건').join('; '));
+  $('chart').innerHTML=g;$('tip').style.display='none';
+  plot={n,x,W,L,pw,say:k=>ys[k]+'년 · 출생 '+n0(bs[k])+'명 · 혼인 '+n0(ms[k])+'건 · 출산율 '+f2(DATA.tfr[a+k])};
+  $('chart-sub').textContent=(n>1?ys[0]+'~'+ys[e]+'년 · 출생아 '+n0(bs[0])+' → '+n0(bs[e])+'명, 혼인 '+n0(ms[0])+' → '+n0(ms[e])+'건':ys[0]+'년 한 해만 골랐습니다')+'. 두 축의 눈금이 다르므로 선의 높이끼리 비교하지 마세요.';
+}
+function renderHH(){
+  const c=surveyFor(st.year);
+  if(!c){$('hh-sub').textContent=st.year+'년까지의 조사 자료가 없습니다.';$('hh-body').innerHTML='';['hh-sum','hh-total','hh-note'].forEach(i=>{$(i).textContent=''});return}
+  const v=DATA.census[c],s=shares(c),pc=surveyFor(c-1),ps=pc?shares(pc):null,tot=v.reduce((a,b)=>a+b,0),max=Math.max(...v,1),top=v.indexOf(Math.max(...v));
+  $('hh-prev-h').textContent=pc?pc+'년 대비':'이전 조사 대비';
+  $('hh-body').innerHTML=v.map((q,k)=>'<tr'+(k===top?' class="hl"':'')+'><td>'+esc(DATA.houseTypes[k])+'</td><td class="n">'+f1(s[k])+'%</td><td><span class="bar" style="width:'+(q/max*160).toFixed(0)+'px"></span></td><td class="n">'+(ps?sign(r1(s[k]-ps[k]),f1,'%p'):'—')+'</td><td class="n">'+n0(q)+'</td></tr>').join('');
+  $('hh-sum').textContent='100.0%';$('hh-total').textContent=n0(tot);
+  const shown=r1(s.reduce((a,b)=>a+b,0));
+  $('hh-note').textContent=shown===100?'':'반올림한 비중을 더하면 '+f1(shown)+'%입니다. 단수 차이입니다.';
+  $('hh-sub').textContent=c+'년 조사(5년 주기) · 총 '+n0(tot)+'가구 · '+DATA.houseTypes[top]+' 비중이 '+f1(s[top])+'%로 가장 큼';
+}
+function renderRegions(){
+  const i=at(st.year),nat=DATA.tfr[i],vals=DATA.regions.map(r=>({name:r.name,v:r.tfr[i]})),hi=vals.slice().sort((p,q)=>q.v-p.v||p.name.localeCompare(q.name,'ko'));
+  const list=st.sort==='desc'?hi:vals.slice().sort((p,q)=>p.name.localeCompare(q.name,'ko')),max=Math.max(...vals.map(r=>r.v),nat,.01)*1.05,lo=hi[hi.length-1];
+  $('regions').innerHTML=list.map(r=>'<div class="rg'+(r.v>=nat?' above':'')+'"><span>'+esc(r.name)+'</span><span class="track"><span class="fill" style="width:'+(r.v/max*100).toFixed(1)+'%"></span><span class="nat" style="left:'+(nat/max*100).toFixed(1)+'%"></span></span><span class="v num">'+f2(r.v)+'</span></div>').join('');
+  $('rg-sub').textContent=st.year+'년 · 전체 '+f2(nat)+'명 · 최고 '+hi[0].name+' '+f2(hi[0].v)+'명, 최저 '+lo.name+' '+f2(lo.v)+'명';
+}
+function render(){
+  renderKPI();renderChart();renderHH();renderRegions();
+  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===st.sort)));
+  $('year').value=st.year;$('from').value=st.from;
+}
+['year','from'].forEach(id=>{$(id).innerHTML=Y.map(y=>'<option value="'+y+'">'+y+'년</option>').join('')});
+$('range').textContent=A+'~'+Z;
+$('year').addEventListener('change',e=>{st.year=+e.target.value;st.msg='';if(st.from>st.year){st.from=st.year;st.msg='시작 연도가 기준 연도보다 늦어 시작 연도를 '+st.year+'년으로 옮겼습니다.'}render()});
+$('from').addEventListener('change',e=>{st.from=+e.target.value;st.msg='';if(st.from>st.year){st.year=st.from;st.msg='시작 연도가 기준 연도보다 늦어 기준 연도를 '+st.from+'년으로 옮겼습니다.'}render()});
+document.querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click',()=>{st.sort=b.dataset.sort;render()}));
+$('reset').addEventListener('click',()=>{st=init();render()});
+$('chart').addEventListener('pointermove',e=>{
+  const r=$('chart').getBoundingClientRect();if(!r.width)return;
+  const k=plot.n<2?0:Math.max(0,Math.min(plot.n-1,Math.round((e.clientX-r.left-plot.L)/plot.pw*(plot.n-1)))),g=$('guide'),tip=$('tip');
+  g.setAttribute('x1',plot.x(k));g.setAttribute('x2',plot.x(k));g.setAttribute('visibility','visible');
+  tip.textContent=plot.say(k);tip.style.display='block';tip.style.left=Math.max(0,Math.min(plot.W-tip.offsetWidth,plot.x(k)-tip.offsetWidth/2))+'px';
+});
+$('chart').addEventListener('pointerleave',()=>{$('tip').style.display='none';$('guide').setAttribute('visibility','hidden')});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(renderChart,120)});
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평생교육·성인학습 참여 동향</title>
+<style>
+/* 강좌 편성표: 크림 회색 종이, 가는 괘선, 짙은 청록 1색 */
+:root{--bg:#efeee8;--cell:#e2e0d7;--cell2:#d5d3c8;--line:#c4c1b5;--ink:#20272a;--muted:#525957;--bar:#81867f;--accent:#0f4c52;--on:#ffffff;--bad:#9b2c20}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+h1,h2,p,dl,dd,ol{margin:0;padding:0}
+h1{font-size:19px;font-weight:600;line-height:1.35}
+h2{font-size:17px;font-weight:600;line-height:1.4}
+.n{white-space:nowrap}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;padding:20px 0 12px}
+.sample{font-size:14px;color:var(--ink)}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);background:var(--bg)}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.f select{width:100%;height:44px;padding:0 8px;border:1px solid var(--muted);border-radius:2px;background:var(--bg)}
+.reset{height:44px;padding:0 16px;border:1px solid var(--muted);border-radius:2px;background:transparent;cursor:pointer;grid-column:1/-1}
+.reset:hover,.f select:hover{border-color:var(--ink);background:var(--cell)}
+.err{grid-column:1/-1;color:var(--bad);font-size:14px}
+.err:empty{display:none}
+
+.lead,.mid{display:grid;grid-template-columns:minmax(0,1fr)}
+.lead>*,.mid>*,.area{padding:24px 0}
+.lead>*+*,.mid>*+*{border-top:1px solid var(--line)}
+.mid,.area{border-top:1px solid var(--line)}
+.big{font-size:84px;font-weight:600;line-height:1.05;letter-spacing:-.03em;color:var(--accent);white-space:nowrap;margin:8px 0 4px}
+.big small{font-size:38px;font-weight:500;letter-spacing:0;margin-left:2px}
+.facts{margin-top:20px;border-top:1px solid var(--line)}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dd{white-space:nowrap}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin:8px 0 12px}
+.key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.key i{width:20px;height:0;border-top:3px solid var(--accent)}
+.key i.ref{border-top:2px dashed var(--muted)}
+.key i.was{border-top:2px solid var(--ink)}
+
+.ages{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:1px solid var(--ink)}
+.ages button,.all{min-height:44px;border:0;background:transparent;cursor:pointer;padding:0;font-size:14px;white-space:nowrap}
+.ages button:hover,.all:hover{background:var(--cell)}
+.ages button[aria-pressed=true],.all[aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:600}
+.all{width:100%;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#bars{margin-top:12px}
+#bars [data-a]{cursor:pointer}
+
+.tt{display:grid;grid-template-columns:36px minmax(0,1fr) 64px;column-gap:6px;margin-top:12px}
+.tt .hd{font-size:13px;color:var(--muted);padding-bottom:8px;white-space:nowrap}
+.tt .hd b{font-weight:600;color:var(--ink)}
+.scale{position:relative;height:460px;font-size:12px;color:var(--muted)}
+.scale span{position:absolute;right:4px;line-height:1;white-space:nowrap}
+.col{list-style:none;height:460px;display:flex;flex-direction:column;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.col li{min-height:20px;display:flex;align-items:center;gap:8px;padding:0 10px;overflow:hidden;line-height:1.2;font-size:14px;background:var(--cell);border-bottom:1px solid var(--bg);white-space:nowrap}
+.col li:nth-child(even){background:var(--cell2)}
+.col li b{font-weight:600;margin-left:auto}
+.col li .cnt{margin-left:auto;font-size:13px}
+.col li .cnt+b{margin-left:0;min-width:46px;text-align:right}
+.main li:first-child{background:var(--accent);color:var(--on)}
+.cmp li .nm{display:none}
+.cmp li{padding:0 8px}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+
+.scroll{position:relative;overflow-x:auto;margin-top:12px;border-top:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:0 12px;height:44px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg);z-index:1}
+thead th{padding:0}
+thead button,.pick{min-height:44px;border:0;background:transparent;cursor:pointer;padding:0 12px;font-size:14px;color:var(--muted);white-space:nowrap}
+thead th:first-child button,.pick{padding-left:4px}
+.pick{font-size:15px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;width:100%;text-align:left}
+thead button:hover,.pick:hover{color:var(--accent);text-decoration-color:var(--accent)}
+thead [aria-sort=ascending] button,thead [aria-sort=descending] button{color:var(--ink);font-weight:600}
+.mk{display:inline-block;width:14px;text-align:right}
+tr.on th,tr.on td{background:var(--cell2);font-weight:600}
+tfoot th,tfoot td{border-top:1px solid var(--ink);border-bottom:0;font-weight:600}
+tfoot th:first-child{padding-left:4px}
+.rate{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.rate i{display:none;height:10px;background:var(--bar)}
+tr.on .rate i{background:var(--accent)}
+footer{border-top:2px solid var(--ink);padding-top:12px;font-size:14px;color:var(--muted)}
+footer p+p{margin-top:4px}
+footer a{color:var(--accent);white-space:nowrap;display:inline-block;padding:10px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (min-width:700px){
+ .filters{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) auto;align-items:end}
+ .reset{grid-column:auto}
+ .tt{grid-template-columns:40px minmax(0,1fr) 150px}
+ .cmp li .nm{display:inline}
+ .rate i{display:block}
+ .rate .trk{width:180px}
+}
+@media (min-width:960px){
+ .wrap{padding:0 32px 48px}
+ .filters{position:sticky;top:0;z-index:5}
+ .lead{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
+ .mid{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
+ .lead>*+*,.mid>*+*{border-top:0;border-left:1px solid var(--line);padding-left:32px}
+ .lead>*:first-child,.mid>*:first-child{padding-right:32px}
+ .big{font-size:112px}
+ .big small{font-size:48px}
+}
+/* 두 단이 좁게 놓이는 폭에서는 견줌 칸의 이름을 감춰 유형 이름이 잘리지 않게 한다 */
+@media (min-width:960px) and (max-width:1119px){
+ .tt{grid-template-columns:36px minmax(0,1fr) 64px}
+ .cmp li .nm{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* 가상 데이터 표시와 DATA 오류 */
+.fake{margin:16px 0 0;padding:10px 14px;border:2px solid var(--accent);color:var(--accent);font-size:14px;line-height:1.5}
+.fake b{font-size:16px;margin-right:8px}
+.dataerr{margin:12px 0 0;padding:10px 14px;border:2px solid var(--bad);color:var(--bad);background:#fff;font-size:14px;white-space:pre-line}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake"><b>가상 데이터</b>지역 이름과 숫자는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<header class="top">
+ <h1>평생교육·성인학습 참여 동향</h1>
+ <p class="sample">한 해 한 번 집계하는 자료로 가정</p>
+</header>
+
+<form class="filters" id="filters" aria-label="조회 조건">
+ <div class="f"><label for="region">지역</label><select id="region"></select></div>
+ <div class="f"><label for="age">연령</label><select id="age"></select></div>
+ <div class="f"><label for="from">시작 연도</label><select id="from"></select></div>
+ <div class="f"><label for="to">끝 연도</label><select id="to"></select></div>
+ <button type="button" class="reset" id="reset">조건 초기화</button>
+ <p class="err" id="err" role="alert"></p>
+</form>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<main>
+<div class="lead">
+ <section aria-labelledby="h-rate">
+  <h2 id="h-rate"></h2>
+  <p class="big" id="rate"></p>
+  <p id="yoy"></p>
+  <dl class="facts">
+   <div><dt>참여 인원</dt><dd id="f-part"></dd></div>
+   <div><dt id="l-pop"></dt><dd id="f-pop"></dd></div>
+   <div><dt>수강 인원(중복 포함)</dt><dd id="f-enr"></dd></div>
+  </dl>
+ </section>
+ <section aria-labelledby="h-trend">
+  <h2 id="h-trend">연도별 참여율</h2>
+  <p class="sub" id="trend-sub"></p>
+  <div class="key" id="trend-key"></div>
+  <div id="trend"></div>
+ </section>
+</div>
+
+<div class="mid">
+ <section aria-labelledby="h-age">
+  <h2 id="h-age">연령대별 참여율</h2>
+  <p class="sub" id="age-sub"></p>
+  <div id="bars"></div>
+  <div class="ages" id="ages" role="group" aria-label="연령대 선택"></div>
+  <button type="button" class="all" id="all">전체 연령</button>
+  <div class="key"><span><i class="was"></i><span id="was"></span></span></div>
+ </section>
+ <section aria-labelledby="h-type">
+  <h2 id="h-type">프로그램 유형별 수강 비중</h2>
+  <p class="sub" id="type-sub"></p>
+  <div class="tt">
+   <div class="hd">누적</div><div class="hd"><b id="tt-a"></b></div><div class="hd" id="tt-b"></div>
+   <div class="scale" aria-hidden="true"><span style="top:0">0%</span><span style="top:19%">20</span><span style="top:39%">40</span><span style="top:59%">60</span><span style="top:79%">80</span><span style="bottom:0">100</span></div>
+   <ol class="col main" id="types" aria-labelledby="tt-a"></ol>
+   <ol class="col cmp" id="types-cmp" aria-labelledby="tt-b"></ol>
+  </div>
+  <p class="note" id="type-note"></p>
+ </section>
+</div>
+
+<section class="area" aria-labelledby="h-area">
+ <h2 id="h-area">지역별 참여율</h2>
+ <p class="sub" id="area-sub"></p>
+ <div class="scroll" tabindex="0" role="region" aria-labelledby="h-area">
+ <table>
+  <thead><tr>
+   <th scope="col" data-k="name"><button type="button">지역<span class="mk" aria-hidden="true"></span></button></th>
+   <th scope="col" data-k="rate"><button type="button">참여율<span class="mk" aria-hidden="true"></span></button></th>
+   <th scope="col" data-k="chg"><button type="button"><span id="c-chg"></span><span class="mk" aria-hidden="true"></span></button></th>
+   <th scope="col" data-k="gap"><button type="button"><span id="c-gap"></span><span class="mk" aria-hidden="true"></span></button></th>
+   <th scope="col" data-k="part"><button type="button">참여 인원<span class="mk" aria-hidden="true"></span></button></th>
+   <th scope="col" data-k="pop"><button type="button">인구<span class="mk" aria-hidden="true"></span></button></th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+  <tfoot id="foot"></tfoot>
+ </table>
+ </div>
+</section>
+</main>
+
+<footer>
+ <p>참여율 = 한 해에 한 번 이상 참여한 사람 ÷ 인구. %p 차이는 화면에 보이는 소수 첫째 자리끼리 뺀 값입니다.</p>
+ <p>실데이터를 넣을 때 참고할 기관: 한국교육개발원 평생학습 통계, 국가통계포털 KOSIS(kosis.kr), 공공데이터포털(data.go.kr). 이 화면의 숫자는 이곳에서 가져오지 않았습니다.</p>
+ <p>프로그램 유형은 평생교육법 제2조제1호가 “등”을 붙여 예로 든 일곱 가지를 줄여 적은 것입니다: 학력보완교육, 성인 문해교육, 직업능력 향상교육, 성인 진로개발역량 향상교육, 인문교양교육, 문화예술교육, 시민참여교육. 2026-12-24 기준, 신고 전 원문 확인.</p>
+ <p>성인 진로개발역량 향상교육은 <span class="n">2023년 12월 14일</span> 시행된 개정으로 법에 들어갔습니다. 이 화면은 가상 값이라 모든 연도에 넣었습니다. 실제 통계의 분류는 법의 구분과 다를 수 있고 그 분류의 원문은 확인하지 못했으니, 실데이터를 넣을 때 자료의 분류 이름으로 바꾸세요.</p>
+</footer>
+</div>
+
+<script>
+/* 가상 데이터. 실데이터를 넣을 때는 이 DATA만 바꾸면 표·그래프·요약 문구가 모두 따라옵니다.
+   firstYear   첫 연도. rows의 연도 줄은 여기서부터 한 해씩 빠짐없이 이어집니다(2개 이상).
+   population  인구의 범위 이름
+   regions, ages, types  지역·연령대·프로그램 유형 이름
+   rows[지역][연도][연령대] = [인구(명), 참여 인원(명, 한 해 한 번 이상 참여한 사람), 유형별 수강 인원(명, 중복 포함) …types 순서]
+   참여율·합계·비중은 넣지 않습니다. 화면이 계산합니다. */
+const DATA = {
+  firstYear: 2018,
+  population: "25~79세 인구",
+  regions: ["가온시","나래시","다솔시","라온시","마루군","바람군","새빛시","아람군"],
+  ages: ["25~34세","35~44세","45~54세","55~64세","65~79세"],
+  types: ["성인 문해","학력보완","직업능력","문화예술","인문교양","시민참여","진로개발역량"],
+  rows: [
+    [ // 가온시
+      [[116280,56620,5952,5910,34376,15220,14207,6433,3094],[122400,54729,6206,5293,31828,17750,14437,6580,3501],[134640,52345,5672,5790,27390,18918,16887,6477,3561],[128520,40830,5970,4654,16155,17816,15123,5611,1616],[110160,24825,7383,2978,4217,13348,8973,4063,506]],
+      [[114880,57903,6298,6110,35359,15396,14294,6502,3182],[121300,56921,6072,5424,33641,18058,15621,6565,3701],[134240,55018,6174,5787,29066,19601,17913,6737,3779],[129680,44152,6770,4843,17837,19824,15496,5873,1784],[113240,27159,7918,3197,4938,14293,10207,4259,593]],
+      [[113510,46550,4896,4529,29409,11970,11600,5094,2647],[120210,46358,4785,4322,27794,14368,12738,5530,3057],[133830,45018,4952,5034,24394,16034,13810,5554,3171],[130840,35510,5137,3869,14349,15712,12743,5006,1435],[116420,23550,6569,2804,4395,12624,8761,3706,527]],
+      [[112140,48096,4944,4950,30000,12413,12283,5149,2700],[119120,48195,5069,4275,28947,15167,13382,5453,3184],[133430,46879,5236,5204,26218,16200,14336,5469,3408],[132020,39249,5609,4283,16505,17202,13930,5270,1651],[119670,25662,7129,2877,5009,13564,9784,3979,601]],
+      [[110800,52366,5021,5083,33791,13366,13147,5523,3041],[118050,52327,5086,4524,33125,15922,13831,6002,3644],[133030,51356,5415,5204,28384,18429,16023,6147,3690],[133210,43510,6197,4953,18176,18474,16106,5710,1818],[123030,29964,8498,3428,5706,16146,11199,4463,685]],
+      [[109470,55426,5315,5488,35718,14236,13452,6160,3215],[116990,54559,5308,4821,35613,16091,14185,5821,3917],[132630,54794,5935,5934,30977,18819,16988,6277,4027],[134410,47051,6591,5223,20234,20554,16368,6312,2023],[126470,33748,9329,3947,6840,17863,12385,5320,821]],
+      [[108160,57075,5331,5367,38486,13994,13609,5972,3464],[115940,57855,5919,5175,36089,17863,15384,6353,3970],[132230,57390,6021,5809,33165,19552,17970,6438,4311],[135620,50724,6755,5560,22443,21820,17692,6889,2244],[130010,36575,10121,4203,7199,19991,13581,5254,864]],
+      [[106860,57393,5350,5572,38247,14232,13977,5842,3442],[114890,59305,5788,5091,37552,18441,15998,6088,4131],[131840,58482,5947,6048,33770,20230,18044,6608,4390],[136840,51810,6708,5290,24186,21377,18476,6859,2419],[133650,39863,10846,4610,8402,21282,14691,5944,1008]]
+    ],
+    [ // 나래시
+      [[83220,36610,3753,4405,21602,9563,8965,4796,1944],[87600,36380,3617,4178,20494,11551,9896,4834,2254],[96360,33979,3664,4525,17060,12103,10601,4715,2218],[91980,26747,3881,3735,10423,10963,9631,4163,1042],[78840,16336,4364,2335,2877,8502,5830,3047,345]],
+      [[82220,37965,3592,4490,23422,9319,9417,4809,2108],[86810,36785,3806,4095,22002,10822,9584,4868,2420],[96070,35922,3626,4758,19274,12439,10873,4709,2506],[92810,28748,3997,3805,11577,12021,10128,4469,1158],[81050,17675,4913,2475,3307,9013,6217,3238,397]],
+      [[81230,30497,2771,3753,19187,7492,7257,3760,1727],[86030,30483,2879,3425,18034,9109,8322,3954,1984],[95780,29557,3118,3881,16416,9734,8861,3804,2134],[93640,23450,3185,3185,9864,9587,8132,3567,986],[83320,15170,4045,2098,2774,8011,5548,2555,333]],
+      [[80260,31917,2981,3755,20210,7591,7792,3950,1819],[85260,32493,2998,3427,19968,9571,8675,4100,2196],[95500,30765,3013,3964,17296,10434,8925,4054,2248],[94490,26173,3384,3329,11003,11093,9211,3856,1100],[85650,17139,4531,2325,3360,8964,6245,2855,403]],
+      [[79300,35074,3160,3891,22726,8499,8422,4158,2045],[84490,34522,3327,3805,21069,10544,8871,4166,2318],[95210,34447,3272,4472,19033,11867,10175,4575,2474],[95340,28901,3727,3856,12923,11454,9841,4441,1292],[88050,19905,5191,2713,3862,10647,7074,3356,463]],
+      [[78350,36553,3266,4259,23762,8801,8595,4317,2139],[83730,36509,3275,3798,22917,10621,9756,4396,2521],[94920,36950,3578,4720,21152,12636,10694,4492,2750],[96190,30810,4087,4069,13689,12606,10404,4442,1369],[90510,21900,5522,3110,4569,11147,7934,3853,548]],
+      [[77410,38342,3293,4284,25063,9311,9025,4620,2256],[82970,37614,3250,3776,24936,10568,9361,4531,2743],[94640,38053,3609,4538,21836,12694,11533,4773,2839],[97060,33251,4319,4279,15325,13092,11372,4815,1533],[93050,24134,5919,3329,5002,12445,8876,4250,600]],
+      [[76480,38457,3123,4244,26022,9061,8968,4345,2342],[82230,38756,3289,3792,25365,11180,10037,4472,2790],[94350,39074,3541,4555,24114,12171,11316,4868,3135],[97930,33964,4307,4306,15569,13628,11545,4987,1557],[95650,26017,6433,3496,5531,13566,9464,4439,664]]
+    ],
+    [ // 다솔시
+      [[67450,27498,2531,3073,17923,5737,6950,3658,1613],[71000,26804,2675,2592,16632,6795,7833,3678,1830],[78100,26064,2606,3127,14735,7667,8617,3649,1916],[74550,20040,2833,2436,8424,7181,7707,3483,842],[63900,12454,3380,1613,2553,5705,4805,2494,306]],
+      [[66640,28021,2535,3056,18463,5574,7282,3720,1662],[70360,27972,2806,2761,16990,7422,8006,3973,1869],[77870,26765,2760,3072,15471,7788,8561,3834,2011],[75220,21072,2805,2521,9472,7573,7882,3463,947],[65690,13214,3455,1690,2703,5948,5364,2642,324]],
+      [[65840,22569,2034,2433,15036,4744,5600,2878,1353],[69730,22456,2062,2157,14024,5900,6450,3091,1543],[77630,21741,2123,2469,12697,6251,7073,3086,1651],[75900,17722,2388,2106,7787,6318,6857,2899,779],[67530,11385,3065,1434,2321,5210,4629,2126,279]],
+      [[65050,24291,2062,2530,15912,5102,6399,3215,1432],[69100,23743,2251,2248,15049,6096,6742,3228,1655],[77400,22878,2294,2528,13575,6668,7285,3110,1765],[76580,19393,2468,2359,8832,7091,7056,3223,883],[69420,12920,3281,1690,2862,5648,5427,2410,343]],
+      [[64270,25906,2270,2631,17626,5170,6426,3442,1586],[68480,25881,2378,2332,16582,6581,7437,3512,1824],[77170,25463,2316,2778,15669,6932,8426,3347,2037],[77270,21501,2714,2505,10089,7393,8165,3537,1009],[71360,14917,3838,1791,3363,6860,5863,2899,404]],
+      [[63500,26718,2343,2624,18395,5192,6919,3267,1656],[67860,27335,2376,2402,18544,6645,7634,3401,2040],[76940,27296,2492,3040,16906,7518,8678,3675,2198],[77970,23489,2928,2826,11049,8104,8756,3919,1105],[73360,16511,4233,2040,3674,7313,6807,3177,441]],
+      [[62740,28530,2291,2816,20024,5578,7167,3493,1802],[67250,28484,2509,2473,19165,6909,8023,3648,2108],[76700,28716,2495,2998,18397,7784,8991,3844,2392],[78670,24393,3132,2779,11541,8457,9204,3916,1154],[75420,18099,4537,2138,4328,8026,7464,3370,519]],
+      [[61980,28417,2351,2783,19907,5602,6998,3564,1792],[66650,28760,2487,2521,20211,6473,7838,3610,2223],[76470,29190,2489,3147,18773,7891,9276,3669,2440],[79380,25316,3112,2928,12282,8647,9542,3995,1228],[77530,19281,4793,2377,4749,8698,7649,3549,570]]
+    ],
+    [ // 라온시
+      [[53960,25109,2302,2635,16235,5847,5777,3611,1461],[56800,24349,2207,2415,14773,6990,6429,3710,1625],[62480,22939,2124,2576,12705,7699,7028,3423,1652],[59640,18067,2398,2236,7714,7426,6054,3080,771],[51120,11183,2830,1492,2124,5780,3940,2287,255]],
+      [[53310,25412,2296,2680,16303,6039,6001,3529,1467],[56290,25280,2286,2425,15920,7150,6621,3519,1751],[62290,23809,2235,2756,13318,7775,7364,3455,1731],[60180,19521,2512,2339,8396,7910,6702,3374,840],[52550,12049,3041,1524,2424,6232,4322,2338,291]],
+      [[52670,20609,1719,2146,13631,4850,4811,2726,1227],[55780,19790,1716,1901,12649,5760,4917,2741,1391],[62110,19889,1815,2279,11585,6407,5919,2823,1506],[60720,16108,1938,1907,7365,6279,5581,2703,737],[54020,10078,2572,1258,2078,5166,3580,1974,249]],
+      [[52040,21537,1786,2178,14678,4904,4862,2821,1321],[55280,21595,1888,2091,13706,6282,5335,3090,1508],[61920,21181,1951,2479,12286,6790,6176,3149,1597],[61260,17103,2033,2031,7956,6877,5670,2797,796],[55540,11483,2900,1450,2387,5761,4085,2364,286]],
+      [[51420,22887,1880,2363,15441,5109,5246,3147,1390],[54780,23135,1990,2133,15100,6313,5999,3168,1661],[61730,22736,2007,2500,13409,7366,6821,3137,1743],[61820,19254,2307,2201,8850,7715,6593,3141,885],[57090,13302,3256,1611,2874,6793,4761,2653,345]],
+      [[50800,24465,1972,2466,17032,5495,5409,3101,1533],[54290,24531,1977,2226,16342,6735,6257,3259,1798],[61550,24352,2205,2721,14724,7771,6984,3340,1914],[62370,20746,2432,2286,9944,8091,7016,3425,994],[58690,14680,3393,1820,3202,7656,5397,2755,384]],
+      [[50190,24903,1969,2442,17507,5402,5718,3071,1576],[53800,24894,2082,2242,16835,6677,6093,3411,1852],[61360,25434,2222,2682,15423,8335,7167,3593,2005],[62930,22194,2593,2439,10980,8618,7303,3579,1098],[60330,15806,3805,1844,3695,8248,5551,2937,443]],
+      [[49590,24852,1920,2418,17701,5475,5578,2945,1593],[53320,25874,2075,2250,18086,6844,6227,3328,1989],[61180,25273,2155,2556,15806,7727,7497,3433,2055],[63500,22815,2700,2571,11083,8917,7693,3539,1108],[62020,16771,3812,2044,3750,8591,6250,3224,450]]
+    ],
+    [ // 마루군
+      [[13680,4930,466,560,3018,1262,1237,606,272],[16320,5537,580,592,3284,1719,1448,683,361],[21120,6191,649,755,3235,2235,1906,817,421],[23180,5646,773,727,2238,2446,1994,854,224],[22460,3873,1055,490,717,2032,1462,636,86]],
+      [[13520,4988,485,577,3045,1256,1259,609,274],[16170,5659,584,598,3293,1766,1548,700,362],[21060,6387,670,771,3424,2269,1939,827,445],[23390,5918,821,737,2507,2462,2062,879,251],[23090,4180,1127,563,783,2208,1504,712,94]],
+      [[13350,4012,386,425,2558,975,996,477,230],[16030,4528,442,474,2727,1359,1239,553,300],[20990,5144,519,646,2764,1833,1556,654,359],[23600,4927,678,616,2107,2083,1693,706,211],[23740,3568,965,453,669,1904,1288,609,80]],
+      [[13190,4211,393,466,2742,998,1031,477,247],[15880,4727,460,474,2970,1389,1234,564,327],[20930,5485,552,649,3031,1877,1667,726,394],[23820,5183,704,639,2237,2129,1805,779,224],[24400,3950,1038,515,765,2063,1474,661,92]],
+      [[13040,4663,421,496,3047,1101,1168,529,274],[15740,5172,475,522,3175,1552,1415,620,349],[20870,6154,633,700,3509,2031,1871,794,456],[24030,5803,775,727,2445,2376,2103,859,245],[25090,4549,1205,561,936,2360,1727,715,112]],
+      [[12880,4767,408,496,3153,1171,1167,517,284],[15600,5443,479,512,3532,1571,1426,644,389],[20810,6485,652,741,3723,2169,1968,800,484],[24250,6210,777,758,2753,2582,2219,846,275],[25790,4963,1320,643,1003,2521,1879,822,120]],
+      [[12720,4987,430,515,3452,1116,1160,558,311],[15460,5744,531,537,3703,1637,1534,673,407],[20740,6583,607,727,3860,2165,2076,767,502],[24460,6721,816,764,3107,2721,2409,937,311],[26510,5423,1430,703,1175,2744,1986,911,141]],
+      [[12570,5044,417,528,3564,1118,1150,537,321],[15320,5806,512,561,3781,1652,1543,660,416],[20680,6860,638,768,4256,2154,1991,825,553],[24680,6827,825,781,3193,2839,2374,911,319],[27250,5815,1493,714,1288,3073,2100,928,155]]
+    ],
+    [ // 바람군
+      [[10400,3964,424,426,2621,905,878,495,236],[12410,4526,494,444,2762,1305,1196,587,304],[16060,5073,582,587,2878,1573,1527,717,374],[17630,4578,700,538,2010,1773,1598,705,201],[17080,3103,916,395,622,1531,1074,582,75]],
+      [[10280,4180,417,443,2763,951,970,518,249],[12300,4556,491,428,2984,1226,1134,570,328],[16010,5259,564,571,3094,1675,1536,712,402],[17790,4812,736,592,2153,1898,1574,747,215],[17560,3443,993,428,720,1721,1213,606,86]],
+      [[10150,3318,334,343,2216,749,751,418,199],[12190,3768,400,357,2454,1052,912,477,270],[15960,4363,493,475,2546,1404,1269,576,331],[17950,3977,605,475,1821,1550,1304,608,182],[18050,2946,829,375,626,1475,1049,506,75]],
+      [[10030,3573,364,364,2411,795,817,430,217],[12080,4086,401,378,2708,1106,1008,528,298],[15920,4630,491,508,2789,1439,1324,625,363],[18110,4437,654,527,2044,1698,1505,671,204],[18560,3267,917,384,717,1610,1181,582,86]],
+      [[9910,3840,355,379,2710,822,861,442,244],[11970,4375,432,381,2991,1189,1054,515,329],[15870,5178,534,536,3215,1578,1499,665,418],[18270,4880,686,560,2368,1835,1649,710,237],[19080,3843,1091,459,863,1840,1428,661,104]],
+      [[9790,4069,370,398,2871,898,903,460,258],[11860,4679,464,407,3138,1261,1190,558,345],[15820,5470,537,587,3487,1685,1498,684,453],[18440,5322,741,603,2576,2016,1826,753,258],[19610,4266,1227,534,965,2081,1482,750,116]],
+      [[9680,4278,371,405,3113,915,930,469,280],[11750,4953,461,452,3421,1332,1187,577,376],[15770,5805,570,622,3664,1794,1627,722,476],[18600,5839,780,641,2904,2178,1966,873,290],[20160,4710,1346,552,1122,2215,1698,838,135]],
+      [[9560,4323,384,391,3182,896,941,474,286],[11650,5078,486,442,3538,1339,1215,597,389],[15730,5962,592,619,3842,1809,1646,732,499],[18770,6051,827,684,3071,2217,2020,863,307],[20720,5064,1346,600,1210,2445,1838,917,145]]
+    ],
+    [ // 새빛시
+      [[37430,15870,1720,1976,8867,3733,4274,2443,798],[39400,15560,1724,1862,8438,4547,4328,2440,928],[43340,14922,1751,2008,7574,4706,4684,2406,985],[41370,11679,1736,1668,4363,4662,4223,2034,436],[35460,7225,2123,996,1247,3417,2700,1438,150]],
+      [[36980,16053,1708,1978,9547,3713,4015,2316,859],[39050,16266,1786,1854,9004,4494,4773,2489,990],[43210,15561,1732,2049,8091,4853,4873,2521,1052],[41740,12462,1925,1702,4639,4812,4574,2287,464],[36450,7791,2347,1137,1338,3608,2855,1570,161]],
+      [[36540,12943,1403,1666,7524,3108,3249,1817,677],[38690,13026,1436,1488,7290,3724,3613,1988,802],[43080,12515,1411,1625,6525,4024,3865,1949,848],[42120,10046,1461,1341,3845,3853,3756,1818,385],[37470,6602,1908,936,1157,3139,2428,1325,139]],
+      [[36100,13305,1413,1555,7941,3073,3470,1841,715],[38350,13315,1370,1467,7816,3633,3771,1916,860],[42950,13247,1473,1717,7042,4090,4184,2027,915],[42500,11030,1556,1516,4486,4170,4011,1909,449],[38520,7102,2018,951,1270,3358,2724,1396,152]],
+      [[35670,14367,1489,1770,8942,3101,3506,2025,805],[38000,14557,1485,1537,8725,4030,3963,2096,960],[42820,14204,1548,1834,7518,4303,4640,2173,977],[42880,12040,1668,1558,5067,4526,4366,2079,507],[39600,8144,2256,1176,1535,3915,2990,1566,184]],
+      [[35240,14890,1525,1785,9148,3194,3929,2009,823],[37660,15007,1489,1540,9218,4136,4007,2119,1014],[42690,14653,1589,1818,7836,4415,4838,2216,1019],[43270,12851,1849,1754,5356,4800,4586,2217,536],[40710,9166,2587,1288,1714,4227,3555,1753,206]],
+      [[34810,15408,1446,1722,9896,3396,3880,2002,891],[37320,15611,1484,1640,9632,4265,4167,2229,1060],[42570,15504,1618,1942,8447,4818,4880,2326,1098],[43650,13220,1848,1760,5567,4811,4950,2216,557],[41850,9646,2766,1316,1959,4436,3612,1826,235]],
+      [[34400,15299,1457,1757,9759,3304,3759,2148,878],[36980,15224,1487,1617,9487,4021,4036,2189,1044],[42440,15653,1614,1940,8771,4703,4946,2287,1140],[44050,13626,1883,1734,5926,5113,4837,2308,593],[43020,10462,2904,1403,2097,5010,3823,2024,252]]
+    ],
+    [ // 아람군
+      [[8270,2744,288,298,1549,696,755,393,139],[9860,3033,311,295,1681,906,916,440,185],[12760,3451,363,403,1723,1180,1169,513,224],[14010,3103,428,382,1152,1312,1138,554,115],[13570,2165,578,269,366,1084,836,440,44]],
+      [[8170,2851,280,300,1685,709,749,410,152],[9770,3135,322,311,1769,952,900,449,195],[12720,3553,363,393,1794,1225,1190,542,233],[14130,3275,444,381,1225,1404,1211,575,123],[13950,2338,604,286,401,1218,886,462,48]],
+      [[8070,2314,231,253,1369,556,618,328,123],[9680,2578,252,249,1494,779,711,382,164],[12680,2942,306,320,1550,1023,933,429,202],[14260,2781,389,340,1063,1158,1019,481,106],[14340,2004,538,242,351,1051,741,382,42]],
+      [[7970,2409,226,262,1455,592,621,337,131],[9600,2668,262,259,1534,780,770,396,169],[12650,3136,324,347,1638,1032,1054,467,213],[14390,2963,391,342,1180,1249,1068,511,118],[14740,2263,606,262,411,1189,834,431,49]],
+      [[7880,2597,235,267,1608,629,679,348,145],[9510,2973,269,276,1809,852,854,399,199],[12610,3368,334,354,1800,1131,1117,484,234],[14520,3343,452,388,1395,1362,1188,563,140],[15160,2544,682,310,481,1260,971,494,58]],
+      [[7780,2733,243,272,1703,677,704,364,153],[9420,3159,306,288,1867,906,922,450,205],[12570,3597,346,390,1968,1232,1118,522,256],[14650,3598,453,392,1484,1510,1303,615,148],[15580,2823,706,328,536,1458,1103,527,64]],
+      [[7690,2854,256,286,1778,697,740,380,160],[9340,3174,284,294,1936,930,879,438,213],[12530,3746,355,405,2047,1251,1206,542,266],[14780,3800,503,441,1610,1541,1371,614,161],[16020,3124,771,371,623,1601,1200,588,75]],
+      [[7600,2908,252,279,1893,661,753,378,170],[9260,3291,299,283,2064,956,914,421,227],[12490,3910,385,412,2194,1260,1250,561,285],[14910,3920,474,431,1750,1561,1449,607,175],[16470,3321,837,369,674,1713,1279,608,81]]
+    ]
+  ]
+};
+// DATA 끝
+
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function problems(){
+ var e=[],ny=DATA.rows.length?DATA.rows[0].length:0;
+ if(DATA.rows.length!==DATA.regions.length)e.push('rows의 지역 수가 regions와 다릅니다.');
+ if(ny<2)e.push('연도가 2개 이상 있어야 합니다.');
+ DATA.rows.forEach(function(R,ri){
+  if(R.length!==ny)e.push(DATA.regions[ri]+': 연도 수가 다른 지역과 다릅니다.');
+  R.forEach(function(Y,yi){Y.forEach(function(c,ai){
+   var w=DATA.regions[ri]+' '+(DATA.firstYear+yi)+'년 '+(DATA.ages[ai]||'연령대 순번 '+ai)+': ';
+   if(Y.length!==DATA.ages.length||c.length!==DATA.types.length+2||!c.every(function(v){return typeof v==='number'&&isFinite(v)&&v>=0}))e.push(w+'칸 수가 다르거나 0 이상의 숫자가 아닌 값이 있습니다.');
+   else if(!(c[0]>0)||c[1]>c[0])e.push(w+'인구가 0이거나 참여 인원이 인구보다 많습니다.');
+  })});
+ });
+ return e;
+}
+var bad=problems();
+if(bad.length){$('dataErr').hidden=false;$('dataErr').textContent='DATA를 확인해 주세요. 결과를 그리지 않았습니다.\n'+bad.slice(0,10).join('\n');return}
+// 이름은 여기서 한 번만 태그 문자를 막고, 아래에서는 그대로 쓴다. 글자만 넣는 곳은 raw를 쓴다.
+var REG=DATA.regions.map(esc),AGE=DATA.ages.map(esc),TYP=DATA.types.map(esc),Y0=DATA.firstYear,D=DATA.rows,NY=D[0].length;
+function raw(s){return s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')}
+var S={region:-1,age:-1,from:0,to:NY-1,key:'rate',dir:-1};
+
+function sum(r,y,a){ // -1은 전체
+ var o=[0,0].concat(TYP.map(function(){return 0}));
+ D.forEach(function(R,ri){if(r>=0&&ri!==r)return;R[y].forEach(function(c,ai){if(a>=0&&ai!==a)return;c.forEach(function(v,i){o[i]+=v})})});
+ return o;
+}
+function ten(n,d){return d>0?Math.round(n/d*1000):null} // 0.1% 단위 정수
+function lr(v){ // 0.1% 단위 최대잉여법: 항목 합이 늘 100.0%
+ var t=v.reduce(function(p,q){return p+q},0);if(!t)return v.map(function(){return null});
+ var w=v.map(function(n){return n*1000/t}),f=w.map(Math.floor),left=1000-f.reduce(function(p,q){return p+q},0);
+ w.map(function(x,i){return [x-f[i],i]}).sort(function(a,b){return b[0]-a[0]||a[1]-b[1]}).slice(0,left).forEach(function(x){f[x[1]]++});
+ return f;
+}
+function rate(r,y,a){var c=sum(r,y,a);return ten(c[1],c[0])}
+function pct(t){return t===null?'—':(t/10).toFixed(1)+'%'}
+function num(n){return n.toLocaleString('ko-KR')}
+function pp(d,zero){return d===null?'—':d===0?(zero||'변동 없음'):(d>0?'+':'−')+(Math.abs(d)/10).toFixed(1)+'%p'}
+function diff(a,b){return a===null||b===null?null:a-b}
+function yr(y){return (Y0+y)+'년'}
+function rn(r){return r<0?'전체 지역':REG[r]}
+function an(a){return a<0?'전체 연령':AGE[a]}
+function n(s){return '<span class="n">'+s+'</span>'}
+// 받침에 맞는 조사
+function josa(w,a,b){var c=w.charCodeAt(w.length-1);return w+(c>=44032&&c<=55203&&(c-44032)%28?a:b)}
+
+function options(id,list,first){$(id).innerHTML=(first?'<option value="-1">'+first+'</option>':'')+list.map(function(t,i){return '<option value="'+i+'">'+t+'</option>'}).join('')}
+var years=D[0].map(function(_,i){return yr(i)});
+options('region',REG,'전체 지역');options('age',AGE,'전체 연령');options('from',years);options('to',years);
+$('ages').innerHTML=AGE.map(function(t,i){return '<button type="button" data-a="'+i+'">'+t+'</button>'}).join('');
+
+function drawTrend(){
+ var box=$('trend'),W=Math.max(280,box.clientWidth||600),H=W<500?220:260,L=44,Rm=58,T=14,B=28;
+ var ys=[];for(var y=S.from;y<=S.to;y++)ys.push(y);
+ var main=ys.map(function(y){return rate(S.region,y,S.age)});
+ var ref=S.age>=0?{t:'전체 연령',v:ys.map(function(y){return rate(S.region,y,-1)})}:S.region>=0?{t:'전체 지역',v:ys.map(function(y){return rate(-1,y,-1)})}:null;
+ var all=main.concat(ref?ref.v:[]),lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);
+ var st=[10,20,50,100,200].filter(function(s){return Math.ceil(hi/s)-Math.floor(lo/s)<=5})[0]||200;
+ lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;if(lo===hi)hi+=st;
+ var X=function(i){return L+(W-L-Rm)*i/(ys.length-1)},Y=function(v){return T+(H-T-B)*(hi-v)/(hi-lo)};
+ var o='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'" role="img" aria-label="'+rn(S.region)+' '+an(S.age)+' 참여율 '+ys.map(function(y,i){return yr(y)+' '+pct(main[i])}).join(', ')+'">';
+ for(var v=lo;v<=hi;v+=st)o+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="13" fill="var(--muted)">'+(v/10)+'%</text>';
+ var skip=(W-L-Rm)/(ys.length-1)<44?2:1;
+ ys.forEach(function(y,i){if((ys.length-1-i)%skip===0)o+='<text class="yr" x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="13" fill="var(--muted)">'+(Y0+y)+'</text>'});
+ function line(a,c){return '<polyline fill="none" points="'+a.map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1)}).join(' ')+'" '+c+'/>'}
+ var last=ys.length-1,ym=Y(main[last]),yrf=ref?Y(ref.v[last]):0;
+ if(ref){
+  o+=line(ref.v,'stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"');
+  if(Math.abs(ym-yrf)<18){var c=(ym+yrf)/2,up=main[last]>=ref.v[last];c=Math.min(H-B-9,Math.max(T+9,c));ym=c+(up?-9:9);yrf=c+(up?9:-9)}
+  o+='<text id="ref-last" x="'+(W-Rm+6)+'" y="'+(yrf+5)+'" font-size="14" fill="var(--muted)">'+pct(ref.v[last])+'</text>';
+ }
+ o+=line(main,'stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"');
+ o+='<text id="main-last" x="'+(W-Rm+6)+'" y="'+(ym+5)+'" font-size="15" font-weight="600" fill="var(--accent)">'+pct(main[last])+'</text></svg>';
+ box.innerHTML=o;
+ var mi=main.indexOf(Math.min.apply(null,main)),xi=main.indexOf(Math.max.apply(null,main));
+ $('trend-sub').innerHTML=main[mi]===main[xi]?'기간 내내 '+n(pct(main[mi]))+'입니다.':'가장 낮은 해는 '+n(yr(ys[mi])+' '+pct(main[mi]))+', 가장 높은 해는 '+n(yr(ys[xi])+' '+pct(main[xi]))+'입니다.';
+ $('trend-key').innerHTML='<span><i></i>'+rn(S.region)+' '+an(S.age)+'</span>'+(ref?'<span><i class="ref"></i>'+ref.t+'</span>':'')+(lo>0?'<span>세로축은 '+(lo/10)+'%부터</span>':'');
+}
+function drawBars(){
+ var box=$('bars'),W=Math.max(280,box.clientWidth||600),H=230,T=26,cw=W/AGE.length,bw=Math.min(72,cw*.62);
+ var now=AGE.map(function(_,a){return rate(S.region,S.to,a)}),was=AGE.map(function(_,a){return rate(S.region,S.from,a)});
+ var top=Math.max.apply(null,now.concat(was)),Y=function(v){return top?H-(H-T)*v/top:H};
+ var o='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'" role="img" aria-label="'+rn(S.region)+' '+yr(S.to)+' '+AGE.map(function(t,a){return t+' '+pct(now[a])}).join(', ')+'">';
+ AGE.forEach(function(t,a){
+  var x=cw*(a+.5),on=a===S.age,y=Y(now[a]),w=Y(was[a]);
+  o+='<g data-a="'+a+'"><rect x="'+cw*a+'" y="0" width="'+cw+'" height="'+H+'" fill="transparent"/><rect class="bar" x="'+(x-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+(H-y)+'" fill="var('+(on?'--accent':'--bar')+')"/>'
+   +'<line x1="'+(x-bw/2-6)+'" x2="'+(x+bw/2+6)+'" y1="'+w+'" y2="'+w+'" stroke="var(--bg)" stroke-width="5"/><line x1="'+(x-bw/2-6)+'" x2="'+(x+bw/2+6)+'" y1="'+w+'" y2="'+w+'" stroke="var(--ink)" stroke-width="2"/>'
+   +'<text x="'+x+'" y="'+(Math.min(y,w)-8)+'" text-anchor="middle" font-size="'+(on?17:15)+'" font-weight="'+(on?600:400)+'" fill="var('+(on?'--accent':'--ink')+')">'+pct(now[a])+'</text></g>';
+ });
+ box.innerHTML=o+'</svg>';
+ var hi=now.indexOf(Math.max.apply(null,now)),lo=now.indexOf(Math.min.apply(null,now));
+ $('age-sub').innerHTML=(now[hi]===now[lo]?'모든 연령대가 같습니다. 차이는 ':n(josa(AGE[hi],'이','가'))+' 가장 높고 '+n(josa(AGE[lo],'이','가'))+' 가장 낮습니다. 차이는 ')+n(((now[hi]-now[lo])/10).toFixed(1)+'%p')+'입니다.';
+ $('was').textContent=yr(S.from)+' 참여율';
+ Array.prototype.forEach.call($('ages').children,function(b,i){b.setAttribute('aria-pressed',i===S.age?'true':'false')});
+ $('all').setAttribute('aria-pressed',S.age<0?'true':'false');
+}
+function drawTypes(){
+ var c=sum(S.region,S.to,S.age).slice(2),cmp=(S.age>=0?sum(S.region,S.to,-1):sum(S.region,S.from,-1)).slice(2);
+ var add=function(p,q){return p+q},t=c.reduce(add,0),u=cmp.reduce(add,0),pc=lr(c),pu=lr(cmp);
+ var ord=TYP.map(function(_,i){return i}).sort(function(p,q){return c[q]-c[p]||p-q});
+ $('tt-a').textContent=raw(an(S.age))+' '+yr(S.to);
+ $('tt-b').textContent=S.age>=0?'전체 연령':yr(S.from);
+ $('types').innerHTML=ord.map(function(i){return '<li style="flex:'+(t?c[i]/t*100:1)+' 0 0"><span class="nm">'+TYP[i]+'</span><span class="cnt">'+num(c[i])+'명</span><b>'+pct(pc[i])+'</b></li>'}).join('');
+ $('types-cmp').innerHTML=ord.map(function(i){return '<li style="flex:'+(u?cmp[i]/u*100:1)+' 0 0"><span class="nm">'+TYP[i]+'</span><b>'+pct(pu[i])+'</b></li>'}).join('');
+ if(!t||!u){$('type-sub').textContent='수강 인원이 0명이라 비중을 견줄 수 없습니다.';$('type-note').textContent='수강 인원 합계 '+num(t)+'명.';return}
+ var d=ord.map(function(i){return [i,pc[i]-pu[i]]}).sort(function(p,q){return Math.abs(q[1])-Math.abs(p[1])})[0];
+ $('type-sub').innerHTML=d[1]===0?'비중이 '+josa(S.age>=0?'전체 연령':yr(S.from),'과','와')+' 같습니다.':(S.age>=0?'전체 연령과 ':n(yr(S.from))+'과 ')+'비중이 가장 다른 유형은 '+TYP[d[0]]+'입니다. 차이는 '+n(pp(d[1]))+'입니다.';
+ $('type-note').innerHTML='수강 인원 합계 '+n(num(t)+'명')+'. 한 사람이 두 과정을 들으면 2명으로 셉니다.'+' 비중은 합이 100.0%가 되도록 반올림했습니다.';
+}
+function drawTable(){
+ var foc=document.activeElement&&document.activeElement.getAttribute('data-r');
+ var base=rate(S.region,S.to,S.age);
+ function row(r){var c=sum(r,S.to,S.age),t=ten(c[1],c[0]);return{r:r,name:rn(r),rate:t,chg:diff(t,rate(r,S.from,S.age)),gap:diff(t,base),part:c[1],pop:c[0]}}
+ var a=REG.map(function(_,i){return row(i)}),mx=Math.max.apply(null,a.map(function(o){return o.rate}));
+ a.sort(function(p,q){var d=S.key==='name'?raw(p.name).localeCompare(raw(q.name),'ko'):p[S.key]-q[S.key];return d*S.dir||p.r-q.r});
+ function cells(o,total){return '<td><div class="rate">'+(total?'':'<div class="trk"><i style="width:'+(mx?o.rate/mx*100:0)+'%"></i></div>')+'<span>'+pct(o.rate)+'</span></div></td><td>'+pp(o.chg)+'</td><td>'+(o.r===S.region?'기준':pp(o.gap,'같음'))+'</td><td>'+num(o.part)+'명</td><td>'+num(o.pop)+'명</td>'}
+ $('rows').innerHTML=a.map(function(o){var on=o.r===S.region;return '<tr'+(on?' class="on"':'')+'><th scope="row"><button type="button" class="pick" data-r="'+o.r+'" aria-pressed="'+on+'">'+o.name+'</button></th>'+cells(o)+'</tr>'}).join('');
+ $('foot').innerHTML='<tr><th scope="row">전체 지역</th>'+cells(row(-1),true)+'</tr>';
+ if(foc!==null&&foc!==undefined&&foc!==false){var b=document.querySelector('.pick[data-r="'+foc+'"]');if(b)b.focus()}
+ $('c-chg').textContent=yr(S.from)+' 대비';
+ $('c-gap').textContent=raw(josa(rn(S.region),'과','와'))+' 차이';
+ $('area-sub').innerHTML=n(an(S.age))+', '+n(yr(S.to))+' 기준. 지역 이름을 누르면 위 차트가 그 지역으로 바뀝니다.';
+ Array.prototype.forEach.call(document.querySelectorAll('thead th'),function(h){var on=h.getAttribute('data-k')===S.key;h.setAttribute('aria-sort',on?(S.dir>0?'ascending':'descending'):'none');h.querySelector('.mk').textContent=on?(S.dir>0?'▲':'▼'):''});
+}
+function drawLead(){
+ var c=sum(S.region,S.to,-1),t=ten(c[1],c[0]),e=c.slice(2).reduce(function(p,q){return p+q},0);
+ $('h-rate').innerHTML=n(rn(S.region))+' '+n(yr(S.to)+' 참여율');
+ $('rate').innerHTML=(t===null?'—':(t/10).toFixed(1)+'<small>%</small>');
+ var d=diff(t,rate(S.region,S.to-1,-1));
+ $('yoy').innerHTML='전년 '+n(pct(rate(S.region,S.to-1,-1)))+(d===0?'와 같습니다':'에서 '+n(pp(d)));
+ $('f-part').textContent=num(c[1])+'명';$('l-pop').textContent=DATA.population;$('f-pop').textContent=num(c[0])+'명';$('f-enr').textContent=num(e)+'명';
+}
+function sync(){
+ $('region').value=String(S.region);$('age').value=String(S.age);$('from').value=String(S.from);$('to').value=String(S.to);
+ Array.prototype.forEach.call($('from').options,function(o,i){o.disabled=i>=S.to});
+ Array.prototype.forEach.call($('to').options,function(o,i){o.disabled=i<=S.from});
+}
+function render(){
+ sync();$('err').textContent='';
+ drawLead();drawTrend();drawBars();drawTypes();drawTable();
+ $('live').textContent=raw(rn(S.region)+', '+an(S.age))+', '+yr(S.from)+'부터 '+yr(S.to)+'까지 조회했습니다.';
+}
+$('region').addEventListener('change',function(){S.region=+this.value;render()});
+$('age').addEventListener('change',function(){S.age=+this.value;render()});
+function period(){
+ var f=+$('from').value,t=+$('to').value;
+ if(f>=t){$('err').textContent='시작 연도는 끝 연도보다 앞이어야 합니다. 화면은 '+yr(S.from)+'~'+yr(S.to)+' 결과입니다.';return}
+ S.from=f;S.to=t;render();
+}
+$('from').addEventListener('change',period);$('to').addEventListener('change',period);
+$('filters').addEventListener('submit',function(e){e.preventDefault()});
+$('reset').addEventListener('click',function(){S={region:-1,age:-1,from:0,to:NY-1,key:'rate',dir:-1};render()});
+function pickAge(e){var g=e.target.closest('[data-a]');if(!g)return;var a=+g.getAttribute('data-a');S.age=S.age===a?-1:a;render()}
+$('ages').addEventListener('click',pickAge);$('bars').addEventListener('click',pickAge);
+$('all').addEventListener('click',function(){S.age=-1;render()});
+$('rows').addEventListener('click',function(e){var b=e.target.closest('.pick');if(!b)return;var r=+b.getAttribute('data-r');S.region=S.region===r?-1:r;render()});
+Array.prototype.forEach.call(document.querySelectorAll('thead button'),function(b){b.addEventListener('click',function(){var k=b.parentNode.getAttribute('data-k');if(S.key===k)S.dir=-S.dir;else{S.key=k;S.dir=k==='name'?1:-1}drawTable()})});
+var lastW=0;
+function fit(){var w=$('trend').clientWidth*10000+$('bars').clientWidth;if(w!==lastW){lastW=w;drawTrend();drawBars()}}
+if(window.ResizeObserver){var ro=new ResizeObserver(fit);ro.observe($('trend'));ro.observe($('bars'))}else window.addEventListener('resize',fit);
+render();
+})();
+</script>
+</body>
+</html>

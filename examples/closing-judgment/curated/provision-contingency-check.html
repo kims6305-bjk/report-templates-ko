@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>충당부채·우발부채 인식 판단 체크 (K-IFRS 1037)</title>
+<style>
+:root{
+  --paper:#f4f1ea; --paper-2:#ebe6db; --ink:#1f1d19; --ink-3:#6b665c;
+  --rule:#d6d0c3; --acc:#0e6767; --acc-soft:#dcebe9; --bad:#a3352b; --good:#2f6b3a;
+  --serif:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR","Batang",serif;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);word-break:keep-all}
+.num,.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 32px 12px;border-bottom:2px solid var(--ink)}
+header.top h1{font:600 22px/1.3 var(--serif);margin:0}
+header.top .std{font-size:13px;color:var(--ink-3)}
+.cases{display:flex;gap:0;padding:0 32px;border-bottom:1px solid var(--rule);overflow-x:auto;position:relative}
+[hidden]{display:none!important}
+.cases button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px 10px;font:inherit;font-size:15px;color:var(--ink-3);cursor:pointer;white-space:nowrap;min-height:44px}
+.cases button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+.cases button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;max-width:1240px;margin:0 auto}
+.steps{padding:24px 32px 40px;border-right:1px solid var(--rule)}
+.verdict{padding:24px 32px 40px;position:sticky;top:0;align-self:start}
+.case-note{font-size:14px;color:var(--ink-3);margin:0 0 20px}
+.case-note b{color:var(--ink);font-weight:600}
+ol.q{list-style:none;margin:0;padding:0;counter-reset:q}
+ol.q>li{counter-increment:q;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;padding:16px 0;border-top:1px solid var(--rule)}
+ol.q>li::before{content:counter(q);font:600 28px/1 var(--serif);color:var(--acc)}
+.q h2{font-size:16px;font-weight:600;margin:0 0 4px}
+.q p.hint{font-size:13px;color:var(--ink-3);margin:0 0 10px}
+.seg{display:inline-flex;border:1px solid var(--ink);flex-wrap:wrap}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:8px 14px;font-size:14px;border-right:1px solid var(--ink);min-height:40px;line-height:24px;white-space:nowrap}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--ink);color:var(--paper)}
+.seg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.range{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:10px}
+.range label{display:flex;flex-direction:column;font-size:13px;color:var(--ink-3)}
+.range input{width:150px;padding:8px 10px;border:1px solid var(--ink);background:#fffdf8;font:inherit;font-variant-numeric:tabular-nums;text-align:right}
+.range input[aria-invalid=true]{border:2px solid var(--bad)}
+.range input:disabled{background:var(--paper-2);color:var(--ink-3)}
+.range .err{color:var(--bad);font-size:13px;max-width:150px;min-height:20px}
+.title{display:block;font-size:13px;color:var(--ink-3);margin:0 0 20px}
+.title input{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--ink);background:#fffdf8;font:inherit;font-size:16px;color:var(--ink)}
+.range .unit{font-size:13px;color:var(--ink-3);padding-top:28px}
+.verdict .lbl{font-size:13px;color:var(--ink-3);margin:0}
+.badge{display:inline-block;margin:6px 0 4px;padding:4px 12px;font-weight:600;font-size:15px;border:1.5px solid currentColor}
+.badge.recog{color:var(--acc)}
+.badge.disc{color:var(--ink)}
+.badge.hold{color:var(--bad)}
+.badge.none{color:var(--ink-3)}
+.big{font:600 52px/1.1 var(--serif);margin:8px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big small{font:500 18px var(--sans);color:var(--ink-3);margin-left:6px}
+.sub{font-size:14px;color:var(--ink-3);margin:0 0 20px}
+.scale{margin:20px 0 24px}
+.scale .bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ink)}
+.scale .bar div{font-size:12px;text-align:center;padding:6px 2px;border-right:1px solid var(--rule);white-space:nowrap}
+.scale .bar div:last-child{border-right:0}
+.scale .bar div.on{background:var(--acc);color:#fff}
+.scale .cap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);text-align:center;font-size:12px;color:var(--ink-3);margin-top:4px}
+.why h3{font-size:14px;margin:0 0 6px;font-weight:600}
+.why ul{margin:0 0 16px;padding-left:18px;font-size:14px}
+.why li{margin:2px 0}
+.why li.fail{color:var(--bad)}
+textarea#memo{width:100%;min-height:150px;padding:12px;border:1px solid var(--ink);background:#fffdf8;font:14px/1.6 var(--sans);resize:vertical}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+button.act{background:var(--ink);color:var(--paper);border:0;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+button.ghost{background:none;border:1px solid var(--ink);color:var(--ink);padding:10px 16px;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.toast{font-size:13px;color:var(--good)}
+footer{max-width:1240px;margin:0 auto;padding:16px 32px 32px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--rule)}
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .steps{border-right:0;padding:20px 16px}
+  .verdict{position:static;padding:20px 16px;border-top:2px solid var(--ink)}
+  header.top,.cases{padding-left:16px;padding-right:16px}
+  .big{font-size:40px}
+}
+@media (prefers-reduced-motion:no-preference){.scale .bar div{transition:background .15s}}
+.vd{margin:0;padding:8px 16px;background:#1f1d19;color:#fff;font-size:14px;line-height:1.5;text-align:center}.vd b{margin-right:8px;padding:1px 8px;background:#fff;color:#1f1d19}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> 화면에 처음 보이는 회사·금액·날짜는 모두 지어낸 값입니다.</p>
+<header class="top">
+  <h1>충당부채·우발부채 인식 판단</h1>
+  <span class="std">K-IFRS 1037 · 가상 데이터 3건 · 입력값은 이 브라우저 밖으로 나가지 않습니다</span>
+</header>
+<nav class="cases" aria-label="사건 선택" id="tabs"></nav>
+<main>
+  <section class="steps" aria-label="단계별 질문">
+    <p class="case-note" id="caseNote"></p>
+    <label class="title" for="title">사건명 (근거 문장에 들어갑니다)<input id="title" type="text" maxlength="60" autocomplete="off"></label>
+    <ol class="q" id="qs">
+      <li id="q1"><div>
+        <h2>보고기간말에 현재의무가 있습니까?</h2>
+        <p class="hint">법적의무 또는 의제의무. 의무를 이행하는 것 말고 현실적 대안이 없어야 합니다.</p>
+        <div class="seg" role="radiogroup" aria-label="현재의무">
+          <label><input type="radio" name="ob" value="legal"><span>법적의무</span></label>
+          <label><input type="radio" name="ob" value="constructive"><span>의제의무</span></label>
+          <label><input type="radio" name="ob" value="possible"><span>잠재적 의무</span></label>
+          <label><input type="radio" name="ob" value="no"><span>없음</span></label>
+        </div>
+      </div></li>
+      <li id="q2"><div>
+        <h2>그 의무가 과거사건에서 생겼습니까?</h2>
+        <p class="hint">미래 영업에서 생길 원가는 해당하지 않습니다.</p>
+        <div class="seg" role="radiogroup" aria-label="과거사건">
+          <label><input type="radio" name="past" value="yes"><span>예</span></label>
+          <label><input type="radio" name="past" value="no"><span>아니오</span></label>
+        </div>
+      </div></li>
+      <li id="q3"><div>
+        <h2>경제적효익이 있는 자원이 유출될 가능성</h2>
+        <p class="hint">'높음'은 유출될 가능성이 그렇지 않을 가능성보다 큰 경우입니다(1037 문단 23).</p>
+        <div class="seg" role="radiogroup" aria-label="유출 가능성">
+          <label><input type="radio" name="prob" value="certain"><span>거의 확실</span></label>
+          <label><input type="radio" name="prob" value="high"><span>높음</span></label>
+          <label><input type="radio" name="prob" value="low"><span>낮음</span></label>
+          <label><input type="radio" name="prob" value="remote"><span>희박</span></label>
+        </div>
+      </div></li>
+      <li id="q4"><div>
+        <h2>금액을 신뢰성 있게 추정할 수 있습니까?</h2>
+        <p class="hint">연속적인 범위에서 각 금액의 가능성이 서로 같을 때만 중간값을 씁니다(1037 문단 39). 소송 한 건처럼 하나의 의무는 가장 가능성이 높은 금액이 최선의 추정치가 될 수 있습니다. 다른 결과가 대부분 더 크거나 작으면 그에 맞게 조정한 금액을 함께 넣으십시오(문단 40).</p>
+        <div class="seg" role="radiogroup" aria-label="추정 가능성">
+          <label><input type="radio" name="est" value="yes"><span>추정 가능</span></label>
+          <label><input type="radio" name="est" value="no"><span>추정 불가</span></label>
+        </div>
+        <p class="hint" id="offNote" hidden style="margin:10px 0 0">추정 불가를 골라 아래 금액은 쓰지 않습니다.</p>
+        <div class="seg" role="radiogroup" aria-label="최선의 추정치 정하는 방법" style="margin-top:10px">
+          <label><input type="radio" name="meth" value="mid"><span>중간값</span></label>
+          <label><input type="radio" name="meth" value="one"><span>가장 가능성 높은 금액</span></label>
+        </div>
+        <div class="range">
+          <label for="min">최소 추정액<input id="min" type="text" inputmode="numeric" aria-label="최소 추정액(백만원)" aria-describedby="e-min"><span class="err" id="e-min"></span></label>
+          <label for="max">최대 추정액<input id="max" type="text" inputmode="numeric" aria-label="최대 추정액(백만원)" aria-describedby="e-max"><span class="err" id="e-max"></span></label>
+          <label for="best" id="bestBox">가장 가능성 높은 금액<input id="best" type="text" inputmode="numeric" aria-label="가장 가능성 높은 금액(백만원)" aria-describedby="e-best"><span class="err" id="e-best"></span></label>
+          <label for="adj" id="adjBox">조정한 추정치 (선택)<input id="adj" type="text" inputmode="numeric" aria-label="다른 결과를 반영해 조정한 추정치(백만원, 선택)" aria-describedby="e-adj skew"><span class="err" id="e-adj"></span></label>
+          <span class="unit">백만원</span>
+        </div>
+        <p class="hint" id="skew" role="status" style="margin:8px 0 0"></p>
+      </div></li>
+    </ol>
+  </section>
+  <aside class="verdict" aria-live="polite">
+    <p class="lbl">판정 (답변에 따른 추정, 사람이 확인)</p>
+    <span class="badge" id="badge"></span>
+    <div class="big" id="big"></div>
+    <p class="sub" id="sub"></p>
+    <div class="scale" aria-hidden="true">
+      <div class="bar" id="scale"><div>희박</div><div>낮음</div><div>높음</div><div>거의 확실</div></div>
+      <div class="cap"><span>무조치</span><span>주석공시</span><span>인식</span></div>
+    </div>
+    <div class="why">
+      <h3>요건 점검</h3>
+      <ul id="checks"></ul>
+      <h3><label for="memo">근거 문장</label></h3>
+      <textarea id="memo" readonly></textarea>
+      <div class="row">
+        <button class="act" id="copy" type="button">근거 문장 복사</button>
+        <button class="ghost" id="reset" type="button">샘플로 되돌리기</button>
+        <span class="toast" id="toast" role="status"></span>
+      </div>
+    </div>
+  </aside>
+</main>
+<footer>판정은 K-IFRS 1037의 인식 요건을 단순화한 참고용이고 놓치는 요건이 있을 수 있으니 사람이 확인해야 합니다. 화폐의 시간가치(할인)와 제3자 변제는 반영하지 않습니다. 문단 번호는 2026-12-24 기준, 신고 전 원문 확인. 문단 14·23·39·40·86은 IAS 37 영문 원문과 대조했고 K-IFRS 국문 본문은 대조하지 못했습니다. 국제회계기준위원회가 2026년 12월에 IAS 37 개정을 확정하기로 했지만 아직 공표 전이고 국내 일정은 확인하지 못해 반영하지 않았습니다. 결산 전에는 원본 증빙과 최신 기준서·감사인 의견을 확인하십시오.</footer>
+<script>
+"use strict";
+const SAMPLES=[
+  {id:"suit",name:"소송",title:"하도급 대금 청구 소송",desc:"협력사 A가 2026년 9월 대금 미지급을 이유로 소를 제기. 1심 진행 중이며 법무법인은 패소 가능성을 60% 내외로 봅니다.",ob:"legal",past:"yes",prob:"high",est:"yes",meth:"mid",min:"320",max:"480",best:"",adj:""},
+  {id:"warranty",name:"제품보증",title:"가전 제품 무상보증(2년)",desc:"2026년 판매분 18,400대. 과거 3년 평균 수리율과 건당 수리비로 범위를 잡았습니다.",ob:"legal",past:"yes",prob:"certain",est:"yes",meth:"mid",min:"610",max:"690",best:"",adj:""},
+  {id:"restr",name:"구조조정",title:"지방 공장 이전 계획",desc:"이사회 승인은 났으나 공식 발표와 근로자 통보 전입니다. 의제의무 성립 여부가 쟁점입니다.",ob:"possible",past:"yes",prob:"low",est:"yes",meth:"mid",min:"150",max:"260",best:"",adj:""}
+];
+const PROB_TXT={certain:"거의 확실",high:"높음",low:"낮음",remote:"희박"};
+const OB_TXT={legal:"법적의무",constructive:"의제의무",possible:"잠재적 의무",no:"의무 없음"};
+let cur=0; let state={};
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("ko-KR",{maximumFractionDigits:1});
+/* 백만원 단위 정수만. 부분 해석("1만2천" → 12)을 하지 않는다 */
+function parseAmt(s){
+  const t=String(s).trim();
+  if(t==="") return {e:"비어 있습니다"};
+  if(/^[-−]/.test(t)) return {e:"음수는 넣을 수 없습니다"};
+  if(!/^(\d{1,3}(,\d{3})+|\d+)$/.test(t)) return {e:"백만원 단위 정수만 (예: 1,200)"};
+  const v=Number(t.replace(/,/g,""));
+  return v>1e12?{e:"1,000,000,000,000까지 넣을 수 있습니다"}:{v};
+}
+/* 추정 금액: 오류가 있으면 errs에 칸별 이유 */
+function amounts(s){
+  const errs={}, r={errs,lo:null,hi:null,best:null,adj:false,amt:null};
+  if(s.est!=="yes") return r;
+  const a=parseAmt(s.min), b=parseAmt(s.max);
+  if(a.e) errs.min=a.e; if(b.e) errs.max=b.e;
+  if(!a.e&&!b.e&&a.v>b.v) errs.max="최소 추정액보다 작습니다";
+  if(!a.e&&!b.e&&!errs.max&&b.v===0) errs.max="0보다 큰 금액이 필요합니다";
+  const ok=!errs.min&&!errs.max;
+  if(ok){r.lo=a.v;r.hi=b.v;}
+  if(s.meth==="one"){
+    const c=parseAmt(s.best);
+    if(c.e) errs.best=c.e;
+    else if(ok&&(c.v<a.v||c.v>b.v)) errs.best="최소와 최대 사이여야 합니다";
+    else if(ok) r.best=r.amt=c.v;
+    /* 문단 40: 다른 결과를 반영해 조정한 금액이 있으면 그 금액을 쓴다 */
+    if(String(s.adj).trim()!==""){
+      const d=parseAmt(s.adj);
+      if(d.e) errs.adj=d.e;
+      else if(ok&&(d.v<a.v||d.v>b.v)) errs.adj="최소와 최대 사이여야 합니다";
+      else if(r.best!==null&&d.v!==r.best){r.amt=d.v;r.adj=true;}
+      if(errs.adj) r.amt=null;
+    }
+  }else if(ok) r.amt=(a.v+b.v)/2;
+  return r;
+}
+function decide(s){
+  const past=s.past==="yes", present=(s.ob==="legal"||s.ob==="constructive")&&past, likely=s.prob==="certain"||s.prob==="high";
+  const m=amounts(s), bad=Object.keys(m.errs).length>0;
+  const r={present,lo:m.lo,hi:m.hi,best:m.best,adj:m.adj,amt:m.amt,errs:m.errs,checks:[]};
+  r.checks.push({ok:present,t:present?"현재의무 있음("+OB_TXT[s.ob]+", 과거사건 기인)":!past?"과거사건에서 생긴 의무가 아님":"현재의무 없음("+OB_TXT[s.ob]+")"});
+  r.checks.push({ok:likely,t:"자원 유출 가능성: "+PROB_TXT[s.prob]});
+  r.checks.push(s.est!=="yes"?{ok:false,t:"신뢰성 있는 추정 불가"}:bad?{ok:false,t:"추정액 입력 확인 필요"}:{ok:true,t:"신뢰성 있는 추정 가능("+fmt(m.lo)+"~"+fmt(m.hi)+"백만원)"});
+  if(!past||s.prob==="remote"||s.ob==="no"){r.kind="none";r.label="무조치";}
+  else if(bad){r.kind="hold";r.label="판정 보류";}
+  else if(present&&likely&&s.est==="yes"){r.kind="recog";r.label="충당부채 인식";}
+  else {r.kind="disc";r.label="우발부채 주석공시";}
+  return r;
+}
+const how=(s,r)=>s.meth!=="one"?"범위의 중간값":r.adj?"다른 결과를 반영해 조정한 금액":"가장 가능성이 높은 금액";
+/* 가장 가능성 높은 금액의 위아래로 범위가 얼마나 남는지 알려 조정 여부를 사람이 판단하게 한다 */
+function skewText(s,r){
+  if(s.est!=="yes"||s.meth!=="one"||r.best===null||r.adj||r.errs.adj) return "";
+  const up=r.hi-r.best, dn=r.best-r.lo;
+  return up===dn?"다른 결과가 대부분 더 크거나 작은지 확인하십시오(문단 40).":"범위가 "+(up>dn?"위":"아래")+"쪽으로 더 넓습니다(위 "+fmt(up)+", 아래 "+fmt(dn)+"백만원). 다른 결과가 대부분 더 "+(up>dn?"크":"작")+"다면 추정치도 더 "+(up>dn?"큰":"작은")+" 금액으로 조정하십시오(문단 40).";
+}
+function memo(s,r){
+  const title=s.title.trim()||"이름 없는 사건";
+  if(r.kind==="hold") return "["+title+"] 추정액을 고치면 근거 문장을 만듭니다.";
+  const parts=[];
+  parts.push("["+title+"] 보고기간말 현재 "+(s.ob==="no"?"현재의무가 없는 것으로":OB_TXT[s.ob]+(s.ob==="possible"?"만 있는 것으로":"가 있는 것으로"))+" 판단하였고, "+(s.past==="yes"?"과거사건에서 생긴 것으로 보았습니다":"과거사건에서 생긴 것으로 보기 어렵습니다")+".");
+  parts.push("자원 유출 가능성은 '"+PROB_TXT[s.prob]+"'"+(s.prob==="certain"?"한 것":"")+"으로 평가하였습니다.");
+  if(r.kind!=="none"){
+    if(s.est!=="yes") parts.push("금액을 신뢰성 있게 추정할 수 없습니다.");
+    else if(s.meth==="one") parts.push("금액은 "+fmt(r.lo)+"백만원에서 "+fmt(r.hi)+"백만원 범위로 추정되며, 그중 가능성이 가장 높은 금액은 "+fmt(r.best)+"백만원입니다. "+(r.adj?"다른 결과를 반영해 조정한 "+fmt(r.amt)+"백만원을 최선의 추정치로 봅니다(문단 40).":"이 금액을 최선의 추정치로 보며, 다른 결과를 반영한 조정은 하지 않았습니다(문단 40에 따라 조정이 필요한지 확인 필요)."));
+    else parts.push("금액은 "+fmt(r.lo)+"백만원에서 "+fmt(r.hi)+"백만원 범위로 추정되며, 연속적인 범위에서 각 금액의 가능성이 서로 같다고 보아 중간값 "+fmt(r.amt)+"백만원을 최선의 추정치로 봅니다.");
+  }
+  if(r.kind==="recog") parts.push("인식 요건 세 가지를 모두 충족하므로 K-IFRS 1037 문단 14에 따라 충당부채 "+fmt(r.amt)+"백만원을 인식합니다.");
+  else if(r.kind==="disc") parts.push("인식 요건을 충족하지 못하나 유출 가능성이 희박하지 않으므로 문단 86에 따라 우발부채로 주석에 공시합니다"+(s.est==="yes"?"(재무적 영향 추정치 "+fmt(r.lo)+"~"+fmt(r.hi)+"백만원)":"")+".");
+  else parts.push(s.past!=="yes"?"과거사건에서 생긴 의무가 아니므로 인식과 주석공시 모두 하지 않습니다.":s.ob==="no"?"현재의무도 잠재적 의무도 없으므로 인식과 주석공시 모두 하지 않습니다.":"유출 가능성이 희박하므로 인식과 주석공시 모두 하지 않습니다.");
+  return parts.join(" ");
+}
+
+function render(){
+  const c=SAMPLES[cur], s=state, r=decide(s);
+  $("caseNote").textContent="";
+  const b=document.createElement("b"); b.textContent=c.title+". ";
+  $("caseNote").append(b,document.createTextNode(c.desc));
+  const badge=$("badge"); badge.className="badge "+r.kind; badge.textContent=r.label;
+  const big=(n,u)=>{$("big").textContent=n;const e=document.createElement("small");e.textContent=u;if(u)$("big").append(e);};
+  const range=r.lo===null?"":fmt(r.lo)+"~"+fmt(r.hi)+"백만원";
+  if(r.kind==="recog"){big(fmt(r.amt),"백만원");$("sub").textContent="추정 범위 "+range+", "+how(s,r);}
+  else if(r.kind==="disc"){big("0","백만원 인식");$("sub").textContent=s.est==="yes"?"주석에 "+range+" 범위 공시 · "+how(s,r)+" "+fmt(r.amt)+"백만원":"금액 추정 불가 사실을 주석에 기재";}
+  else if(r.kind==="hold"){big("—","");$("sub").textContent="추정액 칸의 안내를 보고 고치십시오";}
+  else {big("0","백만원");$("sub").textContent="이 답변대로면 인식하거나 공시할 금액 없음";}
+  const idx={remote:0,low:1,high:2,certain:3}[s.prob];
+  [...$("scale").children].forEach((d,i)=>d.classList.toggle("on",i===idx));
+  $("checks").innerHTML="";
+  r.checks.forEach(k=>{const li=document.createElement("li");li.textContent=(k.ok?"충족 · ":"미충족 · ")+k.t;if(!k.ok)li.className="fail";$("checks").append(li);});
+  const off=s.est!=="yes";
+  ["min","max","best","adj"].forEach(k=>{$(k).disabled=off;$(k).setAttribute("aria-invalid",r.errs[k]?"true":"false");$("e-"+k).textContent=r.errs[k]||"";});
+  $("bestBox").hidden=$("adjBox").hidden=s.meth!=="one";
+  $("skew").textContent=skewText(s,r);
+  $("offNote").hidden=!off;
+  $("memo").value=memo(s,r);
+}
+
+function load(i){
+  cur=i; const c=SAMPLES[i];
+  state={title:c.title,ob:c.ob,past:c.past,prob:c.prob,est:c.est,meth:c.meth,min:c.min,max:c.max,best:c.best,adj:c.adj};
+  document.querySelectorAll("input[type=radio]").forEach(el=>{el.checked=(state[el.name]===el.value);});
+  ["title","min","max","best","adj"].forEach(k=>{$(k).value=state[k];});
+  [...$("tabs").children].forEach((t,j)=>t.setAttribute("aria-pressed",j===i?"true":"false"));
+  $("toast").textContent="";
+  render();
+}
+
+SAMPLES.forEach((c,i)=>{const t=document.createElement("button");t.type="button";t.textContent=c.name+" · "+c.title;t.addEventListener("click",()=>load(i));$("tabs").append(t);});
+document.querySelectorAll("input[type=radio]").forEach(el=>el.addEventListener("change",()=>{if(!el.checked)return;state[el.name]=el.value;render();}));
+["title","min","max","best","adj"].forEach(k=>$(k).addEventListener("input",e=>{state[k]=e.target.value;render();}));
+["min","max","best","adj"].forEach(k=>$(k).addEventListener("blur",()=>{const a=parseAmt(state[k]);if(!a.e)$(k).value=fmt(a.v);}));
+$("reset").addEventListener("click",()=>load(cur));
+$("copy").addEventListener("click",async()=>{
+  let ok=true;
+  try{await navigator.clipboard.writeText($("memo").value);}catch(e){$("memo").select();ok=document.execCommand("copy");}
+  $("toast").textContent=ok?"복사했습니다":"복사가 막혔습니다. 문장을 직접 선택해 복사하십시오";
+  setTimeout(()=>{$("toast").textContent="";},2400);
+});
+load(0);
+</script>
+</body>
+</html>

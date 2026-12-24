@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>감사 표본 크기 간이 계산기</title>
+<!-- 디자인: 감사조서·통계표 톤. 웜그레이 바탕 + 다크 올리브 단일 강조 -->
+<style>
+:root{
+  --bg:#f4f2ee;
+  --paper:#fbfaf7;
+  --ink:#22211d;
+  --ink-2:#55524a;
+  --ink-3:#6f6b61;
+  --rule:#d8d4ca;
+  --rule-strong:#22211d;
+  --accent:#5a6b1f;
+  --accent-soft:#e9ecdc;
+  --bad:#a3321f;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num,input,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:880px;margin:0 auto;padding:28px 20px 56px}
+header.memo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;border-bottom:2px solid var(--rule-strong);padding-bottom:10px}
+header.memo h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ref{font-family:var(--mono);font-size:12px;color:var(--ink-3);text-align:right;align-self:end}
+.sub{grid-column:1/-1;margin:0;color:var(--ink-2);font-size:13px}
+.vdata{display:inline-block;border:2px solid var(--bad);color:var(--bad);font-size:13px;font-weight:700;padding:1px 8px;margin:0 0 10px;border-radius:2px}
+.scroll{position:relative;overflow-x:auto}
+.ferr{font-size:12px;color:var(--bad)}
+.ferr:empty{display:none}
+.seed{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)}
+.seed input{width:92px;min-height:40px;font:inherit;border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:0 8px;border-radius:2px}
+.seed input[aria-invalid="true"]{border:2px solid var(--bad)}
+
+/* inputs row */
+.inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--rule);margin-top:0}
+.field{padding:12px 14px 12px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.field+.field{padding-left:14px;border-left:1px solid var(--rule)}
+.field label,.field .lbl{font-size:12px;color:var(--ink-2)}
+.inbox{display:flex;align-items:baseline;gap:4px;border-bottom:1px solid var(--ink);}
+.inbox input{all:unset;width:100%;min-width:0;font-size:20px;font-weight:600;padding:4px 0;font-variant-numeric:tabular-nums}
+.inbox .u{font-size:13px;color:var(--ink-3)}
+.inbox:focus-within{border-bottom:2px solid var(--accent);margin-bottom:-1px}
+.field.err .inbox{border-bottom-color:var(--bad)}
+.seg{display:flex;border:1px solid var(--ink);border-radius:2px;margin-top:2px}
+.seg button{flex:1;min-height:40px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg button:hover:not([aria-pressed="true"]){background:var(--accent-soft)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.msg{min-height:20px;font-size:13px;color:var(--bad);margin:6px 0 0}
+
+/* result */
+.result{text-align:center;padding:34px 0 26px;border-bottom:1px solid var(--rule)}
+.result .cap{font-size:13px;color:var(--ink-2);letter-spacing:.02em}
+.big{font-size:clamp(88px,22vw,168px);font-weight:700;line-height:1;color:var(--accent);letter-spacing:-.04em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.big small{font-size:.22em;font-weight:600;color:var(--ink);letter-spacing:0;margin-left:6px}
+.facts{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 28px;font-size:14px;color:var(--ink-2)}
+.facts b{color:var(--ink);font-weight:700}
+
+/* table */
+h2{font-size:13px;font-weight:700;margin:26px 0 8px;letter-spacing:.02em}
+h2 .k{font-family:var(--mono);color:var(--ink-3);font-weight:400;margin-right:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left}
+thead th{border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong);font-size:12px;color:var(--ink-2);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right}
+tr.cur td{background:var(--accent-soft);font-weight:700}
+tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+
+/* interval block */
+.interval{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:4px}
+.eq{font-size:22px;font-weight:600;white-space:nowrap}
+.eq .op{color:var(--ink-3);font-weight:400;margin:0 6px}
+.eq .r{color:var(--accent)}
+.startline{font-size:14px;color:var(--ink-2)}
+.startline b{color:var(--ink)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--ink);background:var(--paper);font:inherit;font-size:14px;color:var(--ink);cursor:pointer;border-radius:2px}
+.btn.pri{background:var(--ink);color:#fff}
+.btn:hover{border-color:var(--accent)}
+.btn.pri:hover{background:var(--accent);border-color:var(--accent)}
+.copied{font-size:13px;color:var(--accent);align-self:center;min-width:6em}
+.list{position:relative;max-height:260px;overflow:auto;border:1px solid var(--rule);background:var(--paper)}
+.list table{font-size:13px}
+.list thead th{position:sticky;top:0;background:var(--paper)}
+.list td{font-family:var(--mono);padding:4px 10px}
+
+/* notes */
+ol.notes{margin:0;padding:0;list-style:none;counter-reset:n;border-top:1px solid var(--rule-strong)}
+ol.notes li{counter-increment:n;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+ol.notes li::before{content:"N-" counter(n);font-family:var(--mono);font-size:12px;color:var(--accent);padding-top:2px}
+ol.notes b{color:var(--ink)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--paper);border:1px solid var(--rule);padding:0 4px;overflow-wrap:anywhere}
+footer{margin-top:22px;font-size:12px;color:var(--ink-3)}
+
+@media (max-width:640px){
+  .inputs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .field:nth-child(3){border-left:0;padding-left:0}
+  .field:nth-child(n+3){border-top:1px solid var(--rule)}
+  .interval{grid-template-columns:minmax(0,1fr);gap:6px}
+  .ref{text-align:left;grid-row:2}
+  header.memo{grid-template-columns:minmax(0,1fr)}
+  th,td{padding:6px 5px}
+  table{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="vdata">가상 데이터 · 모집단과 전표번호는 지어낸 값</p>
+  <header class="memo">
+    <h1>감사 표본 크기 간이 계산기</h1>
+    <div class="ref num">조서 W/P C-3 · 속성표본</div>
+    <p class="sub">통제테스트용. 모집단·허용 이탈률·예상 이탈률·신뢰수준으로 표본 수와 계통추출 간격을 산출합니다. 회사 감사방법론의 표본표가 있으면 그것이 먼저입니다.</p>
+  </header>
+
+  <section class="inputs" aria-label="입력">
+    <div class="field" id="f-n">
+      <label for="pop">모집단 크기</label>
+      <div class="inbox"><input id="pop" type="text" inputmode="numeric" value="4,800" autocomplete="off" aria-describedby="e-pop"><span class="u">건</span></div>
+      <span class="ferr" id="e-pop"></span>
+    </div>
+    <div class="field" id="f-t">
+      <label for="tdr">허용 이탈률</label>
+      <div class="inbox"><input id="tdr" type="text" inputmode="decimal" value="5" autocomplete="off" aria-describedby="e-tdr"><span class="u">%</span></div>
+      <span class="ferr" id="e-tdr"></span>
+    </div>
+    <div class="field" id="f-e">
+      <label for="edr">예상 이탈률</label>
+      <div class="inbox"><input id="edr" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="e-edr"><span class="u">%</span></div>
+      <span class="ferr" id="e-edr"></span>
+    </div>
+    <div class="field">
+      <span class="lbl" id="cl-l">신뢰수준</span>
+      <div class="seg" role="group" aria-labelledby="cl-l">
+        <button type="button" data-cl="0.90" aria-pressed="false">90%</button>
+        <button type="button" data-cl="0.95" aria-pressed="true">95%</button>
+        <button type="button" data-cl="0.99" aria-pressed="false">99%</button>
+      </div>
+    </div>
+  </section>
+  <p class="msg" id="msg" role="alert"></p>
+
+  <section class="result" aria-live="polite">
+    <div class="cap">필요 표본 크기</div>
+    <div class="big" id="big">–<small>건</small></div>
+    <div class="facts">
+      <span>허용 이탈 건수 <b class="num" id="k">–</b></span>
+      <span>모집단 대비 <b class="num" id="pct">–</b></span>
+      <span>표본 간격 <b class="num" id="iv-s">–</b></span>
+    </div>
+  </section>
+
+  <h2><span class="k">T-1</span>신뢰수준별 표본 크기 (현재 허용·예상 이탈률 기준)</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>신뢰수준</th><th class="n">위험</th><th class="n">표본 n</th><th class="n">허용 이탈 k</th><th class="n">간격 N/n</th></tr></thead>
+    <tbody id="cltab"></tbody>
+  </table></div>
+
+  <h2><span class="k">T-2</span>계통추출 간격과 무작위 시작점</h2>
+  <div class="interval">
+    <div class="eq num" id="eq">–</div>
+    <div class="startline" id="startline">–</div>
+  </div>
+  <div class="tools">
+    <label class="seed">시드 <input id="seed" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-seed"></label>
+    <button type="button" class="btn" id="reroll">시작점 다시 뽑기</button>
+    <button type="button" class="btn pri" id="copy">표본 목록 복사</button>
+    <span class="copied" id="copied" role="status"></span>
+  </div>
+  <p class="ferr" id="e-seed" role="alert"></p>
+  <div class="list" tabindex="0" role="region" aria-label="표본 목록">
+    <table>
+      <thead><tr><th class="n">추출 순번</th><th class="n">모집단 순번</th><th>전표번호(가상)</th></tr></thead>
+      <tbody id="listbody"></tbody>
+    </table>
+  </div>
+
+  <h2><span class="k">N</span>조서 주석</h2>
+  <ol class="notes" id="notes">
+    <li><div><b>산출 방법: 이항분포 탐색.</b> 표본 n에서 허용 이탈 건수 k = ⌈n × 예상 이탈률⌉로 두고, 실제 이탈률이 허용 이탈률일 때 k건 이하가 관측될 확률 <code>P(X ≤ k | n, TDR)</code>이 위험(1−신뢰수준) 이하가 되는 가장 작은 n을 찾습니다. 이 방식과 k를 올림하는 규칙은 감사기준서나 공표된 표본표의 <b>원문과 대조하지 못한 가정</b>입니다. 표마다 반올림과 k를 정하는 방법이 달라 값이 다를 수 있습니다(2026-12-24 기준, 조서에 쓰기 전 감사기준·방법론 원문 확인).</div></li>
+    <li><div><b>평가 기준.</b> <span id="note-k">k</span> 예상 이탈률이 허용 이탈률 이상이면 표본으로 결론을 낼 수 없으므로 계산하지 않습니다.</div></li>
+    <li><div><b>모집단 크기.</b> 이항분포는 복원추출, 곧 큰 모집단을 가정합니다. 모집단이 작으면 초기하분포로 구한 값과 차이가 납니다. 모집단이 작을수록 이 값은 필요한 것보다 크게(보수적으로) 나옵니다. 계산한 표본이 모집단 이상이면 전수 검사로 바꿉니다. 현재 비율: <span id="note-ratio" class="num">–</span>.</div></li>
+    <li><div><b>계통추출.</b> 간격 i = N ÷ n(소수 유지), 시작점 s는 [0, i) 구간 난수입니다. j번째 표본은 모집단 순번 <code>⌊s + (j−1)·i⌋ + 1</code>입니다. 모집단이 주기성을 띠는 순서(예: 월말 일괄 전표가 일정 간격)로 정렬되어 있으면 무작위 추출로 바꾸십시오.</div></li>
+    <li><div><b>근거 기록.</b> 표본 목록을 복사하면 시작점 난수 시드가 첫 줄에 함께 들어가 모집단·이탈률·신뢰수준을 같게 두고 그 시드를 시드 칸에 넣으면 같은 목록이 다시 나옵니다.</div></li>
+  </ol>
+  <footer>계산은 이 브라우저 안에서만 수행됩니다. 전표 데이터는 <span class="num">JV-2026-00001</span> 형식의 가상 데이터이며 실제 거래와 무관합니다.</footer>
+</div>
+
+<script>
+/* ---------- pure functions ---------- */
+var MAX_N=5000; // 이 건수까지만 해를 찾는다
+// ln k! 표. 매번 감마함수를 부르지 않는다
+var LF=[0];for(var q=1;q<=MAX_N;q++)LF.push(LF[q-1]+Math.log(q));
+function logChoose(n,k){return LF[n]-LF[k]-LF[n-k]} // ln C(n,k)
+function binomCdf(k,n,p){
+  var s=0, lp=Math.log(p), lq=Math.log(1-p);
+  for(var i=0;i<=k;i++) s+=Math.exp(logChoose(n,i)+i*lp+(n-i)*lq);
+  return Math.min(1,s);
+}
+function sampleSize(tdr,edr,cl,maxN){
+  maxN=maxN||MAX_N;
+  if(!(tdr>0&&tdr<1)||!(edr>=0)||edr>=tdr||!(cl>0&&cl<1)) return null;
+  var risk=1-cl+1e-12;
+  for(var n=1;n<=maxN;n++){
+    var k=Math.ceil(n*edr-1e-9);
+    if(binomCdf(k,n,tdr)<=risk) return {n:n,k:k};
+  }
+  return null;
+}
+// 해가 없거나 해가 모집단 이상이면 모집단 전부를 본다
+function need(t,e,cl,N){var r=sampleSize(t,e,cl);return r||(N<=MAX_N?{n:N,k:null}:null)}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function systematic(N,n,seed){
+  var iv=N/n, r=mulberry32(seed)(), s=r*iv, out=[];
+  for(var j=0;j<n;j++) out.push(Math.min(N,Math.floor(s+j*iv)+1));
+  return {interval:iv,start:s,positions:out};
+}
+
+/* ---------- UI ---------- */
+if(typeof document!=="undefined"){
+  var $=function(id){return document.getElementById(id)};
+  var fmt=function(x){return x.toLocaleString("ko-KR")};
+  var state={cl:0.95,seed:(Date.now()%1000000)};
+  var current=null;
+  // 쉼표는 세 자리 묶음만 받는다. 글자·음수·빈칸은 null
+  function parse(v,dec){
+    var s=String(v).trim();
+    if(!/^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)) return null;
+    if(!dec&&s.indexOf(".")>=0) return null;
+    return Number(s.replace(/,/g,""));
+  }
+  function pctTxt(x){return String(+x.toFixed(6))+"%"}
+  function jv(p){return "JV-2026-"+String(p).padStart(5,"0")}
+
+  function render(){
+    var N=parse($("pop").value), tp=parse($("tdr").value,true), ep=parse($("edr").value,true);
+    var E={pop:"",tdr:"",edr:""};
+    if(N===null||N<2||N>1e8) E.pop="2 이상 1억 이하의 정수만 (쉼표는 세 자리마다)";
+    if(tp===null||!(tp>0&&tp<50)) E.tdr="0 초과 50 미만의 숫자만";
+    if(ep===null) E.edr="0 이상의 숫자만 (없으면 0)";
+    else if(!E.tdr&&ep>=tp) E.edr="허용 이탈률보다 작아야 함";
+    [["f-n","pop"],["f-t","tdr"],["f-e","edr"]].forEach(function(p){
+      $(p[0]).classList.toggle("err",!!E[p[1]]);$("e-"+p[1]).textContent=E[p[1]];$(p[1]).setAttribute("aria-invalid",E[p[1]]?"true":"false");
+    });
+    var bad=E.pop||E.tdr||E.edr, err=!bad?"":(E.edr&&!E.pop&&!E.tdr&&ep!==null)?"예상 이탈률("+pctTxt(ep)+")이 허용 이탈률("+pctTxt(tp)+") 이상이면 표본으로 통제 의존 결론을 낼 수 없습니다.":"입력을 고치기 전에는 표본 크기를 내지 않습니다.";
+    var t=tp/100, e=ep/100;
+    $("msg").textContent=err;
+    var rows="";
+    [0.90,0.95,0.99].forEach(function(cl){
+      var r=err?null:need(t,e,cl,N);
+      var cur=cl===state.cl?' class="cur"':'';
+      if(!r){rows+="<tr"+cur+"><td>"+Math.round(cl*100)+"%</td><td class='n'>"+Math.round((1-cl)*100)+"%</td><td class='n'>–</td><td class='n'>–</td><td class='n'>–</td></tr>";return}
+      var full=r.n>=N, n=full?N:r.n;
+      rows+="<tr"+cur+"><td>"+Math.round(cl*100)+"%</td><td class='n'>"+Math.round((1-cl)*100)+"%</td><td class='n'>"+fmt(n)+(full?" (전수)":"")+"</td><td class='n'>"+(full?"–":r.k)+"</td><td class='n'>"+(N/n).toFixed(1)+"</td></tr>";
+    });
+    $("cltab").innerHTML=rows;
+    var res=err?null:need(t,e,state.cl,N);
+    if(!res){
+      current=null;
+      $("big").innerHTML="–<small>건</small>";
+      ["k","pct","iv-s","note-ratio"].forEach(function(i){$(i).textContent="–"});$("note-k").textContent="";
+      $("eq").textContent="–";$("startline").textContent=err?"입력을 고치면 간격이 표시됩니다.":"예상과 허용 이탈률이 너무 가까워 "+fmt(MAX_N)+"건 이내에서 해를 찾지 못했습니다.";
+      $("listbody").innerHTML="";return;
+    }
+    var full=res.n>=N, n=full?N:res.n;
+    var sys=systematic(N,n,state.seed);
+    current={N:N,n:n,k:full?null:res.k,sys:sys,t:tp,e:ep,seed:state.seed};
+    $("big").innerHTML=fmt(n)+"<small>건</small>";
+    $("k").textContent=full?"전수 검사":res.k+"건";
+    $("note-k").textContent=full?"표본이 모집단 이상이라 모집단을 모두 검사합니다. 실제 이탈률을 허용 이탈률과 바로 비교하십시오.":"표본에서 이탈이 "+res.k+"건을 넘으면 계획한 만큼 통제에 의존할 수 없다고 보고 실증절차 범위를 다시 정합니다.";
+    $("pct").textContent=(n/N*100).toFixed(1)+"%";
+    $("iv-s").textContent=sys.interval.toFixed(1);
+    $("note-ratio").textContent="N/n = "+(N/n).toFixed(1)+"배";
+    $("eq").innerHTML=fmt(N)+'<span class="op">÷</span>'+fmt(n)+'<span class="op">=</span><span class="r">'+sys.interval.toFixed(2)+'</span>';
+    $("startline").innerHTML="무작위 시작점 <b class='num'>"+sys.start.toFixed(2)+"</b> → 첫 표본 모집단 순번 <b class='num'>"+sys.positions[0]+"</b>, 마지막 <b class='num'>"+fmt(sys.positions[n-1])+"</b> · 시드 <span class='num'>"+state.seed+"</span>";
+    var h="";
+    for(var j=0;j<n;j++){var p=sys.positions[j];h+="<tr><td class='n'>"+(j+1)+"</td><td class='n'>"+fmt(p)+"</td><td>"+jv(p)+"</td></tr>"}
+    $("listbody").innerHTML=h;
+  }
+  ["pop","tdr","edr"].forEach(function(id){$(id).addEventListener("input",function(){$("copied").textContent="";render()})});
+  $("pop").addEventListener("blur",function(){var v=parse(this.value);if(v!==null)this.value=fmt(v)});
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click",function(){
+      state.cl=Number(b.dataset.cl);$("copied").textContent="";
+      document.querySelectorAll(".seg button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+      render();
+    });
+  });
+  function showSeed(){$("seed").value=String(state.seed);$("e-seed").textContent="";$("seed").setAttribute("aria-invalid","false")}
+  $("seed").addEventListener("input",function(){
+    var s=this.value.trim(), ok=/^\d{1,6}$/.test(s);
+    $("e-seed").textContent=ok?"":"시드는 0~999999 정수입니다. 아래 목록은 직전 시드 "+state.seed+"로 뽑은 것입니다.";
+    $("seed").setAttribute("aria-invalid",ok?"false":"true");$("copied").textContent="";
+    if(ok){state.seed=Number(s);render()}
+  });
+  $("reroll").addEventListener("click",function(){state.seed=Math.floor(Math.random()*1000000);showSeed();$("copied").textContent="";render()});
+  $("copy").addEventListener("click",function(){
+    if(!current) return;
+    var c=current, lines=["# 속성표본 추출 목록 (가상 데이터) | N="+c.N+" n="+c.n+" k="+(c.k===null?"전수":c.k)+" 신뢰="+Math.round(state.cl*100)+"% TDR="+pctTxt(c.t)+" EDR="+pctTxt(c.e)+" 간격="+c.sys.interval.toFixed(2)+" 시작="+c.sys.start.toFixed(2)+" 시드="+c.seed,"추출순번\t모집단순번\t전표번호"];
+    c.sys.positions.forEach(function(p,j){lines.push((j+1)+"\t"+p+"\t"+jv(p))});
+    var txt=lines.join("\n");
+    function done(){$("copied").textContent=c.n+"행 복사됨"}
+    function fallback(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}if(ok)done();else $("copied").textContent="복사하지 못했습니다";document.body.removeChild(ta)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fallback)}else fallback();
+  });
+  showSeed();render();
+}
+</script>
+</body>
+</html>

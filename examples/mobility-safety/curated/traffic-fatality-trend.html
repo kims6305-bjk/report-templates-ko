@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교통사고 사망자·사고 유형 추이 (가상 데이터)</title>
+<style>
+:root{
+  --road:#26282B; --road-deep:#1D1F21; --rise:#33363A; --rule:#4A4E53; --field:#8A9097;
+  --paint:#F1F2F0; --sub:#B9BDC2; --lane:#F2C230; --on-light:#17181A;
+  --g1:#DADDDF; --g2:#A9AEB3; --g3:#868C93; --g4:#686E75;
+  --bad:#FF9585; --good:#7ED3A2;
+  --pad:clamp(16px,4vw,64px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--road);color:var(--paint);font:400 16px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+h1,h2,p,dl,dd,figure{margin:0}
+h1{font-size:18px;font-weight:600;line-height:1.4}
+h2{font-size:24px;font-weight:600;line-height:1.35}
+.band{padding:40px var(--pad)}
+.deep{background:var(--road-deep)}
+.mark{display:block;width:100%;height:8px}
+.mark line{stroke:var(--g2);stroke-width:6;stroke-dasharray:64 40}
+.mark.center line{stroke:var(--lane);stroke-dasharray:none}
+.n{white-space:nowrap}
+.src{color:var(--sub);font-size:13px;line-height:1.6}
+.good{color:var(--good)}.bad{color:var(--bad)}.flat{color:var(--sub)}
+
+.top{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+.top p{color:var(--sub);font-size:14px}
+.pick{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;min-width:0}
+.pick>div{min-width:0}
+.cap{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+select,button{font:inherit;color:var(--paint);font-variant-numeric:tabular-nums}
+select{height:44px;min-width:136px;padding:0 12px;background:var(--road-deep);border:1px solid var(--field);border-radius:4px}
+.seg{display:flex;border:1px solid var(--field);border-radius:4px;overflow:hidden;width:max-content;max-width:100%}
+.seg button{height:42px;padding:0 12px;border:0;border-left:1px solid var(--rule);background:var(--road-deep);cursor:pointer;white-space:nowrap}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--rise)}
+.seg button[aria-pressed=true]{background:var(--paint);color:var(--on-light);font-weight:600}
+:focus-visible{outline:3px solid var(--lane);outline-offset:2px}
+.seg button:focus-visible{outline-offset:-5px}
+.seg button[aria-pressed=true]:focus-visible{outline-color:var(--on-light)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:32px 64px;align-items:end;margin-top:48px}
+.hero h2{font-size:18px}
+.big{font-size:clamp(88px,17vw,208px);font-weight:700;line-height:1;letter-spacing:-.04em;white-space:nowrap;margin:8px 0 16px -4px}
+.big small{font-size:clamp(24px,3vw,40px);font-weight:500;letter-spacing:0;margin-left:8px}
+.yoy{font-size:20px;font-weight:600}
+.side div{padding:16px 0;border-top:1px solid var(--rule)}
+.side dt{font-size:14px;color:var(--sub)}
+.side dd{font-size:24px;font-weight:600;line-height:1.4;display:flex;flex-wrap:wrap;gap:0 16px;align-items:baseline;justify-content:space-between}
+.side dd span+span{font-size:14px;font-weight:500}
+.hero .src{grid-column:1/-1}
+
+.head{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:end;margin-bottom:24px}
+.head p{color:var(--sub);font-size:15px;margin-top:4px;max-width:44em}
+.bar{margin:0 calc(var(--pad)*-1)}
+svg{display:block}
+.bar svg text{font-size:15px;font-weight:600}
+.scroll{position:relative;overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+caption{text-align:left;color:var(--sub);font-size:13px;padding-bottom:8px}
+th,td{padding:8px 24px 8px 0;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule);font-weight:400}
+th:last-child,td:last-child{padding-right:8px}
+th:first-child,td:first-child{text-align:left;padding-left:8px}
+thead th{color:var(--sub);font-size:13px}
+tfoot th,tfoot td{border-top:2px solid var(--g2);border-bottom:0;font-weight:600}
+tr.on>*{background:var(--rise);font-weight:600}
+td button,th button{min-height:40px;padding:0 8px 0 0;background:none;border:0;cursor:pointer;text-align:left;font-weight:inherit;text-decoration:underline;text-decoration-color:var(--field);text-underline-offset:4px}
+td button:hover,th button:hover{text-decoration-color:var(--paint)}
+.key{display:inline-block;width:20px;height:12px;margin-right:12px;vertical-align:0}
+.chart{position:relative}
+.chart text{font-size:13px;fill:var(--sub)}
+.chart .last{font-size:18px;font-weight:700;fill:var(--paint)}
+.grid{stroke:var(--rule);stroke-width:1}
+.route{fill:none;stroke:var(--lane);stroke-width:5;stroke-linejoin:round}
+.cur{stroke:var(--g2);stroke-width:1}
+.read{min-height:24px;font-size:14px;color:var(--sub);margin-bottom:8px}
+details{margin-top:16px}
+summary{cursor:pointer;min-height:40px;line-height:40px;font-size:14px;width:max-content;max-width:100%}
+.wide td:nth-child(3),.wide th{text-align:left}.wide td{text-align:left}
+.wide td.def{white-space:normal;min-width:240px}
+@media (max-width:1000px){.hero{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media (max-width:760px){
+  .band{padding-top:32px;padding-bottom:32px}
+  .hero{margin-top:32px}
+  .pick,.pick>div{width:100%}
+  select{width:100%}
+  .seg{width:100%}
+  .seg button{flex:1 1 0;padding:0 4px;min-width:0}
+  .mark line{stroke-dasharray:40 24}
+  h2{font-size:22px}
+  th,td{padding-right:16px}
+}
+@media (max-width:420px){.yr{display:none}}
+[hidden]{display:none!important}
+.vd,.derr{margin:0 0 16px;padding:10px 14px;font-size:15px;line-height:1.5;background:#F2C230;color:#17181A}
+.vd b{font-size:18px;margin-right:8px;white-space:nowrap}
+.derr{background:#fff;color:#a01212;border:2px solid #a01212}
+.vd,.derr{margin:0;padding:12px var(--pad)}
+</style>
+</head>
+<body>
+<main>
+<p class="vd" id="vd" role="note"><b>가상 데이터</b> 모든 숫자와 지역 이름은 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="derr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+<section class="band" aria-labelledby="hLabel">
+  <div class="top">
+    <div><h1>교통사고·도로안전 통계</h1><p id="srcline"></p></div>
+    <div class="pick">
+      <div><label class="cap" for="region">지역</label><select id="region"></select></div>
+      <div><span class="cap" id="yCap">기준 연도</span><div class="seg" id="years" role="group" aria-labelledby="yCap"></div></div>
+    </div>
+  </div>
+  <div class="hero" aria-live="polite">
+    <div>
+      <h2 id="hLabel"></h2>
+      <p class="big"><span id="kDeath"></span><small>명</small></p>
+      <p class="yoy" id="kDeathYoy"></p>
+    </div>
+    <dl class="side">
+      <div><dt>사고 건수</dt><dd><span class="n" id="kAcc"></span><span class="n" id="kAccYoy"></span></dd></div>
+      <div><dt>사고 100건당 사망자</dt><dd><span class="n" id="kRate"></span><span class="n" id="kRateYoy"></span></dd></div>
+      <div><dt id="kTenL"></dt><dd><span class="n" id="kTen"></span><span class="n" id="kTenYoy"></span></dd></div>
+    </dl>
+    <p class="src" id="sKpi"></p>
+  </div>
+</section>
+<svg class="mark center" aria-hidden="true"><line x1="0" y1="4" x2="100%" y2="4"/></svg>
+
+<section class="band deep" aria-labelledby="tTitle">
+  <div class="head">
+    <div><h2 id="tTitle">사고 유형별 비중</h2><p id="tNote"></p></div>
+    <div class="seg" id="basis" role="group" aria-label="비중 기준"><button type="button" data-b="0">사고 건수</button><button type="button" data-b="1">사망자</button></div>
+  </div>
+  <div class="bar" id="bar"></div>
+  <div class="scroll" tabindex="0"><table id="types"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <p class="src" id="sType" style="margin-top:16px"></p>
+</section>
+<svg class="mark" aria-hidden="true"><line x1="0" y1="4" x2="100%" y2="4"/></svg>
+
+<section class="band" aria-labelledby="rTitle">
+  <div class="head"><div><h2 id="rTitle">지역 비교</h2><p id="rNote"></p></div></div>
+  <div class="scroll" tabindex="0"><table id="regions"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <p class="src" id="sReg" style="margin-top:16px"></p>
+</section>
+<svg class="mark" aria-hidden="true"><line x1="0" y1="4" x2="100%" y2="4"/></svg>
+
+<section class="band deep" aria-labelledby="cTitle">
+  <div class="head"><div><h2 id="cTitle"></h2><p id="cNote"></p></div></div>
+  <p class="read n" id="read"></p>
+  <div class="chart" id="trend"></div>
+  <details><summary>연도별 값 표로 보기</summary><div class="scroll" tabindex="0"><table id="yearly"><thead></thead><tbody></tbody></table></div></details>
+  <p class="src" id="sTrend" style="margin-top:16px"></p>
+</section>
+<svg class="mark" aria-hidden="true"><line x1="0" y1="4" x2="100%" y2="4"/></svg>
+
+<section class="band" aria-labelledby="oTitle">
+  <h2 id="oTitle">지표 정의와 참고 기관</h2>
+  <div class="scroll" tabindex="0"><table class="wide" id="sources"><thead><tr><th scope="col">지표</th><th scope="col">기준 기간</th><th scope="col">정의</th><th scope="col">실데이터를 넣을 때 참고할 기관</th></tr></thead><tbody></tbody></table></div>
+  <p class="src" style="margin-top:16px">이 화면의 수치는 위 기관 자료가 아닙니다. 보험사·공제조합에만 접수된 사고까지 합친 통계는 기준이 다르니 섞지 마세요. 지표 정의는 2026-12-24 기준, 신고 전 원문 확인. 증감 색은 감소가 개선(초록), 증가가 악화(빨강)입니다.</p>
+</section>
+</div></main>
+<script>
+/* 이 부분만 바꾸면 표·그래프·요약·문구가 모두 따라온다. 연간 값.
+   virtual: 실데이터를 넣으면 false   firstYear: 첫 연도(그 뒤로 한 해씩)   types: 사고 유형 이름
+   regions[지역] = [사고 건수[연도][유형], 사망자(명)[연도][유형]]. 전국은 지역을 더해 만든다 */
+const DATA = {
+ virtual:true, source:'가상 데이터', firstYear:2011,
+ types:['차대사람','차대차','차량단독','기타'],
+ regions:{
+ "가온권":[[[829,1606,364,126],[834,1626,352,133],[840,1590,361,106],[820,1570,349,126],[775,1577,377,110],[765,1614,365,107],[793,1578,366,138],[778,1579,391,118],[779,1615,394,115],[690,1467,357,105],[659,1448,360,109],[673,1491,341,106],[676,1528,387,134],[659,1497,390,122],[659,1511,396,129]],
+  [[33,64,33,3],[30,59,34,4],[29,61,33,3],[25,55,29,3],[26,56,29,3],[23,50,28,3],[23,49,27,3],[21,46,25,3],[20,47,26,3],[19,46,24,3],[18,44,22,2],[16,43,20,2],[15,41,20,2],[14,37,18,2],[13,34,19,2]]],
+ "나래권":[[[2511,3425,332,275],[2471,3410,322,235],[2353,3263,355,285],[2259,3351,338,259],[2331,3253,357,236],[2210,3255,362,230],[2164,3269,343,261],[2216,3311,376,267],[2217,3227,395,227],[1922,2959,368,245],[1887,2947,379,254],[1879,2874,344,203],[1896,3009,385,251],[1918,3055,407,233],[1902,2993,392,258]],
+  [[68,50,20,5],[65,46,19,4],[58,49,18,4],[56,41,17,3],[49,44,15,3],[49,43,16,3],[45,38,16,3],[44,36,14,3],[39,33,14,3],[38,32,13,2],[34,30,12,2],[33,28,12,2],[31,30,12,2],[30,27,11,2],[28,26,10,2]]],
+ "다솜권":[[[108,152,38,11],[101,156,37,12],[105,159,37,12],[103,158,36,13],[101,158,41,15],[104,157,37,12],[98,156,40,14],[104,160,41,15],[99,164,42,12],[92,153,38,13],[88,150,38,13],[88,149,39,12],[92,158,39,13],[92,161,39,15],[92,157,43,12]],
+  [[6,7,5,1],[6,7,5,1],[6,7,5,1],[6,7,4,1],[5,7,4,0],[5,6,4,0],[5,7,4,0],[5,6,4,0],[4,6,4,0],[4,6,4,0],[4,6,4,1],[4,5,4,0],[4,5,3,0],[4,5,3,0],[3,5,3,0]]],
+ "라온권":[[[3755,5902,899,415],[3656,5761,987,476],[3556,5614,992,505],[3360,5713,984,423],[3413,5620,988,467],[3182,5435,940,488],[3196,5359,949,467],[3155,5558,950,376],[3138,5441,1015,401],[2861,5005,917,380],[2627,4895,886,327],[2625,4954,874,332],[2693,5022,942,410],[2650,4977,1003,429],[2580,4990,935,365]],
+  [[237,343,182,22],[226,370,185,21],[210,349,178,21],[194,331,151,18],[176,295,152,20],[159,282,141,15],[155,280,131,14],[155,265,137,15],[134,240,113,12],[131,233,127,16],[123,225,121,11],[110,208,101,12],[102,189,99,10],[100,186,100,12],[93,186,93,10]]],
+ "마루권":[[[151,307,97,24],[149,300,93,23],[145,291,102,25],[141,293,93,20],[138,286,101,21],[133,289,94,23],[134,283,92,20],[134,285,99,25],[129,277,89,24],[110,252,88,20],[110,255,82,20],[108,250,90,23],[108,253,91,23],[102,254,86,18],[105,250,88,20]],
+  [[6,12,8,1],[5,12,6,1],[5,11,6,1],[5,11,7,1],[5,10,6,1],[4,11,6,1],[4,9,6,1],[4,9,6,0],[4,9,5,1],[3,8,5,0],[3,9,5,0],[3,8,5,0],[3,8,4,0],[3,7,5,0],[2,7,5,0]]],
+ "바람권":[[[3765,6159,762,226],[3669,6177,832,274],[3602,6201,792,236],[3549,6204,852,265],[3713,6181,879,212],[3713,6297,892,250],[3596,6206,847,272],[3550,6551,878,227],[3650,6535,943,215],[3371,6032,891,222],[3233,6199,912,228],[3184,6044,852,216],[3320,6451,1008,223],[3256,6460,940,269],[3264,6476,1037,256]],
+  [[141,187,85,12],[140,199,84,11],[133,185,78,12],[119,184,69,10],[117,170,75,10],[105,161,71,11],[92,148,63,9],[88,144,56,7],[88,144,59,9],[80,129,58,7],[76,123,57,8],[72,125,49,6],[69,117,50,7],[61,109,45,6],[56,98,43,6]]],
+ "새길권":[[[1057,1831,414,133],[1005,1774,415,136],[1023,1799,412,124],[926,1762,394,127],[910,1729,417,117],[944,1729,435,130],[867,1728,386,119],[874,1738,416,142],[856,1713,411,143],[783,1588,364,128],[756,1536,388,129],[750,1534,357,129],[779,1586,373,125],[748,1588,405,127],[728,1572,387,120]],
+  [[75,127,72,9],[68,114,65,7],[61,107,66,7],[64,112,60,7],[58,109,59,6],[53,97,53,6],[49,90,56,6],[47,92,53,4],[42,85,44,5],[41,82,45,4],[35,71,42,4],[35,74,42,4],[33,70,40,4],[30,63,36,4],[28,62,36,4]]]
+ }
+};
+/* DATA 끝 */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* 받침에 맞는 조사 */
+const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
+const need=(ok,msg)=>{if(!ok)throw new Error(msg)};
+const nums=(a,n,where)=>need(Array.isArray(a)&&a.length===n&&a.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0),where+': 0 이상의 숫자 '+n+'개가 필요합니다');
+const uniq=(a,where)=>need(Array.isArray(a)&&a.length>0&&new Set(a).size===a.length,where+': 비어 있거나 겹치는 이름이 있습니다');
+/* DATA가 틀리면 이유를 보여 주고 결과를 내지 않는다 */
+function boot(check,run){
+  const g=i=>document.getElementById(i);
+  g('vd').hidden=DATA.virtual===false;
+  try{check()}catch(e){g('dataErr').textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+e.message;g('dataErr').hidden=false;g('app').hidden=true;return}
+  run();
+}
+
+(function(){
+'use strict';
+var RD=DATA.regions,TYPES=DATA.types,ALL='전국',Y0=DATA.firstYear,NY=Object.values(RD)[0][0].length,YL=Y0+NY-1,SPAN=Math.min(10,NY),YEARS=[];
+for(var yy=Math.max(Y0+1,YL-5);yy<=YL;yy++)YEARS.push(yy);
+var G4=['--g1','--g2','--g4','--g3'],GRAY=TYPES.map(function(_,i){return G4[i%4]}),DARK=TYPES.map(function(_,i){return i%4===2?0:1});
+var REG=Object.keys(RD),S={region:ALL,year:YL,type:0,basis:0};
+var $=function(i){return document.getElementById(i)};
+var sum=function(a){return a.reduce(function(x,y){return x+y},0)};
+var fmt=function(v){return Math.round(v).toLocaleString('en-US')};
+var p1=function(v){return v.toFixed(1)+'%'};
+var N=function(s){return '<span class="n">'+s+'</span>'};
+function split(r,b,y){
+  var i=y-Y0;
+  if(r!==ALL)return RD[r][b][i];
+  return TYPES.map(function(_,t){return sum(REG.map(function(k){return RD[k][b][i][t]}))});
+}
+function tot(r,b,y){return sum(split(r,b,y))}
+function rate(r,y){var a=tot(r,0,y);return a?tot(r,1,y)/a*100:null}
+function f2(v){return v===null?'—':v.toFixed(2)+'명'}
+function from(y){return Math.max(Y0,y-SPAN+1)}
+function part(a,t){return t?a/t*100:0}
+// 감소가 개선. 기준값 5 미만이면 %를 쓰지 않는다
+function delta(c,p,u){
+  var d=c-p,cls=d<0?'good':d>0?'bad':'flat',sg=d<0?'▼ ':'▲ ';
+  if(!d)return{t:'변동 없음',s:'0.0%',c:'flat'};
+  if(p<5)return{t:sg+fmt(Math.abs(d))+u,s:'전년 '+fmt(p)+u,c:cls};
+  var q=Math.abs(d)/p*100,ps=q<.05?'0.1% 미만':p1(q);
+  return{t:sg+ps+' ('+(d<0?'−':'+')+fmt(Math.abs(d))+u+')',s:sg+ps,c:cls};
+}
+function put(id,d,pre){var e=$(id);e.textContent=(pre||'')+d.t;e.className=e.className.replace(/\b(good|bad|flat)\b/g,'').trim()+' '+d.c}
+function diff(c,p,unit,dig){ // 표시되는 반올림 값끼리 뺀다
+  var k=Math.pow(10,dig),d=(Math.round(c*k)-Math.round(p*k))/k;
+  if(!d)return '변동 없음';
+  return (d<0?'−':'+')+Math.abs(d).toFixed(dig)+unit;
+}
+function period(y){return N(y+'.1.1.~12.31.')}
+function pressed(box,attr,val){[].forEach.call(box.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute(attr)===String(val)))})}
+
+function kpi(){
+  var y=S.year,r=S.region,d=tot(r,1,y),a=tot(r,0,y),t=from(y),d0=tot(r,1,t);
+  $('hLabel').innerHTML=N(y+'년')+' '+esc(r)+' 교통사고 사망자';
+  $('kDeath').textContent=fmt(d);
+  put('kDeathYoy',delta(d,tot(r,1,y-1),'명'),'전년 대비 ');
+  $('kAcc').textContent=fmt(a)+'건';put('kAccYoy',delta(a,tot(r,0,y-1),'건'));
+  var q=rate(r,y),q0=rate(r,y-1),dq=q===null||q0===null?null:Math.round(q*100)-Math.round(q0*100);
+  $('kRate').textContent=f2(q);
+  put('kRateYoy',{t:dq===null?'비교 불가':dq?(dq<0?'▼ ':'▲ ')+(Math.abs(dq)/100).toFixed(2)+'명':'변동 없음',c:dq<0?'good':dq>0?'bad':'flat'});
+  $('kTenL').innerHTML=N(t+'년')+' 사망자, 이후 변화';
+  $('kTen').textContent=fmt(d0)+'명';put('kTenYoy',delta(d,d0,'명'));
+  $('sKpi').innerHTML='기준 기간 '+period(y)+', 증감은 '+N((y-1)+'년')+' 같은 기간 대비. 자료 '+esc(DATA.source);
+}
+function types(){
+  var y=S.year,r=S.region,b=S.basis,u=b?'명':'건',v=split(r,b,y),pv=split(r,b,y-1),t0=from(y),ov=split(r,b,t0);
+  var T=sum(v),P=sum(pv),O=sum(ov),k=S.type,sh=v.map(function(x){return part(x,T)});
+  var other=split(r,1-b,y),os=part(other[k],sum(other));
+  $('tNote').innerHTML=esc(TYPES[k])+' 사고는 '+(b?'사망자의 ':'건수의 ')+N(p1(sh[k]))+(b?', 건수의 ':', 사망자의 ')+N(p1(os))+'입니다.';
+  pressed($('basis'),'data-b',b);
+  // 100% 누적 막대
+  var W=Math.max(280,$('bar').clientWidth),H=88,gap=4,use=W-gap*(v.length-1),x=0,g='';
+  v.forEach(function(n,i){
+    var w=T?use*n/T:0,on=i===k,dark=on||DARK[i],lab=esc(TYPES[i]),pc=p1(sh[i]);
+    g+='<rect data-t="'+i+'" x="'+x.toFixed(1)+'" y="0" width="'+w.toFixed(1)+'" height="'+H+'" style="fill:var('+(on?'--lane':GRAY[i])+')"/>';
+    if(w>=76)g+='<text x="'+(x+12).toFixed(1)+'" y="36" style="fill:var('+(dark?'--on-light':'--paint')+')">'+lab+'</text><text x="'+(x+12).toFixed(1)+'" y="60" style="fill:var('+(dark?'--on-light':'--paint')+')">'+pc+'</text>';
+    x+=w+gap;
+  });
+  $('bar').innerHTML='<svg role="img" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="'+y+'년 '+esc(r)+' '+(b?'사망자':'사고 건수')+' 유형 비중: '+TYPES.map(function(t,i){return esc(t)+' '+p1(sh[i])}).join(', ')+'">'+g+'</svg>';
+  $('types').querySelector('thead').innerHTML='<tr><th scope="col">유형 선택</th><th scope="col">비중</th><th scope="col">'+(b?'사망자':'건수')+'</th><th scope="col">'+(y-1)+'년 대비</th><th scope="col">'+t0+'년 비중</th></tr>';
+  $('types').querySelector('tbody').innerHTML=TYPES.map(function(t,i){
+    return '<tr'+(i===k?' class="on"':'')+'><th scope="row"><button type="button" data-t="'+i+'" aria-pressed="'+(i===k)+'"><span class="key" style="background:var('+(i===k?'--lane':GRAY[i])+')"></span>'+esc(t)+'</button></th><td>'+p1(sh[i])+'</td><td>'+fmt(v[i])+u+'</td><td>'+diff(sh[i],part(pv[i],P),'%p',1)+'</td><td>'+p1(part(ov[i],O))+'</td></tr>'}).join('');
+  $('types').querySelector('tfoot').innerHTML='<tr><th scope="row">합계</th><td id="tSum">'+(T?'100.0%':'—')+'</td><td>'+fmt(T)+u+'</td><td></td><td>'+(O?'100.0%':'—')+'</td></tr>';
+  var shown=sum(sh.map(function(z){return Math.round(z*10)})),so=sum(ov.map(function(z){return Math.round(part(z,O)*10)}));
+  $('sType').innerHTML='기준 기간 '+period(y)+', 자료 '+esc(DATA.source)+(T&&O&&(shown!==1000||so!==1000)?'. 반올림한 비중을 그대로 더하면 '+N(y+'년 '+p1(shown/10))+', '+N(t0+'년 '+p1(so/10))+'입니다. 단수 차이입니다.':'');
+}
+function regions(){
+  var y=S.year,k=S.type,rows=REG.slice().sort(function(a,b){return tot(b,1,y)-tot(a,1,y)});
+  var hi=REG.slice().sort(function(a,b){return (rate(b,y)===null?-1:rate(b,y))-(rate(a,y)===null?-1:rate(a,y))})[0];
+  $('rNote').innerHTML='사고 100건당 사망자는 '+esc(josa(hi,'이','가'))+' '+N(f2(rate(hi,y)))+'으로 가장 많고, 전국은 '+N(f2(rate(ALL,y)))+'입니다. 유형 구성과 통행량이 달라 지역의 위험도 순위로 읽으면 안 됩니다.';
+  $('regions').querySelector('thead').innerHTML='<tr><th scope="col">지역 선택</th><th scope="col">사망자</th><th scope="col">전년 대비</th><th scope="col">사고 건수</th><th scope="col">100건당 사망자</th><th scope="col">'+esc(TYPES[k])+' 건수 비중</th></tr>';
+  var row=function(r){var d=delta(tot(r,1,y),tot(r,1,y-1),'명'),v=split(r,0,y),on=r===S.region;
+    return '<tr'+(on?' class="on"':'')+'><th scope="row"><button type="button" data-r="'+esc(r)+'" aria-pressed="'+on+'">'+esc(r)+'</button></th><td>'+fmt(tot(r,1,y))+'명</td><td class="'+d.c+'">'+d.s+'</td><td>'+fmt(sum(v))+'건</td><td>'+f2(rate(r,y))+'</td><td>'+p1(part(v[k],sum(v)))+'</td></tr>'};
+  $('regions').querySelector('tbody').innerHTML=rows.map(row).join('');
+  $('regions').querySelector('tfoot').innerHTML=row(ALL);
+  $('sReg').innerHTML='기준 기간 '+period(y)+', 사망자 많은 순. 자료 '+esc(DATA.source);
+}
+function step(m){m=m||1;var e=Math.pow(10,Math.floor(Math.log10(m/4))),f=m/4/e;return Math.max(1,(f<=1?1:f<=2?2:f<=5?5:10)*e)}
+var geo=null;
+function trend(){
+  var y=S.year,r=S.region,ys=[],i;for(i=from(y);i<=y;i++)ys.push(i);var LN=ys.length;
+  var v=ys.map(function(q){return tot(r,1,q)}),mx=Math.max.apply(0,v),st=step(mx),top=Math.ceil((mx||1)/st)*st;
+  var W=Math.max(280,$('trend').clientWidth),H=W<560?260:340,L=52,R=W<560?28:40,T=36,B=32,iw=W-L-R,ih=H-T-B;
+  var X=function(j){return L+iw*j/(LN-1)},Yp=function(z){return T+ih*(1-z/top)},g='',ev=iw/(LN-1)<48?3:1;
+  for(var z=0;z<=top+1e-9;z+=st)g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+Yp(z).toFixed(1)+'" y2="'+Yp(z).toFixed(1)+'"/><text x="'+(L-8)+'" y="'+(Yp(z)+4).toFixed(1)+'" text-anchor="end">'+fmt(z)+'</text>';
+  ys.forEach(function(q,j){if((LN-1-j)%ev===0)g+='<text class="xt" x="'+X(j).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+q+'</text>'});
+  g+='<path class="route" d="'+v.map(function(z,j){return(j?'L':'M')+X(j).toFixed(1)+' '+Yp(z).toFixed(1)}).join('')+'"/>';
+  g+='<text class="last" x="'+(W-R)+'" y="'+(Yp(v[LN-1])-16).toFixed(1)+'" text-anchor="end">'+fmt(v[LN-1])+'명</text><line class="cur" id="cur" x1="-9" x2="-9" y1="'+T+'" y2="'+(H-B)+'"/>';
+  $('trend').innerHTML='<svg role="img" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="'+esc(r)+' 교통사고 사망자, '+ys[0]+'년 '+fmt(v[0])+'명에서 '+y+'년 '+fmt(v[LN-1])+'명">'+g+'</svg>';
+  geo={L:L,iw:iw,ys:ys,v:v,X:X};
+  $('cTitle').innerHTML=esc(r)+' 사망자 추이 '+N(ys[0]+'~'+y+'년');
+  var big=0,wi=1;for(i=1;i<LN;i++){var c=v[i]-v[i-1];if(c<big){big=c;wi=i}}
+  $('cNote').innerHTML=big<0?N(ys[wi]+'년')+'에 '+N(fmt(-big)+'명')+' 줄어 이 기간 중 감소 폭이 가장 컸습니다.':'이 기간에 줄어든 해가 없습니다.';
+  $('read').textContent='단위 명';
+  $('yearly').querySelector('thead').innerHTML='<tr><th scope="col">연도</th><th scope="col">사망자</th><th scope="col">전년 대비</th><th scope="col">사고 건수</th></tr>';
+  $('yearly').querySelector('tbody').innerHTML=ys.map(function(q,j){var p=q>Y0?tot(r,1,q-1):null,d=p===null?{s:'—',c:'flat'}:delta(v[j],p,'명');
+    return '<tr><th scope="row">'+q+'년</th><td>'+fmt(v[j])+'명</td><td class="'+d.c+'">'+d.s+'</td><td>'+fmt(tot(r,0,q))+'건</td></tr>'}).reverse().join('');
+  $('sTrend').innerHTML='기준 기간 '+N(ys[0]+'.1.1.~'+y+'.12.31.')+', 연간 합계. 자료 '+esc(DATA.source);
+}
+function sources(){
+  var y=S.year;
+  var one=y+'.1.1.~12.31.',ten=from(y)+'.1.1.~'+y+'.12.31.';
+  $('sources').querySelector('tbody').innerHTML=[
+    ['사망자 수',one,'사고 발생일부터 30일 이내에 숨진 사람','경찰청'],
+    ['사고 건수',one,'도로에서 차의 교통으로 사람이 죽거나 다쳐 경찰에 접수·처리된 사고','경찰청'],
+    ['100건당 사망자',one,'사망자 수 ÷ 사고 건수 × 100','도로교통공단'],
+    ['유형별 비중',one,'유형별 값 ÷ 전체 값, 유형 이름은 DATA를 따름','도로교통공단'],
+    ['사망자 추이',ten,'선택한 연도까지 최근 연도의 연간 합계(최대 '+SPAN+'개)','경찰청']
+  ].map(function(a){return '<tr><th scope="row">'+a[0]+'</th><td>'+a[1]+'</td><td class="def">'+a[2]+'</td><td>'+a[3]+'</td></tr>'}).join('');
+}
+function draw(){$('region').value=S.region;pressed($('years'),'data-y',S.year);kpi();types();regions();trend();sources()}
+
+boot(function(){
+  uniq([ALL].concat(REG),'regions');uniq(TYPES,'types');need(Number.isInteger(Y0),'firstYear: 연도를 숫자로 적어야 합니다');need(NY>=2,'regions: 두 해 이상 필요합니다');
+  REG.forEach(function(r){[0,1].forEach(function(b){need(RD[r][b].length===NY,r+': 연도 수가 다릅니다');RD[r][b].forEach(function(a,i){nums(a,TYPES.length,r+' '+(Y0+i)+'년 '+(b?'사망자':'사고 건수'))})})});
+},function(){
+$('srcline').textContent='자료: '+DATA.source;
+$('region').innerHTML=[ALL].concat(REG).map(function(r){return '<option value="'+esc(r)+'">'+esc(r)+'</option>'}).join('');
+$('years').innerHTML=YEARS.map(function(y){return '<button type="button" data-y="'+y+'">'+y+'<span class="yr">년</span></button>'}).join('');
+$('region').addEventListener('change',function(){S.region=this.value;draw()});
+$('years').addEventListener('click',function(e){var b=e.target.closest('button');if(b){S.year=+b.getAttribute('data-y');draw()}});
+$('basis').addEventListener('click',function(e){var b=e.target.closest('button');if(b){S.basis=+b.getAttribute('data-b');types()}});
+function refocus(q){var e=document.querySelector(q);if(e)e.focus()}
+$('types').addEventListener('click',function(e){var b=e.target.closest('button');if(b){S.type=+b.getAttribute('data-t');types();regions();refocus('#types button[data-t="'+S.type+'"]')}});
+$('bar').addEventListener('click',function(e){var b=e.target.closest('rect');if(b){S.type=+b.getAttribute('data-t');types();regions()}});
+$('regions').addEventListener('click',function(e){var b=e.target.closest('button');if(b){S.region=b.getAttribute('data-r');draw();[].forEach.call(document.querySelectorAll('#regions button'),function(q){if(q.getAttribute('data-r')===S.region)q.focus()})}});
+function probe(e){
+  var x=e.clientX-this.getBoundingClientRect().left,j=Math.max(0,Math.min(geo.ys.length-1,Math.round((x-geo.L)/geo.iw*(geo.ys.length-1)))),c=$('cur');
+  c.setAttribute('x1',geo.X(j));c.setAttribute('x2',geo.X(j));$('read').textContent=geo.ys[j]+'년 '+fmt(geo.v[j])+'명';
+}
+$('trend').addEventListener('pointermove',probe);$('trend').addEventListener('pointerdown',probe);
+$('trend').addEventListener('pointerleave',function(){var c=$('cur');c.setAttribute('x1',-9);c.setAttribute('x2',-9);$('read').textContent='단위 명'});
+var tm;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){types();trend()},80)});
+draw();
+});
+})();
+</script>
+</body>
+</html>

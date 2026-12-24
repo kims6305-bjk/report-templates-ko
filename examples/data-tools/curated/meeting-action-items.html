@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회의록 액션아이템 후보 찾기</title>
+<style>
+:root{
+  --paper:#faf8f3;
+  --sheet:#fffdf8;
+  --ink:#22252b;
+  --ink-2:#5b5f68;
+  --ink-3:#63666d;
+  --rule:#e4dfd3;
+  --rule-2:#d6cfbf;
+  --accent:#1f5fbf;
+  --accent-ink:#ffffff;
+  --accent-soft:#e8eef9;
+  --bad:#a8321f;
+  --bad-soft:#fbede9;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+.num,.date,time{white-space:nowrap;font-variant-numeric:tabular-nums}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px}
+header.top h1{margin:0;font-size:24px;letter-spacing:-.01em;font-weight:700}
+header.top p{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.privacy{font-size:13px;color:var(--ink-3)}
+.fake{color:var(--bad);border:1px solid var(--bad);background:var(--bad-soft);border-radius:3px;padding:1px 8px;white-space:nowrap}
+.caution{margin:12px 0 0;font-size:14px;font-weight:600;color:var(--bad)}
+
+/* input */
+.input{margin-top:22px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:0 18px}
+.input .side{padding-top:6px;font-size:13px;color:var(--ink-2)}
+.input .side b{display:block;color:var(--ink);font-size:14px;margin-bottom:6px}
+.input .side ol{margin:0;padding-left:18px}
+.input .side li{margin-bottom:4px}
+.pad{position:relative;border:1px solid var(--rule-2);border-left:3px solid var(--accent);background:var(--sheet);border-radius:4px}
+textarea{display:block;width:100%;min-height:240px;resize:vertical;border:0;background:transparent;padding:14px 16px;font:14px/1.75 var(--font);color:var(--ink);border-radius:4px}
+textarea:focus{outline:2px solid var(--accent);outline-offset:-2px}
+.padbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--rule)}
+.padbar .grow{flex:1}
+label.inline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+input[type=date]{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--rule-2);border-radius:4px;background:#fff;color:var(--ink);min-height:36px}
+.btn{font:inherit;font-size:14px;min-height:40px;padding:8px 14px;border-radius:4px;border:1px solid var(--rule-2);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink-2)}
+.btn:focus-visible,.icon-btn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{background:#18509f}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent);padding-left:6px;padding-right:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.sample-tag{display:inline-block;font-size:12px;color:var(--ink-2);border:1px solid var(--rule-2);border-radius:3px;padding:1px 6px;margin-left:4px}
+
+/* summary */
+.summary{margin-top:34px;display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap}
+.hero{display:flex;align-items:baseline;gap:8px}
+.hero .big{font-size:56px;line-height:1;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.hero .unit{font-size:18px;font-weight:600}
+.hero .cap{display:block;font-size:13px;color:var(--ink-2);margin-top:6px}
+.minor{display:flex;gap:22px;flex-wrap:wrap;padding-bottom:6px;font-size:14px;color:var(--ink-2)}
+.minor strong{color:var(--ink);font-variant-numeric:tabular-nums;font-size:17px;margin-left:4px}
+.minor .warn strong{color:var(--bad)}
+.actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;padding-bottom:4px}
+
+/* table */
+.tablebox{position:relative;overflow-x:auto;margin-top:14px;border-top:2px solid var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{text-align:left;font-weight:600;font-size:13px;color:var(--ink-2);padding:10px 8px;border-bottom:1px solid var(--rule-2);white-space:nowrap}
+tbody td{padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr.off .cell,tbody tr.off td{color:var(--ink-2);text-decoration:line-through}
+tbody tr.unassigned td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+td.chk{width:44px;text-align:center}
+td.chk input{width:20px;height:20px;margin-top:9px;accent-color:var(--accent);cursor:pointer}
+td.no{width:36px;color:var(--ink-3);padding-top:14px}
+.cell{width:100%;font:inherit;font-size:14px;color:var(--ink);border:1px solid transparent;background:transparent;padding:7px 8px;border-radius:3px;min-height:38px}
+.cell:hover{border-color:var(--rule-2);background:#fff}
+.cell:focus{border-color:var(--accent);background:#fff;outline:none}
+.cell.empty{border:1px dashed var(--bad);background:var(--bad-soft)}
+.cell.empty::placeholder{color:var(--bad)}
+td.who{width:140px}
+td.due{width:150px}
+td.src{color:var(--ink-2);font-size:13px;padding-top:12px;max-width:300px}
+td.src .spk{color:var(--ink);font-weight:600;margin-right:4px}
+td.src .hint{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
+.dueraw{display:block;font-size:12px;color:var(--ink-3);padding:0 8px}
+td.del{width:52px;text-align:right}
+.icon-btn{min-width:40px;min-height:40px;border:0;background:transparent;color:var(--ink-3);border-radius:4px;cursor:pointer;font:inherit;font-size:13px}
+.icon-btn:hover{color:var(--bad);background:var(--bad-soft)}
+.icon-btn svg{width:18px;height:18px;vertical-align:middle}
+.empty-state{padding:28px 8px;color:var(--ink-2);font-size:14px;border-bottom:1px solid var(--rule)}
+.tablefoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0}
+.status{font-size:13px;color:var(--ink-2);min-height:20px}
+
+/* warning strip */
+.warnstrip{margin-top:26px;border:1px solid #e7c3ba;border-left:4px solid var(--bad);background:var(--bad-soft);border-radius:4px;padding:14px 16px}
+.warnstrip h2{margin:0 0 8px;font-size:15px;color:var(--bad)}
+.warnstrip ul{margin:0;padding:0;list-style:none}
+.warnstrip li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-top:1px dashed #e7c3ba;font-size:14px}
+.warnstrip li:first-child{border-top:0}
+.warnstrip li .n{color:var(--bad);font-weight:600;min-width:28px}
+.warnstrip li .t{flex:1}
+.warnstrip li button{font:inherit;font-size:13px;color:var(--bad);background:transparent;border:1px solid #e0b2a7;border-radius:3px;padding:4px 10px;min-height:34px;cursor:pointer;white-space:nowrap}
+.okstrip{margin-top:26px;border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:4px;font-size:14px}
+.rules{margin-top:40px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:14px}
+.rules summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
+.rules dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 14px;margin:10px 0 0}
+.rules dt{color:var(--ink)}
+.rules dd{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:760px){
+  .wrap{padding:20px 14px 48px}
+  .input{grid-template-columns:minmax(0,1fr)}
+  .input .side{margin-bottom:10px}
+  .input .side ol{display:none}
+  .actions{margin-left:0;width:100%}
+  .actions .btn{flex:1}
+  .hero .big{font-size:48px}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tbody tr{display:grid;grid-template-columns:40px minmax(0,1fr) 44px;gap:0 6px;padding:10px 0;border-bottom:1px solid var(--rule)}
+  tbody td{border:0;padding:2px 0;width:auto!important;max-width:none!important}
+  td.chk{grid-row:1/span 4;grid-column:1}
+  td.no{display:none}
+  td.task{grid-column:2}
+  td.who,td.due{grid-column:2;display:flex;align-items:center;gap:8px}
+  td.who::before{content:"담당";font-size:12px;color:var(--ink-3);min-width:30px}
+  td.due::before{content:"기한";font-size:12px;color:var(--ink-3);min-width:30px}
+  td.due{flex-wrap:wrap}
+  td.src{grid-column:2;padding-left:8px}
+  td.del{grid-column:3;grid-row:1}
+  tbody tr.unassigned td:first-child{box-shadow:none}
+  tbody tr.unassigned{box-shadow:inset 3px 0 0 var(--bad)}
+  .rules dl{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>회의록 액션아이템 후보 찾기</h1>
+      <p>회의록을 붙여넣으면 할 일·담당·기한 후보를 표로 뽑습니다. 고친 뒤 체크한 항목만 내보냅니다.</p>
+    </div>
+    <div class="privacy"><b class="fake">샘플은 가상 데이터</b> 브라우저 안에서만 처리 · 서버 전송 없음</div>
+  </header>
+
+  <section class="input" aria-labelledby="in-title">
+    <div class="side">
+      <b id="in-title">1. 회의록 입력</b>
+      <ol>
+        <li>"이름: 발언" 형식이면 발언자를 담당 후보로 씁니다.</li>
+        <li>"참석:" 줄의 이름을 담당자 사전으로 씁니다.</li>
+        <li>"일시:" 날짜가 상대 기한 계산의 기준일입니다.</li>
+      </ol>
+    </div>
+    <div class="pad">
+      <label for="minutes" class="sr">회의록 텍스트</label>
+      <textarea id="minutes" spellcheck="false" placeholder="회의록 텍스트를 붙여넣으세요. 예) 박도현: 매출 cut-off 검토는 제가 12월 24일까지 하기로 하겠습니다."></textarea>
+      <div class="padbar">
+        <button class="btn" id="loadSample" type="button">샘플 불러오기</button><span class="sample-tag">가상 데이터 · 인물과 회의 모두 지어냄</span>
+        <span class="grow"></span>
+        <label class="inline" for="baseDate">기준일 <input type="date" id="baseDate"></label>
+        <button class="btn primary" id="extract" type="button">후보 찾기</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="tbl-title">
+    <div class="summary">
+      <div>
+        <div class="hero"><span class="big num" id="kTotal">0</span><span class="unit">건</span></div>
+        <span class="cap" id="tbl-title">2. 찾은 액션아이템 후보</span>
+      </div>
+      <div class="minor">
+        <span class="warn">담당 미지정<strong class="num" id="kUnassigned">0</strong></span>
+        <span>날짜 미확정<strong class="num" id="kNoDue">0</strong></span>
+        <span>내보낼 항목<strong class="num" id="kChecked">0</strong></span>
+        <span>분석한 문장<strong class="num" id="kSent">0</strong></span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="copyBtn" type="button">표 복사</button>
+        <button class="btn primary" id="csvBtn" type="button">CSV 내려받기</button>
+      </div>
+    </div>
+    <p class="caution">낱말 규칙으로 고른 후보입니다. 할 일·담당·기한을 놓치거나 잘못 뽑을 수 있으니 사람이 회의록과 대조해 확인하세요.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr>
+          <th scope="col"><span class="sr">선택</span><input type="checkbox" id="checkAll" aria-label="전체 선택" style="width:18px;height:18px;accent-color:var(--accent)"></th>
+          <th scope="col">#</th><th scope="col">할 일</th><th scope="col">담당</th><th scope="col">기한</th><th scope="col">근거 문장</th><th scope="col"><span class="sr">삭제</span></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState">아직 찾은 항목이 없습니다. 회의록을 붙여넣거나 샘플을 불러오세요.</div>
+      <div class="tablefoot">
+        <button class="btn ghost" id="addRow" type="button">+ 항목 직접 추가</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="warnArea" aria-live="polite"></section>
+
+  <details class="rules">
+    <summary>감지 규칙</summary>
+    <dl>
+      <dt>할 일 신호</dt><dd>~하기로 했/함, ~해 주세요, 맡아, 담당, ~해야, 요청, 업무 동사 + ~하겠습니다(준비·공유·정리·검토·작성·확인·제출 등)</dd>
+      <dt>담당</dt><dd>문장 안의 참석자 이름 또는 "OO 님" &gt; "@이름" &gt; 1인칭(제가·저는·~하겠습니다)이면 발언자. 둘 다 없거나 이름이 여러 명이면 미지정. "OO 님께·에게"는 받는 사람으로 봅니다</dd>
+      <dt>기한</dt><dd>12월 24일, 12/29, 2026-12-30, 오늘·내일·모레, 이번/다음 주 ○요일, 이번/다음/다다음 주(금요일로 계산), 월말, 12월 말, 다음 달 10일. 한 주는 월요일에 시작합니다. "다음 회의 전", "금요일까지", "25일까지"처럼 하나로 정할 수 없는 표현은 원문만 남깁니다</dd>
+      <dt>건너뛰는 줄</dt><dd>일시·참석·장소·제목·안건·작성으로 시작하는 줄과 [대괄호] 제목 줄</dd>
+      <dt>부정문</dt><dd>"하지 않기로"처럼 하지 않는다는 문장은 표에 남기되 체크를 풀어 둡니다</dd>
+      <dt>이어지는 기한</dt><dd>"기한은 12/29입니다"처럼 기한만 말한 문장은 같은 발언의 바로 앞 항목에 붙입니다</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+/* ===== pure logic (testable in node) ===== */
+var META_RE = /^\s*(일시|날짜|일자|참석자?|장소|제목|안건|작성자?)\s*[:：]\s*(.*)$/;
+var SPEAKER_RE = /^\s*([가-힣]{2,4}|[A-Za-z][A-Za-z .]{1,20}?)(?:\s*\([^)]*\)|\s*(?:님|팀장|매니저|책임|선임|대리|과장|차장|부장|이사))?\s*[:：]\s*(?!\/\/)(.+)$/;
+var NOT_SPEAKER = /^(기한|마감|마감일|납기|결정|결정사항|결론|논의|논의사항|비고|참고|담당|담당자|할일|요청|내용|배경|목표|일정|주의|메모|공지|질문|답변|TODO|todo|Todo|AI|Action|Note)$/;
+var NEGATIVE = /(지\s*않기로|안\s*하기로|않기로|말아\s*주세요|하지\s*말|보류하기로|취소하기로)/;
+var ACTION_VERBS = '준비|공유|정리|검토|작성|확인|제출|요청|전달|보내|처리|수정|업데이트|챙기|챙겨|진행|마무리|올리|재계산|계산|정하|협의|연락|회신|반영|점검';
+var CUES = [
+  {re:/기로\s*(했|하|함|합|한|해)/, label:'~하기로'},
+  {re:/(해|하여|해서|줘|드려)?\s*주세요|부탁(드립니다|해요|합니다)/, label:'요청형'},
+  {re:/맡아|맡기|맡겠/, label:'맡아'},
+  {re:/담당(하|해|은|는|:|：)/, label:'담당'},
+  {re:/(해야|정해야|돼야|되어야)\s*(합니다|해요|할|함|겠|것)/, label:'~해야'},
+  {re:new RegExp('('+ACTION_VERBS+')[가-힣]{0,3}겠습니다'), label:'~하겠습니다'},
+  {re:/(TODO|todo|To-?do|액션\s*아이템|AI\s*:)/, label:'TODO'}
+];
+var FIRST_PERSON = /(제가|저는|저희가|저희 쪽|제 쪽|저도)/;
+var WD = {'일':0,'월':1,'화':2,'수':3,'목':4,'금':5,'토':6};
+
+function pad2(n){return (n<10?'0':'')+n}
+function fmt(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function parseISO(s){var m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
+function mondayOf(d){var w=d.getDay();return addDays(d,w===0?-6:1-w)}
+
+function parseMeta(text){
+  var meta={date:null,participants:[]};
+  text.split(/\r?\n/).forEach(function(line){
+    var m=META_RE.exec(line);if(!m)return;
+    var key=m[1],val=m[2];
+    if(/일시|날짜|일자/.test(key)){
+      var d=/(\d{4})[-.\/년]\s*(\d{1,2})[-.\/월]\s*(\d{1,2})/.exec(val);
+      if(d)meta.date=realDate(+d[1],+d[2],+d[3])||null;
+    } else if(/참석/.test(key)){
+      val.split(/[,，、·\/]/).forEach(function(n){
+        n=n.replace(/\(.*?\)/g,'').replace(/\s*(님|씨|팀장|매니저|책임|선임|대리|과장|차장|부장|이사)$/,'').trim();
+        if(n&&meta.participants.indexOf(n)<0)meta.participants.push(n);
+      });
+    }
+  });
+  return meta;
+}
+
+function splitSentences(text){
+  var out=[];
+  text.split(/\r?\n/).forEach(function(raw,li){
+    var line=raw.trim();
+    if(!line||META_RE.test(line)||/^\[.*\]/.test(line))return;
+    var speaker='',body=line;
+    var m=SPEAKER_RE.exec(line);
+    if(m&&!NOT_SPEAKER.test(m[1].trim())){speaker=m[1].trim();body=m[2];}
+    body=body.replace(/^[-*•·]\s*/,'');
+    body.split(/(?<=[^\d.][.!?。])\s+/).forEach(function(s){
+      s=s.trim();if(s)out.push({line:li,speaker:speaker,text:s});
+    });
+  });
+  return out;
+}
+
+function realDate(y,m,d){var x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?fmt(x):''}
+/* 문장 안의 기한 표현을 모두 모은 뒤, 뒤에 '까지·중으로·안에'가 붙은 것을 먼저 고른다.
+   날짜로 확정할 수 없으면 date를 비우고 note에 이유를 적는다. 주는 월요일에 시작한다. */
+function detectDue(s,base){
+  var b=base?parseISO(base):null,found=[],rest=s;
+  function each(re,make){
+    rest=rest.replace(re,function(){
+      var a=arguments,at=a[a.length-2],raw=a[0],r=make.apply(null,a);
+      if(!r)return raw;
+      var lead=/^[^\d가-힣A-Za-z]*/.exec(raw)[0].length;
+      found.push({at:at+lead,end:at+raw.length,raw:raw.slice(lead).trim(),date:r.date||'',note:r.note||''});
+      return raw.replace(/[\s\S]/g,'\u0001');
+    });
+  }
+  var NOBASE={note:'기준일이 없어 날짜로 바꾸지 않음'};
+  function ymd(y,m,d){var x=realDate(y,m,d);return x?{date:x}:{note:'달력에 없는 날짜'}}
+  function near(m,d){
+    if(m<1||m>12||d<1||d>31)return null;
+    if(!b)return NOBASE;
+    var y=b.getFullYear();if(m<b.getMonth()+1-6)y++;
+    return ymd(y,m,d);
+  }
+  function monthEnd(k){return b?{date:fmt(new Date(b.getFullYear(),b.getMonth()+1+k,0))}:NOBASE}
+  function week(w){return /^다다음/.test(w)?14:/^(다음|담|차)/.test(w)?7:0}
+  each(/(\d{4})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})\s*일?/g,function(_,y,m,d){return ymd(+y,+m,+d)});
+  each(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/g,function(_,m,d){return near(+m,+d)});
+  each(/(\d{1,2})\s*월\s*말/g,function(_,m){if(+m<1||+m>12)return null;if(!b)return NOBASE;var y=b.getFullYear();if(+m<b.getMonth()+1-6)y++;return {date:fmt(new Date(y,+m,0))}});
+  each(/(이번|다음)\s*달\s*(\d{1,2})\s*일/g,function(_,w,d){if(!b)return NOBASE;var x=new Date(b.getFullYear(),b.getMonth()+(w==='다음'?1:0),1);return ymd(x.getFullYear(),x.getMonth()+1,+d)});
+  each(/(?:이번\s*달|이달|당월)\s*말|(?:^|[^다음\s])\s*월말|^\s*월말/g,function(){return monthEnd(0)});
+  each(/다음\s*달\s*말|다음\s*월말|익월\s*말/g,function(){return monthEnd(1)});
+  each(/(?:^|[^\d\/])(\d{1,2})\/(\d{1,2})(?![\d\/])/g,function(_,m,d){return near(+m,+d)});
+  each(/(이번|다다음|다음|담|차|금)\s*주\s*([월화수목금토일])요일/g,function(_,w,k){if(!b)return NOBASE;var o=WD[k];return {date:fmt(addDays(mondayOf(b),(o===0?6:o-1)+week(w)))}});
+  each(/(이번|다다음|다음|담|차|금)\s*주(?![가-힣]*(식|문|말))/g,function(_,w){return b?{date:fmt(addDays(mondayOf(b),4+week(w))),note:'요일이 없어 금요일로 계산'}:NOBASE});
+  each(/(이번|다다음|다음)\s*주말/g,function(){return {note:'토·일 중 어느 날인지 없음'}});
+  each(/(오늘|금일|내일|명일|모레)/g,function(_,w){return b?{date:fmt(addDays(b,{'오늘':0,'금일':0,'내일':1,'명일':1,'모레':2}[w]))}:NOBASE});
+  each(/([월화수목금토일])요일/g,function(){return {note:'어느 주인지 없음'}});
+  each(/(\d{1,2})\s*일(?=\s*(까지|전|안|내|중))/g,function(){return {note:'몇 월인지, 며칠 뒤인지 없음'}});
+  each(/다음\s*회의\s*(전|까지)|차기\s*회의|추후|조만간|EOD/g,function(){return {note:'날짜로 바꿀 수 없는 표현'}});
+  if(!found.length)return null;
+  found.sort(function(x,y){return x.at-y.at});
+  var due=found.filter(function(x){return /^\s*(까지|중으로|중에|내로|내에|안에|안으로|이내|전까지|이전)/.test(s.slice(x.end))||/까지$/.test(x.raw)});
+  var hit=due[0]||found[0],other=found.filter(function(x){return x!==hit&&x.date!==hit.date});
+  if(hit.date&&b&&hit.date<fmt(b))hit.note='기준일보다 앞선 날짜. 맞는지 확인';
+  if(other.length)hit.note=(hit.note?hit.note+' · ':'')+'다른 날짜 표현도 있음: '+other.map(function(x){return x.raw}).join(', ');
+  return {raw:hit.raw,date:hit.date,note:hit.note};
+}
+
+var TITLE=/^(팀장|고객|감사인|담당자?|부장|차장|과장|대리|사원|주임|대표|이사|상무|전무|사장|회장|선생|책임|선임|매니저|실장|본부장|파트장|위원)$/;
+/* 순서: @이름, '담당: 이름', '이름이/은' 주어, 1인칭이면 발언자, 그 밖의 이름, '~하겠습니다'면 발언자.
+   '~에게·께·한테·의·와'가 붙은 이름은 받는 사람이라 담당으로 보지 않는다. 여럿이면 고르지 않는다. */
+function detectAssignee(s,speaker,participants){
+  var at=/@([가-힣A-Za-z]{2,10})/.exec(s);if(at)return {name:at[1],how:'@지정'};
+  var dm=/담당(?:자)?\s*[:：]\s*([가-힣]{2,4})/.exec(s);if(dm)return {name:dm[1],how:'담당 표기'};
+  var subj=[],etc=[],rest=s;
+  function put(list,n){if(list.indexOf(n)<0)list.push(n)}
+  function sort(n,tail){
+    if(/^\s*(님|씨)?\s*(에게|한테|께(?!서)|의|와|과|랑|이랑|하고|보다|처럼)/.test(tail))return;
+    put(/^\s*(님|씨|팀장|과장|대리|부장|차장)?\s*(이|가|께서|은|는)(?=\s|$|,)/.test(tail)?subj:etc,n);
+  }
+  participants.slice().sort(function(a,b){return b.length-a.length}).forEach(function(p){
+    for(var i=rest.indexOf(p);i>=0;i=rest.indexOf(p)){sort(p,s.slice(i+p.length));rest=rest.slice(0,i)+new Array(p.length+1).join('\u0001')+rest.slice(i+p.length)}
+  });
+  var hm=/([가-힣]{2,4})\s*(?:님|씨)(?=(이|가|께서|은|는|이랑|한테|께)?\s)/g,m;
+  while((m=hm.exec(rest)))if(!TITLE.test(m[1]))sort(m[1],s.slice(m.index+m[1].length));
+  function one(list,how){return list.length===1?{name:list[0],how:how}:{name:'',how:'이름이 여러 명: '+list.join(', ')}}
+  if(subj.length)return one(subj,'문장 속 이름');
+  if(speaker&&FIRST_PERSON.test(s))return {name:speaker,how:'발언자 1인칭'};
+  if(etc.length)return one(etc,'문장 속 이름');
+  if(speaker&&new RegExp('('+ACTION_VERBS+')[가-힣]{0,3}겠습니다').test(s))return {name:speaker,how:'발언자 1인칭'};
+  return {name:'',how:''};
+}
+
+function extractItems(text,baseOverride){
+  var meta=parseMeta(text);
+  var base=baseOverride||meta.date||'';
+  var parts=meta.participants.slice();
+  var sents=splitSentences(text);
+  sents.forEach(function(x){if(x.speaker&&parts.indexOf(x.speaker)<0&&/^[가-힣]{2,4}$/.test(x.speaker))parts.push(x.speaker)});
+  var items=[],prev=null;
+  sents.forEach(function(x){
+    var cue=null;
+    for(var i=0;i<CUES.length;i++)if(CUES[i].re.test(x.text)){cue=CUES[i].label;break;}
+    var due=detectDue(x.text,base);
+    if(!cue){
+      if(due&&prev&&(prev.line===x.line||!x.speaker&&prev.line===x.line-1)&&!prev.due&&/^(기한|마감|데드라인|일정|납기)/.test(x.text)){
+        prev.due=due.date||due.raw;prev.dueRaw=due.raw;prev.dueNote=due.note;prev.source+=' '+x.text;
+      }
+      return;
+    }
+    var who=detectAssignee(x.text,x.speaker,parts);
+    var neg=NEGATIVE.test(x.text);
+    if(neg)cue+=' · 부정문일 수 있어 체크 해제';
+    var it={id:items.length+1,checked:!neg,dueNote:due?due.note:'',task:x.text.replace(/^(네|좋습니다|그리고|참고로|마지막으로)[,.\s]+/,''),
+      who:who.name,how:who.how,due:due?(due.date||due.raw):'',dueRaw:due?due.raw:'',
+      source:x.text,speaker:x.speaker,cue:cue,line:x.line};
+    items.push(it);prev=it;
+  });
+  return {items:items,base:base,participants:parts,sentences:sents.length};
+}
+
+/* 스프레드시트가 수식으로 읽을 글자 앞에 작은따옴표를 붙인다 */
+function guard(v){v=String(v==null?'':v);return /^\s*[=+\-@]/.test(v)&&!/^\s*[+-]?\d[\d,]*(\.\d+)?\s*$/.test(v)?"'"+v:v}
+function csvCell(v){v=guard(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(items){
+  var rows=[['번호','할 일','담당','기한','발언자','근거 문장']];
+  items.filter(function(i){return i.checked}).forEach(function(i,k){rows.push([k+1,i.task,i.who,i.due,i.speaker,i.source])});
+  return '\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n');
+}
+function toTSV(items){
+  var rows=[['할 일','담당','기한']];
+  items.filter(function(i){return i.checked}).forEach(function(i){rows.push([i.task,i.who,i.due].map(function(v){return guard(v).replace(/[\t\r\n]+/g,' ')}))});
+  return rows.map(function(r){return r.join('\t')}).join('\n');
+}
+
+var SAMPLE=[
+'[가상 샘플] 4분기 결산 일정 점검 회의',
+'일시: 2026-12-17 (목) 10:00',
+'참석: 한서윤, 박도현, 이재민, 최유나, 정민호',
+'',
+'한서윤: 이번 달 결산 일정부터 보겠습니다. 매출 마감일은 12월 26일입니다.',
+'박도현: 매출 cut-off 검토는 제가 12월 24일까지 하기로 하겠습니다.',
+'이재민: 재고 실사 결과가 아직 안 왔어요. 물류팀에 다시 요청하기로 했습니다.',
+'최유나: 감사인 PBC 목록은 다음 주 화요일까지 정리해서 공유하겠습니다.',
+'한서윤: 좋습니다. 리스 부채 재계산은 정민호 님이 맡아 주세요. 기한은 12/29입니다.',
+'정민호: 네, 할인율 근거 자료도 같이 준비하겠습니다.',
+'이재민: 법인카드 미증빙 31건은 누가 챙길지 정해야 할 것 같아요.',
+'박도현: 충당금 설정 기준 변경안은 다음 회의 전까지 검토하기로 했습니다.',
+'최유나: 참고로 지난 분기 주석 서식은 그대로 씁니다.',
+'한서윤: 마지막으로 회의록은 오늘 중으로 공유해 주세요.'
+].join('\n');
+
+if(typeof module!=='undefined'){module.exports={parseMeta:parseMeta,splitSentences:splitSentences,detectDue:detectDue,detectAssignee:detectAssignee,extractItems:extractItems,toCSV:toCSV,toTSV:toTSV,SAMPLE:SAMPLE};}
+
+/* ===== UI ===== */
+if(typeof document!=='undefined'){(function(){
+  var $=function(id){return document.getElementById(id)};
+  var state={items:[],nextId:1,sentences:0,edited:false,sample:false,baseTyped:false,baseUsed:''};
+  var ta=$('minutes'),tbody=$('rows');
+  var TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function isDay(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v.trim());return !!m&&!!realDate(+m[1],+m[2],+m[3])}
+  function dueText(it){var v=it.due.trim();
+    return [v&&!isDay(v)?'날짜로 확정되지 않음':'',it.dueNote,it.dueRaw&&it.dueRaw!==it.due?'원문 "'+it.dueRaw+'"':''].filter(Boolean).join(' · ')}
+  function hintText(it){return (it.how?'담당 근거: '+it.how:it.who.trim()?'':'담당 단서 없음')+(it.cue?' · 신호 '+it.cue:'')}
+  function say(msg){$('status').textContent=msg}
+
+  function render(){
+    tbody.innerHTML=state.items.map(function(it,i){
+      var un=!it.who.trim();
+      return '<tr data-id="'+it.id+'" class="'+(un?'unassigned ':'')+(it.checked?'':'off')+'">'+
+        '<td class="chk"><input type="checkbox" '+(it.checked?'checked':'')+' data-f="checked" aria-label="'+(i+1)+'번 내보내기"></td>'+
+        '<td class="no num">'+(i+1)+'</td>'+
+        '<td class="task"><input class="cell" data-f="task" value="'+esc(it.task)+'" aria-label="'+(i+1)+'번 할 일"></td>'+
+        '<td class="who"><input class="cell'+(un?' empty':'')+'" data-f="who" value="'+esc(it.who)+'" placeholder="미지정" aria-label="'+(i+1)+'번 담당"></td>'+
+        '<td class="due"><input class="cell num" data-f="due" value="'+esc(it.due)+'" placeholder="기한 없음" aria-label="'+(i+1)+'번 기한">'+
+          '<span class="dueraw">'+esc(dueText(it))+'</span>'+'</td>'+
+        '<td class="src">'+(it.speaker?'<span class="spk">'+esc(it.speaker)+'</span>':'')+esc(it.source)+
+          '<span class="hint">'+esc(hintText(it))+'</span>'+'</td>'+
+        '<td class="del"><button class="icon-btn" type="button" data-act="del" aria-label="'+(i+1)+'번 삭제" title="삭제">'+TRASH+'</button></td>'+
+      '</tr>';
+    }).join('');
+    $('emptyState').style.display=state.items.length?'none':'block';
+    updateSummary();
+  }
+
+  function updateSummary(){
+    var its=state.items;
+    var un=its.filter(function(i){return !i.who.trim()});
+    var checked=its.filter(function(i){return i.checked}).length;
+    $('kTotal').textContent=its.length;
+    $('kUnassigned').textContent=un.length;
+    $('kNoDue').textContent=its.filter(function(i){return !isDay(i.due)}).length;
+    $('kChecked').textContent=checked;
+    $('kSent').textContent=state.sentences;
+    $('csvBtn').disabled=$('copyBtn').disabled=checked===0;
+    var all=$('checkAll');all.checked=its.length>0&&checked===its.length;all.indeterminate=checked>0&&checked<its.length;
+    var w=$('warnArea');
+    if(!its.length){w.innerHTML='';return;}
+    if(!un.length){w.innerHTML='<div class="okstrip">'+its.length+'건 모두 담당 칸이 채워져 있습니다. 맞는 사람인지는 직접 확인하세요.</div>';return;}
+    w.innerHTML='<div class="warnstrip"><h2>담당 미지정 <span class="num">'+un.length+'건</span> · 회의 끝나기 전에 사람을 정하세요</h2><ul>'+
+      un.map(function(it){var idx=its.indexOf(it)+1;
+        return '<li><span class="n num">'+idx+'번</span><span class="t">'+esc(it.task)+(it.due?' <span class="num" style="color:var(--ink-3)">('+esc(it.due)+')</span>':'')+'</span>'+
+        '<button type="button" data-goto="'+it.id+'">담당 입력</button></li>';}).join('')+'</ul></div>';
+  }
+
+  function find(id){for(var i=0;i<state.items.length;i++)if(state.items[i].id===id)return state.items[i];return null}
+
+  tbody.addEventListener('input',function(e){
+    var t=e.target,f=t.getAttribute('data-f');if(!f)return;
+    var it=find(+t.closest('tr').getAttribute('data-id'));if(!it)return;
+    state.edited=true;
+    if(f==='checked'){it.checked=t.checked;t.closest('tr').classList.toggle('off',!t.checked);}
+    else{it[f]=t.value;if(f==='who'){it.how=t.value.trim()?'직접 입력':'';var un=!t.value.trim();t.classList.toggle('empty',un);t.closest('tr').classList.toggle('unassigned',un);t.closest('tr').querySelector('.hint').textContent=hintText(it);}
+      if(f==='due'){it.dueNote='';t.closest('tr').querySelector('.dueraw').textContent=dueText(it);}}
+    updateSummary();
+  });
+  tbody.addEventListener('click',function(e){
+    var b=e.target.closest('[data-act="del"]');if(!b)return;
+    var id=+b.closest('tr').getAttribute('data-id');
+    var it=find(id);state.edited=true;state.items=state.items.filter(function(x){return x.id!==id});
+    render();say('"'+(it?it.task.slice(0,24):'')+'" 항목을 지웠습니다.');
+  });
+  $('warnArea').addEventListener('click',function(e){
+    var b=e.target.closest('[data-goto]');if(!b)return;
+    var tr=tbody.querySelector('tr[data-id="'+b.getAttribute('data-goto')+'"]');
+    if(tr){tr.scrollIntoView({block:'center'});tr.querySelector('[data-f="who"]').focus();}
+  });
+  $('checkAll').addEventListener('change',function(){var v=this.checked;state.items.forEach(function(i){i.checked=v});render();});
+
+  function run(){
+    var text=ta.value;
+    if(!text.trim()){say('회의록이 비어 있습니다.');ta.focus();return;}
+    if($('baseDate').validity&&$('baseDate').validity.badInput){say('기준일이 올바른 날짜가 아닙니다. 고친 뒤 다시 찾아 주세요.');return;}
+    if(state.edited&&state.items.length&&!confirm('표에서 고친 내용이 사라집니다. 다시 찾을까요?')){$('baseDate').value=state.baseUsed;return false;}
+    /* 직접 넣은 기준일이 아니면 지난 회의록의 날짜를 이어 쓰지 않는다 */
+    var r=extractItems(text,state.baseTyped?$('baseDate').value:'');
+    $('baseDate').value=state.baseUsed=r.base;state.edited=false;
+    state.items=r.items;state.sentences=r.sentences;state.sample=text===SAMPLE;state.nextId=r.items.length+1;
+    render();
+    say(r.sentences+'개 문장에서 '+r.items.length+'건을 찾았습니다'+(r.base?' (기준일 '+r.base+')':' (기준일이 없어 상대 기한은 원문만 남김)')+'.');
+  }
+  $('extract').addEventListener('click',run);
+  function loadSample(){var old=ta.value,typed=state.baseTyped;ta.value=SAMPLE;$('baseDate').value='';state.baseTyped=false;if(run()===false){ta.value=old;state.baseTyped=typed;}}
+  $('loadSample').addEventListener('click',loadSample);
+  /* 회의록을 바꾸면 샘플 결과를 비워 내 회의의 결과로 착각하지 않게 한다. 직접 고친 표는 지우지 않는다 */
+  ta.addEventListener('input',function(){
+    if(state.sample&&!state.edited){state.sample=false;state.items=[];state.sentences=0;if(!state.baseTyped)$('baseDate').value=state.baseUsed='';render();}
+    say(state.items.length?'회의록이 바뀌었습니다. 표는 바꾸기 전 결과입니다. 후보 찾기를 누르면 다시 찾습니다.':'회의록이 바뀌었습니다. 후보 찾기를 누르세요.');
+  });
+  $('baseDate').addEventListener('change',function(){state.baseTyped=!!this.value;if(ta.value.trim())run();});
+  ta.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}});
+  $('addRow').addEventListener('click',function(){
+    state.edited=true;
+    state.items.push({dueNote:'',id:state.nextId++,checked:true,task:'',who:'',how:'',due:'',dueRaw:'',source:'(직접 추가)',speaker:'',cue:''});
+    render();var rows=tbody.querySelectorAll('tr');rows[rows.length-1].querySelector('[data-f="task"]').focus();
+  });
+  $('csvBtn').addEventListener('click',function(){
+    var n=state.items.filter(function(i){return i.checked}).length;if(!n)return;
+    var blob=new Blob([toCSV(state.items)],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='액션아이템_'+($('baseDate').value||'회의')+'.csv';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+    say('체크한 '+n+'건으로 CSV를 만들었습니다.');
+  });
+  $('copyBtn').addEventListener('click',function(){
+    var txt=toTSV(state.items),n=state.items.filter(function(i){return i.checked}).length;
+    function fallback(){var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();var ok=false;
+      try{ok=document.execCommand('copy');}catch(e){}t.remove();
+      say(ok?n+'건을 복사했습니다. 스프레드시트에 붙여넣으세요.':'복사하지 못했습니다. CSV 내려받기를 쓰세요.');}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){say(n+'건을 복사했습니다. 스프레드시트에 붙여넣으세요.');},fallback);else fallback();
+  });
+  loadSample();
+})();}
+</script>
+</body>
+</html>

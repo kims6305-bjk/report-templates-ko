@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비현금 거래 현금흐름 제외 항목 체크</title>
+<style>
+:root{
+  --desk:#E4EBF0; --sheet:#F4F7F9; --press:#D6E0E7; --rule:#BECAD3; --field:#6B7A86;
+  --ink:#1A242C; --soft:#4A5864; --mustard:#7A5B00; --bad:#9C2A1E; --on-ink:#F4F7F9;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 15px/1.6 var(--sans);word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p,ol,ul,fieldset{margin:0;padding:0;border:0;min-width:0}
+ol,ul{list-style:none}
+:focus-visible{outline:2px solid var(--mustard);outline-offset:2px}
+.n{white-space:nowrap}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 32px 48px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-bottom:16px}
+h1{font-size:18px;font-weight:600;line-height:1.4}
+.top p{color:var(--soft);font-size:13px;flex:1 1 320px}
+.btn{min-height:40px;padding:8px 12px;border:1px solid var(--field);border-radius:4px;background:transparent;cursor:pointer;white-space:nowrap;font-size:14px}
+.btn:hover{background:var(--press)}
+.btn:active{background:var(--rule)}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.btn.main:hover{background:var(--soft)}
+.btn.bare{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.undo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 0;border-top:1px solid var(--rule);font-size:14px}
+
+.desk{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.05fr) minmax(0,2fr);grid-template-areas:"list ask sum" "list ask draft";grid-template-rows:auto 1fr;border-top:1px solid var(--ink)}
+.desk>*{min-width:0}
+.list{grid-area:list;padding:16px 16px 24px 0}
+.ask{grid-area:ask;padding:16px 24px 24px;border-left:1px solid var(--rule)}
+.sum{grid-area:sum;background:var(--sheet);border-left:1px solid var(--rule);border-right:1px solid var(--rule);padding:16px 40px 24px}
+.draft{grid-area:draft;background:var(--sheet);border:1px solid var(--rule);border-top:0;padding:0 40px 32px}
+h2{font-size:14px;font-weight:600;line-height:24px}
+
+.list ol{margin:8px 0 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;min-height:56px;padding:8px;border:0;border-bottom:1px solid var(--rule);background:transparent;text-align:left;cursor:pointer;line-height:20px;font-size:14px}
+.row:hover{background:var(--press)}
+.row[aria-current=true]{background:var(--sheet);font-weight:600}
+.row .amt{text-align:right;white-space:nowrap}
+.row small{font-size:12px;font-weight:400;color:var(--soft)}
+.row .st{text-align:right;white-space:nowrap}
+.row .todo{color:var(--ink);font-weight:600}
+
+.f{display:block;margin-top:12px}
+.f>span,legend{display:block;font-size:13px;color:var(--soft);margin-bottom:4px;padding:0}
+input[type=text],select{width:100%;height:40px;padding:0 10px;border:1px solid var(--field);border-radius:4px;background:var(--sheet)}
+input.num{text-align:right}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+.err{color:var(--bad);font-size:13px;margin-top:4px}
+.q{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
+.q legend{float:left;width:100%;font-size:15px;line-height:24px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.seg{clear:both;display:flex;border:1px solid var(--field);border-radius:4px;background:var(--sheet);overflow:hidden}
+.seg label{flex:1 1 0;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px;text-align:center;font-size:14px;cursor:pointer;border-left:1px solid var(--rule)}
+.seg label:first-child{border-left:0}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg label:hover{background:var(--press)}
+.seg label:has(input:checked){background:var(--ink);color:var(--on-ink);font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--mustard);outline-offset:-4px}
+.tip{clear:both;margin-top:8px;font-size:13px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.verdict{margin-top:20px;padding-top:16px;border-top:1px solid var(--ink)}
+.verdict strong{display:block;font-size:17px;line-height:24px;font-weight:600}
+.verdict p{font-size:14px;margin-top:4px}
+.verdict .why{font-size:13px;color:var(--soft)}
+.ask .bare{margin-top:12px;margin-left:-12px}
+
+.big{font-size:64px;line-height:72px;font-weight:600;letter-spacing:-.02em;color:var(--mustard);white-space:nowrap;margin-top:4px}
+.big small{font-size:18px;letter-spacing:0;font-weight:400;color:var(--ink);margin-left:8px}
+.big.long{font-size:40px;line-height:56px}
+.parts{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px}
+.parts b{font-weight:600}
+.warn{font-size:14px;margin-top:8px;font-weight:600}
+.dhead{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:16px 0;border-top:1px solid var(--rule)}
+.dhead label{font-size:12px;color:var(--soft)}
+.dhead select{display:block;width:auto;min-width:104px;font-size:14px;color:var(--ink)}
+.dhead .btn{margin-left:auto}
+.memo{font-size:17px;line-height:32px;border-top:1px solid var(--rule)}
+.memo .p{display:grid;grid-template-columns:48px minmax(0,1fr);border-bottom:1px solid var(--rule);padding:8px 0}
+.memo .mark{width:40px;height:40px;margin:-4px 0 0;border:0;border-radius:4px;background:transparent;font-size:15px;color:var(--soft);cursor:pointer;text-align:left;padding:0 8px}
+.memo .mark:hover{background:var(--press)}
+.memo .on .mark{color:var(--mustard);font-weight:600}
+.memo .nm{font-weight:600}
+.memo .on .nm{text-decoration:underline;text-decoration-color:var(--mustard);text-decoration-thickness:2px;text-underline-offset:6px}
+.said{min-height:24px;font-size:13px;color:var(--soft);margin-top:8px}
+
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px 48px;padding-top:32px}
+.split>*{min-width:0}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+h3{font-size:16px;font-weight:600}
+.scroll{position:relative;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 12px 8px 0;text-align:left;border-bottom:1px solid var(--rule);vertical-align:baseline;font-weight:400}
+thead th{font-size:12px;color:var(--soft);border-bottom:1px solid var(--ink);white-space:nowrap}
+td{white-space:nowrap}
+tbody th{min-width:128px}
+.r{text-align:right}
+th:last-child,td:last-child{padding-right:0}
+tfoot th,tfoot td{font-weight:600;border-bottom:0}
+.none{color:var(--soft)}
+.rest{grid-column:1/-1;font-size:14px;padding-top:16px;border-top:1px solid var(--rule)}
+.rest p+p{margin-top:4px}
+footer{margin-top:32px;font-size:13px;color:var(--soft);max-width:88ch}
+
+@media (max-width:1100px){
+  .desk{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"sum sum" "list ask" "draft draft";grid-template-rows:none}
+  .draft{border-top:1px solid var(--rule)}
+  .sum,.draft{padding-left:24px;padding-right:24px}
+  .ask{padding-right:0}
+}
+@media (max-width:760px){
+  .wrap{padding:16px 16px 40px}
+  .desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"sum" "list" "ask" "draft"}
+  .sum,.draft{padding-left:16px;padding-right:16px}
+  .list{padding-right:0}
+  .ask{padding:16px 0 24px;border-left:0;border-top:1px solid var(--ink)}
+  input[type=text],select,.dhead select{font-size:16px}
+  .big{font-size:40px;line-height:48px}
+  .big small{font-size:16px;margin-left:4px}
+  .big.long{font-size:24px;line-height:40px}
+  .dhead .btn{margin-left:0}
+  .memo{font-size:16px;line-height:28px}
+  .memo .p{grid-template-columns:40px minmax(0,1fr)}
+  .memo .mark{margin-top:-6px;padding:0 4px}
+  .split{grid-template-columns:minmax(0,1fr)}
+}
+.vd{margin:0;padding:8px 16px;background:#1f1d19;color:#fff;font-size:14px;line-height:1.5;text-align:center}.vd b{margin-right:8px;padding:1px 8px;background:#fff;color:#1f1d19}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> 화면에 처음 보이는 회사·금액·날짜는 모두 지어낸 값입니다.</p>
+<div class="wrap">
+  <header class="top">
+    <h1>비현금 거래 현금흐름 제외 항목 체크</h1>
+    <p>처음 보이는 10건은 가상 데이터입니다. 판정은 답변에 따른 추정이니 사람이 확인해야 합니다. 입력값은 이 브라우저에만 저장됩니다.</p>
+    <div class="btns">
+      <button class="btn" type="button" id="blank">빈 작성지로 시작</button>
+      <button class="btn" type="button" id="reset">샘플 불러오기</button>
+    </div>
+  </header>
+  <div class="undo" id="undoBar" role="status" hidden><span id="undoMsg"></span><button class="btn" type="button" id="undo">되돌리기</button></div>
+
+  <main>
+  <div class="desk">
+    <section class="sum" aria-labelledby="hSum">
+      <h2 id="hSum">현금흐름표에서 제외할 금액</h2>
+      <p class="big" id="big"><span id="total"></span><small id="unitBig"></small></p>
+      <p class="parts" id="parts"></p>
+      <p class="warn" id="warn" hidden></p>
+    </section>
+
+    <section class="list" aria-labelledby="hList">
+      <h2 id="hList">거래 <span id="count"></span></h2>
+      <ol id="rows"></ol>
+      <button class="btn" type="button" id="add">거래 추가</button>
+    </section>
+
+    <section class="ask" id="ask" aria-labelledby="hAsk">
+      <h2 id="hAsk">판정 질문</h2>
+      <p id="noSel" hidden>거래를 추가하면 질문이 나옵니다.</p>
+      <div id="form">
+        <label class="f"><span>항목명</span><input type="text" id="name" maxlength="60" autocomplete="off"></label>
+        <label class="f"><span>거래 유형</span><select id="type"></select></label>
+        <label class="f"><span>거래 금액 (<span id="unitAmt"></span>)</span><input type="text" class="num" id="amt" inputmode="numeric" autocomplete="off" aria-describedby="amtErr"></label>
+        <p class="err" id="amtErr" hidden></p>
+
+        <fieldset class="q"><legend>어느 활동에 속합니까?</legend>
+          <div class="seg">
+            <label><input type="radio" name="act" id="act-inv" value="inv">투자</label>
+            <label><input type="radio" name="act" id="act-fin" value="fin">재무</label>
+            <label><input type="radio" name="act" id="act-op" value="op">영업·손익</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="q" id="qCash"><legend id="cashQ"></legend>
+          <div class="seg">
+            <label><input type="radio" name="cash" id="cash-none" value="none">없음</label>
+            <label><input type="radio" name="cash" id="cash-part" value="part">일부 현금</label>
+            <label><input type="radio" name="cash" id="cash-all" value="all">전부 현금</label>
+          </div>
+          <p class="tip" id="tip"></p>
+        </fieldset>
+
+        <div class="two" id="qMore">
+          <div id="partBox">
+            <label class="f"><span>현금 금액 (<span id="unitCash"></span>)</span><input type="text" class="num" id="cashAmt" inputmode="numeric" autocomplete="off" aria-describedby="cashErr"></label>
+          </div>
+          <fieldset class="f"><legend>현금 방향</legend>
+            <div class="seg">
+              <label><input type="radio" name="dir" id="dir-out" value="out">지급</label>
+              <label><input type="radio" name="dir" id="dir-in" value="in">수취</label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="err" id="cashErr" hidden></p>
+        <div id="acqBox"><label class="f"><span>피취득자가 갖고 있던 현금 (<span id="unitAcq"></span>)</span><input type="text" class="num" id="acqCash" inputmode="numeric" autocomplete="off" aria-describedby="acqErr acqTip"></label>
+        <p class="err" id="acqErr" hidden></p>
+        <p class="tip" id="acqTip">종속기업의 지배력을 얻었을 때만 넣습니다. 이미 지배하는 종속기업의 지분을 더 산 거래는 원칙적으로 재무활동입니다(문단 42A). 지급한 현금에서 빼 순액을 현금흐름표에 넣고, 제외 금액은 그대로입니다. 비우면 빼지 않습니다.</p></div>
+
+        <div class="verdict" id="verdict" role="status"></div>
+        <button class="btn bare" type="button" id="del">이 거래 삭제</button>
+      </div>
+    </section>
+
+    <section class="draft" aria-labelledby="hDraft">
+      <div class="dhead">
+        <h2 id="hDraft" style="flex:1 1 100%">주석 문장 초안</h2>
+        <label>작성 주체<select id="who"><option value="당사">당사</option><option value="연결회사">연결회사</option><option value="회사">회사</option></select></label>
+        <label>기간<select id="term"><option value="당기">당기</option><option value="당반기">당반기</option><option value="당분기">당분기</option></select></label>
+        <label>금액 단위<select id="unit"><option value="천원">천원</option><option value="백만원">백만원</option><option value="원">원</option></select></label>
+        <button class="btn main" type="button" id="copy">문장 복사</button>
+      </div>
+      <div class="memo" id="memo"></div>
+      <p class="said" id="said" role="status">단위를 바꾸면 표기만 바뀌고 금액은 환산하지 않습니다.</p>
+    </section>
+  </div>
+
+  <div class="split">
+    <section aria-labelledby="hEx">
+      <div class="thead"><h3 id="hEx">제외 항목</h3><button class="btn" type="button" id="copyT">표 복사</button></div>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="hEx"><table>
+        <thead><tr><th scope="col">항목</th><th scope="col">활동</th><th scope="col">상대 계정·방식</th><th scope="col" class="r">거래 금액</th><th scope="col" class="r">제외 금액</th></tr></thead>
+        <tbody id="exBody"></tbody><tfoot id="exFoot"></tfoot></table></div>
+    </section>
+    <section aria-labelledby="hIn">
+      <div class="thead"><h3 id="hIn">현금흐름표 반영 항목</h3></div>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="hIn"><table>
+        <thead><tr><th scope="col">항목</th><th scope="col">활동</th><th scope="col">방향</th><th scope="col" class="r">반영 금액</th></tr></thead>
+        <tbody id="inBody"></tbody><tfoot id="inFoot"></tfoot></table></div>
+    </section>
+    <div class="rest" id="rest"></div>
+  </div>
+  </main>
+  <footer>K-IFRS 제1007호 문단 43~44를 바탕으로 한 참고용 도구입니다. 문단 번호는 2026-12-24 기준, 신고 전 원문 확인. 결산에 쓰기 전에 계약서·전표 등 원본 증빙과 최신 기준서를 확인하십시오. 재무활동에서 생기는 부채의 변동 공시(문단 44A~44E)와 공급자금융약정 공시(문단 44F~44H)는 따로 작성합니다. 문단 번호는 IAS 7 영문 원문과 대조했고 국문 본문은 대조하지 못했습니다. 2027-01-01 이후 시작하는 회계연도부터 제1118호가 적용되면서 간접법의 출발점이 영업손익으로 바뀔 예정이나(IAS 7 문단 20 개정), 국문 개정 문구는 확인하지 못했습니다.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var N1='\u0001',N2='\u0002',A1='\u0003',A2='\u0004',MAX=9999999999999,KEY='noncash-transactions-disclosure-v1';
+var ACT={inv:'투자',fin:'재무',op:'영업·손익'};
+
+/* 유형: 질문, 확인할 점, 상대 계정, 기본 현금 방향, 전액 비현금 문장(p), 혼합 문장의 끝(m) 또는 전체(x) */
+var TYPES={
+ lease:{t:'리스로 자산 취득',w:'리스부채',d:'out',
+  q:'리스 개시일까지 지급한 현금이 있습니까?',h:'선급 리스료나 리스개설직접원가를 냈다면 일부 현금입니다. 이후의 원금 상환은 이 거래와 별개로 재무활동에 넣습니다.',
+  p:function(n,a){return '리스부채를 인식하면서 '+J(n,a,'을','를')+' 취득하였습니다.'},m:'은 리스부채로 인식하였습니다.'},
+ conv:{t:'전환사채의 자본 전환',w:'보통주·자본잉여금',d:'out',
+  q:'전환하면서 현금으로 정산한 금액이 있습니까?',h:'단주 대금이나 중도 상환액이 있으면 그 금액만 현금입니다.',
+  p:function(n,a){return J(n,a,'이','가')+' 보통주로 전환되어 자본으로 대체되었습니다.'},x:['현금으로 상환하고','은 보통주로 전환되었습니다.']},
+ kind:{t:'현물출자로 자산 취득',w:'보통주 발행',d:'out',
+  q:'출자자에게 따로 지급한 현금이 있습니까?',h:'주식 발행비용을 현금으로 냈다면 별도 거래로 추가해 재무활동 지급으로 넣습니다.',
+  p:function(n,a){return '현물출자를 받아 '+J(n,a,'을','를')+' 취득하고 보통주를 발행하였습니다.'},m:'에 대해서는 현물출자를 받아 보통주를 발행하였습니다.'},
+ share:{t:'주식 발행으로 기업·지분 취득',w:'보통주 발행',d:'out',
+  q:'취득 대가 중 현금으로 지급한 금액이 있습니까?',h:'종속기업을 취득했다면 현금흐름표에는 피취득자의 현금을 차감한 순액을 적습니다(문단 42). 아래 칸에 그 현금을 넣으십시오.',
+  p:function(n,a){return '주식을 발행하여 '+J(n,a,'을','를')+' 취득하였습니다.'},m:'은 주식을 발행하여 지급하였습니다.'},
+ pay:{t:'유형·무형자산 외상 취득',w:'미지급금',d:'out',
+  q:'보고기간 말까지 지급한 대금이 있습니까?',h:'미지급분은 이번에 제외하고, 실제로 지급하는 기간에 투자활동 유출로 넣습니다.',
+  p:function(n,a){return J(n,a,'을','를')+' 취득하였으나 대금은 보고기간 말 현재 지급하지 않았습니다.'},m:'은 보고기간 말 현재 미지급금으로 남아 있습니다.'},
+ debt:{t:'부채 인수 조건의 자산 취득',w:'인수한 차입금',d:'out',
+  q:'매도인에게 직접 지급한 현금이 있습니까?',h:'금융기관이 매도인에게 대금을 바로 보냈다면 회사의 현금흐름인지 계약 내용을 보고 따로 판단합니다.',
+  p:function(n,a){return '관련 차입금을 인수하면서 '+J(n,a,'을','를')+' 취득하였습니다.'},m:'은 관련 차입금의 인수로 갈음하였습니다.'},
+ swapde:{t:'차입금의 출자전환',w:'보통주·자본잉여금',d:'out',
+  q:'출자전환과 함께 현금으로 갚은 금액이 있습니까?',h:'현금으로 갚은 원금은 재무활동 유출입니다.',
+  p:function(n,a){return J(n,a,'이','가')+' 출자전환되어 자본으로 대체되었습니다.'},x:['현금으로 상환하고','은 출자전환되었습니다.']},
+ swap:{t:'자산 교환',w:'이전한 보유 자산',d:'out',
+  q:'교환 차액을 현금으로 정산했습니까?',h:'차액을 주고받았다면 그 차액만 현금흐름표에 넣습니다.',
+  p:function(n,a){return '보유 자산과 교환하여 '+J(n,a,'을','를')+' 취득하였습니다.'},m:'은 보유 자산을 이전하여 지급하였습니다.'},
+ sell:{t:'자산 처분 대금 미수',w:'미수금',d:'in',
+  q:'보고기간 말까지 받은 대금이 있습니까?',h:'미수분은 이번에 제외하고, 실제로 받는 기간에 투자활동 유입으로 넣습니다.',
+  p:function(n,a){return J(n,a,'을','를')+' 처분하였으나 대금은 보고기간 말 현재 받지 못하였습니다.'}},
+ curr:{t:'장기부채의 유동성 대체',w:'유동성장기부채',d:'out',
+  q:'대체한 금액 중 현금으로 갚은 금액이 있습니까?',h:'문단 44의 예시에는 없지만 국내 주석에서 함께 적는 경우가 많습니다.',
+  p:function(n,a){return J(n,a,'이','가')+' 유동부채로 재분류되었습니다.'},x:['현금으로 상환하고','은 유동부채로 재분류되었습니다.']},
+ etc:{t:'그 밖의 거래',w:'기타',d:'',
+  q:'이 거래로 현금및현금성자산이 오갔습니까?',h:'통장 입출금 내역에 이 거래의 금액이 있는지 확인합니다.',
+  p:function(n,a){return J(n,a,'은','는')+' 현금및현금성자산의 사용을 수반하지 않았습니다.'}}
+};
+
+var SAMPLE=[
+ ['물류창고 사용권자산','lease','1240000','inv','none','',''],
+ ['제3회 전환사채','conv','2000000','fin','none','',''],
+ ['제2공장 부지','kind','3500000','inv','none','',''],
+ ['가상회사 A 지분(종속기업)','share','4800000','inv','part','1200000','out','300000'],
+ ['사출성형기 3호','pay','950000','inv','part','380000','out'],
+ ['제3공장 건물','debt','2600000','inv','part','1100000','out'],
+ ['운영자금 차입금','swapde','700000','fin','none','',''],
+ ['시설자금 신규 차입','etc','1500000','fin','all','','in'],
+ ['레이저 절단기','swap','310000','inv','','',''],
+ ['본사 건물 감가상각비','etc','640000','op','','','']
+];
+function item(a){return {name:a[0],type:a[1],amt:a[2],act:a[3],cash:a[4],cashAmt:a[5],dir:a[6],acqCash:a[7]||'',dirU:!!a[6]&&a[6]!==TYPES[a[1]].d}}
+function fresh(){return {items:SAMPLE.map(item),sel:3,who:'당사',term:'당기',unit:'천원'}}
+
+/* ---- 조사 ---- */
+function jong(s){ /* true 받침 있음, false 없음, null 알 수 없음 */
+  var t=s.replace(/[\s"'’”」』>\].,·]+$/,''),u=t.replace(/\s*\([^()]*\)$/,'');
+  if(u)t=u; t=t.replace(/[\s"'’”」』>\]).,·]+$/,'');
+  var c=t.slice(-1); if(!c)return null;
+  var k=c.charCodeAt(0);
+  if(k>=0xAC00&&k<=0xD7A3)return (k-0xAC00)%28>0;
+  if(/[0-9]/.test(c))return '013678'.indexOf(c)>=0;
+  if(/[A-Z]/.test(c))return 'LMNR'.indexOf(c)>=0;
+  return null;
+}
+function josa(s,a,b){var j=jong(s);return j===null?a+'('+b+')':j?a:b}
+function J(n,a,x,y){return N1+n+N2+(a?'('+a+')':'')+josa(n,x,y)}
+
+/* ---- 숫자 ---- */
+function num(s){s=String(s==null?'':s).trim();if(s==='')return null;return /^-?(\d{1,3}(,\d{3})+|\d+)$/.test(s)?Number(s.replace(/,/g,'')):NaN}
+function fmt(n){return String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function amtErr(s){var v=num(s);
+  if(v===null)return '금액을 입력하십시오.';
+  if(v!==v)return '소수점 없는 숫자만, 쉼표는 세 자리마다 넣으십시오(예: 12,550).';
+  if(v<=0)return '0보다 큰 금액을 입력하십시오.';
+  if(v>MAX)return '13자리까지 입력할 수 있습니다.';
+  return ''}
+
+/* ---- 판정 ---- */
+/* cf 오간 현금, got 피취득자 보유 현금, net 현금흐름표에 넣을 순액(유입 +, 유출 -) */
+function isAcq(x){return x.type==='share'&&x.act==='inv'&&!!x.cash&&x.dir!=='in'}
+function judge(x){
+  var r={ex:0,cf:0,got:0,net:0,gerr:'',total:0,state:'todo',label:'미판정',err:'',cerr:''};
+  r.err=amtErr(x.amt); if(!r.err)r.total=num(x.amt);
+  if(x.act==='op'){r.state='na';r.label='대상 아님';return r}
+  if(r.err){r.label='금액 확인';return r}
+  if(!x.act||!x.cash)return r;
+  if(isAcq(x)&&x.acqCash.trim()&&num(x.acqCash)!==0){r.gerr=amtErr(x.acqCash);if(r.gerr){r.label='보유 현금 확인';return r}r.got=num(x.acqCash)}
+  if(x.cash==='none'){r.state='ex';r.label='제외';r.ex=r.total;r.net=r.got;return r}
+  if(x.cash==='part'){
+    r.cerr=amtErr(x.cashAmt);
+    if(!r.cerr&&num(x.cashAmt)>=r.total)r.cerr='거래 금액보다 작아야 합니다. 같다면 ‘전부 현금’입니다.';
+    if(r.cerr){r.label='현금 확인';return r}
+  }
+  if(!x.dir){r.label='방향 확인';return r}
+  r.cf=x.cash==='all'?r.total:num(x.cashAmt); r.ex=r.total-r.cf; r.net=(x.dir==='in'?r.cf:-r.cf)+r.got;
+  r.state=r.ex?'mix':'cf'; r.label=r.ex?'일부 제외':'반영';
+  return r;
+}
+
+/* ---- 문장 ---- */
+var S;
+function nameOf(x){return x.name.trim()||'이름 없는 거래'}
+function money(n){return A1+fmt(n)+S.unit+A2}
+function sentence(x,r){
+  var T=TYPES[x.type],n=nameOf(x);
+  if(r.state==='ex')return T.p(n,money(r.total));
+  var a=money(r.total),c=money(r.cf),e=money(r.ex);
+  if(x.type==='sell'&&x.dir==='in')return J(n,'','을','를')+' '+a+'에 처분하면서 '+c+'은 현금으로 받았고, 나머지 '+e+'은 보고기간 말 현재 미수금으로 남아 있습니다.';
+  if(x.dir==='out'&&T.m)return J(n,'','을','를')+' '+a+'에 취득하면서 '+c+'은 현금으로 지급하였고, 나머지 '+e+T.m;
+  if(x.dir==='out'&&T.x)return N1+n+N2+' '+a+' 중 '+c+'은 '+T.x[0]+', 나머지 '+e+T.x[1];
+  return N1+n+N2+' '+a+' 중 '+c+'은 현금으로 '+(x.dir==='in'?'받았고':'지급하였고')+', 나머지 '+e+'은 현금및현금성자산의 사용을 수반하지 않았습니다.';
+}
+var GA='가나다라마바사아자차카타파하';
+function mark(i){return i<14?GA.charAt(i)+'.':'('+(i+1)+')'}
+function calc(){
+  var o={ex:[],cf:[],na:[],todo:[],sum:0,inv:0,fin:0,cInv:0,cFin:0,cAbs:0,got:0,naSum:0,todoSum:0,gross:0};
+  S.items.forEach(function(x,i){var r=judge(x),e={x:x,r:r,i:i};o.gross+=r.total;
+    if(r.ex){o.ex.push(e);o.sum+=r.ex;o[x.act]+=r.ex}
+    if(r.cf||r.got){o.cf.push(e);o.cAbs+=r.cf;o.got+=r.got;o[x.act==='inv'?'cInv':'cFin']+=r.net}
+    if(r.state==='na'){o.na.push(e);o.naSum+=r.total}
+    if(r.state==='todo'){o.todo.push(e);o.todoSum+=r.total}});
+  return o;
+}
+function memoLines(o){
+  if(!S.items.length)return [{m:'',t:'입력한 거래가 없어 문장을 만들지 않았습니다.',i:-1}];
+  var hold=o.todo.length?'※ 미판정 '+o.todo.length+'건이 있습니다. 판정을 마칠 때까지 이 초안을 주석에 쓰지 마십시오.':'';
+  if(!o.ex.length&&hold)return [{m:'',t:'미판정 거래가 있어 비현금 투자·재무활동 거래가 있는지 판단을 보류했습니다.',i:-1},{m:'',t:hold,i:-1}];
+  if(!o.ex.length)return [{m:'',t:S.who+josa(S.who,'은','는')+' '+S.term+' 중 현금및현금성자산의 사용을 수반하지 않은 투자활동 및 재무활동 거래가 없습니다.',i:-1}];
+  var k=o.inv&&o.fin?'투자활동 및 재무활동':o.inv?'투자활동':'재무활동';
+  var L=[{m:'',t:S.who+josa(S.who,'이','가')+' '+S.term+' 중 현금및현금성자산의 사용을 수반하지 '+(o.ex.some(function(e){return e.r.cf>0})?'않은 부분을':'않아')+' 현금흐름표에서 제외한 '+k+' 거래는 다음과 같습니다.',i:-1}];
+  o.ex.forEach(function(e,j){L.push({m:mark(j),t:sentence(e.x,e.r),i:e.i})});
+  L.push({m:'',t:'제외한 금액은 모두 '+money(o.sum)+'입니다.',i:-1});
+  if(hold)L.push({m:'',t:hold,i:-1});
+  return L;
+}
+function plain(t){return t.replace(/[\u0001-\u0004]/g,'')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function rich(t){return esc(t).split(N1).join('<b class="nm">').split(N2).join('</b>').split(A1).join('<span class="n">').split(A2).join('</span>')}
+function amtH(n){return '<span class="n">'+fmt(n)+S.unit+'</span>'}
+
+/* ---- 그리기 ---- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function drawOut(){
+  var o=calc();
+  $('total').textContent=fmt(o.sum);
+  $('big').className='big'+(fmt(o.sum).length>12?' long':'');
+  ['unitBig','unitAmt','unitCash','unitAcq'].forEach(function(k){$(k).textContent=S.unit});
+  $('parts').innerHTML='<span>투자활동 <b class="n">'+fmt(o.inv)+'</b></span><span>재무활동 <b class="n">'+fmt(o.fin)+'</b></span><span>제외 항목 <b class="n">'+o.ex.length+'건</b></span>';
+  $('warn').hidden=!o.todo.length;
+  $('warn').textContent=o.todo.length?'판정이 끝나지 않은 '+o.todo.length+'건은 합계와 문장에 없습니다.':'';
+  $('count').textContent=S.items.length+'건';
+  $('rows').innerHTML=S.items.map(function(x,i){var r=judge(x);
+    return '<li><button type="button" class="row" data-i="'+i+'" aria-current="'+(i===S.sel)+'"><span>'+esc(nameOf(x))+'</span><span class="amt">'+(r.err?'–':fmt(r.total))+'</span><small>'+esc(TYPES[x.type].t)+'</small><small class="st'+(r.state==='todo'?' todo':'')+'">'+r.label+'</small></button></li>'}).join('');
+  $('memo').innerHTML=memoLines(o).map(function(l){
+    return '<div class="p'+(l.i===S.sel&&l.i>=0?' on':'')+'">'+(l.m?'<button type="button" class="mark" data-i="'+l.i+'" aria-label="'+esc(l.m+' '+nameOf(S.items[l.i])+' 질문 열기')+'">'+l.m+'</button>':'<span></span>')+'<p>'+rich(l.t)+'</p></div>'}).join('');
+  $('exBody').innerHTML=o.ex.map(function(e){return '<tr><th scope="row">'+esc(nameOf(e.x))+'</th><td>'+ACT[e.x.act]+'</td><td>'+TYPES[e.x.type].w+'</td><td class="r">'+fmt(e.r.total)+'</td><td class="r">'+fmt(e.r.ex)+'</td></tr>'}).join('')||'<tr><td colspan="5" class="none">제외할 항목이 없습니다.</td></tr>';
+  $('exFoot').innerHTML='<tr><th scope="row" colspan="4">합계 ('+S.unit+')</th><td class="r" id="exSum">'+fmt(o.sum)+'</td></tr>';
+  var sg=function(n){return n<0?'('+fmt(n)+')':fmt(n)};
+  $('inBody').innerHTML=o.cf.map(function(e){var n=e.r.net;return '<tr><th scope="row">'+esc(nameOf(e.x))+(e.r.got?' <span class="none">(지급 '+fmt(e.r.cf)+' − 피취득자 현금 '+fmt(e.r.got)+')</span>':'')+'</th><td>'+ACT[e.x.act]+'</td><td>'+(n<0?'유출':n>0?'유입':'순액 0')+'</td><td class="r">'+sg(n)+'</td></tr>'}).join('')||'<tr><td colspan="4" class="none">반영할 항목이 없습니다.</td></tr>';
+  $('inFoot').innerHTML='<tr><th scope="row" colspan="3">투자활동 순액 ('+S.unit+')</th><td class="r">'+sg(o.cInv)+'</td></tr><tr><th scope="row" colspan="3">재무활동 순액 ('+S.unit+')</th><td class="r">'+sg(o.cFin)+'</td></tr>';
+  var nm=function(a){return a.map(function(e){return esc(nameOf(e.x))}).join(', ')};
+  $('rest').innerHTML='<p>검산: 거래 금액 '+amtH(o.gross)+' = 제외 '+amtH(o.sum)+' + 현금 '+amtH(o.cAbs)+' + 대상 아님 '+amtH(o.naSum)+' + 미판정 '+amtH(o.todoSum)+'</p>'+(o.got?'<p>현금흐름표에는 지급한 현금에서 피취득자 보유 현금 '+amtH(o.got)+'을 뺀 순액을 넣습니다(문단 42).</p>':'')
+    +(o.na.length?'<p>대상 아님: '+nm(o.na)+'</p>':'')+(o.todo.length?'<p>미판정: '+nm(o.todo)+'</p>':'');
+  drawVerdict();
+}
+function drawVerdict(){
+  var x=S.items[S.sel]; if(!x)return; var r=judge(x),h='',a=ACT[x.act]+'활동 ';
+  var way=r.net>0?'유입':'유출';
+  var acq=r.got?'<p>피취득자 보유 현금 '+amtH(r.got)+'을 뺀 투자활동 순'+way+' '+amtH(r.net)+'을 넣습니다(문단 42).</p>':'';
+  if(r.state==='ex')h='<strong>전액 제외, 주석에 공시</strong>'+(acq||'<p>현금흐름표에 적을 금액이 없습니다.</p>')+'<p class="why">근거: 문단 43</p>';
+  else if(r.state==='mix')h='<strong>'+amtH(r.ex)+' 제외</strong>'+(acq||'<p>현금 '+amtH(r.cf)+'은 '+a+way+'에 넣습니다.</p>')+'<p class="why">근거: 문단 43. 현금이 오간 부분만 현금흐름표에 남깁니다.</p>';
+  else if(r.state==='cf')h='<strong>전액 현금흐름표에 반영</strong>'+(acq||'<p>'+a+way+' '+amtH(r.cf)+'</p>');
+  else if(r.state==='na')h='<strong>문단 43의 대상 아님</strong><p>투자·재무활동 거래만 이 주석에 적습니다. 비현금 손익은 간접법의 조정 항목에서 다룹니다(문단 20).</p>';
+  else h='<strong>미판정</strong><p>'+(r.err?'거래 금액을 확인하십시오.':r.cerr?'현금 금액을 확인하십시오.':r.gerr?'피취득자 보유 현금을 확인하십시오.':!x.act?'활동 구분을 고르십시오.':!x.cash?'현금이 오갔는지 고르십시오.':'현금 방향을 고르십시오.')+'</p>';
+  if($('verdict').innerHTML!==h)$('verdict').innerHTML=h;
+  var show=function(id,box,m){$(id).hidden=!m;$(id).textContent=m;$(box).setAttribute('aria-invalid',m?'true':'false')};
+  show('amtErr','amt',r.err&&x.amt.trim()?r.err:'');
+  show('cashErr','cashAmt',r.cerr&&x.cashAmt.trim()?r.cerr:'');
+  show('acqErr','acqCash',r.gerr);
+}
+function drawForm(){
+  var x=S.items[S.sel]; $('form').hidden=!x;$('noSel').hidden=!!x; if(!x)return;
+  $('name').value=x.name;$('type').value=x.type;
+  $('amt').value=pretty(x.amt);$('cashAmt').value=pretty(x.cashAmt);$('acqCash').value=pretty(x.acqCash);
+  ['inv','fin','op'].forEach(function(v){$('act-'+v).checked=x.act===v});
+  ['none','part','all'].forEach(function(v){$('cash-'+v).checked=x.cash===v});
+  ['out','in'].forEach(function(v){$('dir-'+v).checked=x.dir===v});
+  $('cashQ').textContent=TYPES[x.type].q;$('tip').textContent=TYPES[x.type].h;
+  $('qCash').hidden=x.act==='op';
+  $('qMore').hidden=x.act==='op'||(x.cash!=='part'&&x.cash!=='all');
+  $('partBox').hidden=x.cash!=='part';
+  $('acqBox').hidden=!isAcq(x);
+}
+function pretty(s){return amtErr(s)?String(s):fmt(num(s))}
+function draw(){drawForm();drawOut();save()}
+function cur(){return S.items[S.sel]}
+
+/* ---- 되돌리기 ---- */
+var last=null;
+function keep(msg){last=JSON.stringify(S);$('undoMsg').textContent=msg;$('undoBar').hidden=false}
+function hideUndo(){last=null;$('undoBar').hidden=true}
+
+/* ---- 이벤트 ---- */
+function clean(v){return v.replace(/[\u0000-\u001f]/g,'')}
+$('name').addEventListener('input',function(){cur().name=clean(this.value);drawOut();save()});
+['amt','cashAmt','acqCash'].forEach(function(k){
+  $(k).addEventListener('input',function(){cur()[k]=clean(this.value);drawOut();save()});
+  $(k).addEventListener('blur',function(){if(cur())this.value=pretty(cur()[k])});
+});
+$('type').addEventListener('change',function(){var x=cur();x.type=this.value;if(x.dir||x.cash==='part'||x.cash==='all'){if(!x.dir||!x.dirU)x.dir=TYPES[x.type].d||x.dir}draw()});
+[['act',['inv','fin','op']],['cash',['none','part','all']],['dir',['out','in']]].forEach(function(g){g[1].forEach(function(v){
+  $(g[0]+'-'+v).addEventListener('change',function(){if(!this.checked)return;var x=cur();x[g[0]]=v;if(g[0]==='dir')x.dirU=true;
+    if(g[0]==='cash'&&v!=='none'&&!x.dir)x.dir=TYPES[x.type].d;draw()})})});
+['who','term','unit'].forEach(function(k){$(k).addEventListener('change',function(){S[k]=this.value;drawOut();save()})});
+function pick(i,from){S.sel=i;draw();
+  if(from==='memo'||window.innerWidth<=760){$('ask').scrollIntoView({block:'nearest'});$('name').focus({preventScroll:window.innerWidth>760})}
+  else{var b=$('rows').querySelector('[data-i="'+i+'"]');if(b)b.focus()}}
+$('rows').addEventListener('click',function(e){var b=e.target.closest('.row');if(b)pick(+b.dataset.i,'list')});
+$('memo').addEventListener('click',function(e){var b=e.target.closest('.mark');if(b)pick(+b.dataset.i,'memo')});
+$('add').addEventListener('click',function(){
+  if(S.items.length>=100){$('count').textContent='100건 (최대)';return}
+  S.items.push(item(['','etc','','','','','']));S.sel=S.items.length-1;hideUndo();draw();$('ask').scrollIntoView({block:'nearest'});$('name').focus()});
+$('del').addEventListener('click',function(){var n=nameOf(cur());keep('‘'+n+'’'+josa(n,'을','를')+' 삭제했습니다.');
+  S.items.splice(S.sel,1);S.sel=Math.min(S.sel,S.items.length-1);draw();$('undo').focus()});
+$('blank').addEventListener('click',function(){keep('작성지를 비웠습니다.');S.items=[];S.sel=-1;draw()});
+$('reset').addEventListener('click',function(){keep('샘플 10건을 불러왔습니다.');S=fresh();opts();draw()});
+$('undo').addEventListener('click',function(){if(!last)return;S=JSON.parse(last);hideUndo();opts();draw();var b=$('rows').querySelector('[data-i="'+S.sel+'"]');if(b)b.focus()});
+
+function copy(t,done){
+  var ok=function(){$('said').textContent=done},no=function(){
+    var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.focus();a.select();
+    var r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();
+    $('said').textContent=r?done:'복사가 막혔습니다. 문장을 직접 선택해 복사하십시오.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,no);else no();
+}
+$('copy').addEventListener('click',function(){var o=calc();
+  copy(memoLines(o).map(function(l){return (l.m?l.m+' ':'')+plain(l.t)}).join('\n'),'문장을 복사했습니다. 제외 항목 '+o.ex.length+'건이 들어 있습니다.')});
+$('copyT').addEventListener('click',function(){var o=calc(),L=[['항목','활동','상대 계정·방식','거래 금액('+S.unit+')','제외 금액('+S.unit+')']];
+  o.ex.forEach(function(e){var n=nameOf(e.x);L.push([/^\s*[=+\-@]/.test(n)?"'"+n:n,ACT[e.x.act],TYPES[e.x.type].w,e.r.total,e.r.ex])});L.push(['합계','','','',o.sum]);
+  copy(L.map(function(r){return r.join('\t')}).join('\n'),'표를 복사했습니다.');
+  var b=this;b.textContent='복사함';setTimeout(function(){b.textContent='표 복사'},1600)});
+
+/* ---- 시작 ---- */
+function opts(){['who','term','unit'].forEach(function(k){$(k).value=S[k]})}
+function restore(){
+  try{var o=JSON.parse(localStorage.getItem(KEY));if(!o||!Array.isArray(o.items))return null;
+    var s=function(v){return typeof v==='string'?clean(v).slice(0,60):''},one=function(v,a){return a.indexOf(v)>=0?v:''};
+    var f=fresh();f.items=o.items.slice(0,100).map(function(x){x=x||{};return {name:s(x.name),type:Object.prototype.hasOwnProperty.call(TYPES,x.type)?x.type:'etc',amt:s(x.amt),act:one(x.act,['inv','fin','op']),cash:one(x.cash,['none','part','all']),cashAmt:s(x.cashAmt),dir:one(x.dir,['out','in']),acqCash:s(x.acqCash),dirU:x.dirU===true}});
+    f.sel=Number.isInteger(o.sel)?Math.max(f.items.length?0:-1,Math.min(o.sel,f.items.length-1)):f.items.length?0:-1;
+    f.who=one(o.who,['당사','연결회사','회사'])||'당사';f.term=one(o.term,['당기','당반기','당분기'])||'당기';f.unit=one(o.unit,['천원','백만원','원'])||'천원';
+    return f}catch(e){return null}
+}
+$('type').innerHTML=Object.keys(TYPES).map(function(k){return '<option value="'+k+'">'+TYPES[k].t+'</option>'}).join('');
+S=restore()||fresh();opts();draw();
+})();
+</script>
+</body>
+</html>

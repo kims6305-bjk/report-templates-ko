@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사업보고서 목차·첨부서류 작성 진행 점검표</title>
+<style>
+:root{
+  --paper:#f4f1ea; --ink:#1d1b18; --ink2:#5b5650; --line:#d6d0c4; --soft:#ebe6dc;
+  --acc:#9a4a1c; --acc-soft:#f1e2d6; --bad:#a81f15; --good:#246630;
+}
+*{box-sizing:border-box}
+::placeholder{color:var(--ink2);opacity:1}
+html,body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px;line-height:1.5;word-break:keep-all}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:20px 28px 14px;border-bottom:2px solid var(--ink)}
+header h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--ink2);font-size:13px}
+.tag{display:inline-block;background:var(--acc);color:#fff;font-size:13px;font-weight:700;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.limit{margin:0 0 18px;padding:10px 12px;border-left:4px solid var(--acc);background:var(--acc-soft);font-size:13px}
+.err{color:var(--bad);font-size:13px;margin:10px 0 0}
+.err:empty{display:none}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select,input[type=text]{font:inherit;color:inherit}
+button{background:transparent;border:1px solid var(--ink);padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{background:var(--soft)}
+button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+label.toggle{display:flex;gap:6px;align-items:center;border:1px solid var(--line);padding:6px 10px;cursor:pointer;min-height:36px;background:#fff}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 80px)}
+nav{border-right:1px solid var(--line);padding:18px 0;background:var(--soft)}
+nav .sec{padding:6px 20px 6px 20px}
+nav button{border:0;background:none;padding:0;min-height:0;text-align:left;width:100%}
+nav button:hover{background:none}
+nav .sec-h{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;cursor:pointer;padding:4px 0}
+nav .sec-h:hover{color:var(--acc)}
+nav .bar{height:4px;background:var(--line);margin:2px 0 6px}
+nav .bar i{display:block;height:100%;background:var(--acc)}
+nav ul{list-style:none;margin:0 0 6px;padding:0 0 0 10px;border-left:1px solid var(--line)}
+nav li button{font-size:13px;color:var(--ink2);padding:4px 0 4px 8px;display:flex;justify-content:space-between;gap:6px}
+nav li button:hover{color:var(--ink)}
+nav li .st{font-size:12px;white-space:nowrap}
+nav li.done .st{color:var(--good)}
+nav li.zero .st{color:var(--bad)}
+.content{padding:22px 28px 40px;min-width:0}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:end;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.big{font-size:84px;font-weight:800;line-height:.9;letter-spacing:-.04em}
+.big small{font-size:28px;font-weight:600;margin-left:2px}
+.hero .cap{font-size:13px;color:var(--ink2);margin-top:6px}
+.hero .side{font-size:14px;color:var(--ink2)}
+.hero .side b{color:var(--ink)}
+.hero .meter{height:10px;background:var(--line);margin-top:10px;position:relative}
+.hero .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--acc)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:8px}
+h2{font-size:14px;margin:26px 0 8px;font-weight:700}
+.tbl-wrap{position:relative;overflow-x:auto;border-top:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--ink2);font-weight:600;white-space:nowrap;background:var(--paper)}
+tr.sechead td{background:var(--soft);font-weight:700;font-size:13px}
+tr.flash td{background:var(--acc-soft)}
+td.code{color:var(--ink2);width:1%;white-space:nowrap}
+td select{border:1px solid var(--line);background:#fff;padding:5px 6px;min-height:34px}
+td input[type=text]{border:1px solid var(--line);background:#fff;padding:6px 8px;width:100%;min-width:180px;min-height:34px}
+.pill{font-size:12px;white-space:nowrap}
+.pill.s0{color:var(--bad)} .pill.s3{color:var(--good)}
+.empty{padding:20px;color:var(--ink2)}
+.note{font-size:12px;color:var(--ink2);margin-top:22px;max-width:70ch}
+.missing{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+.missing span{overflow-wrap:anywhere}
+.missing span b{color:var(--bad);font-weight:600;margin-right:4px}
+@media (max-width:820px){
+  main{grid-template-columns:minmax(0,1fr)}
+  nav{border-right:0;border-bottom:1px solid var(--line)}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .big{font-size:64px}
+  header,.content{padding-left:16px;padding-right:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>사업보고서 목차·첨부서류 작성 진행 <span class="tag">가상 데이터</span></h1>
+    <p>항목별 상태를 고르면 전체와 섹션 진행률이 바로 바뀝니다.</p>
+  </div>
+  <div class="tools">
+    <label class="toggle"><input type="checkbox" id="onlyOpen"> 미완료만 보기</label>
+    <button id="reset" type="button">처음 데이터로</button>
+  </div>
+</header>
+<main>
+  <nav id="tree" aria-label="목차"></nav>
+  <section class="content">
+    <p class="limit">줄여 만든 목록이라 실제 서식의 목차와 첨부서류를 다 담지 않았습니다. <b>100%여도 빠진 항목이 있을 수 있으니 사람이 확인하십시오.</b> 2026-12-24 기준, 신고 전 원문 확인.<br>본문 목차는 공식 서식으로 확인하지 못한 가정입니다. 첨부서류는 DART 안내와 자본시장법 시행령 제168조로 대조했습니다. 해당하는 회사는 <b>자기주식 보유에 관한 보고서</b>와 <b>법 제162조 제1항 제4호에서 정한 자의 동의서</b>도 붙여야 하며, 이 둘은 진행률에 넣지 않았습니다.</p>
+    <div class="hero">
+      <div>
+        <div class="big num" id="pct">0<small>%</small></div>
+        <div class="cap">가중 완성도</div>
+      </div>
+      <div class="side">
+        <div id="summary"></div>
+        <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+        <div class="legend" id="legend"></div>
+        <p class="err" id="noFile" role="status"></p>
+      </div>
+    </div>
+    <h2>남은 항목</h2>
+    <div class="missing" id="missing"></div>
+    <h2>항목별 상태</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>번호</th><th>항목</th><th>구분</th><th>상태</th><th>파일명·메모</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">목차와 진행 상태는 가상 데이터이고 상태별 가중치는 가정입니다. 실제 제출 전에는 최신 공시서식과 원본 서류를 확인하세요. 입력값은 저장되지 않으며 새로고침하면 처음 데이터로 돌아갑니다.</p>
+  </section>
+</main>
+<script>
+/* DATA 한 곳만 바꾸면 목차·표·진행률·범례·남은 항목이 따라온다.
+   status: 상태 이름(마지막이 완료), weight: 상태별 진행률 % 정수(가정값, 마지막은 100)
+   sections: {sec 묶음 이름, items: [번호, 항목, '본문'|'첨부', status의 순번, 파일명·메모]}
+   항목은 사업보고서 서식을 줄인 가상 목록이다. */
+const DATA={status:['미착수','작성중','검토중','완료'],weight:[0,40,80,100],
+sections:[
+ {sec:'I. 회사의 개요',items:[['1','회사의 개요','본문',3,''],['2','회사의 연혁','본문',3,''],['3','자본금 변동사항','본문',2,'자본금변동_2026.xlsx'],['4','주식의 총수 등','본문',3,'']]},
+ {sec:'II. 사업의 내용',items:[['1','사업의 개요','본문',2,''],['2','주요 제품 및 서비스','본문',1,'제품매출표 초안'],['3','위험관리 및 파생거래','본문',0,'']]},
+ {sec:'III. 재무에 관한 사항',items:[['1','요약재무정보','본문',2,''],['2','연결재무제표','본문',3,'연결FS_최종.pdf'],['3','재무제표 주석','본문',1,'주석 22번까지 작성']]},
+ {sec:'IV~VI. 경영진단·감사·기관',items:[['1','이사의 경영진단 및 분석의견','본문',1,''],['2','회계감사인의 감사의견 등','본문',2,''],['3','이사회에 관한 사항','본문',3,'']]},
+ {sec:'첨부서류',items:[['A','회계감사인의 감사보고서','첨부',2,'감사보고서_v3.pdf'],['B','연결감사보고서(연결재무제표 작성대상법인)','첨부',1,''],['C','내부회계관리제도 운영보고서','첨부',0,''],['D','정관','첨부',3,'정관_2026개정.pdf'],['E','영업보고서','첨부',0,''],['F','감사의 감사보고서','첨부',1,''],['G','내부감시장치 가동현황에 대한 감사의 평가의견서','첨부',0,'']]}
+]};
+var STATUS=DATA.status,WEIGHT=DATA.weight,SAMPLE=DATA.sections,DONE=STATUS.length-1;
+var data, onlyOpen=false;
+function clone(){data=SAMPLE.map(function(s){return {sec:s.sec,items:s.items.map(function(i){return {no:i[0],name:i[1],kind:i[2],st:i[3],memo:i[4]}})}})}
+/* 정수 가중치를 더해 평균을 내고 소수 첫째 자리에서 버린다. 하나라도 남으면 100%가 되지 않는다 */
+function pctOf(items){var t=0;items.forEach(function(i){t+=WEIGHT[i.st]});return items.length?Math.floor(t*10/items.length)/10:0}
+function secPct(s){return pctOf(s.items)}
+function allItems(){var a=[];data.forEach(function(s,si){s.items.forEach(function(i,ii){a.push({s:s,i:i,si:si,ii:ii})})});return a}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(p){return p.toFixed(1).replace(/\.0$/,'')}
+function render(){
+  var all=allItems(), done=0, cnt=STATUS.map(function(){return 0});
+  all.forEach(function(x){cnt[x.i.st]++;if(x.i.st===DONE)done++});
+  var pct=pctOf(all.map(function(x){return x.i}));
+  document.getElementById('pct').innerHTML=fmt(pct)+'<small>%</small>';
+  document.getElementById('meter').style.width=pct+'%';
+  document.getElementById('summary').innerHTML='전체 <b class="num">'+all.length+'개</b> 중 완료 <b class="num">'+done+'개</b>'+STATUS.slice(0,DONE).map(function(t,k){return ' · '+t+' <span class="num">'+cnt[k]+'</span>'}).reverse().join('');
+  document.getElementById('legend').innerHTML=STATUS.map(function(t,k){return '<span>'+t+' '+WEIGHT[k]+'%</span>'}).join('')+'<span>(가정)</span>';
+  noFile();
+  // tree
+  var h='';
+  data.forEach(function(s,si){
+    var p=secPct(s);
+    h+='<div class="sec"><button type="button" class="sec-h" data-jump="'+si+'"><span>'+esc(s.sec)+'</span><span class="num">'+fmt(p)+'%</span></button><div class="bar"><i style="width:'+p+'%"></i></div><ul>';
+    s.items.forEach(function(i,ii){
+      h+='<li class="'+(i.st===DONE?'done':i.st===0?'zero':'')+'"><button type="button" data-jump="'+si+'-'+ii+'"><span>'+esc(i.no)+'. '+esc(i.name)+'</span><span class="st">'+STATUS[i.st]+'</span></button></li>';
+    });
+    h+='</ul></div>';
+  });
+  document.getElementById('tree').innerHTML=h;
+  // missing
+  var miss=all.filter(function(x){return x.i.st<DONE});
+  document.getElementById('missing').innerHTML=miss.length?miss.map(function(x){return '<span><b>'+STATUS[x.i.st]+'</b>'+esc(x.i.name)+'</span>'}).join(''):'<span>모든 항목이 완료되었습니다.</span>';
+  // rows
+  var r='', shown=0;
+  data.forEach(function(s,si){
+    var items=s.items.map(function(i,ii){return {i:i,ii:ii}}).filter(function(x){return !onlyOpen||x.i.st<DONE});
+    if(!items.length)return;
+    r+='<tr class="sechead" id="sec-'+si+'"><td colspan="5">'+esc(s.sec)+' <span class="num" style="font-weight:400;color:var(--ink2)">· '+fmt(secPct(s))+'%</span></td></tr>';
+    items.forEach(function(x){
+      shown++;
+      var i=x.i, id=si+'-'+x.ii;
+      r+='<tr id="row-'+id+'"><td class="code num">'+esc(i.no)+'</td><td>'+esc(i.name)+'</td><td class="pill">'+i.kind+'</td><td><select data-id="'+id+'" aria-label="'+esc(i.name)+' 상태">'+STATUS.map(function(t,k){return '<option value="'+k+'"'+(k===i.st?' selected':'')+'>'+t+'</option>'}).join('')+'</select></td><td><input type="text" data-memo="'+id+'" value="'+esc(i.memo)+'" placeholder="'+(i.kind==='첨부'?'파일명':'메모')+'" aria-label="'+esc(i.name)+' 메모"></td></tr>';
+    });
+  });
+  document.getElementById('rows').innerHTML=shown?r:'<tr><td colspan="5" class="empty">미완료 항목이 없습니다.</td></tr>';
+}
+/* 완료로 표시했는데 파일명이 빈 첨부 */
+function noFile(){
+  var l=allItems().filter(function(x){return x.i.kind==='첨부'&&x.i.st===DONE&&!x.i.memo.trim()});
+  document.getElementById('noFile').textContent=l.length?'완료로 표시했지만 파일명이 없는 첨부 '+l.length+'개: '+l.map(function(x){return x.i.name}).join(', '):'';
+}
+function get(id){var p=id.split('-');return data[+p[0]].items[+p[1]]}
+document.getElementById('rows').addEventListener('change',function(e){
+  var id=e.target.getAttribute('data-id'); if(!id)return;
+  get(id).st=+e.target.value; render();
+  var again=document.querySelector('[data-id="'+id+'"]'); if(again)again.focus(); // 표를 다시 그려도 자리를 지킨다
+  var row=document.getElementById('row-'+id); if(row){row.classList.add('flash');setTimeout(function(){row.classList.remove('flash')},700)}
+});
+document.getElementById('rows').addEventListener('input',function(e){
+  var id=e.target.getAttribute('data-memo'); if(id){get(id).memo=e.target.value;noFile()}
+});
+document.getElementById('tree').addEventListener('click',function(e){
+  var el=e.target.closest('[data-jump]'); if(!el)return;
+  var j=el.getAttribute('data-jump');
+  var key=j.indexOf('-')>=0?'row-'+j:'sec-'+j, t=document.getElementById(key);
+  if(!t&&onlyOpen){onlyOpen=false;document.getElementById('onlyOpen').checked=false;render();t=document.getElementById(key)} // 가려진 항목이면 전체를 보인다
+  if(t){t.scrollIntoView({block:'center'});t.classList.add('flash');setTimeout(function(){t.classList.remove('flash')},900)}
+});
+document.getElementById('onlyOpen').addEventListener('change',function(e){onlyOpen=e.target.checked;render()});
+document.getElementById('reset').addEventListener('click',function(){if(!confirm('고른 상태와 메모를 지우고 처음 데이터로 되돌릴까요?'))return;clone();onlyOpen=false;document.getElementById('onlyOpen').checked=false;render()});
+clone();render();
+</script>
+</body>
+</html>

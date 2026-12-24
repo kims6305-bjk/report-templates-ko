@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>투자안 NPV·IRR·회수기간 비교기</title>
+<style>
+:root{
+  --bg:#18191b; --panel:#202124; --panel-2:#26282b; --line:#34363a; --line-2:#2b2d30;
+  --text:#e8e6e1; --muted:#9c9b97; --dim:#8f8f8b;
+  --accent:#f0a830; --accent-ink:#1a1407;
+  --gray-1:#c9c7c2; --gray-2:#7d7d7a;
+  --good:#6cc28a; --bad:#e86d5f;
+  --mono:ui-monospace,"SFMono-Regular","D2Coding",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;word-break:keep-all}
+.num,input.cf,td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:18px 24px 14px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+.meta{color:var(--muted);font-size:13px}
+.tag{font-size:12px;color:var(--accent);border:1px solid var(--accent);padding:0 6px;border-radius:3px;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
+section{padding:18px 24px}
+.left{border-right:1px solid var(--line)}
+h2{font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:.04em;margin:0 0 10px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:14px}
+.rate{display:flex;align-items:center;gap:10px;flex:1 1 280px}
+.rate label{font-size:13px;color:var(--muted);white-space:nowrap}
+.rate output{font-family:var(--mono);font-size:20px;color:var(--accent);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--accent);height:28px;min-width:120px}
+button{font:inherit;font-size:13px;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:6px 12px;min-height:34px;cursor:pointer}
+button:hover{border-color:var(--gray-2)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button:disabled{color:var(--muted);border-style:dashed;cursor:default}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.vdata{margin:0;padding:10px 24px;border-bottom:1px solid var(--accent);color:var(--accent);font-size:14px}
+.vdata b{margin-right:8px}
+.err{display:block;max-width:110px;padding:0 6px 4px;color:var(--bad);font:12px/1.35 var(--sans);white-space:normal;text-align:left}
+.err:empty,.alert:empty{display:none}
+.alert{color:var(--bad);font-size:13px;margin:8px 0 0}
+.scroll{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:0;border-bottom:1px solid var(--line-2);text-align:right;white-space:nowrap}
+thead th{color:var(--muted);font-weight:500;padding:7px 8px;background:var(--panel);font-size:12px}
+th.plan,td.plan{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1}
+thead th.plan{background:var(--panel)}
+td.plan{padding:4px 8px;min-width:118px}
+td.plan input{width:100%;background:transparent;border:1px solid transparent;color:var(--text);font:inherit;font-size:13px;padding:5px 4px;border-radius:3px}
+td.plan input:hover{border-color:var(--line)}
+.sw{display:inline-block;width:18px;height:0;border-top:2px solid var(--gray-1);vertical-align:middle;margin-right:6px}
+.plan-cell{display:flex;align-items:center}
+input.cf{width:76px;background:transparent;border:0;border-left:1px solid var(--line-2);color:var(--text);font-size:13px;text-align:right;padding:9px 8px;}
+input.cf:hover{background:var(--panel)}
+input.cf.neg{color:var(--bad)}
+input.cf[aria-invalid=true]{outline:1px solid var(--bad);outline-offset:-1px}
+td.sum{padding:0 10px;color:var(--muted);border-left:1px solid var(--line)}
+tr.inactive td,tr.inactive input{color:var(--muted)}
+.chk{display:flex;align-items:center;justify-content:center;padding:0 6px}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.note{color:var(--dim);font-size:12px;margin:8px 0 0}
+/* right */
+.hero{padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.hero .who{font-size:13px;color:var(--muted)}
+.hero .who b{color:var(--accent);font-weight:600}
+.hero .big{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:52px;line-height:1.1;font-weight:600;letter-spacing:-.02em;white-space:nowrap;margin:4px 0}
+.hero .big small{font-size:18px;color:var(--muted);font-weight:400;margin-left:6px;font-family:var(--sans)}
+.hero .gap{font-size:13px;color:var(--muted)}
+.big.neg{color:var(--bad)}
+.cards{display:flex;flex-direction:column}
+.card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.card:last-child{border-bottom:0}
+.rank{font-family:var(--mono);font-size:13px;border:1px solid var(--line);border-radius:3px;text-align:center;padding:2px 0;color:var(--muted)}
+.card.r1 .rank{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.card .nm{font-size:14px;font-weight:600;display:flex;align-items:center;min-width:0}
+.card .nm span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .npv{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:18px;text-align:right;white-space:nowrap}
+.card .npv.neg{color:var(--bad)}
+.card .npv.pos{color:var(--text)}
+.kv{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12px;color:var(--muted)}
+.kv b{font-family:var(--mono);font-weight:500;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv b.na{color:var(--bad);font-family:var(--sans)}
+.card.off .nm,.card.off .npv,.card.off b{color:var(--muted)}
+/* chart */
+.chart{padding:18px 24px 24px}
+.chart-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:6px}
+.chart-head h2{margin:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend svg{vertical-align:middle;margin-right:4px}
+#chart{width:100%;height:300px;display:block}
+#chart text{font-family:var(--mono);font-size:12px;fill:var(--muted)}
+#chart text.lbl{font-size:12px}
+footer{padding:12px 24px 24px;color:var(--dim);font-size:12px}
+@media (max-width:880px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .left{border-right:0;border-bottom:1px solid var(--line)}
+  section,.chart{padding:16px}
+  header{padding:16px}
+  .hero .big{font-size:42px}
+}
+@media (prefers-reduced-motion:no-preference){button{transition:border-color .12s}}
+</style>
+</head>
+<body>
+<p class="vdata"><b>가상 데이터</b>투자안 이름과 현금흐름은 모두 지어낸 값입니다.</p>
+<header>
+  <h1>투자안 NPV·IRR·회수기간 비교기</h1>
+  <span class="meta">입력 백만원, 결과 억원 · 0년차 = 초기투자 · 연말 현금흐름 가정</span>
+</header>
+
+<main>
+  <section class="left" aria-labelledby="h-in">
+    <div class="ctl">
+      <div class="rate">
+        <label for="rate">할인율</label>
+        <input type="range" id="rate" min="0" max="25" step="0.5" value="8" aria-describedby="rateOut">
+        <output id="rateOut" for="rate">8.0%</output>
+      </div>
+      <div class="btns">
+        <button type="button" id="addY">연도 추가</button>
+        <button type="button" id="delY">연도 삭제</button>
+        <button type="button" id="reset">샘플 초기화</button>
+      </div>
+    </div>
+    <h2 id="h-in">현금흐름 입력</h2>
+    <div class="scroll">
+      <table id="tbl"></table>
+    </div>
+    <p class="alert" id="alert" role="status"></p>
+    <p class="note">셀을 고치면 바로 다시 계산됩니다. 체크를 끄면 순위에서 빠집니다.</p>
+  </section>
+
+  <section aria-labelledby="h-out">
+    <h2 id="h-out">순위와 지표</h2>
+    <div class="hero" id="hero" aria-live="polite"></div>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+
+<section class="chart" aria-labelledby="h-ch">
+  <div class="chart-head">
+    <h2 id="h-ch">누적 할인 현금흐름 (억원) · 마지막 값 = NPV</h2>
+    <div class="legend" id="legend"></div>
+  </div>
+  <svg id="chart" role="img" aria-label="투자안별 누적 할인 현금흐름 선 차트"></svg>
+</section>
+
+<footer>NPV = Σ CFₜ/(1+r)ᵗ. IRR은 NPV가 0이 되는 할인율이며, 현금흐름 부호가 바뀌지 않으면 계산 불가로 표시합니다. −99%에서 1,000% 사이에서 찾고, 해가 여럿이면 모두 적습니다. 회수기간은 연내 균등 유입으로 보간하고, 회수한 뒤 누적이 다시 마이너스가 되면 마지막으로 회수한 때를 적습니다. 투자 규모나 기간이 다르면 NPV 순위와 IRR 순위가 다를 수 있습니다.</footer>
+
+<script>
+"use strict";
+/* 숫자 해석: 쉼표만 허용한다. "1만2천"처럼 일부만 읽히는 값은 받지 않는다 */
+function readNum(s,o){
+  s=String(s).trim().replace(/[\u2212\u2013]/g,'-');
+  if(!s) return {e:'빈칸'};
+  if(!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)) return {e:'숫자만 입력'};
+  var v=Number(s.replace(/,/g,'')), d=(s.split('.')[1]||'').length;
+  if(v<o.min||v>o.max) return {e:o.min.toLocaleString('ko-KR')+'~'+o.max.toLocaleString('ko-KR')+' 범위 밖'};
+  if(d>o.dec) return {e:o.dec?'소수 '+o.dec+'자리까지':'정수만 입력'};
+  return {v:v===0?0:v};
+}
+var SAMPLE = {
+  rate: 8,
+  plans: [
+    { name: "A안 설비 자동화", on: true, cf: [-500, 90, 130, 160, 180, 190] },
+    { name: "B안 신규 생산라인", on: true, cf: [-500, 40, 80, 160, 240, 300] },
+    { name: "C안 물류센터 이전", on: true, cf: [-500, 160, 150, 120, 90, 50] }
+  ]
+};
+var MAX_Y = 10, MIN_Y = 2;
+
+/* ---------- 계산 ---------- */
+function npv(cf, r) {
+  var s = 0;
+  for (var t = 0; t < cf.length; t++) s += cf[t] / Math.pow(1 + r, t);
+  return s;
+}
+function signChanges(cf) {
+  var n = 0, prev = 0;
+  for (var i = 0; i < cf.length; i++) {
+    var s = cf[i] > 0 ? 1 : cf[i] < 0 ? -1 : 0;
+    if (s === 0) continue;
+    if (prev !== 0 && s !== prev) n++;
+    prev = s;
+  }
+  return n;
+}
+function irrAll(cf) { // 탐색 범위 안의 해를 모두 돌려준다
+  var out = [];
+  if (signChanges(cf) === 0) return out;
+  var lo = -0.99, f0 = npv(cf, lo);
+  for (var k = 1; k <= 796 + 180; k++) {
+    var hi = k <= 796 ? -0.99 + k * 0.0025 : 1 + (k - 796) * 0.05, f1 = npv(cf, hi);
+    if (f1 === 0) out.push(hi);
+    else if (f0 * f1 < 0) {
+      var a = lo, b = hi, fa = f0;
+      for (var j = 0; j < 100; j++) {
+        var mid = (a + b) / 2, fm = npv(cf, mid);
+        if (fm * fa < 0) b = mid; else { a = mid; fa = fm; }
+      }
+      out.push((a + b) / 2);
+    }
+    lo = hi; f0 = f1;
+  }
+  return out;
+}
+function payback(cf, r) { // null: 미회수, "none": 누적이 마이너스인 적이 없음
+  var cum = 0, at = "none";
+  for (var t = 0; t < cf.length; t++) {
+    var v = r == null ? cf[t] : cf[t] / Math.pow(1 + r, t), next = cum + v;
+    if (Math.abs(next) < 1e-9) next = 0;
+    if (next < 0) at = null;
+    else if (cum < 0) at = t - 1 + (-cum) / v;
+    cum = next;
+  }
+  return at;
+}
+function cumPV(cf, r) {
+  var out = [], c = 0;
+  for (var t = 0; t < cf.length; t++) { c += cf[t] / Math.pow(1 + r, t); out.push(c); }
+  return out;
+}
+function evaluate(plans, ratePct) {
+  var r = ratePct / 100;
+  var rows = plans.map(function (p, i) {
+    return {
+      idx: i, name: p.name, on: p.on, cf: p.cf,
+      npv: npv(p.cf, r), irr: irrAll(p.cf), flips: signChanges(p.cf),
+      borrow: (p.cf.find(function (v) { return v !== 0; }) || 0) > 0,
+      pb: payback(p.cf, null), dpb: payback(p.cf, r), cum: cumPV(p.cf, r)
+    };
+  });
+  var active = rows.filter(function (x) { return x.on; })
+    .sort(function (a, b) { return b.npv - a.npv || a.idx - b.idx; });
+  // ord는 선 모양용 순서, rank는 표시 순위(표시 금액이 같으면 같은 순위)
+  active.forEach(function (x, k) { x.ord = k + 1; x.rank = k && r2(x.npv) === r2(active[k - 1].npv) ? active[k - 1].rank : k + 1; });
+  return { rows: rows, ranked: active };
+}
+
+/* ---------- 표시 형식 ---------- */
+var MINUS = "\u2212";
+function r2(v) { return (v < 0 ? -1 : 1) * Math.round(Math.abs(v)) || 0; } // 백만원 정수
+function eok(v) { // 백만원 -> 억원 2자리
+  var x = r2(v) / 100;
+  var s = Math.abs(x).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (s === "0.00") return "0.00";
+  return (x < 0 ? MINUS : "") + s;
+}
+function pct(v) { return v == null ? null : (v < 0 ? MINUS : "") + Math.abs(v * 100).toFixed(1) + "%"; }
+function payTxt(v) { return v == null ? '<b class="na">미회수</b>' : v === "none" ? "<b>투자액 없음</b>" : "<b>" + v.toFixed(1) + "년</b>"; }
+function irrTxt(x) {
+  if (!x.flips) return '<b class="na">계산 불가</b>(부호 변화 없음)';
+  if (!x.irr.length) return '<b class="na">범위 안에 해 없음</b>';
+  return "<b>" + x.irr.map(pct).join(", ") + "</b>" + (x.irr.length > 1 ? "(해가 여럿, NPV로 판단)" : x.flips > 1 ? "(부호가 여러 번 바뀜, NPV로 판단)" : x.borrow ? "(차입형: 낮을수록 유리)" : "");
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+/* ---------- 상태 ---------- */
+var state;
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function resetState() { state = clone(SAMPLE); }
+
+var STYLE = { // 순위별 선 스타일
+  1: { c: "var(--accent)", d: "", w: 2.5 },
+  2: { c: "var(--gray-1)", d: "7 4", w: 1.75 },
+  3: { c: "var(--gray-2)", d: "2 4", w: 1.75 }
+};
+var OFF = { c: "var(--dim)", d: "1 5", w: 1.25 };
+
+/* ---------- 렌더 ---------- */
+var tbl = document.getElementById("tbl");
+function buildTable() {
+  var n = state.plans[0].cf.length;
+  var h = '<thead><tr><th class="plan" scope="col">투자안</th><th scope="col" style="text-align:center">포함</th>';
+  for (var t = 0; t < n; t++) h += '<th class="num" scope="col">' + t + '년</th>';
+  h += '<th class="num" scope="col">명목 합계</th></tr></thead><tbody>';
+  state.plans.forEach(function (p, i) {
+    h += '<tr data-i="' + i + '"><td class="plan"><div class="plan-cell"><i class="sw" data-sw="' + i + '"></i>' +
+      '<input type="text" data-name="' + i + '" value="' + esc(p.name) + '" aria-label="투자안 ' + (i + 1) + ' 이름"></div></td>' +
+      '<td><div class="chk"><input type="checkbox" data-on="' + i + '"' + (p.on ? " checked" : "") + ' aria-label="' + esc(p.name) + ' 순위 포함"></div></td>';
+    for (var t = 0; t < n; t++) {
+      h += '<td><input type="text" class="cf" inputmode="decimal" data-p="' + i + '" data-t="' + t + '" value="' + p.cf[t] + '" aria-label="' + esc(p.name) + ' ' + t + '년 현금흐름(백만원)"><span class="err" role="status"></span></td>';
+    }
+    h += '<td class="num sum" data-sum="' + i + '"></td></tr>';
+  });
+  tbl.innerHTML = h + "</tbody>";
+  document.getElementById("addY").disabled = n >= MAX_Y + 1;
+  document.getElementById("delY").disabled = n <= MIN_Y + 1;
+}
+
+function render() {
+  var res = evaluate(state.plans, state.rate);
+  document.getElementById("rateOut").textContent = state.rate.toFixed(1) + "%";
+
+  // 표 보조
+  res.rows.forEach(function (x) {
+    var s = Math.round(x.cf.reduce(function (a, b) { return a + b; }, 0) * 100) / 100;
+    var cell = tbl.querySelector('[data-sum="' + x.idx + '"]');
+    cell.textContent = (s < 0 ? MINUS : "") + Math.abs(s).toLocaleString("ko-KR");
+    var st = x.on ? STYLE[x.ord] : OFF;
+    var sw = tbl.querySelector('[data-sw="' + x.idx + '"]');
+    sw.style.borderTopColor = st.c;
+    sw.style.borderTopStyle = st.d === "" ? "solid" : (st.d === "7 4" ? "dashed" : "dotted");
+    tbl.querySelector('tr[data-i="' + x.idx + '"]').classList.toggle("inactive", !x.on);
+  });
+  Array.prototype.forEach.call(tbl.querySelectorAll("input.cf"), function (el) {
+    el.classList.toggle("neg", state.plans[+el.dataset.p].cf[+el.dataset.t] < 0);
+  });
+  var bad = tbl.querySelectorAll('[aria-invalid="true"]').length;
+  document.getElementById("alert").textContent = bad ? "잘못 입력한 칸 " + bad + "개는 직전 정상 값으로 계산했습니다." : "";
+
+  // 히어로
+  var hero = document.getElementById("hero");
+  var top = res.ranked[0];
+  if (!top) {
+    hero.innerHTML = '<div class="who">포함된 투자안이 없습니다</div><div class="big">—</div>';
+  } else {
+    var second = res.ranked[1];
+    var gap = second ? (r2(top.npv) === r2(second.npv) ? esc(second.name) + ": NPV가 같음" : "2위 " + esc(second.name) + "보다 <span class=\"num\">" + eok(r2(top.npv) - r2(second.npv)) + "억 원</span> 많음")
+      : "비교 대상 없음";
+    if (r2(top.npv) < 0) gap = "1위도 NPV가 음수 · 할인율 " + state.rate.toFixed(1) + "%에서 포함한 안이 모두 기각 대상";
+    hero.innerHTML = '<div class="who">1위 <b>' + esc(top.name) + '</b> · 할인율 <span class="num">' + state.rate.toFixed(1) + '%</span> NPV</div>' +
+      '<div class="big num' + (top.npv < 0 ? " neg" : "") + '" id="heroNpv">' + eok(top.npv) + '<small>억 원</small></div>' +
+      '<div class="gap">' + gap + '</div>';
+  }
+
+  // 카드
+  var order = res.ranked.concat(res.rows.filter(function (x) { return !x.on; }));
+  var cards = order.map(function (x) {
+    var ir = irrTxt(x), pb = payTxt(x.pb), dpb = payTxt(x.dpb);
+    var st = x.on ? STYLE[x.ord] : OFF;
+    return '<div class="card' + (x.rank === 1 ? " r1" : "") + (x.on ? "" : " off") + '" data-card="' + x.idx + '">' +
+      '<div class="rank">' + (x.on ? x.rank + "위" : "제외") + '</div>' +
+      '<div class="nm"><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="' + st.c + '" stroke-width="2" stroke-dasharray="' + st.d + '"/></svg>&nbsp;<span class="t">' + esc(x.name) + '</span></div>' +
+      '<div class="npv ' + (x.npv < 0 ? "neg" : "pos") + '">' + eok(x.npv) + '억</div>' +
+      '<div class="kv"><span>IRR ' + ir + '</span><span>단순 회수 ' + pb + '</span><span>할인 회수 ' + dpb + '</span></div></div>';
+  }).join("");
+  document.getElementById("cards").innerHTML = cards;
+
+  drawChart(res);
+}
+
+function niceStep(range, target) {
+  var raw = range / target, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+}
+
+function drawChart(res) {
+  var svg = document.getElementById("chart");
+  var W = Math.max(280, svg.clientWidth || 800), H = 300;
+  var padL = 52, padR = W < 560 ? 112 : 170, padT = 14, padB = 30;
+  var n = state.plans[0].cf.length;
+  var series = res.rows.map(function (x) { return { x: x, v: x.cum.map(function (c) { return c / 100; }) }; });
+  var all = [0];
+  series.forEach(function (s) { all = all.concat(s.v); });
+  var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all);
+  if (mx - mn < 0.5) mx = mn + 0.5;
+  var step = niceStep(mx - mn, 5);
+  var y0 = Math.floor(mn / step) * step, y1 = Math.ceil(mx / step) * step;
+  function X(t) { return padL + (W - padL - padR) * t / (n - 1); }
+  function Y(v) { return padT + (H - padT - padB) * (1 - (v - y0) / (y1 - y0)); }
+  var g = "";
+  for (var v = y0; v <= y1 + step / 2; v += step) {
+    var vv = Math.round(v * 100) / 100;
+    g += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + Y(vv) + '" y2="' + Y(vv) + '" stroke="' + (vv === 0 ? "var(--gray-2)" : "var(--line-2)") + '" stroke-width="1"/>';
+    var lab = (Math.abs(vv) < 1e-9 ? "0" : (vv < 0 ? MINUS : "") + String(+Math.abs(vv).toFixed(2)));
+    g += '<text x="' + (padL - 8) + '" y="' + (Y(vv) + 4) + '" text-anchor="end">' + lab + '</text>';
+  }
+  for (var t = 0; t < n; t++) {
+    g += '<text x="' + X(t) + '" y="' + (H - 8) + '" text-anchor="middle">' + t + '년</text>';
+  }
+  // 선: 제외 → 3위 → 2위 → 1위 순서로 그려 1위가 위에 오게
+  var drawOrder = series.slice().sort(function (a, b) {
+    var ra = a.x.on ? a.x.ord : 9, rb = b.x.on ? b.x.ord : 9; return rb - ra;
+  });
+  var labels = [];
+  drawOrder.forEach(function (s) {
+    var st = s.x.on ? STYLE[s.x.ord] : OFF;
+    var d = s.v.map(function (v, t) { return (t ? "L" : "M") + X(t).toFixed(1) + " " + Y(v).toFixed(1); }).join(" ");
+    g += '<path d="' + d + '" fill="none" stroke="' + st.c + '" stroke-width="' + st.w + '" stroke-dasharray="' + st.d + '" stroke-linejoin="round" stroke-linecap="round"/>';
+    labels.push({ y: Y(s.v[n - 1]), text: s.x.name.split(" ")[0].slice(0, 5) + " " + eok(s.x.cum[n - 1]), c: st.c, r: s.x.on ? s.x.rank : 9 });
+  });
+  // 라벨 겹침 해소
+  labels.sort(function (a, b) { return a.y - b.y; });
+  for (var i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 15) labels[i].y = labels[i - 1].y + 15;
+  for (var j = labels.length - 1; j >= 0; j--) {
+    if (labels[j].y > H - padB) labels[j].y = H - padB;
+    if (j < labels.length - 1 && labels[j + 1].y - labels[j].y < 15) labels[j].y = labels[j + 1].y - 15;
+  }
+  labels.forEach(function (l) {
+    g += '<text class="lbl" x="' + (W - padR + 8) + '" y="' + (l.y + 4) + '" style="fill:' + l.c + '"' + (l.r === 1 ? ' font-weight="700"' : "") + '>' + esc(l.text) + '</text>';
+  });
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.innerHTML = g;
+
+  document.getElementById("legend").innerHTML =
+    '<span><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--accent)" stroke-width="2.5"/></svg>1위 실선</span>' +
+    '<span><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--gray-1)" stroke-width="2" stroke-dasharray="7 4"/></svg>2위 긴 점선</span>' +
+    '<span><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--gray-2)" stroke-width="2" stroke-dasharray="2 4"/></svg>3위 점선</span>';
+}
+
+/* ---------- 이벤트 ---------- */
+document.getElementById("rate").addEventListener("input", function (e) {
+  state.rate = parseFloat(e.target.value); render();
+});
+tbl.addEventListener("input", function (e) {
+  var el = e.target;
+  if (el.dataset.p != null) {
+    var v = readNum(el.value, { min: -10000000, max: 10000000, dec: 2 }), cf = state.plans[+el.dataset.p].cf;
+    if (!v.e) cf[+el.dataset.t] = v.v;
+    el.setAttribute("aria-invalid", v.e ? "true" : "false");
+    el.parentNode.querySelector(".err").textContent = v.e ? v.e + " · 직전 값 " + cf[+el.dataset.t].toLocaleString("ko-KR") + " 사용" : "";
+  } else if (el.dataset.name != null) {
+    state.plans[+el.dataset.name].name = el.value || ("투자안 " + (+el.dataset.name + 1));
+  }
+  render();
+});
+tbl.addEventListener("change", function (e) {
+  var el = e.target;
+  if (el.dataset.on != null) { state.plans[+el.dataset.on].on = el.checked; render(); }
+});
+document.getElementById("addY").addEventListener("click", function () {
+  state.plans.forEach(function (p) { if (p.cf.length < MAX_Y + 1) p.cf.push(0); });
+  buildTable(); render();
+});
+document.getElementById("delY").addEventListener("click", function () {
+  state.plans.forEach(function (p) { if (p.cf.length > MIN_Y + 1) p.cf.pop(); });
+  buildTable(); render();
+});
+document.getElementById("reset").addEventListener("click", function () {
+  resetState(); document.getElementById("rate").value = state.rate; buildTable(); render();
+});
+var rz;
+window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { drawChart(evaluate(state.plans, state.rate)); }, 120); });
+
+resetState(); buildTable(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공정가치 투입변수 민감도 표 (K-IFRS 1113)</title>
+<style>
+:root{
+  --bg:#EDEFEF;--paper:#FAFBFB;--line:#C9CECE;--rule:#1B2323;--ink:#1B2323;--sub:#515B5B;--accent:#125E5A;--on:#FFFFFF;--bad:#A3271F;
+  --u0:#E6F0EF;--u1:#C3DCDA;--u2:#8FC0BB;--u3:#2F7A75;--u4:#125E5A;
+  --d0:#EEF0F0;--d1:#D6DADA;--d2:#B3BABA;--d3:#667070;--d4:#3A4343;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.vdata{display:inline-block;font-size:14px;font-weight:700;line-height:1.4;color:#fff;background:#8a2c1f;padding:3px 10px;border-radius:3px;white-space:nowrap}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--font);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1160px;margin:0 auto;padding:24px 24px 48px}
+h1,h2,p,dl,dd,ol{margin:0;padding:0}
+h1{font-size:18px;font-weight:600;line-height:1.4}
+h2{font-size:15px;font-weight:600;line-height:1.4}
+.nw{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding-bottom:12px;border-bottom:2px solid var(--rule)}
+header p{font-size:13px;color:var(--sub)}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:24px 40px;padding:24px 0;border-bottom:1px solid var(--line);align-items:end}
+.verdict>*{min-width:0}
+.vh{font-size:14px;color:var(--sub);margin-bottom:4px}
+.range{display:flex;flex-wrap:wrap;gap:8px 20px}
+.big{display:block;font-size:60px;font-weight:600;line-height:1.1;letter-spacing:-.03em;white-space:nowrap}
+.big.long{font-size:36px}
+.til{font-size:36px;line-height:66px;color:var(--sub)}
+#maxP{color:var(--accent)}
+.cap{display:block;font-size:13px;line-height:1.5;color:var(--sub);margin-top:4px}
+.cap b{color:var(--ink);font-weight:600}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.facts dt{color:var(--sub)}
+.facts dd{white-space:nowrap;text-align:right}
+.work,.disc{display:grid;grid-template-columns:248px minmax(0,1fr);gap:24px 40px;padding:24px 0}
+.work>*,.disc>*{min-width:0}
+.disc{border-top:2px solid var(--rule)}
+.inputs h2{margin-bottom:12px}
+.fields{display:grid;gap:12px}
+.f{min-width:0}
+.f label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.box{display:flex;align-items:center;background:var(--paper);border:1px solid var(--sub);border-radius:3px}
+.box input{flex:1;min-width:0;width:100%;height:42px;padding:0 8px 0 12px;border:0;border-radius:3px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+.box input.txt{text-align:left}
+.box span{padding-right:12px;font-size:13px;color:var(--sub);white-space:nowrap}
+.f.err .box{border:2px solid var(--bad)}
+.msg{font-size:13px;line-height:1.5;color:var(--bad)}
+.msg:empty{display:none}
+button{min-height:42px;padding:0 14px;border:1px solid var(--sub);border-radius:3px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button:active{background:var(--u0)}
+button:disabled{color:var(--sub);border-color:var(--line);cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#reset{margin-top:16px;width:100%}
+.hh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:12px}
+.hh p{font-size:13px;color:var(--sub)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px}
+.seg{border:0;margin:0;padding:0;min-width:0}
+.seg legend{font-size:13px;color:var(--sub);padding:0;margin-bottom:4px}
+.seg div{display:flex}
+.seg button+button{border-left:0;border-radius:0 3px 3px 0}
+.seg button:first-child{border-radius:3px 0 0 3px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on);font-weight:600}
+.scroll{position:relative;overflow-x:auto;padding:3px}
+table{width:100%;border-collapse:separate;border-spacing:4px}
+caption{text-align:left}
+th{font-size:13px;font-weight:400;color:var(--sub);white-space:nowrap;line-height:1.35;padding:4px}
+th small{display:block;font-size:12px}
+th.base{color:var(--ink);font-weight:600}
+th.axis{text-align:center;border-bottom:1px solid var(--sub);color:var(--ink)}
+th.corner{text-align:left;vertical-align:bottom;color:var(--ink)}
+tbody th{text-align:right;padding-right:8px;position:sticky;left:0;background:var(--bg)}
+td{border:3px solid transparent;height:66px;padding:4px 8px;text-align:right;white-space:nowrap;font-size:16px;line-height:1.35}
+td span{display:block;font-size:13px}
+.n7 td{font-size:14px;padding:4px 5px;height:58px}
+.n7 td span{font-size:12px}
+.u0{background:var(--u0)}.u1{background:var(--u1)}.u2{background:var(--u2)}.u3{background:var(--u3);color:var(--on)}.u4{background:var(--u4);color:var(--on)}
+.d0{background:var(--d0)}.d1{background:var(--d1)}.d2{background:var(--d2)}.d3{background:var(--d3);color:var(--on)}.d4{background:var(--d4);color:var(--on)}
+td.z{background:var(--paper);border:1px dashed var(--ink)}
+td.na{background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:13px;text-align:center}
+td.hit,.k i.hit{border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--on)}
+td.hit{font-weight:700}
+.key{margin-top:16px;padding:0 7px}
+.key p{font-size:13px;color:var(--sub);margin-bottom:6px}
+.k{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
+.k i{display:flex;align-items:center;justify-content:center;height:34px;font-style:normal;font-size:14px;border:3px solid transparent;min-width:0}
+.t{position:relative;height:20px;font-size:12px;color:var(--sub)}
+.t span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.t .th{color:var(--ink);font-weight:700}
+.note{font-size:13px;color:var(--sub);margin-top:8px}
+.note:empty{display:none}
+#warn{color:var(--ink);border-left:3px solid var(--ink);padding-left:10px}
+.stale #out,.stale .verdict,.stale #draft{filter:grayscale(1);outline:2px dashed var(--bad);outline-offset:4px}
+#state{margin-top:12px;padding:10px 12px;border:2px solid var(--bad);color:var(--bad);font-size:14px}
+#draft{background:var(--paper);border:1px solid var(--line);padding:20px 24px;max-width:760px;font-size:16px;line-height:1.8}
+#draft p+p{margin-top:10px}
+.disc .side p{font-size:13px;color:var(--sub);margin:8px 0 12px}
+.disc .side button{width:100%;background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+.disc .side button:hover{background:var(--ink);border-color:var(--ink)}
+.disc .side button:disabled{background:var(--bg);color:var(--sub);border-color:var(--sub)}
+#copied{min-height:20px;margin:8px 0 0}
+footer{border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--sub)}
+@media (max-width:860px){
+  .wrap{padding:16px 12px 40px}
+  .verdict,.work,.disc{grid-template-columns:minmax(0,1fr)}
+  .verdict{padding:16px 0;gap:16px}
+  .big{font-size:40px}.big.long{font-size:26px}.til{font-size:24px;line-height:44px}
+  .range{gap:4px 6px}
+  .range>div{max-width:146px}
+  .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .f.wide{grid-column:1/-1}
+  table{border-spacing:2px}
+  th{padding:2px;font-size:12px}
+  tbody th{padding-right:4px}
+  td,.n7 td{font-size:14px;padding:3px 2px;height:56px;border-width:2px}
+  td.hit{border-width:2px;box-shadow:inset 0 0 0 1px var(--on)}
+  td span,.n7 td span{font-size:12px;letter-spacing:-.02em}
+  .scroll{padding:0}
+  .key{padding:0 2px}
+  #draft{padding:16px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+<header>
+  <h1>공정가치 투입변수 민감도 표</h1>
+  <p><span class="vdata">가상 데이터</span> 단위 <span class="nw">백만원</span> · <span class="nw">K-IFRS 1113</span> 수준 3</p>
+</header>
+<p id="state" role="alert" hidden></p>
+
+<section class="verdict" aria-labelledby="vh">
+  <div>
+    <h2 class="vh" id="vh">공정가치 변동 범위</h2>
+    <div class="range" aria-live="polite">
+      <div><span class="big" id="minP"></span><span class="cap" id="minC"></span></div>
+      <span class="til" aria-hidden="true">~</span>
+      <div><span class="big" id="maxP"></span><span class="cap" id="maxC"></span></div>
+    </div>
+  </div>
+  <dl class="facts">
+    <div><dt>기준 공정가치</dt><dd id="fBase"></dd></div>
+    <div><dt id="fRt"></dt><dd id="fR"></dd></div>
+    <div><dt id="fGt"></dt><dd id="fG"></dd></div>
+    <div><dt id="fHt"></dt><dd id="fH"></dd></div>
+  </dl>
+</section>
+
+<div class="work">
+  <section class="inputs" aria-labelledby="ih">
+    <h2 id="ih">투입변수</h2>
+    <div class="fields" id="fields"></div>
+    <button type="button" id="reset">샘플 초기화</button>
+  </section>
+  <section aria-labelledby="hh">
+    <div class="hh">
+      <div><h2 id="hh">할인율 × 영구성장률</h2><p id="slope"></p></div>
+      <div class="ctl">
+        <fieldset class="seg"><legend>할인율 축 방향</legend><div>
+          <button type="button" id="asc" aria-pressed="true">오름차순</button><button type="button" id="desc" aria-pressed="false">내림차순</button></div></fieldset>
+        <fieldset class="seg"><legend>단계</legend><div>
+          <button type="button" id="n5" aria-pressed="true">5×5</button><button type="button" id="n7" aria-pressed="false">7×7</button></div></fieldset>
+      </div>
+    </div>
+    <div id="out">
+      <div class="scroll" tabindex="0" role="region" aria-label="민감도 표, 좌우로 스크롤"><table id="heat"></table></div>
+      <div class="key"><p id="keyP"></p><div id="key" role="img"></div></div>
+      <p class="note" id="warn"></p>
+    </div>
+  </section>
+</div>
+
+<section class="disc" aria-labelledby="dh">
+  <div class="side">
+    <h2 id="dh">공시 문장 초안</h2>
+    <p>입력한 숫자로 만든 초안입니다. 빠진 투입변수나 사실과 다른 표현이 있을 수 있으니 사람이 확인하세요.</p>
+    <p>수준 3은 투입변수가 측정치 전체에 유의적인지로 판단합니다. 유의적이지 않다면 첫 문단의 분류를 고치세요.</p>
+    <p>마지막 문단의 수치 효과(문단 <span class="nw">93(h)(ii)</span>)는 반복적으로 측정하는 수준 3 금융자산·금융부채이고, 합리적으로 가능한 다른 가정으로 바꾸면 공정가치가 유의적으로 달라질 때 적습니다. 비금융자산이면 빼세요. 둘째 문단 같은 서술형 설명(<span class="nw">93(h)(i)</span>)은 반복적인 수준 3 측정치 모두에 필요합니다.</p>
+    <button type="button" id="copy">문장 복사</button>
+    <p id="copied" role="status"></p>
+  </div>
+  <div id="draft"></div>
+</section>
+<footer>
+  <p>산식: 기준가치 × <span class="nw">(1+g′)/(1+g)</span> × <span class="nw">(r−g)/(r′−g′)</span>. r은 할인율, g는 영구성장률이며 다음 해 현금흐름이 영구히 g로 자란다고 봅니다. 명시적 예측기간이 있는 모형과는 값이 다릅니다.</p>
+  <p>K-IFRS 1113 수준 3 분류(문단 73·75·86)와 문단 93(h)(국문 표기 93⑻): 2026-12-24 기준, 신고 전 원문 확인. IFRS 13 2026년판 영문과 대조했고 국문 원문과 2027년 시행 개정 여부는 확인하지 못했습니다.</p>
+  <p>참고용입니다. 공시 전 평가보고서 원본과 현행 기준서(한국회계기준원 <span class="nw">www.kasb.or.kr</span>)를 대조하세요. 입력값은 저장·전송하지 않습니다.</p>
+</footer>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var SAMPLE={name:'가상전자 비상장주식',v0:'12,000',r:'10',g:'2',wr:'1',wg:'0.5',th:'10'};
+var DEF=[
+ ['name','측정 대상','',1],['v0','기준 공정가치','백만원',1],
+ ['r','할인율','%'],['wr','할인율 변화폭 ±','%p'],
+ ['g','영구성장률','%'],['wg','성장률 변화폭 ±','%p'],['th','강조 임계값 ±','%',1]];
+var opt={n:5,desc:false},last='';
+
+$('fields').innerHTML=DEF.map(function(d){
+  return '<div class="f'+(d[3]?' wide':'')+'"><label for="'+d[0]+'">'+d[1]+'</label><div class="box"><input id="'+d[0]+'" type="text" autocomplete="off" aria-describedby="e-'+d[0]+'"'+
+   (d[0]==='name'?' class="txt" maxlength="40"':' inputmode="decimal"')+'>'+(d[2]?'<span>'+d[2]+'</span>':'')+'</div><p class="msg" id="e-'+d[0]+'"></p></div>'}).join('');
+
+// 칸 전체가 숫자일 때만 읽는다. "1만2천"이나 "1 2"는 null
+function num(s){s=String(s).trim().replace(/^[−–]/,'-');return /^[+-]?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)?Number(s.replace(/,/g,'')):null}
+function decs(id){return ($(id).value.trim().split('.')[1]||'').replace(/0+$/,'').length}
+function fix(x,d){var s=Math.abs(x).toFixed(d),neg=x<0&&Number(s)!==0,p=s.split('.');
+  return (neg?'−':'')+p[0].replace(/\B(?=(\d{3})+$)/g,',')+(p[1]?'.'+p[1]:'')}
+function sgn(x){var s=fix(x*100,1);return (x>0&&Number(s.replace(/,/g,''))!==0?'+':'')+s+'%'}
+function arrow(x){var s=sgn(x);return s[0]==='+'?'▲ '+s:s[0]==='−'?'▼ '+s:s}
+function r2(x){return fix(x,2)+'%'}
+var ad=2; // 표 축에 쓰는 소수 자리. 변화폭을 나눈 값이 둘째 자리에서 안 떨어지면 셋째 자리까지 적는다
+function ra(x){return fix(x,ad)+'%'}
+function trim(x){return String(Number(x.toFixed(2))).replace('-','−')}
+function nw(s){return '<span class="nw">'+s+'</span>'}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function read(){
+  var e={},v={name:$('name').value.trim()};
+  if(!v.name)e.name='공시 문장에 들어갈 이름을 적으세요.';
+  DEF.slice(1).forEach(function(d){v[d[0]]=num($(d[0]).value);if(v[d[0]]===null)e[d[0]]=$(d[0]).value.trim()===''?'빈칸입니다. 값을 적으세요.':'숫자로 적으세요.';else if(decs(d[0])>2)e[d[0]]='소수 2자리까지 적으세요.'});
+  v.dec=Math.max(v.v0<100?1:0,decs('v0'));
+  function chk(k,ok,m){if(!e[k]&&!ok(v[k]))e[k]=m}
+  chk('v0',function(x){return x>=1&&x<=1e9},'1 이상 1,000,000,000 이하로 적으세요.');
+  chk('r',function(x){return x>0&&x<=50},'0% 초과 50% 이하로 적으세요.');
+  chk('g',function(x){return x>=-20&&x<=30},'−20% 이상 30% 이하로 적으세요.');
+  if(!e.r&&!e.g&&v.r-v.g<=1e-9)e.g='할인율 '+trim(v.r)+'%보다 작아야 합니다.';
+  chk('wr',function(x){return x>=0.01&&x<=20},'0.01%p 이상 20%p 이하로 적으세요.');
+  if(!e.wr&&!e.r&&v.wr>=v.r)e.wr='할인율 '+trim(v.r)+'%보다 작아야 합니다.';
+  chk('wg',function(x){return x>=0.01&&x<=20},'0.01%p 이상 20%p 이하로 적으세요.');
+  chk('th',function(x){return x>=0.1&&x<=100},'0.1% 이상 100% 이하로 적으세요.');
+  return {v:v,e:e};
+}
+function ratio(v,dr,dg){ // 기준 대비 배수. r′≤g′이면 null
+  var r=v.r+dr,g=v.g+dg;if(r-g<=1e-9)return null;
+  return (100+g)/(100+v.g)*((v.r-v.g)/(r-g));
+}
+var EPS=1e-9; // 정확히 임계값인 조합이 소수 오차로 "초과"가 되지 않게 한다
+function level(a,t){a-=EPS;return a<=t/2?0:a<=t?1:a<=2*t?2:a<=3*t?3:4}
+
+function render(){
+  var q=read(),bad=Object.keys(q.e);
+  DEF.forEach(function(d){var k=d[0],m=q.e[k]||'';$('e-'+k).textContent=m;$(k).setAttribute('aria-invalid',m?'true':'false');$(k).closest('.f').classList.toggle('err',!!m)});
+  $('app').classList.toggle('stale',!!bad.length);$('state').hidden=!bad.length;$('copy').disabled=!!bad.length;$('copied').textContent='';
+  if(bad.length){$('state').textContent='입력 '+bad.length+'칸을 고치면 다시 계산합니다. 아래는 직전 결과입니다.';return}
+  draw(q.v);
+}
+function draw(v){
+  var n=opt.n,h=(n-1)/2,dec=v.dec,t=v.th/100;
+  var amt=function(k){return fix(rd(v.v0*k),dec)};
+  var rd=function(x){var p=Math.pow(10,dec);return Math.round(x*p)/p};
+  var diff=function(k){return rd(v.v0*k)-rd(v.v0)}; // 표시된 금액끼리의 차
+  var off=[];for(var i=0;i<n;i++)off.push((i-h)/h);
+  ad=off.every(function(o){return [v.wr,v.wg].every(function(w){return Math.abs(o*w*100-Math.round(o*w*100))<1e-6})})?2:3;
+  var cols=opt.desc?off.slice().reverse():off,cells=[],cnt=[0,0,0,0,0,0,0,0,0,0],hits=0,na=0,close=0;
+  var axis=function(b,w,o,tag,scope){return '<th scope="'+scope+'"'+(o===0?' class="base"':'')+'>'+ra(b+o*w)+'<small>'+(o===0?'기준':(o>0?'+':'')+fix(o*w,ad)+'%p')+'</small></th>'};
+  var html='<caption class="sr">할인율과 영구성장률 조합별 공정가치(백만원)와 기준 대비 변동률</caption><thead><tr><th class="corner" rowspan="2" scope="col">영구<br>성장률</th><th class="axis" colspan="'+n+'" scope="colgroup">할인율</th></tr><tr>'+
+    cols.map(function(o){return axis(v.r,v.wr,o,'',"col")}).join('')+'</tr></thead><tbody>';
+  off.slice().reverse().forEach(function(og){ // 위쪽이 높은 성장률
+    html+='<tr>'+axis(v.g,v.wg,og,'',"row");
+    cols.forEach(function(or){
+      var k=ratio(v,or*v.wr,og*v.wg);
+      if(k===null){na++;html+='<td class="na">산정 불가</td>';return}
+      var d=k-1,a=Math.abs(d);if(a<1e-12){d=0;a=0}
+      cells.push({k:k,d:d,r:v.r+or*v.wr,g:v.g+og*v.wg});
+      if(v.r+or*v.wr-v.g-og*v.wg<1)close++;
+      if(or===0&&og===0){html+='<td class="z">'+amt(k)+'<span>기준</span></td>';return}
+      var L=level(a,t),hit=a>t+EPS;cnt[d<0?4-L:5+L]++;if(hit)hits++;
+      html+='<td class="'+(d<0?'d':'u')+L+(hit?' hit':'')+'">'+amt(k)+'<span>'+arrow(d)+(hit?'<b class="sr"> 임계 초과</b>':'')+'</span></td>';
+    });
+    html+='</tr>';
+  });
+  $('heat').innerHTML=html+'</tbody>';$('heat').className='n'+n;
+  var lo=cells.reduce(function(a,b){return b.d<a.d?b:a}),hi=cells.reduce(function(a,b){return b.d>a.d?b:a});
+  [['min',lo],['max',hi]].forEach(function(p){var s=sgn(p[1].d);$(p[0]+'P').textContent=s;$(p[0]+'P').classList.toggle('long',s.length>7);
+    $(p[0]+'C').innerHTML='<b class="nw">'+amt(p[1].k)+'백만원</b><br>'+nw('할인율 '+ra(p[1].r))+' · '+nw('성장률 '+ra(p[1].g))});
+  if(na){ // 할인율 ≤ 성장률 조합이 범위에 들면 가치가 끝없이 커져 상한이 없다. 표의 최대값을 상한처럼 보이지 않는다
+    $('maxP').textContent='상한 없음';$('maxP').classList.add('long');
+    $('maxC').innerHTML='계산된 조합 중 최대 '+nw(sgn(hi.d))+'<br><b class="nw">'+amt(hi.k)+'백만원</b><br>'+nw('할인율 '+ra(hi.r))+' · '+nw('성장률 '+ra(hi.g));
+  }
+  var one=function(a,b){var s=[a,b].map(function(k){return k===null?'산정 불가':sgn(k-1)});return s.join(' ~ ')};
+  var rU=ratio(v,v.wr,0),rD=ratio(v,-v.wr,0),gU=ratio(v,0,v.wg),gD=ratio(v,0,-v.wg);
+  $('fBase').textContent=amt(1)+'백만원';
+  $('fRt').innerHTML='할인율만 '+nw('±'+trim(v.wr)+'%p');$('fR').textContent=one(rU,rD);
+  $('fGt').innerHTML='성장률만 '+nw('±'+trim(v.wg)+'%p');$('fG').textContent=one(gD,gU);
+  $('fHt').innerHTML=nw('±'+trim(v.th)+'%')+' 초과 조합';$('fH').textContent=hits+' / '+(n*n-na)+'개';
+  $('slope').textContent=opt.desc?'오른쪽 위로 갈수록 가치가 오릅니다':'왼쪽 위로 갈수록 가치가 오릅니다';
+  $('keyP').innerHTML='구간별 조합 수. 굵은 테두리는 '+nw('±'+trim(v.th)+'%')+' 초과, 반올림 전 변동률로 판정';
+  var cl=['d4 hit','d3 hit','d2 hit','d1','d0','u0','u1','u2 hit','u3 hit','u4 hit'];
+  $('key').innerHTML='<div class="k">'+cnt.map(function(c,i){return '<i class="'+cl[i]+'">'+c+'</i>'}).join('')+'</div><div class="t">'+
+    [[1,-3],[2,-2],[3,-1],[5,0],[7,1],[8,2],[9,3]].map(function(b){var x=b[1]*v.th;return '<span'+(Math.abs(b[1])===1?' class="th"':'')+' style="left:'+b[0]*10+'%">'+(x>0?'+':'')+trim(x)+(b[1]===0?'%':'')+'</span>'}).join('')+'</div>';
+  $('key').setAttribute('aria-label','감소 '+cnt.slice(0,5).reduce(function(a,b){return a+b})+'개, 증가 '+cnt.slice(5).reduce(function(a,b){return a+b})+'개, 임계 초과 '+hits+'개');
+  var w=[];
+  if(na)w.push('할인율이 성장률 이하인 '+na+'개 조합은 산정할 수 없습니다. 이 변화폭에서는 공정가치의 상한이 정해지지 않으니 변화폭을 줄이세요.');
+  if(close)w.push('할인율과 성장률의 차이가 1%p 미만인 조합이 '+close+'개입니다. 분모가 작아 값이 급등하니 변화폭이 합리적인지 보세요.');
+  $('warn').textContent=w.join(' ');
+  // 공시 문장
+  var eff=function(k){if(k===null)return '산정 불가';var d=diff(k);return d===0?'변동 없음':fix(Math.abs(d),dec)+'백만원 '+(d>0?'증가':'감소')};
+  var rg=function(b,w){return r2(b)+'(대체 가정 범위 '+r2(b-w)+'~'+r2(b+w)+')'};
+  var P=[
+   '보고기간말 현재 '+v.name+'의 공정가치는 '+amt(1)+'백만원이며, 영구성장모형을 적용한 현금흐름할인법으로 측정하였습니다. 측정치 전체에 유의적인 관측할 수 없는 투입변수를 사용하였으므로 공정가치 서열체계의 수준 3으로 분류하였습니다.',
+   '유의적인 관측할 수 없는 투입변수는 할인율 '+rg(v.r,v.wr)+' 및 영구성장률 '+rg(v.g,v.wg)+'입니다. 할인율이 상승하면 공정가치는 감소하고 영구성장률이 상승하면 공정가치는 증가합니다. 할인율 하락과 영구성장률 상승이 함께 일어나면 증가 효과가 서로 커집니다.',
+   '다른 투입변수가 일정할 때의 공정가치 변동은 할인율 '+trim(v.wr)+'%p 상승 시 '+eff(rU)+', 하락 시 '+eff(rD)+'이며, 영구성장률 '+trim(v.wg)+'%p 상승 시 '+eff(gU)+', 하락 시 '+eff(gD)+'입니다. 두 투입변수를 위 범위에서 함께 변동시키면 공정가치는 '+
+     amt(lo.k)+'백만원('+sgn(lo.d)+')'+(na?'까지 감소할 수 있으나, 할인율이 영구성장률 이하가 되는 조합이 있어 증가 쪽 상한은 산정할 수 없습니다.':'에서 '+amt(hi.k)+'백만원('+sgn(hi.d)+')까지 달라집니다.')];
+  last=P.join('\n\n');
+  $('draft').innerHTML=P.map(function(p){return '<p>'+esc(p).replace(/−?[\d,]+(\.\d+)?(백만원|%p|%)/g,nw('$&')).replace(/\+(<span class="nw">)/g,'$1+')+'</p>'}).join('');
+}
+function press(on,off){$(on).setAttribute('aria-pressed','true');$(off).setAttribute('aria-pressed','false')}
+function setDir(d){opt.desc=d;press(d?'desc':'asc',d?'asc':'desc');render()}
+function setN(n){opt.n=n;press(n===5?'n5':'n7',n===5?'n7':'n5');render()}
+$('asc').addEventListener('click',function(){setDir(false)});
+$('desc').addEventListener('click',function(){setDir(true)});
+$('n5').addEventListener('click',function(){setN(5)});
+$('n7').addEventListener('click',function(){setN(7)});
+$('fields').addEventListener('input',render);
+$('v0').addEventListener('change',function(){var x=num($('v0').value);if(x!==null&&!read().e.v0)$('v0').value=x.toLocaleString('en-US',{maximumFractionDigits:6})});
+function reset(){Object.keys(SAMPLE).forEach(function(k){$(k).value=SAMPLE[k]});opt.n=5;press('n5','n7');setDir(false)}
+$('reset').addEventListener('click',reset);
+$('copy').addEventListener('click',function(){
+  var ok=function(){$('copied').textContent='3개 문단을 복사했습니다'},no=function(){
+    var a=document.createElement('textarea'),done=false;a.value=last;a.setAttribute('aria-label','복사용');document.body.appendChild(a);a.select();
+    try{done=document.execCommand('copy')}catch(x){}
+    a.remove();$('copy').focus();if(done)ok();else $('copied').textContent='복사가 막혔습니다. 문장을 직접 선택해 복사하세요'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(last).then(ok,no);else no();
+});
+reset();
+})();
+</script>
+</body>
+</html>

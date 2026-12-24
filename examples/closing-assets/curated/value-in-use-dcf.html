@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무형자산 손상검사 DCF 간이 계산기</title>
+<style>
+:root{
+  --stone:#EEEAE3; --stone-2:#E4DFD6; --panel:#F7F5F1; --ink:#22211F; --ink-2:#5E5A53; --ink-3:#676258;
+  --line:#CFC8BC; --teal:#0F6E6E; --teal-soft:#D6E6E3; --warn:#B3261E; --warn-soft:#F4DEDB;
+  --f:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+.vdata{display:inline-block;font-size:14px;font-weight:700;line-height:1.4;color:#fff;background:#8a2c1f;padding:3px 10px;border-radius:3px;white-space:nowrap}
+.fe{display:block;color:var(--warn);font-size:12px;line-height:1.4;white-space:normal;text-align:left;margin-top:3px}
+.fe:empty{display:none}
+input[aria-invalid=true]{border:2px solid var(--warn)!important}
+.caution{font-size:13px;color:var(--ink);margin:8px 0 0}
+.caution:empty{display:none}
+body{margin:0;background:var(--stone);color:var(--ink);font:15px/1.55 var(--f);word-break:keep-all}
+.num,.n,.cf input,#cv,output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 24px 48px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin-bottom:22px}
+h1{font-size:21px;font-weight:600;margin:0;letter-spacing:0}
+.sub{color:var(--ink-2);font-size:13px}
+.badge{font-size:12px;color:var(--teal);border-bottom:1px solid var(--teal);white-space:nowrap}
+.sp{flex:1}
+button{font:inherit;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 14px;min-height:36px;cursor:pointer}
+button:hover{border-color:var(--ink-2)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+h2{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 10px}
+.inputs{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:500;color:var(--ink-2);padding:6px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--stone-2)}
+.cf input{width:100%;min-width:76px;font:inherit;font-size:14px;text-align:right;background:var(--stone);border:1px solid transparent;border-bottom:1px solid var(--line);border-radius:3px;padding:6px 8px;min-height:36px;color:var(--ink)}
+.cf input:hover{border-color:var(--line)}
+.cf td{vertical-align:top}
+.cf td.tv{color:var(--teal);font-weight:500}
+.cf tr.pv td{color:var(--ink-3);font-size:13px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 220px;gap:18px 28px;margin-top:18px;align-items:end}
+.ctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-bottom:4px}
+.ctl output{font-weight:600;color:var(--ink);font-size:15px}
+input[type=range]{width:100%;accent-color:var(--teal);min-height:28px}
+.ctl .cv input{width:100%;font:inherit;font-size:15px;text-align:right;border:1px solid var(--line);background:var(--stone);border-radius:3px;padding:6px 8px;min-height:36px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 48px;align-items:end;padding:34px 4px 28px;border-bottom:1px solid var(--line)}
+.hero .lab{font-size:13px;color:var(--ink-2)}
+.big{font-size:64px;line-height:1;font-weight:600;letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:22px;font-weight:500;margin-left:4px;letter-spacing:0}
+.cmp{display:grid;gap:10px;min-width:0}
+.bar{position:relative;height:10px;background:var(--stone-2);border-radius:2px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--teal)}
+.bar.c i{background:var(--ink-3)}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink-2)}
+.row b{color:var(--ink);font-weight:500}
+.verdict{grid-column:1/-1;font-size:16px;padding:10px 14px;border-left:3px solid var(--teal);background:var(--teal-soft)}
+.verdict.bad{border-left-color:var(--warn);background:var(--warn-soft)}
+.verdict .amt{font-weight:700}
+.verdict.bad .amt{color:var(--warn)}
+.sens{padding-top:26px}
+.sens table td,.sens table th{padding:9px 12px}
+.sens td.cell .v{display:block;font-size:15px}
+.sens td.cell .d{display:block;font-size:12px;color:var(--ink-3)}
+.sens td.cell.imp .d{color:var(--warn)}
+.sens td.cell.imp .v{color:var(--warn)}
+.sens th.base,.sens td.base{background:var(--teal-soft)}
+.sens tr.baserow td.base{outline:2px solid var(--teal);outline-offset:-2px}
+.sens tr.baserow td:first-child{font-weight:600}
+.note{font-size:12px;color:var(--ink-3);margin-top:14px}
+.err{color:var(--warn);font-size:13px;min-height:1em;margin-top:6px}
+@media (max-width:760px){
+  .wrap{padding:20px 14px 40px}
+  .ctl{grid-template-columns:minmax(0,1fr)}
+  .hero{grid-template-columns:minmax(0,1fr);gap:16px}
+  .big{font-size:40px;white-space:normal;overflow-wrap:anywhere}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>무형자산 손상검사 DCF 간이 계산기</h1><div class="sub">현금창출단위 A · 단위 억원 · <span class="vdata">가상 데이터</span></div></div>
+    <span class="sp"></span>
+    <button id="reset" type="button">샘플 초기화</button>
+  </div>
+
+  <section class="inputs">
+    <h2>추정 현금흐름</h2>
+    <div class="scroll"><table class="cf">
+      <thead><tr><th>구분</th><th>1년차</th><th>2년차</th><th>3년차</th><th>4년차</th><th>5년차</th><th>잔존가치</th></tr></thead>
+      <tbody>
+        <tr><td>현금흐름</td><td><input type="text" inputmode="decimal" autocomplete="off" id="cf0" data-y="0" aria-label="1년차 현금흐름" aria-describedby="e-cf0"><span class="fe" id="e-cf0"></span></td><td><input type="text" inputmode="decimal" autocomplete="off" id="cf1" data-y="1" aria-label="2년차 현금흐름" aria-describedby="e-cf1"><span class="fe" id="e-cf1"></span></td><td><input type="text" inputmode="decimal" autocomplete="off" id="cf2" data-y="2" aria-label="3년차 현금흐름" aria-describedby="e-cf2"><span class="fe" id="e-cf2"></span></td><td><input type="text" inputmode="decimal" autocomplete="off" id="cf3" data-y="3" aria-label="4년차 현금흐름" aria-describedby="e-cf3"><span class="fe" id="e-cf3"></span></td><td><input type="text" inputmode="decimal" autocomplete="off" id="cf4" data-y="4" aria-label="5년차 현금흐름" aria-describedby="e-cf4"><span class="fe" id="e-cf4"></span></td><td class="tv n" id="tv"></td></tr>
+        <tr class="pv" id="pvrow"><td>현재가치</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ctl">
+      <div><label for="r">할인율 (세전) <output id="ro"></output></label><input id="r" type="range" min="4" max="18" step="0.1"></div>
+      <div><label for="g">영구성장률 <output id="go"></output></label><input id="g" type="range" min="-2" max="4" step="0.1"></div>
+      <div class="cv"><label for="cv">장부금액 (억원)</label><input id="cv" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e-cv"><span class="fe" id="e-cv"></span></div>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+
+  <section class="hero" aria-live="polite">
+    <div>
+      <div class="lab">사용가치</div>
+      <div class="big" id="viu">—<small>억원</small></div>
+    </div>
+    <div class="cmp">
+      <div class="row"><span>사용가치</span><b class="num" id="viu2"></b></div>
+      <div class="bar"><i id="bv"></i></div>
+      <div class="row"><span>장부금액</span><b class="num" id="cv2"></b></div>
+      <div class="bar c"><i id="bc"></i></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <p class="caution" id="caution"></p>
+  </section>
+
+  <section class="sens">
+    <h2>민감도: 할인율 ±1%p × 영구성장률 ±0.5%p (사용가치, 아래 줄은 장부금액 대비 차이)</h2>
+    <div class="scroll"><table id="grid"></table></div>
+    <p class="note">회수가능액은 사용가치와 순공정가치 중 큰 금액인데 여기서는 사용가치만 봅니다. 현금흐름은 연말 발생, 잔존가치는 5년차 현금흐름 × (1+g) ÷ (r−g)입니다. 판정은 반올림 전 금액으로 하고, 0.1억원 단위 표시에서 생기는 차이는 잔존가치의 현재가치 칸에서 맞춥니다. K-IFRS 1036의 회수가능액 정의와 세전 할인율: 2026-12-24 기준, 신고 전 원문 확인. 두 규칙은 IFRS 재단의 소개·회의 자료와만 맞춰 보았고 기준서 원문으로 확인하지 못한 가정입니다. 세전 현금흐름과 세전 할인율을 쓰라는 요구를 없애는 국제 개정안은 재심의 중이며 확정되지 않았습니다. 입력값은 저장하거나 전송하지 않습니다.</p>
+  </section>
+</div>
+<script>
+var SAMPLE={cf:[120,135,148,156,162], r:9.5, g:1.5, cv:2000};
+function rnd(x,d){var m=Math.pow(10,d||0);return Math.round(x*m)/m}
+function viu(cf,r,g){
+  r=r/100; g=g/100;
+  if(!(r>g)) return null;
+  var pv=[],sum=0;
+  for(var i=0;i<cf.length;i++){var v=cf[i]/Math.pow(1+r,i+1);pv.push(v);sum+=v}
+  var last=cf[cf.length-1], n=cf.length;
+  var tv=last*(1+g)/(r-g), tvpv=tv/Math.pow(1+r,n);
+  return {pv:pv, tv:tv, tvpv:tvpv, total:sum+tvpv};
+}
+function assess(st){
+  var b=viu(st.cf,st.r,st.g); if(!b) return null;
+  var cv=st.cv, total=rnd(b.total,1), gap=won(b.total)-won(cv);
+  // 표시: 앞 칸은 0.1억원으로 반올림하고 마지막(잔존가치) 칸에서 차이를 맞춰 합계 = 사용가치
+  var pvs=b.pv.map(function(v){return rnd(v,1)}), tvs=rnd(total-pvs.reduce(function(a,c){return a+c},0),1);
+  return {base:b, pvs:pvs, tvs:tvs, viu:total, cv:cv, imp:Math.min(cv,rnd(cv-total,1)), headroom:rnd(total-cv,1), impaired:gap<0};
+}
+function won(x){return Math.round(x*1e8)} // 억원 → 원. 판정은 원 단위로 한다
+function grid(st){
+  var rs=[-1,-0.5,0,0.5,1], gs=[-0.5,0,0.5], cv=st.cv;
+  return {rs:rs.map(function(d){return rnd(+st.r+d,1)}), gs:gs.map(function(d){return rnd(+st.g+d,1)}),
+    cells:gs.map(function(dg){return rs.map(function(dr){var v=viu(st.cf,rnd(st.r+dr,2),rnd(st.g+dg,2));if(!v)return null;var t=rnd(v.total,1);return {v:t,d:rnd(t-cv,1),imp:won(v.total)<won(cv)}})}),
+    baseCol:2, baseRow:1};
+}
+function fmt(x,d){return (+x).toLocaleString('ko-KR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function sgn(x){return (x>0?'+':x<0?'−':'')+fmt(Math.abs(x),1)}
+// 칸 전체가 숫자일 때만 읽는다. 빈칸이나 "1만2천"을 0이나 12로 바꾸지 않는다
+function parse(raw){
+  var s=String(raw).trim().replace(/[−–]/g,'-');
+  if(s==='')return {e:'빈칸입니다. 0이면 0을 적으세요.'};
+  if(!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s))return {e:'숫자만 적으세요.'};
+  if((s.split('.')[1]||'').length>1)return {e:'소수 1자리까지 적으세요.'};
+  var v=Number(s.replace(/,/g,''));
+  if(Math.abs(v)>1e6)return {e:'100만 억원 이하로 적으세요.'};
+  return {v:v};
+}
+
+if(typeof document!=='undefined'){
+  var st, $=function(i){return document.getElementById(i)}, cfIn=[].slice.call(document.querySelectorAll('.cf input'));
+  function load(){st=JSON.parse(JSON.stringify(SAMPLE));cfIn.forEach(function(el,i){el.value=st.cf[i]});$('r').value=st.r;$('g').value=st.g;$('cv').value=st.cv;render()}
+  function field(id,check){
+    var p=parse($(id).value), e=p.e||(check?check(p.v):'');
+    $('e-'+id).textContent=e; $(id).setAttribute('aria-invalid',e?'true':'false');
+    return e?null:p.v;
+  }
+  function read(){
+    var ok=true;
+    st.cf=cfIn.map(function(el,i){var v=field(el.id,i<4?null:function(x){return x<0?'5년차가 음수면 잔존가치를 낼 수 없습니다.':''});if(v===null)ok=false;return v});
+    st.cv=field('cv',function(x){return x>0?'':'0보다 커야 합니다.'}); if(st.cv===null)ok=false;
+    return ok;
+  }
+  function blank(err,msg){
+    $('err').textContent=err; $('viu').innerHTML='—<small>억원</small>'; $('viu2').textContent='—'; $('cv2').textContent='—';
+    $('bv').style.width='0%'; $('bc').style.width='0%'; $('tv').textContent='—'; $('caution').textContent='';
+    $('pvrow').innerHTML='<td>현재가치</td>'; $('verdict').className='verdict'; $('verdict').textContent=msg; $('grid').innerHTML='';
+  }
+  function render(){
+    $('ro').textContent=fmt(st.r,1)+'%'; $('go').textContent=fmt(st.g,1)+'%';
+    if(!read())return blank('표시된 칸을 고치면 다시 계산합니다','입력 오류가 있어 결과를 내지 않았습니다');
+    var A=assess(st);
+    if(!A)return blank('할인율이 영구성장률보다 커야 잔존가치를 셀 수 있습니다','할인율을 올리거나 영구성장률을 낮추면 다시 계산합니다');
+    $('err').textContent='';
+    var b=A.base;
+    $('tv').textContent=fmt(b.tv,1);
+    $('pvrow').innerHTML='<td>현재가치</td>'+A.pvs.map(function(v){return '<td class="n">'+fmt(v,1)+'</td>'}).join('')+'<td class="n">'+fmt(A.tvs,1)+'</td>';
+    $('viu').innerHTML=fmt(A.viu,1)+'<small>억원</small>';
+    $('viu2').textContent=fmt(A.viu,1); $('cv2').textContent=fmt(A.cv,1);
+    var mx=Math.max(A.viu,A.cv,1);
+    $('bv').style.width=(Math.max(0,A.viu)/mx*100)+'%'; $('bc').style.width=(A.cv/mx*100)+'%';
+    var v=$('verdict');
+    if(A.impaired){v.className='verdict bad';v.innerHTML='사용가치 기준 손상차손 <span class="amt num">'+(A.imp>0?fmt(A.imp,1)+'억원':'0.1억원 미만')+'</span> · 장부금액의 '+fmt(A.imp/A.cv*100,1)+'%'+(A.viu<0?' (사용가치가 음수라 장부금액 전액까지만 계산)':'')+'. 순공정가치가 사용가치보다 크면 줄거나 없어집니다'}
+    else{v.className='verdict';v.innerHTML='사용가치가 장부금액 이상 · 여유 <span class="amt num">'+fmt(A.headroom,1)+'억원</span> (장부금액의 '+fmt(A.headroom/A.cv*100,1)+'%)'}
+    var share=b.total>0?b.tvpv/b.total*100:null, c=[];
+    if(st.r-st.g<2)c.push('할인율과 성장률의 차이가 '+fmt(st.r-st.g,1)+'%p라 잔존가치가 급격히 커집니다. 성장률 가정을 다시 보세요.');
+    if(share!==null)c.push('사용가치의 '+fmt(share,1)+'%가 5년 뒤 잔존가치에서 나옵니다. 실제 판정은 현금흐름 추정 근거를 사람이 확인해야 합니다.');
+    $('caution').textContent=c.join(' ');
+    var G=grid(st), h='<thead><tr><th>g \\ 할인율</th>'+G.rs.map(function(r,j){return '<th class="n'+(j===G.baseCol?' base':'')+'">'+fmt(r,1)+'%</th>'}).join('')+'</tr></thead><tbody>';
+    G.cells.forEach(function(row,i){
+      h+='<tr'+(i===G.baseRow?' class="baserow"':'')+'><td>'+fmt(G.gs[i],1)+'%</td>'+row.map(function(c,j){
+        var cls='cell'+(j===G.baseCol?' base':'')+(c&&c.imp?' imp':'');
+        return c?'<td class="'+cls+'"><span class="v n">'+fmt(c.v,1)+'</span><span class="d n">'+sgn(c.d)+'</span></td>':'<td class="'+cls+'">—</td>'}).join('')+'</tr>'});
+    $('grid').innerHTML=h+'</tbody>';
+  }
+  cfIn.forEach(function(el){el.addEventListener('input',render)});
+  $('r').addEventListener('input',function(e){st.r=+e.target.value;render()});
+  $('g').addEventListener('input',function(e){st.g=+e.target.value;render()});
+  $('cv').addEventListener('input',render);
+  $('reset').addEventListener('click',load);
+  load();
+}
+</script>
+</body>
+</html>

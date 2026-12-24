@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>감가상각·처분손익 시뮬레이터</title>
+<style>
+:root{
+  --paper:#F3F1EC; --sheet:#FCFBF8; --rule:#DAD6CC; --rule-soft:#E8E5DD;
+  --ink:#1E2328; --ink-2:#4F565F; --ink-3:#5F666F;
+  --field:#FFFFFF; --field-line:#858A90; --plan:#918C80;
+  --accent:#1F5661; --accent-soft:#E2ECEC;
+  --gain:#1E7A55; --loss:#B3382F;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+.vdata{display:inline-block;font-size:14px;font-weight:700;line-height:1.4;color:#fff;background:#8a2c1f;padding:3px 10px;border-radius:3px;white-space:nowrap}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font);word-break:keep-all}
+.num,td.n,th.n,input.money,.fig{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 48px}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:24px}
+header.top h1{font-size:22px;font-weight:600;margin:0;letter-spacing:0}
+header.top p{margin:0;color:var(--ink-2);font-size:13px}
+.tag{display:inline-block;border:1px solid var(--rule);padding:1px 8px;border-radius:4px;font-size:12px;color:var(--ink-2);background:var(--sheet)}
+header.top h1 small{font-size:12px;font-weight:400;color:var(--ink-3);margin-left:4px}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;align-items:start}
+.layout>*,.two>*{min-width:0}
+aside.rail{position:sticky;top:16px;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:18px 18px 14px}
+fieldset{border:0;margin:0 0 14px;padding:0}
+legend{font-size:13px;font-weight:600;color:var(--ink);padding:0;margin-bottom:8px}
+label.f{display:block;margin-bottom:10px}
+label.f span{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:3px}
+input,select{width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:4px;padding:7px 9px;min-height:40px}
+input[aria-invalid="true"]{border-color:var(--loss);outline:1px solid var(--loss)}
+.fe{color:var(--loss);font-size:12.5px;line-height:1.45;margin:-6px 0 10px}
+.fe:empty{display:none}
+input.money{text-align:right}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--field-line);border-radius:4px;margin-bottom:10px}
+.seg label{position:relative;text-align:center;font-size:14px;cursor:pointer;min-width:0}
+.seg label+label{border-left:1px solid var(--field-line)}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg span{display:block;padding:9px 4px;min-height:40px;background:var(--field);border-radius:3px}
+.seg input:checked+span{background:var(--accent);color:var(--field)}
+.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.samples{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px}
+button{font:inherit;cursor:pointer;border-radius:4px;min-height:40px;padding:6px 12px;border:1px solid var(--field-line);background:var(--field);color:var(--ink)}
+button:hover{border-color:var(--ink)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+button.quiet{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:6px 4px}
+button.pri{background:var(--ink);border-color:var(--ink);color:var(--field)}
+button.pri:hover{background:var(--accent);border-color:var(--accent)}
+button:disabled{background:var(--rule-soft);border-color:var(--rule);color:var(--ink-3);cursor:not-allowed}
+.hint{font-size:12px;color:var(--ink-3);margin:2px 0 0}
+.err{color:var(--loss);font-size:13px;min-height:1em;margin:4px 0 0}
+/* results */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:22px}
+.hero .main{padding:16px 20px 16px 0}
+.hero .main .lab{font-size:13px;color:var(--ink-2)}
+.hero .main .big{font-size:52px;line-height:1.15;font-weight:600;margin:4px 0 6px}
+.hero .main .big.long{font-size:30px}
+.hero .main .big.gain{color:var(--gain)} .hero .main .big.loss{color:var(--loss)}
+.hero .main .sub{font-size:13.5px;color:var(--ink-2)}
+.cmp{border-left:1px solid var(--rule);padding:12px 0 12px 20px;display:grid;grid-template-rows:auto auto;gap:6px}
+.cmp table{width:100%;border-collapse:collapse;font-size:13.5px}
+.cmp th{font-weight:500;color:var(--ink-2);text-align:left;padding:5px 0;border-bottom:1px solid var(--rule-soft)}
+.cmp th.n,.cmp td.n{text-align:right;padding-left:12px}
+.cmp th.n{white-space:normal;vertical-align:bottom}
+.cmp td{padding:6px 0;border-bottom:1px solid var(--rule-soft)}
+.cmp tr.on td:first-child{border-left:3px solid var(--accent);padding-left:8px;font-weight:600}
+.cmp .note{font-size:12.5px;color:var(--ink-2)}
+section.blk{margin-bottom:26px}
+section.blk h2{font-size:15px;font-weight:600;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+section.blk h2 small{font-weight:400;color:var(--ink-3);font-size:12.5px}
+.chart{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:10px 12px 4px}
+.chart svg{display:block;width:100%;height:auto;font-family:var(--font);font-variant-numeric:tabular-nums}
+.chart .grid{stroke:var(--rule-soft)} .chart .base{stroke:var(--ink)}
+.chart .tick{fill:var(--ink-3);font-size:12px}
+.chart .val{fill:var(--ink);font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round}
+.chart .bar{fill:var(--accent)} .chart .bar-plan{fill:var(--plan)}
+.chart .other{fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:4 3}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink-2);padding:4px 2px 6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:10px;vertical-align:-1px;margin-right:5px}
+.legend .k-sel{background:var(--accent)} .legend .k-plan{background:var(--plan)}
+.legend .k-other{height:0;border-top:2px dashed var(--ink-3);vertical-align:4px}
+[hidden]{display:none!important}
+.tablewrap{position:relative;overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:6px}
+table.sched{width:100%;border-collapse:collapse;font-size:14px}
+table.sched th{font-weight:500;font-size:12.5px;color:var(--ink-2);text-align:left;padding:8px 12px;border-bottom:1px solid var(--ink);white-space:nowrap;background:var(--sheet)}
+table.sched td{padding:7px 12px;border-bottom:1px solid var(--rule-soft);white-space:nowrap}
+table.sched .n{text-align:right}
+table.sched tr.disp td{background:var(--accent-soft)}
+table.sched tr.after td{color:var(--ink-3)}
+table.sched td small{display:block;font-size:12px;color:var(--ink-3);line-height:1.3}
+table.sched tfoot td{border-top:1px solid var(--ink);border-bottom:0;font-weight:600}
+table.sched tfoot tr.plan td{border-top:1px solid var(--rule-soft);font-weight:400;color:var(--ink-3)}
+.tablewrap:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cond{font-size:12.5px;color:var(--ink-2);margin:0 0 12px;display:none}
+.mark{font-size:12px;border:1px solid var(--accent);color:var(--accent);border-radius:3px;padding:0 5px;margin-left:6px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.status{font-size:12.5px;color:var(--ink-2);align-self:center}
+footer.foot{margin-top:30px;padding-top:12px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-2)}
+footer.foot p{margin:2px 0}
+@media (max-width:860px){
+  .layout{display:flex;flex-direction:column;align-items:stretch;gap:20px}
+  main{display:contents}
+  .hero{order:-1;margin-bottom:0}
+  section.blk{margin-bottom:6px}
+  aside.rail{position:static}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .cmp{border-left:0;border-top:1px solid var(--rule);padding:12px 0}
+  .hero .main{padding-right:0}
+  .hero .main .big{font-size:38px}
+  .hero .main .big.long{font-size:23px}
+}
+@media (max-width:480px){
+  .wrap{padding:20px 16px 36px}
+  header.top{margin-bottom:12px}
+  header.top h1{font-size:19px}
+  .cmp table{font-size:13px}
+  .chart{padding:10px 8px 4px}
+  table.sched th,table.sched td{padding-left:9px;padding-right:9px}
+}
+@media print{
+  @page{size:A4;margin:14mm}
+  aside.rail,.actions,.samples{display:none}
+  .layout,main{display:block}
+  .cond{display:block}
+  body{background:var(--field);font-size:12px}
+  .wrap{padding:0;max-width:none}
+  .chart,.tablewrap{break-inside:auto;overflow:visible}
+  .chart,.hero,table.sched tr{break-inside:avoid}
+  .bar,.bar-plan,.legend i,tr.disp td{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>감가상각·고정자산 처분손익 시뮬레이터</h1>
+    <p><span class="vdata">가상 데이터</span> 금액 단위 원</p>
+  </header>
+
+  <div class="layout">
+    <aside class="rail" aria-label="입력">
+      <div class="samples" role="group" aria-label="샘플 자산 불러오기">
+        <button type="button" data-sample="0">차량</button>
+        <button type="button" data-sample="1">기계장치</button>
+        <button type="button" data-sample="2">비품</button>
+        <button type="button" class="quiet" id="reset">샘플 초기화</button>
+      </div>
+      <fieldset>
+        <legend>자산</legend>
+        <label class="f"><span>자산명</span><input id="name" type="text" autocomplete="off"></label>
+        <div class="two">
+          <div><label class="f"><span>취득일</span><input id="acq" type="date" aria-describedby="e-acq"></label><p class="fe" id="e-acq"></p></div>
+          <div><label class="f"><span>내용연수(년)</span><input id="life" type="number" min="1" max="50" step="1" inputmode="numeric" aria-describedby="e-life"></label><p class="fe" id="e-life"></p></div>
+        </div>
+        <label class="f"><span>취득가액</span><input id="cost" class="money" type="text" inputmode="numeric" aria-describedby="e-cost"></label><p class="fe" id="e-cost"></p>
+        <label class="f"><span>잔존가치</span><input id="res" class="money" type="text" inputmode="numeric" aria-describedby="e-res"></label><p class="fe" id="e-res"></p>
+        <div class="seg" role="radiogroup" aria-label="상각방법">
+          <label><input type="radio" name="m" value="sl" checked><span>정액법</span></label>
+          <label><input type="radio" name="m" value="db"><span>정률법</span></label>
+        </div>
+        <p class="hint" id="rateHint"></p>
+      </fieldset>
+      <fieldset>
+        <legend>처분</legend>
+        <div class="two">
+          <div><label class="f"><span>처분일</span><input id="dd" type="date" aria-describedby="e-dd ddHint"></label><p class="fe" id="e-dd"></p></div>
+          <div><label class="f"><span>처분가액</span><input id="dp" class="money" type="text" inputmode="numeric" aria-describedby="e-dp ddHint"></label><p class="fe" id="e-dp"></p></div>
+        </div>
+        <p class="hint">처분일 당일은 보유 기간에 넣지 않습니다.</p>
+        <p class="hint" id="ddHint">처분일을 비우면 처분 계산을 건너뜁니다.</p>
+      </fieldset>
+      <fieldset>
+        <legend>기간 계산</legend>
+        <label class="f"><span>표·차트를 끊는 기준</span><select id="basis">
+          <option value="0">취득일부터 12개월</option>
+          <option value="12">12월 결산 사업연도</option>
+          <option value="3">3월 결산 사업연도</option>
+          <option value="6">6월 결산 사업연도</option>
+          <option value="9">9월 결산 사업연도</option>
+        </select></label>
+        <label class="f"><span>1개월 미만 일수</span><select id="mrule">
+          <option value="floor">버림 (꽉 찬 달만)</option>
+          <option value="ceil">1개월로 올림</option>
+        </select></label>
+      </fieldset>
+      <p class="err" id="err" role="alert"></p>
+    </aside>
+
+    <main>
+      <p class="cond" id="cond"></p>
+      <div class="hero" aria-live="polite">
+        <div class="main">
+          <div class="lab" id="heroLab">처분손익</div>
+          <div class="big num" id="heroVal">—</div>
+          <div class="sub" id="heroSub"></div>
+        </div>
+        <div class="cmp">
+          <table aria-label="상각방법 비교">
+            <thead><tr><th>방법</th><th class="n" id="cmpH1">1차년도 상각비</th><th class="n">처분일 장부가액</th></tr></thead>
+            <tbody id="cmpBody"></tbody>
+          </table>
+          <div class="note" id="cmpNote"></div>
+        </div>
+      </div>
+
+      <section class="blk">
+        <h2>연도별 상각비 <small id="chartCap"></small></h2>
+        <div class="chart">
+          <div class="legend"><span><i class="k-sel"></i><span id="lgSel">정액법</span></span><span id="lgPlan" hidden><i class="k-plan"></i>처분으로 멈춘 계획분</span><span><i class="k-other"></i><span id="lgOther">정률법</span></span></div>
+          <svg id="chart" viewBox="0 0 760 260" role="img" aria-label="연도별 상각비 막대차트"></svg>
+        </div>
+      </section>
+
+      <section class="blk">
+        <h2>상각 스케줄 <small id="tblCap"></small></h2>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="상각 스케줄 표, 좌우로 스크롤">
+          <table class="sched">
+            <thead><tr><th id="thY">연차</th><th>기간</th><th class="n">상각비</th><th class="n">상각누계액</th><th class="n">기말 장부가액</th></tr></thead>
+            <tbody id="tbody"></tbody>
+            <tfoot id="tfoot"></tfoot>
+          </table>
+        </div>
+        <div class="actions">
+          <button type="button" class="pri" id="csvDl">CSV 다운로드</button>
+          <button type="button" id="csvCopy">CSV 복사</button>
+          <button type="button" id="print">인쇄</button>
+          <span class="status" id="status" aria-live="polite"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <p>정률법 상각률은 1 − (잔존가치 ÷ 취득가액)^(1 ÷ 내용연수)이며, 잔존가치가 취득가액의 5% 미만이면 5%로 계산합니다(법인세법 시행령 제26조 제6항의 세무상 상각범위액 계산 기준, 마지막 연도에 입력한 잔존가치까지 상각). 상각률은 소수 셋째 자리로 반올림합니다.</p>
+    <p>세무상 잔존가액은 정액법이 0, 정률법이 취득가액의 5%입니다. 이 5%는 미상각잔액이 처음으로 취득가액의 5% 이하가 되는 사업연도의 상각범위액에 더하므로, 마지막 연도에 모두 상각하는 이 표와 연도가 다를 수 있습니다. 다른 잔존가치를 넣은 결과는 세무상 상각범위액이 아닙니다.</p>
+    <p>처분 연도와 사업연도는 경과 월수만큼 월할 상각합니다. 세무상 1개월 미만 일수와 내용연수: 2026-12-24 기준, 신고 전 원문 확인. 세무상 월수는 취득일이 아니라 사업에 사용한 날부터 세고 1개월 미만 일수를 1개월로 봅니다(법인세법 시행령 제26조 제9항). 두 날이 다르면 취득일 칸에 사업에 사용한 날을 넣고 올림을 고르세요.</p>
+    <p>세법상 내용연수: 법인세법 시행규칙 제15조와 별표 2~6(<span class="num">www.law.go.kr</span>). 일반 자산은 기준내용연수의 ±25% 범위에서 신고한 연수를, 신고하지 않으면 기준내용연수를 씁니다(시행령 제28조 제1항). 별표의 개별 연수는 대조하지 않았습니다.</p>
+    <p>2027-01-01 시행: 조세특례제한법 개정(법률 제22152호, 2026-12-22 공포). 중소기업 안전시설 투자의 가속상각이 들어 있다는 보도가 있으나 조문 원문으로 확인하지 못했고, 이 도구는 반영하지 않습니다.</p>
+    <p>처음 들어 있는 자산과 금액은 지어낸 값이며 이 도구는 실제 회계·세무 판단을 대신하지 않습니다.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+var Calc = (function(){
+  function round(x){ return Math.round(x); }
+  function rateDB(cost, residual, life){
+    var r = Math.max(residual, cost * 0.05);
+    if (r <= 0 || cost <= 0) return 0;
+    return Math.round((1 - Math.pow(r / cost, 1 / life)) * 1000) / 1000;
+  }
+  function schedule(a){
+    var cost=a.cost, res=a.residual, life=a.life, rows=[], book=cost, acc=0, i, d;
+    var base = cost - res;
+    var rate = rateDB(cost, res, life);
+    for (i = 0; i < life; i++){
+      if (a.method === 'sl') d = (i === life - 1) ? book - res : round(base / life);
+      else d = (i === life - 1) ? book - res : round(book * rate);
+      if (d > book - res) d = book - res;
+      if (d < 0) d = 0;
+      acc += d; book -= d;
+      rows.push({year:i+1, dep:d, acc:acc, book:book});
+    }
+    return {rows:rows, rate:rate};
+  }
+  function addMonths(d, m){ // 말일 취득이면 짧은 달은 그 달 말일로 맞춘다
+    var y = d.getFullYear(), k = d.getMonth() + m;
+    return new Date(y, k, Math.min(d.getDate(), new Date(y, k + 1, 0).getDate()));
+  }
+  function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function monthsBetween(a, b, rule){ // a부터 b까지 월수. rule 'ceil'이면 남는 일수를 1개월로 센다
+    var m = (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth());
+    if (b < addMonths(a, m)) m -= 1;
+    if (rule === 'ceil' && b > addMonths(a, m)) m += 1;
+    return m;
+  }
+  function accAt(sched, m){ // 취득 후 m개월까지의 상각누계액
+    var n = sched.rows.length, k = Math.floor(m / 12);
+    if (k >= n) return sched.rows[n-1].acc;
+    return (k ? sched.rows[k-1].acc : 0) + round(sched.rows[k].dep * (m % 12) / 12);
+  }
+  function periods(a, sched){ // basis 0: 취득일부터 12개월, 3·6·9·12: 그 달 말일 결산
+    var out = [], total = a.life * 12, close = a.basis || 0, start = a.acquired, m0 = 0, acc0 = 0, i, next, m1, acc, end;
+    for (i = 0; i <= a.life + 1 && m0 < total; i++){
+      if (!close) next = addMonths(a.acquired, (i + 1) * 12);
+      else next = new Date(start.getFullYear() + (start.getMonth() + 1 > close ? 1 : 0), close, 1);
+      m1 = close ? Math.min(total, monthsBetween(a.acquired, next, a.rule)) : (i + 1) * 12;
+      end = addDays(new Date(Math.min(next, addMonths(a.acquired, total))), -1);
+      if (end < start) end = start;
+      acc = accAt(sched, m1);
+      out.push({year:i+1, start:start, end:end, m0:m0, m1:m1, acc0:acc0, dep:acc-acc0, acc:acc, book:a.cost-acc,
+        label: !close ? (i+1)+'차년도' : close === 12 ? start.getFullYear()+'년' : addDays(next,-1).getFullYear()+'년 '+close+'월기'});
+      start = next; m0 = m1; acc0 = acc;
+    }
+    return out;
+  }
+  function disposal(a, sched, per){
+    if (!a.disposeDate) return null;
+    if (a.disposeDate < a.acquired) return {error:'취득일(' + a.acquired.getFullYear() + '-' + ('0'+(a.acquired.getMonth()+1)).slice(-2) + '-' + ('0'+a.acquired.getDate()).slice(-2) + ')보다 빠릅니다.'};
+    var m = monthsBetween(a.acquired, a.disposeDate, a.rule), total = a.life * 12, k = 0;
+    if (m >= total) k = per.length;
+    else while (k < per.length - 1 && a.disposeDate > per[k].end) k++;
+    var acc = accAt(sched, m), p = per[k], part = p ? acc - p.acc0 : 0;
+    var book = a.cost - acc;
+    return {months:m, yearIndex:k, partMonths:p ? m - p.m0 : 0, partDep:part, acc:acc, book:book, proceeds:a.proceeds, gain:a.proceeds - book};
+  }
+  function csvText(s){ // 따옴표는 두 번 겹쳐 쓰고, 수식으로 읽히는 첫 글자는 막는다
+    s = String(s || ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function csv(a, per, disp, fmtDate){
+    var on = disp && !disp.error;
+    var L = ['자산명,' + csvText(a.name), '상각방법,' + (a.method==='sl'?'정액법':'정률법'),
+      '취득일,' + fmtDate(a.acquired), '취득가액,' + a.cost, '잔존가치,' + a.residual, '내용연수,' + a.life,
+      '기간 기준,' + (a.basis ? a.basis + '월 결산' : '취득일부터 12개월'), '1개월 미만 일수,' + (a.rule === 'ceil' ? '올림' : '버림'), '',
+      (a.basis ? '사업연도' : '연차') + ',상각비,상각누계액,기말장부가액,시작일,종료일,처분 반영 상각비'];
+    per.forEach(function(r, i){
+      var real = !on || i < disp.yearIndex ? r.dep : i === disp.yearIndex ? disp.partDep : 0;
+      L.push([a.basis ? r.label : r.year, r.dep, r.acc, r.book, fmtDate(r.start), fmtDate(r.end), real].join(','));
+    });
+    if (on){
+      L.push('', '처분일,' + fmtDate(a.disposeDate), '처분연도 월할상각비,' + disp.partDep, '처분일 장부가액,' + disp.book,
+        '처분가액,' + disp.proceeds, '처분손익,' + disp.gain);
+    }
+    return '﻿' + L.join('\r\n') + '\r\n';
+  }
+  return {rateDB:rateDB, schedule:schedule, periods:periods, disposal:disposal, csv:csv, monthsBetween:monthsBetween};
+})();
+
+if (typeof document !== 'undefined') (function(){
+  var SAMPLES = [
+    {name:'업무용 승용차 (가상)', acquired:'2023-03-01', cost:42000000, residual:0, life:5, method:'sl', disposeDate:'2026-09-01', proceeds:21000000},
+    {name:'CNC 가공기 (가상)', acquired:'2021-07-01', cost:180000000, residual:9000000, life:10, method:'db', disposeDate:'2026-12-01', proceeds:52000000},
+    {name:'사무용 집기 일괄 (가상)', acquired:'2024-01-01', cost:10000000, residual:0, life:5, method:'sl', disposeDate:'', proceeds:0}
+  ];
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){ return (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString('ko-KR'); };
+  var parseMoney = function(s){ var d = String(s).replace(/[^0-9]/g,''); return d ? parseInt(d, 10) : 0; };
+  var pad = function(n){ return (n<10?'0':'') + n; };
+  var fmtDate = function(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
+  var parseDate = function(s){ if(!s) return null; var p = s.split('-'); if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; var d = new Date(+p[0], +p[1]-1, +p[2]); return isNaN(d) || d.getFullYear() !== +p[0] || d.getMonth() !== +p[1]-1 ? null : d; }; // 없는 날짜나 두 자리 연도는 다른 날로 바꾸지 않는다
+  var ym = function(d){ return d.getFullYear() + '.' + pad(d.getMonth()+1); };
+  var ymd = function(d){ return ym(d) + '.' + pad(d.getDate()); };
+  var MONEY = /^(\d[\d,]*\s?원?)?$/;
+  var FIELDS = ['acq','life','cost','res','dd','dp'];
+  var last = null, cur = 0;
+
+  function method(){ return document.querySelector('input[name=m]:checked').value; }
+  function read(){
+    return {name:$('name').value.trim(), acquired:parseDate($('acq').value), cost:parseMoney($('cost').value),
+      residual:parseMoney($('res').value), life:/^\d+$/.test($('life').value.trim()) ? +$('life').value : NaN, method:method(),
+      disposeDate:parseDate($('dd').value), proceeds:parseMoney($('dp').value), basis:+$('basis').value, rule:$('mrule').value};
+  }
+  function load(s){
+    $('name').value = s.name; $('acq').value = s.acquired; $('cost').value = fmt(s.cost); $('res').value = fmt(s.residual);
+    $('life').value = s.life; document.querySelector('input[name=m][value='+s.method+']').checked = true;
+    $('dd').value = s.disposeDate; $('dp').value = s.proceeds ? fmt(s.proceeds) : '';
+    $('basis').value = '0'; $('mrule').value = 'floor';
+    run(); pressed(cur);
+  }
+  function pressed(i){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sample]'), function(b){ b.setAttribute('aria-pressed', String(+b.dataset.sample === i)); });
+  }
+  function moneyError(id){
+    var v = $(id).value.trim();
+    if (/^[-−]/.test(v)) return '음수는 넣을 수 없습니다.';
+    if (!MONEY.test(v)) return '원 단위 정수로 입력하세요.';
+    if (v.replace(/\D/g,'').length > 15) return '999조 원까지 계산합니다.';
+    return '';
+  }
+  function dateError(d){ return d && (d.getFullYear() < 1950 || d.getFullYear() > 2150) ? '1950~2150년 사이로 입력하세요.' : ''; }
+  function validate(a){ // 칸마다 오류 문구. 처분 칸은 처분 계산만 막고 나머지는 계속 보여준다
+    var e = {};
+    var badDate = function(id){ return $(id).validity && $(id).validity.badInput; };
+    e.acq = a.acquired ? dateError(a.acquired) : $('acq').value || badDate('acq') ? '날짜를 끝까지 올바르게 입력하세요.' : '취득일을 입력하세요.';
+    e.life = a.life >= 1 && a.life <= 50 ? '' : '1~50 정수로 입력하세요.';
+    e.cost = moneyError('cost') || (a.cost > 0 ? '' : '0보다 커야 합니다.');
+    e.res = moneyError('res') || (/\d/.test($('res').value) ? '' : '빈칸입니다. 없으면 0을 적으세요.') || (!e.cost && a.residual >= a.cost ? '취득가액보다 작아야 합니다.' : '');
+    e.dd = $('dd').value || badDate('dd') ? (a.disposeDate ? dateError(a.disposeDate) : '날짜를 끝까지 올바르게 입력하세요.') : '';
+    e.dp = moneyError('dp');
+    return e;
+  }
+  function showErrors(e){
+    FIELDS.forEach(function(id){
+      if ($('e-'+id).textContent !== e[id]) $('e-'+id).textContent = e[id];
+      if (e[id]) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
+    });
+  }
+  function enable(on){ ['csvDl','csvCopy','print'].forEach(function(id){ $(id).disabled = !on; }); }
+  function clear(msg){
+    $('err').textContent = msg; $('heroVal').textContent = '—'; $('heroVal').className = 'big num';
+    $('heroLab').textContent = '계산 대기'; $('tblCap').textContent = ''; $('chartCap').textContent = ''; $('cond').textContent = '';
+    $('rateHint').textContent = ''; $('lgPlan').hidden = true; $('chart').setAttribute('aria-label', '연도별 상각비 막대차트, 표시할 값 없음');
+    enable(false);
+    $('heroSub').textContent = ''; $('cmpBody').innerHTML = ''; $('cmpNote').textContent = '';
+    $('tbody').innerHTML = ''; $('tfoot').innerHTML = ''; $('chart').innerHTML = ''; last = null;
+  }
+  function niceStep(max){
+    var raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+  }
+  function unitLabel(v){
+    if (v >= 1e8) return (v/1e8).toLocaleString('ko-KR',{maximumFractionDigits:2}) + '억';
+    if (v >= 1e4) return (v/1e4).toLocaleString('ko-KR',{maximumFractionDigits:v < 1e5 ? 2 : 0}) + '만';
+    return v.toLocaleString('ko-KR');
+  }
+  // 점선이 라벨의 글자 상자를 지나면 점선 바로 위나 아래 가운데 막대 끝에 가까운 쪽으로 라벨을 옮긴다
+  function clearLabelY(x0, x1, base, pts, floor){
+    var UP = 12, DOWN = 3, PAD = 4, lo = Infinity, hi = -Infinity;
+    var see = function(v){ lo = Math.min(lo, v); hi = Math.max(hi, v); };
+    pts.forEach(function(p, i){
+      var q = pts[i+1];
+      if (p[0] >= x0 && p[0] <= x1) see(p[1]);
+      if (q) [x0, x1].forEach(function(x){ if (x >= p[0] && x <= q[0]) see(p[1] + (q[1]-p[1]) * (x-p[0]) / (q[0]-p[0])); });
+    });
+    if (hi < base - UP - PAD || lo > base + DOWN + PAD) return base;
+    var up = lo - PAD - DOWN, down = hi + PAD + UP;
+    return down + DOWN <= floor && down - base < base - up ? down : up;
+  }
+  function chart(per, oper, a, disp, names){ // 폭은 컨테이너에서 재므로 좁은 화면에서도 글자 크기가 그대로다
+    var W=Math.max(260, Math.round($('chart').parentNode.clientWidth - (window.innerWidth <= 480 ? 18 : 26))),H=250,L=58,R=8,T=26,B=30, n=per.length;
+    var max = 0; per.concat(oper).forEach(function(r){ if (r.dep > max) max = r.dep; });
+    if (max <= 0) max = 1;
+    var step = Math.max(1, niceStep(max)), top = Math.ceil(max/step)*step, ih = H-T-B, iw = W-L-R, bw = iw/n;
+    var stop = disp ? disp.yearIndex : n, hit = Math.min(stop, n - 1), hitDep = disp && stop < n ? disp.partDep : per[hit].dep;
+    var y = function(v){ return T + ih - v/top*ih; };
+    var s = '';
+    for (var t = 0; t <= top + 1e-6; t += step){
+      s += '<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t).toFixed(1)+'" y2="'+y(t).toFixed(1)+'"/>';
+      s += '<text class="tick" x="'+(L-8)+'" y="'+(y(t)+4).toFixed(1)+'" text-anchor="end">'+(t === 0 ? '0원' : unitLabel(t))+'</text>';
+    }
+    var bar = function(cls, i, v, tip){
+      return '<rect class="'+cls+'" x="'+(L+i*bw+bw*0.2).toFixed(1)+'" y="'+y(v).toFixed(1)+'" width="'+(bw*0.6).toFixed(1)+'" height="'+Math.max(0, y(0)-y(v)).toFixed(1)+'"><title>'+tip+'</title></rect>';
+    };
+    var every = Math.ceil((a.basis ? a.basis === 12 ? 36 : 44 : 38) / bw);
+    per.forEach(function(r,i){
+      if (i < stop) s += bar('bar', i, r.dep, r.label+' '+fmt(r.dep)+'원');
+      else {
+        s += bar('bar-plan', i, r.dep, r.label+' 계획 '+fmt(r.dep)+'원');
+        if (i === stop) s += bar('bar', i, disp.partDep, r.label+' 처분일까지 '+fmt(disp.partDep)+'원');
+      }
+      if (i % every === 0) s += '<text class="tick" x="'+(L+i*bw+bw/2).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle">'+(!a.basis ? r.year+'년차' : a.basis === 12 ? r.label.slice(0,4) : r.label.slice(2,4)+'.'+pad(a.basis))+'</text>';
+    });
+    var pts = oper.map(function(r,i){ return [L+i*bw+bw/2, y(r.dep)]; });
+    s += '<polyline class="other" points="'+pts.map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ')+'"/>';
+    // 값 라벨은 마지막으로 실제 상각한 막대 하나에만
+    var lab = unitLabel(hitDep), half = lab.length * 5, lx = Math.min(W - half, Math.max(L + half, L+hit*bw+bw/2));
+    var ly = clearLabelY(lx - half, lx + half, y(hitDep) - 7, pts, y(0));
+    s += '<text class="val" x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle">'+lab+'</text>';
+    s += '<line class="base" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(0)+'" y2="'+y(0)+'"/>';
+    $('chart').setAttribute('viewBox', '0 0 '+W+' '+H);
+    $('chart').setAttribute('aria-label', '연도별 상각비 막대차트, 단위 원. '+names[0]+' '+per[0].label+' '+fmt(stop === 0 ? hitDep : per[0].dep)+'원, '+per[hit].label+(disp && stop < n ? ' 처분일까지 ' : ' ')+fmt(hitDep)+'원. 점선은 '+names[1]+' 계획');
+    $('chart').innerHTML = s;
+  }
+  function run(){
+    var a = read(), e = validate(a);
+    pressed(-1); $('status').textContent = '';
+    if (e.acq || e.life || e.cost || e.res){ showErrors(e); return clear('표시된 칸을 고치면 바로 다시 계산합니다.'); }
+    var m = a.method, om = m === 'sl' ? 'db' : 'sl';
+    var sched = Calc.schedule(a), per = Calc.periods(a, sched);
+    var oa = Object.assign({}, a, {method:om}), osched = Calc.schedule(oa), oper = Calc.periods(oa, osched);
+    if (e.dd || e.dp) a.disposeDate = oa.disposeDate = null;
+    var disp = Calc.disposal(a, sched, per), odisp = Calc.disposal(oa, osched, oper);
+    if (disp && disp.error){ e.dd = disp.error; disp = null; odisp = null; }
+    showErrors(e);
+    $('err').textContent = e.dd || e.dp ? '처분 칸을 고칠 때까지 처분손익 없이 상각 계획만 보여줍니다.' : '';
+    $('ddHint').textContent = !$('dd').value ? '처분일을 비우면 처분 계산을 건너뜁니다.' : !$('dp').value.trim() ? '처분가액이 비어 있어 0원(폐기)으로 계산합니다.' : '';
+    last = {a:a, sched:sched, per:per, oper:oper, disp:disp};
+    enable(true);
+    var name = {sl:'정액법', db:'정률법'};
+    var first = per[0].label + ' 상각비';
+    $('cond').textContent = [a.name || '자산명 없음', name[m], '취득 ' + fmtDate(a.acquired), '취득가액 ' + fmt(a.cost) + '원', '잔존가치 ' + fmt(a.residual) + '원', '내용연수 ' + a.life + '년',
+      '기간 ' + (a.basis ? a.basis + '월 결산' : '취득일부터 12개월'), '1개월 미만 ' + (a.rule === 'ceil' ? '올림' : '버림')].concat(disp ? ['처분 ' + fmtDate(a.disposeDate)] : []).join(' · ');
+    // hero
+    if (disp){
+      $('heroLab').textContent = '처분손익 · ' + name[m];
+      $('heroVal').textContent = (disp.gain > 0 ? '+' : '') + fmt(disp.gain) + '원';
+      $('heroVal').className = 'big num ' + (disp.gain > 0 ? 'gain' : disp.gain < 0 ? 'loss' : '');
+      $('heroSub').innerHTML = '처분가액 <span class="num">'+fmt(disp.proceeds)+'원</span> − 처분일 장부가액 <span class="num">'+fmt(disp.book)+'원</span> · 보유 <span class="num">'+disp.months+'개월</span> · '+(disp.gain>0?'처분이익':disp.gain<0?'처분손실':'손익 없음');
+    } else {
+      $('heroLab').textContent = first + ' · ' + name[m];
+      $('heroVal').textContent = fmt(per[0].dep) + '원';
+      $('heroVal').className = 'big num';
+      $('heroSub').innerHTML = '내용연수 <span class="num">'+a.life+'년</span> 총 상각대상 <span class="num">'+fmt(a.cost-a.residual)+'원</span>';
+    }
+    if ($('heroVal').textContent.length > 14) $('heroVal').className += ' long';
+    // compare
+    $('cmpH1').textContent = first;
+    var rowsC = [[m, per, disp], [om, oper, odisp]].sort(function(x,y){ return x[0]==='sl'?-1:1; });
+    $('cmpBody').innerHTML = rowsC.map(function(r){
+      return '<tr class="'+(r[0]===m?'on':'')+'"><td>'+name[r[0]]+(r[0]==='db'?' <span class="num" style="color:var(--ink-3);font-weight:400">'+(Calc.rateDB(a.cost,a.residual,a.life)*100).toFixed(1)+'%</span>':'')+'</td><td class="n">'+fmt(r[1][0].dep)+'</td><td class="n">'+(r[2]?fmt(r[2].book):'—')+'</td></tr>';
+    }).join('');
+    var d1 = oper[0].dep - per[0].dep;
+    $('cmpNote').innerHTML = disp && odisp
+      ? name[om]+'이었다면 처분손익은 <span class="num">'+(odisp.gain>0?'+':'')+fmt(odisp.gain)+'원</span>'
+      : d1 === 0 ? '두 방법의 '+first+'가 같음' : per[0].label+' 차이 <span class="num">'+fmt(Math.abs(d1))+'원</span> ('+(d1>0?name[om]:name[m])+'이 더 큼)';
+    $('rateHint').textContent = m === 'db' ? '상각률 ' + (sched.rate*100).toFixed(1) + '% (장부가액에 곱함)' : '연 상각비 = (취득가액 − 잔존가치) ÷ 내용연수';
+    // table
+    var tb = '', dispYear = disp ? disp.yearIndex : -1, cut = disp && dispYear < per.length, end = per[per.length-1];
+    var d1st = a.acquired.getDate() === 1, f = d1st ? ym : ymd;
+    var cells = function(d, acc, book){ return '<td class="n num">'+d+'</td><td class="n num">'+acc+'</td><td class="n num">'+book+'</td></tr>'; };
+    var plan = function(v){ return '<small>계획 '+fmt(v)+'</small>'; };
+    $('thY').textContent = a.basis ? '사업연도' : '연차';
+    per.forEach(function(r,i){
+      var hit = i === dispYear, cls = hit ? 'disp' : (disp && i > dispYear ? 'after' : '');
+      tb += '<tr class="'+cls+'"><td>'+r.label+(hit?'<span class="mark">처분</span>':cls?'<span class="num"> 계획</span>':'')+'</td><td class="num">'+f(r.start)+'~'+(hit ? ymd(a.disposeDate)+'<small>계획 ~'+f(r.end)+'</small>' : f(r.end))+'</td>'
+        + (hit ? cells(fmt(disp.partDep)+plan(r.dep), fmt(disp.acc)+plan(r.acc), fmt(disp.book)+plan(r.book)) : cells(fmt(r.dep), fmt(r.acc), fmt(r.book)));
+    });
+    $('tbody').innerHTML = tb;
+    var tot = per.reduce(function(s,r){ return s + r.dep; }, 0);
+    var real = cut ? per.slice(0, dispYear).reduce(function(s,r){ return s + r.dep; }, 0) + disp.partDep : tot;
+    $('tfoot').innerHTML = (cut ? '<tr><td colspan="2">처분일까지 합계</td>'+cells(fmt(real), fmt(disp.acc), fmt(disp.book)) : '')
+      + '<tr'+(cut?' class="plan"':'')+'><td colspan="2">'+(cut?'내용연수 끝까지 계획':'합계')+'</td>'+cells(fmt(tot), fmt(end.acc), fmt(end.book));
+    $('tblCap').textContent = (a.name ? a.name + ' · ' : '') + name[m] + (cut ? ' · '+per[dispYear].label+'에 '+disp.partMonths+'개월분 월할상각 '+fmt(disp.partDep)+'원' : disp ? ' · 상각을 마친 뒤 처분' : '');
+    $('chartCap').textContent = '막대 '+name[m]+', 점선 '+name[om];
+    $('lgSel').textContent = name[m]; $('lgOther').textContent = name[om]; $('lgPlan').hidden = !cut;
+    draw();
+  }
+  function draw(){
+    if (last) chart(last.per, last.oper, last.a, last.disp, last.a.method === 'sl' ? ['정액법','정률법'] : ['정률법','정액법']);
+  }
+  function csvText(){ return last ? Calc.csv(last.a, last.per, last.disp, fmtDate) : ''; }
+  $('csvDl').addEventListener('click', function(){
+    if (!last) return;
+    var blob = new Blob([csvText()], {type:'text/csv;charset=utf-8'});
+    var url = URL.createObjectURL(blob), el = document.createElement('a');
+    el.href = url; el.download = 'depreciation-' + (last.a.method) + '.csv';
+    document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    $('status').textContent = last.per.length + '개 연도 행을 내려받았습니다.';
+  });
+  $('csvCopy').addEventListener('click', function(){
+    if (!last) return;
+    var t = csvText().replace(/^﻿/,'');
+    var done = function(){ $('status').textContent = '클립보드에 복사했습니다.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){ $('status').textContent = '복사 권한이 없어 실패했습니다.'; });
+    else { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(e){} ta.remove(); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.money'), function(el){
+    el.addEventListener('input', function(){
+      if (!moneyError(el.id) && /\d/.test(el.value)){ // 콤마를 다시 찍어도 커서는 고치던 자리에 둔다
+        var pos = el.selectionStart, right = pos == null ? 0 : el.value.slice(pos).replace(/\D/g,'').length;
+        var v = fmt(parseMoney(el.value)), i = v.length;
+        if (v !== el.value){
+          el.value = v;
+          while (i > 0 && right > 0){ i--; if (/\d/.test(v[i])) right--; }
+          if (pos != null && el.setSelectionRange) el.setSelectionRange(i, i);
+        }
+      }
+      run();
+    });
+  });
+  $('reset').addEventListener('click', function(){ load(SAMPLES[cur]); });
+  $('print').addEventListener('click', function(){ window.print(); });
+  var timer; window.addEventListener('resize', function(){ clearTimeout(timer); timer = setTimeout(draw, 120); });
+  ['basis','mrule'].forEach(function(id){ $(id).addEventListener('change', run); });
+  ['name','acq','life','dd'].forEach(function(id){ $(id).addEventListener('input', run); $(id).addEventListener('change', run); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=m]'), function(el){ el.addEventListener('change', run); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sample]'), function(b){ b.addEventListener('click', function(){ cur = +b.dataset.sample; load(SAMPLES[cur]); }); });
+  load(SAMPLES[0]);
+})();
+</script>
+</body>
+</html>

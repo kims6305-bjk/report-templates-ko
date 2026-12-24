@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>택시 호출 수요와 빈 차 부족 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#ECEDEC;--ink:#16181A;--sub:#4C5155;--line:#C4C7C6;--field:#F8F8F7;--lack:#CDD0CF;
+  --peak:#B07A00;--bad:#A3261B;
+  --h1:#E1E3E2;--h2:#C6C9C8;--h3:#A5A9A9;--h4:#80868A;--h5:#5A6165;--h6:#16181A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1200px;margin:0 auto;padding:24px 24px 48px}
+h1,h2,p,dl,dd,ol{margin:0;padding:0}
+h1{font-size:16px;font-weight:700}
+h2{font-size:18px;font-weight:700;line-height:1.35}
+.n{white-space:nowrap}
+.sub{color:var(--sub);font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;padding-bottom:12px;border-bottom:3px solid var(--ink)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--peak);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--ink);width:max-content;max-width:100%}
+.seg button{min-height:40px;padding:0 16px;border:0;border-right:1px solid var(--line);background:var(--field);cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.plain{min-height:40px;padding:0 12px;border:1px solid var(--ink);background:transparent;cursor:pointer;white-space:nowrap}
+.daybar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:16px 0 24px}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+.hero>*,.low>*{min-width:0}
+.big{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px}
+#peakHour{font-size:136px;line-height:.95;font-weight:800;letter-spacing:-.05em;white-space:nowrap;border-bottom:10px solid var(--peak);padding-bottom:8px}
+.pk{font-size:32px;font-weight:700;line-height:1.2;white-space:nowrap}
+.pk small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+#verdict{margin-top:16px;font-size:17px;max-width:36em}
+.kpi div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:8px 0;border-top:1px solid var(--line)}
+.kpi div:last-child{border-bottom:1px solid var(--line)}
+.kpi dt{color:var(--sub)}
+.kpi dd{text-align:right;font-weight:700;white-space:nowrap}
+.kpi dd.sub{grid-column:1/-1;font-weight:400}
+section{margin-top:40px;border-top:1px solid var(--ink);padding-top:12px}
+.sh{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--sub)}
+.key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.key svg{display:block}
+#read{min-height:22px;font-size:14px}
+#curve{width:100%;min-width:0;touch-action:pan-y}
+#curve svg{display:block}
+text{font-size:12px;fill:var(--sub)}
+.tl{font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.grid{stroke:var(--line);stroke-width:1}
+.call{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.supply{fill:none;stroke:var(--h5);stroke-width:2;stroke-dasharray:3 4}
+.pkline{fill:none;stroke:var(--peak);stroke-width:5;stroke-linejoin:round}
+.pkv{stroke:var(--peak);stroke-width:2}
+.lack{fill:var(--lack)}
+.night{fill:var(--ink)}
+.cur{stroke:var(--ink);stroke-width:1}
+details{margin-top:12px}
+summary{min-height:40px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;width:max-content}
+.box{position:relative;overflow-x:auto;max-width:100%}
+table{border-collapse:collapse}
+#hours{width:100%;font-size:14px}
+#hours th,#hours td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+#hours th:first-child{text-align:left}
+#hours thead th{border-bottom:2px solid var(--ink);font-weight:500;color:var(--sub)}
+#hours tr.pkrow th{border-left:4px solid var(--peak)}
+#hours tfoot th,#hours tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+#heat{width:100%;min-width:840px;table-layout:fixed;border-spacing:0}
+#heat thead th{font-size:12px;font-weight:400;color:var(--sub);text-align:left;padding:0 0 4px;white-space:nowrap;overflow:visible}
+#heat .dh{width:52px;position:sticky;left:0;background:var(--bg);padding:0;z-index:1}
+#heat .sum{width:76px;text-align:right;font-weight:400;font-size:14px;white-space:nowrap}
+#heat thead .sum{font-size:12px}
+#heat td.c{height:40px;padding:0;border:1px solid var(--bg);position:relative;cursor:pointer}
+#heat td.top i{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--peak)}
+#heat .dh button{width:100%;min-height:40px;border:0;background:transparent;text-align:left;padding:0 8px;cursor:pointer;color:var(--sub)}
+#heat tr.on .dh button{background:var(--ink);color:var(--bg);font-weight:700}
+#heat tr.on .sum{font-weight:700}
+.l1{background:var(--h1)}.l2{background:var(--h2)}.l3{background:var(--h3)}.l4{background:var(--h4)}.l5{background:var(--h5)}.l6{background:var(--h6)}
+.sw{display:inline-block;width:18px;height:14px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.low{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:40px 64px}
+#regions{list-style:none}
+#regions li{display:grid;grid-template-columns:24px 116px minmax(0,1fr) 108px;gap:0 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+#regions .rk{color:var(--sub);text-align:right}
+#regions .nm{font-weight:700;white-space:nowrap}
+#regions .gp{text-align:right;font-weight:700;white-space:nowrap}
+#regions .gp.sp{font-weight:400;color:var(--sub)}
+#regions .de{grid-column:3/5;font-size:13px;color:var(--sub)}
+.track{position:relative;height:16px}
+.track b{position:absolute;top:0;bottom:0;background:var(--ink)}
+.track b.sp{background:var(--h3)}
+.track i{position:absolute;top:-6px;bottom:-6px;width:1px;background:var(--ink)}
+.fld{margin-bottom:16px}
+.fld label{display:block;font-weight:700;margin-bottom:4px}
+.fld input,.fld select{min-height:40px;border:1px solid var(--ink);background:var(--field);padding:0 8px;border-radius:0;max-width:100%}
+.fld input{width:96px;text-align:right}
+.fld input[aria-invalid=true]{border:2px solid var(--bad)}
+.err{color:var(--bad);font-size:13px;min-height:20px;display:block}
+.foot{margin-top:40px;border-top:3px solid var(--ink);padding-top:12px;display:grid;gap:4px}
+@media (max-width:860px){.hero,.low{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  main{padding:16px 16px 40px}
+  .seg{width:100%}
+  .days button{flex:1 1 0;padding:0}
+  .sorts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sorts button{border-bottom:1px solid var(--line)}
+  #peakHour{font-size:96px;border-bottom-width:8px}
+  .pk{font-size:26px}
+  section{margin-top:32px}
+  #regions li{grid-template-columns:20px minmax(0,1fr) auto;gap:4px 8px}
+  #regions .track{grid-column:2/4;grid-row:2}
+  #regions .de{grid-column:2/4}
+  #hours th,#hours td{padding:6px 8px}
+}
+[hidden]{display:none!important}
+.vd,.derr{margin:0 0 16px;padding:10px 14px;font-size:15px;line-height:1.5;background:#16181A;color:#ECEDEC}
+.vd b{font-size:18px;margin-right:8px;white-space:nowrap}
+.derr{background:#fff;color:#a01212;border:2px solid #a01212}
+</style>
+</head>
+<body>
+<main>
+<p class="vd" id="vd" role="note"><b>가상 데이터</b> 도시·지역과 모든 숫자는 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="derr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+<header class="top">
+  <h1>택시 호출 수요 운행일지</h1>
+  <p class="sub"><span id="srcline"></span> · 하루는 <span class="n">06시</span>부터 다음 날 <span class="n">05시</span>까지</p>
+</header>
+
+<div class="daybar">
+  <div class="seg days" id="days" role="group" aria-label="요일 선택"></div>
+  <button type="button" class="plain" id="reset">처음 화면으로</button>
+</div>
+
+<div class="hero">
+  <div>
+    <div class="big">
+      <div id="peakHour"></div>
+      <div class="pk"><small id="peakCap"></small><span id="peakCalls"></span></div>
+    </div>
+    <p id="verdict" aria-live="polite"></p>
+    <p class="err" id="stale" role="status" hidden></p>
+  </div>
+  <dl class="kpi" id="kpi"></dl>
+</div>
+
+<section aria-labelledby="t1">
+  <div class="sh">
+    <h2 id="t1"></h2>
+    <div class="key">
+      <span><svg width="24" height="8" aria-hidden="true"><path class="call" d="M0 4H24"/></svg>호출</span>
+      <span><svg width="24" height="8" aria-hidden="true"><path class="supply" d="M0 4H24"/></svg>빈 차 응대 가능</span>
+      <span><svg width="24" height="8" aria-hidden="true"><path class="pkline" d="M0 4H24"/></svg>피크 구간</span>
+      <span><i class="sw" style="background:var(--lack)"></i>모자란 호출</span>
+    </div>
+  </div>
+  <p id="read" class="sub"></p>
+  <div id="curve"></div>
+  <details>
+    <summary>시간별 숫자 표</summary>
+    <div class="box" tabindex="0" role="region" aria-label="시간별 숫자 표, 가로로 밀어서 보기">
+      <table id="hours"></table>
+    </div>
+  </details>
+</section>
+
+<section aria-labelledby="t2">
+  <div class="sh">
+    <h2 id="t2"></h2>
+    <div class="key" id="heatKey"></div>
+  </div>
+  <p id="heatRead" class="sub"></p>
+  <div class="box" tabindex="0" role="region" aria-label="요일·시간 히트맵, 가로로 밀어서 보기">
+    <table id="heat"></table>
+  </div>
+</section>
+
+<section class="low">
+  <div>
+    <div class="sh"><h2 id="t3"></h2></div>
+    <div class="seg sorts" id="sorts" role="group" aria-label="지역 정렬"></div>
+    <ol id="regions" aria-labelledby="t3"></ol>
+    <p class="sub" id="regNote" style="margin-top:8px"></p>
+  </div>
+  <div>
+    <div class="fld">
+      <label for="basis">지역 비교 시간</label>
+      <select id="basis"></select>
+    </div>
+    <div class="fld">
+      <label for="rate">빈 차 1대가 한 시간에 받는 호출</label>
+      <input id="rate" type="text" inputmode="decimal" autocomplete="off" aria-describedby="rateErr"> 건
+      <span class="err" id="rateErr" role="status"></span>
+    </div>
+    <div class="fld">
+      <label for="thr">피크 기준 (주간 최다 호출 대비)</label>
+      <input id="thr" type="text" inputmode="numeric" autocomplete="off" aria-describedby="thrErr"> % 이상
+      <span class="err" id="thrErr" role="status"></span>
+    </div>
+    <p class="sub">응대 가능 = 빈 차 대수 × 위 건수. 승차율 = 손님 태운 차 ÷ 운행 차.</p>
+  </div>
+</section>
+
+<footer class="foot sub">
+  <p>실데이터를 넣을 때 참고할 기관: 국토교통부, 한국교통안전공단. 시간대·지역별 호출은 공표 통계가 아니라 호출 운영 기록에서 뽑아야 한다.</p>
+  <p>입력한 값은 저장하거나 전송하지 않는다.</p>
+</footer>
+</div></main>
+<script>
+/* 이 부분만 바꾸면 표·그래프·요약·문구가 모두 따라온다. 시각은 06시부터 다음 날 05시까지 24칸.
+   virtual: 실데이터를 넣으면 false   days: 요일(짧은 이름)   regions: 지역 이름
+   calls[지역][요일][시각] 호출(건/시간)   vacant[지역][요일][시각] 빈 차(대, 시간 평균)
+   active[요일][시각] 도시 전체 운행 차(대, 시간 평균). 도시 전체 호출·빈 차는 지역을 더해 만든다 */
+const DATA = {
+ virtual:true, source:'가상 도시의 가상 데이터',
+ days:['월','화','수','목','금','토','일'],
+ regions:['도심 업무지구','역앞 유흥가','대학가','중앙역','공항','강변 신도시','서부 주택가','남부 산단'],
+ calls:[[[77,214,284,243,122,122,133,124,123,122,138,209,257,252,213,142,151,162,129,84,55,38,29,41],[76,217,286,253,123,120,138,128,119,127,144,211,266,262,211,141,157,163,140,86,55,38,30,42],[76,219,286,244,123,121,134,131,125,130,141,219,265,257,222,149,169,181,138,89,57,40,29,43],[73,207,283,252,124,123,138,132,131,138,151,227,264,280,249,192,224,217,179,117,74,46,31,42],[71,210,266,240,130,133,153,149,142,154,176,265,313,326,306,244,306,327,299,218,141,84,48,45],[48,49,63,76,111,130,155,153,155,168,179,263,281,294,293,226,265,291,294,245,157,92,53,41],[45,44,53,69,108,126,144,151,164,170,171,237,231,203,189,121,113,92,67,46,31,22,19,30]],[[36,43,57,47,58,57,63,59,55,57,65,142,167,170,136,260,279,303,238,157,99,71,14,20],[37,45,59,49,60,58,62,62,56,58,65,141,170,173,140,261,280,304,251,156,102,69,14,19],[35,44,56,48,57,59,63,60,58,60,67,144,181,174,146,281,309,331,260,165,110,72,14,20],[35,43,56,48,58,59,65,63,60,61,69,151,179,184,163,344,412,398,324,215,137,85,15,19],[34,40,54,49,63,62,70,67,67,71,83,173,207,227,202,450,548,611,529,391,264,155,22,21],[23,23,28,36,54,60,70,72,72,76,84,175,187,195,198,430,470,532,544,440,289,171,25,20],[20,20,24,32,49,57,69,70,75,79,84,160,157,140,123,230,204,169,125,83,55,42,9,14]],[[45,55,74,62,73,70,80,76,71,74,84,104,127,127,107,141,146,169,131,85,53,37,18,25],[47,56,73,64,77,72,83,76,73,74,86,104,130,130,108,139,153,164,138,87,57,39,18,25],[46,57,74,64,76,76,84,78,72,77,86,106,129,134,109,151,174,172,143,88,59,39,17,24],[46,55,70,63,77,74,85,79,78,83,91,114,134,140,122,195,229,216,174,123,75,47,18,25],[44,52,67,63,77,79,89,90,86,94,105,128,160,171,159,252,309,335,299,222,137,84,29,28],[28,29,37,47,68,76,90,95,96,102,108,131,142,147,152,230,264,286,293,242,160,94,31,25],[25,26,32,41,63,74,89,93,93,103,105,124,115,104,91,126,116,91,67,44,32,22,12,19]],[[66,109,144,125,106,101,116,113,105,108,118,109,140,137,111,103,112,118,95,63,40,27,26,36],[64,110,152,125,106,106,119,112,102,110,126,116,140,143,119,102,108,119,96,63,41,28,26,37],[63,109,143,128,107,108,117,115,109,108,127,112,144,140,117,109,119,131,101,64,41,28,26,35],[66,109,141,125,113,109,123,118,114,119,135,124,150,152,134,139,161,159,129,88,54,33,27,37],[64,107,140,129,110,117,132,129,124,135,155,145,170,180,169,180,219,236,212,158,100,58,41,39],[56,74,93,114,131,151,167,178,174,183,201,177,201,213,218,219,243,282,286,223,153,89,59,47],[51,61,77,100,118,138,166,172,181,189,203,174,167,147,135,114,109,89,62,43,29,22,21,34]],[[82,101,133,62,74,72,81,76,70,73,83,77,94,92,77,48,50,56,45,28,18,13,32,44],[81,100,133,65,75,74,84,76,73,75,83,78,98,96,79,48,51,56,44,29,19,12,31,46],[80,100,131,62,76,72,83,77,75,77,87,79,101,96,85,52,55,60,46,31,19,13,32,43],[79,99,130,64,78,75,86,79,78,81,92,85,105,104,95,65,73,73,58,40,25,15,33,44],[76,95,126,64,79,80,90,91,87,92,106,99,117,124,117,81,102,107,99,72,47,27,52,47],[51,51,66,46,69,79,88,94,94,98,103,95,105,108,115,75,90,100,100,78,52,31,58,44],[46,46,58,43,65,75,89,93,96,99,107,90,87,77,68,40,38,30,23,15,10,8,20,33]],[[65,154,204,170,105,104,115,113,106,106,119,113,143,133,114,102,107,119,98,62,39,27,25,36],[67,159,206,181,108,109,118,111,108,111,120,115,140,141,116,103,111,121,97,62,41,28,26,37],[66,150,200,171,105,105,118,110,107,112,124,112,140,140,118,113,119,127,99,67,41,28,25,36],[63,156,196,174,110,109,123,117,111,118,130,119,150,150,138,135,166,153,127,84,52,32,27,37],[64,143,192,174,116,115,136,124,126,135,158,138,172,179,167,176,219,236,206,155,103,59,42,38],[50,90,118,145,125,139,156,168,172,176,193,169,186,193,205,208,235,259,262,208,142,82,57,45],[48,78,96,130,117,136,155,168,173,183,188,163,152,136,126,108,100,83,60,39,27,20,21,32]],[[82,154,208,178,132,128,144,138,127,129,151,139,170,164,143,99,107,122,98,61,39,27,31,44],[82,161,211,180,136,128,145,138,133,132,154,141,180,168,138,101,111,119,101,65,40,28,32,45],[80,155,207,173,133,134,145,136,135,134,157,144,179,178,149,110,125,126,100,65,43,29,31,44],[80,148,202,178,135,135,150,142,137,141,159,148,182,189,163,141,160,159,126,85,53,33,33,46],[77,145,196,177,137,141,162,153,154,159,193,178,204,218,212,177,212,236,208,154,103,58,51,47],[53,84,102,133,120,142,165,171,165,180,192,166,186,200,204,168,195,205,221,172,117,68,56,45],[47,72,88,116,114,129,153,163,174,182,191,165,157,139,124,91,82,68,48,33,23,16,20,32]],[[72,85,65,56,68,65,70,66,65,65,76,122,152,84,71,30,33,36,29,19,12,9,16,23],[69,88,65,58,66,63,74,67,65,68,74,124,151,83,69,31,33,38,30,20,13,9,16,22],[70,88,63,55,65,66,76,68,64,67,75,125,158,89,73,34,37,39,32,20,13,9,16,22],[70,86,62,55,67,66,77,72,69,73,80,130,157,91,81,43,49,50,38,26,16,10,17,23],[68,82,61,55,69,71,82,78,78,83,94,153,182,110,106,55,68,74,63,49,31,18,26,24],[25,27,33,40,61,71,81,82,84,89,93,87,92,102,98,50,59,65,67,54,36,21,28,23],[23,23,29,38,57,65,78,81,83,89,95,82,76,70,63,27,25,21,15,10,7,5,10,16]]],
+ vacant:[[[88,114,121,124,95,97,95,98,99,100,99,113,103,110,121,105,104,101,93,91,85,60,59,61],[85,115,120,118,96,95,101,96,98,98,100,112,102,112,123,103,108,102,94,94,85,59,59,64],[85,118,113,124,100,94,101,102,98,95,103,106,102,106,119,106,103,101,98,92,87,62,59,61],[91,115,115,123,97,96,101,102,100,100,98,109,102,106,123,101,92,99,95,94,90,64,59,60],[84,119,116,117,100,102,95,98,100,100,96,101,94,100,109,86,83,81,73,87,95,75,64,61],[84,79,84,88,94,94,100,97,97,96,93,104,103,102,105,87,76,78,71,72,93,73,66,62],[81,77,78,81,93,92,95,98,99,100,96,110,106,104,115,105,104,103,88,80,78,53,51,59]],[[58,53,57,56,63,63,63,60,60,60,60,73,77,78,87,120,120,117,107,107,95,69,38,37],[57,55,55,57,63,63,63,59,60,59,61,77,75,74,88,121,125,120,109,102,98,69,37,39],[56,56,55,56,62,62,60,62,59,61,60,78,72,77,86,124,122,118,113,106,99,69,36,38],[54,55,56,54,63,63,59,62,59,61,63,78,76,77,83,119,115,115,114,109,98,72,37,38],[57,53,57,58,60,64,61,62,62,64,60,74,70,71,79,97,94,96,88,104,112,84,39,40],[52,52,52,55,62,59,62,60,60,63,61,77,71,70,76,94,92,91,80,82,110,87,40,40],[53,49,51,56,59,58,59,61,61,60,60,75,78,76,84,118,113,111,98,92,90,61,35,36]],[[48,48,45,47,53,56,56,53,57,54,55,58,56,56,62,74,75,77,66,63,60,44,33,35],[48,45,45,49,55,56,54,54,56,55,54,58,54,59,65,73,75,74,66,67,62,44,32,34],[48,47,45,46,53,55,54,55,56,53,57,56,53,57,61,74,77,72,71,67,58,43,32,34],[48,46,45,48,56,55,56,53,56,53,55,54,54,57,60,75,68,67,66,67,63,45,33,35],[49,45,47,46,55,53,55,57,56,56,54,53,49,53,57,61,59,57,52,66,69,52,36,36],[46,43,44,49,52,54,54,53,54,56,55,55,52,52,56,58,56,56,53,51,68,52,37,34],[46,41,46,46,52,52,55,55,53,52,52,55,57,55,62,75,73,71,60,55,53,38,29,31]],[[86,91,88,89,91,95,93,90,89,94,95,87,81,86,95,93,92,95,85,83,78,54,55,58],[83,85,85,92,95,91,95,92,89,89,93,84,86,85,96,97,97,90,85,79,77,56,57,61],[84,85,89,88,90,93,94,94,90,92,94,85,82,83,99,92,93,96,89,84,73,55,52,60],[82,87,91,92,94,90,92,91,90,94,91,83,82,83,91,88,84,88,86,81,78,56,54,60],[83,85,92,92,89,92,90,94,93,96,92,81,79,80,88,77,72,73,64,82,82,67,60,58],[82,92,97,102,98,97,100,102,98,100,102,91,89,89,95,83,77,79,69,72,92,76,70,65],[84,90,89,97,98,99,103,98,104,100,103,94,92,94,107,97,97,98,85,82,77,54,54,62]],[[90,87,86,73,80,83,81,83,79,83,79,79,75,80,85,78,81,75,72,68,60,45,61,65],[92,86,84,77,84,82,83,81,81,82,85,75,78,75,85,77,78,77,74,66,63,47,60,62],[86,86,88,76,83,84,79,82,83,82,81,77,73,78,84,80,75,79,72,66,62,44,61,63],[87,86,83,75,79,81,80,85,81,82,81,80,73,79,88,77,72,71,68,73,68,46,61,62],[92,85,83,77,81,85,84,83,81,83,82,73,68,71,79,62,58,58,56,66,73,52,63,63],[81,83,83,72,82,82,84,80,81,80,78,76,71,74,75,63,58,60,57,57,71,57,66,65],[81,75,80,72,79,77,80,82,79,83,82,77,78,78,83,79,79,75,66,62,56,40,56,58]],[[70,83,84,90,76,78,80,77,74,75,75,69,67,68,76,79,74,74,70,66,59,45,45,48],[70,85,82,88,74,75,76,75,79,79,79,70,69,72,81,75,74,78,67,68,61,44,46,49],[67,84,82,86,79,75,75,80,76,79,78,68,66,73,78,74,74,78,71,69,64,46,45,49],[67,81,86,87,78,78,81,80,79,78,79,72,68,71,77,76,71,69,68,71,64,48,46,50],[66,80,84,88,80,78,80,75,80,79,78,66,63,62,74,65,59,57,55,67,70,53,51,48],[68,88,86,91,82,82,86,83,85,85,80,71,71,71,75,66,63,60,56,58,75,61,53,52],[67,83,89,95,83,83,85,80,85,85,85,74,77,77,82,78,81,78,68,65,61,43,44,48]],[[96,103,102,103,103,104,108,100,100,100,101,98,96,97,110,100,96,98,86,85,81,54,59,67],[94,101,102,105,107,108,102,105,102,105,108,99,92,98,111,97,99,97,92,84,78,56,63,68],[92,102,103,105,103,107,105,101,107,106,109,97,91,99,107,99,99,93,89,83,82,55,59,64],[96,105,106,110,106,100,102,102,102,104,109,98,94,96,104,94,88,88,90,87,82,57,61,66],[93,104,103,111,104,109,108,108,105,108,103,90,88,89,102,78,73,78,67,81,92,66,70,65],[84,95,104,105,104,99,103,101,104,106,102,94,94,89,94,82,76,72,68,69,88,69,70,65],[85,93,97,108,101,103,105,104,103,101,100,96,94,95,106,98,99,93,81,75,73,50,57,60]],[[62,59,49,51,56,54,58,54,54,54,57,64,63,51,56,47,48,49,42,41,39,27,32,34],[65,58,48,50,55,54,57,54,55,55,57,63,62,52,57,48,49,49,42,42,40,26,33,37],[65,58,50,51,54,55,55,57,57,54,57,62,60,52,57,48,46,48,44,43,37,27,33,35],[63,60,48,50,58,54,56,56,56,55,59,62,64,52,57,45,43,43,41,43,39,29,35,37],[64,57,49,50,57,56,57,56,56,59,59,60,57,46,54,39,36,36,33,41,44,33,36,36],[48,46,46,48,54,55,55,54,55,53,57,52,50,47,53,41,35,36,35,34,42,35,37,35],[46,43,47,48,56,54,56,57,53,56,54,49,49,53,55,46,49,46,40,36,35,25,29,34]]],
+ active:[[1346,1757,2008,1780,1574,1551,1643,1597,1551,1574,1665,1848,2099,2008,1982,1937,2005,2097,1711,1391,1186,811,754,834],[1356,1776,2032,1799,1589,1566,1659,1612,1566,1589,1682,1869,2125,2032,2002,1956,2025,2119,1729,1403,1193,816,758,840],[1346,1757,1997,1791,1585,1574,1665,1620,1574,1597,1700,1882,2134,2054,2040,2028,2131,2188,1757,1425,1208,823,754,834],[1346,1745,1974,1791,1597,1585,1688,1643,1608,1643,1757,1928,2168,2134,2177,2279,2497,2462,2008,1620,1311,868,766,834],[1323,1711,1940,1791,1620,1631,1757,1722,1700,1757,1905,2122,2350,2350,2474,2530,2530,2530,2350,2271,1757,1108,880,857],[1163,1254,1368,1471,1574,1677,1814,1848,1860,1905,1985,2099,2237,2305,2508,2530,2530,2530,2350,2350,1951,1223,937,857],[1128,1197,1288,1403,1528,1643,1780,1837,1871,1928,1985,2031,1974,1871,1937,1868,1800,1663,1300,1140,1037,720,697,777]]
+};
+/* DATA 끝 */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* 받침에 맞는 조사 */
+const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
+const need=(ok,msg)=>{if(!ok)throw new Error(msg)};
+const nums=(a,n,where)=>need(Array.isArray(a)&&a.length===n&&a.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0),where+': 0 이상의 숫자 '+n+'개가 필요합니다');
+const uniq=(a,where)=>need(Array.isArray(a)&&a.length>0&&new Set(a).size===a.length,where+': 비어 있거나 겹치는 이름이 있습니다');
+/* DATA가 틀리면 이유를 보여 주고 결과를 내지 않는다 */
+function boot(check,run){
+  const g=i=>document.getElementById(i);
+  g('vd').hidden=DATA.virtual===false;
+  try{check()}catch(e){g('dataErr').textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+e.message;g('dataErr').hidden=false;g('app').hidden=true;return}
+  run();
+}
+
+const RAW=DATA,DAYS=DATA.days,REG=DATA.regions;
+const HRS=Array.from({length:24},(_,i)=>(i+6)%24);
+const SORTS=[['gap','부족 많은 순'],['call','호출 많은 순'],['fill','충족률 낮은 순'],['name','가나다순']];
+const DEF={day:Math.min(4,DAYS.length-1),sort:'gap',basis:'peak',rate:2,thr:75};
+const S={...DEF};
+const $=id=>document.getElementById(id);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const calls=DAYS.map((_,d)=>HRS.map((_,i)=>sum(RAW.calls.map(r=>r[d]?.[i]))));
+const vacant=DAYS.map((_,d)=>HRS.map((_,i)=>sum(RAW.vacant.map(r=>r[d]?.[i]))));
+const dayCalls=calls.map(sum);
+const weekMax=Math.max(...calls.flat());
+const fmt=n=>{const r=Math.round(n);return (r<0?'−':'')+Math.abs(r).toLocaleString('en-US')};
+const f1=n=>(Math.round(n*10)/10).toFixed(1);
+const hr=i=>HRS[i]+'시';
+const hrL=i=>(i>=18?'다음 날 ':'')+hr(i);
+const nb=s=>`<span class="n">${s}</span>`;
+const supply=(d,i)=>vacant[d][i]*S.rate;
+const peakOf=d=>calls[d].indexOf(Math.max(...calls[d]));
+const isPeak=(d,i)=>calls[d][i]>=weekMax*S.thr/100;
+function runs(d){const o=[];for(let i=0;i<24;i++)if(isPeak(d,i)){const l=o[o.length-1];if(l&&l[1]===i-1)l[1]=i;else o.push([i,i])}return o}
+const runText=r=>r[0]===r[1]?hr(r[0]):`${HRS[r[0]]}~${hr(r[1])}`;
+
+function nice(max,n){const raw=max/n,p=Math.pow(10,Math.floor(Math.log10(raw)));return [1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw-1e-9)}
+function vsPct(v,avg){if(!avg)return "비교 불가";const p=(v/avg-1)*100;return Math.abs(p)<.5?'±0%':`${p>0?'▲':'▼'} ${Math.round(Math.abs(p))}%`}
+
+function drawHero(){
+  const d=S.day,p=peakOf(d),c=calls[d][p],s=Math.round(supply(d,p)),g=c-s;
+  $('peakHour').textContent=hr(p);
+  $('peakCap').textContent=`${DAYS[d]}요일${p>=18?' 밤을 넘긴 다음 날':''} 최다 호출 시각`;
+  $('peakCalls').textContent=`호출 ${fmt(c)}건`;
+  $('verdict').innerHTML=g>0
+    ?`빈 차가 받을 수 있는 호출은 ${nb(fmt(s)+'건')}뿐이라 ${nb(`${fmt(g)}건(${Math.round(g/c*100)}%)`)}은 바로 받을 차가 없다.`
+    :g<0?`빈 차가 받을 수 있는 호출은 ${nb(fmt(s)+'건')}으로 ${nb(fmt(-g)+'건')} 남는다.`
+    :`빈 차가 받을 수 있는 호출도 ${nb(fmt(s)+'건')}으로 딱 맞는다.`;
+  const act=sum(RAW.active[d])/24,actW=sum(RAW.active.flat())/(24*DAYS.length);
+  const occ=(a,v)=>a?(1-v/a)*100:0;
+  const o=occ(sum(RAW.active[d]),sum(vacant[d])),oW=occ(sum(RAW.active.flat()),sum(vacant.flat())),od=Math.round((o-oW)*10)/10;
+  const op=occ(RAW.active[d][p],vacant[d][p]);
+  const rs=runs(d),cnt=sum(rs.map(r=>r[1]-r[0]+1));
+  const row=(k,v,m)=>`<div><dt>${k}</dt><dd>${v}</dd><dd class="sub">${m}</dd></div>`;
+  $('kpi').innerHTML=
+    row('하루 호출',fmt(dayCalls[d])+'건',``+DAYS.length+`일 평균 ${fmt(sum(dayCalls)/DAYS.length)}건 대비 ${vsPct(dayCalls[d],sum(dayCalls)/DAYS.length)}`)+
+    row('운행 대수, 시간당 평균',fmt(act)+'대',``+DAYS.length+`일 평균 ${fmt(actW)}대 대비 ${vsPct(act,actW)}`)+
+    row('승차율',f1(o)+'%',``+DAYS.length+`일 평균 ${f1(oW)}% 대비 ${od===0?'±0.0':(od>0?'▲ ':'▼ ')+f1(Math.abs(od))}%p · ${hr(p)}엔 ${f1(op)}%`)+
+    row('피크 구간',cnt?cnt+'시간':'없음',cnt?rs.map(runText).join(', '):`${fmt(Math.ceil(weekMax*S.thr/100))}건을 넘긴 시간이 없다`);
+}
+
+let geo=null;
+function drawCurve(){
+  const box=$('curve'),W=Math.max(260,Math.floor(box.clientWidth||320)),nar=W<560,H=nar?260:340;
+  const d=S.day,C=calls[d],U=C.map((_,i)=>supply(d,i)),p=peakOf(d);
+  const L=nar?40:48,R=nar?74:96,T=28,B=44,pw=W-L-R,ph=H-T-B;
+  const top=Math.max(weekMax,...vacant.flat().map(v=>v*S.rate)),st=nice(top,nar?4:5),mx=Math.ceil(top/st-1e-9)*st;
+  const X=i=>+(L+pw*i/23).toFixed(1),Y=v=>+(T+ph*(1-v/mx)).toFixed(1);
+  const line=a=>a.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');
+  let g='';
+  for(let v=0;v<=mx+1e-9;v+=st)g+=`<line class="grid" x1="${L}" x2="${L+pw}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ty" x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  g+=`<text x="0" y="12">건/시간</text>`;
+  for(let i=0;i<24;i+=nar?6:3)g+=`<text class="tx" x="${X(i)}" y="${H-B+30}" text-anchor="middle">${hr(i)}</text>`;
+  g+=`<rect class="night" x="${X(16)}" y="${H-B+4}" width="${(X(22)-X(16)).toFixed(1)}" height="6"/><text x="${((X(16)+X(22))/2).toFixed(1)}" y="${H-1}" text-anchor="middle">밤 22~4시</text>`;
+  /* 호출이 응대 가능을 넘는 조각만 칠한다 */
+  let area='';
+  for(let i=0;i<23;i++){
+    const a=C[i]-U[i],b=C[i+1]-U[i+1];if(a<=0&&b<=0)continue;
+    let x0=X(i),x1=X(i+1),c0=C[i],u0=U[i],c1=C[i+1],u1=U[i+1];
+    if(a<0||b<0){const t=a/(a-b),x=+(x0+(x1-x0)*t).toFixed(1),v=c0+(c1-c0)*t;if(a<0){x0=x;c0=u0=v}else{x1=x;c1=u1=v}}
+    area+=`M${x0} ${Y(c0)}L${x1} ${Y(c1)}L${x1} ${Y(u1)}L${x0} ${Y(u0)}Z`;
+  }
+  if(area)g+=`<path class="lack" d="${area}"/>`;
+  g+=`<line class="pkv" x1="${X(p)}" x2="${X(p)}" y1="${Y(C[p])}" y2="${T+ph}"/>`;
+  g+=`<path class="supply" d="${line(U)}"/><path class="call" d="${line(C)}"/>`;
+  runs(d).forEach(r=>{if(r[1]>r[0]){let s='';for(let i=r[0];i<=r[1];i++)s+=(s?'L':'M')+X(i)+' '+Y(C[i]);g+=`<path class="pkline" d="${s}"/>`}
+    else g+=`<path class="pkline" d="M${X(r[0])-3} ${Y(C[r[0]])}h6"/>`});
+  g+=`<text class="tl" id="pkLabel" x="${X(p)}" y="${Math.max(14,Y(C[p])-10)}" text-anchor="${X(p)>L+pw-60?'end':X(p)<L+60?'start':'middle'}">${hr(p)} ${fmt(C[p])}건</text>`;
+  let y1=Y(C[23])+4,y2=Y(U[23])+4;
+  if(Math.abs(y1-y2)<17){const up=y1<=y2,m=(y1+y2)/2;y1=m+(up?-8.5:8.5);y2=m+(up?8.5:-8.5)}
+  const lo=T+ph+2,ov=Math.max(y1,y2)-lo;if(ov>0){y1-=ov;y2-=ov}
+  g+=`<text class="tl" id="endCall" x="${X(23)+6}" y="${y1.toFixed(1)}">호출 ${fmt(C[23])}</text><text class="tl" id="endSup" x="${X(23)+6}" y="${y2.toFixed(1)}">가능 ${fmt(U[23])}</text>`;
+  g+=`<line class="cur" id="cur" x1="0" x2="0" y1="${T}" y2="${T+ph}" visibility="hidden"/>`;
+  box.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${esc(DAYS[d])}요일 시간대별 호출 곡선. ${hrL(p)}에 ${fmt(C[p])}건으로 가장 많고, 마지막 다음 날 5시는 호출 ${fmt(C[23])}건, 응대 가능 ${fmt(U[23])}건.">${g}</svg>`;
+  geo={X,L,pw};
+  const short=C.filter((v,i)=>v-Math.round(U[i])>0).length;
+  $('t1').textContent=`${DAYS[d]}요일, 호출이 빈 차를 앞지르는 시간은 ${short?short+'시간':'없다'}`;
+  readHour(null);
+}
+function readHour(i){
+  const c=$('cur'),d=S.day;
+  if(i==null){if(c)c.setAttribute('visibility','hidden');$('read').textContent='곡선 위를 가리키면 그 시각의 숫자가 나온다.';return}
+  if(c){c.setAttribute('x1',geo.X(i));c.setAttribute('x2',geo.X(i));c.setAttribute('visibility','visible')}
+  $('read').innerHTML=[hrL(i),`호출 ${fmt(calls[d][i])}건`,`응대 가능 ${fmt(supply(d,i))}건`,`운행 ${fmt(RAW.active[d][i])}대`,gapText(calls[d][i]-Math.round(supply(d,i)))].map(nb).join(' · ');
+}
+const gapText=g=>g>0?`부족 ${fmt(g)}건`:g<0?`여유 ${fmt(-g)}건`:'0건';
+
+function drawHours(){
+  const d=S.day,p=peakOf(d);
+  const tr=(h,c,v,a,cl)=>{const s=Math.round(v*S.rate);return `<tr${cl?' class="pkrow"':''}><th scope="row">${h}</th><td>${fmt(c)}</td><td>${fmt(s)}</td><td>${gapText(c-s)}</td><td>${fmt(a)}</td><td>${a?f1((1-v/a)*100):'—'}</td></tr>`};
+  $('hours').innerHTML=`<thead><tr><th scope="col">시각</th><th scope="col">호출 (건)</th><th scope="col">응대 가능 (건)</th><th scope="col">격차</th><th scope="col">운행 (대)</th><th scope="col">승차율 (%)</th></tr></thead><tbody>${HRS.map((_,i)=>tr(hrL(i)+(i===p?' 최다':''),calls[d][i],vacant[d][i],RAW.active[d][i],i===p)).join('')}</tbody>`;
+}
+
+const level=v=>{const m=weekMax*S.thr/100;return v>=m?6:Math.min(5,Math.floor(v/m*5)+1)};
+function drawHeat(){
+  const m=weekMax*S.thr/100;
+  $('heat').innerHTML=`<thead><tr><th class="dh" scope="col"><span class="vh">요일</span></th>${HRS.map((h,i)=>`<th scope="col">${i%3?`<span class="vh">${h}시</span>`:h+'시'}</th>`).join('')}<th class="sum" scope="col">하루 호출</th></tr></thead><tbody>${
+    DAYS.map((n,d)=>{const p=peakOf(d);return `<tr class="${d===S.day?'on':''}"><th class="dh" scope="row"><button type="button" data-day="${d}" aria-pressed="${d===S.day}" aria-label="${esc(n)}요일 곡선 보기">${esc(n)}</button></th>${
+      calls[d].map((v,i)=>`<td class="c l${level(v)}${i===p?' top':''}" data-d="${d}" data-i="${i}"><span class="vh">${fmt(v)}</span>${i===p?'<i></i>':''}</td>`).join('')}<td class="sum">${fmt(dayCalls[d])}건</td></tr>`}).join('')}</tbody>`;
+  $('heatKey').innerHTML=`<span>${[1,2,3,4,5].map(k=>`<i class="sw l${k}"></i>`).join('')}${nb(`0~${fmt(Math.ceil(m)-1)}건`)}</span><span><i class="sw l6"></i>피크 ${nb(fmt(Math.ceil(m))+'건 이상')}</span><span><i class="sw" style="height:6px;background:var(--peak)"></i>그 요일의 최다 시각</span>`;
+  const w=calls.flat().indexOf(weekMax);
+  $('t2').textContent=`가장 붐빈 칸은 ${DAYS[Math.floor(w/24)]}요일 ${hrL(w%24)}, ${fmt(weekMax)}건`;
+  $('heatRead').textContent='칸을 누르면 호출 건수, 왼쪽 요일을 누르면 그날 곡선이 나온다.';
+}
+function readCell(d,i){$('heatRead').innerHTML=`${esc(DAYS[d])}요일 ${nb(hrL(i))} 호출 ${nb(fmt(calls[d][i])+'건')}, 주간 최다의 ${nb(Math.round(calls[d][i]/weekMax*100)+'%')}`}
+
+function regionRows(){
+  const d=S.day,idx=S.basis==='sum'?HRS.map((_,i)=>i):[S.basis==='peak'?peakOf(d):+S.basis];
+  const a=REG.map((name,r)=>{const c=sum(idx.map(i=>RAW.calls[r][d][i])),s=Math.round(sum(idx.map(i=>RAW.vacant[r][d][i]))*S.rate);return{name,c,s,g:c-s,f:c?s/c*100:null}});
+  const by={gap:(x,y)=>y.g-x.g,call:(x,y)=>y.c-x.c,fill:(x,y)=>(x.f??1e9)-(y.f??1e9),name:()=>0}[S.sort];
+  return a.sort((x,y)=>by(x,y)||x.name.localeCompare(y.name,'ko'));
+}
+function drawRegions(){
+  const R=regionRows(),lo=Math.min(0,...R.map(r=>r.g)),hi=Math.max(0,...R.map(r=>r.g)),sp=(hi-lo)||1,z=-lo/sp*100;
+  $('regions').innerHTML=R.map((r,k)=>{const w=Math.abs(r.g)/sp*100,l=r.g>=0?z:z-w;
+    return `<li><span class="rk">${k+1}</span><span class="nm">${esc(r.name)}</span><span class="track" aria-hidden="true"><b class="${r.g<0?'sp':''}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%"></b><i style="left:${Math.min(z,99.8).toFixed(2)}%"></i></span><span class="gp${r.g<=0?' sp':''}">${gapText(r.g)}</span><span class="de">${nb(`호출 ${fmt(r.c)}`)} · ${nb(`응대 가능 ${fmt(r.s)}`)} · ${nb(`충족률 ${r.f==null?'—':Math.round(r.f)+'%'}`)}</span></li>`}).join('');
+  const worst=R.reduce((a,b)=>b.g>a.g?b:a),n=R.filter(r=>r.g>0).length;
+  const when=S.basis==='sum'?'하루 합계로는':hrL(S.basis==='peak'?peakOf(S.day):+S.basis)+'엔';
+  $('t3').textContent=n?`${DAYS[S.day]}요일 ${when} ${REG.length}곳 중 ${n}곳이 모자란다, 가장 심한 곳은 ${worst.name}`:`${DAYS[S.day]}요일 ${when} 모자란 지역이 없다`;
+  const tot=sum(R.map(r=>r.g));
+  const T=S.basis==='sum'?null:calls[S.day][S.basis==='peak'?peakOf(S.day):+S.basis]-Math.round(supply(S.day,S.basis==='peak'?peakOf(S.day):+S.basis));
+  $('regNote').textContent=`세로선이 0. 검은 막대는 부족, 회색 막대는 여유. ${REG.length}곳 합계 ${gapText(tot)}.`+(S.basis==='sum'?' 하루를 합치면 차가 남는 시간이 모자란 시간의 부족을 가릴 수 있다.':T!==tot?' 지역별 반올림으로 도시 전체 값과 조금 다르다.':'');
+}
+
+function drawControls(){
+  $('days').querySelectorAll('button').forEach((b,d)=>b.setAttribute('aria-pressed',String(d===S.day)));
+  $('sorts').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',String(SORTS[k][0]===S.sort)));
+  $('basis').querySelector('option').textContent=`최다 호출 시각 (${hr(peakOf(S.day))})`;
+}
+function draw(){drawControls();drawHero();drawCurve();drawHours();drawHeat();drawRegions()}
+function setDay(d){S.day=d;draw()}
+
+boot(()=>{
+  uniq(DAYS,'days');uniq(REG,'regions');
+  for(const k of ['calls','vacant']){need(DATA[k].length===REG.length,k+': 지역 수가 다릅니다');DATA[k].forEach((a,r)=>{need(a.length===DAYS.length,REG[r]+' '+k+': 요일 수가 다릅니다');a.forEach((x,d)=>nums(x,24,REG[r]+' '+DAYS[d]+'요일 '+k))})}
+  need(DATA.active.length===DAYS.length,'active: 요일 수가 다릅니다');
+  DATA.active.forEach((x,d)=>{nums(x,24,DAYS[d]+'요일 active');x.forEach((a,i)=>need(vacant[d][i]<=a,DAYS[d]+'요일 '+hr(i)+': 빈 차 합계가 운행 차보다 많습니다'))});
+  need(weekMax>0,'calls: 호출이 모두 0입니다');
+},()=>{
+$('srcline').textContent=DATA.source;
+$('days').innerHTML=DAYS.map((n,d)=>`<button type="button" data-day="${d}" aria-label="${esc(n)}요일">${esc(n)}</button>`).join('');
+$('sorts').innerHTML=SORTS.map(([k,t])=>`<button type="button" data-sort="${k}">${t}</button>`).join('');
+$('basis').innerHTML=`<option value="peak">최다 호출 시각</option><option value="sum">하루 합계</option>${HRS.map((_,i)=>`<option value="${i}">${hrL(i)}</option>`).join('')}`;
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDay(+b.dataset.day)});
+$('sorts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.sort=b.dataset.sort;drawControls();drawRegions()}});
+$('basis').addEventListener('change',e=>{S.basis=e.target.value;drawRegions()});
+$('heat').addEventListener('click',e=>{const b=e.target.closest('button'),c=e.target.closest('td.c');
+  if(b){const d=+b.dataset.day;setDay(d);$('heat').querySelectorAll('button')[d].focus()}else if(c)readCell(+c.dataset.d,+c.dataset.i)});
+$('heat').addEventListener('pointerover',e=>{const c=e.target.closest('td.c');if(c)readCell(+c.dataset.d,+c.dataset.i)});
+const moveTo=e=>{if(!geo)return;const x=e.clientX-$('curve').getBoundingClientRect().left;readHour(Math.max(0,Math.min(23,Math.round((x-geo.L)/geo.pw*23))))};
+$('curve').addEventListener('pointermove',moveTo);$('curve').addEventListener('pointerdown',moveTo);
+$('curve').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')readHour(null)});
+function num(id,key,lo,hi,int,unit){
+  $(id).addEventListener('input',()=>{
+    const el=$(id),t=el.value.trim(),v=/^\d+(\.\d+)?$/.test(t)?Number(t):NaN;
+    const ok=t!==''&&Number.isFinite(v)&&v>=lo&&v<=hi&&(!int||Number.isInteger(v));
+    el.setAttribute('aria-invalid',String(!ok));
+    $(id+'Err').textContent=ok?'':`${lo}~${hi} 사이 ${int?'정수':'숫자'}로 입력. 지금 결과는 직전 값 ${S[key]}${unit}로 계산한 것`;note();
+    if(ok){S[key]=v;draw()}
+  });
+}
+num('rate','rate',.5,4,false,'건');num('thr','thr',40,95,true,'%');
+function note(){const bad=[['rate','빈 차 1대가 받는 호출','건'],['thr','피크 기준','%']].filter(a=>$(a[0]).getAttribute('aria-invalid')==='true');$('stale').hidden=!bad.length;$('stale').textContent=bad.map(a=>`${a[1]} 입력이 잘못되어 직전 값 ${S[a[0]]}${a[2]}로 계산했다.`).join(' ')}
+function reset(){Object.assign(S,DEF);$('basis').value=S.basis;for(const k of ['rate','thr']){$(k).value=S[k];$(k).setAttribute('aria-invalid','false');$(k+'Err').textContent=''}note();draw()}
+$('reset').addEventListener('click',reset);
+let lastW=0;const fit=()=>{const w=$('curve').clientWidth;if(w!==lastW){lastW=w;drawCurve()}};
+window.addEventListener('resize',fit);
+reset();lastW=$('curve').clientWidth;
+});
+</script>
+</body>
+</html>

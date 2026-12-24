@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연구개발·특허 동향 대시보드 (가상 데이터)</title>
+<style>
+:root{
+  --ink:#16202a; --ink-2:#4f5b66; --ink-3:#5f6973;
+  --rule:#c9d0d6; --rule-2:#e6eaed; --paper:#ffffff;
+  --accent:#0b5f7a; --accent-soft:#e3eff3;
+  --good:#1d7a3a; --bad:#b3261e;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"D2Coding",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--sans); color:var(--ink); background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M24 0H0V24' fill='none' stroke='%23eef1f3' stroke-width='1'/%3E%3C/svg%3E");
+  font-size:15px; line-height:1.5; word-break:keep-all;
+}
+.num,.tnum,td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+.meta{font-family:var(--mono);font-size:12.5px;color:var(--ink-2)}
+.tag{display:inline-block;border:1px solid var(--accent);color:var(--accent);padding:1px 6px;margin-left:8px;font-family:var(--sans);font-size:12px}
+.fig{font-family:var(--mono);font-size:12px;color:var(--accent);margin:0 0 2px}
+h2{font-size:16px;margin:0 0 4px}
+.sub{color:var(--ink-2);font-size:13px;margin:0}
+section{background:var(--paper);border:1px solid var(--rule);padding:20px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;margin-top:20px}
+.top>section+section{border-left:none}
+.bottom{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-top:-1px}
+.bottom>section+section{border-left:none}
+
+/* lead KPI */
+.lead .label{font-size:14px;color:var(--ink-2);margin-top:14px}
+.lead .big{font-size:64px;line-height:1.02;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.lead .big small{font-size:22px;font-weight:600;margin-left:4px;letter-spacing:0}
+.delta{font-weight:600;font-size:14px}
+.good{color:var(--good)} .bad{color:var(--bad)} .flat{color:var(--ink-3)}
+.prev{color:var(--ink-3);font-size:13px;margin-left:8px}
+.spark{margin-top:14px;width:100%;height:auto;display:block}
+.minor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--rule);margin-top:16px}
+.minor div{padding:12px 0 0}
+.minor div+div{border-left:1px solid var(--rule-2);padding-left:16px}
+.minor .v{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.minor .k{font-size:13px;color:var(--ink-2)}
+
+/* bars */
+.legend{font-size:12.5px;color:var(--ink-2);margin:10px 0 6px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.legend b{font-weight:600}
+.bars{list-style:none;margin:8px 0 0;padding:0}
+.bar-row{display:grid;grid-template-columns:96px minmax(0,1fr) 74px 64px;align-items:center;gap:10px;padding:6px 4px;cursor:pointer;border-bottom:1px dashed var(--rule-2);outline:none}
+.bar-row:hover,.bar-row:focus-visible{background:var(--accent-soft)}
+.bar-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.bar-row[aria-pressed="true"] .name{color:var(--accent);font-weight:700}
+.bar-row .name{font-size:14px;white-space:nowrap}
+.track{height:14px;position:relative}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:0 3px 3px 0;opacity:.82}
+.bar-row[aria-pressed="true"] .fill{opacity:1}
+.bar-row .val{text-align:right;font-size:14px}
+.bar-row .chg{text-align:right;font-size:13px;font-weight:600}
+.foot-note{font-size:12.5px;color:var(--ink-3);margin:10px 0 0}
+
+/* trend */
+.trend-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end}
+.seg{display:flex;border:1px solid var(--rule)}
+.seg button{font:inherit;font-size:13px;background:var(--paper);border:0;padding:6px 12px;min-height:36px;cursor:pointer;color:var(--ink-2)}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.t-note{font-weight:400;color:var(--ink-2)}
+.ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.lbl{fill:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.sp-ax{stroke:var(--rule)} .sp-t{font-family:var(--mono);font-size:12px;fill:var(--ink-3)}
+.xh{stroke:var(--ink);stroke-dasharray:3 3} .xd{fill:var(--accent);stroke:var(--paper);stroke-width:2}
+.chart{position:relative;margin-top:12px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.axis text{font-family:var(--mono);font-size:12px;fill:var(--ink-3)}
+.grid line{stroke:var(--rule-2)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 9px;line-height:1.45;z-index:10;display:none;white-space:nowrap}
+.tip b{font-variant-numeric:tabular-nums}
+
+/* sources */
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule-2);vertical-align:top}
+th{font-size:12px;color:var(--ink-2);font-weight:600;border-bottom:1px solid var(--ink);white-space:nowrap}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:860px){
+  .top,.bottom{grid-template-columns:minmax(0,1fr)}
+  .top>section+section,.bottom>section+section{border-left:1px solid var(--rule);border-top:none}
+  .lead .big{font-size:52px}
+}
+@media (max-width:420px){
+  .wrap{padding:18px 12px 36px}
+  section{padding:16px 14px}
+  .bar-row{grid-template-columns:78px minmax(0,1fr) 56px 58px;gap:6px}
+  .bar-row .name{font-size:13px}
+  .lead .big{font-size:46px}
+  .minor .v{font-size:20px}
+}
+@media (prefers-reduced-motion:no-preference){.fill{transition:width .25s ease-out}}
+.fake{margin:0 0 16px;padding:10px 14px;border:2px solid #0b5f7a;background:#e3eff3;color:#16202a;font-size:14px;line-height:1.5}
+.fake b{display:inline-block;margin-right:8px;font-size:16px}
+.dataerr{margin:12px 0;padding:10px 14px;border:2px solid #b3261e;color:#b3261e;font-size:14px}
+[hidden]{display:none!important}
+.spark svg{display:block;max-width:100%}
+.scroll{position:relative;overflow-x:auto;max-width:100%}
+details{margin-top:10px;font-size:13px;color:var(--ink-2)}
+summary{min-height:36px;line-height:36px;cursor:pointer}
+summary:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake" role="note"><b>가상 데이터</b>모든 숫자는 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <header>
+    <h1>연구개발·특허 동향</h1>
+    <div class="meta"><span class="nw">기준 <span id="basisY"></span> · 단위 조원/건</span><span class="tag">가상 데이터</span></div>
+  </header>
+
+  <div class="top">
+    <section class="lead" aria-labelledby="k-title">
+      <p class="fig">Fig. 1 — 투자 규모</p>
+      <h2 id="k-title">국가 R&amp;D 투자액</h2>
+      <div class="label"><span id="rd-y"></span> 총액</div>
+      <div class="big tnum" id="rd-big"></div>
+      <div><span class="delta" id="rd-delta"></span><span class="prev tnum" id="rd-prev"></span></div>
+      <div class="spark" id="spark"></div>
+      <div class="minor">
+        <div><div class="k">GDP 대비 비중</div><div class="v tnum" id="gdp-v"></div><div class="delta" id="gdp-d"></div></div>
+        <div><div class="k">특허 출원 (전체)</div><div class="v tnum" id="pat-v"></div><div class="delta" id="pat-d"></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="b-title">
+      <p class="fig">Fig. 2 — 분야별 출원</p>
+      <h2 id="b-title"></h2>
+      <p class="sub" id="b-sub"></p>
+      <div class="legend"><span><b class="good">▲ 초록</b> 전년보다 증가</span><span><b class="bad">▼ 빨강</b> 전년보다 감소</span><span>분야를 누르면 아래 추이가 바뀝니다</span></div>
+      <ul class="bars" id="bars" role="group" aria-label="분야 선택"></ul>
+      <p class="foot-note" id="b-foot"></p>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <section aria-labelledby="t-title">
+      <div class="trend-head">
+        <div>
+          <p class="fig">Fig. 3 — 연도별 추이</p>
+          <h2 id="t-title"></h2>
+        </div>
+        <div class="seg" role="group" aria-label="추이 범위">
+          <button type="button" id="btn-all" aria-pressed="true">전체 출원</button>
+          <button type="button" id="btn-field" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="chart" id="chart"></div>
+      <details><summary>연도별 숫자 보기</summary><table aria-label="연도별 출원 표"><thead><tr><th>연도</th><th>출원</th><th>전년 대비</th></tr></thead><tbody id="trend-table"></tbody></table></details>
+    </section>
+
+    <section aria-labelledby="s-title">
+      <p class="fig">Ref. — 참고 기관</p>
+      <h2 id="s-title">실데이터를 넣을 때 참고할 기관</h2>
+      <table>
+        <thead><tr><th>항목</th><th>기관</th></tr></thead>
+        <tbody>
+          <tr><td>R&amp;D 투자액, GDP 대비 비중</td><td>과학기술정보통신부</td></tr>
+          <tr><td>분야별·연도별 특허 출원</td><td>특허청</td></tr>
+        </tbody>
+      </table>
+      <p class="foot-note">화면의 수치는 모두 가상 데이터이며 위 기관의 공표치가 아닙니다.</p>
+    </section>
+  </div>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+/*
+ DATA만 바꾸면 숫자, 표, 그래프, 설명 문장이 모두 따라옵니다. 지금 값은 전부 지어낸 가상 값입니다.
+ years   연도, 오래된 순. 2개 이상. 아래 배열은 모두 years와 길이가 같아야 합니다.
+ rd      연구개발 투자액 (조원)
+ gdp     국내총생산 (조원, 0보다 커야 함). GDP 대비 비중은 rd ÷ gdp로 화면이 계산합니다.
+ total   특허 출원 전체 (건)
+ fields  [분야 이름, [연도별 출원 건수]]. 분야끼리 겹치지 않아야 하고, 합이 total을 넘으면 오류로 알립니다.
+*/
+const DATA = {
+  years: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  rd:    [10, 12, 14, 16, 18, 20, 22],
+  gdp:   [500, 520, 540, 560, 580, 600, 625],
+  total: [80000, 84000, 88000, 86000, 90000, 95000, 100000],
+  fields: [
+    ['반도체',      [6000, 6500, 7000, 7500, 8000, 8500, 9000]],
+    ['이차전지',    [4000, 4500, 5000, 5500, 6000, 6500, 7500]],
+    ['인공지능',    [2000, 3000, 4000, 5000, 6000, 7000, 8500]],
+    ['바이오·의약', [5000, 5200, 5400, 5600, 5800, 6000, 5700]],
+    ['모빌리티',    [3000, 3200, 3400, 3600, 3800, 4000, 4400]],
+    ['통신',        [4000, 4000, 4000, 4000, 4000, 4000, 4000]],
+    ['디스플레이',  [4500, 4400, 4300, 4200, 4100, 4000, 3600]]
+  ]
+};
+
+(function () {
+  'use strict';
+  const D = DATA, $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const last = a => a[a.length - 1], prevOf = a => a[a.length - 2];
+  const YEARS = D.years, Y1 = YEARS[0], Y2 = last(YEARS);
+
+  function check() {
+    const e = [], n = YEARS.length, ok = v => typeof v === 'number' && isFinite(v) && v >= 0;
+    if (n < 2) e.push('연도가 2개 이상 있어야 합니다');
+    [['rd', D.rd], ['gdp', D.gdp], ['total', D.total], ...D.fields].forEach(([k, a]) => {
+      if (a.length !== n) e.push(k + ' 개수(' + a.length + ')가 연도 수(' + n + ')와 다릅니다');
+      else if (!a.every(ok)) e.push(k + '에 숫자가 아니거나 음수인 값이 있습니다');
+    });
+    if (!D.fields.length) e.push('fields가 비었습니다');
+    if (new Set(D.fields.map(f => f[0])).size !== D.fields.length) e.push('분야 이름이 겹칩니다');
+    if (!e.length) {
+      if (D.gdp.includes(0)) e.push('gdp에 0이 있습니다');
+      YEARS.forEach((y, i) => { if (D.fields.reduce((s, f) => s + f[1][i], 0) > D.total[i]) e.push(y + '년 분야 합이 전체 출원보다 많습니다'); });
+    }
+    return e;
+  }
+  const bad = check();
+  if (bad.length) { $('dataErr').hidden = false; $('dataErr').textContent = 'DATA를 확인하세요. ' + bad.join(' / ') + '. 고칠 때까지 그리지 않습니다.'; return; }
+
+  const fmtInt = v => Math.round(v).toLocaleString('en-US');
+  const trim = v => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const compact = v => v >= 100000 ? trim(v / 10000) + '만' : trim(v);
+  function sign(r, dec, unit) { // r은 이미 반올림한 값
+    if (r === 0) return { text: '±' + (0).toFixed(dec) + unit, tone: 'flat', v: 0 };
+    return { text: (r > 0 ? '▲ ' : '▼ ') + Math.abs(r).toFixed(dec) + unit, tone: r > 0 ? 'good' : 'bad', v: r };
+  }
+  const round = (v, dec) => Math.sign(v) * Math.round(Math.abs(v) * 10 ** dec + 1e-7) / 10 ** dec;
+  function delta(cur, prev) {
+    if (!prev) return { text: '비교 불가', tone: 'flat', v: null };
+    return sign(round((cur - prev) / prev * 100, 1), 1, '%');
+  }
+  const deltaPP = (cur, prev) => sign(round(round(cur, 2) - round(prev, 2), 2), 2, '%p');
+  function niceTicks(min, max, count = 4) {
+    const raw = (max - min || 1) / count, mag = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw * .9999);
+    const out = []; for (let k = Math.floor(min / step); k <= Math.ceil(max / step); k++) out.push(+(k * step).toPrecision(12));
+    return out;
+  }
+
+  const tip = $('tip');
+  function showTip(html, x, y) {
+    tip.innerHTML = html; tip.style.display = 'block';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let left = x + 14, top = y - h - 10;
+    if (left + w > innerWidth - 8) left = x - w - 14;
+    if (left < 8) left = 8;
+    if (top < 8) top = y + 16;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  const hideTip = () => { tip.style.display = 'none'; };
+
+  // KPI
+  const put = (id, d) => { $(id).textContent = d.text; $(id).className = 'delta ' + d.tone; };
+  const share = D.rd.map((v, i) => v / D.gdp[i] * 100);
+  $('basisY').textContent = $('rd-y').textContent = Y2 + '년';
+  $('rd-big').innerHTML = round(last(D.rd), 1).toFixed(1) + '<small>조원</small>';
+  put('rd-delta', delta(last(D.rd), prevOf(D.rd)));
+  $('rd-prev').textContent = '전년 ' + round(prevOf(D.rd), 1).toFixed(1) + '조원';
+  $('gdp-v').textContent = round(last(share), 2).toFixed(2) + '%';
+  put('gdp-d', deltaPP(last(share), prevOf(share)));
+  $('pat-v').textContent = fmtInt(last(D.total)) + '건';
+  put('pat-d', delta(last(D.total), prevOf(D.total)));
+
+  function spark() {
+    const box = $('spark'), a = D.rd, W = Math.max(240, box.clientWidth || 360), H = 90, L = 4, R = 64, T = 10, B = 20;
+    const lo = Math.min(...a), hi = Math.max(...a), span = hi - lo || 1;
+    const x = i => L + i * (W - L - R) / (a.length - 1), y = v => T + (hi - v) / span * (H - T - B);
+    const d = a.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="연구개발 투자액 ${Y1}년 ${trim(a[0])}조원에서 ${Y2}년 ${trim(last(a))}조원">` +
+      `<line x1="${L}" x2="${W - R}" y1="${H - B + 4}" y2="${H - B + 4}" class="sp-ax"/>` +
+      `<text x="${L}" y="${H - 2}" class="sp-t">${Y1}</text><text x="${W - R}" y="${H - 2}" class="sp-t" text-anchor="end">${Y2}</text>` +
+      `<path d="${d}" class="ln"/><text x="${x(a.length - 1) + 8}" y="${y(last(a)) + 4}" font-size="12" class="lbl">${round(last(a), 1).toFixed(1)}</text></svg>`;
+  }
+
+  // 분야별 막대
+  const rows = D.fields.map(([name, s]) => ({ name, cur: last(s), prev: prevOf(s), series: s, d: delta(last(s), prevOf(s)) })).sort((a, b) => b.cur - a.cur);
+  const max = rows[0].cur || 1, sum = rows.reduce((s, r) => s + r.cur, 0), N = rows.length;
+  $('b-title').textContent = `핵심 ${N}개 분야 특허 출원, ${Y2}년`;
+  $('b-sub').innerHTML = `<span class="nw">${N}개 분야 합계 ${fmtInt(sum)}건</span>` + (last(D.total) ? ` · <span class="nw">전체 출원의 ${round(sum / last(D.total) * 100, 1).toFixed(1)}%</span>` : '');
+  const cnt = f => rows.filter(f).length, comparable = rows.filter(r => r.d.v !== null).sort((a, b) => b.d.v - a.d.v);
+  $('b-foot').textContent = `${N}개 중 증가 ${cnt(r => r.d.v > 0)}개, 감소 ${cnt(r => r.d.v < 0)}개, 그대로 ${cnt(r => r.d.v === 0)}개` + (cnt(r => r.d.v === null) ? `, 비교 불가 ${cnt(r => r.d.v === null)}개` : '') +
+    (comparable.length && comparable[0].d.v > 0 ? ` · 증가율이 가장 높은 분야는 ${comparable[0].name} ${comparable[0].d.text}` : ' · 증가한 분야가 없음');
+  let selected = rows[0].name, mode = 'all';
+  $('bars').innerHTML = rows.map(r => `
+    <li class="bar-row" tabindex="0" role="button" aria-pressed="false" data-name="${esc(r.name)}" aria-label="${esc(r.name)} ${fmtInt(r.cur)}건, 전년 대비 ${esc(r.d.text)}">
+      <span class="name">${esc(r.name)}</span>
+      <span class="track"><span class="fill" style="width:${(r.cur / max * 100).toFixed(1)}%"></span></span>
+      <span class="val num">${fmtInt(r.cur)}</span>
+      <span class="chg num ${r.d.tone}">${esc(r.d.text)}</span>
+    </li>`).join('');
+  const tipHtml = r => `<b>${esc(r.name)}</b><br>${Y2}년 <b>${fmtInt(r.cur)}건</b><br>${prevOf(YEARS)}년 ${fmtInt(r.prev)}건 · <span>${esc(r.d.text)}</span>`;
+  document.querySelectorAll('.bar-row').forEach((el, k) => {
+    const r = rows[k];
+    el.addEventListener('mousemove', e => showTip(tipHtml(r), e.clientX, e.clientY));
+    el.addEventListener('mouseleave', hideTip);
+    el.addEventListener('focus', () => { const b = el.getBoundingClientRect(); showTip(tipHtml(r), b.left + b.width / 2, b.top); });
+    el.addEventListener('blur', hideTip);
+    const pick = () => { selected = r.name; mode = 'field'; render(); };
+    el.addEventListener('click', pick);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+
+  // 추이
+  $('btn-all').addEventListener('click', () => { mode = 'all'; render(); });
+  $('btn-field').addEventListener('click', () => { mode = 'field'; render(); });
+  function render() {
+    document.querySelectorAll('.bar-row').forEach((el, k) => el.setAttribute('aria-pressed', String(mode === 'field' && rows[k].name === selected)));
+    $('btn-all').setAttribute('aria-pressed', String(mode === 'all'));
+    $('btn-field').setAttribute('aria-pressed', String(mode === 'field'));
+    $('btn-field').textContent = selected;
+    const series = mode === 'all' ? D.total : rows.find(r => r.name === selected).series;
+    const label = mode === 'all' ? '전체 특허 출원' : selected + ' 특허 출원';
+    $('t-title').innerHTML = `${esc(label)} <span class="nw tnum t-note">${Y1}→${Y2} ${esc(delta(last(series), series[0]).text)}</span>`;
+    drawLine(series, label);
+    $('trend-table').innerHTML = YEARS.map((y, i) => `<tr><th scope="row">${y}</th><td class="num">${fmtInt(series[i])}건</td><td class="num">${i ? esc(delta(series[i], series[i - 1]).text) : '—'}</td></tr>`).join('');
+  }
+  function drawLine(s, label) {
+    const box = $('chart'), W = Math.max(280, box.clientWidth || 600), H = W < 480 ? 220 : 260, L = 52, R = 70, T = 12, B = 26;
+    const ticks = niceTicks(Math.min(...s), Math.max(...s), 4), lo = ticks[0], hi = ticks.length > 1 ? last(ticks) : lo + 1;
+    const x = i => L + i * (W - L - R) / (s.length - 1), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const st = Math.max(1, Math.ceil(s.length * 42 / (W - L - R)));
+    let g = `<g class="grid">${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/>`).join('')}</g>`;
+    g += `<g class="axis">${ticks.map(t => `<text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${compact(t)}</text>`).join('')}`;
+    g += YEARS.map((yy, i) => (s.length - 1 - i) % st ? '' : `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${yy}</text>`).join('') + '</g>';
+    g += `<path d="${s.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('')}" class="ln"/>`;
+    g += `<text x="${x(s.length - 1) + 8}" y="${y(last(s)) + 4}" font-size="12.5" class="lbl">${fmtInt(last(s))}</text>`;
+    g += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" class="xh" visibility="hidden"/><circle id="xd" r="4" class="xd" visibility="hidden"/>`;
+    g += `<rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)} ${Y1}~${Y2} 추이">${g}</svg>`;
+    const svg = box.querySelector('svg'), hit = box.querySelector('#hit'), xh = box.querySelector('#xh'), xd = box.querySelector('#xd');
+    const move = e => {
+      const rc = svg.getBoundingClientRect(), sx = (e.clientX - rc.left) * W / rc.width;
+      const i = Math.max(0, Math.min(s.length - 1, Math.round((sx - L) / ((W - L - R) / (s.length - 1)))));
+      xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
+      xd.setAttribute('cx', x(i)); xd.setAttribute('cy', y(s[i])); xd.setAttribute('visibility', 'visible');
+      showTip(`<b>${YEARS[i]}년</b> ${esc(label)}<br><b>${fmtInt(s[i])}건</b>${i ? ` · ${esc(delta(s[i], s[i - 1]).text)}` : ''}`, e.clientX, e.clientY);
+    };
+    hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+    hit.addEventListener('pointerleave', () => { xh.setAttribute('visibility', 'hidden'); xd.setAttribute('visibility', 'hidden'); hideTip(); });
+  }
+  spark(); render();
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { spark(); render(); }, 120); });
+})();
+</script>
+</body>
+</html>

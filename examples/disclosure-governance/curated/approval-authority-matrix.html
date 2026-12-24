@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>승인 한도 위임전결 기준표 점검</title>
+<style>
+:root{--paper:#fcfcfa;--ink:#1d1c1a;--soft:#5b5954;--line:#cbc8c0;--field:#8a877f;--shade:#f0efea;--warn:#8a1a1a;--warnbg:#f8ebe8;
+--sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;--serif:"AppleMyungjo","Nanum Myeongjo","Batang","Noto Serif KR",serif}
+*{box-sizing:border-box}
+::placeholder{color:var(--soft);opacity:1}
+.vdata{display:inline-block;background:var(--warn);color:#fff!important;font-size:13px;font-weight:700;padding:1px 8px;margin-bottom:6px}
+.limit{padding:8px 0 12px;font-size:13px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 var(--sans);word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+.wrap{max-width:1360px;margin:0 auto;padding:28px 32px 48px}
+header{border-top:4px double var(--ink);padding:16px 0;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+h1{font:500 24px/1.4 var(--serif)}
+header p{color:var(--soft)}
+.n{white-space:nowrap}
+button,input,select{font:inherit;color:inherit;border-radius:0}
+button{min-height:40px;padding:0 14px;border:1px solid var(--field);background:transparent;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--shade)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;padding:16px 0;border-top:1px solid var(--line)}
+.views{display:flex}
+.views button+button{margin-left:-1px}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.f>label,.f>.lab{display:block;color:var(--soft);font-size:13px;margin-bottom:4px}
+.f input,.f select{height:40px;border:1px solid var(--field);background:var(--paper);padding:0 8px}
+.f input{width:104px;text-align:right}
+.pair{display:flex;gap:8px;align-items:center}
+.end{margin-left:auto;display:flex;gap:8px}
+.msg{flex-basis:100%;min-height:22px;margin-top:-8px;color:var(--soft)}
+.err{color:var(--warn)}
+[aria-invalid=true]{border-color:var(--warn)!important;border-width:2px!important}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 352px;grid-template-areas:"sheet count" "sheet notes";grid-template-rows:auto 1fr}
+.sheet{grid-area:sheet;min-width:0}
+.count{grid-area:count}.notes{grid-area:notes}
+.count,.notes{border-left:1px solid var(--ink);padding-left:24px;margin-left:24px}
+.cap{display:flex;flex-wrap:wrap;gap:0 16px;justify-content:space-between;align-items:baseline;padding-bottom:8px}
+h2{font:500 17px/1.5 var(--serif)}
+.cap p{color:var(--soft);font-size:13px}
+.scroll{position:relative;overflow-x:auto;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%}
+.mx{table-layout:fixed;min-width:776px}
+.mx th,.mx td{border:1px solid var(--line);vertical-align:top;text-align:left;font-weight:400}
+.mx tr>:first-child{border-left:0}.mx tr>:last-child{border-right:0}
+.mx thead th{border-top:0;padding:10px}
+.mx .rh{width:144px;position:sticky;left:0;z-index:1;background:var(--paper);padding:10px 10px 10px 8px;background-clip:padding-box}
+.band b{display:block;font-weight:600;min-height:22px}
+.band label{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--soft);white-space:nowrap}
+.band input{width:72px;min-width:0;height:40px;text-align:right;padding:0 6px;border:1px solid var(--field);background:var(--paper);color:var(--ink)}
+.band .old{display:block;color:var(--soft);font-size:13px;text-decoration:line-through;white-space:nowrap}
+.rh input,.rh select{width:100%;height:40px;padding:0 6px;border:1px solid transparent;border-bottom-color:var(--field);background:transparent}
+.rh input{font-weight:600;font-size:15px}
+.rh label{display:block;font-size:13px;color:var(--soft);margin-top:8px}
+.rh button{border:0;padding:0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.rh strong{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.cell{padding:8px 10px!important}
+.mark{display:block;min-height:22px;font-size:13px;line-height:22px;font-weight:600;color:var(--warn)}
+.step{display:flex;align-items:center;gap:6px;border-top:1px dotted var(--line)}
+.step span{color:var(--soft);font-size:13px;width:10px;flex:none}
+.step select{flex:1;min-width:0;width:100%;height:40px;border:0;background:transparent}
+.step select.no{color:var(--soft)}
+.warn{background:var(--warnbg)!important;box-shadow:inset 3px 0 0 var(--warn)}
+.cell.on{outline:2px solid var(--warn);outline-offset:-2px}
+.chg{background:var(--shade);box-shadow:inset 0 0 0 2px var(--ink)}
+.chg.warn{box-shadow:inset 0 0 0 2px var(--ink),inset 6px 0 0 var(--warn)}
+.cmp dl{margin:0}
+.cmp dl div{display:flex;gap:8px;padding:3px 0}
+.cmp dt{flex:none;color:var(--soft)}
+.cmp dd{margin:0}
+.cmp .was{color:var(--soft);text-decoration:line-through}
+.cmp .tag{font-weight:600;font-size:13px}
+.cmp .same{color:var(--soft)}
+.cmp .w{font-size:13px;color:var(--warn)}
+.none{padding:20px!important;color:var(--soft)}
+.none button{margin-left:12px;color:var(--ink)}
+.under{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-start;padding-top:12px}
+.under p,.under ul{color:var(--soft);font-size:13px;flex:1 1 320px}
+.count .k{font-size:14px}
+.big{display:flex;align-items:baseline;gap:6px;font:500 88px/1 var(--serif);color:var(--warn);white-space:nowrap}
+.big small{font:400 18px/1 var(--sans);color:var(--ink)}
+.big.zero{color:var(--ink)}
+.count .sub{padding:8px 0 16px;color:var(--soft)}
+.count .sub span{white-space:nowrap;margin-right:10px;display:inline-block}
+h3{font-size:14px;font-weight:600;padding:12px 0 4px}
+.list li{border-top:1px solid var(--line)}
+.list button,.list .it{display:grid;grid-template-columns:28px minmax(0,1fr);width:100%;text-align:left;border:0;padding:10px 0;white-space:normal;line-height:1.55}
+.list .no{font:500 18px/1.3 var(--serif);color:var(--warn)}
+.list .t{color:var(--warn);font-weight:600}
+.list .p{font-weight:600}
+.list .r{display:block;color:var(--soft)}
+.list .gone .no,.list .gone .t{color:var(--soft)}
+.list button.on{background:var(--warnbg)}
+.ref{border-top:1px solid var(--line)}
+.ref li{color:var(--soft);padding:6px 0;font-size:13px}
+.steps{margin-top:16px;border-top:2px solid var(--ink)}
+.steps th,.steps td{border-bottom:1px solid var(--line);padding:8px 0;text-align:left;font-weight:400;vertical-align:top}
+.steps thead th{color:var(--soft);font-size:13px}
+.steps th:first-child{padding-right:12px;white-space:nowrap}
+.steps td span{white-space:nowrap;display:inline-block;margin-right:12px}
+.steps .low{color:var(--warn);font-weight:600}
+.steps caption{text-align:left;font-weight:600;padding:10px 0 2px}
+.steps caption small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hint{display:none}
+@media(max-width:1080px){
+.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"count" "sheet" "notes"}
+.count,.notes{border-left:0;padding-left:0;margin-left:0}
+.notes{padding-top:28px}}
+@media(max-width:720px){
+.wrap{padding:16px 16px 40px}
+h1{font-size:20px}.big{font-size:72px}
+.end{margin-left:0}
+.views,.views button{flex:1}.views button{padding:0 6px}.bar .views{flex-basis:100%}
+input,select{font-size:16px!important}
+.mx{min-width:740px}.mx .rh{width:108px}
+.hint{display:inline}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><p class="vdata">가상 데이터</p><h1>승인 한도 위임전결 기준표 점검</h1></div><p>다섯 가지 규칙으로 경고할 곳을 찾습니다</p></header>
+<section class="bar" aria-label="보기와 점검 기준">
+ <div class="views" role="group" aria-label="규정 보기">
+  <button type="button" data-view="before" aria-pressed="false">개정 전</button><button type="button" data-view="after" aria-pressed="true">개정 후</button><button type="button" data-view="cmp" aria-pressed="false">전후 비교</button>
+ </div>
+ <div class="f"><label for="sole">단독 승인 허용 상한 (만원)</label><input id="sole" inputmode="numeric" autocomplete="off" aria-describedby="msg"></div>
+ <div class="f" role="group" aria-label="겸직"><span class="lab">겸직 (한 사람이 맡은 두 역할)</span><div class="pair"><select id="pa" aria-label="겸직 역할 1"></select><span>=</span><select id="pb" aria-label="겸직 역할 2"></select></div></div>
+ <div class="end"><button type="button" id="undo" hidden>되돌리기</button><button type="button" id="reset">처음 데이터로</button></div>
+ <p class="msg" id="msg"></p>
+</section>
+<main class="main">
+ <section class="count" aria-label="경고 건수"><p class="k" id="ck"></p><p class="big" id="big"></p><p class="sub" id="sub"></p></section>
+ <section class="sheet" aria-labelledby="cap">
+  <div class="cap"><h2 id="cap"></h2><p id="capn"></p></div>
+  <div class="scroll" role="region" aria-labelledby="cap" tabindex="0"><table class="mx" id="mx"></table></div>
+  <div class="under"><button type="button" id="add">업무 추가</button><p id="rule"></p></div>
+ </section>
+ <section class="notes" aria-label="경고 목록과 승인 단계 수">
+  <div class="cap"><h2>점검 지적</h2><button type="button" id="copy">목록 복사</button></div>
+  <p class="limit"><b>놓칠 수 있으니 사람이 확인하십시오.</b> 직무 분리, 대결·전결 예외, 금액 쪼개기, 규정 본문은 보지 않습니다.</p>
+  <p id="cpmsg" role="status"></p>
+  <div id="list"></div>
+  <table class="steps" id="steps"></table>
+ </section>
+</main>
+<p class="sr" role="status" id="live"></p>
+</div>
+<script>
+(function(){
+'use strict';
+var ROLES=['담당자','팀장','부문장','재무책임자','대표이사','이사회'],NB=4,NS=3,MAXROW=8;
+var TYPES={none:'미지정',dup:'동일인 중복',self:'본인 승인',sole:'단독 승인',inv:'직급 역전'},ORDER=['none','dup','self','sole','inv'];
+var VN={before:'개정 전',after:'개정 후'};
+var $=function(i){return document.getElementById(i)};
+function sample(){
+ function r(id,name,bd,b,ad,a){return{id:id,name:name,before:{drafter:bd,cells:b.map(pad)},after:{drafter:ad,cells:a.map(pad)}}}
+ return{limits:{before:['1,000','5,000','30,000'],after:['1,000','5,000','50,000']},sole:'1,000',pa:'',pb:'',next:4,rows:[
+  r(1,'구매','담당자',[['팀장'],['팀장'],['부문장','부문장'],['부문장','대표이사']],'담당자',[['팀장'],['팀장','부문장'],['부문장','재무책임자'],['부문장','대표이사','대표이사']]),
+  r(2,'계약','팀장',[['팀장'],['팀장','부문장'],[],['재무책임자','대표이사']],'팀장',[['부문장'],['부문장','재무책임자'],['','재무책임자','대표이사'],['재무책임자','대표이사','이사회']]),
+  r(3,'지출','담당자',[['담당자'],['팀장'],['대표이사'],['재무책임자']],'담당자',[['담당자'],['팀장','재무책임자'],['대표이사'],['재무책임자','대표이사']])]};
+}
+function pad(a){a=a.slice();while(a.length<NS)a.push('');return a}
+var S=sample(),view='after',undo=null;
+
+/* 계산 */
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function com(n){return String(n).replace(/\B(?=(\d{3})+$)/g,',')}
+function parse(s){ // 만원 단위 정수. 빈칸과 오류를 나눈다
+ s=String(s).trim();if(s==='')return{e:'미입력'};
+ if(!/^(\d+|\d{1,3}(,\d{3})+)$/.test(s))return{e:'0 이상의 정수로 입력하십시오'};
+ var v=+s.replace(/,/g,'');return v>1e8?{e:'1조원(100,000,000만원) 이하로 입력하십시오'}:{v:v};
+}
+function won(v){
+ if(v===0)return'0원';
+ var e=Math.floor(v/1e4),m=v%1e4,p=[];
+ if(e)p.push(com(e)+'억');
+ if(m)p.push(m%1000===0?m/1000+'천만':com(m)+'만');
+ return p.join(' ')+'원';
+}
+function bands(ver){ // [{lo,hi,e}] 상한 오류가 있는 구간은 금액 판정을 하지 않는다
+ var out=[],prev=0,ok=true;
+ for(var i=0;i<NB;i++){
+  var p=i<NB-1?parse(S.limits[ver][i]):{v:Infinity},e=p.e||'';
+  if(!e&&i<NB-1&&p.v===0)e='0보다 커야 합니다';
+  if(!e&&i<NB-1&&out.some(function(b){return!b.e&&b.hi>=p.v}))e='앞 구간 상한보다 커야 합니다';
+  out.push({lo:ok?prev:null,hi:e?null:p.v,e:e});
+  ok=!e;if(ok)prev=p.v;
+ }
+ return out;
+}
+function bandLines(b){return[b.lo===null?'하한 확인':b.lo===0?'':won(b.lo)+' 초과',b.e?'상한 확인':b.hi===Infinity?'':won(b.hi)+' 이하'].filter(Boolean)}
+function bandName(b){return bandLines(b).join(' ')}
+function pairOK(){return S.pa&&S.pb&&S.pa!==S.pb}
+function who(r){return pairOK()&&r===S.pb?S.pa:r}
+function jong(w){var c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28>0}
+function ga(w){return w+(jong(w)?'이':'가')}
+function gwa(w){return w+(jong(w)?'과':'와')}
+function nm(r){return r.name.trim()||'이름 없는 업무'}
+function indep(d,steps){ // 사람 기준 승인자. 중복과 기안자 본인을 뺀다
+ var o=[];steps.forEach(function(s){if(s&&who(s)!==who(d||'')&&!o.some(function(x){return who(x)===who(s)}))o.push(s)});return o;
+}
+function lastOf(steps){for(var i=NS-1;i>=0;i--)if(steps[i])return steps[i];return''}
+function audit(ver){
+ var F=[],ref=[],B=bands(ver),sole=parse(S.sole);
+ S.rows.forEach(function(row){
+  var R=row[ver];if(!R)return;
+  function add(b,t,why){F.push({key:row.id+'|'+b+'|'+t,row:row,b:b,t:t,why:why,band:b<0?'':bandName(B[b]),lines:b<0?[]:bandLines(B[b])})}
+  if(!R.drafter)add(-1,'none','기안자가 비어 있어 본인 승인 여부를 가리지 못합니다');
+  var top='',run=null;
+  R.cells.forEach(function(c,b){
+   var last=lastOf(c);
+   if(!last){add(b,'none','승인자가 한 명도 없습니다');run=null;return}
+   var li=c.lastIndexOf(last),gaps=[];
+   for(var i=0;i<li;i++)if(!c[i])gaps.push(i+1);
+   if(gaps.length)add(b,'none',gaps.join('·')+'단계가 비어 있습니다. 최종 승인은 '+(li+1)+'단계 '+last+'입니다');
+   var g={};c.forEach(function(s,i){if(s)(g[who(s)]=g[who(s)]||[]).push(i)});
+   var dups=Object.keys(g).filter(function(k){return g[k].length>1}).map(function(k){
+    var names=[];g[k].forEach(function(i){if(names.indexOf(c[i])<0)names.push(c[i])});
+    var at=g[k].map(function(i){return i+1}).join('·')+'단계';
+    return names.length>1?gwa(names[0])+' '+names[1]+' 겸직자 한 사람이 '+at+'를 승인합니다':ga(names[0])+' '+at+'를 모두 승인합니다'});
+   if(dups.length)add(b,'dup',dups.join(', '));
+   if(R.drafter){
+    var me=[];c.forEach(function(s,i){if(s&&who(s)===who(R.drafter))me.push(i)});
+    if(me.length){var other=me.filter(function(i){return c[i]!==R.drafter});
+     add(b,'self','기안자 '+(other.length?gwa(R.drafter)+' 겸직인 '+ga(c[other[0]]):ga(R.drafter))+' '+me.map(function(i){return i+1}).join('·')+'단계에서 본인 기안을 승인합니다')}
+   }
+   var ind=indep(R.drafter,c);
+   if(sole.v!==undefined&&!B[b].e&&B[b].hi>sole.v&&ind.length<2&&ind.indexOf('이사회')<0)
+    add(b,'sole',ind.length?(R.drafter&&c.some(function(s){return s&&who(s)===who(R.drafter)})?'기안자 본인을 빼면 ':'')+ind[0]+' 1명만 승인합니다':'기안자 본인 말고는 승인자가 없습니다');
+   if(top&&who(last)!==who(top)&&ROLES.indexOf(last)<ROLES.indexOf(top))add(b,'inv','최종 승인자 '+ga(last)+' 더 낮은 금액 구간의 '+top+'보다 아래 직급입니다');
+   if(!top||ROLES.indexOf(last)>ROLES.indexOf(top))top=last;
+   if(run&&run.who===who(last))run.to=b;else{run={who:who(last),name:last,from:b,to:b,row:row};ref.push(run)}
+  });
+ });
+ F.sort(function(a,b){return S.rows.indexOf(a.row)-S.rows.indexOf(b.row)||a.b-b.b||ORDER.indexOf(a.t)-ORDER.indexOf(b.t)});
+ F.forEach(function(f,i){f.no=i+1});
+ return{F:F,B:B,ref:ref.filter(function(r){return r.to>r.from})};
+}
+function same(a,b){return a.join('|')===b.join('|')}
+function moved(X,Y){ // 구간 상한이 바뀌어 다른 구간으로 옮겨진 금액
+ if(X.some(function(b){return b.e})||Y.some(function(b){return b.e}))return[];
+ var P=[0,Infinity];X.concat(Y).forEach(function(b){if(P.indexOf(b.hi)<0)P.push(b.hi)});P.sort(function(a,b){return a===b?0:a<b?-1:1});
+ var o=[];
+ for(var i=0;i<P.length-1;i++){
+  var f=function(b){return b.lo<=P[i]&&P[i+1]<=b.hi},x=X.findIndex(f),y=Y.findIndex(f);
+  if(x!==y){var l=o[o.length-1];if(l&&l.hi===P[i]&&l.x===x&&l.y===y)l.hi=P[i+1];else o.push({lo:P[i],hi:P[i+1],x:x,y:y})}
+ }
+ return o;
+}
+
+/* 표 만들기: 보기 전환·업무 추가·삭제 때만 다시 그린다 */
+function opts(sel,blank){return'<option value="">'+blank+'</option>'+ROLES.map(function(r){return'<option value="'+r+'"'+(r===sel?' selected':'')+'>'+r+'</option>'}).join('')}
+function buildTable(){
+ var h='<thead><tr><th class="rh" scope="col">업무 유형</th>';
+ for(var b=0;b<NB;b++){
+  h+='<th class="band" scope="col"><span id="bn'+b+'"></span>';
+  if(view!=='cmp'&&b<NB-1)h+='<label>상한 <input data-lim="'+b+'" inputmode="numeric" autocomplete="off" aria-label="'+(b+1)+'구간 상한 (만원)" aria-describedby="msg" value="'+esc(S.limits[view][b])+'">만원</label>';
+  h+='</th>';
+ }
+ h+='</tr></thead><tbody>';
+ S.rows.forEach(function(r){h+='<tr data-row="'+r.id+'">'+(view==='cmp'?'':editRow(r))+'</tr>'});
+ if(!S.rows.length)h+='<tr><td class="none" colspan="5">업무가 없습니다. 업무 추가나 처음 데이터로를 누르십시오.</td></tr>';
+ $('mx').innerHTML=h+'</tbody>';
+}
+function editRow(r){
+ var R=r[view],id=r.id;
+ var h='<th class="rh" scope="row"><span class="mark" id="m'+id+'x"></span><input data-name="'+id+'" maxlength="12" aria-label="업무 이름" placeholder="업무 이름" value="'+esc(r.name)+'">';
+ if(!R)return h+'</th><td class="none" colspan="4">'+VN[view]+' 규정에는 없는 업무입니다.<button type="button" data-join="'+id+'">이 규정에 추가</button></td>';
+ h+='<label>기안자<select data-dr="'+id+'">'+opts(R.drafter,'미지정')+'</select></label><button type="button" data-del="'+id+'">'+VN[view]+'에서 삭제</button></th>';
+ for(var b=0;b<NB;b++){
+  h+='<td class="cell" id="c'+id+'-'+b+'"><span class="mark" id="m'+id+'-'+b+'"></span>';
+  for(var s=0;s<NS;s++)h+='<div class="step"><span aria-hidden="true">'+(s+1)+'</span><select data-c="'+id+'-'+b+'-'+s+'" aria-describedby="m'+id+'-'+b+'">'+opts(R.cells[b][s],'없음')+'</select></div>';
+  h+='</td>';
+ }
+ return h;
+}
+function lineHTML(c){
+ var l=c.lastIndexOf(lastOf(c));if(!lastOf(c))return'승인자 없음';
+ return c.slice(0,l+1).map(function(s){return'<span class="n">'+(s||'(빈칸)')+'</span>'}).join(' › ');
+}
+function at(F,id,b){return F.filter(function(f){return f.row.id===id&&f.b===b})}
+function cmpRow(r,A,Z){
+ var x=r.before,y=r.after,h='<th class="rh" scope="row">'+marks(at(Z.F,r.id,-1))+'<strong>'+esc(nm(r))+'</strong><div class="cmp">';
+ if(!x||!y)h+='<span class="tag">'+(x?'폐지':'신설')+'</span>';
+ var dx=x?x.drafter||'미지정':'',dy=y?y.drafter||'미지정':'';
+ h+='<div>기안자 '+(x&&y&&dx!==dy?'<span class="was n">'+dx+'</span> <b class="n">'+dy+'</b>':'<span class="n">'+(dy||dx)+'</span>')+'</div></div></th>';
+ for(var b=0;b<NB;b++){
+  var cx=x?x.cells[b]:null,cy=y?y.cells[b]:null,ch=!cx||!cy||!same(cx,cy),fa=at(A.F,r.id,b),fz=at(Z.F,r.id,b);
+  h+='<td class="cell cmp'+(ch?' chg':'')+(fz.length?' warn':'')+'" tabindex="-1" id="c'+r.id+'-'+b+'">'+marks(fz);
+  if(ch)h+='<span class="tag">'+(!cx?'신설':!cy?'폐지':'바뀜')+'</span><dl><div><dt>전</dt><dd class="was">'+(cx?lineHTML(cx):'없음')+'</dd></div><div><dt>후</dt><dd>'+(cy?lineHTML(cy):'없음')+'</dd></div></dl>';
+  else h+='<span class="same">그대로 <br>'+lineHTML(cy)+'</span>';
+  if(fa.length!==fz.length)h+='<div class="n'+(fz.length>fa.length?' w':' same')+'">지적 '+fa.length+'건에서 '+fz.length+'건</div>';
+  h+='</td>';
+ }
+ return h;
+}
+function marks(f){return'<span class="mark">'+markTxt(f)+'</span>'}
+function markTxt(f){return f.length?'지적 '+f.map(function(x){return x.no}).join('·'):''}
+
+/* 결과 갱신: 입력칸은 건드리지 않는다 */
+function paint(){
+ var A=audit('before'),Z=audit('after'),cmp=view==='cmp',cur=view==='before'?A:Z,n=cur.F.length;
+ var ka=A.F.map(function(f){return f.key}),kz=Z.F.map(function(f){return f.key});
+ var fresh=Z.F.filter(function(f){return ka.indexOf(f.key)<0}),keep=Z.F.filter(function(f){return ka.indexOf(f.key)>=0}),gone=A.F.filter(function(f){return kz.indexOf(f.key)<0});
+ // 머리글
+ for(var b=0;b<NB;b++){
+  var t=bandLines(cur.B[b]).map(function(x){return'<b>'+x+'</b>'}).join('');
+  if(cmp&&bandName(A.B[b])!==bandName(Z.B[b]))t='<span class="old">'+bandLines(A.B[b]).join('<br>')+'</span>'+t;
+  $('bn'+b).innerHTML=t;
+ }
+ S.rows.forEach(function(r){
+  var tr=document.querySelector('tr[data-row="'+r.id+'"]');
+  if(cmp){tr.innerHTML=cmpRow(r,A,Z);return}
+  var hx=at(cur.F,r.id,-1);$('m'+r.id+'x').textContent=markTxt(hx);
+  if(!r[view])return;
+  tr.children[0].classList.toggle('warn',hx.length>0);
+  for(var b=0;b<NB;b++){
+   var f=at(cur.F,r.id,b);$('c'+r.id+'-'+b).classList.toggle('warn',f.length>0);$('m'+r.id+'-'+b).textContent=markTxt(f);
+   for(var s=0;s<NS;s++){var e=document.querySelector('[data-c="'+r.id+'-'+b+'-'+s+'"]');e.classList.toggle('no',!r[view].cells[b][s]);e.setAttribute('aria-label',nm(r)+' '+bandName(cur.B[b])+' '+(s+1)+'단계 승인자')}
+  }
+ });
+ // 건수
+ $('ck').textContent=(cmp?'개정 후':VN[view])+' 경고';
+ $('big').className='big'+(n?'':' zero');$('big').innerHTML=n+'<small>건</small>';
+ $('sub').innerHTML=cmp?'<span>개정 전 '+A.F.length+'건</span><span>해소 '+gone.length+'</span><span>유지 '+keep.length+'</span><span>신규 '+fresh.length+'</span>':
+  ORDER.map(function(t){return'<span>'+TYPES[t]+' '+cur.F.filter(function(f){return f.t===t}).length+'</span>'}).join('');
+ $('live').textContent=$('ck').textContent+' '+n+'건';
+ // 표 제목
+ $('cap').textContent='[별표] 위임전결 기준표, '+(cmp?'개정 전후 비교':VN[view]);
+ var both=S.rows.filter(function(r){return r.before&&r.after}),chg=0,nw=0,od=0,dr=0;
+ S.rows.forEach(function(r){if(!r.before)nw++;else if(!r.after)od++;else{if(r.before.drafter!==r.after.drafter)dr++;r.before.cells.forEach(function(c,i){if(!same(c,r.after.cells[i]))chg++})}});
+ $('capn').innerHTML=cmp?'<span class="n">'+both.length*NB+'칸 중 '+chg+'칸 바뀜</span>'+(dr?' · <span class="n">기안자 변경 '+dr+'</span>':'')+(nw?' · <span class="n">신설 '+nw+'</span>':'')+(od?' · <span class="n">폐지 '+od+'</span>':''):'숫자는 승인 순서입니다<span class="hint">. 표는 좌우로 밀어서 봅니다</span>';
+ $('add').hidden=cmp;$('add').disabled=S.rows.length>=MAXROW;
+ if(cmp){
+  var mv=moved(A.B,Z.B);
+  $('rule').innerHTML=mv.length?mv.map(function(m){return'<span class="n">'+(m.lo?won(m.lo)+' 초과 ':'')+'</span><span class="n">'+(m.hi===Infinity?'':won(m.hi)+' 이하 ')+'</span>금액은 '+(m.x+1)+'구간에서 '+(m.y+1)+'구간으로 옮겨집니다.'}).join('<br>'):A.B.concat(Z.B).some(function(b){return b.e})?'구간 상한에 오류가 있어 옮겨진 금액을 계산하지 못했습니다.':'구간 상한은 개정 전후가 같습니다.';
+  $('rule').innerHTML+='<br>신규·유지·해소는 금액이 아니라 구간 순서를 맞대어 나눕니다.';
+ }else $('rule').textContent='직급은 '+ROLES.join(' < ')+' 순으로 봅니다. 이사회는 합의체라 단독 승인으로 치지 않습니다.'+(S.rows.length>=MAXROW?' 업무는 '+MAXROW+'개까지 넣습니다.':'');
+ // 목록
+ var h='';
+ function item(f,cls){
+  var in_='<span class="no">'+(cls?'–':f.no)+'</span><span><span class="p">'+esc(nm(f.row))+f.lines.map(function(x){return' <span class="n">'+x+'</span>'}).join('')+'</span> <span class="t n">'+TYPES[f.t]+'</span><span class="r">'+f.why+'</span></span>';
+  return'<li>'+(cls?'<div class="it gone">'+in_+'</div>':'<button type="button" data-go="'+f.row.id+'-'+f.b+'">'+in_+'</button>')+'</li>';
+ }
+ function grp(t,a,cls){return a.length?'<h3>'+t+' '+a.length+'건</h3><ol class="list">'+a.map(function(f){return item(f,cls)}).join('')+'</ol>':''}
+ if(cmp)h=grp('신규',fresh)+grp('유지',keep)+grp('해소',gone,1)||'<p>개정 전과 후 모두 다섯 가지 규칙에 걸린 칸이 없습니다.</p>';
+ else{
+  h=n?'<ol class="list">'+cur.F.map(function(f){return item(f)}).join('')+'</ol>':S.rows.some(function(r){return r[view]})?'<p>다섯 가지 규칙에 걸린 칸이 없습니다. 규정에 문제가 없다는 뜻은 아닙니다.</p>':'<p>점검할 업무가 없습니다.</p>';
+  if(cur.ref.length)h+='<div class="ref"><h3>참고, 건수에는 넣지 않음</h3><ul>'+cur.ref.map(function(r){return'<li>'+esc(nm(r.row))+' '+(r.from+1)+'~'+(r.to+1)+'구간은 최종 승인자가 모두 '+r.name+'입니다.</li>'}).join('')+'</ul></div>';
+ }
+ $('list').innerHTML=h;
+ // 단계 수
+ function cnt(r,v,b){return r[v]?indep(r[v].drafter,r[v].cells[b]).length:null}
+ $('steps').innerHTML='<caption>구간별 승인 단계 수<small>같은 사람은 한 번만 세고 기안자 본인은 뺍니다'+(cmp?'. 화살표 왼쪽이 개정 전':'')+'</small></caption><thead><tr><th scope="col">구간</th><th scope="col">업무별 단계</th></tr></thead><tbody>'+cur.B.map(function(B,b){
+  return'<tr><th scope="row">'+bandLines(B).join('<br>')+'</th><td>'+S.rows.map(function(r){
+   var x=cnt(r,'before',b),y=cnt(r,'after',b),v=view==='before'?x:y;
+   if(cmp){if(x===null&&y===null)return'';return'<span'+(y===0?' class="low"':'')+'>'+esc(nm(r))+' '+(x===y?y:(x===null?'없음':x)+' → '+(y===null?'없음':y))+'</span>'}
+   return v===null?'':'<span'+(v===0?' class="low"':'')+'>'+esc(nm(r))+' '+v+'</span>';
+  }).join(' ')+'</td></tr>'}).join('')+'</tbody>';
+ // 입력 오류
+ var M=[],sp=parse(S.sole);$('sole').setAttribute('aria-invalid',sp.e?'true':'false');
+ if(sp.e)M.push(sp.e==='미입력'?'단독 승인 허용 상한이 비어 있어 단독 승인은 점검하지 않습니다.':'단독 승인 허용 상한: '+sp.e+'. 단독 승인은 점검하지 않습니다.');
+ (cmp?['before','after']:[view]).forEach(function(v){(v==='before'?A:Z).B.forEach(function(B,b){
+  var el=!cmp&&document.querySelector('[data-lim="'+b+'"]');if(el)el.setAttribute('aria-invalid',B.e?'true':'false');
+  if(B.e)M.push(VN[v]+' '+(b+1)+'구간 상한: '+(B.e==='미입력'?'비어 있습니다':B.e)+'. 이 구간은 단독 승인 점검에서 뺍니다.');
+ })});
+ if(S.pa&&S.pa===S.pb)M.push('겸직은 서로 다른 두 역할로 고르십시오.');else if(!S.pa!==!S.pb)M.push('겸직은 두 역할을 모두 골라야 적용됩니다.');
+ $('msg').className='msg'+(M.length?' err':'');
+ $('msg').textContent=M.length?M.join(' '):pairOK()?gwa(S.pa)+' '+S.pb+'을 한 사람으로 보고 점검했습니다.'.replace(/^을/,jong(S.pb)?'을':'를'):'';
+ $('undo').hidden=!undo;
+ $('cpmsg').textContent='';
+}
+function syncTop(){$('sole').value=S.sole;$('pa').innerHTML=opts(S.pa,'없음');$('pb').innerHTML=opts(S.pb,'없음');$('pa').value=S.pa;$('pb').value=S.pb}
+function setView(v){view=v;document.querySelectorAll('[data-view]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.view===v?'true':'false')});buildTable();paint()}
+function row(id){return S.rows.filter(function(r){return r.id===+id})[0]}
+function blank(){return{drafter:'',cells:[0,1,2,3].map(function(){return pad([])})}}
+function save(){undo=JSON.stringify(S)}
+
+function onEdit(e){
+ var t=e.target,d=t.dataset,k;
+ if(t.id==='sole')S.sole=t.value;
+ else if(t.id==='pa'||t.id==='pb')S[t.id]=t.value;
+ else if(d.lim!==undefined)S.limits[view][+d.lim]=t.value;
+ else if(d.name!==undefined)row(d.name).name=t.value;
+ else if(d.dr!==undefined)row(d.dr)[view].drafter=t.value;
+ else if(d.c!==undefined){k=d.c.split('-');row(k[0])[view].cells[+k[1]][+k[2]]=t.value}
+ else return;
+ if(undo)undo=null; // 고친 뒤에는 예전 상태로 덮어쓰지 않는다
+ paint();
+}
+document.addEventListener('input',onEdit);
+document.addEventListener('change',function(e){
+ if(e.target.localName==='select'){onEdit(e);return}
+ if(e.target.id==='sole'||e.target.dataset.lim!==undefined){var p=parse(e.target.value);if(p.v!==undefined){e.target.value=com(p.v);if(e.target.id==='sole')S.sole=com(p.v);else S.limits[view][+e.target.dataset.lim]=com(p.v)}}
+});
+document.addEventListener('click',function(e){
+ var t=e.target.closest('button');if(!t)return;var d=t.dataset,r;
+ if(d.view)setView(d.view);
+ else if(t.id==='reset'){save();S=sample();syncTop();setView(view)}
+ else if(t.id==='undo'){if(!undo)return;S=JSON.parse(undo);undo=null;syncTop();setView(view);$('reset').focus()}
+ else if(t.id==='add'){if(S.rows.length>=MAXROW)return;undo=null;r={id:S.next++,name:'',before:null,after:null};r[view]=blank();S.rows.push(r);setView(view);document.querySelector('[data-name="'+r.id+'"]').focus()}
+ else if(d.join){undo=null;row(d.join)[view]=blank();setView(view);document.querySelector('[data-dr="'+d.join+'"]').focus()}
+ else if(d.del){save();r=row(d.del);r[view]=null;if(!r.before&&!r.after)S.rows.splice(S.rows.indexOf(r),1);setView(view);$('undo').focus()}
+ else if(d.go)go(d.go);
+ else if(t.id==='copy')copy();
+});
+function light(id,on){var c=$('c'+id);if(c)c.classList.toggle('on',on);document.querySelectorAll('[data-go="'+id+'"]').forEach(function(b){b.classList.toggle('on',on)})}
+function idOf(t){if(!t.closest)return'';var g=t.closest('[data-go]');if(g)return g.dataset.go;var c=t.closest('td.warn');return c?c.id.slice(1):''}
+[['focusin',1],['focusout',0],['mouseover',1],['mouseout',0]].forEach(function(x){document.addEventListener(x[0],function(e){var i=idOf(e.target);if(i)light(i,!!x[1])})});
+function go(id){
+ var k=id.split('-'),b=id.slice(id.indexOf('-')+1),el;
+ if(b==='-1')el=document.querySelector('[data-dr="'+k[0]+'"]')||document.querySelector('tr[data-row="'+k[0]+'"]');
+ else if(view==='cmp')el=$('c'+id);
+ else{var c=row(k[0])[view].cells[+b],s=c.indexOf('');el=document.querySelector('[data-c="'+id+'-'+(s>=0&&s<c.lastIndexOf(lastOf(c))?s:0)+'"]')}
+ if(!el)return;
+ if(el.scrollIntoView)el.scrollIntoView({block:'center',inline:'center'});
+ if(!el.hasAttribute('tabindex')&&el.localName==='tr')el.setAttribute('tabindex','-1');
+ el.focus();
+}
+function report(){
+ var v=view==='before'?'before':'after',a=audit(v);
+ return['위임전결 기준표 점검 ('+VN[v]+', 가상 데이터로 시작한 화면)','경고 '+a.F.length+'건. 다섯 가지 규칙만 보므로 놓칠 수 있음, 사람이 확인'].concat(a.F.map(function(f){return f.no+'. '+nm(f.row)+(f.band?' '+f.band:'')+' ['+TYPES[f.t]+'] '+f.why})).join('\n');
+}
+function copy(){
+ var txt=report(),ok=function(){$('cpmsg').textContent=(view==='before'?'개정 전':'개정 후')+' 지적을 복사했습니다.'},no=function(){
+  var a=document.createElement('textarea');a.value=txt;a.setAttribute('aria-label','지적 목록');document.body.appendChild(a);a.select&&a.select();var y=false;try{y=document.execCommand('copy')}catch(e){}a.remove();$('copy').focus();
+  if(y)ok();else $('cpmsg').textContent='복사하지 못했습니다. 목록을 직접 선택해 복사하십시오.'};
+ try{navigator.clipboard.writeText(txt).then(ok,no)}catch(e){no()}
+}
+syncTop();setView('after');
+})();
+</script>
+</body>
+</html>

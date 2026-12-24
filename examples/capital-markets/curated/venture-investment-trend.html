@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>벤처투자·창업 동향 (가상 데이터)</title>
+<style>
+:root{
+  --paper:#F3F0E8; --ink:#1C1B18; --ink2:#3F3C35; --muted:#5F5A50; --rule:#CBC4B4; --rule-strong:#1C1B18;
+  --bar:#857E70; --accent:#1F5A3D; --good:#1F5A3D; --bad:#A6322A; --tip-bg:#1C1B18; --tip-ink:#F3F0E8; --hover:#E7E2D5;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--font);word-break:keep-all;overflow-wrap:break-word}
+.num,.tnum{font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.page{max-width:1120px;margin:0 auto;padding:32px 24px 48px}
+.mast{border-bottom:2px solid var(--rule-strong);padding-bottom:12px}
+.kicker{margin:0;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.sample{color:var(--ink);font-weight:600;border:1px solid var(--ink);padding:0 6px;border-radius:2px}
+h1{margin:8px 0 0;font-size:clamp(24px,4vw,34px);line-height:1.25;font-weight:700;letter-spacing:-0.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bar-tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.pick,.acts{display:flex;align-items:center;gap:8px}
+.pick label{font-size:14px;color:var(--ink2);white-space:nowrap}
+.btn,.pick select{height:40px;border:1px solid var(--ink2);border-radius:2px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;white-space:nowrap}
+.btn{padding:0 12px;cursor:pointer}
+.btn:hover:not(:disabled),.pick select:hover{background:var(--hover)}
+.btn:disabled{color:var(--muted);border-color:var(--rule);cursor:default}
+.pick select{padding:0 8px;font-variant-numeric:tabular-nums}
+.status{margin:0;font-size:13px;color:var(--ink2)}
+.status:not(:empty){margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 40px;margin-top:24px}
+.left{border-right:1px solid var(--rule);padding-right:40px}
+h2{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--ink2)}
+.unit{font-weight:400;color:var(--muted)}
+.hero{padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.hero-num{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:0}
+.big{font-size:clamp(56px,11vw,96px);line-height:1;font-weight:700;letter-spacing:-0.02em}
+.big small{font-size:0.36em;font-weight:600;margin-left:4px;letter-spacing:0}
+.yoy-big{font-size:22px;font-weight:600}
+.hero-sub{margin:10px 0 0;color:var(--muted);font-size:14px}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0;padding:16px 0;border-bottom:1px solid var(--rule)}
+.kpi{margin:0;padding-right:12px}
+.kpi + .kpi{border-left:1px solid var(--rule);padding-left:16px}
+.kpi dt{font-size:14px;color:var(--muted)}
+.kpi dd{margin:2px 0 0}
+.kpi .v{font-size:26px;font-weight:700;line-height:1.2}
+.kpi .d{font-size:14px;font-weight:600;margin-left:6px}
+.kpi .p{display:block;font-size:13px;color:var(--muted)}
+.findings{margin:0;padding:20px 0 0 0;list-style:none;counter-reset:f}
+.findings li{counter-increment:f;padding:0 0 12px 28px;position:relative;font-size:15px}
+.findings .num{font-weight:600}
+.findings li::before{content:counter(f);position:absolute;left:0;top:0;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.block{padding-bottom:20px;border-bottom:1px solid var(--rule);margin-bottom:20px}
+.block:last-child{border-bottom:0;margin-bottom:0}
+#qchart{display:block;width:100%;height:260px}
+#qchart text{font-family:var(--font);font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+#qchart .grid{stroke:var(--rule);stroke-width:1}
+#qchart .base{stroke:var(--ink);stroke-width:1}
+#qchart .qbar{fill:var(--bar)}
+#qchart .qbar.prev{fill:var(--ink2)}
+#qchart .qbar.now{fill:var(--accent)}
+#qchart .hit{fill:transparent;cursor:pointer}
+#qchart .hit:hover{fill:var(--ink);fill-opacity:0.06}
+#qchart text.lastq{fill:var(--accent);font-weight:700}
+#qchart text.last{fill:var(--accent);font-size:13px;font-weight:700}
+.sub-h{margin-top:16px}
+.ind-wrap{position:relative}
+.yoy{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:0 16px}
+.yoy li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--rule);font-size:14px}
+.yoy .q{color:var(--muted)}
+.yoy li.sel{border-top:2px solid var(--accent);padding-top:4px}
+.yoy li.sel .q{color:var(--ink);font-weight:600}
+.yoy .r{font-weight:600}
+.ind{position:relative;margin:4px 0 0;padding:0;list-style:none}
+.ind li{margin:0}
+.irow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em 4em;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 0;margin:0;border:0;border-top:1px solid var(--rule);background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:default}
+.irow:hover .ibar,.irow.on .ibar{background:var(--ink2)}
+.iname{white-space:nowrap}
+.itrack{display:block;height:12px;position:relative}
+.iprev{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}
+.idiff{text-align:right;font-size:13px;color:var(--muted)}
+.ibar{display:block;height:100%;background:var(--bar)}
+.ishare{text-align:right;font-weight:600}
+.tip{position:absolute;right:0;z-index:2;background:var(--tip-bg);color:var(--tip-ink);font-size:13px;line-height:1.4;padding:4px 8px;border-radius:2px;pointer-events:none;white-space:nowrap}
+.tip[hidden]{display:none}
+.hint{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.sources{margin-top:32px;border-top:2px solid var(--rule-strong);padding-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.scroll{position:relative;overflow-x:auto}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--ink2);white-space:nowrap;border-bottom-color:var(--ink)}
+.note{margin:12px 0 0;font-size:13px;color:var(--muted)}
+@media (max-width:820px){
+  .page{padding:20px 16px 40px}
+  .cols{grid-template-columns:minmax(0,1fr);gap:0}
+  .left{border-right:0;padding-right:0;border-bottom:2px solid var(--rule-strong);padding-bottom:8px;margin-bottom:20px}
+  .irow{grid-template-columns:6.8em minmax(0,1fr) 3.4em 3.8em}
+}
+@media (max-width:480px){
+  .bar-tools,.pick{width:100%}
+  .pick label{flex:0 0 auto}
+  .pick select{flex:1 1 auto;min-width:0;font-size:16px;height:44px}
+  .btn{height:44px}
+  .acts{width:100%}
+  .acts .btn{flex:1 1 0}
+  .kpi .d{display:block;margin:4px 0 0}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  :root{--paper:#FFFFFF}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .bar-tools,.status,.hint,.tip{display:none}
+  .page{max-width:none;padding:0}
+  .block,.hero,.kpis,.sources{break-inside:avoid}
+  .irow{min-height:28px}
+}
+/* 공통 표시 */
+[hidden]{display:none!important}
+.vd{margin:0;padding:8px 16px;font-size:14px;line-height:1.5;text-align:center;background:#1F5A3D;color:#FFFFFF}
+.vd b{font-size:15px;font-weight:700}
+#dataError{margin:16px;padding:12px 16px;border:2px solid currentColor;font-size:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> · 투자액, 법인 수, 창업 수는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<div id="dataError" role="alert" hidden></div>
+<div class="page" id="view">
+  <header class="mast">
+    <p class="kicker"><span>리서치 노트</span><span class="num" id="basis"></span><span class="num" id="written"></span><span class="sample">가상 데이터</span></p>
+    <h1>벤처투자·창업 동향 대시보드</h1>
+  </header>
+
+  <div class="bar-tools">
+    <div class="pick">
+      <label for="qsel">기준 분기</label>
+      <button type="button" class="btn" id="qprev">이전</button>
+      <select id="qsel"></select>
+      <button type="button" class="btn" id="qnext">다음</button>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn" id="csv">CSV 저장</button>
+      <button type="button" class="btn" id="print">인쇄</button>
+    </div>
+  </div>
+  <p class="status" id="status" role="status"></p>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+  <main class="cols">
+    <section class="left" aria-labelledby="h-hero">
+      <div class="hero">
+        <h2 id="h-hero">분기 벤처투자액 <span class="unit" id="hero-q"></span></h2>
+        <p class="hero-num"><span class="big num" data-k="hero"></span><span class="yoy-big num" data-k="hero-yoy"></span></p>
+        <p class="hero-sub" data-k="hero-sub"></p>
+      </div>
+      <dl class="kpis">
+        <div class="kpi"><dt>신규 법인 수</dt><dd><span class="v num" data-k="corp"></span><span class="d num" data-k="corp-yoy"></span><span class="p num" data-k="corp-prev"></span></dd></div>
+        <div class="kpi"><dt>벤처 창업 수</dt><dd><span class="v num" data-k="vent"></span><span class="d num" data-k="vent-yoy"></span><span class="p num" data-k="vent-prev"></span></dd></div>
+      </dl>
+      <p class="legend">증감은 전년 같은 분기 대비. 초록 +는 증가, 빨강 −는 감소</p>
+      <ol class="findings" id="findings"></ol>
+    </section>
+
+    <div class="right">
+      <section class="block" aria-labelledby="h-q">
+        <h2 id="h-q">분기별 벤처투자액 <span class="unit"><span class="num">조원</span> · <span class="num" id="q-range"></span></span></h2>
+        <svg id="qchart" role="img" aria-labelledby="qchart-desc"><desc id="qchart-desc"></desc></svg>
+        <p class="legend" id="qlegend"></p>
+        <h2 class="sub-h">분기별 전년 대비 증감률</h2>
+        <ul class="yoy" id="yoy"></ul>
+      </section>
+
+      <section class="block" aria-labelledby="h-ind">
+        <h2 id="h-ind">업종별 투자 비중 <span class="unit" data-k="ind-basis"></span></h2>
+        <div class="ind-wrap">
+          <ul class="ind" id="ind"></ul>
+          <div class="tip num" id="tip" role="status" hidden></div>
+        </div>
+        <p class="hint">세로선은 전년 같은 분기 비중, 오른쪽 끝은 비중 차이(%p). 막대를 누르면 투자액이 보입니다</p>
+      </section>
+    </div>
+  </main>
+
+  <section class="sources" aria-labelledby="h-src">
+    <h2 id="h-src">참고할 기관</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">항목</th><th scope="col">실데이터를 넣을 때 참고할 기관</th></tr></thead>
+      <tbody>
+        <tr><td>벤처투자액, 업종별 비중</td><td>한국벤처캐피탈협회</td></tr>
+        <tr><td>신규 법인 수, 벤처 창업 수</td><td>중소벤처기업부</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">화면의 숫자는 모두 지어낸 값이며 두 기관의 발표치가 아닙니다. 1조원 = 10,000억원. 누적과 증감률은 반올림 전 금액으로 계산하고, 비중은 반올림해 합계가 100%와 조금 다를 수 있습니다. 투자 권유가 아닙니다.</p>
+  </section>
+</div>
+
+<script>
+/*
+DATA 모양
+  industries  업종 이름(2개 이상). '기타'는 금액과 상관없이 맨 뒤에 놓는다
+  quarters    분기, 오래된 것부터 빠짐없이 이어서. y 연도, q 분기(1~4)
+              corp 신규 법인 수(개), vent 벤처 창업 수(개)
+              ind 업종별 투자액(억원, industries 순서, 0 이상). 분기 투자액은 이 합으로 화면이 계산합니다
+*/
+const DATA = {
+  industries: ["ICT서비스","바이오·의료","유통·서비스","전기·기계·장비","화학·소재","영상·공연·음반","기타"],
+  quarters: [
+    {
+      y: 2024,
+      q: 1,
+      corp: 1000,
+      vent: 50,
+      ind: [300,250,200,100,50,50,50]
+    },
+    {
+      y: 2024,
+      q: 2,
+      corp: 1020,
+      vent: 52,
+      ind: [430,340,280,140,70,70,70]
+    },
+    {
+      y: 2024,
+      q: 3,
+      corp: 1040,
+      vent: 54,
+      ind: [380,280,240,120,60,60,60]
+    },
+    {
+      y: 2024,
+      q: 4,
+      corp: 1060,
+      vent: 56,
+      ind: [510,370,320,160,80,80,80]
+    },
+    {
+      y: 2025,
+      q: 1,
+      corp: 950,
+      vent: 58,
+      ind: [370,235,220,110,55,55,55]
+    },
+    {
+      y: 2025,
+      q: 2,
+      corp: 970,
+      vent: 60,
+      ind: [500,325,300,150,75,75,75]
+    },
+    {
+      y: 2025,
+      q: 3,
+      corp: 990,
+      vent: 62,
+      ind: [450,265,260,130,65,65,65]
+    },
+    {
+      y: 2025,
+      q: 4,
+      corp: 1010,
+      vent: 64,
+      ind: [610,380,360,180,90,90,90]
+    },
+    {
+      y: 2026,
+      q: 1,
+      corp: 900,
+      vent: 66,
+      ind: [440,220,240,120,60,60,60]
+    },
+    {
+      y: 2026,
+      q: 2,
+      corp: 920,
+      vent: 68,
+      ind: [600,335,340,170,85,85,85]
+    },
+    {
+      y: 2026,
+      q: 3,
+      corp: 940,
+      vent: 70,
+      ind: [550,275,300,150,75,75,75]
+    }
+  ]
+};
+/* DATA 끝 — 아래는 고치지 않아도 됩니다 */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const isName = v => typeof v === 'string' && v.trim() !== '';
+const numArr = (a, n, min = -Infinity) => Array.isArray(a) && a.length === n && a.every(v => isNum(v) && v >= min);
+const ymNo = m => /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m.slice(0, 4) * 12 + Number(m.slice(5)) - 1 : NaN;
+const monthsOk = a => Array.isArray(a) && a.length > 0 && a.every((m, i) => isNum(ymNo(m)) && (!i || ymNo(m) === ymNo(a[i - 1]) + 1));
+const dayNo = d => { const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00Z') : NaN; return isNum(t) && new Date(t).toISOString().slice(0, 10) === d ? t / 864e5 : NaN; };
+const datesOk = a => Array.isArray(a) && a.length > 0 && a.every((d, i) => isNum(dayNo(d)) && (!i || dayNo(d) > dayNo(a[i - 1])));
+/* DATA가 약속한 모양과 다르면 이유를 적고 결과를 내지 않는다 */
+function stopIfBad(list) {
+  if (!list.length) return;
+  const e = document.getElementById('dataError');
+  e.hidden = false;
+  e.textContent = 'DATA 오류: ' + list.join(' / ') + ' — 고칠 때까지 결과를 내지 않습니다.';
+  document.getElementById('view').hidden = true;
+  throw new Error('DATA 오류: ' + list.join(' / '));
+}
+stopIfBad([
+  !(Array.isArray(DATA.industries) && DATA.industries.length >= 2 && DATA.industries.every(isName)) && 'industries는 이름 2개 이상이어야 합니다',
+  !(Array.isArray(DATA.quarters) && DATA.quarters.length) && 'quarters가 비었습니다',
+  ...(DATA.quarters || []).flatMap((d, i, all) => [
+    !(Number.isInteger(d.y) && [1, 2, 3, 4].includes(d.q) && (!i || d.y * 4 + d.q === all[i - 1].y * 4 + all[i - 1].q + 1)) && (i + 1) + '번째 분기가 앞 분기와 이어지지 않습니다',
+    !(numArr([d.corp, d.vent], 2, 0) && numArr(d.ind, DATA.industries.length, 0)) && (i + 1) + '번째 분기의 corp, vent, ind(업종마다 0 이상인 숫자)를 확인하세요'])
+].filter(Boolean));
+(function () {
+  'use strict';
+
+  // 투자액은 업종별 금액의 합으로만 구한다. 합계를 따로 적지 않아 서로 어긋나지 않는다
+  DATA.quarters.forEach(function (d) { d.inv = d.ind.reduce(function (s, v) { return s + v; }, 0); });
+
+  // ---------- 계산 ----------
+  function yoy(cur, prev) { return prev > 0 ? (cur - prev) / prev * 100 : null; }
+  function grp(n) { return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function jo(eok) { return (eok / 10000).toFixed(2); }
+  function pct(v) {
+    if (v === null || !isFinite(v)) return '—';
+    var r = Math.round(Math.abs(v) * 10) / 10;
+    if (r === 0) return '±0.0%';
+    return (v > 0 ? '+' : '−') + r.toFixed(1) + '%';
+  }
+  function cls(v) { if (v === null) return ''; var r = Math.round(v * 10) / 10; return r > 0 ? 'pos' : (r < 0 ? 'neg' : ''); }
+  function qLabel(d) { return d.y + '년 ' + d.q + '분기'; }
+  function prevYear(list, d) {
+    for (var i = 0; i < list.length; i++) if (list[i].y === d.y - 1 && list[i].q === d.q) return list[i];
+    return null;
+  }
+  function shares(items) {
+    var total = items.reduce(function (s, x) { return s + x.amt; }, 0);
+    return items.map(function (x) { return { name: x.name, amt: x.amt, share: total > 0 ? x.amt / total * 100 : null }; });
+  }
+  function axis(max) {
+    if (!(max > 0)) return { step: 1, top: 1 };
+    var mag = Math.pow(10, Math.floor(Math.log10(max))), best = null;
+    [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5].forEach(function (m) {
+      var step = m * mag, n = Math.ceil(max / step - 1e-9);
+      if (n < 3 || n > 6) return;
+      if (!best || n * step < best.top - 1e-9 || (Math.abs(n * step - best.top) < 1e-9 && step > best.step)) best = { step: step, top: n * step };
+    });
+    return best;
+  }
+  function pp(v) {
+    if (v === null || !isFinite(v)) return '—';
+    var r = Math.round(Math.abs(v) * 10) / 10;
+    return (r === 0 ? '±' : v > 0 ? '+' : '−') + r.toFixed(1) + '%p';
+  }
+  function todayKST() {
+    if (typeof window.__TODAY__ === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(window.__TODAY__)) return window.__TODAY__;
+    var t = new Date(Date.now() + 9 * 3600 * 1000);
+    return t.toISOString().slice(0, 10);
+  }
+
+  // idx = 기준 분기 위치. 없으면 마지막 분기
+  function compute(data, idx) {
+    var qs = data.quarters, i = idx === undefined ? qs.length - 1 : idx;
+    var last = qs[i], lastPrev = prevYear(qs, last);
+    var cur = qs.filter(function (d) { return d.y === last.y && d.q <= last.q; });
+    var prv = cur.map(function (d) { return prevYear(qs, d); });
+    var full = prv.every(Boolean);               // 전년 분기가 하나라도 빠지면 누적 비교를 하지 않음
+    var sum = function (a) { return a.reduce(function (s, d) { return s + d.inv; }, 0); };
+    var ytdCur = sum(cur), ytdPrev = full ? sum(prv) : null;
+    var yoyList = qs.map(function (d) { var p = prevYear(qs, d); return p ? { d: d, v: yoy(d.inv, p.inv) } : null; })
+      .filter(function (x) { return x && x.v !== null; });
+    var list = function (d) { return shares(data.industries.map(function (n, k) { return { name: n, amt: d.ind[k] }; })); };
+    var before = lastPrev ? list(lastPrev) : null;
+    var sh = list(last).map(function (s, k) {
+      s.prevShare = before ? before[k].share : null;
+      s.prevAmt = before ? before[k].amt : null;
+      s.diff = s.share !== null && s.prevShare !== null ? s.share - s.prevShare : null;
+      return s;
+    }).sort(function (a, b) { return (a.name === '기타') - (b.name === '기타') || b.amt - a.amt; });
+    return {
+      idx: i, last: last, lastPrev: lastPrev, lastYoy: lastPrev ? yoy(last.inv, lastPrev.inv) : null,
+      ytdN: cur.length, ytdCur: ytdCur, ytdPrev: ytdPrev, ytdYoy: full ? yoy(ytdCur, ytdPrev) : null,
+      yoyList: yoyList, shares: sh,
+      corpYoy: lastPrev ? yoy(last.corp, lastPrev.corp) : null, ventYoy: lastPrev ? yoy(last.vent, lastPrev.vent) : null
+    };
+  }
+
+  function csvText(data) {
+    var head = ['분기', '벤처투자액(억원)', '전년 대비(%)', '신규 법인 수', '전년 대비(%)', '벤처 창업 수', '전년 대비(%)']
+      .concat(data.industries.map(function (n) { return n + '(억원)'; }), ['비고']);
+    var cell = function (v) {
+      if (typeof v === 'number') return String(v);
+      var s = /^\s*[=+\-@\t\r]/.test(v) ? "'" + v : String(v); // 수식으로 읽히지 않게
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    var p = function (c, k, d) { var v = c ? yoy(d[k], c[k]) : null; return v === null ? '' : Math.round(v * 10) / 10; };
+    var rows = data.quarters.map(function (d) {
+      var c = prevYear(data.quarters, d);
+      return [d.y + 'Q' + d.q, d.inv, p(c, 'inv', d), d.corp, p(c, 'corp', d), d.vent, p(c, 'vent', d)].concat(d.ind, ['가상 데이터']);
+    });
+    return '\uFEFF' + [head].concat(rows).map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
+  }
+
+  // ---------- 그리기 ----------
+  var $ = function (k) { return document.querySelector('[data-k="' + k + '"]'); };
+  function setDelta(el, v) { el.textContent = pct(v); el.className = el.className.replace(/\b(pos|neg)\b/g, '').trim() + ' ' + cls(v); }
+
+  function kpi(k, cur, prev, v) {
+    $(k).textContent = grp(cur) + '개';
+    setDelta($(k + '-yoy'), v);
+    $(k + '-prev').textContent = prev === null ? '전년 자료 없음' : '전년 ' + grp(prev) + '개';
+  }
+  function renderKpis(c) {
+    var p = c.lastPrev;
+    $('hero').innerHTML = jo(c.last.inv) + '<small>조원</small>';
+    setDelta($('hero-yoy'), c.lastYoy);
+    $('hero-yoy').hidden = c.lastYoy === null;
+    setNums($('hero-sub'), (p ? '전년 같은 분기 ' + jo(p.inv) + '조원' : '전년 같은 분기 자료 없음') + ' · ' + grp(c.last.inv) + '억원');
+    kpi('corp', c.last.corp, p ? p.corp : null, c.corpYoy);
+    kpi('vent', c.last.vent, p ? p.vent : null, c.ventYoy);
+  }
+  // 숫자와 단위가 줄 끝에서 갈라지지 않게 묶음
+  function setNums(node, text) {
+    node.textContent = '';
+    text.split(/([+−±]?\d[\d,.]*(?:조원|억원|%p|%|개)|\d{4}년 [\d~]+분기)/).forEach(function (t, i) {
+      if (!t) return;
+      if (i % 2 === 0) { node.appendChild(document.createTextNode(t)); return; }
+      var s = document.createElement('span'); s.className = 'num'; s.textContent = t; node.appendChild(s);
+    });
+  }
+
+  function per1000(d) { return d.corp > 0 ? (d.vent / d.corp * 1000).toFixed(1) + '개' : '—'; }
+
+  function findingsText(c) {
+    var seen = c.yoyList.filter(function (x) { return x.d.y < c.last.y || (x.d.y === c.last.y && x.d.q <= c.last.q); });
+    var ups = seen.filter(function (x) { return Math.round(x.v * 10) > 0; });
+    var downs = seen.filter(function (x) { return Math.round(x.v * 10) < 0; });
+    var top = c.shares[0], second = c.shares[1];
+    var lines = [];
+    var span = c.last.y + '년 1' + (c.last.q > 1 ? '~' + c.last.q : '') + '분기';
+    lines.push(span + ' 누적은 ' + jo(c.ytdCur) + '조원입니다. ' + (c.ytdYoy === null ? '비교할 전년 누적 자료가 없습니다.'
+      : '전년 같은 기간 ' + jo(c.ytdPrev) + '조원 대비 ' + pct(c.ytdYoy) + '.'));
+    if (seen.length) {
+      lines.push('전년과 비교되는 ' + seen.length + '개 분기 중 ' + ups.length + '개 분기에서 투자액이 늘었습니다.' +
+        (downs.length ? ' 줄어든 분기는 ' + downs.map(function (x) { return qLabel(x.d) + '(' + pct(x.v) + ')'; }).join(', ') + '.' : ''));
+    }
+    if (top.share !== null && second) {
+      if (top.amt > 0) lines.push('투자액 1위는 ' + top.name + ' ' + top.share.toFixed(1) + '%, 2위 ' + second.name + '까지 합치면 ' + (top.share + second.share).toFixed(1) + '%입니다.');
+    }
+    lines.push('신규 법인 1,000개당 벤처 창업은 ' + per1000(c.last) + '입니다.' + (c.lastPrev ? ' 전년 같은 분기는 ' + per1000(c.lastPrev) + '.' : ''));
+    return lines;
+  }
+
+  function renderFindings(c) {
+    var ol = document.getElementById('findings');
+    ol.innerHTML = '';
+    findingsText(c).forEach(function (t) { var li = document.createElement('li'); setNums(li, t); ol.appendChild(li); });
+  }
+
+  function renderYoy(c) {
+    var ul = document.getElementById('yoy');
+    ul.innerHTML = '';
+    c.yoyList.forEach(function (x) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="q num"></span><span class="r num"></span>';
+      li.children[0].textContent = x.d.y + ' ' + x.d.q + 'Q';
+      li.children[1].textContent = pct(x.v);
+      li.children[1].className = 'r num ' + cls(x.v);
+      li.setAttribute('data-q', x.d.y + 'Q' + x.d.q);
+      if (x.d === c.last) { li.className = 'sel'; li.setAttribute('aria-current', 'true'); }
+      ul.appendChild(li);
+    });
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, text) {
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function renderChart(c) {
+    var svg = document.getElementById('qchart');
+    var W = Math.max(280, Math.round(svg.clientWidth || svg.getBoundingClientRect().width || 640)), H = 260;
+    var pl = 40, pr = 8, pt = 24, pb = 44, pw = W - pl - pr, ph = H - pt - pb;
+    var qs = DATA.quarters;
+    var maxJo = Math.max.apply(null, qs.map(function (d) { return d.inv / 10000; }));
+    var ax = axis(maxJo), step = ax.step, top = ax.top;
+    while (svg.lastChild && svg.lastChild.nodeName.toLowerCase() !== 'desc') svg.removeChild(svg.lastChild);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var y = function (v) { return pt + ph - v / top * ph; };
+    for (var t = 0; t <= top + 1e-9; t += step) {
+      var yy = Math.round(y(t)) + 0.5;
+      svg.appendChild(el('line', { 'class': t === 0 ? 'base' : 'grid', x1: pl, x2: W - pr, y1: yy, y2: yy }));
+      svg.appendChild(el('text', { x: pl - 6, y: yy + 4, 'text-anchor': 'end', 'class': 'tick' }, String(Math.round(t * 100) / 100)));
+    }
+    var band = pw / qs.length, bw = Math.max(6, band * 0.62);
+    qs.forEach(function (d, i) {
+      var v = d.inv / 10000, x = pl + i * band + (band - bw) / 2, isLast = i === c.idx, isPrev = d === c.lastPrev;
+      var r = el('rect', { 'class': 'qbar' + (isLast ? ' now' : isPrev ? ' prev' : ''), x: x.toFixed(1), y: y(v).toFixed(1), width: bw.toFixed(1), height: (ph - (y(v) - pt)).toFixed(1), 'data-q': d.y + 'Q' + d.q, 'data-v': v.toFixed(2) });
+      svg.appendChild(r);
+      var cx = (x + bw / 2).toFixed(1);
+      svg.appendChild(el('text', { x: cx, y: H - 26, 'text-anchor': 'middle', 'class': isLast ? 'lastq' : 'qn' }, String(d.q)));
+      if (i === 0 || d.q === 1) svg.appendChild(el('text', { x: x.toFixed(1), y: H - 6, 'class': 'year' }, d.y + '년'));
+      if (isLast) svg.appendChild(el('text', { x: cx, y: (y(v) - 7).toFixed(1), 'text-anchor': 'middle', 'class': 'last', 'data-k': 'chart-last' }, jo(d.inv)));
+      var hit = el('rect', { 'class': 'hit', x: (pl + i * band).toFixed(1), y: pt - 20, width: band.toFixed(1), height: H - pt + 20, 'data-i': i });
+      hit.appendChild(el('title', {}, qLabel(d) + ' ' + jo(d.inv) + '조원'));
+      hit.addEventListener('click', function () { select(i); });
+      svg.appendChild(hit);
+    });
+    var range = qLabel(qs[0]) + '–' + qLabel(qs[qs.length - 1]);
+    document.getElementById('q-range').textContent = range;
+    document.getElementById('qchart-desc').textContent = range + ' 분기별 벤처투자액 막대 차트. 선택한 ' + qLabel(c.last) + ' ' + jo(c.last.inv) + '조원.';
+    document.getElementById('qlegend').textContent = '초록은 선택한 분기' + (c.lastPrev ? ', 검은 막대는 전년 같은 분기' : '') + '. 막대를 누르면 기준 분기가 바뀝니다';
+  }
+
+  var tip, active = null;
+  function showTip(btn) {
+    if (active && active !== btn) active.classList.remove('on');
+    active = btn;
+    btn.classList.add('on');
+    tip.textContent = btn.getAttribute('data-name') + ' ' + btn.getAttribute('data-amt') + btn.getAttribute('data-prev');
+    tip.hidden = false;
+    var top = btn.offsetTop - (tip.offsetHeight || 30) - 4;
+    tip.style.top = Math.max(-34, top) + 'px';
+  }
+  function hideTip() {
+    if (active) active.classList.remove('on');
+    active = null;
+    tip.hidden = true;
+  }
+
+  function renderIndustries(c) {
+    var ul = document.getElementById('ind');
+    tip = document.getElementById('tip');
+    hideTip();
+    ul.innerHTML = '';
+    var max = Math.max.apply(null, c.shares.map(function (s) { return Math.max(s.share || 0, s.prevShare || 0); })) || 1;
+    $('ind-basis').textContent = qLabel(c.last) + ' · 합계 ' + grp(c.last.inv) + '억원';
+    c.shares.forEach(function (s) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'irow';
+      var amt = grp(s.amt) + '억원', share = s.share === null ? '—' : s.share.toFixed(1) + '%', diff = pp(s.diff);
+      var before = s.prevAmt === null ? '' : ' · 전년 ' + grp(s.prevAmt) + '억원';
+      b.setAttribute('data-name', s.name);
+      b.setAttribute('data-amt', amt);
+      b.setAttribute('data-share', share);
+      b.setAttribute('data-prev', before);
+      b.setAttribute('aria-label', s.name + ' ' + share + ', ' + amt + (s.diff === null ? '' : ', 전년 비중 대비 ' + diff));
+      b.innerHTML = '<span class="iname"></span><span class="itrack"><span class="ibar"></span></span><span class="ishare num"></span><span class="idiff num"></span>';
+      b.querySelector('.iname').textContent = s.name;
+      b.querySelector('.ibar').style.width = ((s.share || 0) / max * 100).toFixed(1) + '%';
+      b.querySelector('.ishare').textContent = share;
+      b.querySelector('.idiff').textContent = diff;
+      if (s.prevShare !== null) {
+        var m = document.createElement('span');
+        m.className = 'iprev';
+        m.style.left = (s.prevShare / max * 100).toFixed(1) + '%';
+        b.querySelector('.itrack').appendChild(m);
+      }
+      b.addEventListener('mouseenter', function () { showTip(b); });
+      b.addEventListener('mouseleave', hideTip);
+      b.addEventListener('focus', function () { showTip(b); });
+      b.addEventListener('blur', hideTip);
+      b.addEventListener('click', function () { showTip(b); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  function renderMeta(c) {
+    var d = todayKST().split('-');
+    document.getElementById('written').textContent = '화면을 연 날 ' + d.join('.');
+    document.getElementById('basis').textContent = '기준 ' + qLabel(c.last);
+    document.getElementById('hero-q').textContent = qLabel(c.last);
+  }
+
+  var C, sel = document.getElementById('qsel'), END = DATA.quarters.length - 1;
+  function draw() {
+    renderMeta(C);
+    renderKpis(C);
+    renderFindings(C);
+    renderYoy(C);
+    renderChart(C);
+    renderIndustries(C);
+    sel.value = String(C.idx);
+    document.getElementById('qprev').disabled = C.idx === 0;
+    document.getElementById('qnext').disabled = C.idx === END;
+  }
+  function select(i) {
+    if (!(i >= 0 && i <= END)) return;
+    C = compute(DATA, i);
+    draw();
+    document.getElementById('live').textContent = qLabel(C.last) + ' 벤처투자액 ' + jo(C.last.inv) + '조원' + (C.lastYoy === null ? '' : ', 전년 대비 ' + pct(C.lastYoy));
+  }
+  // 끝에 닿아 비활성화된 버튼에서 포커스가 사라지지 않게 선택 상자로 옮김
+  function step(n) { select(C.idx + n); if (C.idx === 0 || C.idx === END) sel.focus(); }
+
+  DATA.quarters.forEach(function (d, i) {
+    var o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = qLabel(d);
+    sel.insertBefore(o, sel.firstChild);
+  });
+  C = compute(DATA);
+  draw();
+
+  sel.addEventListener('change', function () { select(Number(sel.value)); });
+  document.getElementById('qprev').addEventListener('click', function () { step(-1); });
+  document.getElementById('qnext').addEventListener('click', function () { step(1); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTip(); });
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.irow')) hideTip(); });
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+  document.getElementById('csv').addEventListener('click', function () {
+    var url = URL.createObjectURL(new Blob([csvText(DATA)], { type: 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '벤처투자_분기별_가상데이터.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    document.getElementById('status').textContent = DATA.quarters.length + '개 분기를 CSV로 저장했습니다';
+  });
+  window.addEventListener('beforeprint', function () { renderChart(C); });
+  window.addEventListener('afterprint', function () { renderChart(C); });
+
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { renderChart(C); }, 120); });
+
+})();
+</script>
+</body>
+</html>

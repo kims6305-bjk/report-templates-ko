@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>외상매출금 연령표·회수 순서 계산기</title>
+<style>
+:root{
+  --paper:#F2F0EA; --sheet:#FBFAF6; --ink:#1B1D1F; --ink2:#4A4F55; --muted:#575C63;
+  --rule:#D9D5CB; --rule2:#BFBAAE; --accent:#0E5A63; --accent-soft:#DCE8E8; --bad:#A3322A;
+  --f:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--f);word-break:keep-all}
+.num,td.n,th.n,input[type=number],input[type=date]{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 56px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:0 40px;align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:24px}
+h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+.sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+.basis{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;color:var(--ink2)}
+input,button{font:inherit;color:inherit}
+input[type=date],input[type=text],input[type=number]{border:1px solid var(--rule2);background:#fff;border-radius:4px;padding:7px 9px;min-height:38px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{cursor:pointer;border-radius:4px;min-height:38px;padding:0 14px;border:1px solid var(--rule2);background:var(--sheet)}
+button:hover{border-color:var(--ink2)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+button.pri:hover{background:#0A474E}
+button.x{min-height:32px;padding:0 10px;font-size:13px;color:var(--muted);background:transparent;border-color:transparent}
+button.x:hover{color:var(--bad);border-color:var(--rule2)}
+
+/* 왼쪽 요약 열 */
+aside{position:sticky;top:20px}
+.hero{padding:0 0 20px;border-bottom:1px solid var(--rule)}
+.hero .lbl{font-size:14px;color:var(--ink2);margin:0}
+.hero .big{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:4px 0 6px;white-space:nowrap}
+.hero .big small{font-size:18px;font-weight:500;margin-left:4px;color:var(--ink2)}
+.hero .ratio{margin:0;font-size:14px;color:var(--ink2)}
+.stats{margin:0;padding:6px 0;border-bottom:1px solid var(--rule)}
+.stats div{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0}
+.stats dt{color:var(--ink2);font-size:14px}
+.stats dd{margin:0;font-weight:600;font-size:17px;white-space:nowrap}
+.aging{padding:18px 0 0}
+.aging h2{font-size:14px;font-weight:600;margin:0 0 10px}
+.brow{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 10px;align-items:center;margin-bottom:10px;font-size:13px}
+.brow .bn{color:var(--ink2)}
+.track{height:10px;background:var(--accent-soft);border-radius:2px;overflow:hidden}
+.fill{display:block;height:100%;background:var(--accent);width:0;transition:width .25s ease-out}
+.brow.late .fill{background:var(--bad)}
+.brow .bv{grid-column:2;display:flex;justify-content:space-between;color:var(--muted);white-space:nowrap}
+.brow .bv b{color:var(--ink);font-weight:600}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.sample{margin:16px 0 0;font-size:12px;color:var(--muted);border-top:1px dashed var(--rule2);padding-top:10px}
+
+/* 오른쪽 작업 영역 */
+main section{margin-bottom:36px}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.sh h2{font-size:17px;font-weight:700;margin:0}
+.sh p{margin:0;font-size:13px;color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbl{width:100%;border-collapse:collapse;background:var(--sheet);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.tbl th{font-size:13px;font-weight:600;color:var(--ink2);text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule2);white-space:nowrap}
+.tbl td{padding:6px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .n{text-align:right;white-space:nowrap}
+#inTbl input[type=text]{width:100%;min-width:120px}
+#inTbl input.amt{width:100%;min-width:130px;text-align:right;font-variant-numeric:tabular-nums}
+#inTbl td.d{width:170px}
+#inTbl td.o{width:96px;color:var(--ink2)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:3px;border:1px solid var(--rule2);color:var(--ink2);white-space:nowrap}
+.tag.late{border-color:var(--bad);color:var(--bad)}
+.empty td{color:var(--muted);text-align:center;padding:22px}
+.addrow{margin-top:10px}
+#prTbl td.rk{width:44px;color:var(--muted)}
+#prTbl tr.top td{font-weight:600}
+.scorebar{display:block;height:3px;background:var(--accent);margin-top:3px;opacity:.75}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.err{color:var(--bad);font-size:12px}
+td .err{text-align:left;white-space:normal}
+.err:empty{display:none}
+button:disabled{color:var(--muted);background:var(--rule);border-color:var(--rule2);cursor:not-allowed}
+.brow.nd .fill{background:#8C9096}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+.check{margin:8px 0 0;font-size:13px;color:var(--ink2);min-height:20px}
+.check b{color:var(--bad);font-weight:600}
+.kbd{font-size:12px;color:var(--muted);margin:6px 0 0}
+button.ghost{border-color:var(--ink2)}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);padding:20px 16px 40px}
+  aside{position:static;margin-bottom:28px}
+}
+.tblwrap{position:relative;overflow-x:auto}
+@media (max-width:560px){
+  .wrap{padding:16px 12px 36px}
+  .hero .big{font-size:38px}.hero .big.long{font-size:28px}
+  header{align-items:stretch}
+  .basis{width:100%;justify-content:space-between}
+  .tblwrap.stack{overflow-x:visible}
+  #inTbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #inTbl tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:12px 10px;border-bottom:1px solid var(--rule)}
+  #inTbl tbody tr:last-child{border-bottom:0}
+  #inTbl td{display:block;border:0;padding:0;width:auto;text-align:left}
+  #inTbl td.d,#inTbl td.o{width:auto}
+  #inTbl td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+  #inTbl td.nm{grid-column:1/-1}
+  #inTbl td.del{grid-column:1/-1;text-align:right}
+  #inTbl input[type=text],#inTbl input.amt,#inTbl input[type=date]{min-width:0;width:100%}
+  #inTbl tr.empty{display:block}
+  #prTbl th,#prTbl td{padding:6px 6px}
+  .sh .tools{width:100%}
+  .sh .tools button{flex:1}
+}
+@media print{
+  body{background:#fff;font-size:12px}
+  .wrap{display:block;padding:0}
+  aside{position:static}
+  .tools,#btnAdd,#btnCsv,#btnToday,button.x,.kbd{display:none}
+  input{border:0;padding:0;min-height:0;background:transparent}
+  section,.hero{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+.vd{margin:0;padding:8px 16px;background:#FFE9A8;color:#3A2A00;font-size:14px;line-height:1.5;text-align:center;border-bottom:1px solid #C79A1E}.vd b{margin-right:6px}
+</style>
+</head>
+<body>
+<p class="vd"><b>가상 데이터</b> 거래처 이름, 금액, 만기일은 지어낸 값입니다. ‘모두 지우기’ 뒤에 실제 미수금을 넣어 쓰세요.</p>
+<!--
+  실제 원장으로 바꿀 때는 아래 script의 SAMPLE 배열을 {name, amount(원), due("YYYY-MM-DD")} 형태로
+  교체하거나 화면에서 행을 직접 입력하세요.
+  모든 계산과 CSV 생성은 브라우저 안에서만 이뤄집니다.
+-->
+<div class="wrap">
+  <header>
+    <div>
+      <h1>외상매출금 연령표</h1>
+      <p class="sub">만기일 기준 경과일로 구간을 나누고, 연체일수×금액으로 회수 순서를 정합니다. 만기일이 휴일이어도 다음 영업일로 미루지 않습니다</p>
+    </div>
+    <div class="basis"><label for="asOf">기준일</label><input type="date" id="asOf" aria-describedby="eAsOf"><button type="button" id="btnToday">오늘</button><span class="err" id="eAsOf" role="status"></span></div>
+  </header>
+
+  <aside aria-label="요약">
+    <div class="hero">
+      <p class="lbl">연체 총액 (만기 경과)</p>
+      <p class="big num" id="kLate">0<small>원</small></p>
+      <p class="ratio" id="kLateRatio">전체 미수금 대비 —</p>
+    </div>
+    <dl class="stats">
+      <div><dt>전체 미수금</dt><dd class="num" id="kTotal">0원</dd></div>
+      <div><dt>90일 초과</dt><dd class="num" id="k90">0원</dd></div>
+      <div><dt>거래처 수</dt><dd class="num" id="kCnt">0곳</dd></div>
+    </dl>
+    <div class="aging">
+      <h2>구간별 금액·비중</h2>
+      <div id="bars"></div>
+      <p class="note">만기일 당일은 연체가 아니어서 맨 위 구간에 넣습니다. 나머지 네 구간을 더하면 연체 총액입니다. 비중은 반올림해 합이 100.0%와 조금 다를 수 있습니다</p>
+    </div>
+    <p class="sample">가상 샘플: 거래처명과 금액은 실제 원장이 아닙니다</p>
+  </aside>
+
+  <main>
+    <section aria-labelledby="h-in">
+      <div class="sh">
+        <h2 id="h-in">거래처별 미수금</h2>
+        <div class="tools">
+          <button type="button" id="btnSample">샘플 8곳 불러오기</button>
+          <button type="button" id="btnClear">모두 지우기</button>
+          <button type="button" id="btnPrint" class="ghost">인쇄</button>
+        </div>
+      </div>
+      <div class="tblwrap stack">
+      <table class="tbl" id="inTbl">
+        <thead><tr><th>거래처</th><th class="n">금액(원)</th><th>만기일</th><th class="n">경과일</th><th>구간</th><th><span class="sr">삭제</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <p class="check" id="check" role="status" aria-live="polite"></p>
+      <button type="button" class="addrow" id="btnAdd">행 추가</button>
+      <p class="kbd">입력 칸에서 Enter를 누르면 다음 행 같은 칸으로 갑니다. 마지막 행에서는 새 행이 생깁니다</p>
+    </section>
+
+    <section aria-labelledby="h-pr">
+      <div class="sh">
+        <h2 id="h-pr">회수 우선순위</h2>
+        <button type="button" class="pri" id="btnCsv">CSV 내려받기</button>
+      </div>
+      <p class="sub" style="margin:-2px 0 10px">점수 = 연체일수 × 금액(백만원). 만기 전·당일 채권은 0점이라 순위가 없습니다. 거래처의 부도 위험이나 담보는 반영하지 않으니 실제 순서는 사람이 정하세요</p>
+      <div class="tblwrap" tabindex="0" role="region" aria-label="회수 우선순위 표">
+      <table class="tbl" id="prTbl">
+        <thead><tr><th>순위</th><th>거래처</th><th class="n">금액</th><th class="n">연체일수</th><th>구간</th><th class="n">점수</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+// 가상 샘플. name 거래처, amount 금액(원), due 만기일. 기준일은 BASE
+var BASE='2026-12-24';
+var SAMPLE=[
+  {name:'가상상사 A',amount:12500000,due:'2026-11-15'},
+  {name:'가상물산 B',amount:8300000,due:'2026-12-31'},
+  {name:'가상전자 C',amount:21700000,due:'2026-10-02'},
+  {name:'가상유통 D',amount:4950000,due:'2026-08-20'},
+  {name:'가상식품 E',amount:15200000,due:'2026-11-28'},
+  {name:'가상기계 F',amount:6400000,due:'2026-10-25'},
+  {name:'가상인쇄 G',amount:2880000,due:'2026-07-10'},
+  {name:'가상건설 H',amount:33000000,due:'2027-01-20'}
+];
+// 만기일 당일(0일)은 아직 연체가 아니므로 첫 구간에 둔다. 그래야 나머지 네 구간의 합이 연체 총액과 같다
+var BUCKETS=[
+  {key:'nd',label:'만기 전·당일',max:0},
+  {key:'b0',label:'1~30일',max:30},
+  {key:'b1',label:'31~60일',max:60},
+  {key:'b2',label:'61~90일',max:90},
+  {key:'b3',label:'90일 초과',max:Infinity}
+];
+var MAXROW=300,rows=[],uid=0;
+var $=function(id){return document.getElementById(id);};
+// 숫자, 올바른 천 단위 쉼표, 소수점만 받는다. '1만2천'이나 '1,5'를 부분만 읽지 않는다.
+function readNum(s,min,max,dec){
+  var t=String(s).trim().replace(/\u2212/g,'-');
+  if(t==='')return{e:'값을 넣으세요'};
+  if(/^-[\d.,]+$/.test(t))return{e:'음수는 넣을 수 없습니다'};
+  if(!/^(\d+|[1-9]\d{0,2}(,\d{3})+)(\.\d+)?$/.test(t))return{e:'숫자만 넣으세요 (예: 1,200)'};
+  t=t.replace(/,/g,'');
+  if((t.split('.')[1]||'').length>dec)return{e:dec?'소수 '+dec+'자리까지만 됩니다':'정수로 넣으세요'};
+  var v=+t;
+  if(v<min||v>max)return{e:min.toLocaleString('ko-KR')+'~'+max.toLocaleString('ko-KR')+' 범위로 넣으세요'};
+  return{v:v};
+}
+function parseDate(s){
+  var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m||m[1]<'2000'||m[1]>'2099')return null;
+  var t=Date.UTC(+m[1],m[2]-1,+m[3]);return new Date(t).toISOString().slice(0,10)===s?t/864e5:null;
+}
+function bucketOf(d){return BUCKETS.find(function(b){return d<=b.max;});}
+function compute(){
+  var base=parseDate($('asOf').value),R={base:base,total:0,late:0,over90:0,names:{},noName:0,n:0,sums:{nd:0,b0:0,b1:0,b2:0,b3:0},bad:0};
+  R.items=rows.map(function(r){
+    var name=r.name.trim(),it={id:r.id,name:name,due:r.due};
+    if(!name&&!r.amount.trim()&&!r.due){it.blank=true;return it;}
+    var p=readNum(r.amount,1,1e13,0),d=parseDate(r.due);
+    it.amtErr=p.e||'';it.dateErr=d===null?'만기일을 넣으세요':'';
+    if(it.amtErr||it.dateErr){R.bad++;return it;}
+    if(base===null)return it;
+    it.ok=true;it.amount=p.v;it.days=base-d;it.overdue=Math.max(it.days,0);it.bucket=bucketOf(it.days);it.score=it.overdue*p.v/1e6;
+    R.n++;R.total+=p.v;R.sums[it.bucket.key]+=p.v;
+    if(it.overdue>0)R.late+=p.v;if(it.bucket.key==='b3')R.over90+=p.v;
+    if(name)R.names[name]=1;else R.noName++;
+    return it;
+  });
+  R.count=Object.keys(R.names).length;
+  R.priority=R.items.filter(function(x){return x.ok;}).sort(function(x,y){return y.score-x.score||y.amount-x.amount||x.name.localeCompare(y.name,'ko');});
+  return R;
+}
+function num(n){return n.toLocaleString('ko-KR');}
+function won(n){return num(n)+'원';}
+function pct(a,b){return b>0?(a/b*100).toFixed(1)+'%':'—';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function addRow(r){rows.push({id:++uid,name:r?r.name:'',amount:r?num(r.amount):'',due:r?r.due:''});}
+
+function renderInputs(){
+  var tb=$('inTbl').tBodies[0];$('btnAdd').disabled=rows.length>=MAXROW;
+  if(!rows.length){tb.innerHTML='<tr class="empty"><td colspan="6">입력된 거래처가 없습니다. 행을 추가하거나 샘플을 불러오세요</td></tr>';return;}
+  tb.innerHTML=rows.map(function(r,i){var no=(i+1)+'행 ',d=r.id;
+    return '<tr data-id="'+d+'" id="row'+d+'">'+
+      '<td class="nm" data-l="거래처"><input type="text" id="name'+d+'" maxlength="40" autocomplete="off" aria-label="'+no+'거래처명" data-f="name" value="'+esc(r.name)+'"></td>'+
+      '<td class="n" data-l="금액(원)"><input type="text" class="amt" id="amount'+d+'" inputmode="numeric" autocomplete="off" aria-label="'+no+'금액(원)" aria-describedby="ea'+d+'" data-f="amount" value="'+esc(r.amount)+'"><div class="err" id="ea'+d+'"></div></td>'+
+      '<td class="d" data-l="만기일"><input type="date" id="due'+d+'" aria-label="'+no+'만기일" aria-describedby="ed'+d+'" data-f="due" value="'+esc(r.due)+'"><div class="err" id="ed'+d+'"></div></td>'+
+      '<td class="n o" data-o="days" data-l="경과일"></td><td data-o="bucket" data-l="구간"></td>'+
+      '<td class="del"><button type="button" class="x" data-del="'+d+'" aria-label="'+no+'삭제">삭제</button></td></tr>';
+  }).join('');
+}
+function renderOut(){
+  var R=compute(),ok=R.base!==null&&R.n>0,t=ok?num(R.late):'—';
+  $('asOf').setAttribute('aria-invalid',R.base===null?'true':'false');
+  $('eAsOf').textContent=R.base===null?'기준일을 넣으세요 (2000~2099년)':'';
+  $('kLate').innerHTML=t+(ok?'<small>원</small>':'');$('kLate').className='big num'+(t.length>12?' long':'');
+  $('kLateRatio').textContent='전체 미수금의 '+(ok?pct(R.late,R.total):'—');
+  $('kTotal').textContent=ok?won(R.total):'—';
+  $('k90').textContent=ok?won(R.over90):'—';
+  $('kCnt').textContent=ok?R.count+'곳'+(R.noName?' + 이름 없음 '+R.noName+'행':''):'—';
+  $('bars').innerHTML=BUCKETS.map(function(b){
+    var v=R.sums[b.key],w=R.total>0?v/R.total*100:0;
+    return '<div class="brow'+(b.key==='b3'?' late':(b.key==='nd'?' nd':''))+'"><span class="bn">'+b.label+'</span>'+
+      '<span class="track" role="img" aria-label="'+b.label+' '+pct(v,R.total)+'"><span class="fill" style="width:'+w.toFixed(2)+'%"></span></span>'+
+      '<span class="bv"><b class="num" id="s_'+b.key+'">'+(ok?won(v):'—')+'</b><span class="num">'+pct(v,R.total)+'</span></span></div>';
+  }).join('');
+  R.items.forEach(function(it){
+    var tr=$('row'+it.id),dc=tr.querySelector('[data-o=days]'),bc=tr.querySelector('[data-o=bucket]');
+    $('amount'+it.id).setAttribute('aria-invalid',it.amtErr?'true':'false');$('ea'+it.id).textContent=it.amtErr||'';
+    $('due'+it.id).setAttribute('aria-invalid',it.dateErr?'true':'false');$('ed'+it.id).textContent=it.dateErr||'';
+    dc.textContent=!it.ok?'—':it.days>0?num(it.days)+'일':it.days===0?'만기일':'만기 전 '+num(-it.days)+'일';
+    bc.innerHTML=it.ok?tag(it):it.blank?'—':'<span class="err">'+(it.amtErr||it.dateErr?'합계에서 뺌':'기준일 확인')+'</span>';
+  });
+  $('check').innerHTML=R.base===null?'<b>기준일이 없어 계산하지 않았습니다</b>':R.bad?'입력을 확인할 <b class="num">'+R.bad+'</b>행을 합계와 순위에서 뺐습니다':R.n?'입력한 '+R.n+'행이 모두 합계에 들어갔습니다':'';
+  $('btnCsv').disabled=!ok;
+  var tb=$('prTbl').tBodies[0];
+  if(!ok){tb.innerHTML='<tr class="empty"><td colspan="6">금액과 만기일이 입력된 행이 없습니다</td></tr>';return;}
+  var mx=R.priority[0].score||1;
+  tb.innerHTML=R.priority.map(function(it,i){
+    return '<tr'+(i<3&&it.score>0?' class="top"':'')+'><td class="rk num">'+(it.overdue>0?i+1:'—')+'</td><td>'+esc(it.name||'(이름 없음)')+'</td>'+
+      '<td class="n num">'+won(it.amount)+'</td><td class="n num">'+(it.overdue>0?num(it.overdue)+'일':'—')+'</td>'+
+      '<td>'+tag(it)+'</td><td class="n num">'+score(it.score)+
+      '<span class="scorebar" style="width:'+(it.score/mx*100).toFixed(1)+'%"></span></td></tr>';
+  }).join('');
+}
+function tag(it){return '<span class="tag'+(it.overdue>90?' late':'')+'">'+it.bucket.label+'</span>';}
+function score(x){return x.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});}
+function full(){renderInputs();renderOut();}
+function sample(){rows=[];uid=0;$('asOf').value=BASE;SAMPLE.forEach(addRow);full();}
+
+$('inTbl').addEventListener('input',function(e){
+  var f=e.target.getAttribute('data-f');if(!f)return;
+  var id=+e.target.closest('tr').getAttribute('data-id');
+  rows.forEach(function(r){if(r.id===id)r[f]=e.target.value;});renderOut();
+});
+$('inTbl').addEventListener('focusout',function(e){
+  if(e.target.getAttribute('data-f')!=='amount')return;var p=readNum(e.target.value,1,1e13,0);if(!p.e)e.target.value=num(p.v);
+});
+$('inTbl').addEventListener('click',function(e){
+  var d=e.target.getAttribute('data-del');if(!d)return;
+  rows=rows.filter(function(x){return x.id!==+d;});full();$('btnAdd').focus();
+});
+function append(){if(rows.length>=MAXROW)return false;addRow();full();return true;}
+$('btnAdd').addEventListener('click',function(){if(append())$('name'+uid).focus();});
+$('btnSample').addEventListener('click',sample);
+$('btnClear').addEventListener('click',function(){rows=[];full();});
+$('btnPrint').addEventListener('click',function(){window.print();});
+$('btnToday').addEventListener('click',function(){var n=new Date();$('asOf').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');renderOut();});
+// Enter로 다음 행 같은 칸, 마지막 행이면 새 행
+$('inTbl').addEventListener('keydown',function(e){
+  if(e.key!=='Enter'||e.isComposing)return;
+  var f=e.target.getAttribute('data-f');if(!f)return;
+  e.preventDefault();
+  var id=+e.target.closest('tr').getAttribute('data-id'),i=rows.findIndex(function(x){return x.id===id;});
+  if(i===rows.length-1&&!append())return;
+  $(f+rows[i+1].id).focus();
+});
+$('asOf').addEventListener('input',renderOut);
+
+// 사용자가 넣은 글자 칸은 = + - @ 로 시작하면 앞에 작은따옴표를 붙여 수식으로 열리지 않게 한다
+function csvCell(v){
+  if(typeof v==='string'&&/^\s*[=+\-@\t\r]/.test(v))v="'"+v;
+  v=String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+}
+function buildCsv(){
+  var R=compute(),L=[['기준일',$('asOf').value],[],['순위','거래처','금액(원)','만기일','연체일수','구간','점수(연체일×백만원)']];
+  R.priority.forEach(function(it,i){L.push([it.overdue>0?i+1:'',it.name||'(이름 없음)',it.amount,it.due,it.overdue,it.bucket.label,+it.score.toFixed(1)]);});
+  L.push([],['전체 미수금',R.total],['연체 총액',R.late],['90일 초과',R.over90],[]);
+  BUCKETS.forEach(function(b){L.push([b.label,R.sums[b.key]]);});
+  if(R.bad)L.push(['입력 오류로 뺀 행',R.bad]);
+  L.push(['처음 채워진 거래처와 금액은 가상 데이터']);
+  return '\ufeff'+L.map(function(l){return l.map(csvCell).join(',');}).join('\r\n');
+}
+$('btnCsv').addEventListener('click',function(){
+  var u=URL.createObjectURL(new Blob([buildCsv()],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=u;a.download='외상매출금_연령표_'+$('asOf').value+'.csv';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);
+});
+sample();
+})();
+</script>
+</body>
+</html>

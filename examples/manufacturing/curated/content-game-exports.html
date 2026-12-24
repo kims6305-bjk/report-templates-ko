@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>콘텐츠·게임 산업 동향</title>
+<style>
+:root{
+  --bg:#0d0d0f; --bg2:#141417; --line:#26262b; --line2:#3a3a41;
+  --tx:#e4e4e8; --tx2:#a3a3ab; --tx3:#8a8a93;
+  --acc:#ff2e88; --acc-ink:#0d0d0f;
+  --bar:#4a4a52; --good:#3fd47a; --bad:#ff6a4d;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx)}
+body{font-family:var(--font);font-size:15px;line-height:1.5;word-break:keep-all;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 24px 48px}
+.nw{white-space:nowrap}
+/* 상단 바 */
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.top h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.top .sub{color:var(--tx3);font-size:13px}
+.tag{font-size:12px;color:var(--tx2);border:1px solid var(--line2);padding:1px 7px;border-radius:3px;white-space:nowrap}
+/* 필터 */
+.filter{display:flex;flex-wrap:wrap;gap:0;margin:18px 0 0;border:1px solid var(--line2);border-radius:4px;width:max-content;max-width:100%;overflow:hidden}
+.filter button{font:inherit;font-size:14px;background:transparent;color:var(--tx2);border:0;border-right:1px solid var(--line2);padding:9px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.filter button:last-child{border-right:0}
+.filter button:hover{color:var(--tx);background:var(--bg2)}
+.filter button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.filter button:focus-visible,.rank button:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
+/* 히어로: 로어서드 */
+.hero{margin-top:22px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch}
+.hero .chip{background:var(--acc);color:var(--acc-ink);font-weight:800;font-size:15px;padding:0 14px;display:flex;align-items:center;white-space:nowrap}
+.hero .body{border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 28px;padding:14px 18px 12px}
+.hero .lbl{font-size:13px;color:var(--tx3);display:block}
+.hero .big{font-size:60px;line-height:1;font-weight:800;color:var(--acc);letter-spacing:-.02em;white-space:nowrap}
+.hero .unit{font-size:16px;color:var(--tx2);font-weight:500;margin-left:6px}
+.hero .yoy{font-size:28px;font-weight:700;white-space:nowrap;line-height:1.1}
+.hero .yoy small{font-size:14px;color:var(--tx3);font-weight:500;margin-left:6px}
+.hero .yr{font-size:28px;font-weight:700;white-space:nowrap;line-height:1.1}
+.up{color:var(--good)} .down{color:var(--bad)} .flat{color:var(--tx2)}
+/* 티커 */
+.ticker{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--bg2)}
+.ticker div{padding:9px 18px;border-right:1px solid var(--line);white-space:nowrap;font-size:14px}
+.ticker div:last-child{border-right:0}
+.ticker b{font-weight:700;color:var(--tx);margin-left:6px}
+.ticker span{color:var(--tx3)}
+.ticker em{font-style:normal;margin-left:6px;font-size:13px}
+.note{color:var(--tx2);font-size:14px;margin:12px 0 0}
+/* 섹션 */
+h2{font-size:14px;font-weight:700;margin:0 0 2px;color:var(--tx)}
+.cap{font-size:12px;color:var(--tx3);margin:0 0 10px}
+.row{display:grid;gap:0;margin-top:30px;border-top:1px solid var(--line)}
+.row{grid-template-columns:minmax(0,1fr)}
+.row.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.row.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cell{padding:16px 20px 12px 0}
+.cell + .cell{padding-left:20px;border-left:1px solid var(--line)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--font);font-variant-numeric:tabular-nums}
+/* 순위 막대 */
+.rank{list-style:none;margin:0;padding:0}
+.rank button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:76px minmax(0,1fr) 64px;align-items:center;gap:10px;width:100%;padding:7px 0;cursor:pointer;min-height:36px}
+.rank .nm{font-size:14px;color:var(--tx2);overflow-wrap:anywhere}
+.rank .tr{height:12px;background:transparent;position:relative}
+.rank .fl{position:absolute;left:0;top:0;bottom:0;background:var(--bar)}
+.rank .v{font-size:13px;color:var(--tx3);text-align:right;white-space:nowrap}
+.rank button:hover .nm{color:var(--tx)}
+.rank button[aria-pressed="true"] .nm{color:var(--tx);font-weight:700}
+.rank button[aria-pressed="true"] .fl{background:var(--acc)}
+.rank button[aria-pressed="true"] .v{color:var(--acc);font-weight:700}
+/* 출처 표 */
+table{border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{text-align:left;padding:8px 24px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--tx3);font-weight:500;font-size:12px}
+td.url{color:var(--tx2)}
+.foot{margin-top:26px;color:var(--tx3);font-size:12px}
+@media (max-width:860px){
+  .row.two,.row.pair{grid-template-columns:minmax(0,1fr)}
+  .cell + .cell{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .cell{padding-right:0}
+}
+@media (max-width:560px){
+  .wrap{padding:16px 14px 40px}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero .chip{padding:6px 12px}
+  .hero .big{font-size:46px}
+  .filter{width:100%}
+  .filter button{flex:1 1 auto;padding:9px 10px}
+  .ticker div{flex:1 1 50%;border-right:0;border-bottom:1px solid var(--line)}
+}
+[hidden]{display:none!important}
+.vdata{margin:0 0 14px;padding:8px 12px;border:2px solid #ff2e88;background:#141417;color:#ff2e88;font-size:14px;line-height:1.5}
+.vdata b{margin-right:6px;font-size:15px}
+.vdata{color:#e4e4e8}.vdata b{color:#ff2e88}
+.rank button:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
+.tablewrap{position:relative;overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="vdata" role="note"><b>가상 데이터</b> 이 화면의 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="vdata dataerr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+  <header class="top">
+    <h1>콘텐츠·게임 산업 동향</h1>
+    <span class="sub nw" id="period"></span>
+    <span class="tag">가상 데이터</span>
+  </header>
+
+  <div class="filter" role="group" aria-label="분야 선택" id="filter"></div>
+
+  <section class="hero" aria-label="선택 분야 수출액">
+    <div class="chip" id="heroField">게임</div>
+    <div class="body">
+      <div><span class="lbl">수출액</span><span class="big" id="heroVal">—</span><span class="unit">백만 달러</span></div>
+      <div><span class="lbl">전년 대비</span><span class="yoy" id="heroYoy">—</span></div>
+      <div><span class="lbl">기준연도</span><span class="yr" id="heroYear">—</span></div>
+    </div>
+  </section>
+  <div class="ticker" id="ticker" aria-label="보조 지표"></div>
+  <p class="note" id="note"></p>
+
+  <div class="row two">
+    <section class="cell">
+      <h2 id="barTitle">연도별 수출액</h2>
+      <p class="cap">백만 달러 · 분홍 막대가 기준연도</p>
+      <div id="barChart"></div>
+    </section>
+    <section class="cell">
+      <h2 id="rankTitle">분야별 수출액</h2>
+      <p class="cap">백만 달러 · 막대를 누르면 분야가 바뀝니다</p>
+      <ul class="rank" id="rank"></ul>
+    </section>
+  </div>
+
+  <div class="row pair">
+    <section class="cell">
+      <h2>게임 이용률</h2>
+      <p class="cap">전체 인구 가운데 게임 이용자 비율, % · <span id="gameAxis"></span></p>
+      <div id="gameChart"></div>
+    </section>
+    <section class="cell">
+      <h2>OTT 이용 시간</h2>
+      <p class="cap">하루 평균, 분 · <span id="ottAxis"></span></p>
+      <div id="ottChart"></div>
+    </section>
+  </div>
+
+  <div class="row">
+    <section class="cell">
+      <h2>실데이터를 넣을 때 참고할 기관</h2>
+      <p class="cap">화면의 숫자는 아래 기관의 자료가 아닙니다</p>
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">기관</th><th scope="col">찾아볼 자료</th><th scope="col">주소</th></tr></thead>
+        <tbody>
+          <tr><td>한국콘텐츠진흥원</td><td>콘텐츠산업 통계, 게임이용자 실태조사</td><td class="url">kocca.kr</td></tr>
+          <tr><td>문화체육관광부</td><td>콘텐츠산업 동향, 방송매체 이용행태</td><td class="url">mcst.go.kr</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+  </div>
+  <p class="foot">가상 데이터 · 실제 통계와 다릅니다</p>
+</div>
+</div>
+
+<script>
+/* ===== 이 DATA만 바꾸면 표·그래프·요약·문장이 모두 따라온다 (지금은 전부 가상 값) =====
+   years      : 이어지는 연도(정수), 2개 이상. 마지막이 기준연도
+   exports    : 분야별 수출액. name=분야 이름, values=years와 같은 개수, 단위 백만 달러(정수, 0 이상)
+   gameRate   : 게임 이용률, 단위 %(소수 1자리까지, 0~100), years와 같은 개수
+   ottMinutes : OTT 하루 평균 이용 시간, 단위 분(정수), years와 같은 개수 */
+const DATA = {
+  years: [2019,2020,2021,2022,2023,2024,2025],
+  exports: [
+    {name:'게임',      values:[400,480,520,600,560,580,640]},
+    {name:'음악',      values:[100, 90,110,140,160,180,200]},
+    {name:'방송',      values:[ 80,110,120,100, 90,100,110]},
+    {name:'캐릭터',    values:[120,110,130,140,150,160,170]},
+    {name:'웹툰·출판', values:[ 40, 50, 60, 70, 80, 90,100]},
+    {name:'영화',      values:[ 20, 30, 20, 40, 30, 30, 20]}
+  ],
+  gameRate:   [40,42,45,47,44,46,48],
+  ottMinutes: [30,36,42,45,48,50,54]
+};
+(function(){
+"use strict";
+/* DATA 검사: 틀리면 이유를 화면 위에 띄우고 결과를 내지 않는다 */
+function checkNums(errs,name,arr,n,dec){
+  if(!Array.isArray(arr)||arr.length!==n){errs.push(name+': 값이 '+n+'개여야 합니다(지금 '+(Array.isArray(arr)?arr.length:0)+'개)');return;}
+  arr.forEach(function(v,i){
+    var p=Math.pow(10,dec);
+    if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째: 0 이상의 숫자여야 합니다');
+    else if(Math.abs(v*p-Math.round(v*p))>1e-6)errs.push(name+' '+(i+1)+'번째: '+(dec?'소수 '+dec+'자리까지만':'정수만')+' 받습니다');
+  });
+}
+function showErrs(errs){
+  var b=document.getElementById('dataErr');
+  if(!errs.length)return false;
+  b.textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+errs.slice(0,5).join(' / ')+(errs.length>5?' / 그 밖에 '+(errs.length-5)+'건':'');
+  b.hidden=false;document.getElementById('app').hidden=true;return true;
+}
+/* 최고·최저가 여러 번이면 "외 n개"를 붙인다. 가장 최근 것을 앞에 쓴다 */
+function tieLabel(values,target,label){
+  var ix=[];values.forEach(function(v,i){if(v===target)ix.push(i);});
+  return label(ix[ix.length-1])+(ix.length>1?' 외 '+(ix.length-1)+'개':'');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+var YEARS=DATA.years,FIELDS=DATA.exports,N=YEARS.length,LI=N-1,ALL=-1;
+function $(id){return document.getElementById(id);}
+var errs=[];
+if(N<2)errs.push('years: 2개 이상이어야 합니다');
+YEARS.forEach(function(y,i){if(!Number.isInteger(y)||(i&&y!==YEARS[i-1]+1))errs.push('years: 빠진 해 없이 1년씩 늘어나야 합니다('+y+')');});
+if(!FIELDS.length)errs.push('exports: 분야가 1개 이상이어야 합니다');
+FIELDS.forEach(function(f){checkNums(errs,'exports '+f.name,f.values,N,0);});
+checkNums(errs,'gameRate',DATA.gameRate,N,1);checkNums(errs,'ottMinutes',DATA.ottMinutes,N,0);
+if(DATA.gameRate.some(function(v){return v>100;}))errs.push('gameRate: 100%를 넘을 수 없습니다');
+if(showErrs(errs))return;
+
+function series(f){
+  if(f===ALL)return YEARS.map(function(_,i){return FIELDS.reduce(function(s,x){return s+x.values[i];},0);});
+  return FIELDS[f].values.slice();
+}
+function label(f){return f===ALL?"전체 분야":FIELDS[f].name;}
+function fmt(n){return Math.round(n).toLocaleString("ko-KR");}
+function fmt1(n){return (Math.round(n*10)/10).toFixed(1);}
+function yoy(cur,prev){
+  if(prev===0)return {txt:"비교 불가",cls:"flat"};
+  var p=(cur-prev)/prev*100;
+  if(Math.abs(p)<0.05)return {txt:"±0.0%",cls:"flat"};
+  return {txt:(p>0?"▲ ":"▼ ")+fmt1(Math.abs(p))+"%",cls:p>0?"up":"down"};
+}
+function diff(d,f,u){return d===0?{t:'±0'+u,c:'flat'}:{t:(d>0?'+':'\u2212')+f(Math.abs(d))+u,c:d>0?'up':'down'};}
+function niceStep(raw){
+  var e=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/e;
+  return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e;
+}
+function ticks(min,max,n){
+  if(!(max>min))max=min+1;
+  var step=niceStep((max-min)/n),lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step,out=[];
+  for(var v=lo;v<=hi+step/1e6;v+=step)out.push(Math.round(v*1e6)/1e6);
+  return out;
+}
+function tickText(v){return v.toLocaleString("ko-KR",{maximumFractionDigits:2});}
+
+function barSVG(f){
+  /* 상자 너비대로 그려야 좁은 화면에서 글자가 줄지 않는다 */
+  var d=series(f),W=Math.max(280,$('barChart').clientWidth||640),H=260,L=54,R=10,T=26,B=28;
+  var tk=ticks(0,Math.max.apply(null,d),4),top=tk[tk.length-1];
+  var pw=W-L-R,ph=H-T-B,bw=pw/N,g="",every=Math.max(1,Math.ceil(40/bw));
+  tk.forEach(function(t){var y=T+ph-(t/top)*ph;
+    g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#26262b"/>'+
+       '<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#8a8a93">'+tickText(t)+'</text>';});
+  d.forEach(function(v,i){
+    var h=(v/top)*ph,x=L+i*bw+bw*0.2,w=bw*0.6,y=T+ph-h,last=i===LI;
+    g+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(last?"#ff2e88":"#4a4a52")+'"></rect>';
+    if((LI-i)%every===0)g+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="'+(last?"#e4e4e8":"#8a8a93")+'">'+YEARS[i]+'</text>';
+    if(last)g+='<text class="lastlabel" x="'+(x+w/2)+'" y="'+(y-8)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#ff2e88">'+fmt(v)+'</text>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label(f))+' 연도별 수출액. '+YEARS.map(function(y,i){return y+'년 '+fmt(d[i]);}).join(', ')+' 백만 달러">'+g+'</svg>';
+}
+function drawLine(box,axis,d,name,unitFmt){
+  var W=Math.max(280,$(box).clientWidth||480),H=190,L=40,R=56,T=14,B=26;
+  var mn=Math.min.apply(null,d),mx=Math.max.apply(null,d),pad=(mx-mn)*0.15;
+  var tk=ticks(Math.max(0,mn-pad),mx+pad,4),lo=tk[0],hi=tk[tk.length-1],pw=W-L-R,ph=H-T-B,g="";
+  function X(i){return L+i*pw/LI;} function Y(v){return T+ph-(v-lo)/(hi-lo)*ph;}
+  tk.forEach(function(t){var y=Y(t);
+    g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#26262b"/>'+
+       '<text x="'+(L-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="12" fill="#8a8a93">'+tickText(t)+'</text>';});
+  [0,Math.floor(LI/2),LI].filter(function(v,i,a){return a.indexOf(v)===i;}).forEach(function(i){g+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="#8a8a93">'+YEARS[i]+'</text>';});
+  g+='<path d="'+d.map(function(v,i){return (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);}).join(" ")+'" fill="none" stroke="#e4e4e8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  g+='<text class="lastlabel" x="'+(X(LI)+6)+'" y="'+(Y(d[LI])+4).toFixed(1)+'" font-size="13" font-weight="700" fill="#e4e4e8">'+unitFmt(d[LI])+'</text>';
+  $(box).innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+name+'. '+YEARS.map(function(y,i){return y+'년 '+unitFmt(d[i]);}).join(', ')+'">'+g+'</svg>';
+  $(axis).textContent='세로축 '+tickText(lo)+'부터';
+}
+
+var state={field:0};
+function render(){
+  var f=state.field,d=series(f),tot=series(ALL),v=d[LI],p=d[LI-1],y=yoy(v,p),ty=yoy(tot[LI],tot[LI-1]);
+  $("period").textContent='수출액 '+YEARS[0]+'–'+YEARS[LI]+' · 단위 백만 달러';
+  $("filter").innerHTML=[ALL].concat(FIELDS.map(function(_,i){return i;})).map(function(i){
+    return '<button type="button" data-i="'+i+'" aria-pressed="'+(i===f)+'">'+(i===ALL?'전체':esc(FIELDS[i].name))+'</button>';}).join("");
+  $("heroField").textContent=label(f);
+  $("heroVal").textContent=fmt(v);
+  $("heroYoy").className="yoy "+y.cls;
+  $("heroYoy").innerHTML=y.txt+'<small>'+YEARS[LI-1]+'년 '+fmt(p)+'</small>';
+  $("heroYear").textContent=YEARS[LI]+"년";
+  var gr=DATA.gameRate,ot=DATA.ottMinutes,gd=diff(Math.round((gr[LI]-gr[LI-1])*10)/10,fmt1,'%p'),od=diff(ot[LI]-ot[LI-1],fmt,'분');
+  $("ticker").innerHTML=
+    '<div><span>전 분야 합계</span><b>'+fmt(tot[LI])+'</b><em class="'+ty.cls+'">'+ty.txt+'</em></div>'+
+    '<div><span>'+(f===ALL?'전체':esc(FIELDS[f].name))+' 비중</span><b>'+(tot[LI]?fmt1(v/tot[LI]*100)+'%':'—')+'</b></div>'+
+    '<div><span>게임 이용률</span><b>'+fmt1(gr[LI])+'%</b><em class="'+gd.c+'">'+gd.t+'</em></div>'+
+    '<div><span>OTT 하루</span><b>'+fmt(ot[LI])+'분</b><em class="'+od.c+'">'+od.t+'</em></div>'+
+    '<div><span>기준연도</span><b>'+YEARS[LI]+'</b></div>';
+  var mx=Math.max.apply(null,d),chg=d[0]===0?null:(v/d[0]-1)*100;
+  $("note").textContent=label(f)+" 수출액은 "+YEARS[0]+"년 "+fmt(d[0])+", "+YEARS[LI]+"년 "+fmt(v)+"백만 달러로 "+
+    (chg===null?"첫해가 0이라 증감률을 낼 수 없습니다":Math.abs(chg)<0.05?"거의 같습니다":fmt1(Math.abs(chg))+"% "+(chg>0?"늘었습니다":"줄었습니다"))+
+    ". 최고치는 "+tieLabel(d,mx,function(i){return YEARS[i]+"년";})+" "+fmt(mx)+"입니다.";
+  $("barTitle").textContent=label(f)+" 연도별 수출액";
+  $("barChart").innerHTML=barSVG(f);
+  $("rankTitle").textContent="분야별 수출액 · "+YEARS[LI]+"년";
+  var top=Math.max.apply(null,FIELDS.map(function(q){return q.values[LI];}));
+  $("rank").innerHTML=FIELDS.map(function(_,i){return i;}).sort(function(a,b){return FIELDS[b].values[LI]-FIELDS[a].values[LI]||a-b;}).map(function(i){var q=FIELDS[i].values[LI],nm=esc(FIELDS[i].name);
+    return '<li><button type="button" data-i="'+i+'" aria-pressed="'+(i===f)+'" aria-label="'+nm+' '+fmt(q)+' 백만 달러">'+
+      '<span class="nm">'+nm+'</span><span class="tr"><span class="fl" style="width:'+(top?(q/top*100).toFixed(1):0)+'%"></span></span><span class="v">'+fmt(q)+'</span></button></li>';}).join("");
+  drawLine("gameChart","gameAxis",gr,"게임 이용률",function(q){return fmt1(q)+"%";});
+  drawLine("ottChart","ottAxis",ot,"OTT 이용 시간",function(q){return fmt(q)+"분";});
+}
+["filter","rank"].forEach(function(id){$(id).addEventListener("click",function(e){
+  var t=e.target.closest("button[data-i]");if(!t)return;
+  var i=t.getAttribute("data-i");state.field=+i;render();
+  $(id).querySelector('button[data-i="'+i+'"]').focus();  /* 다시 그려도 키보드 위치를 잃지 않게 */
+});});
+render();
+var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(render,120);});
+})();
+</script>
+</body>
+</html>

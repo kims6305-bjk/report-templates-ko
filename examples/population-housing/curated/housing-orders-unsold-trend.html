@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>건설 수주·미분양 주택 동향 대시보드 (가상 데이터)</title>
+<style>
+:root{--s2:#8c8a85;--s2lb:#b5b3ad;--bg:#151515;--panel:#1d1d1d;--ink:#ecebe8;--muted:#a3a19b;--rule:#2e2e2e;--grid:#2a2a2a;--bar:#55534f;--accent:#e3a33b;--band:#262320;--good:#4cc38a;--bad:#f0645a;}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:14px;line-height:1.5;word-break:keep-all;font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 28px;border-bottom:1px solid var(--rule)}
+h1{font-size:16px;font-weight:600;margin:0}
+.tag{font-size:12px;color:var(--accent);border:1px solid var(--accent);padding:0 6px;white-space:nowrap}
+.top .sp{flex:1}
+label.sel{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid #444;min-height:36px;padding:4px 10px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.band{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.hero{padding:28px 28px 24px}
+.k{font-size:13px;color:var(--muted)}
+.big{font-size:72px;font-weight:300;line-height:1;letter-spacing:-.03em;white-space:nowrap;margin:10px 0 8px}
+.big small{font-size:22px;font-weight:400;margin-left:6px;color:var(--muted)}
+.meta{font-size:12px;color:var(--muted)}
+.virtual{margin:0;padding:10px 28px;border-bottom:2px solid var(--accent);font-size:14px}
+.virtual b{color:var(--accent);margin-right:6px}
+.d{font-weight:600;white-space:nowrap}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.subs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-left:1px solid var(--rule)}
+.sub{padding:28px 24px;border-bottom:1px solid var(--rule)}
+.sub:nth-child(odd){border-right:1px solid var(--rule)}
+.sub:nth-last-child(-n+2){border-bottom:0}
+.sub .v{font-size:28px;font-weight:500;white-space:nowrap;margin:6px 0 2px}
+.sub .v small{font-size:13px;color:var(--muted);margin-left:3px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.col{padding:24px 28px}
+.col+.col{border-left:1px solid var(--rule)}
+h2{font-size:14px;font-weight:600;margin:0 0 2px}
+.col>.meta{display:block;margin-bottom:12px}
+.plot{position:relative;overflow-x:auto}
+svg{width:100%;min-width:300px;height:auto;display:block}
+.tk{font-size:12px;fill:var(--muted)}.end{font-size:12px;font-weight:600}
+.lb{font-size:12px;fill:var(--muted)}.lb.on{fill:var(--ink);font-weight:700}.val{font-size:12px;fill:var(--ink)}
+.pick{cursor:pointer}
+.key{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.key i{display:inline-block;width:18px;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.foot{padding:20px 28px 40px;border-top:1px solid var(--rule)}
+.tbl{position:relative;overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;min-width:560px;width:100%}
+th,td{padding:8px 16px 8px 0;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:500}
+.note{font-size:12px;color:var(--muted);margin:12px 0 0}
+@media (max-width:900px){.band,.body{grid-template-columns:minmax(0,1fr)}.subs{border-left:0;border-top:1px solid var(--rule)}.col+.col{border-left:0;border-top:1px solid var(--rule)}}
+@media (max-width:420px){.top,.hero,.col,.foot,.virtual{padding-left:14px;padding-right:14px}.sub{padding:18px 14px}.big{font-size:60px}}
+</style></head>
+<body>
+<p class="virtual"><b>가상 데이터</b>지역 이름과 숫자는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<div class="top"><h1>건설 수주·미분양 주택 동향</h1><span class="tag">가상 데이터</span><span class="sp"></span>
+<label class="sel" for="rg">지역<select id="rg"></select></label><button id="reset" type="button">처음 상태로</button></div>
+<section class="band" aria-label="핵심 지표">
+  <div class="hero">
+    <div class="k"><span id="hR"></span> 미분양 주택</div>
+    <div class="big"><span id="hV">—</span><small>세대</small></div>
+    <div><span class="d" id="hD"></span> <span class="meta">전년 같은 달(<span id="prevM"></span>) 대비</span></div>
+    <div class="meta asof"></div>
+  </div>
+  <div class="subs">
+    <div class="sub"><div class="k">건설 수주액</div><div class="v"><span id="sO"></span><small>억원</small></div><div class="meta"><span id="sOD"></span> 전년 같은 기간 대비 · <span class="ytd"></span> 누계</div></div>
+    <div class="sub"><div class="k">준공 후 미분양</div><div class="v"><span id="sA"></span><small>세대</small></div><div class="meta"><span id="sAD"></span> 전년 같은 달 대비 · <span class="asof"></span></div></div>
+    <div class="sub"><div class="k">착공</div><div class="v"><span id="sS"></span><small>호</small></div><div class="meta"><span id="sSD"></span> 전년 같은 기간 대비 · <span class="ytd"></span> 누계</div></div>
+    <div class="sub"><div class="k">준공</div><div class="v"><span id="sC"></span><small>호</small></div><div class="meta"><span id="sCD"></span> 전년 같은 기간 대비 · <span class="ytd"></span> 누계</div></div>
+  </div>
+</section>
+<div class="body">
+  <section class="col" aria-labelledby="t1"><h2 id="t1">지역별 미분양 주택</h2>
+    <span class="meta"><span class="asof"></span> · 세대 · 오른쪽은 전년 같은 달 대비(늘면 빨강, 줄면 초록) · 막대를 누르면 지역 선택</span>
+    <div class="plot"><svg id="bars" role="img" aria-label="지역별 미분양 막대 차트"></svg></div></section>
+  <section class="col" aria-labelledby="t2"><h2 id="t2"><span id="tR"></span> 착공·준공 추이</h2>
+    <span class="meta"><span id="range"></span> · 연간 · 호</span>
+    <div class="key" aria-hidden="true"><span><i style="border-color:var(--accent)"></i>착공</span><span><i style="border-color:var(--s2);border-top-style:dashed"></i>준공</span></div>
+    <div class="plot"><svg id="trend" role="img" aria-label="연도별 착공·준공 꺾은선 차트"></svg></div>
+    <p class="note" id="gap"></p></section>
+</div>
+<section class="foot" aria-labelledby="t3"><h2 id="t3">실데이터를 넣을 때 참고할 기관</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="참고 기관 표"><table><thead><tr><th>지표</th><th>기준 시점</th><th>단위</th><th>기관</th><th>누리집</th></tr></thead><tbody>
+<tr><td>미분양 주택·준공 후 미분양</td><td class="asof"></td><td>세대</td><td>국토교통부</td><td>molit.go.kr</td></tr>
+<tr><td>착공·준공</td><td>연간, 월별 누계</td><td>호</td><td>국토교통부</td><td>molit.go.kr</td></tr>
+<tr><td>건설 수주액</td><td class="ytd"></td><td>억원</td><td>대한건설협회</td><td>cak.or.kr</td></tr>
+</tbody></table></div>
+<p class="note">이 화면의 숫자는 위 기관 자료가 아닙니다. 전체 값은 표시된 지역의 합계입니다. 준공 후 미분양은 미분양에 포함됩니다. 누계의 증감률은 전년 같은 기간의 누계와 비교합니다.</p>
+</section>
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약·문장이 모두 따라온다 =====
+   asOf    : 기준월 [연, 월]. 미분양은 이 달 말 재고, Ytd와 orders는 그 해 1월부터 이 달까지 누계
+   years   : 연간 추이에 그릴 해. 열두 달이 다 찬 해만 넣는다(기준 연도의 누계는 섞지 않는다)
+   regions : 지역별
+     unsold          [전년 같은 달, 기준월] 미분양 주택, 세대
+     completedUnsold [전년 같은 달, 기준월] 준공 후 미분양, 세대(unsold에 포함되는 수)
+     orders          [전년 같은 기간, 올해] 건설 수주액 누계, 억원
+     starts, completions       연간 착공·준공, 호. years와 같은 개수
+     startsYtd, completionsYtd [전년 같은 기간, 올해] 착공·준공 누계, 호
+   '전체'는 적지 않는다. 화면이 지역을 더해서 만든다. 값은 모두 지어낸 것이다. */
+const DATA = {
+  asOf: [2025, 10],
+  years: [2015,2016,2017,2018,2019,2020,2021,2022,2023,2024],
+  regions: [
+    {"name":"가온","unsold":[95,121],"completedUnsold":[40,52],"orders":[749,812],"starts":[425,409,343,316,366,364,269,228,210,231],"completions":[318,378,409,371,312,303,316,326,307,281],"startsYtd":[182,170],"completionsYtd":[226,234]},
+    {"name":"나루","unsold":[842,963],"completedUnsold":[150,171],"orders":[2826,3074],"starts":[1601,1455,1266,1226,1264,1384,976,875,809,808],"completions":[1210,1382,1523,1279,1194,1124,1131,1237,1124,1050],"startsYtd":[659,572],"completionsYtd":[821,954]},
+    {"name":"다솔","unsold":[231,205],"completedUnsold":[64,59],"orders":[656,756],"starts":[384,360,304,282,303,320,235,202,192,198],"completions":[282,341,337,319,274,268,264,300,270,246],"startsYtd":[154,136],"completionsYtd":[193,222]},
+    {"name":"라온","unsold":[256,318],"completedUnsold":[120,150],"orders":[525,464],"starts":[314,279,240,218,238,253,189,164,146,162],"completions":[232,257,267,239,223,217,209,235,211,201],"startsYtd":[128,132],"completionsYtd":[158,178]},
+    {"name":"마루","unsold":[974,851],"completedUnsold":[185,247],"orders":[336,366],"starts":[198,176,147,140,161,166,118,101,92,97],"completions":[146,166,181,157,141,138,133,154,134,129],"startsYtd":[77,70],"completionsYtd":[102,114]},
+    {"name":"버들","unsold":[756,688],"completedUnsold":[132,118],"orders":[380,388],"starts":[214,191,177,159,184,188,139,115,107,112],"completions":[160,195,193,185,164,155,163,169,152,141],"startsYtd":[89,88],"completionsYtd":[116,117]},
+    {"name":"새별","unsold":[501,552],"completedUnsold":[98,125],"orders":[449,426],"starts":[263,229,207,196,215,211,165,132,129,135],"completions":[193,232,234,212,184,179,188,202,181,169],"startsYtd":[108,112],"completionsYtd":[135,150]},
+    {"name":"아름","unsold":[342,321],"completedUnsold":[79,84],"orders":[287,252],"starts":[163,145,125,124,129,140,97,83,80,82],"completions":[124,143,148,133,122,115,116,123,110,105],"startsYtd":[66,55],"completionsYtd":[84,87]},
+    {"name":"이든","unsold":[308,374],"completedUnsold":[59,75],"orders":[233,250],"starts":[133,121,111,102,108,118,84,74,64,74],"completions":[105,117,129,114,102,94,95,107,92,91],"startsYtd":[59,51],"completionsYtd":[73,75]},
+    {"name":"자람","unsold":[201,246],"completedUnsold":[90,110],"orders":[95,99],"starts":[56,50,42,42,46,46,34,29,27,28],"completions":[42,48,50,44,42,37,39,41,38,36],"startsYtd":[22,20],"completionsYtd":[30,29]}
+  ]
+};
+/* DATA 끝 */
+(function(){
+'use strict';
+function fmt(v,d){d=d||0;if(v==null||!isFinite(v))return '—';var s=Math.abs(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});if(s.replace(/[0.,]/g,'')==='')return s;return (v<0?'−':'')+s;}
+function pct(v,d){if(v==null||!isFinite(v))return '—';d=d==null?1:d;return (v>0?'+':'')+fmt(v,d)+'%';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function cw(svg){var r=svg.getBoundingClientRect?svg.getBoundingClientRect().width:0;return r>0?Math.max(300,Math.round(r)):640;}
+function onResize(f){var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(f,120);});}
+function niceStep(r,n){var raw=r/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p;}
+function niceTicks(lo,hi,n){n=n||4;if(lo===hi){hi=lo+1;}var st=niceStep(hi-lo,n),a=Math.floor(lo/st+1e-9)*st,b=Math.ceil(hi/st-1e-9)*st,t=[];for(var v=a;v<=b+st*1e-6;v+=st)t.push(+v.toFixed(8));return t;}
+function spread(items,gap,lo,hi){items.sort(function(a,b){return a.y-b.y;});for(var i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;var over=items.length?items[items.length-1].y-hi:0;if(over>0)for(var j=items.length-1;j>=0;j--){items[j].y-=over;if(j>0&&items[j].y-items[j-1].y>=gap)break;}return items;}
+/* line chart: lines only, rounded ticks, label only last value */
+function lineChart(svg,o){
+  var W=o.w||cw(svg),H=o.h||(W<480?220:260),m={l:o.ml||52,r:o.mr||(W<480?88:110),t:24,b:28};
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  var all=[];o.series.forEach(function(s){s.values.forEach(function(v){if(v!=null)all.push(v);});});
+  var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);if(o.zero)lo=Math.min(0,lo);
+  var tk=niceTicks(lo,hi,o.nt||4);lo=tk[0];hi=tk[tk.length-1];
+  var n=o.labels.length,pw=W-m.l-m.r,x=function(i){return m.l+(n<2?pw/2:i*pw/(n-1));},y=function(v){return m.t+(hi-v)*(H-m.t-m.b)/(hi-lo||1);};
+  var tdec=o.td!=null?o.td:(String(+(tk[1]-tk[0]).toFixed(6)).split('.')[1]||'').length,g='',tf=o.tickFmt||function(v){return fmt(v,tdec);};
+  if(o.band){var half=n>1?pw/(n-1)/2:10;g+='<rect x="'+(x(o.band[0])-half)+'" y="'+m.t+'" width="'+(x(o.band[1])-x(o.band[0])+2*half)+'" height="'+(H-m.t-m.b)+'" fill="var(--band)"/>';}
+  tk.forEach(function(t){g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--grid)"/><text x="'+(m.l-8)+'" y="'+(y(t)+4)+'" text-anchor="end" class="tk">'+esc(tf(t))+'</text>';});
+  if(o.unit)g+='<text x="'+(m.l-8)+'" y="12" text-anchor="end" class="tk">'+esc(o.unit)+'</text>';
+  var step=Math.ceil(n/(o.maxX||6));
+  for(var i=0;i<n;i++){if((n-1-i)%step===0)g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" class="tk">'+esc(o.labels[i])+'</text>';}
+  if(o.vline!=null)g+='<line x1="'+x(o.vline)+'" x2="'+x(o.vline)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="var(--muted)" stroke-dasharray="2 3"/>';
+  var ends=[];
+  o.series.forEach(function(s){var d='',pen=false;s.values.forEach(function(v,i){if(v==null){pen=false;return;}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true;});
+    g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.width||2)+'" stroke-linejoin="round" stroke-linecap="round"'+(s.dash?' stroke-dasharray="'+s.dash+'"':'')+(s.opacity?' opacity="'+s.opacity+'"':'')+'/>';
+    var li=-1;for(var k=s.values.length-1;k>=0;k--)if(s.values[k]!=null){li=k;break;}
+    if(li>=0&&!s.nolabel)ends.push({y:y(s.values[li])+4,x:x(li)+6,t:(s.name?s.name+' ':'')+(s.fmt||tf)(s.values[li]),c:s.labelColor||s.color});});
+  spread(ends,14,m.t,H-m.b).forEach(function(e){g+='<text x="'+e.x+'" y="'+e.y+'" class="end" fill="'+e.c+'">'+esc(e.t)+'</text>';});
+  svg.innerHTML=g;
+}
+/* horizontal bars */
+function hBars(svg,o){
+  var W=o.w||cw(svg),rh=o.rh||26,lw=o.lw||72,vw=o.vw||120,H=o.rows.length*rh+(o.unit?20:4);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  var mx=Math.max.apply(null,o.rows.map(function(r){return r.value;}))||1,pw=W-lw-vw,g='',top=o.unit?18:2;
+  if(o.unit)g+='<text x="'+W+'" y="12" text-anchor="end" class="tk">'+esc(o.unit)+'</text>';
+  o.rows.forEach(function(r,i){var yy=top+i*rh,bw=Math.max(1,r.value/mx*pw);
+    g+='<g'+(o.onPick?' class="pick" data-k="'+esc(r.key||r.label)+'"':'')+'><rect x="0" y="'+yy+'" width="'+W+'" height="'+rh+'" fill="transparent"/>'+
+    '<text x="'+(lw-8)+'" y="'+(yy+rh/2+4)+'" text-anchor="end" class="lb'+(r.hl?' on':'')+'">'+esc(r.label)+'</text>'+
+    '<rect x="'+lw+'" y="'+(yy+5)+'" width="'+bw.toFixed(1)+'" height="'+(rh-10)+'" fill="'+(r.color||(r.hl?'var(--accent)':'var(--bar)'))+'"/>'+
+    '<text x="'+(lw+bw+6)+'" y="'+(yy+rh/2+4)+'" class="val">'+esc(r.text||fmt(r.value))+'</text>'+(r.side?'<text x="'+W+'" y="'+(yy+rh/2+4)+'" text-anchor="end" class="val" fill="'+(r.sideColor||'var(--muted)')+'">'+esc(r.side)+'</text>':'')+'</g>';});
+  svg.innerHTML=g;
+  if(o.onPick)Array.prototype.forEach.call(svg.querySelectorAll('.pick'),function(el){el.addEventListener('click',function(){o.onPick(el.getAttribute('data-k'));});});
+}
+
+var ALL='전체',cur=ALL,$=function(id){return document.getElementById(id);};
+var YR=DATA.asOf[0],MO=DATA.asOf[1],span=MO===1?'1월':'1~'+MO+'월';
+function add(a,b){return a.map(function(v,i){return v+b[i];});}
+function pick(k){
+  if(k!==ALL)return DATA.regions.filter(function(r){return r.name===k;})[0];
+  return DATA.regions.reduce(function(a,r){var o={name:ALL};Object.keys(r).forEach(function(f){if(f!=='name')o[f]=add(a[f],r[f]);});return o;});
+}
+/* 증감률은 0.1% 단위로 먼저 반올림하고 방향과 색을 정한다. 전년 값이 0이면 계산하지 않는다 */
+function chg(p){return p[0]>0?Math.round((p[1]-p[0])/p[0]*1000)/10:null;}
+function arrow(v){return v==null?'—':(v>0?'▲ ':v<0?'▼ ':'')+fmt(Math.abs(v),1)+'%';}
+function tone(v){return v>0?'bad':v<0?'good':'';}
+function put(id,p,badUp){var v=chg(p);$(id).textContent=arrow(v);$(id).className='d '+(badUp?tone(v):'');}
+function render(){
+  var t=pick(cur),n=DATA.years.length-1;
+  ['hR','tR'].forEach(function(id){$(id).textContent=cur;});$('rg').value=cur;
+  $('hV').textContent=fmt(t.unsold[1]);put('hD',t.unsold,true);
+  $('sA').textContent=fmt(t.completedUnsold[1]);put('sAD',t.completedUnsold,true);
+  $('sO').textContent=fmt(t.orders[1]);put('sOD',t.orders);
+  $('sS').textContent=fmt(t.startsYtd[1]);put('sSD',t.startsYtd);
+  $('sC').textContent=fmt(t.completionsYtd[1]);put('sCD',t.completionsYtd);
+  var rows=DATA.regions.map(function(r){var v=chg(r.unsold);return {key:r.name,label:r.name,value:r.unsold[1],hl:r.name===cur,side:arrow(v),sideColor:v>0?'var(--bad)':v<0?'var(--good)':'var(--muted)'};}).sort(function(a,b){return b.value-a.value;});
+  hBars($('bars'),{rows:rows,lw:48,vw:140,onPick:function(k){cur=cur===k?ALL:k;render();}});
+  lineChart($('trend'),{labels:DATA.years.map(String),zero:true,unit:'호',series:[{name:'착공',values:t.starts,color:'var(--accent)',width:2.5},{name:'준공',values:t.completions,color:'var(--s2)',dash:'6 4',labelColor:'var(--s2lb)'}]});
+  var g=t.completionsYtd[1]-t.startsYtd[1];
+  $('gap').textContent=YR+'년 '+span+' 준공은 '+fmt(t.completionsYtd[1])+'호, 착공은 '+fmt(t.startsYtd[1])+'호로 '+(g===0?'같습니다.':'준공이 '+fmt(Math.abs(g))+'호 '+(g>0?'많습니다.':'적습니다.'))+' '+YR+'년은 한 해가 다 차지 않아 그래프에 넣지 않았습니다.';
+}
+Array.prototype.forEach.call(document.querySelectorAll('.asof'),function(e){e.textContent=YR+'년 '+MO+'월 말';});
+Array.prototype.forEach.call(document.querySelectorAll('.ytd'),function(e){e.textContent=YR+'년 '+span;});
+$('prevM').textContent=(YR-1)+'년 '+MO+'월';$('range').textContent=DATA.years[0]+'~'+DATA.years[DATA.years.length-1]+'년';
+[ALL].concat(DATA.regions.map(function(r){return r.name;})).forEach(function(k){$('rg').insertAdjacentHTML('beforeend','<option value="'+esc(k)+'">'+esc(k)+'</option>');});
+$('rg').addEventListener('change',function(e){cur=e.target.value;render();});
+$('reset').addEventListener('click',function(){cur=ALL;render();});
+render();onResize(render);
+})();
+</script></body></html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정신건강 상담·자살예방 지표 대시보드</title>
+<style>
+:root{--bg:#eceeee;--ink:#262b2f;--sub:#525b62;--rule:#cbd0d2;--rule2:#8b949a;--bar:#7e888f;--acc:#2c4757;--field:#f6f7f7;--on:#f6f7f7}
+*{box-sizing:border-box}
+html{scroll-padding-top:150px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.65 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.demo{margin:0 0 16px;padding:8px 12px;border:1px solid var(--ink);background:var(--field);color:var(--ink);font-size:14px}
+.demo b{display:inline-block;background:var(--ink);color:var(--on);padding:1px 8px;margin-right:8px;font-weight:600}
+.err{margin:16px 0;padding:12px 14px;border:2px solid #a3302a;background:#fff;color:#a3302a;font-size:14px}
+[hidden]{display:none!important}
+.wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+.n{white-space:nowrap}
+h1,h2,p,dl,dd,dt{margin:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:18px;font-weight:600;line-height:1.4}
+header{padding:40px 0 24px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+header p,.note{color:var(--sub);font-size:14px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;padding:8px 0 12px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f label{font-size:13px;color:var(--sub)}
+select,button{font:inherit;color:var(--ink)}
+select{height:40px;padding:0 8px;border:1px solid var(--rule2);border-radius:4px;background:var(--field);min-width:0;width:100%}
+.sw{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;white-space:nowrap}
+.sw input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
+.txt{min-height:40px;padding:0 4px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule2);cursor:pointer;white-space:nowrap}
+.txt:hover,.pick:hover{color:var(--acc);text-decoration-color:var(--acc)}
+.cond{border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);padding:8px 0;font-size:15px;background:var(--bg)}
+.cond b{font-weight:600}
+.cond span{white-space:nowrap}
+.cond span+span::before{content:"/";color:var(--rule2);margin:0 8px;font-weight:400}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sum{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 72px;padding:64px 0 72px;align-items:end}
+.sum h2{font-size:16px;font-weight:400;color:var(--sub)}
+.big{font-size:104px;line-height:1.05;font-weight:300;letter-spacing:-.03em;color:var(--acc);white-space:nowrap;margin:4px 0 20px}
+.big.none,.wrap .big.none{font-size:32px;letter-spacing:0}
+.big small{font-size:24px;letter-spacing:0;font-weight:400;margin-left:8px}
+.yoy{font-size:17px}
+.yoy b{font-weight:600}
+.oth>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:12px 0;border-top:1px solid var(--rule)}
+.oth>div:last-child{border-bottom:1px solid var(--rule)}
+.oth dt{font-size:15px}
+.oth dd{text-align:right;white-space:nowrap}
+.oth .v{font-size:20px;line-height:1.3}
+.oth .d{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font-size:14px;color:var(--sub);text-align:left}
+section.e{display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px 56px;border-top:1px solid var(--rule2);padding:32px 0 72px}
+.m{display:flex;flex-direction:column;gap:12px}
+.m p{font-size:15px}
+.m .note{font-size:14px}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-size:14px;fill:var(--ink);font-family:inherit}
+svg .ax{font-size:13px;fill:var(--sub)}
+svg .h{stroke:var(--bg);stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+svg .on{font-weight:600}
+.b{fill:var(--bar)}.b1{fill:var(--acc)}
+.gap{stroke:var(--bg);stroke-width:6}.tick{stroke:var(--ink);stroke-width:2}
+.ref{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 4}
+.grid{stroke:var(--rule);stroke-width:1}.base{stroke:var(--rule2);stroke-width:1}
+.line{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.scroll{position:relative;overflow-x:auto;margin-top:32px}
+table{border-collapse:collapse;font-size:14px}
+.scroll table{width:100%}
+caption{text-align:left;font-size:14px;color:var(--sub);padding-bottom:8px}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule);font-weight:400}
+thead th{color:var(--sub);border-bottom-color:var(--rule2);font-size:13px;vertical-align:bottom}
+thead th[aria-sort]{color:var(--ink);font-weight:600}
+th:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg)}
+td:last-child,th:last-child{padding-right:0}
+tr.sel td,tr.sel th{font-weight:600;color:var(--acc)}
+tfoot th,tfoot td{border-bottom:0;border-top:1px solid var(--rule2);font-weight:600}
+.pick{min-height:40px;min-width:56px;padding:0;border:0;background:none;text-align:left;font-weight:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule2)}
+.scroll tbody th,.scroll tbody td{padding-top:0;padding-bottom:0;height:41px}
+.trt{position:relative;overflow-x:auto}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:32px 40px;align-items:start}
+.tr table{width:100%}
+footer{border-top:1px solid var(--rule2);padding:24px 0 56px;font-size:14px;color:var(--sub);display:grid;gap:8px}
+footer a{color:var(--ink);white-space:nowrap;display:inline-block;padding:9px 0;text-underline-offset:4px}
+.help{font-size:17px;color:var(--ink);padding-top:16px}
+.help b{font-weight:600;white-space:nowrap}
+.help a{padding:6px 0;font-weight:600;color:var(--acc)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:999px){
+ .top{display:contents}
+ .cond{position:sticky;top:0;z-index:5}
+ .sum{grid-template-columns:minmax(0,1fr);padding:48px 0 56px}
+ section.e{grid-template-columns:minmax(0,1fr);padding:24px 0 56px}
+}
+@media(max-width:640px){
+ .wrap{padding:0 16px}
+ header{padding:24px 0 16px}
+ .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .sw,.controls .txt{grid-column:1/-1;justify-self:start}
+ .big{font-size:68px}
+ .big small{font-size:18px;margin-left:4px}
+ .cond{font-size:14px}
+ .cond span+span::before{margin:0 5px}
+ .tr{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>정신건강 상담·자살예방 지표</h1>
+</header>
+<p class="demo"><b>가상 데이터</b>지역 이름과 숫자는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<div class="err" id="dataErr" role="alert" hidden></div>
+<div id="view">
+<div class="top">
+ <div class="controls" role="group" aria-label="보기 조건">
+  <div class="f"><label for="fR">지역</label><select id="fR"></select></div>
+  <div class="f"><label for="fY">연도</label><select id="fY"></select></div>
+  <div class="f"><label for="fA">연령대</label><select id="fA"></select></div>
+  <div class="f"><label for="fM">비교 지표</label><select id="fM"></select></div>
+  <div class="f"><label for="fS">지역 정렬</label><select id="fS"><option value="desc">큰 값부터</option><option value="asc">작은 값부터</option><option value="name">이름순</option></select></div>
+  <label class="sw" for="fP"><input type="checkbox" id="fP">인구 10만 명당으로 보기</label>
+  <button type="button" class="txt" id="reset">처음 조건으로</button>
+ </div>
+ <p class="cond" id="cond" aria-live="polite"></p>
+</div>
+<main>
+ <div class="sum">
+  <div>
+   <h2 id="bigT"></h2>
+   <p class="big" id="big"></p>
+   <p class="yoy" id="yoy"></p>
+  </div>
+  <dl class="oth" id="oth"></dl>
+ </div>
+ <section class="e" aria-labelledby="hA">
+  <div class="m"><h2 id="hA">연령대별 상담 비율</h2><p id="nA"></p><p class="note">막대는 상담 비율, 세로선은 그 연령대의 인구 비율입니다. 반올림 때문에 비율의 합이 100.0%와 조금 다를 수 있습니다.</p></div>
+  <div id="cA"></div>
+ </section>
+ <section class="e" aria-labelledby="hR">
+  <div class="m"><h2 id="hR"></h2><p id="nR"></p><p class="note">순서는 이용 규모를 늘어놓은 것이며 지역의 성과나 위험 등급이 아닙니다.</p></div>
+  <div>
+   <div id="cR"></div>
+   <div class="scroll" tabindex="0" role="region" aria-label="지역별 지표 표"><table id="tR"></table></div>
+   <p class="note" id="nT"></p>
+  </div>
+ </section>
+ <section class="e" aria-labelledby="hY">
+  <div class="m"><h2 id="hY"></h2><p id="nY"></p></div>
+  <div class="tr"><div id="cY"></div><div class="trt" tabindex="0" role="region" aria-label="연도별 값 표"><table id="tY"></table></div></div>
+ </section>
+</main>
+</div>
+<footer>
+ <p>실데이터를 넣을 때 참고할 기관: 보건복지부, 국립정신건강센터. 이 화면의 숫자는 위 기관의 자료가 아닙니다.</p>
+ <p>연계 완료는 상담 뒤 의료·복지 기관으로 이어진 건수, 예방교육은 이수한 인원입니다. 늘고 줄어든 폭에는 좋고 나쁨의 색을 쓰지 않았습니다.</p>
+ <p class="help">도움이 필요하면 자살예방 상담전화 <a href="tel:109">109</a><b>(24시간)</b></p>
+ <p>화면 관리자용: 상담전화 번호와 운영시간은 2026-12-24 기준으로 보건복지상담센터 공식 안내와 대조했습니다. 그 뒤 바뀌었는지는 게시 전에 확인하세요.</p>
+</footer>
+</div>
+<script>
+/* 데이터는 여기 한 곳. 실데이터로 바꿀 때 DATA만 바꾸면 표·그래프·요약·문장이 모두 따라온다. 지금 값은 모두 지어낸 가상 값이다.
+   - ages: 연령대 이름 배열.
+   - rows: 한 줄 = 한 지역의 한 해. 같은 지역·연도는 한 줄만 둔다.
+     region 지역 이름, year 연도, centers 센터 수(곳, 연령 구분 없음),
+     pop 인구(명)·consult 상담 건수(건)·edu 예방교육 이수(명)·link 연계 완료(건)는 ages 순서의 배열. link는 consult보다 클 수 없다. */
+const DATA = {
+"ages": ["19세 이하","20대","30대","40대","50대","60대","70세 이상"],
+"rows": [
+{"region":"가온시","year":2020,"centers":3,"pop":[142180,112340,121760,133050,133170,103450,77040],"consult":[1240,1541,1621,1396,1234,857,599],"edu":[3908,1191,1476,1547,1175,756,534],"link":[364,390,389,354,345,240,176]},
+{"region":"가온시","year":2021,"centers":3,"pop":[139690,110960,120930,132390,133310,104670,78670],"consult":[1434,1756,1820,1552,1365,944,662],"edu":[5275,1607,1992,2088,1587,1020,721],"link":[434,459,451,406,395,273,200]},
+{"region":"가온시","year":2022,"centers":4,"pop":[137210,109580,120100,131740,133440,105890,80300],"consult":[1644,1983,2027,1711,1498,1031,725],"edu":[7113,2167,2686,2816,2140,1375,973],"link":[514,535,518,462,447,307,226]},
+{"region":"가온시","year":2023,"centers":4,"pop":[134730,108200,119270,131090,133580,107100,81930],"consult":[1741,2073,2089,1746,1522,1043,735],"edu":[8001,2438,3021,3167,2407,1547,1094],"link":[560,576,550,485,468,320,237]},
+{"region":"가온시","year":2024,"centers":5,"pop":[132260,106830,118450,130440,133710,108300,83550],"consult":[1902,2235,2223,1840,1595,1088,769],"edu":[9112,2776,3441,3607,2741,1762,1246],"link":[630,640,603,527,505,344,255]},
+{"region":"가온시","year":2025,"centers":5,"pop":[129920,105560,117740,129920,133980,109620,85260],"consult":[1972,2289,2247,1840,1588,1077,764],"edu":[9880,3010,3731,3911,2972,1910,1351],"link":[672,674,627,542,517,351,261]},
+{"region":"나래시","year":2020,"centers":2,"pop":[87200,68900,74670,81600,81670,63450,47250],"consult":[928,1153,1212,1044,923,641,448],"edu":[2085,635,787,825,627,403,285],"link":[211,226,225,205,200,139,102]},
+{"region":"나래시","year":2021,"centers":3,"pop":[85670,68050,74160,81200,81760,64190,48250],"consult":[979,1198,1241,1059,931,644,452],"edu":[2812,857,1062,1113,846,544,384],"link":[230,243,238,214,208,144,106]},
+{"region":"나래시","year":2022,"centers":3,"pop":[84150,67200,73660,80800,81840,64940,49250],"consult":[1057,1276,1304,1100,964,663,466],"edu":[3466,1056,1309,1372,1043,670,474],"link":[256,266,258,230,223,153,113]},
+{"region":"나래시","year":2023,"centers":4,"pop":[82630,66360,73150,80400,81920,65680,50250],"consult":[1230,1465,1476,1234,1075,737,519],"edu":[4269,1301,1612,1690,1284,825,584],"link":[307,315,301,266,256,175,129]},
+{"region":"나래시","year":2024,"centers":4,"pop":[81110,65520,72640,80000,82010,66420,51240],"consult":[1219,1433,1425,1179,1022,697,493],"edu":[4857,1480,1834,1922,1461,939,664],"link":[313,318,299,261,250,171,127]},
+{"region":"나래시","year":2025,"centers":4,"pop":[79680,64740,72210,79680,82170,67230,52290],"consult":[1364,1584,1554,1273,1099,745,529],"edu":[4815,1467,1818,1906,1448,931,658],"link":[360,361,336,290,277,188,140]},
+{"region":"라온시","year":2020,"centers":2,"pop":[62330,49250,53380,58330,58390,45360,33780],"consult":[481,597,628,541,478,332,232],"edu":[2217,676,837,878,667,429,303],"link":[127,137,136,124,121,84,61]},
+{"region":"라온시","year":2021,"centers":2,"pop":[61240,48650,53020,58040,58440,45890,34490],"consult":[572,700,726,619,545,377,264],"edu":[2734,833,1032,1082,822,529,374],"link":[156,165,162,146,142,98,72]},
+{"region":"라온시","year":2022,"centers":2,"pop":[60160,48040,52650,57760,58500,46420,35210],"consult":[646,779,796,672,589,405,285],"edu":[3690,1124,1393,1461,1110,714,505],"link":[182,190,184,164,159,109,80]},
+{"region":"라온시","year":2023,"centers":3,"pop":[59070,47440,52290,57470,58560,46950,35920],"consult":[726,864,871,728,635,435,307],"edu":[4540,1383,1714,1797,1366,878,621],"link":[211,217,207,183,176,121,89]},
+{"region":"라온시","year":2024,"centers":3,"pop":[57990,46840,51930,57190,58620,47480,36630],"consult":[812,954,949,785,681,464,328],"edu":[4723,1439,1783,1869,1421,913,646],"link":[243,247,232,203,195,133,98]},
+{"region":"라온시","year":2025,"centers":3,"pop":[56960,46280,51620,56960,58740,48060,37380],"consult":[797,925,908,744,642,435,309],"edu":[5125,1562,1935,2029,1542,991,701],"link":[245,246,229,198,189,128,95]},
+{"region":"마루시","year":2020,"centers":2,"pop":[38850,28660,30380,37610,41370,36970,32080],"consult":[414,432,468,501,514,440,369],"edu":[829,236,286,340,284,210,173],"link":[86,78,80,90,102,87,77]},
+{"region":"마루시","year":2021,"centers":2,"pop":[38060,28230,30090,37320,41290,37300,32660],"consult":[458,472,503,534,545,464,390],"edu":[1119,318,386,458,383,283,233],"link":[98,88,88,99,112,95,84]},
+{"region":"마루시","year":2022,"centers":2,"pop":[37270,27790,29790,37020,41210,37620,33240],"consult":[535,543,571,600,609,517,435],"edu":[1509,429,520,618,516,382,314],"link":[119,104,104,115,129,109,96]},
+{"region":"마루시","year":2023,"centers":2,"pop":[36490,27360,29500,36730,41130,37940,33820],"consult":[569,569,590,614,620,524,443],"edu":[1698,483,585,695,581,429,354],"link":[130,112,110,121,135,114,101]},
+{"region":"마루시","year":2024,"centers":2,"pop":[35720,26940,29210,36440,41050,38250,34380],"consult":[640,632,647,666,669,563,477],"edu":[1933,550,667,792,661,489,403],"link":[151,128,125,135,150,126,112]},
+{"region":"마루시","year":2025,"centers":3,"pop":[34940,26510,28920,36150,40970,38560,34940],"consult":[716,698,705,719,719,602,511],"edu":[2096,596,723,858,717,530,437],"link":[173,146,140,150,166,139,124]},
+{"region":"새솔시","year":2020,"centers":1,"pop":[27080,19980,21180,26220,28840,25770,22360],"consult":[280,292,316,339,348,298,249],"edu":[1142,325,394,468,391,289,238],"link":[90,81,83,94,107,91,80]},
+{"region":"새솔시","year":2021,"centers":1,"pop":[26530,19680,20970,26010,28780,26000,22770],"consult":[288,297,316,336,343,292,245],"edu":[1540,438,531,631,527,390,321],"link":[96,85,86,96,109,93,81]},
+{"region":"새솔시","year":2022,"centers":2,"pop":[25980,19380,20770,25810,28730,26220,23170],"consult":[315,319,336,353,358,304,256],"edu":[1899,540,655,778,649,480,396],"link":[108,94,94,104,117,99,88]},
+{"region":"새솔시","year":2023,"centers":2,"pop":[25440,19070,20570,25600,28670,26440,23570],"consult":[351,351,364,379,383,323,273],"edu":[2339,665,806,958,800,591,487],"link":[124,107,105,116,129,109,96]},
+{"region":"새솔시","year":2024,"centers":2,"pop":[24900,18780,20360,25400,28620,26660,23970],"consult":[378,373,382,394,395,333,282],"edu":[2661,757,918,1090,910,673,554],"link":[137,117,114,124,137,116,103]},
+{"region":"새솔시","year":2025,"centers":2,"pop":[24360,18480,20160,25200,28560,26880,24360],"consult":[402,392,396,404,404,338,287],"edu":[2638,750,910,1080,902,667,550],"link":[150,127,121,130,144,121,107]},
+{"region":"다솜군","year":2020,"centers":1,"pop":[8400,5720,6350,9040,12580,15570,17680],"consult":[104,93,109,144,215,267,323],"edu":[184,48,61,84,89,91,98],"link":[19,14,16,22,37,46,58]},
+{"region":"다솜군","year":2021,"centers":1,"pop":[8150,5580,6230,8880,12440,15560,17840],"consult":[119,106,122,159,237,293,355],"edu":[227,60,76,103,109,112,121],"link":[22,17,19,25,42,52,66]},
+{"region":"다솜군","year":2022,"centers":1,"pop":[7910,5440,6110,8730,12300,15550,17980],"consult":[136,119,136,175,260,320,388],"edu":[306,80,102,139,147,151,163],"link":[26,20,21,29,48,58,74]},
+{"region":"다솜군","year":2023,"centers":1,"pop":[7670,5310,5990,8580,12160,15530,18120],"consult":[156,134,151,193,285,349,424],"edu":[377,99,126,171,181,186,200],"link":[31,23,24,33,54,66,84]},
+{"region":"다솜군","year":2024,"centers":1,"pop":[7430,5170,5880,8430,12020,15510,18240],"consult":[168,143,158,200,294,359,438],"edu":[392,103,131,178,189,193,208],"link":[34,25,26,35,57,70,89]},
+{"region":"다솜군","year":2025,"centers":1,"pop":[7200,5040,5760,8280,11880,15480,18360],"consult":[185,155,170,212,311,377,461],"edu":[425,112,142,194,205,209,226],"link":[39,28,29,38,62,75,96]},
+{"region":"바름군","year":2020,"centers":1,"pop":[5360,3650,4060,5770,8040,9950,11300],"consult":[68,62,72,95,142,177,213],"edu":[274,72,91,125,132,135,146],"link":[17,14,15,21,35,43,54]},
+{"region":"바름군","year":2021,"centers":1,"pop":[5210,3560,3980,5680,7950,9940,11400],"consult":[74,66,76,99,147,182,220],"edu":[370,97,123,168,178,182,197],"link":[20,15,16,23,37,46,58]},
+{"region":"바름군","year":2022,"centers":1,"pop":[5050,3480,3900,5580,7860,9930,11490],"consult":[76,67,76,98,145,179,217],"edu":[499,131,166,227,240,246,265],"link":[21,16,17,23,38,46,59]},
+{"region":"바름군","year":2023,"centers":1,"pop":[4900,3390,3830,5480,7770,9920,11580],"consult":[89,77,87,110,163,200,243],"edu":[561,147,187,255,270,276,298],"link":[25,19,20,27,44,54,68]},
+{"region":"바름군","year":2024,"centers":1,"pop":[4750,3300,3750,5390,7680,9910,11660],"consult":[96,82,91,115,169,206,251],"edu":[639,168,213,291,308,315,339],"link":[28,20,21,29,47,57,72]},
+{"region":"바름군","year":2025,"centers":1,"pop":[4600,3220,3680,5290,7590,9890,11730],"consult":[105,88,96,120,176,213,261],"edu":[693,182,231,315,333,341,368],"link":[31,23,23,31,50,60,78]},
+{"region":"한결군","year":2020,"centers":1,"pop":[3620,2460,2730,3890,5420,6700,7610],"consult":[37,33,39,52,77,96,116],"edu":[223,59,74,102,107,110,119],"link":[13,10,11,15,25,31,40]},
+{"region":"한결군","year":2021,"centers":1,"pop":[3510,2400,2680,3820,5360,6700,7680],"consult":[37,33,38,50,74,92,111],"edu":[301,79,100,137,145,148,160],"link":[13,10,11,15,25,31,39]},
+{"region":"한결군","year":2022,"centers":1,"pop":[3400,2340,2630,3760,5300,6690,7740],"consult":[41,36,41,53,79,97,117],"edu":[371,97,124,169,179,183,197],"link":[15,11,12,17,27,34,42]},
+{"region":"한결군","year":2023,"centers":1,"pop":[3300,2280,2580,3690,5240,6690,7800],"consult":[43,37,41,53,78,95,116],"edu":[457,120,152,208,220,225,243],"link":[16,12,13,17,28,34,43]},
+{"region":"한결군","year":2024,"centers":1,"pop":[3200,2230,2530,3630,5180,6680,7860],"consult":[49,42,47,59,87,106,129],"edu":[520,137,173,237,250,256,276],"link":[19,14,15,20,32,39,50]},
+{"region":"한결군","year":2025,"centers":1,"pop":[3100,2170,2480,3560,5120,6660,7900],"consult":[52,44,48,60,88,106,130],"edu":[516,135,172,235,248,254,274],"link":[21,15,16,21,33,40,51]}
+]};
+/* DATA 끝 */
+const AGES=DATA.ages,ROWS=DATA.rows;
+function checkData(D){
+ const e=[],n=D.ages.length,seen=new Set(),bad=v=>typeof v!=='number'||!isFinite(v)||v<0;
+ if(!n)e.push('연령대가 없습니다.');if(!D.rows.length)e.push('자료 줄이 없습니다.');
+ D.rows.forEach(d=>{const w=d.region+' '+d.year+'년',k=JSON.stringify([d.region,d.year]);
+  if(!d.region||!Number.isInteger(d.year))e.push('지역이나 연도가 빠진 줄이 있습니다.');
+  if(seen.has(k))e.push(w+': 같은 줄이 두 번 있습니다.');seen.add(k);
+  if(bad(d.centers))e.push(w+' 센터 수: 0 이상의 숫자가 아닙니다.');
+  const ok=['pop','consult','edu','link'].filter(m=>{const a=d[m];if(!Array.isArray(a)||a.length!==n){e.push(w+' '+m+': 칸 수가 연령대 수('+n+')와 다릅니다.');return false}if(a.some(bad)){e.push(w+' '+m+': 0 이상의 숫자가 아닌 칸이 있습니다.');return false}return true});
+  if(ok.length===4&&d.link.some((v,i)=>v>d.consult[i]))e.push(w+': 연계 완료가 상담 건수보다 많은 칸이 있습니다.')});
+ return e}
+const M={consult:{t:'상담 건수',u:'건'},centers:{t:'센터 수',u:'곳'},edu:{t:'예방교육 이수',u:'명'},link:{t:'연계 완료',u:'건'}};
+const REG=[...new Set(ROWS.map(d=>d.region))],YRS=[...new Set(ROWS.map(d=>d.year))].sort((a,b)=>a-b);
+const Y0=YRS[0],Y1=YRS[YRS.length-1];
+const S={r:'',y:Y1,a:-1,m:'consult',s:'desc',p:false};
+const $=i=>document.getElementById(i);
+const add=a=>a.reduce((x,y)=>x+y,0);
+/* 원값과 분모 */
+const rows=(r,y)=>ROWS.filter(d=>d.year===y&&(!r||d.region===r));
+const pick=(arr,a)=>a<0?add(arr):arr[a];
+const popOf=(r,y,a)=>add(rows(r,y).map(d=>pick(d.pop,a)));
+const rawOf=(m,r,y,a)=>add(rows(r,y).map(d=>m==='centers'?d.centers:pick(d[m],a)));
+function val(m,r,y,a,p){
+ if(!rows(r,y).length)return null;
+ const v=rawOf(m,r,y,a);if(!p)return v;
+ const q=popOf(r,y,m==='centers'?-1:a);return q>0?v/q*1e5:null;
+}
+/* 표기 */
+const nf=(v,d)=>v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=(v,m,p)=>v==null?'자료 없음':nf(v,m==='centers'&&p?2:0);
+const fmt=(v,m,p)=>v==null?'자료 없음':num(v,m,p)+M[m].u;
+const pct=v=>nf(v,1)+'%';
+const sg=(v,d)=>(v>0?'+':'−')+nf(Math.abs(v),d);
+function chg(m,r,y,a,p){
+ const c=val(m,r,y,a,p),b=val(m,r,y-1,a,p);
+ if(c==null||b==null)return '비교할 전년 없음';
+ if(m==='centers'){const d=c-b,k=p?2:0;return Math.abs(d)<(p?.005:.5)?'변동 없음':sg(d,k)+'곳'}
+ if(b===0)return c===0?'변동 없음':'전년 0'+M[m].u;
+ const x=(c-b)/b*100;return Math.abs(x)<.05?'변동 없음':sg(x,1)+'%';
+}
+const per=p=>p?'인구 10만 명당 ':'';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function showErr(list){$('view').hidden=true;const b=$('dataErr');b.hidden=false;b.textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+list.slice(0,5).join(' ')}
+/* 앞말 받침에 맞는 조사 */
+const jo=(s,a,b)=>{const c=String(s).charCodeAt(String(s).length-1)-0xAC00;return c>=0&&c<11172&&c%28?a:b};
+const N=s=>'<span class="n">'+s+'</span>';
+const rn=()=>S.r||'전체 지역',an=()=>S.a<0?'전체 연령':AGES[S.a];
+/* 앞선 값이 몇 개인지로 순서를 센다(같은 값은 같은 순서) */
+const place=(m,r,p)=>{const v=val(m,r,S.y,S.a,p);return v==null?null: 1+REG.filter(x=>(val(m,x,S.y,S.a,p)??-1)>v+1e-9).length};
+function order(){
+ const k=REG.map(r=>({r,v:val(S.m,r,S.y,S.a,S.p)})),nm=(a,b)=>a.r.localeCompare(b.r,'ko');
+ return k.sort((a,b)=>S.s==='name'?nm(a,b):(a.v==null)-(b.v==null)||(S.s==='asc'?a.v-b.v:b.v-a.v)||nm(a,b));
+}
+function niceMax(v,n){
+ if(!(v>0))return{max:1,step:1};
+ const raw=v/n,e=Math.pow(10,Math.floor(Math.log10(raw))),k=[1,2,2.5,5,10].find(x=>x*e>=raw-1e-12)*e;
+ return{max:Math.ceil(v/k-1e-9)*k,step:k};
+}
+const W=el=>Math.max(260,Math.floor(el.clientWidth||600));
+const svg=(w,h,label,body)=>'<svg role="img" aria-label="'+esc(label)+'" viewBox="0 0 '+w+' '+h+'" height="'+h+'">'+body+'</svg>';
+const T=(x,y,s,c,a)=>'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" class="'+(c||'')+'" text-anchor="'+(a||'start')+'">'+esc(s)+'</text>';
+const R=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+Math.max(1,w).toFixed(1)+'" height="'+h+'" class="'+c+'"/>';
+const L=(x1,y1,x2,y2,c)=>'<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" class="'+c+'"/>';
+
+function drawCond(){
+ $('cond').innerHTML='<span><b>'+esc(rn())+'</b></span><span><b>'+S.y+'년</b></span><span>'+esc(an())+'</span><span>'+(S.p?'인구 10만 명당':'총량')+'</span><span>'+M[S.m].t+' '+({desc:'큰 값부터',asc:'작은 값부터',name:'이름순'}[S.s])+'</span>';
+}
+function drawSum(){
+ $('bigT').textContent=per(S.p)+'상담 건수';
+ const cv=val('consult',S.r,S.y,S.a,S.p);
+ $('big').innerHTML=num(cv,'consult',S.p)+(cv==null?'':'<small>건</small>');$('big').className=cv==null?'big none':'big';
+ const b=val('consult',S.r,S.y-1,S.a,S.p),o=val('consult',S.r,S.y,S.a,!S.p);
+ $('yoy').innerHTML=(cv==null?'이 조건의 '+S.y+'년 자료가 없습니다.':b==null?(S.y===Y0?S.y+'년은 자료의 첫해라 전년과 비교하지 못합니다.':(S.y-1)+'년 자료가 없어 비교하지 못합니다.'):'전년 대비 <b class="n" id="yoyV">'+chg('consult',S.r,S.y,S.a,S.p)+'</b>, '+N((S.y-1)+'년 '+fmt(b,'consult',S.p)))+'<br><span class="note">'+(S.p?'실제 건수 ':'인구 10만 명당 ')+N(fmt(o,'consult',!S.p))+'</span>';
+ $('oth').innerHTML=['centers','edu','link'].map(m=>{
+  const v=val(m,S.r,S.y,S.a,S.p),c=rawOf('consult',S.r,S.y,S.a);
+  const x=m==='centers'?(S.a<0?'':'연령 구분 없는 값'):m==='link'?(c>0?'상담의 '+pct(rawOf('link',S.r,S.y,S.a)/c*100):''):'';
+  const g=chg(m,S.r,S.y,S.a,S.p);
+  return '<div><dt>'+(S.p?'10만 명당 ':'')+M[m].t+'</dt><dd class="v">'+fmt(v,m,S.p)+'</dd><dd class="d"><span>'+x+'</span><span class="n">'+(/전년/.test(g)?g:'전년 대비 '+g)+'</span></dd></div>';
+ }).join('');
+}
+function shares(k,y){const v=AGES.map((_,i)=>k==='pop'?popOf(S.r,y,i):rawOf(k,S.r,y,i)),t=add(v);return v.map(x=>t>0?x/t*100:0)}
+function drawAge(){
+ const c=shares('consult',S.y),p=shares('pop',S.y),el=$('cA'),w=W(el),x0=80,rh=40,mx=Math.max(...c,...p)||1,pw=w-x0-64,X=v=>v/mx*pw;
+ let s='';
+ AGES.forEach((a,i)=>{const y=i*rh+8,on=S.a===i,bw=X(c[i]),t=X(p[i]);
+  s+=T(0,y+17,a,on?'on':'')+R(x0,y,bw,24,S.a<0||on?'b1':'b')+L(x0+t,y-4,x0+t,y+28,'gap')+L(x0+t,y-4,x0+t,y+28,'tick')+T(x0+Math.max(bw,t)+8,y+17,pct(c[i]),on?'on':'')});
+ el.innerHTML=svg(w,AGES.length*rh+4,rn()+' '+S.y+'년 연령대별 상담 비율. '+AGES.map((a,i)=>a+' '+pct(c[i])+', 인구 비율 '+pct(p[i])).join('. '),s);
+ if(!(add(c)>0)){$('nA').textContent='이 조건에는 상담 자료가 없습니다.';return}
+ const i=S.a<0?c.indexOf(Math.max(...c)):S.a,g=+(c[i].toFixed(1))-+(p[i].toFixed(1));
+ const cmp=Math.abs(g)<.05?'인구 비율과 같습니다.':'인구 비율 '+N(pct(p[i]))+'보다 '+N(nf(Math.abs(g),1)+'%p')+' '+(g>0?'높습니다.':'낮습니다.');
+ let h=S.a<0?esc(AGES[i])+' 비율이 '+N(pct(c[i]))+'로 가장 큽니다. '+cmp:esc(AGES[i])+jo(AGES[i],'은 ','는 ')+N(pct(c[i]))+'입니다. '+cmp;
+ if(S.a>=0&&rawOf('consult',S.r,S.y-1,-1)>0){const b=+shares('consult',S.y-1)[i].toFixed(1),d=+c[i].toFixed(1)-b;h+=' '+(S.y-1)+'년에는 '+N(pct(b))+'였습니다'+(Math.abs(d)<.05?'.':'('+N(sg(d,1)+'%p')+').')}
+ $('nA').innerHTML=h;
+}
+function drawReg(){
+ const o=order(),el=$('cR'),w=W(el),x0=64,rh=36,top=28,H=top+o.length*rh+4;
+ const ref=S.p?val(S.m,'',S.y,S.a,true):val(S.m,'',S.y,S.a,false)/REG.filter(r=>rows(r,S.y).length).length;
+ const mx=Math.max(ref,...o.map(d=>d.v)),pw=w-x0-84,X=v=>mx>0?v/mx*pw:0,rx=x0+X(ref);
+ const rt=(S.p?'전체 지역 ':'지역 평균 ')+fmt(S.p?ref:(S.m==='centers'?ref:Math.round(ref)),S.m,S.p||S.m==='centers');
+ let s=T(Math.min(Math.max(rx,x0+64),w-72),13,rt,'ax','middle');
+ o.forEach((d,i)=>{const y=top+i*rh+6,on=S.r===d.r;s+=T(0,y+17,d.r,on?'on':'')+R(x0,y,X(d.v),24,!S.r||on?'b1':'b')});
+ s+=L(rx,20,rx,H,'gap')+L(rx,20,rx,H,'ref');
+ o.forEach((d,i)=>{s+=T(x0+X(d.v)+8,top+i*rh+23,fmt(d.v,S.m,S.p),'h'+(S.r===d.r?' on':''))});
+ $('hR').textContent='지역별 '+per(S.p)+M[S.m].t;
+ el.innerHTML=svg(w,H,'지역별 '+per(S.p)+M[S.m].t+'. '+o.map(d=>d.r+' '+fmt(d.v,S.m,S.p)).join(', ')+'. '+rt,s);
+ /* 설명: 고른 지역, 없으면 보정 전후 자리가 가장 많이 달라지는 지역 */
+ const mv=r=>place(S.m,r,false)-place(S.m,r,true);
+ const r=S.r||REG.slice().sort((a,b)=>Math.abs(mv(b))-Math.abs(mv(a)))[0],a=place(S.m,r,false),b=place(S.m,r,true);
+ const v=val(S.m,r,S.y,S.a,true),all=val(S.m,'',S.y,S.a,true);
+ $('nR').innerHTML=v==null||!(all>0)?esc(r)+jo(r,'은','는')+' 이 조건에서 10만 명당 값을 낼 수 없습니다.':esc(r)+jo(r,'은','는')+' 총량으로 '+N(a+'번째')+(a===b?'이고 10만 명당으로도 같은 자리입니다. ':', 10만 명당으로는 '+N(b+'번째')+'입니다. ')+'10만 명당 값은 '+N(fmt(v,S.m,true))+'으로 전체 지역의 '+N(nf(v/all,1)+'배')+'입니다.';
+ const ms=['consult','centers','edu','link'];
+ const so=S.s==='name'?'':S.s==='asc'?' aria-sort="ascending"':' aria-sort="descending"';
+ let t='<caption>'+(S.p?'지표는 인구 10만 명당 값':'지표는 총량')+', 지역 이름을 누르면 그 지역만 짚어 봅니다</caption><thead><tr><th scope="col"'+(S.s==='name'?' aria-sort="ascending"':'')+'>지역</th><th scope="col">인구(명)</th>'+ms.map(m=>'<th scope="col"'+(m===S.m?so:'')+'>'+M[m].t+'('+M[m].u+')</th>').join('')+'<th scope="col">'+M[S.m].t+'<br>전년 대비</th><th scope="col">놓인 자리<br>총량 → 10만 명당</th></tr></thead><tbody>';
+ t+=o.map(d=>'<tr data-r="'+esc(d.r)+'"'+(S.r===d.r?' class="sel"':'')+'><th scope="row"><button type="button" class="pick" data-r="'+esc(d.r)+'" aria-pressed="'+(S.r===d.r)+'">'+esc(d.r)+'</button></th><td>'+nf(popOf(d.r,S.y,S.a),0)+'</td>'+ms.map(m=>'<td>'+num(val(m,d.r,S.y,S.a,S.p),m,S.p)+'</td>').join('')+'<td>'+chg(S.m,d.r,S.y,S.a,S.p)+'</td><td>'+(place(S.m,d.r,false)??'—')+' → '+(place(S.m,d.r,true)??'—')+'</td></tr>').join('');
+ t+='</tbody><tfoot><tr><th scope="row">전체</th><td>'+nf(popOf('',S.y,S.a),0)+'</td>'+ms.map(m=>'<td>'+num(val(m,'',S.y,S.a,S.p),m,S.p)+'</td>').join('')+'<td>'+chg(S.m,'',S.y,S.a,S.p)+'</td><td></td></tr></tfoot>';
+ const f=document.activeElement,key=f&&f.classList&&f.classList.contains('pick')?f.dataset.r:null;
+ $('tR').innerHTML=t;
+ if(key){const z=[...$('tR').querySelectorAll('button')].find(b=>b.dataset.r===key);if(z)z.focus()}
+ $('nT').textContent=S.a<0?'':'인구는 '+AGES[S.a]+' 기준입니다. 센터 수의 10만 명당 값만 전체 인구로 나눕니다.';
+}
+function drawYear(){
+ const el=$('cY'),w=W(el),ys=YRS.filter(y=>y<=S.y&&(!S.r||rows(S.r,y).length)),v=ys.map(y=>val(S.m,S.r,y,S.a,S.p)),h=248,pt=32,pb=28;
+ const all=YRS.map(y=>val(S.m,S.r,y,S.a,S.p));
+ if(!v.length||v.some(x=>x==null)){el.innerHTML=$('tY').innerHTML='';$('hY').textContent=per(S.p)+M[S.m].t+' 추이';$('nY').textContent='이 조건에는 추이를 그릴 자료가 없습니다.';return}
+ let{max,step}=niceMax(Math.max(...all),4);if(S.m==='centers'&&!S.p&&step<1){step=1;max=Math.max(1,Math.ceil(Math.max(...all)))}
+ const dec=step>=1&&step%1===0?0:step>=.1&&Math.abs(step*10-Math.round(step*10))<1e-9?1:2,tk=[];for(let i=0;i*step<=max+step/1e6;i++)tk.push(i*step);
+ const x0=Math.max(...tk.map(t=>nf(t,dec).length))*8+12,X=y=>x0+16+(y-Y0)/((Y1-Y0)||1)*(w-x0-36),Y=q=>pt+(1-q/max)*(h-pt-pb);
+ let s=T(0,12,'단위 '+M[S.m].u,'ax');
+ tk.forEach((t,i)=>{s+=L(x0,Y(t),w,Y(t),i?'grid':'base')+T(x0-8,Y(t)+4,nf(t,dec),'ax','end')});
+ YRS.forEach(y=>{s+=T(X(y),h-6,String(y),y===S.y?'ax on':'ax','middle')});
+ const ly0=ys[ys.length-1],lx=X(ly0),ly=Y(v[v.length-1]);
+ s+=ys.length>1?'<polyline class="line" points="'+ys.map((y,i)=>X(y).toFixed(1)+','+Y(v[i]).toFixed(1)).join(' ')+'"/>':L(lx-8,ly,lx+8,ly,'line');
+ const lab=fmt(v[v.length-1],S.m,S.p),edge=ly0===Y1;
+ s+=T(edge?w:lx,ly-12,lab,'h on',edge?'end':ly0===Y0?'start':'middle');
+ $('hY').textContent=ys[0]+'년부터 '+ly0+'년까지 '+per(S.p)+M[S.m].t;
+ if(ys.length<2)$('hY').textContent=ys[0]+'년 '+per(S.p)+M[S.m].t;
+ el.innerHTML=svg(w,h,rn()+' '+per(S.p)+M[S.m].t+' 추이. '+ys.map((y,i)=>y+'년 '+fmt(v[i],S.m,S.p)).join(', '),s);
+ const f=v[0],l=v[v.length-1],k=ly0-ys[0],gap=S.m==='centers'?Math.abs(+l.toFixed(2)-+f.toFixed(2)):Math.abs(l-f);
+ $('nY').innerHTML=k<1?'추이 선은 두 해 이상 고르면 나옵니다.':k+'년 사이 '+N(fmt(f,S.m,S.p))+'에서 '+N(fmt(l,S.m,S.p))+(gap<.005?'으로 같습니다.':'으로 '+(S.m==='centers'?N(nf(gap,S.p?2:0)+'곳'):(f>0?N(pct(Math.abs((l-f)/f*100))):N(fmt(l-f,S.m,S.p))))+(l>f?' 늘었습니다.':' 줄었습니다.'));
+ $('tY').innerHTML='<caption class="vh">연도별 값과 전년 대비</caption><thead><tr><th scope="col">연도</th><th scope="col">'+M[S.m].t+'('+M[S.m].u+')</th><th scope="col">전년 대비</th></tr></thead><tbody>'+ys.map((y,i)=>'<tr'+(y===S.y?' class="sel"':'')+'><th scope="row">'+y+'</th><td>'+num(v[i],S.m,S.p)+'</td><td>'+(y===ys[0]?'—':chg(S.m,S.r,y,S.a,S.p))+'</td></tr>').join('')+'</tbody>';
+}
+function charts(){drawAge();drawReg();drawYear()}
+const ERRS=checkData(DATA);
+function sync(){$('fR').value=S.r;$('fY').value=String(S.y);$('fA').value=String(S.a);$('fM').value=S.m;$('fS').value=S.s;$('fP').checked=S.p}
+$('fR').innerHTML='<option value="">전체 지역</option>'+REG.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join('');
+$('fY').innerHTML=YRS.slice().reverse().map(y=>'<option value="'+y+'">'+y+'년</option>').join('');
+$('fA').innerHTML='<option value="-1">전체 연령</option>'+AGES.map((a,i)=>'<option value="'+i+'">'+esc(a)+'</option>').join('');
+$('fM').innerHTML=Object.keys(M).map(m=>'<option value="'+m+'">'+M[m].t+'</option>').join('');
+[['fR',e=>S.r=e.value],['fY',e=>S.y=+e.value],['fA',e=>S.a=+e.value],['fM',e=>S.m=e.value],['fS',e=>S.s=e.value],['fP',e=>S.p=e.checked]].forEach(([i,f])=>$(i).addEventListener('change',e=>{f(e.target);draw()}));
+$('reset').addEventListener('click',()=>{Object.assign(S,{r:'',y:Y1,a:-1,m:'consult',s:'desc',p:false});sync();draw()});
+$('tR').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;S.r=S.r===b.dataset.r?'':b.dataset.r;sync();draw()});
+let lw=0,tm;window.addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>{const w=$('cA').clientWidth;if(w!==lw){lw=w;charts()}},120)});
+function draw(){if(ERRS.length)return showErr(ERRS);drawCond();drawSum();charts()}
+sync();draw();lw=$('cA').clientWidth;
+</script>
+</body>
+</html>

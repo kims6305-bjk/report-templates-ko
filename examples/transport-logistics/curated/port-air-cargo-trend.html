@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>항만·항공 화물 물동량 추이 (가상 데이터)</title>
+<style>
+:root{
+  --paper:#e9eef0; --paper-2:#dfe6e9; --rule:#b9c6cc; --rule-soft:#cfd9dd;
+  --ink:#1e2b33; --ink-2:#4a5a63; --ink-3:#5c6b74;
+  --accent:#0f6e6e; --accent-soft:#c9dedd;
+  --bar:#8a9aa3; --good:#1d7344; --bad:#b0362c;
+  --font:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Nanum Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:var(--font);font-size:15px;line-height:1.55;word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 24px 48px}
+.nw{white-space:nowrap}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}
+.meta{font-size:13px;color:var(--ink-2)}
+.tag{display:inline-block;border:1px solid var(--ink-2);padding:0 6px;font-size:12px;margin-left:6px;letter-spacing:.02em}
+.ports{display:flex;flex-wrap:wrap;gap:0;margin:16px 0 0;border:1px solid var(--rule);width:fit-content;max-width:100%}
+.ports legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ports label{position:relative;cursor:pointer}
+.ports input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.ports span{display:block;padding:9px 16px;font-size:14px;color:var(--ink-2);border-right:1px solid var(--rule);min-height:40px;white-space:nowrap}
+.ports label:last-child span{border-right:0}
+.ports input:checked + span{background:var(--accent);color:#fff;font-weight:600}
+.ports input:focus-visible + span{outline:2px solid var(--ink);outline-offset:-4px}
+.ports label:hover input:not(:checked) + span{background:var(--paper-2)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 40px;margin-top:26px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.hero .lbl{font-size:13px;color:var(--ink-2);margin:0 0 2px}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.big .num{font-size:clamp(46px,8vw,76px);font-weight:700;line-height:1.02;color:var(--accent);letter-spacing:-.02em}
+.big .unit{font-size:18px;color:var(--ink-2);margin-left:-10px}
+.yoy{font-size:20px;font-weight:700}
+.yoy.up{color:var(--good)} .yoy.down{color:var(--bad)} .yoy.flat{color:var(--ink-3)}
+.base{font-size:13px;color:var(--ink-2);border-left:1px solid var(--rule);padding-left:12px}
+.base b{color:var(--ink);font-weight:600}
+.note{margin:10px 0 0;font-size:14px;color:var(--ink-2)}
+.side{border-left:1px solid var(--rule);padding-left:24px;display:flex;flex-direction:column;gap:14px;justify-content:flex-end}
+.side .k{font-size:13px;color:var(--ink-2)}
+.side .v{font-size:24px;font-weight:700}
+.side .v small{font-size:13px;font-weight:400;color:var(--ink-2);margin-left:4px}
+.side .d{font-size:13px;font-weight:600;margin-left:8px}
+.d.up{color:var(--good)} .d.down{color:var(--bad)} .d.flat{color:var(--ink-3)}
+
+section{margin-top:30px}
+h2{font-size:15px;margin:0 0 2px;font-weight:700}
+.sub{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px}
+.bars{list-style:none;margin:0;padding:0}
+.bars li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:10px;padding:5px 0;cursor:pointer;border-bottom:1px dashed var(--rule-soft)}
+.bars li:last-child{border-bottom:0}
+.bars .nm{font-size:14px;white-space:nowrap}
+.bars .track{height:14px;position:relative}
+.bars .fill{position:absolute;left:0;top:0;bottom:0;background:var(--bar)}
+.bars .val{font-size:13px;color:var(--ink-2);white-space:nowrap;text-align:right;min-width:120px}
+.bars .val i{font-style:normal;margin-left:6px;font-weight:600}
+.bars li.on .nm{font-weight:700;color:var(--accent)}
+.bars li.on .fill{background:var(--accent)}
+.bars li.on .val{color:var(--ink)}
+.bars li:hover:not(.on) .fill{background:var(--ink-3)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--font);font-size:12px;fill:var(--ink-3)}
+svg .grid{stroke:var(--rule-soft);stroke-width:1}
+svg .axis{stroke:var(--ink-2);stroke-width:1}
+svg .ln{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+svg .ln2{fill:none;stroke:var(--ink-3);stroke-width:1.4;stroke-dasharray:4 3}
+svg .end{font-size:12px;font-weight:700;fill:var(--ink)}
+svg .end.acc{fill:var(--accent)}
+.legend{font-size:12px;color:var(--ink-2);margin-top:6px}
+.legend .sw{display:inline-block;width:16px;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:5px}
+.legend .sw.dash{border-top:1.5px dashed var(--ink-3);margin-left:12px}
+table{border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:6px 18px 6px 0;border-bottom:1px solid var(--rule-soft);white-space:nowrap}
+th{font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--ink-2)}
+td.url{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:12.5px}
+.foot{margin-top:28px;font-size:12px;color:var(--ink-3)}
+@media (max-width:760px){
+  .wrap{padding:20px 16px 40px}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .side{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:14px;margin-top:16px;flex-direction:row;flex-wrap:wrap;gap:14px 28px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .base{border-left:0;padding-left:0;flex-basis:100%}
+  .ports span{padding:9px 12px}
+  .bars .val{min-width:0}
+}
+[hidden]{display:none!important}
+.fake{margin:0 0 14px;padding:8px 12px;border:2px dashed #5a3a00;background:#fff4d6;color:#5a3a00;font-size:14px;line-height:1.5}
+.fake strong{font-size:16px;margin-right:6px}
+.dataerr{margin:0 0 14px;padding:10px 12px;border:2px solid #b0362c;color:#b0362c;font-size:14px;font-weight:600}
+.tblwrap{position:relative;overflow-x:auto}
+.bars button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;min-height:32px}
+.bars button:focus-visible{outline:2px solid var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake" role="note"><strong>가상 데이터</strong>이 화면의 이름과 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<div id="view">
+  <header class="top">
+    <h1>항만·항공 물류 물동량 <span class="tag">가상 데이터</span></h1>
+    <div class="meta nw" id="period"></div>
+  </header>
+
+  <fieldset class="ports" id="ports" style="padding:0;min-inline-size:0">
+    <legend>항만 선택</legend>
+  </fieldset>
+
+  <div class="hero" aria-live="polite">
+    <div>
+      <p class="lbl" id="heroLbl"></p>
+      <div class="big">
+        <span class="nw"><span class="num" id="heroNum"></span> <span class="unit">TEU</span></span>
+        <span class="yoy nw" id="heroYoy"></span>
+        <span class="base nw" id="heroBase"></span>
+      </div>
+      <p class="note" id="heroNote"></p>
+    </div>
+    <div class="side">
+      <div><div class="k" id="totLbl"></div><div class="nw"><span class="v" id="totNum"></span><span class="d" id="totYoy"></span></div></div>
+      <div><div class="k">항공 화물 · 같은 달</div><div class="nw"><span class="v" id="airNum"></span><span class="d" id="airYoy"></span></div></div>
+    </div>
+  </div>
+
+  <section class="grid2">
+    <div>
+      <h2>항만별 컨테이너 처리량</h2>
+      <p class="sub" id="barSub"></p>
+      <ul class="bars" id="bars"></ul>
+    </div>
+    <div>
+      <h2 id="lineTitle"></h2>
+      <p class="sub" id="portSub"></p>
+      <div id="portChart"></div>
+      <div class="legend"><span class="sw"></span><span id="lgCur"></span><span class="sw dash"></span>전년 같은 달</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>항공 화물 월별 추이</h2>
+    <p class="sub" id="airSub"></p>
+    <div id="airChart"></div>
+  </section>
+
+  <section>
+    <h2>실데이터를 넣을 때 참고할 기관</h2>
+    <p class="sub">이 화면의 숫자는 아래 기관에서 가져오지 않았습니다.</p>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th scope="col">기관</th><th scope="col">찾을 자료</th><th scope="col">주소</th></tr></thead>
+      <tbody>
+        <tr><td>해양수산부</td><td>항만 컨테이너 처리 실적</td><td class="url">www.mof.go.kr</td></tr>
+        <tr><td>국토교통부</td><td>항공통계 · 화물 운송 실적</td><td class="url">www.molit.go.kr</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+  <p class="foot">단위 TEU(20피트 컨테이너 환산), 항공 화물은 톤. 증감률은 전년 같은 달과 비교하며, 전년 값이 0이거나 없으면 "비교 불가"로 적습니다.</p>
+</div>
+</div>
+
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약 문구가 모두 따라 바뀝니다 =====
+   start : 첫 달 'YYYY-MM'
+   ports : [{ name: 항만 이름, teu: [월별 컨테이너 처리량, 단위 TEU, 첫 달부터 순서대로] }]
+   air   : { name: 설명, ton: [월별 항공 화물, 단위 톤] }  ← ports의 teu와 개수가 같아야 함
+   전년 같은 달과 비교하려면 13개월 이상 넣습니다. 지금 값은 모두 가상입니다. */
+const DATA = {
+  start: '2024-12',
+  ports: [
+    { name: '가온항', teu: [50300,48200,44100,49700,52000,53700,50400,53300,52500,54100,57000,54200,53700,51300,47100,54200,54300,55900,55000,55600,55700,58800,60300,56800] },
+    { name: '나래항', teu: [30200,29100,26900,30700,31500,32500,30900,32500,32200,34300,34000,33700,32700,32400,28800,33000,33500,35200,33700,34300,35500,36600,38200,37500] },
+    { name: '다솜항', teu: [20100,19400,17100,19300,19400,19900,19300,19800,19700,20400,20600,19400,19600,18000,16500,19000,18700,19500,18500,18800,18500,19100,19200,19200] },
+    { name: '라온항', teu: [10100,10000,9100,10100,10600,10700,10300,10700,11000,11700,11700,11700,11500,11200,10000,11600,12000,12400,11900,11900,12700,12900,13400,12700] },
+    { name: '마루항', teu: [5000,4700,4300,4900,5000,4900,4700,4800,4900,5000,5100,4700,4700,4400,3900,4400,4600,4500,4300,4500,4400,4500,4700,4300] }
+  ],
+  air: { name: '가상 공항 합계', ton: [7820,6400,5990,7070,6880,7020,6910,6990,7060,7280,7850,7850,8250,6760,6260,7600,7420,7610,7320,7390,7310,7630,8080,8250] }
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// DATA 검사: 개수가 다르거나 0 이상의 숫자가 아니면 계산하지 않고 이유를 적는다
+const errs=[];
+function need(name,a,n){
+  if(!Array.isArray(a)||a.length!==n){errs.push(name+': 값이 '+n+'개여야 하는데 '+(Array.isArray(a)?a.length:0)+'개입니다');return;}
+  a.forEach((v,i)=>{if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째 값 "'+v+'"은(는) 0 이상의 숫자가 아닙니다');});
+}
+function halt(){
+  if(!errs.length)return false;
+  const e=document.getElementById('dataErr');e.hidden=false;
+  e.textContent='DATA를 확인하세요. 계산하지 않았습니다. '+errs.slice(0,3).join(' / ')+(errs.length>3?' 외 '+(errs.length-3)+'건':'');
+  document.getElementById('view').hidden=true;return true;
+}
+
+(function(){
+  "use strict";
+  var PORTS=DATA.ports,N=PORTS.length?PORTS[0].teu.length:0;
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(DATA.start))errs.push('start "'+DATA.start+'"은(는) YYYY-MM 모양이 아닙니다');
+  if(N<2)errs.push('항만 1곳 이상, 2개월 이상이 필요합니다');
+  PORTS.forEach(function(p){need(p.name,p.teu,N);});
+  need(DATA.air.name,DATA.air.ton,N);
+  if(halt())return;
+
+  var MONTHS=[],Y0=+DATA.start.slice(0,4),M0=+DATA.start.slice(5);
+  for(var i=0;i<N;i++){var m=M0-1+i;MONTHS.push({y:Y0+Math.floor(m/12),m:m%12+1});}
+  var AIR=DATA.air.ton;
+  var TOTAL=MONTHS.map(function(_,i){return PORTS.reduce(function(a,p){return a+p.teu[i];},0);});
+
+  function fmt(n){return n.toLocaleString("ko-KR",{maximumFractionDigits:1});}
+  function ym(o){return o.y+"년 "+o.m+"월";}
+  function ymShort(o){return o.y+"."+(o.m<10?"0":"")+o.m;}
+  // 부호는 반올림한 값으로 정한다
+  function yoy(cur,prev){
+    if(prev==null||prev===0)return {cls:"flat",text:"비교 불가"};
+    var p=Math.round((cur-prev)/prev*1000)/10;
+    return {cls:p===0?"flat":p>0?"up":"down",text:p===0?"±0.0%":(p>0?"▲ ":"▼ ")+Math.abs(p).toFixed(1)+"%"};
+  }
+  function compact(n){return n>=10000?parseFloat((n/10000).toFixed(2))+"만":fmt(n);}
+  function niceStep(range,count){var raw=range/count,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag;}
+
+  // 꺾은선. 그림 너비를 상자 너비에 맞춰 글자가 줄어들지 않게 한다
+  function lineChart(id,opt){
+    var W=Math.max(280,Math.round($(id).clientWidth||640)),H=opt.h||220,L=52,R=72,T=12,B=26;
+    var all=opt.series.concat(opt.ref?opt.ref.filter(function(v){return v!=null;}):[]);
+    var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);
+    var step=niceStep((hi-lo)||hi||1,4),y0=Math.floor(lo/step)*step,y1=Math.ceil(hi/step)*step;if(y1===y0)y1=y0+step;
+    var x=function(i){return L+(W-L-R)*i/(opt.series.length-1);};
+    var y=function(v){return T+(H-T-B)*(1-(v-y0)/(y1-y0));};
+    var g='';
+    for(var v=y0;v<=y1+step/2;v+=step){g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'"/>'+
+      '<text x="'+(L-6)+'" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end">'+compact(v)+'</text>';}
+    var lastX=-99;
+    MONTHS.forEach(function(mo,i){ if(mo.m===1||i===0||i===N-1){
+      if((i!==0&&x(i)-lastX<56)||(i!==N-1&&i!==0&&x(N-1)-x(i)<84))return; lastX=x(i);
+      g+='<line class="axis" x1="'+x(i).toFixed(1)+'" x2="'+x(i).toFixed(1)+'" y1="'+(H-B)+'" y2="'+(H-B+4)+'"/>'+
+      '<text x="'+x(i).toFixed(1)+'" y="'+(H-B+18)+'" text-anchor="'+(i===0?"start":i===N-1?"end":"middle")+'">'+ymShort(mo)+'</text>';}});
+    g+='<line class="axis" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>';
+    function path(s){var d='';s.forEach(function(v,i){if(v==null)return;d+=(d?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);});return d;}
+    if(opt.ref)g+='<path class="ln2" d="'+path(opt.ref)+'"/>';
+    g+='<path class="ln" d="'+path(opt.series)+'"/>';
+    var last=opt.series[N-1];
+    g+='<text class="end acc" x="'+(W-R+6)+'" y="'+(y(last)+4).toFixed(1)+'">'+fmt(last)+'</text>';
+    $(id).innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label)+', 마지막 값 '+fmt(last)+'">'+g+'</svg>';
+    return y0;
+  }
+
+  var state={port:0};
+  var $=function(id){return document.getElementById(id);};
+  var LAST=N-1, BASE_MONTH=MONTHS[LAST];
+  function prev(s){return N>12?s[LAST-12]:null;}
+
+  function render(){
+    var p=PORTS[state.port],s=p.teu,cur=s[LAST],before=prev(s),yy=yoy(cur,before);
+    $("period").textContent="기준 월 "+ym(BASE_MONTH)+" · 최근 "+N+"개월";
+    $("heroLbl").textContent=p.name+" 컨테이너 처리량";
+    $("heroNum").textContent=fmt(cur);
+    $("heroYoy").className="yoy nw "+yy.cls; $("heroYoy").textContent=yy.text;
+    $("heroBase").innerHTML='전년 같은 달 대비 · 기준 월 <b>'+ym(BASE_MONTH)+'</b>';
+    var sorted=PORTS.map(function(_,i){return i;}).sort(function(a,b){return PORTS[b].teu[LAST]-PORTS[a].teu[LAST]||a-b;});
+    var rank=PORTS.filter(function(q){return q.teu[LAST]>cur;}).length+1;
+    var tie=PORTS.filter(function(q){return q.teu[LAST]===cur;}).length>1;
+    $("heroNote").textContent=PORTS.length+"개 항만 중 "+(tie?"공동 ":"")+rank+"위"+(TOTAL[LAST]?", 합계의 "+(cur/TOTAL[LAST]*100).toFixed(1)+"%":"")+". "+
+      (before==null?"전년 같은 달 값은 없습니다.":"전년 "+BASE_MONTH.m+"월은 "+fmt(before)+" TEU였습니다.");
+    var ty=yoy(TOTAL[LAST],prev(TOTAL)), ay=yoy(AIR[LAST],prev(AIR));
+    $("totLbl").textContent=PORTS.length+"개 항만 합계 · 같은 달";
+    $("totNum").innerHTML=fmt(TOTAL[LAST])+'<small>TEU</small>';
+    $("totYoy").className="d "+ty.cls; $("totYoy").textContent=ty.text;
+    $("airNum").innerHTML=fmt(AIR[LAST])+'<small>톤</small>';
+    $("airYoy").className="d "+ay.cls; $("airYoy").textContent=ay.text;
+
+    var max=PORTS[sorted[0]].teu[LAST];
+    $("barSub").textContent=ym(BASE_MONTH)+" TEU, 오른쪽은 전년 같은 달 대비";
+    $("bars").innerHTML=sorted.map(function(i){var q=PORTS[i],v=q.teu[LAST],d=yoy(v,prev(q.teu));
+      return '<li data-port="'+i+'" class="'+(i===state.port?"on":"")+'"><button type="button" class="nm" aria-pressed="'+(i===state.port)+'">'+esc(q.name)+'</button>'+
+        '<span class="track"><span class="fill" style="width:'+(max?v/max*100:0).toFixed(2)+'%"></span></span>'+
+        '<span class="val">'+fmt(v)+'<i class="d '+d.cls+'">'+d.text+'</i></span></li>';}).join("");
+
+    $("lineTitle").textContent=p.name+" 월별 추이";
+    $("lgCur").textContent=p.name;
+    var ref=N>12?s.map(function(_,i){return i>=12?s[i-12]:null;}):null;
+    var base=lineChart("portChart",{series:s,ref:ref,label:p.name+" 월별 TEU"});
+    $("portSub").textContent="월별 TEU, 최근 "+N+"개월"+(base>0?" · 세로축은 0에서 시작하지 않습니다":"");
+    var hi=AIR.indexOf(Math.max.apply(null,AIR)),lo=AIR.indexOf(Math.min.apply(null,AIR));
+    base=lineChart("airChart",{series:AIR,label:"항공 화물 월별 톤",h:200});
+    $("airSub").textContent=DATA.air.name+", 월별 톤 · 최고 "+ym(MONTHS[hi])+" "+fmt(AIR[hi])+"톤, 최저 "+ym(MONTHS[lo])+" "+fmt(AIR[lo])+"톤"+(base>0?" · 세로축은 0에서 시작하지 않습니다":"");
+    var radios=document.querySelectorAll('#ports input');
+    for(var k=0;k<radios.length;k++)radios[k].checked=+radios[k].value===state.port;
+  }
+  function select(i){ if(!PORTS[i])return; state.port=i; render(); }
+
+  $("ports").innerHTML='<legend>항만 선택</legend>'+PORTS.map(function(p,i){
+    return '<label><input type="radio" name="port" value="'+i+'"'+(i===state.port?" checked":"")+'><span>'+esc(p.name)+'</span></label>';}).join("");
+  $("ports").addEventListener("change",function(e){select(+e.target.value);});
+  $("bars").addEventListener("click",function(e){var li=e.target.closest("li");if(!li)return;var i=+li.getAttribute("data-port");select(i);
+    var b=document.querySelector('#bars .on button');if(b)b.focus();});
+  var seen=0;window.addEventListener("resize",function(){var w=$("portChart").clientWidth;if(w!==seen){seen=w;render();}});
+  render();
+})();
+</script>
+</body>
+</html>

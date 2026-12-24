@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보험산업 수입보험료·손해율 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#EEEFF0; --panel:#F7F7F8; --ink:#2B2E31; --ink2:#5A5F64; --ink3:#5F6469; --line:#D5D8DB; --line2:#C2C6CA;
+  --accent:#1F8A8A; --accent-ink:#156666; --accent-soft:#BFDCDC; --gray-bar:#C9CDD1; --good:#2D6E45; --bad:#A6352B; --good-soft:#E3EEE6; --bad-soft:#F3E1DE;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.5;word-break:keep-all}
+.num,.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.app{max-width:1200px;margin:0 auto;padding:24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:0 32px}
+aside{border-right:1px solid var(--line2);padding-right:24px}
+h1{font-size:17px;margin:0 0 2px;line-height:1.35}
+.tag{display:inline-block;font-size:12px;color:var(--ink2);border:1px solid var(--ink3);padding:0 5px;border-radius:2px;margin-top:4px}
+.grp{margin-top:22px}
+.grp .gl{font-size:12px;color:var(--ink2);margin-bottom:6px}
+.radio button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;background:transparent;border:0;border-left:3px solid transparent;padding:9px 10px;min-height:40px;color:var(--ink);cursor:pointer}
+.radio button[aria-pressed=true]{border-left-color:var(--accent);background:var(--panel);font-weight:700}
+.radio button:hover{background:var(--panel)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:inherit;font-size:14px;padding:7px 8px;min-height:40px;width:100%;border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:3px}
+.reset{margin-top:22px;font:inherit;font-size:14px;padding:8px 12px;min-height:40px;width:100%;background:transparent;border:1px solid var(--ink);border-radius:3px;cursor:pointer}
+.sidenote{font-size:12px;color:var(--ink3);margin-top:22px}
+main{min-width:0}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:end;padding-bottom:18px;border-bottom:1px solid var(--line2)}
+.lr .k{font-size:13px;color:var(--ink2)}
+.lr .v{font-size:88px;line-height:1;font-weight:750;letter-spacing:-.04em;color:var(--ink)}
+.lr .v span{font-size:36px;font-weight:600;margin-left:2px}
+.lr .s{font-size:13px;color:var(--ink2);margin-top:6px}
+.badge{display:inline-block;font-size:13px;font-weight:650;padding:1px 7px;border-radius:2px}
+.badge.good{background:var(--good-soft);color:var(--good)} .badge.bad{background:var(--bad-soft);color:var(--bad)} .badge.flat{background:var(--line);color:var(--ink2)}
+.mini{display:flex;flex-wrap:wrap;gap:0;justify-content:flex-end}
+.mini>div{padding:0 0 0 22px;margin-left:22px;border-left:1px solid var(--line)}
+.mini>div:first-child{border-left:0;margin-left:0}
+.mini .k{font-size:12px;color:var(--ink2)}
+.mini .v{font-size:24px;font-weight:650}
+.mini .s{font-size:12px;margin-top:2px}
+section{margin-top:26px}
+h2{font-size:15px;margin:0 0 2px}
+.dek{font-size:13px;color:var(--ink2);margin:0 0 10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+svg{width:100%;height:auto;display:block}
+.gr{stroke:var(--line)} .ax{font-size:12px;fill:var(--ink3)} .axu{font-size:12px;fill:var(--ink2);font-weight:600}
+.lr1{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round}
+.lr2{fill:none;stroke:var(--ink3);stroke-width:1.6;stroke-linejoin:round}
+.lab{font-size:12px;font-weight:700;fill:var(--accent-ink)} .lab2{font-size:12px;fill:var(--ink2)}
+.b25{fill:var(--accent)} .b24{fill:var(--gray-bar)}
+.bl{font-size:12px;fill:var(--ink)} .bv{font-size:12px;fill:var(--ink);font-weight:600}
+.legend{font-size:12px;color:var(--ink2);display:flex;gap:14px;margin-top:4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:10px;background:var(--accent);margin-right:5px;vertical-align:-1px}
+.legend i.g{background:var(--gray-bar)} .legend i.ln{height:0;border-top:2.5px solid var(--accent);width:16px;background:none;vertical-align:3px}
+.legend i.ln2{height:0;border-top:1.5px solid var(--ink3);width:16px;background:none;vertical-align:3px}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line)}
+th{white-space:nowrap;color:var(--ink2);font-weight:600;border-bottom:1px solid var(--ink)}
+td.r,th.r{text-align:right}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);padding:18px}
+  aside{border-right:0;border-bottom:1px solid var(--line2);padding:0 0 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+  aside .head,.sidenote{grid-column:1/-1}
+  .radio{display:flex;flex-wrap:wrap}.radio button{width:auto;border-left:0;border-bottom:3px solid transparent}
+  .radio button[aria-pressed=true]{border-bottom-color:var(--accent)}
+  .top{grid-template-columns:minmax(0,1fr);gap:14px}.mini{justify-content:flex-start}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .lr .v{font-size:72px}
+}
+@media (max-width:480px){.mini>div{margin-left:12px;padding-left:12px}.mini .v{font-size:20px}aside{grid-template-columns:minmax(0,1fr)}}
+.fake{margin:0 0 16px;padding:10px 14px;border:2px solid #1F8A8A;background:#F7F7F8;color:#2B2E31;font-size:14px;line-height:1.5}
+.fake b{display:inline-block;margin-right:8px;font-size:16px}
+.dataerr{margin:12px 0;padding:10px 14px;border:2px solid #A6352B;color:#A6352B;font-size:14px}
+[hidden]{display:none!important}
+.top>*,.two>*{min-width:0}
+.tscroll{position:relative;max-width:100%}
+</style>
+</head>
+<body>
+<div style="max-width:1200px;margin:0 auto;padding:18px 18px 0">
+<p class="fake" role="note"><b>가상 데이터</b>모든 숫자는 지어낸 값입니다. 실제 보험 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+</div>
+<div class="app">
+<aside>
+  <div class="head"><h1>보험산업 수입보험료·손해율</h1><span class="tag">가상 데이터</span></div>
+  <div class="grp"><div class="gl">부문</div><div class="radio" id="seg" role="group" aria-label="부문"></div></div>
+  <div class="grp"><div class="gl"><label for="year">기준연도</label></div><select id="year"></select>
+    <button class="reset" id="reset" type="button">처음으로</button></div>
+  <p class="sidenote">손해율 = 발생손해액 ÷ 경과보험료, 사업비율 = 사업비 ÷ 수입보험료, 합산비율 = 손해율 + 사업비율 (2026-12-24 기준, 신고 전 원문 확인). 손해율과 사업비율 산식은 감독기관 원문에서 확인하지 못한 가정입니다. 자동차보험 실적을 다룬 기사에서는 사업비율도 경과보험료로 나눕니다. 두 비율의 분모가 다르면 합산비율이 달라지므로, 둘 다 경과보험료로 나눈 값을 함께 적습니다. 100%는 법정 기준이 아니라 보험영업 손익분기점이며 투자손익은 넣지 않습니다. 생명보험에 흔히 쓰는 위험손해율과는 다른 값입니다. 전체는 모든 부문의 금액을 더해 다시 계산합니다.</p>
+</aside>
+<main>
+  <div class="top">
+    <div class="lr" id="hero"></div>
+    <div class="mini" id="mini"></div>
+  </div>
+  <div class="two">
+    <section>
+      <h2 id="bt"></h2>
+      <p class="dek" id="bd"></p>
+      <div id="bars"></div>
+      <div class="legend" id="blg"></div>
+    </section>
+    <section>
+      <h2 id="lt"></h2>
+      <p class="dek" id="ld"></p>
+      <div id="line"></div>
+      <div class="legend"><span><i class="ln"></i>손해율</span><span><i class="ln2"></i>사업비율</span></div>
+    </section>
+  </div>
+  <section>
+    <h2>연도별 숫자</h2>
+    <div class="tscroll" tabindex="0" role="region" aria-label="연도별 숫자 표"><table id="yt"></table></div>
+    <p class="sidenote">실데이터를 넣을 때 참고할 기관: 금융감독원(수입보험료, 사업비), 보험개발원(손해율)</p>
+  </section>
+</main>
+</div>
+
+<script>
+/*
+ DATA만 바꾸면 숫자, 표, 그래프, 설명 문장이 모두 따라옵니다. 지금 값은 전부 지어낸 가상 값입니다.
+ years     연도, 오래된 순. 아래 배열은 모두 years와 길이가 같아야 합니다.
+ segments  부문. name 이름, short 전체 보기에서 붙일 짧은 이름
+   lines   종목. n 이름, p 수입보험료(조원), e 경과보험료(조원), c 발생손해액(조원)
+   x       부문 사업비(조원)
+ 손해율, 사업비율, 합산비율은 적지 않습니다. 화면이 계산합니다.
+*/
+const DATA = {
+  years: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  segments: [
+    { name: '생명보험', short: '생보', lines: [
+      { n: '보장성',   p: [20, 21, 22, 23, 24, 25, 26], e: [19, 20, 21, 22, 23, 24, 25], c: [15.2, 16, 16.8, 17.6, 18.4, 19.8, 20] },
+      { n: '저축성',   p: [16, 15, 14, 13, 12, 11, 10], e: [16, 15, 14, 13, 12, 11, 10], c: [10, 9.5, 9, 8.5, 8, 7.5, 7] },
+      { n: '변액',     p: [8, 8, 9, 9, 10, 10, 11],     e: [8, 8, 8, 9, 9, 10, 10],      c: [5, 5, 5, 6, 6, 7, 7] },
+      { n: '퇴직연금', p: [4, 4, 5, 5, 6, 6, 7],        e: [4, 4, 4, 5, 5, 6, 6],        c: [2, 2, 2, 3, 3, 3, 4] }],
+      x: [5, 5, 5, 5.2, 5.4, 5.6, 6] },
+    { name: '손해보험', short: '손보', lines: [
+      { n: '장기',     p: [30, 31, 32, 33, 34, 35, 36], e: [28, 29, 30, 31, 32, 33, 34], c: [24, 24, 25, 25, 27, 28, 30] },
+      { n: '자동차',   p: [10, 11, 12, 12, 12, 11, 10], e: [10, 10, 11, 12, 12, 11, 10], c: [9, 8, 9, 10, 10, 9.5, 9] },
+      { n: '일반',     p: [6, 7, 7, 8, 8, 9, 9],        e: [6, 6, 7, 7, 8, 8, 9],        c: [4, 4, 5, 5, 5, 6, 6] },
+      { n: '퇴직연금', p: [5, 5, 6, 6, 7, 7, 8],        e: [5, 5, 5, 6, 6, 7, 7],        c: [3, 3, 3, 3, 4, 4, 4] }],
+      x: [9, 9, 9.5, 10, 10.5, 11, 12] }
+  ]
+};
+
+(function () {
+  'use strict';
+  const D = DATA, YEARS = D.years, S = D.segments, $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const sum = a => a.reduce((s, v) => s + v, 0);
+
+  function check() {
+    const e = [], n = YEARS.length, ok = v => typeof v === 'number' && isFinite(v) && v >= 0;
+    const see = (who, a) => { if (a.length !== n) e.push(who + ' 개수(' + a.length + ')가 연도 수(' + n + ')와 다릅니다'); else if (!a.every(ok)) e.push(who + '에 숫자가 아니거나 음수인 값이 있습니다'); };
+    if (!n) e.push('years가 비었습니다');
+    S.forEach(s => {
+      see(s.name + ' 사업비', s.x);
+      s.lines.forEach(l => { see(s.name + ' ' + l.n + ' 수입보험료', l.p); see(s.name + ' ' + l.n + ' 경과보험료', l.e); see(s.name + ' ' + l.n + ' 발생손해액', l.c); });
+    });
+    if (!e.length) S.forEach(s => YEARS.forEach((y, i) => {
+      if (!sum(s.lines.map(l => l.p[i])) || !sum(s.lines.map(l => l.e[i]))) e.push(s.name + ' ' + y + '년 보험료 합이 0입니다');
+    }));
+    return e;
+  }
+  const bad = check();
+  if (bad.length) { $('dataErr').hidden = false; $('dataErr').textContent = 'DATA를 확인하세요. ' + bad.join(' / ') + '. 고칠 때까지 그리지 않습니다.'; return; }
+
+  const r1 = x => Math.sign(x) * Math.round(Math.abs(x) * 10 + 1e-7) / 10;
+  const KEYS = ['all', ...S.map((_, k) => String(k))], nameOf = k => k === 'all' ? '전체' : S[k].name;
+  const segs = k => k === 'all' ? S : [S[k]];
+  const lines = k => k === 'all' ? S.flatMap(s => s.lines.map(l => ({ ...l, n: s.short + ' ' + l.n }))) : S[k].lines;
+  const tot = (k, f, i) => sum(lines(k).map(l => l[f][i]));
+  const premium = (k, i) => tot(k, 'p', i);
+  const lossRatio = (k, i) => r1(tot(k, 'c', i) / tot(k, 'e', i) * 100);          // 발생손해액 ÷ 경과보험료
+  const expRatio = (k, i) => r1(sum(segs(k).map(s => s.x[i])) / premium(k, i) * 100); // 사업비 ÷ 수입보험료
+
+  const sameBase = (k, i) => r1((tot(k, 'c', i) + sum(segs(k).map(s => s.x[i]))) / tot(k, 'e', i) * 100); // (손해액 + 사업비) ÷ 경과보험료
+
+  // 비율은 낮아지면 개선. 화면에 보이는 두 값의 차
+  function ratioBadge(cur, prev) {
+    const d = r1(cur - prev);
+    return d === 0 ? { cls: 'flat', text: '전년과 같음' } : { cls: d > 0 ? 'bad' : 'good', text: (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '%p ' + (d > 0 ? '악화' : '개선') };
+  }
+  function growBadge(cur, prev) {
+    const d = r1((cur / prev - 1) * 100);
+    return { cls: d === 0 ? 'flat' : d > 0 ? 'good' : 'bad', text: d === 0 ? '±0.0%' : (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '%' };
+  }
+  const badge = d => d ? '<span class="badge ' + d.cls + ' num">' + d.text + '</span>' : '<span class="badge flat">비교할 전년 없음</span>';
+
+  function niceTicks(hi, n) {
+    const raw = hi / n, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(s => s >= raw * .9999), o = [];
+    for (let k = 0; ; k++) { o.push(+(k * step).toPrecision(12)); if (k * step >= hi) return o; }
+  }
+  function ratioSVG(k, upto) {
+    const ys = YEARS.slice(0, upto + 1), lr = ys.map((_, i) => lossRatio(k, i)), er = ys.map((_, i) => expRatio(k, i)), n = ys.length;
+    const W = Math.max(280, $('line').clientWidth || 540), H = 240, L = 46, R = 58, T = 12, B = 26;
+    const tk = niceTicks(Math.max(...lr, ...er, 1) * 1.04, 4), hi = tk[tk.length - 1];
+    const x = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1), y = v => T + (H - T - B) * (1 - v / hi);
+    const st = Math.max(1, Math.ceil(n * 42 / (W - L - R)));
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="연도별 손해율과 사업비율 추이">';
+    tk.forEach(t => { s += '<line class="gr" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="ax tick" x="' + (L - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + t + '%</text>'; });
+    ys.forEach((yr, i) => { if ((n - 1 - i) % st === 0) s += '<text class="ax" x="' + x(i) + '" y="' + (H - 7) + '" text-anchor="middle">' + yr + '</text>'; });
+    const draw = (a, cls, c) => { s += '<polyline class="' + cls + '" points="' + a.map((v, i) => x(i) + ',' + y(v)).join(' ') + '"/><circle cx="' + x(n - 1) + '" cy="' + y(a[n - 1]) + '" r="3" style="fill:var(' + c + ')"/>'; };
+    draw(lr, 'lr1', '--accent'); draw(er, 'lr2', '--ink3');
+    let y1 = y(lr[n - 1]) + 4, y2 = y(er[n - 1]) + 4; if (Math.abs(y1 - y2) < 15) y2 = y1 + (y2 >= y1 ? 15 : -15);
+    s += '<text class="lab" x="' + (x(n - 1) + 7) + '" y="' + y1 + '">' + lr[n - 1].toFixed(1) + '%</text><text class="lab2" x="' + (x(n - 1) + 7) + '" y="' + y2 + '">' + er[n - 1].toFixed(1) + '%</text>';
+    return s + '</svg>';
+  }
+  function barSVG(k, i) {
+    const ls = lines(k), has = i > 0, rowH = has ? 34 : 24, W = Math.max(280, $('bars').clientWidth || 540), L = k === 'all' ? 96 : 70, R = 50, H = ls.length * rowH + 8;
+    const mx = Math.max(...ls.map(l => Math.max(l.p[i], has ? l.p[i - 1] : 0))) || 1;
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="종목별 수입보험료. ' + esc(ls.map(l => l.n + ' ' + l.p[i].toFixed(1) + '조원').join(', ')) + '">';
+    ls.forEach((l, q) => {
+      const y0 = q * rowH + 4, w = l.p[i] / mx * (W - L - R);
+      s += '<text class="bl" x="' + (L - 8) + '" y="' + (y0 + 13) + '" text-anchor="end">' + esc(l.n) + '</text><rect class="b25" x="' + L + '" y="' + y0 + '" width="' + w.toFixed(1) + '" height="14"/><text class="bv" x="' + (L + w + 6) + '" y="' + (y0 + 12) + '">' + l.p[i].toFixed(1) + '</text>';
+      if (has) s += '<rect class="b24" x="' + L + '" y="' + (y0 + 17) + '" width="' + (l.p[i - 1] / mx * (W - L - R)).toFixed(1) + '" height="7"/>';
+    });
+    return s + '</svg>';
+  }
+
+  const LASTI = YEARS.length - 1;
+  let st = { seg: 'all', i: LASTI };
+  $('year').innerHTML = YEARS.map((y, i) => '<option value="' + i + '">' + y + '년</option>').reverse().join('');
+  $('seg').innerHTML = KEYS.map(k => '<button type="button" data-seg="' + k + '">' + esc(nameOf(k)) + '</button>').join('');
+  function render() {
+    const { seg, i } = st, y = YEARS[i], has = i > 0, nm = nameOf(seg), lr = lossRatio(seg, i), er = expRatio(seg, i), p = premium(seg, i), cr = r1(lr + er);
+    $('seg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.seg === seg)));
+    $('year').value = String(i);
+    $('hero').innerHTML = '<div class="k">' + esc(nm) + ' 손해율 · ' + y + '년</div><div class="v num">' + lr.toFixed(1) + '<span>%</span></div><div class="s">' + badge(has ? ratioBadge(lr, lossRatio(seg, i - 1)) : null) + '</div>';
+    $('mini').innerHTML =
+      '<div><div class="k">수입보험료</div><div class="v num">' + r1(p).toFixed(1) + '<span style="font-size:14px">조원</span></div><div class="s">' + badge(has ? growBadge(p, premium(seg, i - 1)) : null) + '</div></div>' +
+      '<div><div class="k">사업비율</div><div class="v num">' + er.toFixed(1) + '%</div><div class="s">' + badge(has ? ratioBadge(er, expRatio(seg, i - 1)) : null) + '</div></div>' +
+      '<div><div class="k">합산비율</div><div class="v num" id="cr">' + cr.toFixed(1) + '%</div><div class="s" style="color:var(--ink2)">' + (cr > 100 ? '손익분기점 100% 초과' : cr === 100 ? '손익분기점 100%와 같음' : '손익분기점 100% 미만') + '<br>경과보험료로 통일하면 <span class="num" id="cr2">' + sameBase(seg, i).toFixed(1) + '%</span></div></div>';
+    const ls = lines(seg), top = ls.reduce((a, b) => b.p[i] > a.p[i] ? b : a);
+    $('bt').textContent = nm + ' 종목별 수입보험료';
+    $('bd').innerHTML = '단위 조원 · 가장 큰 종목은 ' + esc(top.n) + ' <span class="num">' + top.p[i].toFixed(1) + '</span>조원(' + r1(top.p[i] / p * 100).toFixed(1) + '%)';
+    $('bars').innerHTML = barSVG(seg, i);
+    $('blg').innerHTML = '<span><i></i>' + y + '년</span>' + (has ? '<span><i class="g"></i>' + YEARS[i - 1] + '년</span>' : '');
+    $('lt').textContent = nm + ' 손해율·사업비율 추이';
+    $('ld').innerHTML = (has ? '손해율 ' + YEARS[0] + '년 <span class="num">' + lossRatio(seg, 0).toFixed(1) + '%</span> → ' : '손해율 ') + y + '년 <span class="num">' + lr.toFixed(1) + '%</span>';
+    $('line').innerHTML = ratioSVG(seg, i);
+    $('yt').innerHTML = '<thead><tr><th>연도</th><th class="r">수입보험료(조원)</th><th class="r">손해율</th><th class="r">사업비율</th><th class="r">합산비율</th><th class="r">합산비율(경과보험료로 통일)</th></tr></thead><tbody>' +
+      YEARS.slice(0, i + 1).map((q, j) => '<tr><td class="nw">' + q + '</td><td class="r num">' + r1(premium(seg, j)).toFixed(1) + '</td><td class="r num">' + lossRatio(seg, j).toFixed(1) + '%</td><td class="r num">' + expRatio(seg, j).toFixed(1) + '%</td><td class="r num">' + r1(lossRatio(seg, j) + expRatio(seg, j)).toFixed(1) + '%</td><td class="r num">' + sameBase(seg, j).toFixed(1) + '%</td></tr>').reverse().join('') + '</tbody>';
+  }
+  $('seg').addEventListener('click', e => { const b = e.target.closest('[data-seg]'); if (b) { st.seg = b.dataset.seg; render(); } });
+  $('year').addEventListener('change', e => { st.i = +e.target.value; render(); });
+  $('reset').addEventListener('click', () => { st = { seg: 'all', i: LASTI }; render(); });
+  render();
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+})();
+</script>
+</body>
+</html>

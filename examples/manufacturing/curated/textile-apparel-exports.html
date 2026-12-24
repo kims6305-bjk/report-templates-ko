@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>섬유·의류 생산·수출 동향</title>
+<style>
+:root{--paper:#ECEDEB;--ink:#23262A;--muted:#54595E;--rule:#C3C7C5;--field:#F6F7F5;--ctl:#777D81;--bar:#8E9498;--acc:#8B2635;
+--s1:#23272B;--s2:#383D42;--s3:#4C5257;--s4:#5F656A;--s5:#71777C;--s6:#82888C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{max-width:1120px;margin:0 auto;padding:24px 32px 40px}
+h1,h2,p,dl,dd,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+h1{font-size:18px;font-weight:600}
+h2{font-size:18px;font-weight:600;line-height:1.4}
+.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:13px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;padding:16px 0;border-bottom:1px solid var(--rule)}
+.f{min-width:0}
+.f label,.f .lb{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+select,input,.b{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--ctl);border-radius:2px;height:40px;padding:0 12px}
+select,input{max-width:100%}
+#fx{width:96px;text-align:right;font-variant-numeric:tabular-nums}
+#fx[aria-invalid=true]{border:2px solid var(--acc)}
+.b{cursor:pointer;white-space:nowrap}
+.b:hover{border-color:var(--ink)}
+.seg{display:flex}
+.seg .b+.b{margin-left:-1px}
+.seg .b[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--field)}
+.fxr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.err{color:var(--acc);font-size:13px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.head{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 64px;padding:32px 0;align-items:end}
+.head>*,.low>*{min-width:0}
+.big{font-size:80px;font-weight:600;line-height:1.05;letter-spacing:-.03em;color:var(--acc)}
+.unit{font-size:18px;color:var(--ink);margin-left:8px;white-space:nowrap}
+.yoy{font-size:20px;font-weight:600;margin-top:8px}
+.yoy .sub{font-weight:400;margin-left:8px}
+.kv div{display:grid;grid-template-columns:minmax(0,1fr) auto 112px;gap:12px;padding:8px 0;border-top:1px solid var(--rule);align-items:baseline}
+.kv div:last-child{border-bottom:1px solid var(--rule)}
+.kv dt{font-size:14px;color:var(--muted)}
+.kv dd{text-align:right}
+.kv .d{font-size:13px;color:var(--muted)}
+.rank{padding:24px 0 32px;border-top:1px solid var(--ink)}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:12px}
+.row,.axis{display:grid;grid-template-columns:32px 148px minmax(0,1fr) 80px 88px;gap:0 12px;align-items:center;width:100%}
+.axis{font-size:12px;color:var(--muted);height:24px}
+.axis .r{text-align:right}
+.tk{position:relative;height:18px}
+.tk span{position:absolute;transform:translateX(-50%)}
+.tk span:first-child{transform:none}
+.tk span:last-child{transform:translateX(-100%)}
+.row{font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--rule);border-radius:0;padding:0;min-height:44px;text-align:left;cursor:pointer}
+.row:hover{background:var(--field)}
+.row .no{color:var(--muted);text-align:right}
+.row .r{text-align:right}
+.row .g{font-weight:600}
+.strip{position:relative;height:28px}
+.strip i{position:absolute;top:0;height:28px;background:var(--bar)}
+.strip b{position:absolute;top:-8px;bottom:-8px;width:1px;background:var(--ink)}
+.row[aria-pressed=true] .nm,.row[aria-pressed=true] .g{color:var(--acc);font-weight:600}
+.row[aria-pressed=true] .strip i{background:var(--acc)}
+.all{border-bottom:1px solid var(--rule)}
+.low{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:40px 56px;padding-top:24px;border-top:1px solid var(--ink)}
+.fig{margin-top:12px}
+.fig svg{display:block}
+.sea{margin-top:32px;padding-top:20px;border-top:1px solid var(--rule)}
+svg text{font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums;font-family:inherit}
+svg .ed{font-size:14px;font-weight:600;fill:var(--acc)}
+svg .ct{font-size:22px;font-weight:600;fill:var(--ink)}
+.gl{stroke:var(--rule);stroke-width:1}
+.bl{stroke:var(--ink);stroke-width:1}
+.l1{fill:none;stroke:var(--acc);stroke-width:2.25;stroke-linejoin:round}
+.l0{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4;stroke-linejoin:round}
+.sb{fill:var(--bar)}.sb.on{fill:var(--acc)}
+svg .on{font-weight:600}
+svg text.on{fill:var(--acc)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-top:4px}
+.key i{display:inline-block;width:24px;height:0;vertical-align:middle;margin-right:4px;border-top:2px solid var(--acc)}
+.key .p i{border-top:2px dashed var(--muted)}
+summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.tw{position:relative;overflow-x:auto;max-height:320px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-weight:400;color:var(--muted);font-size:13px}
+th:first-child,td:first-child{text-align:left}
+.donut{display:flex;justify-content:center;padding:12px 0}
+.rg{display:grid;grid-template-columns:14px minmax(0,1fr) 72px 64px;gap:8px;align-items:center;width:100%;min-height:40px;font:inherit;font-size:14px;color:inherit;background:none;border:0;border-top:1px solid var(--rule);padding:0;text-align:left}
+button.rg{cursor:pointer}
+button.rg:hover{background:var(--field)}
+.rg i{width:14px;height:14px}
+.rg .r{text-align:right}
+.rg[aria-pressed=false]{color:var(--muted)}
+.rg[aria-pressed=false] .nm{text-decoration:line-through}
+.rg[aria-pressed=false] i{border:1px solid var(--ctl)}
+.sum{border-top:1px solid var(--ink);font-weight:600}
+.foot{margin-top:40px;padding-top:12px;border-top:1px solid var(--ink)}
+@media (max-width:820px){
+.head,.low{grid-template-columns:minmax(0,1fr)}
+.head{gap:24px;padding:24px 0}
+}
+@media (max-width:560px){
+main{padding:16px 16px 32px}
+.big{font-size:60px}
+.unit{font-size:16px}
+.f.w{width:100%}.f.w select{width:100%}
+.seg .b{padding:0 10px}
+.kv div{grid-template-columns:minmax(0,1fr) auto 92px;gap:8px}
+.row{grid-template-columns:20px minmax(0,1fr) 72px 72px;gap:4px 8px;padding:8px 0}
+.row .no{text-align:left}
+.row .strip{grid-column:1/-1;grid-row:2;height:20px}
+.strip i{height:20px}
+.strip b{top:-4px;bottom:-8px}
+.axis{grid-template-columns:minmax(0,1fr)}
+.axis .h{display:none}
+}
+[hidden]{display:none!important}
+.vdata{margin:0 0 14px;padding:8px 12px;border:2px solid #8B2635;background:#F6F7F5;color:#8B2635;font-size:14px;line-height:1.5}
+.vdata b{margin-right:6px;font-size:15px}
+.vdata{color:#23262A}
+</style>
+</head>
+<body>
+<main>
+<p class="vdata" role="note"><b>가상 데이터</b> 이 화면의 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="vdata dataerr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+<header class="top"><h1>섬유·의류 생산·수출 동향</h1><p class="sub">가상 데이터 · 금액 백만 달러</p></header>
+
+<section class="ctl" aria-label="조회 조건">
+<div class="f w"><label for="item">품목군</label><select id="item"></select></div>
+<div class="f"><label for="base">기준월</label><select id="base"></select></div>
+<div class="f"><span class="lb" id="wl">집계 기간</span><div class="seg" role="group" aria-labelledby="wl" id="win"><button type="button" class="b" data-w="1">당월</button><button type="button" class="b" data-w="3">3개월 합</button><button type="button" class="b" data-w="12">12개월 합</button></div></div>
+<div class="f"><label for="fx">환율 가정 (원/달러)</label><div class="fxr"><input id="fx" type="text" inputmode="decimal" autocomplete="off" aria-describedby="fxe"><span class="err" id="fxe" role="status"></span></div></div>
+<button type="button" class="b" id="reset">처음 값으로 되돌리기</button>
+</section>
+
+<section class="head" aria-live="polite">
+<div>
+<p id="hl"></p>
+<p><span class="big n" id="big"></span><span class="unit">백만 달러</span></p>
+<p class="yoy"><span class="n" id="yoy"></span><span class="sub n" id="prev"></span></p>
+</div>
+<dl class="kv" id="kv"></dl>
+</section>
+
+<section class="rank" aria-labelledby="rh">
+<div class="sh"><div><h2 id="rh"></h2><p class="sub">수출액 증감률 · 행을 누르면 아래 추세와 지역 비중이 그 품목군으로 바뀝니다</p></div>
+<div class="seg" role="group" aria-label="증감률 정렬 방향" id="sort"><button type="button" class="b" data-s="desc">높은 순</button><button type="button" class="b" data-s="asc">낮은 순</button></div></div>
+<div class="axis"><span class="h"></span><span class="h"></span><div class="tk" id="tk"></div><span class="h r">증감률</span><span class="h r n">백만 달러</span></div>
+<ol id="rank"></ol>
+<div id="allrow"></div>
+</section>
+
+<div class="low">
+<div>
+<section aria-labelledby="th">
+<h2 id="th"></h2>
+<p class="sub" id="tu"></p>
+<div class="fig" id="trend"></div>
+<p class="key"><span><i></i>최근 24개월</span><span class="p"><i></i>1년 전 같은 기간</span></p>
+<details><summary>24개월 수치 표</summary><div class="tw" tabindex="0" role="region" aria-label="24개월 수치 표"><table><thead><tr><th scope="col">월</th><th scope="col">수출액</th><th scope="col">1년 전</th><th scope="col">증감률</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+</section>
+<section class="sea" aria-labelledby="seah">
+<h2 id="seah"></h2>
+<p class="sub">계절 지수 · 12개월 평균 = <span class="n">100</span> · 기준월까지 2개년의 평균, 집계 기간과 무관</p>
+<div class="fig" id="season"></div>
+</section>
+</div>
+<section aria-labelledby="gh">
+<h2 id="gh"></h2>
+<p class="sub">지역을 누르면 빼거나 넣고, 남은 지역으로 <span class="n">100%</span>를 다시 나눕니다</p>
+<div class="donut" id="donut"></div>
+<ul id="regs"></ul>
+<div class="rg sum"><span></span><span>합계</span><span class="r n" id="ramt"></span><span class="r n" id="rsum"></span></div>
+<p class="err" id="rmsg" role="status"></p>
+<p class="sub">금액은 백만 달러. 도넛은 위에서 시계 방향으로 목록 순서입니다.<span id="rnote"></span></p>
+</section>
+</div>
+
+<footer class="foot sub">참고용 화면이며 입력값은 저장·전송하지 않습니다. 실데이터를 넣을 때 참고할 기관: 국가데이터처(옛 통계청) <span class="n">kostat.go.kr</span>, 한국무역협회 <span class="n">kita.net</span>.</footer>
+</div>
+</main>
+<script>
+/* ===== 이 DATA만 바꾸면 표·그래프·요약·문장이 모두 따라온다 (지금은 전부 가상 값) =====
+   start   : 첫 달 'YYYY-MM'. 월별 배열은 모두 개수가 같아야 한다(47개월 이상, 빠진 달 없이)
+   fx      : 환율 가정의 처음 값, 원/달러(500~3000)
+   regions : 지역 이름. 마지막 칸은 나머지를 모은 자리(늘 맨 아래에 둔다)
+   items   : 품목군. name=이름, weight=생산지수 가중치(0보다 큰 수)
+     exports·imports = 월 수출액·수입액, 단위 백만 달러(소수 1자리까지)
+     output          = 생산지수, 2020=100 (소수 1자리까지)
+     byRegion        = 마지막 23개월의 지역별 수출액, 달마다 한 줄(regions 순서, 백만 달러). 줄 합계 = 그 달 exports */
+const DATA = {
+  start: '2021-12',
+  fx: 1400,
+  regions: ['베트남','중국','미국','EU','일본','인도네시아','기타'],
+  items: [
+    {name:'편직물', weight:20,
+     exports:[86,91,82,98,96,98,87,87,79,90,90,91,89,83,78,95,88,95,89,82,78,86,90,84,87,85,76,93,92,86,
+             86,78,73,83,85,86,79,79,70,84,90,86,85,76,70,81,82,81,81,76,67,85,83,80,79,75,69,80,83,77],
+     imports:[41,38,38,43,40,40,41,40,37,41,41,40,39,40,39,42,44,41,41,41,39,41,44,41,41,39,38,45,45,43,
+             43,41,39,42,45,42,43,43,41,46,43,43,44,41,40,45,46,45,43,42,41,45,45,44,43,42,41,45,47,46],
+     output:[100,100,95,105,103,101,99,97,95,98,101,99,98,95,93,100,101,101,99,95,92,97,100,96,95,93,91,99,100,99,
+            96,93,91,94,97,96,93,93,88,98,97,97,92,92,87,92,95,94,91,89,86,95,94,93,92,88,85,90,94,92],
+     byRegion:[[27,8,9,5,3,9,18],[24,7,8,4,3,8,16],[29,8,10,5,3,10,19],[31,9,11,5,4,11,19],[29,9,10,5,3,10,20],[29,9,10,5,3,10,19],
+               [26,8,9,5,3,9,16],[24,7,8,4,3,8,16],[28,8,10,5,3,10,17],[28,8,10,5,3,10,18],[28,8,10,5,3,10,17],[28,8,10,5,3,10,17],
+               [26,8,9,5,3,9,16],[23,7,8,4,3,8,14],[29,9,10,5,3,10,19],[28,8,10,5,3,10,19],[27,8,10,5,3,10,17],[27,8,9,5,3,9,18],
+               [26,8,9,5,3,9,15],[23,7,8,4,3,8,16],[27,8,10,5,3,10,17],[28,8,10,5,3,10,19],[26,8,9,5,3,9,17]]},
+    {name:'합성직물', weight:15,
+     exports:[72,66,60,72,72,76,70,68,65,67,71,69,66,66,62,76,71,73,70,63,63,70,70,69,63,67,59,74,73,72,
+             66,66,57,66,72,69,62,62,59,72,71,71,65,63,60,64,69,65,63,64,55,72,70,65,66,61,58,63,68,68],
+     imports:[48,51,46,51,54,52,52,51,48,53,52,51,49,51,47,53,54,52,52,51,50,52,55,54,50,49,49,55,54,54,
+             53,53,49,52,54,55,52,53,48,56,55,57,55,53,49,54,54,54,55,54,51,57,57,57,57,53,54,53,55,58],
+     output:[98,99,94,103,104,102,101,98,93,98,102,98,96,97,91,101,102,100,97,95,93,98,101,98,96,96,90,100,100,100,
+            98,94,91,98,98,98,96,95,89,100,100,99,97,92,91,95,96,96,95,92,89,96,98,97,93,91,88,93,95,94],
+     byRegion:[[14,7,6,7,4,4,20],[14,7,6,6,4,4,18],[17,9,7,8,4,5,22],[16,9,7,8,4,5,22],[16,9,7,8,4,5,22],[15,8,7,7,4,5,19],
+               [14,8,6,7,4,4,20],[14,7,6,7,4,4,18],[15,8,6,7,4,4,20],[16,8,7,8,4,5,21],[15,8,7,7,4,5,19],[14,8,6,7,4,4,20],
+               [15,8,6,7,4,4,20],[13,7,6,6,3,4,16],[17,9,7,8,4,5,22],[16,8,7,8,4,5,22],[15,8,7,7,4,5,19],[15,8,7,7,4,5,20],
+               [14,7,6,7,4,4,19],[13,7,6,6,3,4,19],[14,8,6,7,4,4,20],[16,8,7,7,4,5,21],[16,8,7,7,4,5,21]]},
+    {name:'면직물', weight:5,
+     exports:[28,29,25,31,31,31,29,28,27,29,29,30,27,27,25,31,29,29,28,27,25,29,30,28,27,26,25,29,28,27,
+             27,25,24,26,29,27,25,25,23,27,28,28,25,25,23,24,26,24,24,23,20,26,26,24,24,23,21,25,24,24],
+     imports:[29,28,27,30,32,32,30,30,30,32,31,32,29,31,27,33,31,31,32,30,28,30,32,31,32,31,28,32,33,34,
+             32,30,30,32,34,31,30,30,29,34,33,32,32,31,31,33,33,32,31,33,30,34,34,34,33,31,31,34,33,34],
+     output:[98,98,94,103,103,103,100,96,94,97,100,98,96,94,89,99,98,97,97,91,89,93,96,95,93,93,87,95,96,95,
+            91,90,87,91,94,92,88,89,84,92,93,91,88,86,83,88,89,88,86,86,82,89,89,87,85,83,81,84,85,84],
+     byRegion:[[7,4,2,2,2,2,6],[6,3,2,2,2,2,6],[7,4,2,2,2,2,8],[7,4,2,2,3,3,7],[7,4,2,2,3,3,7],[7,4,2,2,2,2,6],
+               [7,4,2,2,2,2,6],[6,3,2,2,2,2,6],[6,3,2,2,2,2,7],[7,4,2,2,2,2,7],[6,3,2,2,2,2,7],[6,3,2,2,2,2,7],
+               [6,3,2,2,2,2,6],[5,3,2,1,2,2,5],[7,4,2,2,2,2,7],[7,4,2,2,2,2,7],[6,3,2,2,2,2,7],[6,3,2,2,2,2,7],
+               [6,3,2,2,2,2,6],[5,3,2,1,2,2,6],[7,4,2,2,2,2,6],[6,3,2,2,2,2,7],[6,3,2,2,2,2,7]]},
+    {name:'합성섬유·사', weight:20,
+     exports:[75,79,72,87,82,84,83,76,73,84,85,79,82,77,72,90,88,88,82,77,77,78,90,86,84,77,75,86,88,85,
+             83,79,75,81,89,86,80,78,73,93,91,84,87,83,76,86,92,88,80,80,73,91,88,92,86,79,73,83,89,82],
+     imports:[59,61,58,63,63,62,61,57,56,61,61,61,58,59,57,62,65,64,64,60,57,62,62,63,63,64,57,68,63,63,
+             62,60,59,65,65,66,63,60,58,65,67,69,67,61,61,64,68,66,64,64,59,70,67,66,67,64,64,66,66,68],
+     output:[100,98,94,105,103,102,101,98,95,102,103,103,98,99,95,104,104,103,101,99,95,102,105,103,101,99,96,107,106,105,
+            102,101,97,103,106,104,102,102,96,107,106,107,104,101,96,104,107,103,101,102,97,108,108,106,104,100,97,103,107,105],
+     byRegion:[[9,13,12,15,5,3,21],[8,12,11,14,4,3,21],[10,16,14,18,6,4,25],[10,15,14,17,5,4,26],[9,14,13,16,5,3,24],[10,15,13,17,5,3,24],
+               [9,14,12,16,5,3,24],[8,13,11,14,5,3,22],[9,15,13,16,5,3,25],[10,16,14,17,6,4,25],[10,15,13,17,5,4,24],[9,14,12,15,5,3,22],
+               [9,14,12,15,5,3,22],[8,12,11,14,4,3,21],[10,15,14,17,5,4,26],[10,15,13,17,5,4,24],[10,16,14,17,6,4,25],[9,15,13,16,5,3,25],
+               [9,13,12,15,5,3,22],[8,12,11,14,4,3,21],[9,14,12,16,5,3,24],[10,15,13,17,5,4,25],[9,14,12,16,5,3,23]]},
+    {name:'부직포·산업용', weight:15,
+     exports:[49,50,46,55,54,56,53,47,48,50,54,53,54,49,46,58,58,55,53,54,51,52,58,58,56,55,49,63,59,60,
+             54,56,51,55,59,59,54,57,53,62,62,66,58,60,52,59,61,61,60,59,54,69,67,67,63,58,55,65,66,64],
+     imports:[40,39,37,43,41,42,41,38,38,42,43,40,41,40,39,44,41,43,42,39,38,41,43,40,40,42,38,44,43,45,
+             41,41,38,42,44,42,43,42,38,44,45,44,43,41,39,44,46,44,43,43,42,46,47,45,42,42,41,44,44,45],
+     output:[100,99,96,106,104,104,103,99,97,103,106,103,104,104,98,107,107,107,105,102,102,106,110,109,106,105,102,113,112,111,
+            108,106,105,109,113,113,108,110,103,115,117,115,113,111,107,116,117,117,112,113,109,122,121,121,119,113,113,117,122,121],
+     byRegion:[[7,11,10,7,7,3,12],[7,10,9,6,7,3,11],[8,12,11,7,8,3,13],[8,12,11,7,8,3,13],[9,13,11,8,9,3,13],[8,11,10,7,8,3,11],
+               [8,11,10,7,8,3,13],[7,10,9,6,7,3,10],[8,11,10,7,8,3,12],[8,12,10,7,8,3,13],[8,12,10,7,8,3,13],[8,11,10,7,8,3,13],
+               [8,11,10,7,8,3,12],[7,10,9,6,7,3,12],[9,13,12,8,9,3,15],[9,13,11,8,9,3,14],[9,13,11,8,9,3,14],[8,12,11,8,8,3,13],
+               [8,11,10,7,8,3,11],[7,10,9,7,7,3,12],[8,12,11,8,8,3,15],[9,13,11,8,9,3,13],[8,12,11,8,8,3,14]]},
+    {name:'니트의류', weight:10,
+     exports:[38,37,34,40,38,39,40,42,45,47,49,44,41,40,38,41,40,41,42,42,46,53,51,47,41,40,38,44,43,44,
+             42,48,49,55,50,47,43,44,40,47,44,47,48,50,49,57,56,53,46,45,40,51,46,47,47,53,56,61,58,54],
+     imports:[136,130,132,137,138,139,142,145,149,156,153,148,140,130,126,139,138,137,144,145,146,164,151,146,145,135,132,146,140,139,
+             147,149,157,164,164,147,141,143,140,145,144,145,152,145,158,168,166,153,150,145,139,148,149,144,148,158,160,164,170,163],
+     output:[98,95,94,101,100,99,101,103,107,110,109,105,101,98,96,105,102,104,106,106,109,115,112,110,105,102,98,106,105,107,
+            108,109,115,118,117,113,110,106,102,111,110,111,111,114,119,124,120,116,113,111,107,113,112,116,116,119,121,128,125,120],
+     byRegion:[[3,8,11,4,11,1,6],[3,8,10,4,10,1,4],[3,9,12,4,11,1,7],[3,8,11,4,11,1,6],[3,9,12,4,11,1,7],[3,9,12,4,12,1,7],
+               [4,10,13,5,12,1,5],[3,9,12,4,12,1,8],[4,11,14,5,14,1,8],[4,11,14,5,13,1,8],[4,10,13,5,13,1,7],[3,9,12,4,11,1,6],
+               [3,9,11,4,11,1,6],[3,8,10,4,10,1,4],[4,10,13,5,12,1,6],[3,9,12,4,11,1,6],[3,9,12,4,11,1,7],[3,9,12,4,11,1,7],
+               [4,10,13,5,13,1,7],[4,11,14,5,13,1,8],[4,12,15,5,15,1,9],[4,11,15,5,14,1,8],[4,10,14,5,13,1,7]]},
+    {name:'직물의류', weight:10,
+     exports:[37,36,35,39,39,40,40,39,42,46,48,43,37,37,36,39,39,40,40,42,45,49,48,44,39,39,35,43,40,41,
+             42,45,45,48,49,46,43,37,35,43,39,42,41,44,47,48,51,44,43,40,36,45,43,44,42,44,46,49,51,48],
+     imports:[154,155,144,160,150,152,162,168,171,184,169,171,155,153,146,159,160,159,161,164,178,175,178,164,158,154,150,163,160,158,
+             162,165,173,185,189,176,163,161,156,171,161,161,165,171,185,185,188,178,170,158,152,171,165,170,170,181,185,191,190,186],
+     output:[99,96,92,100,97,98,99,100,103,110,108,103,99,96,94,101,99,101,100,103,105,112,108,105,100,97,94,103,100,101,
+            102,104,107,112,110,105,102,99,98,105,101,101,105,105,108,115,113,109,102,101,97,104,103,103,107,107,110,115,114,109],
+     byRegion:[[2,9,8,5,8,0,5],[2,8,7,5,8,0,5],[3,10,9,6,9,0,6],[2,9,8,5,9,0,6],[3,10,9,5,9,0,6],[2,9,9,5,9,0,7],
+               [3,10,9,6,10,0,6],[3,11,10,6,10,0,7],[3,11,10,6,11,0,7],[3,12,11,7,11,1,6],[3,10,9,6,10,0,6],[3,10,9,6,9,0,6],
+               [2,9,8,5,9,0,7],[2,8,8,5,8,0,5],[3,10,9,6,10,0,7],[3,10,9,6,9,0,6],[3,10,9,6,10,0,6],[3,10,9,5,9,0,6],
+               [3,10,9,6,10,0,6],[3,11,10,6,10,0,6],[3,11,10,6,11,0,8],[3,12,11,7,11,1,6],[3,11,10,6,11,0,7]]},
+    {name:'홈텍스타일', weight:5,
+     exports:[19,18,17,19,20,19,19,20,20,22,23,21,19,17,17,19,18,19,18,20,20,22,20,20,19,16,16,18,17,18,
+             19,20,21,22,21,19,17,16,15,17,17,17,17,18,20,21,21,19,16,16,14,18,17,17,18,17,18,19,19,17],
+     imports:[47,49,46,50,48,48,50,52,53,57,55,52,50,47,46,52,51,49,49,53,54,58,57,53,51,51,46,52,49,52,
+             52,53,56,60,59,55,51,52,47,54,53,51,53,53,55,59,58,55,53,50,49,52,53,53,53,55,58,59,57,56],
+     output:[99,96,92,99,95,96,97,99,103,106,105,100,95,93,90,96,93,95,97,98,100,103,104,98,94,90,89,93,92,94,
+            95,95,98,101,101,97,92,90,86,94,90,91,91,92,95,100,99,93,91,89,83,89,88,88,91,92,95,96,95,92],
+     byRegion:[[1,2,5,2,4,0,2],[1,2,4,2,4,0,2],[1,2,5,2,4,0,3],[1,2,5,2,4,0,3],[1,2,5,2,4,0,3],[1,2,5,2,4,0,3],
+               [1,2,5,2,5,0,3],[1,2,6,2,5,0,4],[1,2,6,2,5,0,5],[1,2,6,2,5,0,5],[1,2,6,2,5,0,3],[1,2,5,2,4,0,2],
+               [1,2,5,2,4,0,2],[1,2,4,1,4,0,2],[1,2,5,2,5,0,3],[1,2,5,2,4,0,3],[1,2,5,2,4,0,3],[1,2,5,2,5,0,3],
+               [1,2,5,2,4,0,3],[1,2,5,2,5,0,3],[1,2,6,2,5,0,3],[1,2,6,2,5,0,3],[1,2,5,2,4,0,3]]}
+  ]
+};
+(function(){
+'use strict';
+/* DATA 검사: 틀리면 이유를 화면 위에 띄우고 결과를 내지 않는다 */
+function checkNums(errs,name,arr,n,dec){
+  if(!Array.isArray(arr)||arr.length!==n){errs.push(name+': 값이 '+n+'개여야 합니다(지금 '+(Array.isArray(arr)?arr.length:0)+'개)');return;}
+  arr.forEach(function(v,i){
+    var p=Math.pow(10,dec);
+    if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째: 0 이상의 숫자여야 합니다');
+    else if(Math.abs(v*p-Math.round(v*p))>1e-6)errs.push(name+' '+(i+1)+'번째: '+(dec?'소수 '+dec+'자리까지만':'정수만')+' 받습니다');
+  });
+}
+function showErrs(errs){
+  var b=document.getElementById('dataErr');
+  if(!errs.length)return false;
+  b.textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+errs.slice(0,5).join(' / ')+(errs.length>5?' / 그 밖에 '+(errs.length-5)+'건':'');
+  b.hidden=false;document.getElementById('app').hidden=true;return true;
+}
+/* 최고·최저가 여러 번이면 "외 n개"를 붙인다. 가장 최근 것을 앞에 쓴다 */
+function tieLabel(values,target,label){
+  var ix=[];values.forEach(function(v,i){if(v===target)ix.push(i);});
+  return label(ix[ix.length-1])+(ix.length>1?' 외 '+(ix.length-1)+'개':'');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+var M=DATA.items.length?DATA.items[0].exports.length:0,errs=[],RN=23;
+if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(DATA.start))errs.push("start: 'YYYY-MM' 꼴이어야 합니다");
+if(M<47)errs.push('items: 품목군 1개 이상, 47개월 이상이어야 합니다');
+if(!(DATA.fx>=500&&DATA.fx<=3000))errs.push('fx: 500~3000이어야 합니다');
+if(DATA.regions.length<2)errs.push('regions: 2곳 이상이어야 합니다');
+DATA.items.forEach(function(x){
+  var n=errs.length;
+  if(!(x.weight>0))errs.push(x.name+' weight: 0보다 커야 합니다');
+  checkNums(errs,x.name+' exports',x.exports,M,1);checkNums(errs,x.name+' imports',x.imports,M,1);checkNums(errs,x.name+' output',x.output,M,1);
+  if(x.byRegion.length!==RN)errs.push(x.name+' byRegion: '+RN+'개월이어야 합니다');
+  x.byRegion.forEach(function(r,i){checkNums(errs,x.name+' byRegion '+(i+1)+'번째 달',r,DATA.regions.length,1);});
+  if(errs.length===n)x.byRegion.forEach(function(r,i){var s=r.reduce(function(a,v){return a+v},0),e=x.exports[M-RN+i];if(Math.abs(s-e)>1e-6)errs.push(x.name+' byRegion '+(i+1)+'번째 달 합계 '+(+s.toFixed(1))+'이 exports '+e+'와 다릅니다');});
+});
+if(showErrs(errs))return;
+/* 계산은 0.1 단위 정수로 한다. 그래야 항목 합과 합계가 어긋나지 않는다 */
+var ten=function(a){return a.map(function(v){return Math.round(v*10)})};
+var D={items:[],regs:DATA.regions.map(function(r,j){return{id:'r'+j,name:esc(r),etc:j===DATA.regions.length-1}}),ex:{},im:{},pi:{},rg:{}};
+DATA.items.forEach(function(x,i){var id='i'+i;D.items.push({id:id,name:esc(x.name),w:x.weight});D.ex[id]=ten(x.exports);D.im[id]=ten(x.imports);D.pi[id]=ten(x.output);D.rg[id]={};x.byRegion.forEach(function(r,k){D.rg[id][M-RN+k]=ten(r)})});
+var WSUM=D.items.reduce(function(s,x){return s+x.w},0),Y0=+DATA.start.slice(0,4),M0=+DATA.start.slice(5,7)-1;
+var $=function(i){return document.getElementById(i)},ALL='all',DEF={item:ALL,base:M-1,win:1,sort:'desc',fx:DATA.fx.toLocaleString('en-US')},S,off;
+function reset(){S={item:DEF.item,base:DEF.base,win:DEF.win,sort:DEF.sort,fx:DEF.fx};off={}}
+reset();
+
+/* 표기 */
+function fx(v,d){var a=Math.abs(v).toFixed(d),z=+a===0,p=a.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+$)/g,',');return(v<0&&!z?'−':'')+p.join('.')}
+function amt(v){return fx(v/10,1)}
+function rate(c,p){return p>0?(c-p)/p*100:null}
+function rt(r){if(r===null)return'비교 불가';var a=fx(Math.abs(r),1);return a==='0.0'?'±0.0%':(r>0?'▲ ':'▼ ')+a+'%'}
+function ym(t){var k=t+M0;return{y:Y0+Math.floor(k/12),m:k%12+1}}
+function yms(t){var d=ym(t);return d.y+'년 '+d.m+'월'}
+function ymd(t){var d=ym(t);return d.y+'.'+d.m}
+function n(s){return'<span class="n">'+s+'</span>'}
+function name(id){if(id===ALL)return'섬유·의류 전체';return D.items.filter(function(x){return x.id===id})[0].name}
+
+/* 집계 */
+function mon(k,id,t){return id===ALL?D.items.reduce(function(s,x){return s+D[k][x.id][t]},0):D[k][id][t]}
+function win(k,id,t,w){for(var s=0,i=0;i<w;i++)s+=mon(k,id,t-i);return s}
+function pidx(id,t,w){for(var s=0,i=0;i<w;i++)s+=id===ALL?D.items.reduce(function(a,x){return a+D.pi[x.id][t-i]*x.w},0)/WSUM:D.pi[id][t-i];return s/w/10}
+function regAmt(id,t,w){return D.regs.map(function(r,j){for(var s=0,i=0;i<w;i++)D.items.forEach(function(x){if(id===ALL||x.id===id)s+=D.rg[x.id][t-i][j]});return s})}
+function shares(a){ /* 0.1% 단위로 각각 반올림, 보정하지 않음 */
+  var T=a.reduce(function(s,v){return s+v},0);return a.map(function(v){return T?Math.round(v*1000/T):0})}
+function season(id,t){var o=[];if(!win('ex',id,t,12)||!win('ex',id,t-12,12))return null;for(var i=0;i<12;i++){var s=0;for(var k=0;k<2;k++)s+=mon('ex',id,t-i-12*k)/(win('ex',id,t-12*k,12)/12)*100;o[ym(t-i).m-1]=s/2}return o}
+function ticks(lo,hi,c){
+  var raw=(hi-lo)/c||1,p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),st=[1,2,2.5,5,10].filter(function(m){return m*p>=raw*.999})[0]*p,a=[];
+  for(var i=Math.floor(lo/st+1e-9);;i++){a.push(+(i*st).toFixed(6));if(i*st>=hi-1e-9)break}
+  a.dec=a.some(function(v){return Math.abs(v-Math.round(v))>1e-6})?1:0;return a}
+function bword(c,p){if(p<0&&c>=0)return'흑자 전환';if(p>=0&&c<0)return'적자 전환';if(c<0)return c<p?'적자 확대':c>p?'적자 축소':'적자 같음';return rt(rate(c,p))}
+function fxv(){var s=S.fx.trim();if(s==='')return{e:'환율을 입력하세요'};if(!/^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(s))return{e:'숫자만 입력하세요(소수 2자리까지)'};var v=+s.replace(/,/g,'');if(v<500||v>3000)return{e:'500~3,000 사이로 입력하세요'};return{v:v}}
+function press(box,key,val){[].forEach.call($(box).querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.dataset[key]===String(val)))})}
+
+function head(){
+  var c=win('ex',S.item,S.base,S.win),p=win('ex',S.item,S.base-12,S.win),ic=win('im',S.item,S.base,S.win),ip=win('im',S.item,S.base-12,S.win);
+  var from=S.win===1?'':yms(S.base-S.win+1)+'~';
+  $('hl').innerHTML=name(S.item)+' 수출액 · '+n(from+yms(S.base));
+  $('big').textContent=amt(c);$('yoy').textContent=rt(rate(c,p));
+  $('prev').textContent=(S.win===1?'전년 동월 ':'1년 전 같은 기간 ')+amt(p);
+  var f=fxv(),qc=pidx(S.item,S.base,S.win),qp=pidx(S.item,S.base-12,S.win);
+  $('fxe').textContent=f.e||'';$('fx').setAttribute('aria-invalid',String(!!f.e));
+  $('kv').innerHTML=[['수입액',amt(ic),rt(rate(ic,ip))],['무역수지',amt(c-ic),bword(c-ic,p-ip)],['생산지수 (2020=100)'+(S.win>1?' 평균':''),fx(qc,1),rt(rate(qc,qp))],['수출액 원화 환산',f.e?'—':fx(c/10*f.v/100,0)+'억 원',f.e?'환율 확인':'환율 '+fx(f.v,f.v%1?2:0)]]
+   .map(function(r){return'<div><dt>'+r[0]+'</dt><dd class="n">'+r[1]+'</dd><dd class="n d">'+r[2]+'</dd></div>'}).join('');
+}
+function rank(){
+  var a=D.items.map(function(x,i){var c=win('ex',x.id,S.base,S.win);return{id:x.id,i:i,name:x.name,c:c,r:rate(c,win('ex',x.id,S.base-12,S.win))}}).sort(function(x,y){return x.r===null||y.r===null?(x.r===null)-(y.r===null)||x.i-y.i:y.r-x.r||x.i-y.i}); /* 비교 불가는 끝 */
+  a.forEach(function(x,i){x.no=i+1});
+  var up=a.filter(function(x){return x.r!==null&&x.r>=.05}).length,dn=a.filter(function(x){return x.r!==null&&x.r<=-.05}).length;
+  $('rh').innerHTML='품목군 '+n(a.length+'개')+' 중 '+n(up+'개')+' 증가, '+n(dn+'개')+' 감소';
+  var all={id:ALL,name:'전체',no:'',c:win('ex',ALL,S.base,S.win)};all.r=rate(all.c,win('ex',ALL,S.base-12,S.win));
+  var rs=a.concat(all).map(function(x){return x.r||0}),tk=ticks(Math.min.apply(0,rs.concat(0)),Math.max.apply(0,rs.concat(0)),4),lo=tk[0],hi=tk[tk.length-1];
+  function X(v){return((v-lo)/(hi-lo)*100).toFixed(2)*1}
+  $('tk').innerHTML=tk.map(function(v){return'<span class="n" style="left:'+X(v)+'%">'+fx(v,tk.dec)+'%</span>'}).join('');
+  function row(x){var l=X(Math.min(0,x.r)),w=(X(Math.max(0,x.r))-l).toFixed(2);
+    return'<button type="button" class="row'+(x.id===ALL?' all':'')+'" data-i="'+x.id+'" aria-pressed="'+(S.item===x.id)+'"><span class="no n">'+x.no+'</span><span class="nm">'+x.name+'</span><span class="strip"><i style="left:'+l+'%;width:'+w+'%"></i><b style="left:'+X(0)+'%"></b></span><span class="r g n">'+rt(x.r)+'</span><span class="r n">'+amt(x.c)+'</span></button>'}
+  if(S.sort==='asc')a.reverse();
+  $('rank').innerHTML=a.map(function(x){return'<li>'+row(x)+'</li>'}).join('');
+  $('allrow').innerHTML=row(all);
+}
+/* 선이 축 끝에 닿지 않게 값 범위의 4%만큼 위아래를 넓힌다(0 아래로는 넓히지 않는다) */
+function room(a){var lo=Math.min.apply(null,a),hi=Math.max.apply(null,a),d=(hi-lo)*0.04;return [lo>=0?Math.max(0,lo-d):lo-d,hi+d];}
+function trend(){
+  var W=Math.max(260,$('trend').clientWidth||320),H=W<480?220:272,L,R,T=16,B=28,cur=[],pre=[],i,t;
+  for(i=0;i<24;i++){t=S.base-23+i;cur.push(win('ex',S.item,t,S.win)/10);pre.push(win('ex',S.item,t-12,S.win)/10)}
+  var v=room(cur.concat(pre)),tk=ticks(v[0],v[1],4),lo=tk[0],hi=tk[tk.length-1];
+  L=10+7.2*Math.max.apply(0,tk.map(function(v){return fx(v,tk.dec).length})); /* 글자 수에 맞춘 좌우 여백 */
+  R=Math.max(34,12+8.8*Math.max(fx(cur[23],1).length,fx(pre[23],1).length));
+  function X(i){return L+(W-L-R)*i/23}function Y(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo))}
+  function path(a){return a.map(function(v,i){return(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join('')}
+  var g=tk.map(function(v){return'<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'"/><text x="'+(L-6)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end">'+fx(v,tk.dec)+'</text>'}).join('');
+  ((W-L-R)*6/23<54?[11,23]:[5,11,17,23]).forEach(function(i){g+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+ymd(S.base-23+i)+'</text>'});
+  var y1=Y(cur[23])+5,y0=Y(pre[23])+4;
+  if(Math.abs(y1-y0)<18){var m=(y1+y0)/2;m=Math.min(H-B-6,Math.max(T+9,m));if(cur[23]>=pre[23]){y1=m-9;y0=m+9}else{y1=m+9;y0=m-9}}
+  var mx=Math.max.apply(0,cur),up=cur.filter(function(c,i){return c>pre[i]}).length;
+  $('trend').innerHTML='<svg width="'+W+'" height="'+H+'" role="img" aria-label="'+name(S.item)+' 수출액 24개월 추세. 마지막 '+yms(S.base)+' '+fx(cur[23],1)+'백만 달러, 1년 전 '+fx(pre[23],1)+'백만 달러">'+g+'<path class="l0" d="'+path(pre)+'"/><path class="l1" d="'+path(cur)+'"/><text class="p0" x="'+(W-R+6)+'" y="'+y0.toFixed(1)+'">'+fx(pre[23],1)+'</text><text class="ed" x="'+(W-R+6)+'" y="'+y1.toFixed(1)+'">'+fx(cur[23],1)+'</text></svg>';
+  $('th').innerHTML=name(S.item)+' 수출, '+n('24개월')+' 중 '+n(up+'개월')+'이 1년 전보다 많음';
+  $('tu').innerHTML=(S.win===1?'월 수출액':'직전 '+S.win+'개월 합')+', 백만 달러 · 최고 '+n(tieLabel(cur,mx,function(i){return yms(S.base-23+i)})+' '+fx(mx,1))+(lo>0?' · 세로축은 '+n(fx(lo,tk.dec))+'부터':'');
+  var h='';for(i=23;i>=0;i--)h+='<tr><td>'+ymd(S.base-23+i)+'</td><td>'+fx(cur[i],1)+'</td><td>'+fx(pre[i],1)+'</td><td>'+rt(rate(cur[i],pre[i]))+'</td></tr>';
+  $('tb').innerHTML=h;
+}
+function seasonal(){
+  var a=season(S.item,S.base);if(!a){$('season').innerHTML='';$('seah').textContent='계절 지수 계산 불가: 12개월 수출액 합이 0인 해가 있습니다';return}
+  var hi=Math.max.apply(0,a),lo=Math.min.apply(0,a),mh=a.indexOf(hi),ml=a.indexOf(lo);
+  var W=Math.max(260,$('season').clientWidth||320),H=176,T=20,B=44,cw=W/12,bw=Math.min(36,cw*.62);
+  var k=(H-T-B)/((Math.max(hi,100)-Math.min(lo,100))||1),y0=T+(Math.max(hi,100)-100)*k;
+  var g=a.map(function(v,i){var x=cw*(i+.5),h=Math.abs(v-100)*k,u=v>=100,on=i===mh?' on':'';
+    return'<rect class="sb'+on+'" x="'+(x-bw/2).toFixed(1)+'" y="'+(u?y0-h:y0).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'"/><text class="sv'+on+'" x="'+x.toFixed(1)+'" y="'+(u?y0-h-5:y0+h+14).toFixed(1)+'" text-anchor="middle">'+fx(v,0)+'</text><text x="'+x.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+(i+1)+(cw>=34?'월':'')+'</text>'}).join('');
+  $('season').innerHTML='<svg width="'+W+'" height="'+H+'" role="img" aria-label="월별 계절 지수. 1월부터 '+a.map(function(v){return fx(v,0)}).join(', ')+'">'+g+'<line class="bl" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'"/></svg>';
+  $('seah').innerHTML='성수기 '+n((mh+1)+'월 '+fx(hi,1))+', 비수기 '+n((ml+1)+'월 '+fx(lo,1));
+}
+function region(){
+  var raw=regAmt(S.item,S.base,S.win),l=D.regs.map(function(r,j){return{id:r.id,name:r.name,etc:+r.etc,j:j,v:raw[j]}});
+  l.sort(function(a,b){return a.etc-b.etc||b.v-a.v||a.j-b.j});
+  var on=l.filter(function(x){return!off[x.id]}),q=shares(on.map(function(x){return x.v})),T=on.reduce(function(s,x){return s+x.v},0),ns=0;
+  var lead=on.reduce(function(b,x){return !x.etc&&(!b||x.v>b.v)?x:b},null)||on[0];
+  var rs=q.reduce(function(s,v){return s+v},0);
+  on.forEach(function(x,i){x.q=q[i];x.f=T?x.v/T:0;x.col=x===lead?'var(--acc)':'var(--s'+Math.min(6,++ns)+')'});
+  var Z=216,r=88,c=2*Math.PI*r,acc=0;
+  var arcs=on.map(function(x){var f=x.f,gap=on.length>1?3:0,len=Math.max(0,f*c-gap),s='<circle class="arc" cx="108" cy="108" r="'+r+'" fill="none" stroke-width="30" stroke="'+x.col+'" stroke-dasharray="'+len.toFixed(2)+' '+(c-len).toFixed(2)+'" stroke-dashoffset="'+(-acc*c).toFixed(2)+'" transform="rotate(-90 108 108)"/>';acc+=f;return s}).join('');
+  $('donut').innerHTML='<svg width="'+Z+'" height="'+Z+'" role="img" aria-label="'+name(S.item)+' 수출 지역 비중. '+on.map(function(x){return x.name+' '+fx(x.q/10,1)+'%'}).join(', ')+'">'+arcs+'<text class="ct" x="108" y="110" text-anchor="middle">'+amt(T)+'</text><text x="108" y="130" text-anchor="middle">백만 달러</text></svg>';
+  $('regs').innerHTML=l.map(function(x){var i=!off[x.id];return'<li><button type="button" class="rg" data-r="'+x.id+'" aria-pressed="'+i+'"><i style="'+(i?'background:'+x.col:'')+'"></i><span class="nm">'+x.name+'</span><span class="r n">'+amt(x.v)+'</span><span class="r n q">'+(i?fx(x.q/10,1)+'%':'제외')+'</span></button></li>'}).join('');
+  $('ramt').textContent=amt(T);$('rsum').textContent=T?'100.0%':'—';
+  $('rnote').innerHTML=!T?' 고른 지역의 수출액이 0이라 비중을 낼 수 없습니다.':rs===1000?'':' 반올림한 비중을 더하면 '+n(fx(rs/10,1)+'%')+'(단수 차이)입니다.';
+  $('gh').innerHTML=name(S.item)+' 수출 지역, '+lead.name+' '+n(fx(lead.q/10,1)+'%');
+}
+function draw(){
+  var f=document.activeElement,k=f&&f.dataset?(f.dataset.i?'[data-i="'+f.dataset.i+'"]':f.dataset.r?'[data-r="'+f.dataset.r+'"]':''):'';
+  $('item').value=S.item;$('base').value=String(S.base);press('win','w',S.win);press('sort','s',S.sort);
+  head();rank();trend();seasonal();region();
+  if(k){var e=document.querySelector(k);if(e)e.focus({preventScroll:true})}
+}
+$('item').innerHTML='<option value="all">섬유·의류 전체</option>'+D.items.map(function(x){return'<option value="'+x.id+'">'+x.name+'</option>'}).join('');
+(function(){for(var h='',t=M-1;t>=Math.max(M-12,46);t--)h+='<option value="'+t+'">'+yms(t)+'</option>';$('base').innerHTML=h})();
+$('fx').value=S.fx;
+$('item').addEventListener('change',function(){S.item=this.value;draw()});
+$('base').addEventListener('change',function(){S.base=+this.value;draw()});
+$('fx').addEventListener('input',function(){S.fx=this.value;head()});
+$('win').addEventListener('click',function(e){var b=e.target.closest('button');if(b){S.win=+b.dataset.w;draw()}});
+$('sort').addEventListener('click',function(e){var b=e.target.closest('button');if(b){S.sort=b.dataset.s;draw()}});
+function pick(e){var b=e.target.closest('button');if(b){S.item=b.dataset.i;draw()}}
+$('rank').addEventListener('click',pick);$('allrow').addEventListener('click',pick);
+$('regs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var r=b.dataset.r,m='';
+  if(off[r])delete off[r];else if(Object.keys(off).length>=D.regs.length-1)m='마지막 한 곳은 뺄 수 없습니다';else off[r]=1;
+  $('rmsg').textContent=m;draw()});
+$('reset').addEventListener('click',function(){reset();$('fx').value=S.fx;$('rmsg').textContent='';draw()});
+var tm;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){trend();seasonal()},120)});
+draw();
+})();
+</script>
+</body>
+</html>

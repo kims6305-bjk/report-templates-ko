@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON Schema 검증 · 오류 위치</title>
+<style>
+:root{
+  --bg:#FBFBF8; --ink:#111111; --mute:#62625C; --line:#E2E1DA; --line2:#EEEDE7; --code:#F4F3EE;
+  --acc:#8A5A00; --acc-soft:#F5ECD9; --bad:#B3382F; --bad-soft:#FBEAE7; --good:#1E7A55;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"D2Coding",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);word-break:keep-all}
+.t{font-variant-numeric:tabular-nums;white-space:nowrap}
+header{display:flex;align-items:center;gap:20px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:16px;font-weight:600;margin:0;font-family:var(--mono);letter-spacing:0}
+h1 span{font-family:var(--font);font-weight:400;color:var(--mute);margin-left:8px;font-size:14px}
+.ctl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-left:auto;font-size:13.5px}
+select,button{font:inherit;font-size:13.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:2px;padding:5px 10px;min-height:36px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+select:focus,button:focus-visible,textarea:focus,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.rules{display:flex;gap:4px;flex-wrap:wrap}
+.rules label{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid var(--line);border-radius:2px;cursor:pointer;min-height:36px;user-select:none}
+.rules input{accent-color:var(--acc);margin:0}
+.vd{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid var(--acc);border-radius:2px;background:var(--acc-soft);color:var(--acc);font:600 13px/1.5 var(--font)}
+.notes{margin:0 0 10px;padding:8px 12px 8px 28px;background:var(--acc-soft);color:var(--ink);font-size:13px;overflow-wrap:anywhere}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.pane{display:flex;flex-direction:column;min-width:0}
+.pane+.pane{border-left:1px solid var(--line)}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line2)}
+.ph b{color:var(--ink);font-weight:600}
+.ph .perr{color:var(--bad);font-family:var(--mono);font-size:12.5px}
+textarea{flex:1;min-height:360px;height:46vh;resize:vertical;border:0;background:var(--code);color:var(--ink);font:13px/1.6 var(--mono);padding:12px 16px;tab-size:2;white-space:pre;overflow:auto}
+.result{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0}
+.score{padding:20px;border-right:1px solid var(--line)}
+.score .lbl{font-size:13px;color:var(--mute)}
+.big{font-size:60px;font-weight:600;line-height:1;margin:6px 0 10px}
+.big.ok{color:var(--good)}
+.meter{height:8px;background:var(--line2);position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--acc)}
+.meter.ok i{background:var(--good)}
+.score .sub{font-size:13px;color:var(--mute);margin-top:10px;line-height:1.7}
+.score .sub b{color:var(--ink);font-weight:600}
+.errs{padding:12px 20px 20px;min-width:0}
+.eh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.eh h2{font-size:14px;font-weight:600;margin:0}
+.scroll{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--ink)}
+td.path{font-family:var(--mono);font-size:12.5px}
+td.path button{border:0;background:none;padding:0;min-height:0;font:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+td.path button:hover{color:var(--acc)}
+td.exp,td.act{font-family:var(--mono);font-size:12.5px}
+td.act{color:var(--bad)}
+td.rule{color:var(--mute)}
+.empty{padding:16px 0;color:var(--good);font-weight:600}
+.foot{font-size:12.5px;color:var(--mute);padding:10px 20px 24px;border-top:1px solid var(--line)}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (max-width:860px){.split,.result{grid-template-columns:minmax(0,1fr)}.pane+.pane{border-left:0;border-top:1px solid var(--line)}.score{border-right:0;border-bottom:1px solid var(--line)}textarea{height:300px;min-height:240px}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>schema-check<span>JSON Schema 검증 · 오류 위치</span><b class="vd" id="srcTag">가상 데이터</b></h1>
+  <div class="ctl">
+    <label>템플릿 <select id="tpl" aria-label="샘플 템플릿"><option value="order">주문</option><option value="member">회원</option><option value="product">상품</option></select></label>
+    <div class="rules" role="group" aria-label="검증 규칙">
+      <label><input type="checkbox" data-r="required" checked>필수</label>
+      <label><input type="checkbox" data-r="type" checked>타입</label>
+      <label><input type="checkbox" data-r="range" checked>범위</label>
+      <label><input type="checkbox" data-r="pattern" checked>패턴</label>
+      <label><input type="checkbox" data-r="enum" checked>허용값</label>
+    </div>
+  </div>
+</header>
+<div class="split">
+  <div class="pane">
+    <div class="ph"><b>데이터 JSON</b><span class="perr" id="dErr"></span></div>
+    <textarea id="data" spellcheck="false" aria-label="데이터 JSON"></textarea>
+  </div>
+  <div class="pane">
+    <div class="ph"><b>스키마</b><span class="perr" id="sErr"></span></div>
+    <textarea id="schema" spellcheck="false" aria-label="스키마 JSON"></textarea>
+  </div>
+</div>
+<div class="result">
+  <div class="score">
+    <div class="lbl">검사 통과율</div>
+    <div class="big t" id="rate">—</div>
+    <div class="meter" id="meter"><i id="bar"></i></div>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="errs">
+    <div class="eh"><h2 id="eTitle">오류</h2><button type="button" id="copy">오류 목록 복사</button></div>
+    <ul class="notes" id="notes" hidden></ul>
+    <div class="scroll"><table id="errTable"></table></div>
+  </div>
+</div>
+<p class="foot">지원 키워드: type, required, properties, additionalProperties, items(한 가지 스키마), minimum, maximum, exclusiveMinimum, exclusiveMaximum(숫자), minLength, maxLength, minItems, maxItems, pattern, enum, const. $ref·oneOf·format 같은 나머지는 검사하지 않고 목록으로 알립니다. 타입이 틀린 값은 그 아래 검사를 건너뜁니다. 입력값은 브라우저 밖으로 전송하지 않고 저장하지 않습니다. 결과는 참고용입니다.</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+var RULE_OF={required:"required",additionalProperties:"required",type:"type",minimum:"range",maximum:"range",exclusiveMinimum:"range",exclusiveMaximum:"range",minLength:"range",maxLength:"range",minItems:"range",maxItems:"range",pattern:"pattern",enum:"enum",const:"enum"};
+var RULE_KO={required:"필수",type:"타입",range:"범위",pattern:"패턴",enum:"허용값"};
+function typeOf(v){ if(v===null)return "null"; if(Array.isArray(v))return "array"; if(typeof v==="number")return Number.isInteger(v)?"integer":"number"; return typeof v; }
+function typeOk(v,t){ var a=typeOf(v); return a===t||(t==="number"&&a==="integer"); }
+function show(v){ var s=JSON.stringify(v); return s===undefined?"없음":(s.length>40?s.slice(0,37)+"…":s); }
+function seg(path,k){ return /^[A-Za-z_$][\w$]*$/.test(k)?path+"."+k:path+"["+JSON.stringify(k)+"]"; }
+function has(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+/* JSON 값 비교. 키 순서는 따지지 않는다 */
+function same(a,b){
+  if(a===b)return true;
+  if(!a||!b||typeof a!=="object"||typeof b!=="object"||Array.isArray(a)!==Array.isArray(b))return false;
+  var x=Object.keys(a),y=Object.keys(b);
+  return x.length===y.length&&x.every(function(k){return has(b,k)&&same(a[k],b[k])});
+}
+var TYPES=["null","boolean","object","array","number","integer","string"];
+var ANNOT=["title","description","default","examples","$schema","$id","$comment","deprecated","readOnly","writeOnly","$defs","definitions"];
+/* 스키마 자체를 먼저 본다. errors가 있으면 검증하지 않고, skipped는 검사하지 못한 키워드 */
+function lintSchema(root){
+  var errors=[],skipped=[];
+  function count(v){return Number.isInteger(v)&&v>=0}
+  function walk(s,path){
+    if(s===true)return;
+    if(s===false){skipped.push(path+" (false 스키마)");return}
+    if(!s||typeof s!=="object"||Array.isArray(s)){errors.push(path+": 스키마는 { }로 된 객체여야 합니다");return}
+    Object.keys(s).forEach(function(k){
+      var v=s[k],p=seg(path,k);
+      if(k==="type"){var a=Array.isArray(v)?v:[v];if(!a.length||a.some(function(t){return TYPES.indexOf(t)<0}))errors.push(p+": 없는 타입입니다. "+TYPES.join(", ")+" 중에서 적습니다")}
+      else if(k==="required"){if(!Array.isArray(v)||v.some(function(x){return typeof x!=="string"}))errors.push(p+": 문자열 배열이어야 합니다")}
+      else if(k==="enum"){if(!Array.isArray(v))errors.push(p+": 배열이어야 합니다")}
+      else if(k==="const"){}
+      else if(k==="properties"){if(!v||typeof v!=="object"||Array.isArray(v))errors.push(p+": 객체여야 합니다");else Object.keys(v).forEach(function(q){walk(v[q],seg(p,q))})}
+      else if(k==="additionalProperties"){if(typeof v!=="boolean")walk(v,p)}
+      else if(k==="items"){if(Array.isArray(v))skipped.push(p+" (항목별 배열 형식)");else walk(v,p)}
+      else if(k==="pattern"){if(typeof v!=="string"||!regex(v))errors.push(p+": 정규식으로 읽을 수 없습니다")}
+      else if(/^(min|max)(Length|Items)$/.test(k)){if(!count(v))errors.push(p+": 0 이상의 정수여야 합니다")}
+      else if(/^(minimum|maximum|exclusiveMinimum|exclusiveMaximum)$/.test(k)){if(typeof v!=="number")errors.push(p+": 숫자여야 합니다")}
+      else if(ANNOT.indexOf(k)<0)skipped.push(p);
+    });
+  }
+  walk(root,"$");
+  return {errors:errors,skipped:skipped};
+}
+function regex(p){try{return new RegExp(p,"u")}catch(e){try{return new RegExp(p)}catch(x){return null}}}
+/* on: 켜진 규칙 그룹. 반환 {checks, errors[]}. lintSchema를 통과한 스키마만 받는다 */
+function validate(data,schema,on){
+  var res={checks:0,errors:[]};
+  function chk(kw,ok,path,exp,act){ var g=RULE_OF[kw]; if(!on[g])return true; res.checks++; if(!ok)res.errors.push({path:path,rule:g,kw:kw,expected:exp,actual:act}); return ok; }
+  function walk(v,s,path){
+    if(!s||typeof s!=="object"||Array.isArray(s))return;
+    if(s.type!==undefined){
+      var ts=Array.isArray(s.type)?s.type:[s.type];
+      var ok=ts.some(function(t){return typeOk(v,t)});
+      if(!chk("type",ok,path,ts.join(" | "),typeOf(v)+" "+show(v)) && on.type) return;
+    }
+    if(s.enum) chk("enum",s.enum.some(function(e){return same(e,v)}),path,"enum "+show(s.enum),show(v));
+    if(has(s,"const")) chk("const",same(s.const,v),path,"const "+show(s.const),show(v));
+    if(typeof v==="number"){
+      if(s.minimum!==undefined) chk("minimum",v>=s.minimum,path,"≥ "+s.minimum,String(v));
+      if(s.maximum!==undefined) chk("maximum",v<=s.maximum,path,"≤ "+s.maximum,String(v));
+      if(s.exclusiveMinimum!==undefined) chk("exclusiveMinimum",v>s.exclusiveMinimum,path,"> "+s.exclusiveMinimum,String(v));
+      if(s.exclusiveMaximum!==undefined) chk("exclusiveMaximum",v<s.exclusiveMaximum,path,"< "+s.exclusiveMaximum,String(v));
+    }
+    if(typeof v==="string"){
+      var n=Array.from(v).length;
+      if(s.minLength!==undefined) chk("minLength",n>=s.minLength,path,"길이 ≥ "+s.minLength,"길이 "+n);
+      if(s.maxLength!==undefined) chk("maxLength",n<=s.maxLength,path,"길이 ≤ "+s.maxLength,"길이 "+n);
+      if(s.pattern!==undefined) chk("pattern",regex(s.pattern).test(v),path,"/"+s.pattern+"/",show(v));
+    }
+    if(Array.isArray(v)){
+      if(s.minItems!==undefined) chk("minItems",v.length>=s.minItems,path,"항목 ≥ "+s.minItems,"항목 "+v.length);
+      if(s.maxItems!==undefined) chk("maxItems",v.length<=s.maxItems,path,"항목 ≤ "+s.maxItems,"항목 "+v.length);
+      if(s.items&&typeof s.items==="object") v.forEach(function(x,i){walk(x,s.items,path+"["+i+"]")});
+    }
+    if(v&&typeof v==="object"&&!Array.isArray(v)){
+      (s.required||[]).forEach(function(k){ chk("required",Object.prototype.hasOwnProperty.call(v,k),seg(path,k),"필수 필드","없음"); });
+      var props=s.properties||{};
+      Object.keys(v).forEach(function(k){
+        if(has(props,k)) walk(v[k],props[k],seg(path,k));
+        else if(s.additionalProperties&&typeof s.additionalProperties==="object") walk(v[k],s.additionalProperties,seg(path,k));
+        else if(s.additionalProperties===false) chk("additionalProperties",false,seg(path,k),"정의되지 않은 필드 금지","있음 "+show(v[k]));
+      });
+    }
+  }
+  walk(data,schema,"$");
+  return res;
+}
+/* 오류가 있으면 100%로 올림되지 않게 버림한다. 검사가 0건이면 비율이 없다 */
+function passRate(r){ return r.checks===0?null:Math.floor((r.checks-r.errors.length)*1000/r.checks)/10; }
+function rateText(p){ return p===null?"—":(p%1?p.toFixed(1):p)+"%"; }
+var TEMPLATES={
+  order:{
+    data:{orderId:"ORD-2026-00418",orderedAt:"2026-12-19T14:22:05+09:00",status:"paid",
+      customer:{name:"김가상",email:"kim.sample@example"},
+      items:[{sku:"PEN-0101",qty:2,unitPrice:4500},{sku:"NOTE-22",qty:"1",unitPrice:12000},{sku:"bag-7",qty:0,unitPrice:39000}],
+      shipping:{zip:"06164",method:"택배"},total:21000},
+    schema:{type:"object",required:["orderId","orderedAt","status","customer","items","total"],additionalProperties:false,
+      properties:{
+        orderId:{type:"string",pattern:"^ORD-\\d{4}-\\d{5}$"},
+        orderedAt:{type:"string",minLength:20},
+        status:{enum:["pending","paid","shipped","cancelled"]},
+        customer:{type:"object",required:["name","email","phone"],properties:{name:{type:"string",minLength:1},email:{type:"string",pattern:"^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$"},phone:{type:"string",pattern:"^01\\d-\\d{3,4}-\\d{4}$"}}},
+        items:{type:"array",minItems:1,items:{type:"object",required:["sku","qty","unitPrice"],properties:{sku:{type:"string",pattern:"^[A-Z]+-\\d+$"},qty:{type:"integer",minimum:1,maximum:99},unitPrice:{type:"integer",minimum:0}}}},
+        shipping:{type:"object",required:["zip"],properties:{zip:{type:"string",pattern:"^\\d{5}$"},method:{enum:["택배","퀵","방문수령"]}}},
+        total:{type:"integer",minimum:0}
+      }}
+  },
+  member:{
+    data:{id:10342,nickname:"새벽",joinedAt:"2025-03-02",grade:"gold",marketing:true,tags:["결산","세무"]},
+    schema:{type:"object",required:["id","nickname","joinedAt","grade"],properties:{id:{type:"integer",minimum:1},nickname:{type:"string",minLength:2,maxLength:12},joinedAt:{type:"string",pattern:"^\\d{4}-\\d{2}-\\d{2}$"},grade:{enum:["basic","silver","gold"]},marketing:{type:"boolean"},tags:{type:"array",maxItems:5,items:{type:"string"}}}}
+  },
+  product:{
+    data:{code:"A-1001",name:"가상 상품",price:-500,stock:12.5,options:[]},
+    schema:{type:"object",required:["code","name","price","stock"],properties:{code:{type:"string",pattern:"^[A-Z]-\\d{4}$"},name:{type:"string"},price:{type:"number",exclusiveMinimum:0},stock:{type:"integer",minimum:0},options:{type:"array",minItems:1}}}
+  }
+};
+/* 브라우저마다 다른 오류 문구에 기대지 않도록 직접 읽는다. pos: 경로 → 원문 [시작, 끝] */
+function Bad(at,why){this.at=at;this.why=why}
+function parse(txt){
+  var i=txt.charCodeAt(0)===0xFEFF?1:0,notes=[],pos=new Map();
+  function bad(why,at){throw new Bad(at===undefined?i:at,why)}
+  function where(at){var pre=txt.slice(0,at).split("\n");return pre.length+"행 "+(pre[pre.length-1].length+1)+"열"}
+  function ws(){while(i<txt.length&&" \t\n\r".indexOf(txt[i])>=0)i++}
+  function str(){
+    var a=i;i++;
+    for(;;){
+      if(i>=txt.length)bad("문자열이 닫히지 않음",a);
+      var c=txt[i];
+      if(c==='"'){i++;return JSON.parse(txt.slice(a,i))}
+      if(c<" ")bad("문자열 안에 줄바꿈이나 제어문자가 있음");
+      if(c==="\\"){if(!/^\\(?:["\\\/bfnrt]|u[0-9a-fA-F]{4})/.test(txt.slice(i,i+6)))bad("잘못된 이스케이프");i+=txt[i+1]==="u"?6:2}
+      else i++;
+    }
+  }
+  function value(path,d){
+    if(d>200)bad("중첩이 200단계를 넘음");
+    ws();var a=i,c=txt[i];
+    if(c===undefined)bad("값이 있어야 할 자리에서 끝남");
+    if(c==='"')return str();
+    if(c==="{"){
+      var o={};i++;ws();if(txt[i]==="}"){i++;return o}
+      for(;;){
+        ws();if(txt[i]!=='"')bad(txt[i]==="}"?"마지막 항목 뒤에 쉼표가 있음":txt[i]===undefined?"중괄호가 닫히지 않음":"키는 큰따옴표로 감싸야 함");
+        var ks=i,k=str(),ke=i,p=seg(path,k);ws();if(txt[i]!==":")bad("키 뒤에 콜론이 없음");i++;
+        var v=value(p,d+1);
+        if(has(o,k))notes.push(p+" 키가 겹쳐 뒤의 값을 씀 ("+where(ks)+")");
+        Object.defineProperty(o,k,{value:v,enumerable:true,writable:true,configurable:true});pos.set(p,[ks,ke]);
+        ws();if(txt[i]===","){i++;continue}
+        if(txt[i]==="}"){i++;return o}
+        bad(txt[i]===undefined?"중괄호가 닫히지 않음":"항목 사이에 쉼표가 없음");
+      }
+    }
+    if(c==="["){
+      var l=[];i++;ws();if(txt[i]==="]"){i++;return l}
+      for(;;){
+        ws();if(txt[i]==="]")bad("마지막 항목 뒤에 쉼표가 있음");
+        var q=path+"["+l.length+"]",s=i;l.push(value(q,d+1));pos.set(q,[s,i]);
+        ws();if(txt[i]===","){i++;continue}
+        if(txt[i]==="]"){i++;return l}
+        bad(txt[i]===undefined?"대괄호가 닫히지 않음":"항목 사이에 쉼표가 없음");
+      }
+    }
+    var m=/^(true|false|null)(?![\w$])/.exec(txt.slice(i,i+6));
+    if(m){i+=m[1].length;return JSON.parse(m[1])}
+    var n=/-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;n.lastIndex=i;m=n.exec(txt);
+    if(m&&!/[\w.$]/.test(txt[n.lastIndex]||" ")){
+      i=n.lastIndex;var x=Number(m[0]);
+      if(!isFinite(x))bad("숫자가 너무 큼",a);
+      if(/^-?\d+$/.test(m[0])&&!Number.isSafeInteger(x))notes.push(path+" 정수가 커서 "+m[0]+" 대신 "+x+"(으)로 읽음");
+      return x;
+    }
+    bad(c==="'"?"작은따옴표 대신 큰따옴표를 써야 함":c==="/"?"JSON에는 주석을 쓸 수 없음":"값으로 읽을 수 없음");
+  }
+  try{var v=value("$",0);ws();if(i<txt.length)bad("값이 끝난 뒤에 다른 내용이 있음");return {ok:true,value:v,notes:notes,pos:pos}}
+  catch(e){if(!(e instanceof Bad))throw e;return {ok:false,msg:"JSON 문법 오류 · "+where(e.at)+" · "+e.why}}
+}
+if(typeof module!=="undefined") module.exports={validate:validate,passRate:passRate,TEMPLATES:TEMPLATES,typeOf:typeOf};
+
+if(typeof document!=="undefined"){
+  var $=function(i){return document.getElementById(i)}, on={required:true,type:true,range:true,pattern:true,enum:true}, last=null;
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function load(k){ $("data").value=JSON.stringify(TEMPLATES[k].data,null,2); $("schema").value=JSON.stringify(TEMPLATES[k].schema,null,2); run(); }
+  function notes(list){$("notes").hidden=!list.length;$("notes").innerHTML=list.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")}
+  function wait(title,sub,list){ $("rate").textContent="—"; $("rate").className="big t"; $("meter").className="meter"; $("bar").style.width="0"; $("sub").textContent=sub;
+    $("errTable").innerHTML=""; $("eTitle").textContent=title; notes(list); last=null; }
+  function run(){
+    var k=$("tpl").value;
+    $("srcTag").textContent=$("data").value===JSON.stringify(TEMPLATES[k].data,null,2)?"가상 데이터":"직접 입력";
+    var d=parse($("data").value), s=parse($("schema").value);
+    $("dErr").textContent=d.ok?"":d.msg; $("sErr").textContent=s.ok?"":s.msg;
+    if(!d.ok||!s.ok){ wait("검증 대기","JSON 문법을 먼저 고쳐야 검증합니다",[]); return; }
+    var lint=lintSchema(s.value);
+    if(lint.errors.length){ $("sErr").textContent="스키마 오류 "+lint.errors.length+"건"; wait("검증 대기","스키마를 먼저 고쳐야 검증합니다",lint.errors); return; }
+    var off=Object.keys(on).filter(function(x){return !on[x]}).map(function(x){return RULE_KO[x]});
+    var extra=d.notes.map(function(x){return "데이터 "+x}).concat(s.notes.map(function(x){return "스키마 "+x}),
+      lint.skipped.map(function(x){return "검사하지 않은 스키마 항목: "+x}), off.length?["꺼 둔 규칙: "+off.join(", ")]:[]);
+    var r=validate(d.value,s.value,on), p=passRate(r), full=r.errors.length===0&&r.checks>0&&!extra.length; last=r; r.pos=d.pos; r.extra=extra;
+    notes(extra);
+    $("rate").textContent=rateText(p);
+    $("rate").className="big t"+(full?" ok":"");
+    $("meter").className="meter"+(full?" ok":"");
+    $("bar").style.width=(p||0)+"%";
+    var by={};r.errors.forEach(function(e){by[e.rule]=(by[e.rule]||0)+1});
+    $("sub").innerHTML='검사 <b class="t">'+r.checks+'</b>건 중 통과 <b class="t">'+(r.checks-r.errors.length)+'</b>건'+
+      (r.errors.length?'<br>'+Object.keys(by).map(function(k){return RULE_KO[k]+' '+by[k]}).join(' · '):'');
+    $("eTitle").textContent=r.errors.length?"오류 "+r.errors.length+"건":r.checks?"발견한 오류 없음":"검사한 항목 없음";
+    if(!r.errors.length){$("errTable").innerHTML='<tbody><tr><td class="'+(full?"empty":"")+'">'+(full?"모든 검사를 통과했습니다":r.checks?"실행한 검사는 통과했지만 위 항목은 확인하지 않았습니다":"스키마에 이 데이터로 검사할 규칙이 없습니다")+'</td></tr></tbody>';return;}
+    $("errTable").innerHTML='<thead><tr><th>경로</th><th>규칙</th><th>기대</th><th>실제</th></tr></thead><tbody>'+
+      r.errors.map(function(e,i){return '<tr><td class="path"><button type="button" data-i="'+i+'" title="데이터에서 위치 찾기">'+esc(e.path)+'</button></td><td class="rule">'+RULE_KO[e.rule]+' <span style="font-family:var(--mono);font-size:12px">'+e.kw+'</span></td><td class="exp">'+esc(e.expected)+'</td><td class="act">'+esc(e.actual)+'</td></tr>'}).join("")+'</tbody>';
+  }
+  /* 읽을 때 적어 둔 위치를 선택한다. 없는 필드는 그것이 있어야 할 상위 항목을 가리킨다 */
+  function locate(path){
+    var ta=$("data"), txt=ta.value, p=path, hit=last.pos.get(p);
+    while(!hit&&p!=="$"){ p=p.replace(/(\.[A-Za-z_$][\w$]*|\["(?:[^"\\]|\\.)*"\]|\[\d+\])$/,""); hit=last.pos.get(p); if(p==="$")break; }
+    if(!hit)hit=[0,Math.min(1,txt.length)];
+    ta.focus(); ta.setSelectionRange(hit[0],hit[1]); var line=txt.slice(0,hit[0]).split("\n").length; ta.scrollTop=Math.max(0,(line-4)*20.8);
+  }
+  var timer; function soon(){clearTimeout(timer);if($("data").value.length+$("schema").value.length<100000)run();else{last=null;$("eTitle").textContent="다시 검증하는 중";timer=setTimeout(run,300);}}
+  $("data").addEventListener("input",soon); $("schema").addEventListener("input",soon);
+  $("tpl").addEventListener("change",function(e){load(e.target.value)});
+  document.querySelectorAll("[data-r]").forEach(function(c){c.addEventListener("change",function(){on[c.dataset.r]=c.checked;run();})});
+  $("errTable").addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(b&&last)locate(last.errors[+b.dataset.i].path);});
+  function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");setTimeout(function(){el.classList.remove("on")},1500);}
+  $("copy").addEventListener("click",function(){
+    if(!last){toast("복사할 결과가 없습니다");return;}
+    var txt=last.errors.length?last.errors.map(function(e){return e.path+"\t"+RULE_KO[e.rule]+"("+e.kw+")\t기대 "+e.expected+"\t실제 "+e.actual}).join("\n"):"오류 없음";
+    txt="통과율 "+rateText(passRate(last))+" ("+(last.checks-last.errors.length)+"/"+last.checks+")\n"+txt+(last.extra.length?"\n확인할 것\n"+last.extra.join("\n"):"");
+    function fb(){var t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}toast(ok?"오류 목록을 복사했습니다":"복사하지 못했습니다. 표를 직접 선택해 복사하세요");t.remove();}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast("오류 목록을 복사했습니다")},fb);else fb();
+  });
+  load("order");
+}
+</script>
+</body>
+</html>

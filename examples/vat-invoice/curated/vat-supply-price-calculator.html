@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공급가액·합계금액 부가세 계산기</title>
+<style>
+:root{
+  --bg:#eceff3;
+  --paper:#f7f8fa;
+  --cell:#ffffff;
+  --rule:#aeb6c2;
+  --rule-soft:#d3d8e0;
+  --head:#e1e5eb;
+  --ink:#151d2a;
+  --muted:#4a5565;
+  --accent:#1f45c4;
+  --accent-ink:#ffffff;
+  --accent-soft:#e7ecfa;
+  --danger:#a1251c;
+  --danger-soft:#fbecea;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --r:2px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);word-break:keep-all}
+.num,.cell-v,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+.mast{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.mast h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
+.mast p{margin:0;font-size:13px;color:var(--muted);white-space:nowrap}
+.vd{margin:12px 0 0;border:2px solid var(--accent);color:var(--accent);background:var(--cell);padding:4px 10px;font-size:14px}
+
+/* 입력 블록 */
+.entry{margin-top:20px;border:1px solid var(--rule);background:var(--cell)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+.tabs button{appearance:none;border:0;background:var(--head);color:var(--muted);font:inherit;font-size:15px;padding:12px 10px;min-height:48px;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button+button{border-left:1px solid var(--rule)}
+.tabs button[aria-selected="true"]{background:var(--cell);color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.tabs button:hover{color:var(--ink)}
+.field{display:grid;grid-template-columns:132px minmax(0,1fr);border-bottom:1px solid var(--rule-soft)}
+.field label{background:var(--paper);border-right:1px solid var(--rule-soft);padding:14px 12px;font-size:14px;color:var(--muted);display:flex;align-items:center}
+.inbox{display:flex;align-items:center;padding:6px 12px 6px 6px;gap:6px}
+.inbox input{flex:1;min-width:0;border:1px solid transparent;background:transparent;font:inherit;font-size:24px;font-variant-numeric:tabular-nums;text-align:right;padding:8px;color:var(--ink);border-radius:var(--r)}
+.inbox span{font-size:16px;color:var(--muted)}
+.inbox input[aria-invalid="true"]{border-color:var(--danger);background:var(--danger-soft)}
+.msg{min-height:22px;margin:0;padding:6px 12px;font-size:13px;color:var(--muted)}
+.msg.err{color:var(--danger)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 12px}
+.btn{appearance:none;font:inherit;font-size:15px;min-height:44px;padding:10px 16px;border-radius:var(--r);border:1px solid var(--rule);background:var(--cell);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--paper)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{background:var(--ink);border-color:var(--ink)}
+.btn:disabled{cursor:not-allowed;color:var(--muted);background:var(--paper);border-color:var(--rule-soft)}
+.btn.pri:disabled{color:var(--muted)}
+.keys{margin-left:auto;align-self:center;font-size:13px;color:var(--muted)}
+kbd{font:inherit;font-size:12px;border:1px solid var(--rule);border-bottom-width:2px;padding:0 5px;border-radius:var(--r);background:var(--paper)}
+
+/* 결과 격자: 세금계산서 칸 */
+.sheet{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.cell{background:var(--cell);display:flex;flex-direction:column;min-width:0}
+.cell-k{background:var(--head);font-size:13px;color:var(--muted);padding:6px 12px;display:flex;justify-content:space-between;gap:8px}
+.cell-k em{font-style:normal;font-size:12px}
+.cell-v{padding:12px;font-size:20px;text-align:right;overflow-x:auto}
+.cell.ans{border-top:3px solid var(--accent)}
+.cell.ans .cell-k{background:var(--accent-soft);color:var(--ink)}
+.cell.ans .cell-v{font-size:34px;font-weight:600;letter-spacing:-.01em;padding:14px 12px}
+.cell.ans .cell-v.long{font-size:22px}
+.cell.echo .cell-v{color:var(--muted)}
+.rule-line{margin:8px 0 0;font-size:13px;color:var(--muted)}
+
+/* 기록 */
+.ledger{margin-top:32px}
+.ledger-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.ledger-h h2{font-size:17px;font-weight:600;margin:0}
+.ledger-h span{font-size:13px;color:var(--muted)}
+.tbl{position:relative;overflow-x:auto;border:1px solid var(--rule);border-top:0;background:var(--cell)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule-soft);text-align:left;white-space:nowrap}
+thead th{background:var(--head);font-weight:500;color:var(--muted);font-size:13px;border-bottom:1px solid var(--rule)}
+td.n,th.n{text-align:right}
+tfoot td{border-top:1px solid var(--ink);border-bottom:0;font-weight:600;background:var(--paper)}
+td.x{width:1%;padding:4px 6px}
+.del{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:13px;min-height:36px;min-width:44px;padding:4px 8px;border-radius:var(--r);cursor:pointer}
+.del:hover{border-color:var(--rule);color:var(--danger)}
+.empty{padding:18px 12px;margin:0;color:var(--muted);font-size:14px;border:1px solid var(--rule);border-top:0;background:var(--cell)}
+.neg{color:var(--danger)}
+.notes{margin-top:28px;border-top:1px solid var(--rule);padding-top:10px;font-size:13px;color:var(--muted)}
+.notes ul{margin:0;padding-left:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.inbox input:focus-visible{outline-offset:0}
+
+@media (max-width:560px){
+  .wrap{padding:20px 12px 40px}
+  .mast{flex-wrap:wrap}
+  .field{grid-template-columns:minmax(0,1fr)}
+  .mast p{white-space:normal}
+  .msg{overflow-wrap:anywhere}
+  .field label{border-right:0;border-bottom:1px solid var(--rule-soft);padding:8px 12px}
+  .sheet{grid-template-columns:minmax(0,1fr)}
+  .cell{flex-direction:row;align-items:stretch}
+  .cell-k{flex:0 0 104px;flex-direction:column;justify-content:center;gap:0}
+  .cell-v{flex:1}
+  .cell.ans{order:-1}
+  .cell.ans .cell-v{font-size:26px}
+  .cell.ans .cell-v.long{font-size:19px}
+  .keys{display:none}
+}
+@media print{
+  body{background:var(--cell)}
+  .acts,.del,td.x,th.x,.tabs{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <h1>부가세 계산기</h1>
+    <p>세율 10% · 원 미만 절사(가정)</p>
+  </header>
+  <p class="vd"><b>가상 데이터</b> 처음 보이는 금액은 지어낸 샘플입니다. 실제 금액으로 바꿔 넣으세요.</p>
+
+  <section class="entry" aria-label="금액 입력">
+    <div class="tabs" role="tablist" aria-label="계산 방향">
+      <button id="t1" type="button" role="tab" aria-selected="true" aria-controls="panel" tabindex="0">공급가액 → 합계</button>
+      <button id="t2" type="button" role="tab" aria-selected="false" aria-controls="panel" tabindex="-1">합계 → 공급가액</button>
+    </div>
+    <div id="panel" role="tabpanel" aria-labelledby="t1">
+      <div class="field">
+        <label id="lb" for="amt">공급가액</label>
+        <div class="inbox">
+          <input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="msg" spellcheck="false">
+          <span aria-hidden="true">원</span>
+        </div>
+      </div>
+      <p id="msg" class="msg" aria-live="polite">마이너스(-) 금액은 수정세금계산서 차감분으로 계산합니다.</p>
+      <div class="acts">
+        <button id="add" class="btn pri" type="button" aria-label="현재 계산을 기록에 추가">기록에 추가</button>
+        <button id="copy" class="btn" type="button" aria-label="계산 결과를 클립보드에 복사">결과 복사</button>
+        <span class="keys"><kbd>Enter</kbd> 기록 · <kbd>Esc</kbd> 지우기</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="sheet" aria-label="계산 결과" aria-live="polite">
+    <div class="cell" id="c-sup"><div class="cell-k"><span>공급가액</span><em id="k-sup"></em></div><div class="cell-v num" id="sup">0원</div></div>
+    <div class="cell" id="c-vat"><div class="cell-k"><span>세액 (10%)</span><em></em></div><div class="cell-v num" id="vat">0원</div></div>
+    <div class="cell" id="c-tot"><div class="cell-k"><span>합계금액</span><em id="k-tot"></em></div><div class="cell-v num" id="tot">0원</div></div>
+  </section>
+  <p class="rule-line" id="rule">공급가액 × 10%에서 원 미만을 버려 세액을 구합니다.</p>
+
+  <section class="ledger" aria-labelledby="lg-h">
+    <div class="ledger-h"><h2 id="lg-h">계산 기록</h2><span id="lg-count" class="num">0건</span></div>
+    <p class="empty" id="lg-empty">아직 기록이 없습니다. 금액을 넣고 Enter를 누르면 한 줄씩 쌓이고 아래에 합계가 붙습니다.</p>
+    <div class="tbl" id="lg-tbl" hidden>
+      <table>
+        <caption class="sr">계산 기록과 합계</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">방향</th><th scope="col" class="n">공급가액</th><th scope="col" class="n">세액</th><th scope="col" class="n">합계금액</th><th scope="col" class="x"><span class="sr">삭제</span></th></tr></thead>
+        <tbody id="lg-body"></tbody>
+        <tfoot><tr><td></td><td>합계</td><td class="n" id="f-sup">0원</td><td class="n" id="f-vat">0원</td><td class="n" id="f-tot">0원</td><td class="x"></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="acts" style="padding-left:0">
+      <button id="csv" class="btn" type="button" aria-label="계산 기록을 CSV 파일로 내려받기" disabled>CSV 내려받기</button>
+      <button id="clear" class="btn" type="button" aria-label="계산 기록 모두 지우기" disabled>기록 비우기</button>
+    </div>
+  </section>
+
+  <footer class="notes">
+    <ul>
+      <li><b>세율 10%(부가가치세법 제30조)는 2026-12-24 기준, 신고 전 원문 확인.</b> 간이과세자의 납부세액 계산이 아니며, 영세율·면세 거래는 세액이 0원이므로 이 계산기를 쓰지 않습니다.</li>
+      <li>합계를 여러 줄 더한 세액은 공급가액 합계의 10%와 몇 원 다를 수 있습니다. 줄마다 원 미만을 버린 뒤 더하기 때문입니다.</li>
+      <li>합계에 부가세가 든 거래의 공급가액은 합계의 100/110입니다(제29조 제7항). 원 미만 절사는 근거 규정을 확인하지 못했고 실무 관행에 따른 가정입니다. 발급 시스템에 따라 1원이 다를 수 있으니 거래처 세금계산서와 다르면 그쪽 금액에 맞추세요.</li>
+      <li>15자리(999조 원)까지 정확히 계산합니다. 기록은 이 브라우저에만 저장됩니다.</li>
+    </ul>
+  </footer>
+</div>
+<textarea id="clipbuf" class="sr" aria-hidden="true" tabindex="-1"></textarea>
+<script>
+(function(){
+"use strict";
+var MAX_DIGITS=15, MAX_ROWS=200, STORE="vat-calc-v2-rows";
+var mode=1, rows=[], last=null;
+function el(i){return document.getElementById(i)}
+
+/* ---------- 순수 함수 (테스트 대상) ---------- */
+function groupDigits(s){return s.replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function fmtPlain(b){var s=String(b),neg=s.charAt(0)==="-";if(neg)s=s.slice(1);return(neg?"-":"")+groupDigits(s)}
+function fmt(b){return fmtPlain(b)+"원"}
+function parseAmount(str){
+  /* 앞의 ₩와 끝의 원, 숫자 사이 쉼표만 걷어낸다. 가운데 낀 글자·빈칸은 오류 */
+  var s=String(str==null?"":str).trim().replace(/^(-?)\s*₩\s*/,"$1").replace(/\s*원$/,"").replace(/(\d),(?=\d)/g,"$1");
+  if(s==="")return{ok:true,value:0n,empty:true,warn:""};
+  if(s==="-")return{ok:true,value:0n,pending:true,warn:""};
+  var m=/^(-)?(\d*)(?:\.(\d*))?$/.exec(s);
+  if(!m||(m[2]===""&&!m[3]))return{ok:false,error:"숫자만 넣을 수 있습니다. 예: 1,250,000 또는 -50,000"};
+  var ip=m[2].replace(/^0+(?=\d)/,"")||"0";
+  if(ip.length>MAX_DIGITS)return{ok:false,error:"15자리(999조 원)까지 계산합니다. 지금 "+ip.length+"자리입니다."};
+  var frac=m[3]||"",v=BigInt(ip);
+  if(m[1])v=-v;
+  var warn=/[1-9]/.test(frac)?"원 미만 0."+frac.replace(/0+$/,"")+"원은 버리고 계산했습니다.":"";
+  return{ok:true,value:v,neg:!!m[1]&&v!==0n,warn:warn};
+}
+/* 1: 공급가액→합계 (세액=공급가액/10, 0쪽으로 절사)
+   2: 합계→공급가액 (세액=합계/11 절사, 공급가액=합계-세액). 원본 Math.ceil(합계/1.1)과 양수에서 같은 값 */
+function compute(m,n){
+  n=BigInt(n);var s,v,t;
+  if(m===1){s=n;v=n/10n;t=s+v}else{t=n;v=n/11n;s=t-v}
+  return{s:s,v:v,t:t};
+}
+function modeLabel(m){return m===1?"공급가액→합계":"합계→공급가액"}
+function sumRows(list){var a={s:0n,v:0n,t:0n};list.forEach(function(r){a.s+=BigInt(r.s);a.v+=BigInt(r.v);a.t+=BigInt(r.t)});return a}
+function buildCSV(list){
+  var out=["번호,방향,공급가액,세액,합계금액"];
+  list.forEach(function(r,i){out.push([i+1,modeLabel(r.m),String(r.s),String(r.v),String(r.t)].join(","))});
+  var a=sumRows(list);out.push(["","합계",String(a.s),String(a.v),String(a.t)].join(","));
+  return "\uFEFF"+out.join("\r\n")+"\r\n";
+}
+function buildCopyText(r){return "공급가액 "+fmt(r.s)+" / 세액 "+fmt(r.v)+" / 합계금액 "+fmt(r.t)}
+function today(){
+  if(typeof window.__TODAY__==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(window.__TODAY__))return window.__TODAY__;
+  var d=new Date(Date.now()+9*3600*1000);return d.toISOString().slice(0,10);
+}
+function csvName(){return "부가세계산_"+today()+".csv"}
+
+/* ---------- 화면 ---------- */
+function setMsg(text,isErr){var m=el("msg");m.textContent=text;m.className=isErr?"msg err":"msg"}
+function defaultMsg(){return mode===1?"마이너스(-) 금액은 수정세금계산서 차감분으로 계산합니다.":"합계금액을 넣으면 공급가액과 세액으로 나눕니다."}
+function setMode(m){
+  mode=m;
+  var a=el("t1"),b=el("t2");
+  a.setAttribute("aria-selected",m===1?"true":"false");b.setAttribute("aria-selected",m===2?"true":"false");
+  a.tabIndex=m===1?0:-1;b.tabIndex=m===2?0:-1;
+  el("panel").setAttribute("aria-labelledby",m===1?"t1":"t2");
+  el("lb").textContent=m===1?"공급가액":"합계금액";
+  el("rule").textContent=m===1?"공급가액 × 10%에서 원 미만을 버려 세액을 구합니다.":"합계 ÷ 11에서 원 미만을 버린 값이 세액, 나머지가 공급가액입니다.";
+  el("c-sup").className="cell"+(m===2?" ans":"");
+  el("c-tot").className="cell"+(m===1?" ans":"");
+  el("c-sup").classList.toggle("echo",m===1);el("c-tot").classList.toggle("echo",m===2);
+  el("k-sup").textContent=m===1?"입력":"계산";el("k-tot").textContent=m===1?"계산":"입력";
+  calc();
+}
+function reformat(input){
+  var v=input.value;
+  if(!/^\s*-?[\d,]*\s*$/.test(v))return; /* 글자·소수점이 있으면 지우지 않고 그대로 두어 오류나 안내로 알린다 */
+  var caret=input.selectionStart==null?v.length:input.selectionStart;
+  var digitsBefore=v.slice(0,caret).replace(/[^0-9]/g,"").length;
+  var neg=/^\s*-/.test(v),d=v.replace(/[^0-9]/g,"");
+  if(d.length>MAX_DIGITS)return;
+  d=d.replace(/^0+(?=\d)/,"");
+  var nv=(neg?"-":"")+(d?groupDigits(d):"");
+  if(nv===v)return;
+  input.value=nv;
+  var pos=neg?1:0,seen=0;
+  while(pos<nv.length&&seen<digitsBefore){if(/\d/.test(nv.charAt(pos)))seen++;pos++}
+  try{input.setSelectionRange(pos,pos)}catch(e){}
+}
+function show(r){
+  el("sup").textContent=fmt(r.s);el("vat").textContent=fmt(r.v);el("tot").textContent=fmt(r.t);
+  el("tot").classList.toggle("long",mode===1&&fmt(r.t).length>12);
+  el("sup").classList.toggle("long",mode===2&&fmt(r.s).length>12);
+  [el("sup"),el("vat"),el("tot")].forEach(function(x){x.classList.toggle("neg",r.t<0n)});
+}
+function calc(){
+  var inp=el("amt"),p=parseAmount(inp.value);
+  if(!p.ok){inp.setAttribute("aria-invalid","true");setMsg(p.error+" 고칠 때까지 결과를 내지 않습니다.",true);
+    ["sup","vat","tot"].forEach(function(id){el(id).textContent="—";el(id).classList.remove("neg")});last=null;el("add").disabled=true;el("copy").disabled=true;return}
+  inp.removeAttribute("aria-invalid");
+  var r=compute(mode,p.value);r.m=mode;
+  show(r);
+  last=(p.empty||p.pending)?null:r;
+  el("add").disabled=!last;el("copy").disabled=!last;
+  setMsg(p.warn||(p.neg?"차감분(마이너스)으로 계산했습니다.":defaultMsg()),false);
+}
+function save(){try{window.localStorage.setItem(STORE,JSON.stringify(rows))}catch(e){}}
+function load(){
+  try{var raw=window.localStorage.getItem(STORE);if(!raw)return;var a=JSON.parse(raw);
+    if(Array.isArray(a))rows=a.filter(function(r){return r&&/^-?\d+$/.test(r.s)&&/^-?\d+$/.test(r.v)&&/^-?\d+$/.test(r.t)&&(r.m===1||r.m===2)&&BigInt(r.s)+BigInt(r.v)===BigInt(r.t)}).slice(0,MAX_ROWS)}catch(e){rows=[]}
+}
+function td(text,cls){var c=document.createElement("td");if(cls)c.className=cls;c.textContent=text;return c}
+function renderRows(){
+  var body=el("lg-body");body.textContent="";
+  rows.forEach(function(r,i){
+    var tr=document.createElement("tr");
+    tr.appendChild(td(String(i+1),"num"));tr.appendChild(td(modeLabel(r.m)));
+    tr.appendChild(td(fmt(r.s),"n"));tr.appendChild(td(fmt(r.v),"n"));tr.appendChild(td(fmt(r.t),"n"));
+    var x=td("","x"),b=document.createElement("button");
+    b.type="button";b.className="del";b.textContent="삭제";b.setAttribute("aria-label",(i+1)+"번째 기록 삭제");
+    b.addEventListener("click",function(){rows.splice(i,1);save();renderRows();el("amt").focus()});
+    x.appendChild(b);tr.appendChild(x);body.appendChild(tr);
+  });
+  var a=sumRows(rows);
+  el("f-sup").textContent=fmt(a.s);el("f-vat").textContent=fmt(a.v);el("f-tot").textContent=fmt(a.t);
+  var has=rows.length>0;
+  el("lg-tbl").hidden=!has;el("lg-empty").hidden=has;
+  el("lg-count").textContent=rows.length+"건";
+  el("csv").disabled=!has;el("clear").disabled=!has;
+}
+function addRow(){
+  if(!last)return false;
+  if(rows.length>=MAX_ROWS){setMsg("기록은 "+MAX_ROWS+"건까지입니다. CSV로 내려받고 비워 주세요.",true);return false}
+  rows.push({m:last.m,s:String(last.s),v:String(last.v),t:String(last.t)});
+  save();renderRows();setMsg((rows.length)+"번째 기록에 넣었습니다.",false);
+  var inp=el("amt");inp.value="";last=null;el("add").disabled=true;el("copy").disabled=true;
+  show(compute(mode,0n));inp.focus();
+  return true;
+}
+function copyText(text){
+  var done=function(){setMsg("복사했습니다: "+text,false)};
+  var fallback=function(){
+    var ta=el("clipbuf");ta.value=text;
+    try{ta.select();var ok=document.execCommand&&document.execCommand("copy");
+      if(ok){done()}else{setMsg("복사가 막혀 있습니다. 직접 선택해 복사하세요: "+text,false)}}
+    catch(e){setMsg("복사가 막혀 있습니다. 직접 선택해 복사하세요: "+text,false)}
+    el("amt").focus();
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);return}
+  }catch(e){}
+  fallback();
+}
+function downloadCSV(){
+  if(!rows.length)return null;
+  var text=buildCSV(rows),name=csvName();
+  try{
+    var blob=new Blob([text],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){try{URL.revokeObjectURL(url)}catch(e){}},1000);
+  }catch(e){}
+  setMsg(name+" 파일로 내려받았습니다 ("+rows.length+"건).",false);
+  return name;
+}
+
+/* ---------- 이벤트 ---------- */
+el("t1").addEventListener("click",function(){setMode(1)});
+el("t2").addEventListener("click",function(){setMode(2)});
+el("panel").previousElementSibling.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"||e.key==="Home"||e.key==="End"){
+    e.preventDefault();var m=(e.key==="Home")?1:(e.key==="End")?2:(mode===1?2:1);setMode(m);el(m===1?"t1":"t2").focus();
+  }
+});
+el("amt").addEventListener("input",function(){reformat(this);calc()});
+el("amt").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){e.preventDefault();addRow()}
+  else if(e.key==="Escape"){this.value="";calc()}
+});
+el("add").addEventListener("click",addRow);
+el("copy").addEventListener("click",function(){if(last)copyText(buildCopyText(last))});
+el("csv").addEventListener("click",downloadCSV);
+el("clear").addEventListener("click",function(){
+  var n=rows.length;rows=[];save();renderRows();setMsg("기록 "+n+"건을 지웠습니다.",false);el("amt").focus();
+});
+
+/* 첫 화면은 가상 샘플 금액으로 결과를 보여 준다 */
+var SAMPLE_AMT="1,250,000";
+load();renderRows();el("amt").value=SAMPLE_AMT;setMode(1);
+setMsg("샘플 금액 "+SAMPLE_AMT+"원으로 계산한 결과입니다. 금액을 바꾸면 바로 다시 계산합니다.",false);
+
+window.VAT={parseAmount:parseAmount,compute:compute,fmt:fmt,buildCSV:buildCSV,buildCopyText:buildCopyText,
+  today:today,csvName:csvName,setMode:setMode,calc:calc,addRow:addRow,downloadCSV:downloadCSV,
+  getRows:function(){return rows.slice()},getMode:function(){return mode}};
+})();
+</script>
+</body>
+</html>

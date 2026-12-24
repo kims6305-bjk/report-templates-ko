@@ -36,7 +36,7 @@
    {
     "name": "2027년 대체공휴일(노동절·제헌절·한글날)",
     "value": "2027-05-03, 2027-07-19, 2027-10-11",
-    "basis": "10-11은 lawcheck의 국세기본법 제5조 note, 05-03과 07-19는 의뢰인 2차 지시에 적힌 값. 조문은 이 작업에서 직접 열지 않음",
+    "basis": "10-11은 lawcheck의 국세기본법 제5조 note, 05-03과 07-19는 제작자 2차 지시에 적힌 값. 조문은 이 작업에서 직접 열지 않음",
     "verdict": "맞음",
     "checked_at": "2026-12-24",
     "source_url": "https://www.law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=1000574525&chrClsCd=010202"
@@ -135,7 +135,7 @@
    {
     "name": "2027년 대체공휴일(노동절·제헌절·한글날)",
     "value": "2027-05-03, 2027-07-19, 2027-10-11",
-    "basis": "10-11은 lawcheck의 국세기본법 제5조 note, 05-03과 07-19는 의뢰인 2차 지시에 적힌 값. 조문은 이 작업에서 직접 열지 않음",
+    "basis": "10-11은 lawcheck의 국세기본법 제5조 note, 05-03과 07-19는 제작자 2차 지시에 적힌 값. 조문은 이 작업에서 직접 열지 않음",
     "verdict": "맞음",
     "checked_at": "2026-12-24",
     "source_url": "https://www.law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=1000574525&chrClsCd=010202"

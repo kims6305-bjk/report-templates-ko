@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV 정제 미리보기</title>
+<style>
+:root{
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#1d1d1b; --ink-2:#55554f; --ink-3:#5f5f58;
+  --line:#dcdcd6; --line-2:#ecece7;
+  --acc:#a87a00; --acc-ink:#7a5900; --acc-soft:#f6efd9;
+  --bad:#b3261e; --bad-soft:#fbe9e7;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"D2Coding",monospace;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);word-break:keep-all;overflow-wrap:break-word}
+.num,.mono,td,th,code{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.01em}
+header h1 b{color:var(--acc-ink)}
+header .fake{font-size:13px;font-weight:700;color:var(--bad);border:1px solid var(--bad);background:var(--bad-soft);border-radius:3px;padding:1px 8px;white-space:nowrap}
+.err{font-size:13px;color:var(--bad);margin:6px 0 0}
+.err:empty{display:none}
+.ord{display:block;font-size:13px;color:var(--ink-2);padding:6px 0}
+.ord select{display:block;width:100%;max-width:100%;margin-top:4px;min-height:36px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--ink-3);border-radius:4px}
+header p{margin:0;color:var(--ink-2);font-size:13px}
+header .tag{margin-left:auto;font:12px var(--mono);color:var(--ink-3)}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.pane{padding:16px 20px;min-width:0}
+.pane+.pane{border-left:1px solid var(--line);background:var(--panel)}
+.pane h2{font-size:12px;font-weight:600;color:var(--ink-3);margin:0 0 10px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:13px;min-height:36px;padding:6px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px;cursor:pointer}
+button:hover{border-color:var(--ink-3)}
+button:focus-visible,textarea:focus-visible,input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.pri:hover{background:#000}
+.meta{font:12px var(--mono);color:var(--ink-2);margin-left:auto;white-space:nowrap}
+.meta b{color:var(--acc-ink);font-weight:600}
+textarea{width:100%;height:340px;resize:vertical;font:13px/1.55 var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);white-space:pre;overflow:auto;tab-size:4}
+.hint{font-size:12px;color:var(--ink-3);margin:6px 0 0}
+.hero{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line-2)}
+.hero .big{font:700 56px/1 var(--mono);color:var(--acc);letter-spacing:-.03em}
+.hero .lab{font-size:13px;color:var(--ink-2);padding-bottom:6px}
+.hero .lab strong{display:block;color:var(--ink);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line-2)}
+.stats div{padding:10px 0}
+.stats div+div{padding-left:14px;border-left:1px solid var(--line-2)}
+.stats .v{font:600 20px var(--mono)}
+.stats .k{font-size:12px;color:var(--ink-2)}
+.sec{margin-top:14px}
+.sec h3{font-size:13px;margin:0 0 6px;font-weight:600}
+table.mini{width:100%;border-collapse:collapse;font-size:12.5px}
+table.mini td{padding:4px 6px 4px 0;border-bottom:1px dotted var(--line);vertical-align:middle}
+table.mini td.c{font-family:var(--sans);white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+table.mini td.n{text-align:right;width:4.5em;white-space:nowrap}
+.track{height:8px;background:var(--line-2);position:relative;min-width:60px}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--bad)}
+.zero{color:var(--ink-3)}
+.fmt td.c{font-family:var(--mono)}
+.fmt .ok{color:var(--acc-ink);font-weight:600}
+.toggles{display:grid;gap:2px;margin-top:14px;border-top:1px solid var(--line-2);padding-top:10px}
+.tg{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:14px}
+.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.tg span.sw{width:34px;height:18px;border:1px solid var(--ink-3);border-radius:9px;position:relative;flex:none;background:var(--panel)}
+.tg span.sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ink-3);transition:transform .15s}
+.tg input:checked+span.sw{background:var(--acc);border-color:var(--acc)}
+.tg input:checked+span.sw::after{transform:translateX(16px);background:#fff}
+.tg em{font-style:normal;margin-left:auto;font:12px var(--mono);color:var(--ink-2);text-align:right}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toast{font-size:12px;color:var(--acc-ink);align-self:center;min-height:1em}
+section.bottom{padding:0 20px 28px}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-top:14px}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 14px;color:var(--ink-2)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+.tabs button .c{font-family:var(--mono);margin-left:6px;color:var(--ink-3)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);padding:8px 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+.legend .l-chg::before{background:var(--acc-soft);border-color:var(--acc)}
+.legend .l-dup::before{background:var(--bad-soft);border-color:var(--bad)}
+.legend .l-na::before{border-style:dashed;border-color:var(--ink-3)}
+.tw{position:relative;overflow-x:auto;border:1px solid var(--line);background:var(--panel)}
+table.data{border-collapse:collapse;font-size:12.5px;min-width:100%}
+table.data th{position:sticky;top:0;background:#f0efe9;text-align:left;font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.data td{padding:5px 10px;border-bottom:1px solid var(--line-2);white-space:pre}
+table.data td.rn{color:var(--ink-3);text-align:right;border-right:1px solid var(--line-2)}
+table.data tr.dup td{background:var(--bad-soft)}
+table.data tr.dup td.rn{color:var(--bad)}
+table.data td.chg{background:var(--acc-soft);box-shadow:inset 2px 0 0 var(--acc)}
+table.data td.na{color:var(--ink-3);outline:1px dashed var(--ink-3);outline-offset:-3px}
+.note{font-size:12px;color:var(--ink-3);margin-top:6px}
+.empty{padding:28px;text-align:center;color:var(--ink-3)}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .pane+.pane{border-left:0;border-top:1px solid var(--line)}
+  textarea{height:220px}
+}
+@media (max-width:420px){
+  header,.pane,section.bottom{padding-left:14px;padding-right:14px}
+  .hero .big{font-size:44px}
+  .stats .v{font-size:17px}
+  .meta{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>CSV <b>정제</b> 미리보기</h1>
+  <span class="fake">샘플은 가상 데이터</span>
+  <p>중복 행, 결측치, 날짜 형식 혼재를 찾아 정제 전후를 비교합니다.</p>
+  <span class="tag">브라우저 안에서만 처리 · 전송 없음</span>
+</header>
+
+<main>
+  <div class="pane">
+    <h2>입력</h2>
+    <div class="bar">
+      <button class="pri" id="btnSample" type="button">샘플 불러오기</button>
+      <button id="btnClear" type="button">지우기</button>
+      <span class="meta" id="metaIn">구분자 <b>—</b></span>
+    </div>
+    <label for="src" class="hint" style="display:block;margin:0 0 4px">CSV 텍스트 (쉼표·탭·세미콜론 자동 감지, 첫 줄은 머리글)</label>
+    <textarea id="src" spellcheck="false" placeholder="거래ID,거래일,고객명&#10;T-1001,2026-03-02,김하늘"></textarea>
+    <p class="err" id="srcErr" role="alert"></p>
+    <p class="hint" id="sampleNote"></p>
+  </div>
+
+  <div class="pane" id="report" aria-live="polite">
+    <h2>품질 리포트</h2>
+    <div id="reportBody"><div class="empty">CSV를 붙여넣거나 샘플을 불러오세요.</div></div>
+
+    <div class="toggles" role="group" aria-label="정제 옵션">
+      <label class="tg"><input type="checkbox" id="optDedupe"><span class="sw"></span>중복 행 제거<em id="emDedupe"></em></label>
+      <label class="tg"><input type="checkbox" id="optTrim"><span class="sw"></span>앞뒤 공백 다듬기<em id="emTrim"></em></label>
+      <label class="tg"><input type="checkbox" id="optDate"><span class="sw"></span>날짜를 YYYY-MM-DD로 통일<em id="emDate"></em></label>
+      <label class="ord" for="optOrder">월·일 순서를 알 수 없는 날짜 (예: 03/04/2026)
+        <select id="optOrder"><option value="auto">같은 열의 다른 값으로 판단, 근거가 없으면 그대로 둠</option><option value="mdy">월/일/연으로 읽기</option><option value="dmy">일/월/연으로 읽기</option></select></label>
+    </div>
+    <div class="actions">
+      <button class="pri" id="btnCopy" type="button">정제된 CSV 복사</button>
+      <button id="btnDown" type="button">CSV 다운로드</button>
+      <span class="toast" id="toast" role="status"></span>
+    </div>
+  </div>
+</main>
+
+<section class="bottom">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabBefore" aria-selected="false" aria-controls="tablePane" type="button">정제 전<span class="c" id="cntBefore"></span></button>
+    <button role="tab" id="tabAfter" aria-selected="true" aria-controls="tablePane" type="button">정제 후<span class="c" id="cntAfter"></span></button>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="tw" id="tablePane" role="tabpanel"><div class="empty">표시할 데이터가 없습니다.</div></div>
+  <p class="note" id="tableNote"></p>
+</section>
+
+<script id="core">
+/* 순수 로직: 파싱·점검·정제·직렬화 (DOM 없음) */
+var Core = (function(){
+  var DELIMS = [{c:',',name:'쉼표'},{c:'\t',name:'탭'},{c:';',name:'세미콜론'}];
+  var NA_TOKENS = {'':1,'na':1,'n/a':1,'null':1,'nan':1,'-':1};
+
+  function countOutsideQuotes(line, d){
+    var n=0, q=false;
+    for (var i=0;i<line.length;i++){
+      var ch=line[i];
+      if (ch==='"') q=!q; else if (!q && ch===d) n++;
+    }
+    return n;
+  }
+  function detectDelimiter(text){
+    var lines = text.split(/\r?\n/).filter(function(l){return l.trim()!=='';}).slice(0,10);
+    if (!lines.length) return ',';
+    var best=',', bestScore=-1;
+    DELIMS.forEach(function(d){
+      var counts = lines.map(function(l){return countOutsideQuotes(l,d.c);});
+      var first = counts[0];
+      if (!first) return;
+      var same = counts.filter(function(c){return c===first;}).length;
+      var score = same*100 + first;
+      if (score>bestScore){bestScore=score;best=d.c;}
+    });
+    return best;
+  }
+  function delimName(d){ for (var i=0;i<DELIMS.length;i++) if (DELIMS[i].c===d) return DELIMS[i].name; return d; }
+
+  function parseCSV(text, d){
+    var rows=[], row=[], cell='', q=false, i=0, n;
+    text=text.replace(/^\uFEFF/,''); n=text.length;
+    while (i<n){
+      var ch=text[i];
+      if (q){
+        if (ch==='"'){ if (text[i+1]==='"'){cell+='"';i+=2;continue;} q=false; i++; continue; }
+        cell+=ch; i++; continue;
+      }
+      if (ch==='"' && cell.trim()===''){ cell=''; q=true; i++; continue; }
+      if (ch===d){ row.push(cell); cell=''; i++; continue; }
+      if (ch==='\r' && text[i+1]==='\n'){ i++; continue; }
+      if (ch==='\n' || ch==='\r'){ row.push(cell); rows.push(row); row=[]; cell=''; i++; continue; }
+      cell+=ch; i++;
+    }
+    if (cell!=='' || row.length){ row.push(cell); rows.push(row); }
+    var kept=rows.filter(function(r){ return !(r.length===1 && r[0].trim()===''); });
+    kept.open=q; kept.blank=rows.length-kept.length;
+    return kept;
+  }
+
+  function isMissing(v){ return NA_TOKENS.hasOwnProperty(String(v).trim().toLowerCase()); }
+  function hasExtraSpace(v){ return v!==tidy(v); }
+  function tidy(v){ return v.trim().replace(/[ \t]{2,}/g,' '); }
+
+  function pad(n){ return (n<10?'0':'')+n; }
+  function valid(y,m,d){
+    if (m<1||m>12||d<1||d>31||y<1900||y>2100) return false;
+    var dt=new Date(Date.UTC(y,m-1,d));
+    return dt.getUTCFullYear()===y && dt.getUTCMonth()===m-1 && dt.getUTCDate()===d;
+  }
+  var PATTERNS = [
+    {re:/^(\d{4})-(\d{2})-(\d{2})$/, f:'YYYY-MM-DD', o:[1,2,3]},
+    {re:/^(\d{4})-(\d{1,2})-(\d{1,2})$/, f:'YYYY-M-D', o:[1,2,3]},
+    {re:/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/, f:'YYYY/MM/DD', o:[1,2,3]},
+    {re:/^(\d{4})\.\s?(\d{1,2})\.\s?(\d{1,2})\.?$/, f:'YYYY.MM.DD', o:[1,2,3]},
+    {re:/^(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일$/, f:'YYYY년 M월 D일', o:[1,2,3]},
+    {re:/^(\d{4})(\d{2})(\d{2})$/, f:'YYYYMMDD', o:[1,2,3]}
+  ];
+  /* 연도가 뒤에 오는 날짜. 월·일 어느 쪽으로도 읽히면 order가 있을 때만 정하고, 없으면 amb로 돌려준다 */
+  function tailDate(s, order){
+    var m=s.match(/^(\d{1,2})([\/.])(\d{1,2})\2(\d{4})$/);
+    if (!m) return null;
+    var a=+m[1], b=+m[3], y=+m[4], sep=m[2], md=valid(y,a,b), dm=valid(y,b,a);
+    if (!md && !dm) return null;
+    if (md && dm && a!==b && !order) return {amb:true, fmt:'월·일 순서 불명'};
+    var useMd = md && (!dm || order!=='dmy');
+    return {iso:y+'-'+pad(useMd?a:b)+'-'+pad(useMd?b:a), only:md!==dm?(md?'mdy':'dmy'):'', fmt:(useMd?['MM','DD','YYYY']:['DD','MM','YYYY']).join(sep)};
+  }
+  /* 한 열 안에서 한쪽 순서로만 읽히는 값이 있으면 그 순서를 쓴다. 양쪽이 다 있으면 정하지 않는다 */
+  function columnOrder(t, ci, pref){
+    if (pref==='mdy' || pref==='dmy') return pref;
+    var has={};
+    t.rows.forEach(function(r){ var p=tailDate(String(r[ci]).trim()); if (p && p.only) has[p.only]=1; });
+    return has.mdy && !has.dmy ? 'mdy' : has.dmy && !has.mdy ? 'dmy' : '';
+  }
+  function parseDate(v, order){
+    var s=String(v).trim(), tail=tailDate(s, order);
+    if (tail) return tail;
+    for (var i=0;i<PATTERNS.length;i++){
+      var p=PATTERNS[i], m=s.match(p.re);
+      if (!m) continue;
+      var y=+m[p.o[0]], mo=+m[p.o[1]], d=+m[p.o[2]], f=p.f;
+      if (!valid(y,mo,d)) continue;
+      return {iso:y+'-'+pad(mo)+'-'+pad(d), fmt:f};
+    }
+    return null;
+  }
+
+  function normalizeTable(rows){
+    var header = rows.length ? rows[0].slice() : [];
+    var w = header.length, ragged = rows.slice(1).filter(function(r){return r.length!==w;}).length;
+    var body = rows.slice(1).map(function(r){
+      var c=r.slice(0,Math.max(w,r.length));
+      while (c.length<w) c.push('');
+      return c;
+    });
+    for (var i=0;i<body.length;i++) if (body[i].length>w) w=body[i].length;
+    while (header.length<w) header.push('열'+(header.length+1));
+    body.forEach(function(r){ while(r.length<w) r.push(''); });
+    return {header:header, rows:body, ragged:ragged, open:!!rows.open, blank:rows.blank||0};
+  }
+
+  function dateColumns(t){
+    var cols=[];
+    t.header.forEach(function(h,ci){
+      var filled=0, hit=0;
+      t.rows.forEach(function(r){ if(!isMissing(r[ci])){filled++; if(parseDate(r[ci])) hit++;} });
+      if (filled>0 && hit/filled>=0.6) cols.push(ci);
+    });
+    return cols;
+  }
+
+  function dupFlags(rows){
+    var seen={}, flags=[];
+    rows.forEach(function(r){ var k=JSON.stringify(r); flags.push(!!seen[k]); seen[k]=1; });
+    return flags;
+  }
+
+  function analyze(t, pref){
+    var missing = t.header.map(function(_,ci){
+      return t.rows.filter(function(r){return isMissing(r[ci]);}).length;
+    });
+    var dcols = dateColumns(t), fmts={}, unparsed=0, dateCells=0, ambiguous=0, toConvert=0, orders={};
+    dcols.forEach(function(ci){
+      orders[ci]=columnOrder(t,ci,pref);
+      t.rows.forEach(function(r){
+        if (isMissing(r[ci])) return;
+        dateCells++;
+        var p=parseDate(r[ci], orders[ci]);
+        if (p && p.amb) ambiguous++; else if (p && p.iso!==r[ci].trim()) toConvert++;
+        if (p){ if(!fmts[p.fmt]) fmts[p.fmt]={n:0,ex:r[ci].trim()}; fmts[p.fmt].n++; } else unparsed++;
+      });
+    });
+    var spaceCells=0;
+    t.rows.forEach(function(r){ r.forEach(function(v){ if(hasExtraSpace(v)) spaceCells++; }); });
+    var exactDup = dupFlags(t.rows).filter(Boolean).length;
+    var normRows = t.rows.map(function(r){ return r.map(function(v,ci){
+      var x=tidy(v); if (dcols.indexOf(ci)>=0){ var p=parseDate(x, orders[ci]); if(p && p.iso) x=p.iso; } return x; }); });
+    var normDup = dupFlags(normRows).filter(Boolean).length;
+    return {rowCount:t.rows.length, colCount:t.header.length, missing:missing,
+      missingTotal:missing.reduce(function(a,b){return a+b;},0),
+      dateCols:dcols, orders:orders, ambiguous:ambiguous, toConvert:toConvert, formats:fmts,
+      formatKinds:Object.keys(fmts).filter(function(k){return !/불명/.test(k);}).length,
+      dateCells:dateCells, unparsed:unparsed, spaceCells:spaceCells,
+      exactDup:exactDup, normDup:normDup};
+  }
+
+  /* 정제 순서: 공백 → 날짜 → 중복. 표와 CSV는 이 결과 하나를 함께 씁니다. */
+  function clean(t, opt, dcols, orders){
+    var header = opt.trim ? t.header.map(tidy) : t.header.slice();
+    var out=[], src=[], changed=[], seen={}, removed=[];
+    t.rows.forEach(function(r, ri){
+      var c = r.map(function(v,ci){
+        var x = opt.trim ? tidy(v) : v;
+        if (opt.date && dcols.indexOf(ci)>=0){ var p=parseDate(x, orders[ci]); if(p && p.iso) x=p.iso; }
+        return x;
+      });
+      if (opt.dedupe){
+        var k=JSON.stringify(c);
+        if (seen[k]){ removed.push(ri); return; }
+        seen[k]=1;
+      }
+      out.push(c); src.push(ri);
+      changed.push(c.map(function(x,ci){return x!==r[ci];}));
+    });
+    return {header:header, rows:out, srcIndex:src, changed:changed, removed:removed};
+  }
+
+  /* 스프레드시트가 수식으로 읽을 글자 칸 앞에 작은따옴표를 붙인다. 숫자와 '-' 한 글자는 그대로 */
+  function risky(v){ v=String(v); return /^\s*[=+\-@]/.test(v) && !/^\s*([+-]?\d[\d,]*(\.\d+)?%?|-)\s*$/.test(v); }
+  function quote(v, d){
+    v = String(v);
+    if (risky(v)) v = "'"+v;
+    if (v.indexOf('"')>=0 || v.indexOf(d)>=0 || /[\r\n]/.test(v) || v!==v.trim())
+      return '"'+v.replace(/"/g,'""')+'"';
+    return v;
+  }
+  function toCSV(header, rows, d){
+    d = d || ',';
+    return [header].concat(rows).map(function(r){
+      return r.map(function(v){return quote(v,d);}).join(d);
+    }).join('\r\n') + '\r\n';
+  }
+
+  return {detectDelimiter:detectDelimiter, delimName:delimName, parseCSV:parseCSV,
+    normalizeTable:normalizeTable, analyze:analyze, clean:clean, toCSV:toCSV,
+    risky:risky, isMissing:isMissing, dateColumns:dateColumns};
+})();
+if (typeof module!=='undefined') module.exports = Core;
+</script>
+
+<script id="ui">
+(function(){
+  var SAMPLE = [
+    '거래ID,거래일,고객명,상품,수량,단가,지역',
+    'T-1001,2026-03-02,김하늘,무선 마우스,2,18900,서울',
+    'T-1002,2026/03/02,이도윤,"노트, A5 3권",1,7500,부산',
+    'T-1003,03/04/2026,박서연,USB-C 케이블,3,6900,',
+    'T-1004,2026.03.05,최민준,  모니터암  ,1,45000,대구',
+    'T-1005,2026년 3월 6일,정유나,"메모지 ""특가""",5,1200,서울',
+    'T-1002,2026/03/02,이도윤,"노트, A5 3권",1,7500,부산',
+    'T-1006,20260307,,무선 키보드,1,39000,인천',
+    'T-1007,2026-03-08,한지우,무선 마우스,,18900,서울',
+    'T-1008,2026-3-9,오세훈,노트북 거치대,1,NA,광주',
+    'T-1009,03/10/2026,윤채원,USB-C 케이블,2,6900,대전',
+    'T-1010,2026.03.11,장현우,모니터암,1,45000,서울',
+    'T-1004,2026.03.05,최민준,모니터암,1,45000,대구',
+    'T-1011,2026-03-12,임소희,"노트, A5 3권",4,7500,',
+    'T-1012,2026/03/13,강태민,무선 키보드,1,39000,부산',
+    'T-1013,2026년 3월 14일,송다인,  무선 마우스,1,18900,서울',
+    'T-1009,03/10/2026,윤채원,USB-C 케이블,2,6900,대전',
+    'T-1014,20260315,배준호,메모지,10,1200,울산',
+    'T-1015,2026-03-16,,노트북 거치대,1,32000,서울',
+    'T-1016,,조은비,USB-C 케이블,1,6900,수원',
+    'T-1017,2026.03.18,신우진,무선 마우스,2,18900,서울',
+    'T-1014,20260315,배준호,메모지,10,1200,울산',
+    'T-1018,03/19/2026,홍예린,"노트, A5 3권",2,7500,창원'
+  ].join('\n');
+  var MAX_SHOW = 300;
+
+  var $ = function(id){return document.getElementById(id);};
+  var src=$('src'), state={table:null, rep:null, cleaned:null, delim:',', tab:'after'};
+  var timer=null;
+
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function opts(){ return {dedupe:$('optDedupe').checked, trim:$('optTrim').checked, date:$('optDate').checked}; }
+
+  function run(){
+    var text = src.value;
+    clearTimeout(timer); timer=null;
+    $('srcErr').textContent='';
+    if (!text.trim()){ state.table=null; state.cleaned=null; render(); return; }
+    state.delim = Core.detectDelimiter(text);
+    state.table = Core.normalizeTable(Core.parseCSV(text, state.delim));
+    if (state.table.open){
+      state.table=null; state.cleaned=null; render();
+      $('srcErr').textContent='큰따옴표가 닫히지 않은 칸이 있어 결과를 내지 않았습니다. 따옴표 짝을 맞춰 주세요.';
+      return;
+    }
+    var notes=[];
+    if (state.table.ragged) notes.push('머리글과 칸 수가 다른 행이 '+state.table.ragged+'개 있습니다. 따옴표 없는 쉼표(예: 1,200)로 칸이 밀렸는지 확인하세요.');
+    if (state.table.blank) notes.push('빈 줄 '+state.table.blank+'개는 행으로 세지 않았습니다.');
+    if (!state.table.rows.length) notes.push('머리글 아래에 데이터 행이 없습니다.');
+    $('srcErr').textContent=notes.join(' ');
+    state.rep = Core.analyze(state.table, $('optOrder').value);
+    recompute();
+  }
+  function recompute(){
+    if (!state.table){ render(); return; }
+    state.cleaned = Core.clean(state.table, opts(), state.rep.dateCols, state.rep.orders);
+    render();
+  }
+
+  function render(){
+    var t=state.table, r=state.rep, c=state.cleaned;
+    if (!t){
+      $('metaIn').innerHTML='구분자 <b>—</b>';
+      $('reportBody').innerHTML='<div class="empty">CSV를 붙여넣거나 샘플을 불러오세요.</div>';
+      $('tablePane').innerHTML='<div class="empty">표시할 데이터가 없습니다.</div>';
+      ['emDedupe','emTrim','emDate','cntBefore','cntAfter','tableNote'].forEach(function(id){$(id).textContent='';});
+      $('legend').innerHTML='';
+      return;
+    }
+    $('metaIn').innerHTML='구분자 <b>'+esc(Core.delimName(state.delim))+'</b> · '+r.rowCount+'행 × '+r.colCount+'열';
+
+    var maxMiss = Math.max.apply(null, r.missing.concat([1]));
+    var missRows = t.header.map(function(h,i){
+      var n=r.missing[i], pct=r.rowCount? n/r.rowCount*100 : 0;
+      return '<tr><td class="c" title="'+esc(h)+'">'+esc(h.trim()||'(이름 없음)')+'</td>'+
+        '<td><div class="track"><i style="width:'+(n/maxMiss*100).toFixed(1)+'%"></i></div></td>'+
+        '<td class="n'+(n?'':' zero')+'">'+n+'</td><td class="n zero">'+pct.toFixed(0)+'%</td></tr>';
+    }).join('');
+
+    var fmtKeys = Object.keys(r.formats).sort(function(a,b){return r.formats[b].n-r.formats[a].n;});
+    var fmtRows = fmtKeys.map(function(k){
+      var f=r.formats[k];
+      return '<tr><td class="c'+(k==='YYYY-MM-DD'?' ok':'')+'">'+esc(k)+'</td><td class="c zero">'+esc(f.ex)+'</td><td class="n">'+f.n+'</td></tr>';
+    }).join('');
+    if (r.unparsed) fmtRows += '<tr><td class="c">인식 불가</td><td></td><td class="n">'+r.unparsed+'</td></tr>';
+    var dateHead = r.dateCols.length ? r.dateCols.map(function(i){return esc(t.header[i].trim());}).join(', ') : '';
+
+    $('reportBody').innerHTML =
+      '<div class="hero"><div class="big num nw">'+r.exactDup+'</div>'+
+      '<div class="lab"><strong>중복 행</strong>완전히 같은 행 · 공백·날짜 정규화 기준 <span class="num nw">'+r.normDup+'행</span></div></div>'+
+      '<div class="stats">'+
+        '<div><div class="v num nw">'+r.missingTotal+'</div><div class="k">결측 셀</div></div>'+
+        '<div><div class="v num nw">'+r.formatKinds+'종</div><div class="k">날짜 형식</div></div>'+
+        '<div><div class="v num nw">'+r.spaceCells+'</div><div class="k">불필요 공백 셀</div></div>'+
+      '</div>'+
+      '<div class="sec"><h3>열별 결측 <span class="zero" style="font-weight:400;font-size:12px">빈칸·NA·null·- 포함</span></h3><table class="mini">'+missRows+'</table></div>'+
+      '<div class="sec"><h3>날짜 형식'+(dateHead?' <span class="zero" style="font-weight:400;font-size:12px">'+dateHead+' 열</span>':'')+'</h3>'+
+      (fmtRows ? '<table class="mini fmt">'+fmtRows+'</table>' : '<p class="note">날짜 열을 찾지 못했습니다.</p>')+'</div>';
+
+    var o=opts();
+    $('emDedupe').textContent = o.dedupe ? ('−'+c.removed.length+'행') : '완전 중복 '+r.exactDup+'행';
+    $('emTrim').textContent = r.spaceCells+'셀';
+    $('emDate').textContent = r.toConvert+'셀 변환'+(r.ambiguous?' · 순서 불명 '+r.ambiguous+'셀은 그대로':'');
+
+    $('cntBefore').textContent = r.rowCount;
+    $('cntAfter').textContent = c.rows.length;
+    renderTable();
+  }
+
+  function renderTable(){
+    var t=state.table, c=state.cleaned, html, rowsOut=0, total;
+    $('tabBefore').setAttribute('aria-selected', state.tab==='before');
+    $('tabAfter').setAttribute('aria-selected', state.tab==='after');
+    var removed = {}; c.removed.forEach(function(i){removed[i]=1;});
+    var dupMark = opts().dedupe ? removed : (function(){
+      var seen={}, m={}; t.rows.forEach(function(r,i){var k=JSON.stringify(r); if(seen[k]) m[i]=1; seen[k]=1;}); return m; })();
+    var head = state.tab==='before' ? t.header : c.header;
+    html = '<table class="data"><thead><tr><th scope="col">#</th>'+head.map(function(h){return '<th scope="col">'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>';
+    if (state.tab==='before'){
+      total=t.rows.length;
+      t.rows.slice(0,MAX_SHOW).forEach(function(r,i){
+        html+='<tr'+(dupMark[i]?' class="dup"':'')+'><td class="rn">'+(i+1)+'</td>'+r.map(function(v){
+          return '<td'+(Core.isMissing(v)?' class="na"':'')+'>'+(v.trim()===''?'·':esc(v))+'</td>';}).join('')+'</tr>';
+      });
+      $('legend').innerHTML='<span class="l-dup">'+(opts().dedupe?'제거된 중복 행':'완전 중복 행')+' '+Object.keys(dupMark).length+'</span><span class="l-na">결측 '+state.rep.missingTotal+'</span>';
+    } else {
+      total=c.rows.length;
+      var chg=0;
+      c.rows.forEach(function(r,i){ c.changed[i].forEach(function(x){ if(x) chg++; }); });
+      c.rows.slice(0,MAX_SHOW).forEach(function(r,i){
+        html+='<tr><td class="rn">'+(c.srcIndex[i]+1)+'</td>'+r.map(function(v,ci){
+          var cls=[]; if (c.changed[i][ci]) cls.push('chg'); if (Core.isMissing(v)) cls.push('na');
+          return '<td'+(cls.length?' class="'+cls.join(' ')+'"':'')+'>'+(v.trim()===''?'·':esc(v))+'</td>';}).join('')+'</tr>';
+      });
+      $('legend').innerHTML='<span class="l-chg">바뀐 셀 '+chg+'</span><span class="l-na">결측(유지) '+countMissing(c.rows)+'</span>';
+    }
+    html+='</tbody></table>';
+    $('tablePane').innerHTML=html;
+    $('tableNote').textContent = (total>MAX_SHOW ? '앞 '+MAX_SHOW+'행만 표시합니다. 복사·다운로드에는 '+total+'행 전체가 들어갑니다. ' : '') +
+      '# 열은 머리글을 뺀 데이터 행 번호입니다. 결측치는 채우지 않고 그대로 둡니다.';
+  }
+  function countMissing(rows){ var n=0; rows.forEach(function(r){r.forEach(function(v){if(Core.isMissing(v))n++;});}); return n; }
+
+  /* 입력 직후 눌러도 지금 글 기준으로 다시 계산한다 */
+  function csvText(){ if (timer) run(); var c=state.cleaned; return c ? Core.toCSV(c.header, c.rows, ',') : ''; }
+  function guarded(){ var n=0, c=state.cleaned; [c.header].concat(c.rows).forEach(function(r){r.forEach(function(v){ if(Core.risky(v)) n++; });}); return n ? ' 수식으로 읽힐 칸 '+n+'개 앞에 작은따옴표를 붙였습니다.' : ''; }
+  function dropped(){ var n=state.cleaned.removed.length; return n ? ' 중복 '+n+'행은 뺐습니다.' : ''; }
+  function flash(msg){ $('toast').textContent=msg; clearTimeout(flash.t); flash.t=setTimeout(function(){$('toast').textContent='';},6000); }
+
+  function setOpts(on){ ['optDedupe','optTrim','optDate'].forEach(function(id){ $(id).checked=on; }); }
+  /* 샘플은 세 가지 정제를 모두 켠 결과를 보여 준다. 지우기를 누르면 옵션도 끈다 */
+  function loadSample(){ src.value=SAMPLE; $('sampleNote').textContent='가상 데이터: 지어낸 거래 22행. 아래 정제 옵션 세 가지를 켠 결과입니다. 내 CSV를 넣어도 옵션은 켜진 채로 있습니다.'; setOpts(true); run(); }
+  $('btnSample').onclick=loadSample;
+  $('btnClear').onclick=function(){ src.value=''; setOpts(false); $('sampleNote').textContent=''; run(); src.focus(); };
+  src.addEventListener('input',function(){ clearTimeout(timer); timer=setTimeout(run,200)||1; $('sampleNote').textContent=''; });
+  $('optOrder').addEventListener('change',run);
+  ['optDedupe','optTrim','optDate'].forEach(function(id){ $(id).addEventListener('change',recompute); });
+  $('tabBefore').onclick=function(){ state.tab='before'; if(state.table) renderTable(); };
+  $('tabAfter').onclick=function(){ state.tab='after'; if(state.table) renderTable(); };
+  document.querySelector('.tabs').addEventListener('keydown',function(e){
+    if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
+    state.tab = state.tab==='after'?'before':'after';
+    $(state.tab==='after'?'tabAfter':'tabBefore').focus();
+    if (state.table) renderTable();
+  });
+
+  $('btnCopy').onclick=function(){
+    var s=csvText(); if(!s){flash('복사할 데이터가 없습니다.');return;}
+    var n=state.cleaned.rows.length;
+    var done=n+'행을 복사했습니다.'+dropped()+guarded();
+    var fallback=function(){ var ta=document.createElement('textarea'); ta.value=s; document.body.appendChild(ta); ta.select(); var ok=false;
+      try{ok=document.execCommand('copy');}catch(e){} ta.remove(); flash(ok?done:'복사하지 못했습니다. CSV 다운로드를 쓰세요.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function(){flash(done);},fallback);
+    else fallback();
+  };
+  $('btnDown').onclick=function(){
+    var s=csvText(); if(!s){flash('내려받을 데이터가 없습니다.');return;}
+    var blob=new Blob(['\ufeff'+s],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cleaned.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},500);
+    flash('cleaned.csv ('+state.cleaned.rows.length+'행)를 만들었습니다.'+dropped()+guarded());
+  };
+
+  loadSample();
+})();
+</script>
+</body>
+</html>

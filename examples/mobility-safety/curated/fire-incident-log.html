@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화재 상황일지 – 발생·원인·피해 (가상 데이터)</title>
+<style>
+:root{--bg:#E8EBEE;--field:#F5F6F8;--ink:#1A2026;--sub:#4C5761;--line:#BFC7CE;--rule:#1A2026;--bar:#8B96A0;--prev:#6A757F;--pick:#D9DEE3;--accent:#A3281F;
+--font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--font);-webkit-text-size-adjust:100%;word-break:keep-all}
+.log{max-width:1120px;margin:0 auto;padding:32px 24px 48px}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:16px;font-weight:600;line-height:1.4}
+.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{color:var(--sub);font-size:13px}
+header{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:16px}
+header>div{min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.fld{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--sub);border-radius:3px;overflow:hidden;width:max-content;max-width:100%}
+button,select{font:inherit;color:var(--ink);background:var(--field);min-height:40px;border:0;padding:0 14px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--field)}
+select,.reset{border:1px solid var(--sub);border-radius:3px}
+.reset{background:transparent}
+select{font-size:16px}
+button:hover,select:hover{background:var(--pick)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.seg :focus-visible{outline-offset:-5px;outline-color:var(--prev)}
+section{display:grid;grid-template-columns:168px minmax(0,1fr);gap:16px 32px;border-top:2px solid var(--rule);padding:16px 0 40px}
+section>*{min-width:0}
+.side p{margin-top:4px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 40px}
+.top>*{min-width:0}
+.big{font-size:88px;line-height:1.05;font-weight:600;letter-spacing:-.03em;margin:4px 0 12px}
+.big small{font-size:24px;font-weight:400;letter-spacing:0;margin-left:4px}
+.vs{font-size:16px}
+.vs b{font-weight:600}
+.say{margin-top:16px;max-width:32em}
+.hot{color:var(--accent);font-weight:600}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 0 8px 12px;border-top:1px solid var(--line);text-align:right;font-weight:400;white-space:nowrap;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{border-top:0;color:var(--sub);font-size:13px;padding-top:0}
+tfoot th,tfoot td{border-top:1px solid var(--rule);font-weight:600}
+.led td:nth-child(2){font-size:17px;font-weight:600}
+.led th:first-child{white-space:normal}.led small{font-size:13px;color:var(--sub);white-space:nowrap}
+.led .sub{display:block;line-height:1.4}
+.scroll{position:relative;overflow-x:auto}
+.bar{display:block;height:10px;background:var(--bar);margin-top:4px;min-width:1px}
+.hotrow .bar{background:var(--accent)}
+.hotrow th,.hotrow .share{color:var(--accent);font-weight:600}
+.cause th:first-child{width:56%}
+.picked th,.picked td{background:var(--pick);font-weight:600}
+.reg th:first-child,.reg td:first-child{padding-left:8px}
+.reg th:last-child,.reg td:last-child{padding-right:8px}
+.src td,.src th{text-align:left;white-space:normal;vertical-align:top}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:center;margin-bottom:12px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}
+.key span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.key i{width:28px;border-top:2.5px solid var(--ink)}
+.key i.p{border-top:1.5px dashed var(--prev)}
+.key i.h{border-top:0;border-left:1px solid var(--accent);height:14px;width:0}
+#read{min-height:24px;font-size:14px}
+svg{display:block;width:100%;touch-action:pan-y}
+svg text{font:400 12px var(--font);fill:var(--sub);font-variant-numeric:tabular-nums}
+svg .last{fill:var(--ink);font-weight:600;font-size:13px}
+svg .hotx{fill:var(--accent);font-weight:600}
+.gl{stroke:var(--line);stroke-width:1}
+.base{stroke:var(--sub);stroke-width:1}
+.cur{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.pre{fill:none;stroke:var(--prev);stroke-width:1.5;stroke-dasharray:5 4}
+.hotl{stroke:var(--accent);stroke-width:1}
+.at{stroke:var(--sub);stroke-width:1}
+.mt{margin-top:24px}
+.fn{margin-top:8px}
+details{margin-top:16px}
+summary{min-height:40px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;width:max-content;max-width:100%}
+@media (max-width:980px){section{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.log{padding:20px 16px 32px}.big{font-size:64px}section{padding-bottom:32px}th,td{padding-left:8px}.cause th:first-child{width:44%}.seg button{padding:0 11px}.cause td,.led td{font-size:14px}.led td:nth-child(2){font-size:16px}}
+[hidden]{display:none!important}
+.vd,.derr{margin:0 0 16px;padding:10px 14px;font-size:15px;line-height:1.5;background:#A3281F;color:#fff}
+.vd b{font-size:18px;margin-right:8px;white-space:nowrap}
+.derr{background:#fff;color:#a01212;border:2px solid #a01212}
+</style>
+</head>
+<body>
+<main class="log">
+<p class="vd" id="vd" role="note"><b>가상 데이터</b> 모든 숫자와 지역 이름은 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="derr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+<header>
+  <div><h1>화재 상황일지</h1><p class="sub" id="srcline"></p></div>
+  <div class="ctl">
+    <div><span class="fld" id="lyear">연도</span><div class="seg" role="group" aria-labelledby="lyear" id="years"></div></div>
+    <div><label class="fld" for="region">지역</label><select id="region"></select></div>
+    <button type="button" class="reset" id="reset">처음 화면으로</button>
+  </div>
+</header>
+
+<section aria-labelledby="h-sum">
+  <div class="side"><h2 id="h-sum">발생과 피해</h2><p class="sub">▲ 늘어남(악화)<br>▼ 줄어듦(개선)</p></div>
+  <div class="top">
+    <div aria-live="polite">
+      <p id="bigl"></p>
+      <p class="big n" id="big"></p>
+      <p class="vs" id="vs"></p>
+      <p class="sub" id="bigsrc"></p>
+      <p class="say" id="say"></p>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="피해 지표 표"><table class="led" id="led"><thead><tr><th scope="col">지표</th><th scope="col" class="cy"></th><th scope="col" class="py"></th><th scope="col">증감</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-cause">
+  <div class="side"><h2 id="h-cause">원인별 비중</h2><p class="sub basis"></p></div>
+  <div>
+    <div class="scroll" tabindex="0" role="region" aria-label="원인별 비중 표"><table class="cause" id="cause"><thead><tr><th scope="col">원인</th><th scope="col">비중</th><th scope="col">건수</th><th scope="col">비중 증감</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <p class="sub fn" id="causefn"></p>
+  </div>
+</section>
+
+<section aria-labelledby="h-mon">
+  <div class="side"><h2 id="h-mon">월별 발생</h2><p class="sub basis"></p></div>
+  <div>
+    <div class="chead">
+      <div class="key"><span><i></i><b id="kcur"></b></span><span><i class="p"></i><span id="kpre"></span></span><span><i class="h"></i>최다 월</span></div>
+      <div class="seg" role="group" aria-label="차트 보기 방식" id="mode"><button type="button" data-v="m">월별</button><button type="button" data-v="a">누계</button></div>
+    </div>
+    <p id="read"></p>
+    <div id="chart"></div>
+    <div class="scroll mt" tabindex="0" role="region" aria-label="계절별 표">
+    <table id="season"><thead><tr><th scope="col">계절</th><th scope="col">건수</th><th scope="col">비중</th><th scope="col">전년 대비</th><th scope="col">사망</th><th scope="col">부상</th><th scope="col">재산피해(억원)</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+    </div>
+    <p class="sub fn">겨울은 같은 해의 <span class="n">1·2·12월</span>을 더한 값이라 연말을 넘어 이어지는 한 철과 다르다.</p>
+    <details><summary>12개월 수치 표</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="월별 표"><table id="month"><thead><tr><th scope="col">월</th><th scope="col" class="cy"></th><th scope="col" class="py"></th><th scope="col">증감</th><th scope="col">사망</th><th scope="col">부상</th><th scope="col">재산피해(억원)</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div></details>
+  </div>
+</section>
+
+<section aria-labelledby="h-reg">
+  <div class="side"><h2 id="h-reg">지역 비교</h2><p class="sub" id="regbasis"></p></div>
+  <div>
+    <div class="chead"><div class="seg" role="group" aria-label="비교 계절" id="seasons"></div></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="지역별 표">
+    <table class="reg" id="reg"><thead><tr><th scope="col">지역</th><th scope="col">건수</th><th scope="col">전년 대비</th><th scope="col">사망</th><th scope="col">부상</th><th scope="col">재산피해(억원)</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+    </div>
+    <p class="sub fn">건수가 많은 순서. 인구와 건물 수를 보정하지 않아 위험도 순위로 읽으면 안 된다.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-src">
+  <div class="side"><h2 id="h-src">기준과 참고 기관</h2></div>
+  <div>
+    <table class="src" id="src"><thead><tr><th scope="col">지표</th><th scope="col">세는 방법</th><th scope="col">기준 기간</th><th scope="col">실데이터를 넣을 때 참고할 기관</th></tr></thead><tbody></tbody></table>
+    <p class="fn">연습용 화면이다. 보고나 인용에 쓸 값은 기관의 최신 공표에서 가져와 DATA에 넣어야 한다. 세는 방법은 2026-12-24 기준, 신고 전 원문 확인.</p>
+    <p class="fn"><b>공식 정의(e-나라지표)</b> 사망·부상자는 화재 현장에서 사망하거나 부상당한 사람이다. 부상을 당한 뒤 72시간 안에 숨지면 화재로 인한 사망으로 본다.</p>
+    <p class="fn" id="assume"><b>확인하지 못한 가정</b> ① 사망·부상을 불이 난 달에 넣는 것. ② 재산피해를 부동산과 동산 피해의 합으로, 추정액으로 보는 것. 2023년 「화재조사 및 보고규정」(소방청훈령 제311호)은 감가공제한 현재가액으로 산정하지만, 현행 규정(제449호)에도 그대로인지는 확인하지 못했다.</p>
+  </div>
+</section>
+</div></main>
+<script>
+/* 이 부분만 바꾸면 표·그래프·요약·문구가 모두 따라온다.
+   virtual: 실데이터를 넣으면 false   regions: 지역 이름   causes: 원인 이름(마지막은 "미상·기타" 자리)
+   years[연도][지역] = m 월별 건수 12개, c 원인별 건수(합이 m의 합과 같아야 한다),
+     d 월별 재산피해(0.1억원 = 1천만원, 정수), k 월별 사망(명), w 월별 부상(명)
+   첫 해는 전년 비교용이라 화면에서 고를 수 없다 */
+const DATA = {
+ virtual:true, source:'가상 데이터',
+ regions:["가온","나래","다솜","라온","마루","바람","새길","아라","자람","초록","노을","타래","파란","하늘","누리","도담","보라"],
+ causes:['부주의','전기적 요인','기계적 요인','화학적 요인','방화·방화 의심','미상·기타'],
+ years:{
+  2022:[
+   {m:[44,41,44,42,43,40,41,39,28,28,35,47],c:[161,157,69,21,18,46],d:[128,173,133,210,197,119,77,129,134,103,119,166],k:[1,0,0,0,0,1,1,0,0,0,0,0],w:[2,4,3,4,3,1,2,3,0,2,1,2]},
+   {m:[11,8,8,7,9,8,10,10,7,6,7,9],c:[35,33,14,5,4,9],d:[40,35,50,20,33,25,22,24,20,34,23,33],k:[0,0,0,0,0,0,0,0,0,0,0,0],w:[0,1,0,0,0,0,0,0,0,0,1,2]},
+   {m:[150,103,110,99,123,123,143,137,99,80,97,132],c:[491,476,190,56,54,129],d:[861,422,477,469,314,510,310,236,236,260,262,515],k:[4,1,1,1,0,2,0,1,0,0,0,2],w:[10,6,10,3,10,3,2,5,6,5,6,7]},
+   {m:[47,40,44,41,41,39,38,41,27,27,35,47],c:[155,161,69,21,16,45],d:[182,252,246,120,199,131,72,80,114,121,179,131],k:[0,0,0,1,0,0,1,0,1,0,0,1],w:[2,3,3,2,1,0,3,1,2,2,3,4]},
+   {m:[19,13,13,13,17,15,18,18,12,11,12,17],c:[64,57,26,8,7,16],d:[110,79,51,67,78,38,54,61,37,27,48,92],k:[0,0,0,1,1,0,0,0,0,0,0,1],w:[1,1,2,1,1,1,1,1,0,1,0,1]},
+   {m:[149,98,109,101,129,116,139,131,91,86,98,126],c:[496,439,203,58,50,127],d:[715,554,415,269,265,485,369,352,298,237,297,741],k:[2,2,1,1,1,1,1,1,1,0,1,2],w:[7,7,7,7,9,5,7,5,7,6,6,4]},
+   {m:[77,56,61,56,70,68,78,81,53,47,50,70],c:[254,266,113,31,27,76],d:[339,279,161,179,303,141,118,243,234,115,184,366],k:[1,0,1,0,1,0,0,0,0,0,1,1],w:[3,5,5,2,3,4,3,3,4,4,3,3]},
+   {m:[42,36,42,38,39,37,35,37,24,27,30,40],c:[141,149,62,19,16,40],d:[233,195,212,166,169,126,98,104,121,138,105,208],k:[0,1,0,0,0,1,0,0,0,0,0,0],w:[3,2,4,3,2,1,2,1,1,2,3,2]},
+   {m:[61,52,65,56,62,55,52,56,36,38,45,63],c:[216,215,97,27,26,60],d:[268,174,376,251,250,104,126,119,90,140,162,168],k:[0,0,0,1,1,0,0,1,1,0,1,1],w:[2,2,5,3,2,3,1,2,2,2,3,4]},
+   {m:[69,51,49,45,59,58,65,65,43,39,45,60],c:[229,214,94,29,24,58],d:[383,262,208,124,135,238,227,243,144,226,244,313],k:[1,0,0,1,0,0,1,1,0,1,0,1],w:[4,3,2,2,3,3,3,3,2,2,2,2]},
+   {m:[32,23,23,21,27,24,31,29,21,18,19,30],c:[107,98,42,13,12,26],d:[100,123,80,100,63,82,88,88,55,65,108,130],k:[0,1,0,1,0,0,0,0,0,0,0,0],w:[2,1,1,2,2,1,2,1,1,2,1,1]},
+   {m:[68,58,70,58,68,58,56,61,40,41,48,65],c:[241,243,94,28,26,59],d:[338,242,310,239,331,137,132,200,84,215,251,336],k:[1,1,1,0,0,1,1,0,0,0,0,1],w:[7,3,6,3,6,2,3,4,2,3,3,3]},
+   {m:[57,37,39,36,49,43,51,55,36,31,34,51],c:[190,163,73,23,19,51],d:[205,144,232,134,166,99,84,194,171,160,131,250],k:[0,0,0,1,1,0,1,0,0,0,0,0],w:[6,2,3,2,4,1,3,4,2,1,2,3]},
+   {m:[131,107,127,115,122,109,110,107,77,79,97,119],c:[460,414,203,55,48,120],d:[659,419,426,623,274,340,408,281,368,463,475,313],k:[1,2,1,1,1,1,2,1,1,2,0,1],w:[9,8,11,4,7,4,7,4,5,7,9,5]},
+   {m:[21,16,17,16,19,18,22,21,14,12,15,19],c:[76,71,28,8,8,19],d:[49,96,61,86,49,74,56,55,54,66,54,63],k:[1,0,0,0,0,0,0,0,0,0,0,0],w:[1,0,1,0,0,1,1,0,1,1,1,1]},
+   {m:[50,41,51,45,48,44,44,44,31,32,40,53],c:[172,185,73,21,19,53],d:[248,281,166,157,207,109,152,89,100,175,156,258],k:[0,1,1,0,0,0,0,0,0,0,0,0],w:[4,2,2,1,3,2,2,1,1,2,3,5]},
+   {m:[14,11,14,13,14,12,13,12,8,8,11,14],c:[51,47,22,6,5,13],d:[62,60,73,36,64,38,46,19,20,28,47,82],k:[0,0,0,0,0,0,0,0,0,1,0,0],w:[1,1,2,2,1,1,1,1,0,1,1,1]}],
+  2023:[
+   {m:[43,38,40,49,36,38,33,40,26,26,34,44],c:[162,142,63,21,15,44],d:[109,125,105,178,73,72,50,117,107,152,187,174],k:[0,0,0,0,0,1,0,1,0,0,1,0],w:[3,3,2,2,2,3,3,1,2,2,3,3]},
+   {m:[9,8,7,8,8,9,9,10,7,6,6,9],c:[33,33,14,4,3,9],d:[27,26,38,35,19,29,15,20,23,30,18,42],k:[0,0,0,0,0,0,0,0,0,0,0,0],w:[0,1,0,1,1,0,0,1,0,0,1,0]},
+   {m:[131,96,92,113,112,107,116,134,92,84,86,131],c:[437,429,185,61,51,131],d:[643,518,454,592,326,375,294,518,447,201,224,333],k:[0,0,2,1,2,1,0,1,0,0,1,2],w:[5,4,4,8,4,6,5,4,8,5,3,8]},
+   {m:[44,36,42,46,38,37,32,39,26,25,32,44],c:[148,158,61,19,15,40],d:[174,229,257,153,127,159,85,97,127,69,169,178],k:[0,0,0,0,1,0,0,0,1,1,0,1],w:[3,2,3,3,2,2,1,1,3,1,2,2]},
+   {m:[18,13,12,14,13,14,14,18,12,10,12,16],c:[52,60,26,7,7,14],d:[45,54,62,70,52,47,47,36,30,32,31,53],k:[1,0,0,0,0,0,0,0,0,0,0,0],w:[1,1,1,1,0,0,1,1,0,1,1,1]},
+   {m:[131,99,96,117,110,105,113,132,93,77,86,123],c:[410,467,175,57,48,125],d:[668,473,580,402,366,351,326,349,355,329,409,556],k:[2,1,1,0,0,1,0,1,2,1,1,2],w:[6,6,5,8,5,7,5,7,4,4,3,6]},
+   {m:[72,54,56,60,55,63,66,71,51,46,47,66],c:[238,242,102,31,26,68],d:[212,274,282,214,205,220,120,166,227,168,168,349],k:[0,2,0,1,1,0,1,2,1,0,0,0],w:[3,2,4,2,2,2,2,2,3,4,3,4]},
+   {m:[42,33,37,43,33,35,31,36,24,24,31,40],c:[139,137,58,18,16,41],d:[239,205,129,162,110,83,99,133,81,74,172,231],k:[0,1,0,0,0,0,0,1,0,0,0,0],w:[1,2,3,2,1,1,2,2,2,1,1,1]},
+   {m:[58,51,56,67,53,53,45,55,36,37,46,57],c:[206,216,89,25,21,57],d:[279,321,148,337,238,219,104,144,150,150,145,193],k:[1,2,1,1,1,1,0,0,1,1,0,1],w:[2,3,4,3,2,3,1,3,2,2,2,3]},
+   {m:[62,44,47,55,52,49,55,65,41,39,40,62],c:[209,212,83,27,22,58],d:[240,257,284,148,248,149,125,112,143,156,174,152],k:[1,0,0,0,0,0,0,0,0,1,0,1],w:[3,3,3,3,2,3,2,2,3,3,2,3]},
+   {m:[28,21,22,25,24,23,24,29,19,17,18,27],c:[93,89,44,13,11,27],d:[129,123,86,70,83,67,55,60,94,99,65,119],k:[0,0,0,0,0,0,0,0,0,0,1,0],w:[1,2,3,0,1,1,2,1,2,1,0,1]},
+   {m:[62,58,56,69,54,57,46,58,38,40,49,61],c:[220,232,87,29,22,58],d:[194,197,277,367,217,163,117,220,176,142,215,254],k:[1,0,0,1,1,1,0,0,1,0,1,1],w:[4,5,4,6,4,4,1,2,2,3,2,4]},
+   {m:[49,35,36,41,40,42,42,49,32,31,33,49],c:[167,160,71,20,17,44],d:[168,147,103,215,175,170,137,129,141,99,123,122],k:[0,0,0,1,0,0,0,0,0,0,0,0],w:[2,2,1,1,4,3,1,4,2,2,1,3]},
+   {m:[127,95,107,124,99,96,88,107,75,70,86,119],c:[402,401,180,50,41,119],d:[586,289,621,317,444,393,165,244,239,399,307,633],k:[1,3,0,1,1,0,0,2,0,1,0,0],w:[7,5,8,10,4,3,4,4,2,7,4,5]},
+   {m:[20,15,14,16,16,17,18,21,14,12,13,19],c:[69,61,30,9,8,18],d:[63,50,41,61,38,50,59,44,50,43,69,75],k:[0,0,0,1,0,0,0,0,0,0,0,0],w:[2,2,1,1,1,1,1,0,1,1,1,2]},
+   {m:[48,44,47,50,40,40,39,45,30,31,35,50],c:[169,167,73,22,18,50],d:[133,146,234,147,146,143,80,72,129,175,158,133],k:[0,1,0,0,0,0,0,0,0,0,0,0],w:[2,2,5,2,0,2,1,1,1,2,3,3]},
+   {m:[14,12,12,14,12,11,10,12,8,8,10,14],c:[45,48,20,6,5,13],d:[49,42,58,58,26,44,31,24,29,28,30,46],k:[0,0,0,0,0,0,0,0,0,0,0,0],w:[0,0,1,1,1,1,0,0,0,1,1,1]}],
+  2024:[
+   {m:[48,38,33,34,39,35,39,41,26,27,30,40],c:[152,142,60,21,16,39],d:[119,119,207,121,127,136,129,155,111,92,126,140],k:[0,1,1,0,1,0,0,0,0,0,1,1],w:[2,2,1,2,2,3,1,2,1,2,3,1]},
+   {m:[11,7,6,6,8,8,10,10,6,6,6,8],c:[32,32,13,4,3,8],d:[45,30,23,28,37,32,33,22,14,24,28,28],k:[0,0,0,0,0,0,0,0,0,0,0,0],w:[1,0,0,1,0,1,0,0,0,0,0,0]},
+   {m:[156,101,77,85,106,107,134,141,87,78,82,122],c:[423,436,191,60,46,120],d:[753,676,295,311,301,432,243,250,326,288,312,570],k:[4,1,0,1,1,2,0,0,0,0,0,2],w:[10,7,3,5,6,4,5,8,8,10,6,6]},
+   {m:[50,36,34,35,34,37,37,43,26,25,32,43],c:[140,154,61,20,16,41],d:[222,195,182,189,151,81,133,128,83,66,83,195],k:[0,0,0,0,0,0,0,0,0,0,0,1],w:[1,1,3,1,2,1,2,2,3,1,2,2]},
+   {m:[20,12,10,10,14,14,17,18,10,10,11,16],c:[52,58,23,8,6,15],d:[79,77,46,48,46,35,56,58,38,44,45,55],k:[1,1,0,0,0,0,0,0,0,0,0,0],w:[2,0,1,0,0,0,1,1,1,1,2,1]},
+   {m:[154,90,74,87,99,101,131,144,86,73,87,117],c:[416,423,185,54,47,118],d:[792,300,321,332,278,433,446,466,346,198,341,318],k:[1,1,0,1,0,0,2,1,1,1,0,1],w:[8,5,6,2,6,6,6,7,7,4,4,6]},
+   {m:[87,51,45,44,57,60,76,75,46,45,47,68],c:[244,229,104,33,27,64],d:[206,301,198,138,173,221,159,274,210,216,207,269],k:[1,0,1,0,0,0,0,2,0,0,0,0],w:[5,2,5,2,2,3,2,3,2,3,5,4]},
+   {m:[43,34,29,31,35,34,35,37,25,24,30,37],c:[127,133,64,18,15,37],d:[161,196,92,129,86,117,84,120,78,127,76,185],k:[1,1,0,1,0,1,0,0,1,0,0,1],w:[3,1,1,2,2,2,2,1,1,2,3,3]},
+   {m:[69,50,45,48,51,49,52,60,35,34,43,58],c:[200,198,88,26,23,59],d:[289,294,204,140,220,129,193,190,97,164,103,341],k:[1,0,1,0,1,0,0,1,0,0,0,0],w:[2,4,3,3,3,2,2,1,2,2,4,4]},
+   {m:[68,42,35,37,46,52,61,67,39,36,39,54],c:[181,205,85,27,20,58],d:[364,241,201,119,156,208,108,192,85,191,125,249],k:[1,0,0,0,1,1,0,0,1,1,0,0],w:[4,2,3,2,2,2,3,3,2,2,2,3]},
+   {m:[30,21,18,17,23,24,27,30,17,17,19,27],c:[93,90,39,13,10,25],d:[168,91,101,88,76,102,78,67,72,101,73,126],k:[0,1,0,0,0,0,0,0,1,0,0,1],w:[3,2,0,2,2,2,1,3,0,1,1,2]},
+   {m:[76,50,47,54,55,55,55,64,40,37,44,61],c:[219,213,98,29,24,55],d:[336,146,284,298,208,142,199,232,154,194,158,170],k:[1,0,0,0,1,0,1,0,1,0,0,1],w:[4,3,3,4,3,2,3,4,1,3,2,3]},
+   {m:[54,37,28,30,38,42,51,57,34,30,31,46],c:[154,168,67,24,17,48],d:[310,152,130,168,85,162,149,150,159,114,157,129],k:[0,1,1,0,0,0,0,0,0,0,1,0],w:[4,3,3,2,2,2,2,4,2,2,2,2]},
+   {m:[128,94,88,100,103,103,102,109,67,74,81,113],c:[405,401,168,49,41,98],d:[325,268,242,293,382,315,262,282,272,266,387,603],k:[2,0,1,0,1,0,0,1,1,0,1,1],w:[6,8,5,7,6,3,4,4,3,4,5,5]},
+   {m:[23,14,11,12,14,16,19,21,13,11,12,18],c:[58,65,28,9,7,17],d:[55,61,39,48,52,47,54,49,50,60,35,100],k:[1,0,0,0,0,0,0,0,0,0,0,1],w:[2,1,1,1,1,0,0,1,1,1,1,1]},
+   {m:[55,40,38,40,40,43,39,46,28,30,34,48],c:[149,173,74,23,18,44],d:[167,173,200,207,116,106,119,163,74,108,109,196],k:[0,0,0,1,1,0,0,1,0,0,0,1],w:[2,2,3,2,1,2,2,2,2,3,2,4]},
+   {m:[15,11,10,10,11,11,11,13,8,8,9,13],c:[44,45,19,5,5,12],d:[35,43,49,30,35,37,34,26,39,28,48,56],k:[0,0,0,0,0,0,0,0,0,0,0,0],w:[0,1,0,0,1,0,1,0,0,0,1,1]}],
+  2025:[
+   {m:[44,37,47,41,37,38,40,41,25,27,35,43],c:[137,169,68,21,17,43],d:[109,245,146,222,113,143,70,73,71,149,171,160],k:[0,1,0,0,0,0,0,0,0,0,0,1],w:[1,1,5,2,3,2,2,1,1,1,1,1]},
+   {m:[10,7,8,8,8,8,10,10,6,6,6,9],c:[30,33,14,5,4,10],d:[57,43,35,18,40,19,30,18,21,21,29,30],k:[0,1,0,0,0,0,0,0,0,0,0,0],w:[1,0,0,0,0,1,0,1,0,0,0,1]},
+   {m:[141,105,114,106,107,110,148,130,89,81,89,133],c:[427,499,191,64,47,125],d:[627,712,664,363,328,336,287,256,350,246,273,387],k:[1,1,1,1,1,2,0,2,0,1,0,0],w:[4,6,8,6,5,5,8,6,5,5,6,6]},
+   {m:[44,36,48,43,35,37,40,37,24,28,31,43],c:[140,157,67,20,17,45],d:[208,107,280,170,173,155,145,91,107,94,89,176],k:[0,1,0,0,0,0,0,1,0,0,0,0],w:[3,2,5,2,2,1,2,2,1,2,1,3]},
+   {m:[17,12,14,12,13,15,18,16,10,11,12,17],c:[55,59,25,8,5,15],d:[81,80,60,62,65,47,56,43,29,44,45,47],k:[0,0,0,0,0,0,1,0,0,0,0,0],w:[1,1,1,0,1,0,1,1,0,0,1,0]},
+   {m:[132,99,115,100,108,119,135,133,80,80,92,131],c:[438,479,182,65,47,113],d:[575,381,494,501,261,365,242,475,300,271,367,512],k:[1,1,2,1,1,1,1,0,1,1,0,1],w:[5,4,9,7,4,7,4,7,5,4,5,7]},
+   {m:[78,58,61,54,61,65,71,72,46,44,53,70],c:[241,253,112,35,25,67],d:[347,307,263,264,164,200,150,191,168,140,179,335],k:[2,1,2,0,0,0,0,0,0,0,0,0],w:[2,4,3,3,6,5,4,4,2,1,3,3]},
+   {m:[42,34,44,39,35,34,33,36,24,25,29,38],c:[134,146,61,19,14,39],d:[162,130,241,216,103,85,83,64,75,65,82,138],k:[1,0,0,1,0,0,0,0,0,0,0,1],w:[1,3,4,3,2,3,1,2,2,1,2,2]},
+   {m:[63,52,64,58,52,54,53,56,36,36,45,58],c:[198,222,94,29,21,63],d:[318,193,187,299,229,114,152,122,101,148,149,181],k:[0,1,0,0,0,0,1,0,1,1,0,0],w:[3,2,6,4,2,2,2,2,2,2,4,3]},
+   {m:[61,46,49,46,50,51,66,60,37,36,44,59],c:[189,224,91,28,20,53],d:[343,232,171,200,249,126,155,150,122,137,242,271],k:[0,1,1,0,1,0,1,1,0,0,0,1],w:[4,3,3,3,3,2,2,2,2,2,2,3]},
+   {m:[28,21,23,22,23,25,28,28,17,17,20,27],c:[93,97,39,13,10,27],d:[82,61,67,108,70,68,88,99,64,72,79,89],k:[0,1,0,0,0,0,0,0,0,1,0,0],w:[1,2,2,2,1,1,1,2,1,1,1,1]},
+   {m:[62,55,72,62,58,59,54,61,37,41,46,67],c:[217,247,93,33,23,61],d:[221,271,357,192,211,223,174,211,185,184,148,228],k:[1,1,1,1,1,0,1,1,0,1,0,1],w:[3,2,4,3,3,3,2,4,2,3,2,5]},
+   {m:[51,39,42,39,42,42,54,51,31,31,32,50],c:[175,165,78,22,19,45],d:[228,267,190,131,94,78,163,141,144,123,83,233],k:[2,1,1,0,0,1,1,0,0,0,0,0],w:[2,1,3,4,1,2,1,1,0,1,2,2]},
+   {m:[113,106,127,114,109,106,98,114,71,76,92,123],c:[423,422,180,63,42,119],d:[546,577,477,640,396,375,246,238,309,273,388,517],k:[1,2,2,2,0,0,1,1,0,1,1,2],w:[6,5,8,5,7,6,5,3,6,5,6,5]},
+   {m:[20,15,16,15,16,18,21,21,12,12,14,18],c:[64,70,29,9,7,19],d:[52,95,91,61,36,42,51,79,55,45,66,58],k:[1,0,0,0,0,0,1,0,0,0,0,0],w:[0,1,1,2,1,0,1,1,0,1,1,1]},
+   {m:[46,41,53,50,41,41,42,46,29,30,35,52],c:[166,181,76,24,16,43],d:[139,216,283,199,184,96,144,167,127,146,172,148],k:[1,1,1,0,0,0,0,1,0,1,0,1],w:[1,5,3,5,2,2,2,1,2,2,3,5]},
+   {m:[14,11,14,12,12,12,11,12,8,8,10,14],c:[44,47,22,7,5,13],d:[72,48,72,46,47,41,37,37,33,40,45,62],k:[0,0,0,0,0,1,0,0,0,0,0,0],w:[1,0,0,1,1,1,0,0,0,0,0,0]}]
+ }
+};
+/* DATA 끝 */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* 받침에 맞는 조사 */
+const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
+const need=(ok,msg)=>{if(!ok)throw new Error(msg)};
+const nums=(a,n,where)=>need(Array.isArray(a)&&a.length===n&&a.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0),where+': 0 이상의 숫자 '+n+'개가 필요합니다');
+const uniq=(a,where)=>need(Array.isArray(a)&&a.length>0&&new Set(a).size===a.length,where+': 비어 있거나 겹치는 이름이 있습니다');
+/* DATA가 틀리면 이유를 보여 주고 결과를 내지 않는다 */
+function boot(check,run){
+  const g=i=>document.getElementById(i);
+  g('vd').hidden=DATA.virtual===false;
+  try{check()}catch(e){g('dataErr').textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+e.message;g('dataErr').hidden=false;g('app').hidden=true;return}
+  run();
+}
+
+const REG=DATA.regions,CAUSE=DATA.causes,YD=DATA.years,LASTC=CAUSE.length-1;
+const YEARS=Object.keys(YD).map(Number).sort((a,b)=>a-b).filter(y=>YD[y-1]);
+const SEASON=[['연간',[0,1,2,3,4,5,6,7,8,9,10,11],'1~12월'],['봄',[2,3,4],'3~5월'],['여름',[5,6,7],'6~8월'],['가을',[8,9,10],'9~11월'],['겨울',[0,1,11],'1·2·12월']];
+const INIT={y:YEARS[YEARS.length-1],r:-1,mode:'m',s:0};
+let S={...INIT};
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const nf=n=>Math.round(n).toLocaleString('en-US');
+const eok=d=>(d/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const N=s=>`<span class="n">${s}</span>`;
+function pick(y,r){
+  if(r>=0)return YD[y][r];
+  const o={};
+  for(const k of ['m','c','d','k','w'])o[k]=YD[y][0][k].map((_,i)=>sum(YD[y].map(x=>x[k][i])));
+  return o;
+}
+const over=(a,ix)=>sum(ix.map(i=>a[i]));
+// 기준값이 5보다 작으면 비율 대신 전년 값을 그대로 적는다
+function delta(c,p,small=true){
+  if(p===0)return c===0?'전년과 같음':'전년 0';
+  if(small&&p<5)return '전년 '+nf(p);
+  const r=(c-p)/p*100;
+  if(Math.abs(r)<.5)return '±0%';
+  if(r>=900)return '▲ 10배+';
+  return (r>0?'▲ ':'▼ ')+Math.abs(r).toFixed(1)+'%';
+}
+function ticks(max){
+  const raw=Math.max(max,1)/5,e=10**Math.floor(Math.log10(raw));
+  let st=[1,2,2.5,5,10].map(x=>x*e).find(x=>x>=raw-1e-9);
+  if(st<1)st=1;
+  if(st===2.5)st=5;
+  const o=[];for(let v=0;;v+=st){o.push(v);if(v>=max)break}
+  return o;
+}
+const cum=a=>{let t=0;return a.map(v=>t+=v)};
+const rname=()=>S.r<0?'전국':REG[S.r];
+const period=()=>`${S.y}.1.1~12.31`;
+
+function summary(A,B){
+  const n=sum(A.m),p=sum(B.m),leap=y=>y%4===0&&(y%100!==0||y%400===0),days=y=>leap(y)?366:365;
+  $('#bigl').textContent=`${S.y}년 ${rname()} 화재 발생`;
+  $('#big').innerHTML=`${nf(n)}<small>건</small>`;
+  const df=n-p;
+  $('#vs').innerHTML=`<b class="n">${delta(n,p)}</b> 전년 ${N(nf(p)+'건')}보다 ${df?N(nf(Math.abs(df))+'건')+(df>0?' 많다':' 적다'):'차이 없음'}`;
+  $('#bigsrc').innerHTML=`${N(period())} · ${esc(DATA.source)}`;
+  const mx=Math.max(...A.m),top=A.m.map((v,i)=>v===mx?i+1+'월':'').filter(Boolean);
+  const cx=Math.max(...A.c),cs=CAUSE.filter((_,i)=>A.c[i]===cx).map(esc).join(', ');
+  $('#say').innerHTML=!n?'발생 건수가 없다.':`건수가 가장 많은 달은 <span class="hot n">${top.join('·')}</span>${top.length>1?`, 각각 ${N(nf(mx)+'건')}이었다`:`로 ${N('하루 '+(mx/[31,leap(S.y)?29:28,31,30,31,30,31,31,30,31,30,31][top[0].slice(0,-1)-1]).toFixed(1)+'건')}꼴이었다`}. 가장 큰 원인은 <span class="hot">${cs}</span>, ${N(nf(cx)+'건')}.`;
+  const row=(t,q,a,b,d)=>`<tr><th scope="row">${t} <small>(${q})</small><span class="sub"><span class="n">${period()}</span> · ${esc(DATA.source)}</span></th><td>${a}</td><td>${b}</td><td>${d}</td></tr>`;
+  const v={d:sum(A.d),k:sum(A.k),w:sum(A.w)},u={d:sum(B.d),k:sum(B.k),w:sum(B.w)};
+  $('#led tbody').innerHTML=
+    row('사망','명',nf(v.k),nf(u.k),delta(v.k,u.k))+
+    row('부상','명',nf(v.w),nf(u.w),delta(v.w,u.w))+
+    row('재산피해','억원',eok(v.d),eok(u.d),delta(v.d,u.d,false))+
+    row('건당 재산피해','만원',n?nf(v.d*1000/n):'—',p?nf(u.d*1000/p):'—',n&&p?delta(v.d/n,u.d/p,false):'비교 불가')+
+    row('하루 평균','건',(n/days(S.y)).toFixed(1),(p/days(S.y-1)).toFixed(1),delta(n/days(S.y),p/days(S.y-1),false));
+}
+function causes(A,B){
+  const n=sum(A.c),p=sum(B.c),mx=Math.max(...A.c);
+  const ix=A.c.map((_,i)=>i).sort((a,b)=>(a===LASTC)-(b===LASTC)||A.c[b]-A.c[a]);
+  let shown=0;
+  $('#cause tbody').innerHTML=ix.map(i=>{
+    const s=(n?A.c[i]/n*100:0).toFixed(1),q=(p?B.c[i]/p*100:0).toFixed(1),d=Math.round(s*10-q*10);
+    shown+=Math.round(s*10);
+    return `<tr${n&&A.c[i]===mx?' class="hotrow"':''}><th scope="row">${esc(CAUSE[i])}<span class="bar" style="width:${(mx?A.c[i]/mx*100:0).toFixed(2)}%"></span></th><td class="share">${s}%</td><td>${nf(A.c[i])}</td><td>${d?(d>0?'▲ ':'▼ ')+(Math.abs(d)/10).toFixed(1)+'%p':'±0%p'}</td></tr>`}).join('');
+  $('#cause tfoot').innerHTML=`<tr><th scope="row">합계</th><td>${n?'100.0%':'—'}</td><td>${nf(n)}</td><td></td></tr>`;
+  $('#causefn').innerHTML='막대 길이는 비중에 비례한다.'+(!n||shown===1000?'':` 반올림한 줄을 그대로 더하면 ${N((shown/10).toFixed(1)+'%')}로, 단수 차이다.`);
+}
+function readout(A,B,i){
+  const c=S.mode==='a',a=c?cum(A.m):A.m,b=c?cum(B.m):B.m;
+  $('#read').innerHTML=`<b>${c?N('1~'+(i+1)+'월')+' 누계':N(i+1+'월')}</b> ${N(S.y+'년 '+nf(a[i])+'건')}, ${N(S.y-1+'년 '+nf(b[i])+'건')} ${N(delta(a[i],b[i]))}`;
+}
+function chart(A,B){
+  const box=$('#chart'),W=Math.max(260,Math.floor(box.clientWidth||600)),nar=W<520,H=nar?240:300;
+  const c=S.mode==='a',a=c?cum(A.m):A.m,b=c?cum(B.m):B.m,hot=A.m.indexOf(Math.max(...A.m));
+  const tk=ticks(Math.max(...a,...b)),top=tk[tk.length-1];
+  const L=nf(top).length*7+8,R=62,T=24,Bm=28,pw=W-L-R,ph=H-T-Bm;
+  const x=i=>+(L+pw*i/11).toFixed(1),y=v=>+(T+ph*(1-v/top)).toFixed(1);
+  const path=s=>s.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join('');
+  let ya=y(a[11]),yb=y(b[11]);
+  if(Math.abs(ya-yb)<16){const mid=Math.min(Math.max((ya+yb)/2,T+8),T+ph-8),up=ya<=yb;ya=mid+(up?-8:8);yb=mid+(up?8:-8)}
+  const g=tk.map(v=>`<line class="${v?'gl':'base'}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${nf(v)}</text>`).join('');
+  const xs=a.map((_,i)=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle"${i===hot?' class="hotx"':''}>${i+1}${nar?'':'월'}</text>`).join('');
+  box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(rname())} ${S.y}년과 ${S.y-1}년 ${c?'누계':'월별'} 화재 건수 선 차트. ${S.y}년 최다 월은 ${hot+1}월 ${nf(A.m[hot])}건, 12월${c?'까지 누계':''} ${nf(a[11])}건"><text x="0" y="12">${c?'누계 ':''}건수(건)</text>${g}<line class="hotl" x1="${x(hot)}" x2="${x(hot)}" y1="${T}" y2="${T+ph}"/><line class="at" id="at" x1="0" x2="0" y1="${T}" y2="${T+ph}" visibility="hidden"/><path class="pre" d="${path(b)}"/><path class="cur" d="${path(a)}"/><text class="last" id="lastcur" x="${x(11)+8}" y="${ya+4}">${nf(a[11])}건</text><text id="lastpre" x="${x(11)+8}" y="${yb+4}">${nf(b[11])}건</text>${xs}${nar?`<text x="${W-R+14}" y="${H-8}">월</text>`:''}</svg>`;
+  $('#kcur').textContent=S.y+'년';$('#kpre').textContent=S.y-1+'년';
+  readout(A,B,hot);
+  const svg=box.firstElementChild,at=$('#at');
+  const move=e=>{const q=svg.getBoundingClientRect(),i=Math.min(11,Math.max(0,Math.round((e.clientX-q.left-L)/pw*11)));at.setAttribute('x1',x(i));at.setAttribute('x2',x(i));at.setAttribute('visibility','visible');readout(A,B,i)};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);
+  svg.addEventListener('pointerleave',()=>{at.setAttribute('visibility','hidden');readout(A,B,hot)});
+}
+const cells=(A,ix)=>`<td>${nf(over(A.k,ix))}</td><td>${nf(over(A.w,ix))}</td><td>${eok(over(A.d,ix))}</td>`;
+function tables(A,B){
+  const n=sum(A.m),all=SEASON[0][1];
+  const sr=(t,ix)=>`<tr><th scope="row">${t}</th><td>${nf(over(A.m,ix))}</td><td>${(n?over(A.m,ix)/n*100:0).toFixed(1)}%</td><td>${delta(over(A.m,ix),over(B.m,ix))}</td>${cells(A,ix)}</tr>`;
+  $('#season tbody').innerHTML=SEASON.slice(1).map(s=>sr(`${s[0]} <span class="sub">${s[2]}</span>`,s[1])).join('');
+  $('#season tfoot').innerHTML=sr('합계',all);
+  const mr=(t,ix)=>`<tr><th scope="row">${t}</th><td>${nf(over(A.m,ix))}</td><td>${nf(over(B.m,ix))}</td><td>${delta(over(A.m,ix),over(B.m,ix))}</td>${cells(A,ix)}</tr>`;
+  $('#month tbody').innerHTML=all.map(i=>mr(i+1+'월',[i])).join('');
+  $('#month tfoot').innerHTML=mr('합계',all);
+}
+function regions(){
+  const [t,ix,lab]=SEASON[S.s],a=YD[S.y],b=YD[S.y-1];
+  $('#regbasis').innerHTML=`${N(S.y+'년 '+lab)}<br>${esc(DATA.source)}`;
+  const row=(name,A,B,p)=>`<tr${p?' class="picked" aria-current="true"':''}><th scope="row">${esc(name)}</th><td>${nf(over(A.m,ix))}</td><td>${delta(over(A.m,ix),over(B.m,ix))}</td>${cells(A,ix)}</tr>`;
+  $('#reg tbody').innerHTML=REG.map((_,i)=>i).sort((i,j)=>over(a[j].m,ix)-over(a[i].m,ix)).map(i=>row(REG[i],a[i],b[i],i===S.r)).join('');
+  $('#reg tfoot').innerHTML=row('전국',pick(S.y,-1),pick(S.y-1,-1),S.r<0);
+}
+function sources(){
+  const D=[['발생 건수','시도별 월 건수를 더함'],['원인별 비중','원인별 건수 ÷ 전체 건수'],['사망·부상','발생한 달에 잡힌 인원(가정)'],['재산피해','부동산과 동산 피해 추정액(가정)'],['전년 대비','당년 − 전년, 전년으로 나눔']];
+  $('#src tbody').innerHTML=D.map((d,i)=>`<tr><th scope="row">${d[0]}</th><td>${d[1]}</td><td>${i===4?N(S.y-1+'년')+' → '+N(S.y+'년'):N(period())}</td><td>소방청</td></tr>`).join('');
+}
+function render(){
+  const A=pick(S.y,S.r),B=pick(S.y-1,S.r);
+  $$('#years button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.y));
+  $$('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
+  $$('#seasons button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.s));
+  $('#region').value=String(S.r);
+  $$('.cy').forEach(e=>e.textContent=S.y+'년');$$('.py').forEach(e=>e.textContent=S.y-1+'년');
+  $$('.basis').forEach(e=>e.innerHTML=`${esc(rname())}<br>${N(period())}<br>${esc(DATA.source)}`);
+  summary(A,B);causes(A,B);chart(A,B);tables(A,B);regions();sources();
+}
+boot(()=>{
+  uniq(REG,'regions');uniq(CAUSE,'causes');need(YEARS.length>0,'years: 이어진 두 해가 필요합니다');
+  Object.keys(YD).forEach(y=>{need(YD[y].length===REG.length,y+'년: 지역 수가 다릅니다');YD[y].forEach((o,i)=>{const w=y+'년 '+REG[i];['m','d','k','w'].forEach(q=>nums(o[q],12,w+' '+q));nums(o.c,CAUSE.length,w+' c');need(sum(o.m)===sum(o.c),w+': 월별 합 '+sum(o.m)+'건과 원인별 합 '+sum(o.c)+'건이 다릅니다')})});
+},()=>{
+$('#srcline').textContent='자료: '+DATA.source;
+$('#years').innerHTML=YEARS.map(y=>`<button type="button" data-v="${y}">${y}</button>`).join('');
+$('#seasons').innerHTML=SEASON.map((s,i)=>`<button type="button" data-v="${i}">${s[0]}</button>`).join('');
+$('#region').innerHTML='<option value="-1">전국</option>'+REG.map((r,i)=>`<option value="${i}">${esc(r)}</option>`).join('');
+const seg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){f(b.dataset.v);render()}});
+seg('#years',v=>S.y=+v);seg('#mode',v=>S.mode=v);seg('#seasons',v=>S.s=+v);
+$('#region').addEventListener('change',e=>{S.r=+e.target.value;render()});
+$('#reset').addEventListener('click',()=>{S={...INIT};render()});
+let tm;window.addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>chart(pick(S.y,S.r),pick(S.y-1,S.r)),80)});
+render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>운수업 업종별 여객·화물 운송수입 (가상 데이터)</title>
+<style>
+:root{--paper:#FFFFFF;--ink:#1B1A18;--muted:#5A5650;--line:#D9D5CF;--field:#857F76;--rust:#94401C;--good:#1E6B47;--bad:#B3123A;--pick:#F6F3EF;
+--sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 var(--sans);word-break:keep-all;font-variant-numeric:tabular-nums}
+main,footer{max-width:1160px;margin:0 auto;padding:0 32px}
+h1,h2,p{margin:0}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button,select{cursor:pointer}
+:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.nw{white-space:nowrap}
+.good{color:var(--good)}.bad{color:var(--bad)}.flat{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding:24px 0 16px;border-bottom:4px solid var(--ink)}
+h1{font-size:18px;font-weight:600;line-height:1.4}
+.basis{color:var(--muted);font-size:14px}
+
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ctl label,.seg legend{font-size:14px;color:var(--muted)}
+.ctl label{display:flex;align-items:center;gap:12px}
+select{height:44px;min-width:152px;padding:0 12px;border:1px solid var(--field);border-radius:2px;background:var(--paper);color:var(--ink);font-size:16px;font-weight:600}
+.seg{display:flex;border:0;margin:0;padding:0;min-width:0}
+.seg button,.plain{min-height:44px;padding:0 16px;border:1px solid var(--field);border-radius:2px;background:var(--paper);white-space:nowrap;font-size:14px}
+.seg button+button{margin-left:-1px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.plain:hover,.seg button[aria-pressed=false]:hover{background:var(--pick)}
+.end{margin-left:auto;display:flex;align-items:center;gap:12px}
+.end span{font-size:14px;color:var(--muted)}
+
+.now{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 40px;align-items:end;padding:32px 0 40px}
+.now>*{min-width:0}
+.now h2{font-size:16px;font-weight:600}
+.big{font-size:clamp(44px,8vw,76px);line-height:1.1;font-weight:600;letter-spacing:-.03em;color:var(--rust);white-space:nowrap}
+.big small{font-size:18px;font-weight:400;letter-spacing:0;color:var(--ink);margin-left:8px}
+.big.long{font-size:clamp(40px,6vw,48px)}
+.big.none{color:var(--muted)}
+.diff{font-size:16px;margin-top:8px}
+.parts{font-size:14px;color:var(--muted)}
+
+.scroll{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:12px 0 12px 16px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-size:13px;color:var(--muted);border-bottom:2px solid var(--ink);padding-top:4px;padding-bottom:8px;vertical-align:bottom}
+tbody th{font-weight:600}
+.split tbody tr:last-child>*{border-bottom:0}
+.u{color:var(--muted);font-size:13px;margin-left:4px}
+
+section{padding-bottom:48px}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;margin-bottom:12px}
+.hd h2{font-size:18px;font-weight:600;line-height:1.4}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;color:var(--muted)}
+.key span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.key i{width:24px;height:12px;background:var(--ink)}
+.key i.f{background:var(--paper);border:1px dashed var(--ink)}
+
+.cols,.row{display:grid;grid-template-columns:104px minmax(0,1fr) 112px 72px 88px;column-gap:20px;align-items:center;width:100%;text-align:right}
+.cols{background:var(--ink);color:var(--paper);font-size:13px;padding:8px 16px}
+.cols>:first-child,.cols>:nth-child(2),.row .n,.row .b{text-align:left}
+.row{min-height:52px;padding:8px 16px;border:0;border-bottom:1px solid var(--line);background:var(--paper);font-size:16px}
+.row:hover,.row[aria-pressed=true]{background:var(--pick)}
+.row:focus-visible{outline-offset:-3px}
+.row span{white-space:nowrap}
+.row .n{font-weight:600}
+.row .b{display:flex;height:20px;min-width:0}
+.row .b i{display:block;height:20px;flex:none;background:var(--ink)}
+.row .b i.f{background:var(--paper);border:1px dashed var(--ink);border-left:0}
+.row[aria-pressed=true] .n,.row[aria-pressed=true] .t{color:var(--rust)}
+.row[aria-pressed=true] .b i{background:var(--rust);border-color:var(--rust)}
+.row[aria-pressed=true] .b i.f{background:var(--paper)}
+.row .s{color:var(--muted);font-size:14px}
+.row.sum{border-bottom:2px solid var(--ink)}
+.row .b em{font-style:normal;color:var(--muted);font-size:14px;line-height:20px}
+
+#chart{min-height:280px}
+#chart svg{display:block;width:100%;overflow:visible}
+#chart text{font:13px var(--sans);fill:var(--muted);font-variant-numeric:tabular-nums}
+#chart .lab{fill:var(--ink);font-weight:600;font-size:14px}
+#chart .grid{stroke:var(--line)}#chart .base{stroke:var(--ink)}
+#chart .p,#chart .f{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+#chart .f{stroke-dasharray:7 5}
+#chart .cur{stroke:var(--rust)}
+.read{font-size:14px;color:var(--muted);min-height:24px;margin-bottom:8px}
+
+.edit th:first-child{position:sticky;left:0;background:var(--paper);z-index:1;padding-right:12px}
+.edit td{padding-top:4px;padding-bottom:4px;height:52px}
+.edit input{width:104px;height:40px;padding:0 8px;text-align:right;border:1px solid var(--field);border-radius:2px;background:var(--paper);font-size:15px}
+.edit input.mod{border-color:var(--rust);color:var(--rust);font-weight:600}
+.edit input[aria-invalid=true]{border:2px solid var(--bad);color:var(--bad)}
+.edit tbody tr:first-child>*{background:var(--pick)}
+.msg{font-size:14px;min-height:24px;margin-top:8px}
+.hint{color:var(--muted);font-size:14px;margin-bottom:8px}
+footer{border-top:4px solid var(--ink);padding-top:16px;padding-bottom:40px;font-size:14px;color:var(--muted);max-width:1096px}
+footer a{color:var(--rust);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:40px;white-space:nowrap}
+
+@media (max-width:1100px){.now{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+main{padding:0 16px}footer{margin:0 16px;padding-left:0;padding-right:0}
+.ctl label{width:100%;justify-content:space-between}
+.end{margin-left:0;width:100%;justify-content:space-between}
+.now{padding:24px 0 32px}
+.cols{display:none}
+.row{grid-template-columns:minmax(0,1fr) auto 76px;column-gap:12px;row-gap:8px;padding:12px 8px;border-top:0}
+.row .s{display:none}.row .b{grid-column:1/-1;grid-row:2}
+#board{border-top:2px solid var(--ink)}
+.edit input{font-size:16px}
+}
+[hidden]{display:none!important}
+.fake{margin:0 0 14px;padding:8px 12px;border:2px dashed #5a3a00;background:#fff4d6;color:#5a3a00;font-size:14px;line-height:1.5}
+.fake strong{font-size:16px;margin-right:6px}
+.dataerr{margin:0 0 14px;padding:10px 12px;border:2px solid #B3123A;color:#B3123A;font-size:14px;font-weight:600}
+.fake{margin-top:16px}
+.cellerr{display:block;color:var(--bad);font-size:12px;line-height:1.3;white-space:nowrap}
+section,.now{min-width:0}
+</style>
+</head>
+<body>
+<main>
+<p class="fake" role="note"><strong>가상 데이터</strong>이 화면의 이름과 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<div id="view">
+<header class="top"><h1>운수업 여객·화물 운송수입</h1><p class="basis"><span class="nw" id="basis"></span> · <span class="nw">단위 억원</span> · <span class="nw">가상 데이터</span></p></header>
+
+<div class="ctl">
+<label for="mode">업종<select id="mode"></select></label>
+<fieldset class="seg"><legend class="sr">증감률 비교 기준</legend><button type="button" id="yoy" aria-pressed="true">전년 대비</button><button type="button" id="qoq" aria-pressed="false"></button></fieldset>
+<div class="end"><span id="modn" class="nw"></span><button type="button" class="plain" id="reset">처음 값으로</button></div>
+</div>
+
+<div class="now">
+<div aria-live="polite"><h2 id="who"></h2><p class="big" id="big"></p><p class="diff" id="diff"></p><p class="parts" id="parts"></p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="여객·화물 구분 표"><table class="split"><thead><tr><th scope="col">구분</th><th scope="col">운송수입</th><th scope="col">증감률</th><th scope="col">수송 실적</th><th scope="col">증감률</th><th scope="col">단위당 수입</th><th scope="col">증감률</th></tr></thead><tbody id="split"></tbody></table></div>
+</div>
+
+<section aria-labelledby="h-b"><div class="hd"><h2 id="h-b">업종별 운송수입</h2><p class="key"><span><i></i>여객</span><span><i class="f"></i>화물</span></p></div>
+<div class="cols" aria-hidden="true"><span>업종</span><span>여객 + 화물</span><span>합계</span><span>비중</span><span>증감률</span></div>
+<div id="board"></div><p class="hint" id="shareNote" style="margin-top:8px"></p></section>
+
+<section aria-labelledby="h-c"><div class="hd"><h2 id="h-c"></h2>
+<fieldset class="seg"><legend class="sr">추이 표시 단위</legend><button type="button" id="amt" aria-pressed="true">금액</button><button type="button" id="idx" aria-pressed="false">지수</button></fieldset></div>
+<p class="read" id="read"></p><div id="chart"></div></section>
+
+<section aria-labelledby="h-t"><div class="hd"><h2 id="h-t"></h2></div>
+<p class="hint" id="hint"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="연도별 입력 표"><table class="edit"><thead><tr><th scope="col">연도</th><th scope="col">여객 수입<br>억원</th><th scope="col">증감률</th><th scope="col">화물 수입<br>억원</th><th scope="col">증감률</th><th scope="col">합계<br>억원</th><th scope="col">증감률</th><th scope="col">여객 수송<br>만 명</th><th scope="col">화물 물동량<br>만 톤</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="msg" id="msg" role="status"></p></section>
+</div>
+</main>
+<footer><p>증감률 색: <span class="good">초록 증가</span>, <span class="bad">빨강 감소</span>. 단위당 수입은 운송수입을 수송 인원이나 톤수로 나눈 값입니다.</p>
+<p>실데이터를 넣을 때 참고할 기관: 통계청 KOSIS(kosis.kr)의 운수업 관련 연간 조사. 이 화면의 숫자는 그곳에서 가져오지 않았습니다. 입력값은 저장하지 않으며 새로고침하면 처음 값으로 돌아갑니다.</p></footer>
+
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약 문구가 모두 따라 바뀝니다 =====
+   단위: 수입 억원, 여객 만 명, 화물 만 톤
+   years      : 연도, 오래된 해부터 1년 간격. 연간 값만 넣습니다(분기 값이 아님)
+   longLag    : 두 번째 비교 단추가 몇 년 전과 비교할지
+   industries : [{ name: 업종, p: [여객 수입, 억원], f: [화물 수입, 억원],
+                   pv: [여객 수송, 만 명], fv: [화물 물동량, 만 톤] }]  소수 첫째 자리까지
+   지금 값은 모두 가상입니다. */
+const DATA = {
+  years: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  longLag: 5,
+  industries: [
+    { name: '도로운송',
+      p: [4000,4200,4400,3800,4000,4200,4400,4600,4800],
+      f: [9000,9360,9360,9000,9720,10080,9720,9360,9720],
+      pv: [2000,2080,2160,1920,2000,2080,2160,2240,2320],
+      fv: [900,927,927,900,954,981,954,927,954] },
+    { name: '외항해운',
+      p: [100,105,105,100,110,115,110,105,110],
+      f: [8000,8640,8960,7040,7360,8000,8640,9280,9600],
+      pv: [10,10.4,10.4,10,10.8,11.2,10.8,10.4,10.8],
+      fv: [600,636,654,546,564,600,636,672,690] },
+    { name: '항공운송',
+      p: [5000,5500,5750,4250,4500,5000,5500,6000,6250],
+      f: [1500,1500,1560,1440,1440,1500,1560,1560,1500],
+      pv: [300,324,336,264,276,300,324,348,360],
+      fv: [10,10,10.3,9.7,9.7,10,10.3,10.3,10] },
+    { name: '철도운송',
+      p: [2000,2000,2100,1900,1900,2000,2100,2100,2000],
+      f: [300,312,300,276,288,312,312,324,312],
+      pv: [800,800,832,768,768,800,832,832,800],
+      fv: [60,61.8,60,56.4,58.2,61.8,61.8,63.6,61.8] },
+    { name: '연안해운',
+      p: [200,210,200,180,190,210,210,220,210],
+      f: [500,520,540,480,500,520,540,560,580],
+      pv: [40,41.6,40,36.8,38.4,41.6,41.6,43.2,41.6],
+      fv: [80,82.4,84.8,77.6,80,82.4,84.8,87.2,89.6] }
+  ]
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// DATA 검사: 개수가 다르거나 0 이상의 숫자가 아니면 계산하지 않고 이유를 적는다
+const errs=[];
+function need(name,a,n){
+  if(!Array.isArray(a)||a.length!==n){errs.push(name+': 값이 '+n+'개여야 하는데 '+(Array.isArray(a)?a.length:0)+'개입니다');return;}
+  a.forEach((v,i)=>{if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째 값 "'+v+'"은(는) 0 이상의 숫자가 아닙니다');});
+}
+function halt(){
+  if(!errs.length)return false;
+  const e=document.getElementById('dataErr');e.hidden=false;
+  e.textContent='DATA를 확인하세요. 계산하지 않았습니다. '+errs.slice(0,3).join(' / ')+(errs.length>3?' 외 '+(errs.length-3)+'건':'');
+  document.getElementById('view').hidden=true;return true;
+}
+
+(function(){
+'use strict';
+const Q=DATA.years,L=Q.length-1,MAX=9999999,LONG=DATA.longLag,SAMPLE=DATA.industries.map((m,i)=>({id:'s'+i,n:m.name,p:m.p,f:m.f,pv:m.pv,fv:m.fv}));
+if(L<1||Q.some((y,i)=>!Number.isInteger(y)||(i&&y!==Q[i-1]+1)))errs.push('years는 1년 간격으로 2개 이상이어야 합니다');
+if(!Number.isInteger(LONG)||LONG<2)errs.push('longLag는 2 이상의 정수여야 합니다');
+if(!SAMPLE.length)errs.push('industries가 비어 있습니다');
+SAMPLE.forEach(m=>['p','f','pv','fv'].forEach(k=>{need(m.n+' '+k,m[k],Q.length);if(Array.isArray(m[k])&&m[k].some(v=>Math.abs(v*10-Math.round(v*10))>1e-6))errs.push(m.n+' '+k+': 소수 첫째 자리까지 넣으세요')}));
+if(halt())return;
+const KEYS=['p','f','pv','fv'],KN={p:'여객 수입',f:'화물 수입',pv:'여객 수송',fv:'화물 물동량'};
+const $=s=>document.querySelector(s);
+const fresh=()=>SAMPLE.map(m=>({id:m.id,n:m.n,...Object.fromEntries(KEYS.map(k=>[k,m[k].map(v=>({raw:fmt(v),v}))]))}));
+const fmt=v=>v==null?'—':v.toLocaleString('ko-KR',{maximumFractionDigits:1}).replace('-','−');
+const money=v=>v==null?'—':Math.round(v).toLocaleString('ko-KR').replace('-','−');
+const r1=v=>Math.round(v*10)/10;
+const signed=v=>r1(v)===0?'±0':(v>0?'+':'−')+fmt(r1(Math.abs(v)));
+const qn=i=>Q[i]+'년';
+let data=fresh(),sel='s0',lag=1,unit='amt',hover=null;
+
+function parse(s){s=String(s).trim();if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');if(s==='')return{v:null,e:'비어 있습니다'};
+ if(!/^-?\d+(\.\d+)?$/.test(s))return{v:null,e:'숫자가 아닙니다'};
+ const v=Number(s);if(v<0)return{v:null,e:'음수입니다'};if(v>MAX)return{v:null,e:MAX.toLocaleString('ko-KR')+'를 넘습니다'};if(!/^\d+(\.\d)?$/.test(s))return{v:null,e:'소수 첫째 자리까지만 됩니다'};return{v}}
+const add=a=>a.some(x=>x==null)?null:r1(a.reduce((s,x)=>s+x,0));
+const one=(m,k,i)=>i<0?null:m[k][i].v;
+function val(id,k,i){if(i<0)return null;if(k==='t')return add([val(id,'p',i),val(id,'f',i)]);
+ return id==='all'?add(data.map(m=>one(m,k,i))):one(data.find(m=>m.id===id),k,i)}
+const nameOf=id=>id==='all'?'운수업 전체':data.find(m=>m.id===id).n;
+function rate(c,b){if(c==null||b==null)return['—','flat'];if(b===0)return[c===0?'—':'기준 0','flat'];
+ const r=r1((c-b)/b*100);if(r===0)return['±0.0%','flat'];if(r>=900)return['10배 이상','good'];
+ return[(r>0?'+':'−')+Math.abs(r).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%',r>0?'good':'bad']}
+const cell=(c,b)=>{const[t,k]=rate(c,b);return`<span class="${k}">${t}</span>`};
+const base=()=>lag===1?'전년':LONG+'년 전';
+const per=(r,v)=>r==null||!v?null:r*10000/v;
+
+function hero(){const g=k=>val(sel,k,L),h=k=>val(sel,k,L-lag),t=g('t'),b=h('t');
+ $('#who').textContent=nameOf(sel)+' 연간 운송수입';
+ $('#big').className='big'+(t==null?' none':fmt(t).length>7?' long':'');$('#big').innerHTML=t==null?'—':fmt(t)+'<small>억원</small>';
+ $('#basis').textContent=qn(L);
+ if(t==null||b==null){$('#diff').textContent=L<lag?base()+' 값이 없습니다':'잘못된 칸이 있어 비교할 수 없습니다';$('#parts').textContent=''}
+ else{$('#diff').innerHTML=`${base()}보다 <span class="nw">${signed(t-b)}억원</span> <b class="nw">${cell(t,b)}</b>`;
+  $('#parts').innerHTML=`<span class="nw">여객 ${signed(g('p')-h('p'))}억원</span> · <span class="nw">화물 ${signed(g('f')-h('f'))}억원</span>`}
+ const line=(n,r,v,uv,up)=>{const a=per(g(r),g(v)),z=per(h(r),h(v));return`<tr><th scope="row">${n}</th><td>${fmt(g(r))}<span class="u">억원</span></td><td>${cell(g(r),h(r))}</td><td>${fmt(g(v))}<span class="u">${uv}</span></td><td>${cell(g(v),h(v))}</td><td>${money(a)}<span class="u">${up}</span></td><td>${cell(a,z)}</td></tr>`};
+ $('#split').innerHTML=line('여객','p','pv','만 명','원/명')+line('화물','f','fv','만 톤','원/톤')}
+
+function board(){const t=data.map(m=>val(m.id,'t',L)),mx=Math.max(1,...t.map(v=>v||0)),all=val('all','t',L);
+ const row=(id,mid,v)=>{const s=v==null||!all?'—':(v/all*100).toFixed(1)+'%';
+  return`<button type="button" class="row${id==='all'?' sum':''}" data-id="${id}" aria-pressed="${sel===id}"><span class="n">${id==='all'?'전체':esc(nameOf(id))}</span><span class="b">${mid}</span><span class="t">${fmt(v)}</span><span class="s">${id==='all'&&all?'100.0%':s}</span><span class="d">${cell(v,val(id,'t',L-lag))}</span></button>`};
+ const w=v=>((v||0)/mx*100).toFixed(2)+'%';
+ const ss=all&&!t.includes(null)?t.reduce((s,v)=>s+Number((v/all*100).toFixed(1)),0).toFixed(1):'100.0';$('#shareNote').textContent=ss==='100.0'?'':'업종별 비중의 합 '+ss+'%는 반올림 차이입니다.';
+ const act=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.id:null;
+ $('#board').innerHTML=data.map((m,i)=>row(m.id,t[i]==null?'<em>입력값 확인 필요</em>':`<i style="width:${w(val(m.id,'p',L))}"></i><i class="f" style="width:${w(val(m.id,'f',L))}"></i>`,t[i])).join('')+row('all',`<em>${data.length}개 업종 합계</em>`,all);
+ if(act){const e=$('#board').querySelector('[data-id="'+act+'"]');if(e)e.focus()}}
+
+function ticks(lo,hi){const raw=(hi-lo)/4||1,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw*.999);
+ const a=Math.floor(lo/s+1e-9),b=Math.max(a+1,Math.ceil(hi/s-1e-9)),o=[];for(let i=a;i<=b;i++)o.push(+(i*s).toPrecision(10));return o}
+function series(){return['p','f'].map(k=>{const v=Q.map((_,i)=>val(sel,k,i));return unit==='amt'?v:v.map(x=>x==null||!v[0]?null:x/v[0]*100)})}
+const show=v=>v==null?'—':unit==='amt'?fmt(v)+'억원':v.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+function readout(){const s=series(),i=hover==null?0:hover;
+ $('#read').innerHTML=hover==null?(unit==='amt'?'단위 억원, 세로축은 0부터':`<span class="nw">${qn(0)}</span> = 100`):`<span class="nw">${qn(i)}</span> <span class="nw">여객 ${show(s[0][i])}</span> · <span class="nw">화물 ${show(s[1][i])}</span>`}
+let geo=null;
+function chart(){const s=series(),W=Math.max(280,$('#chart').clientWidth||800),H=W<560?280:320;
+ const vals=s.flat().filter(v=>v!=null);
+ $('#h-c').textContent=nameOf(sel)+' 연도별 추이';readout();
+ if(!vals.length){geo=null;$('#chart').innerHTML='<p class="flat">추이를 그릴 값이 없습니다</p>';return}
+ const T=unit==='amt'?ticks(0,Math.max(1,...vals)):ticks(Math.min(...vals),Math.max(Math.min(...vals)+1,...vals));
+ const lab=s.map((v,j)=>v[L]==null?null:(j?'화물 ':'여객 ')+(unit==='amt'?fmt(v[L]):show(v[L])));
+ const l=Math.max(36,...T.map(t=>fmt(t).length*8+12)),r=Math.max(40,...lab.map(x=>x?x.length*8+20:0)),top=12,bot=32;
+ const X=i=>l+(W-l-r)*i/L,Y=v=>top+(H-top-bot)*(1-(v-T[0])/(T.at(-1)-T[0]));geo={l,r,W};
+ let o=T.map((t,i)=>`<line class="${i?'grid':'base'}" x1="${l}" x2="${W-r}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}"/><text x="${l-8}" y="${(Y(t)+4).toFixed(1)}" text-anchor="end">${fmt(t)}</text>`).join('');
+ const step=(W-l-r)/L,ev=Math.max(1,Math.ceil(44/step));
+ for(let i=L%ev;i<=L;i+=ev)o+=`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${Q[i]}</text>`;
+ s.forEach((v,j)=>{let d='',pen=0;v.forEach((y,i)=>{if(y==null){pen=0;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1);pen=1});if(d)o+=`<path class="${j?'f':'p'}" d="${d}"/>`});
+ const ly=s.map(v=>v[L]==null?null:Y(v[L]));
+ if(ly[0]!=null&&ly[1]!=null&&Math.abs(ly[0]-ly[1])<20){const m=Math.min(H-bot-10,Math.max(top+10,(ly[0]+ly[1])/2)),up=ly[0]<=ly[1]?-10:10;ly[0]=m+up;ly[1]=m-up}
+ ly.forEach((y,j)=>{if(y!=null)o+=`<text class="lab" x="${W-r+8}" y="${(y+5).toFixed(1)}">${lab[j]}</text>`});
+ o+=`<line class="cur" id="cur" x1="-9" x2="-9" y1="${top}" y2="${H-bot}" visibility="hidden"/>`;
+ const zero=unit==='idx'&&(s[0].every(v=>v==null)||s[1].every(v=>v==null))?`<p class="flat">${qn(0)} 값이 0이거나 비어 있는 부문은 지수에서 뺐습니다</p>`:'';
+ $('#chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(nameOf(sel))} ${qn(0)}부터 ${qn(L)}까지 여객 실선, 화물 점선. 마지막 값 여객 ${show(s[0][L])}, 화물 ${show(s[1][L])}">${o}</svg>`+zero}
+
+function table(){$('#h-t').textContent=nameOf(sel)+' 연도별 실적';
+ const ro=sel==='all';$('#hint').textContent=ro?'전체는 '+data.length+'개 업종을 더한 값입니다. 고치려면 업종을 하나 고릅니다.':'칸을 고치면 위 숫자와 막대, 추이가 바로 바뀝니다. 잘못된 칸이 있으면 그 칸을 쓰는 결과는 —로 비워 둡니다.';
+ const m=data.find(x=>x.id===sel);
+ const f=(k,i)=>ro?`<td><span id="v-${k}-${i}"></span></td>`:`<td><input type="text" inputmode="decimal" autocomplete="off" data-k="${k}" data-i="${i}" aria-label="${qn(i)} ${KN[k]}" aria-describedby="e-${k}-${i}" value="${esc(m[k][i].raw)}"><span class="cellerr" id="e-${k}-${i}"></span></td>`;
+ let h='';for(let i=L;i>=0;i--)h+=`<tr><th scope="row">${qn(i)}</th>${f('p',i)}<td id="g-p-${i}"></td>${f('f',i)}<td id="g-f-${i}"></td><td id="v-t-${i}"></td><td id="g-t-${i}"></td>${f('pv',i)}${f('fv',i)}</tr>`;
+ $('#rows').innerHTML=h}
+function cells(){Q.forEach((_,i)=>{['p','f','t'].forEach(k=>{$('#g-'+k+'-'+i).innerHTML=cell(val(sel,k,i),val(sel,k,i-lag))});
+  $('#v-t-'+i).textContent=fmt(val(sel,'t',i));if(sel==='all')KEYS.forEach(k=>{$('#v-'+k+'-'+i).textContent=fmt(val('all',k,i))})});
+ document.querySelectorAll('#rows input').forEach(e=>{const c=data.find(m=>m.id===sel)[e.dataset.k][+e.dataset.i],s=SAMPLE.find(m=>m.id===sel)[e.dataset.k][+e.dataset.i];
+  e.setAttribute('aria-invalid',c.v==null?'true':'false');$('#e-'+e.dataset.k+'-'+e.dataset.i).textContent=c.v==null?parse(c.raw).e:'';e.classList.toggle('mod',c.v!=null&&c.v!==s)});
+ let n=0;const bad=[];data.forEach((m,a)=>KEYS.forEach(k=>m[k].forEach((c,i)=>{if(c.v!==SAMPLE[a][k][i])n++;if(c.v==null)bad.push(`${m.n} ${qn(i)} ${KN[k]} 칸이 ${parse(c.raw).e}`)})));
+ $('#modn').textContent=n?'바꾼 칸 '+n+'개':'';
+ $('#msg').className='msg'+(bad.length?' bad':'');$('#msg').textContent=bad.length?bad[0]+(bad.length>1?`(외 ${bad.length-1}칸)`:'')+'. 이 칸을 쓰는 결과는 비웠습니다. 0 이상의 숫자를 넣으면 다시 계산합니다.':''}
+function press(a,b,on){$(a).setAttribute('aria-pressed',on);$(b).setAttribute('aria-pressed',!on)}
+function draw(full){$('#mode').value=sel;press('#yoy','#qoq',lag===1);press('#amt','#idx',unit==='amt');hero();board();chart();if(full)table();cells()}
+
+$('#mode').innerHTML=SAMPLE.map(m=>`<option value="${m.id}">${esc(m.n)}</option>`).join('')+'<option value="all">전체</option>';
+$('#mode').addEventListener('change',e=>{sel=e.target.value;draw(1)});
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.row');if(b){sel=b.dataset.id;draw(1);const n=$('#board').querySelector('[data-id="'+sel+'"]');if(n)n.focus()}});
+$('#yoy').addEventListener('click',()=>{lag=1;draw()});$('#qoq').addEventListener('click',()=>{lag=LONG;draw()});$('#qoq').textContent=LONG+'년 전 대비';
+$('#amt').addEventListener('click',()=>{unit='amt';draw()});$('#idx').addEventListener('click',()=>{unit='idx';draw()});
+$('#reset').addEventListener('click',()=>{data=fresh();draw(1);$('#msg').textContent='처음 값으로 되돌렸습니다'});
+$('#rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;data.find(m=>m.id===sel)[t.dataset.k][+t.dataset.i]={raw:t.value,v:parse(t.value).v};draw()});
+$('#rows').addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;const c=data.find(m=>m.id===sel)[t.dataset.k][+t.dataset.i];if(c.v!=null)t.value=c.raw=fmt(c.v)});
+function point(x){const c=$('#cur');if(!geo||!c)return;hover=x==null?null:Math.max(0,Math.min(L,Math.round((x-geo.l)/(geo.W-geo.l-geo.r)*L)));
+ if(hover==null)c.setAttribute('visibility','hidden');else{const p=geo.l+(geo.W-geo.l-geo.r)*hover/L;c.setAttribute('x1',p);c.setAttribute('x2',p);c.setAttribute('visibility','visible')}readout()}
+$('#chart').addEventListener('pointermove',e=>point(e.clientX-$('#chart').getBoundingClientRect().left));
+$('#chart').addEventListener('pointerleave',()=>point(null));
+let rz,lastW=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const w=$('#chart').clientWidth;if(w!==lastW){lastW=w;hover=null;chart()}},80)});
+draw(1);
+})();
+</script>
+</body>
+</html>

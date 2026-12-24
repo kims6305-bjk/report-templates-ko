@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엑셀 업무 지시 단계별 프롬프트 나누기</title>
+<style>
+:root{--paper:#FFFFFF;--bg:#F5F6F3;--head:#ECEEE8;--grid:#D5D9CE;--line:#7C8474;--ink:#1D2119;--sub:#555C4D;--accent:#3F6212;--accent-dark:#2F4A0D;--tint:#EEF3E4;--bad:#A3341F;--gut:48px;
+--sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans);word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:2px;background:var(--paper);cursor:pointer;white-space:nowrap}
+button:hover{background:var(--tint)}
+button[aria-disabled="true"]{color:var(--sub);border-color:var(--grid);background:var(--bg);cursor:default}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button.main:hover{background:var(--accent-dark)}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 24px 64px}
+
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end;padding-bottom:24px}
+h1{margin:0;font-size:22px;line-height:1.35;font-weight:600;letter-spacing:-.01em}
+.fake{display:inline-block;font-size:13px;font-weight:600;color:var(--bad);border:1px solid var(--bad);border-radius:2px;padding:1px 8px;vertical-align:3px;letter-spacing:0}
+.caution{margin:0;padding:10px 16px;border-bottom:1px solid var(--grid);font-size:13px;font-weight:600;color:var(--bad)}
+.top p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.count{display:flex;align-items:flex-end;gap:16px}
+.big{font-size:88px;line-height:.86;font-weight:500;letter-spacing:-.04em}
+.count div{font-size:14px;line-height:1.5}
+.count strong{display:block;font-size:18px;font-weight:600}
+.count span{color:var(--sub)}
+.jump{display:none}
+
+.cols{display:grid;grid-template-columns:392px minmax(0,1fr);border:1px solid var(--line);background:var(--paper)}
+.cols>*{min-width:0}
+.left{border-right:1px solid var(--line)}
+.tabs{display:flex;background:var(--head);border-bottom:1px solid var(--grid);overflow-x:auto}
+.tabs button{border:0;border-right:1px solid var(--grid);border-radius:0;background:none;min-height:44px;font-size:14px;color:var(--sub);flex:1 0 auto}
+.tabs button:hover{background:var(--tint)}
+.tabs button[aria-pressed="true"]{background:var(--paper);color:var(--accent);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.tabs button:focus-visible{outline-offset:-3px}
+.sec{padding:16px 16px 20px;border-bottom:1px solid var(--grid)}
+.sec:last-child{border-bottom:0}
+h2{margin:0;font-size:15px;font-weight:600}
+label.f{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.f+.hint{margin:0 0 8px}
+.hint{font-size:13px;color:var(--sub);margin:4px 0 0}
+.warn{font-size:13px;color:var(--bad);margin:8px 0 0}
+[hidden]{display:none!important}
+textarea,input[type=text],input[type=date],select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:2px;background:var(--paper);padding:8px}
+textarea{display:block;resize:vertical;line-height:1.55}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 12px}
+.pair>*{min-width:0}
+.scroll{position:relative;overflow:auto;max-height:480px;margin-top:12px;border:1px solid var(--grid)}
+.scroll ul{list-style:none;margin:0 -1px -1px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));font-size:13px}
+.scroll li{min-width:0;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid)}
+.scroll li>*{display:block;padding:4px 8px}
+.scroll i{font-style:normal;background:var(--head);color:var(--sub);text-align:center;border-bottom:1px solid var(--grid);font-size:12px}
+.scroll b{font-weight:600}
+.scroll li span{color:var(--sub);padding-top:0}
+.gap{margin-top:16px}
+.ops{list-style:none;margin:8px 0 0;padding:0}
+.ops li{border-top:1px solid var(--grid)}
+.ops label{display:grid;grid-template-columns:20px auto minmax(0,1fr);gap:8px;align-items:center;min-height:40px;cursor:pointer;font-size:14px}
+.ops small{font-size:12px;color:var(--sub);text-align:right}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.solo{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:center;min-height:40px;margin-top:12px;font-size:14px;cursor:pointer}
+
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:stretch;border-bottom:1px solid var(--grid);min-height:56px}
+.addr{display:flex;align-items:center;justify-content:center;border-right:1px solid var(--grid);font-size:14px;color:var(--accent);font-weight:600}
+.say{padding:8px 12px;align-self:center;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:8px}
+.hd,.row{display:grid;grid-template-columns:var(--gut) 88px minmax(0,1fr) 112px}
+.hd{background:var(--head);border-bottom:1px solid var(--line);font-size:12px;color:var(--sub);text-align:center}
+.hd span{padding:4px;border-right:1px solid var(--grid)}
+.hd span:last-child{border-right:0}
+.sheet{list-style:none;margin:0;padding:0}
+.row{border-bottom:1px solid var(--grid);position:relative;scroll-margin:16px}
+.row:focus{outline:0}
+.no{background:var(--head);border-right:1px solid var(--grid);text-align:center;padding-top:12px;font-size:20px;line-height:1.5}
+.row.sep{border-top:1px solid var(--line)}
+.ph b{font-weight:600}
+.flow{padding:4px 12px 8px;border-bottom:1px solid var(--grid)}
+.run{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;font-size:14px}
+.run>span{color:var(--sub);line-height:40px}
+.run div{display:flex;flex-wrap:wrap}
+.run button{border:0;background:none;padding:0 12px 0 4px;font-size:14px;text-align:left;white-space:normal}
+#dupBox{grid-column:1/-1}
+.run button:hover{background:var(--tint)}
+.run button b{display:inline-block;min-width:16px;margin-right:4px;font-weight:600}
+.run button[aria-current]{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.ck{list-style:none;margin:8px 0;padding:0;border-bottom:1px solid var(--grid);font-size:14px;line-height:1.6}
+.ck li{display:grid;grid-template-columns:20px minmax(0,1fr) 184px;gap:4px 8px;padding:8px 0;border-top:1px solid var(--grid)}
+.ck .ev{font-weight:600;border-left:2px solid var(--accent);padding-left:8px;align-self:start}
+.ck .ev small{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.ck .bx{color:var(--sub);white-space:nowrap}
+.ph{padding:16px 8px 16px 12px;border-right:1px solid var(--grid);font-size:14px}
+.ph small{display:block;font-size:12px;color:var(--sub)}
+.tx{padding:16px;border-right:1px solid var(--grid);min-width:0}
+.tx h3{margin:0 0 8px;font-size:16px;line-height:1.4;font-weight:600}
+.pr{white-space:pre-wrap;font-size:14px;line-height:1.7;max-width:68ch}
+.go{padding:12px 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-content:start}
+.go button{padding:0;font-size:14px}
+.go .cp{grid-column:1/-1}
+.row.on .no{background:var(--accent);color:var(--paper);font-weight:600}
+.row.on .tx{box-shadow:inset 0 0 0 2px var(--accent)}
+.row:focus-visible .tx{box-shadow:inset 0 0 0 4px var(--accent)}
+.foot{padding:12px 16px 16px;font-size:13px;color:var(--sub);margin:0}
+#order{margin:0;padding:12px 16px;border-bottom:1px solid var(--grid)}
+@media (max-width:1200px){.bar{grid-template-columns:64px minmax(0,1fr)}.acts{grid-column:1/-1;border-top:1px solid var(--grid)}.ck li{grid-template-columns:20px minmax(0,1fr)}.ck .ev{grid-column:2}}
+@media (max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}.left{border-right:0;border-bottom:1px solid var(--line)}.jump{display:inline-flex;align-items:center;min-height:40px;color:var(--accent)}}
+@media (max-width:640px){
+:root{--gut:36px}
+.wrap{padding:16px 12px 40px}
+.top{grid-template-columns:minmax(0,1fr)}
+.big{font-size:72px}
+textarea,input[type=text],input[type=date],select{font-size:16px}
+.bar{grid-template-columns:48px minmax(0,1fr)}
+.acts button{flex:1 1 40%}
+.hd{display:none}
+.row{grid-template-columns:var(--gut) minmax(0,1fr)}
+.no{grid-row:1/4}
+.ph{border-right:0;padding:12px 12px 0}
+.wide{grid-column:1/-1}
+.flow{padding:4px 8px 8px}
+.ph small{display:inline;margin-left:8px}
+.tx{border-right:0;padding:8px 12px 12px}
+.go{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);padding:0 12px 12px}
+.go .cp{grid-column:auto}
+.row.on .tx{box-shadow:none}
+.row.on{box-shadow:inset 0 0 0 2px var(--accent)}
+}
+@media (prefers-reduced-motion:no-preference){button{transition:background-color .12s ease-out}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>엑셀 업무 지시 단계별 프롬프트 나누기 <span class="fake">샘플은 가상 데이터</span></h1>
+    <p>큰 지시 하나를 입력·처리·검증으로 나눕니다. 한 단계씩 AI에 붙여 넣고 답을 확인한 뒤 다음으로 갑니다.</p>
+    <a class="jump" href="#sheet">단계 목록으로 이동</a>
+  </div>
+  <div class="count"><span class="big" id="n">0</span><div><strong>단계</strong><span id="mix"></span></div></div>
+</header>
+
+<main class="cols">
+<section class="left" aria-label="작업 입력">
+  <div class="tabs" id="tabs" role="group" aria-label="가상 샘플 선택"></div>
+  <div class="sec">
+    <label class="f" for="goal">작업 목표</label>
+    <p class="hint" id="goalH">처리 단계는 여기 적은 낱말의 순서를 따릅니다. 열 이름을 그대로 적으면 그 열을 기준으로 씁니다.</p>
+    <textarea id="goal" rows="4" maxlength="5000" aria-describedby="goalH goalW"></textarea>
+    <p class="warn" id="goalW" hidden></p>
+  </div>
+  <div class="sec">
+    <label class="f" for="t1">입력 표의 열</label>
+    <p class="hint" id="t1H">한 줄에 열 하나, ‘이름: 설명’. 엑셀 머리글 행을 그대로 붙여도 되고, 빈 머리글도 한 열로 셉니다.</p>
+    <textarea id="t1" rows="6" maxlength="50000" aria-describedby="t1H t1W"></textarea>
+    <div class="scroll" id="view" tabindex="0" role="region" aria-label="읽어 들인 열 미리보기"></div>
+    <p class="warn" id="t1W" hidden></p>
+    <div class="gap">
+      <label class="f" for="t2">두 번째 표의 열 (선택)</label>
+      <textarea id="t2" rows="3" maxlength="50000" aria-describedby="t2W"></textarea>
+      <p class="warn" id="t2W" hidden></p>
+    </div>
+    <div class="pair gap">
+      <div><label class="f" for="sum">합계를 맞출 열</label><select id="sum"></select></div>
+      <div><label class="f" for="key">행을 구분하는 열</label><select id="key"></select></div>
+      <div id="dcolBox"><label class="f" for="dcol">일수를 셀 날짜 열</label><select id="dcol"></select></div>
+      <div id="dupBox"><label class="f" for="dup">중복을 지울 조건</label><select id="dup"><option value="">자동</option><option value="all">모든 열이 같을 때만</option><option value="first">번호가 같으면 첫 행만 남김</option><option value="last">번호가 같으면 마지막 행만 남김</option><option value="late">번호가 같으면 최근 행만 남김</option></select></div>
+    </div>
+    <p class="warn" id="colW" hidden></p>
+  </div>
+  <div class="sec">
+    <h2>검증에 쓸 원본 값 (선택)</h2>
+    <div class="pair gap">
+      <div><label class="f" for="rows">원본 행 수</label><input id="rows" type="text" inputmode="numeric" maxlength="24" autocomplete="off" aria-describedby="numW"></div>
+      <div><label class="f" for="total">원본 합계</label><input id="total" type="text" maxlength="32" autocomplete="off" aria-describedby="numW"></div>
+      <div class="wide"><label class="f" for="base">기준일</label><input id="base" type="date"></div>
+    </div>
+    <p class="warn" id="numW" hidden></p>
+    <p class="hint" id="numN" hidden></p>
+  </div>
+  <div class="sec">
+    <h2>처리 종류</h2>
+    <p class="hint">목표에서 찾은 항목이 켜져 있습니다. 직접 켜고 끌 수 있습니다.</p>
+    <ul class="ops" id="ops"></ul>
+  </div>
+  <div class="sec">
+    <div class="pair">
+      <div><label class="f" for="out">결과 위치</label><select id="out"><option value="new">새 시트</option><option value="side">원본 오른쪽 열</option><option value="report">보고용 요약표</option></select></div>
+      <div><label class="f" for="calc">계산 방식</label><select id="calc"><option value="f">수식으로 남기기</option><option value="v">값만 넣기</option></select></div>
+    </div>
+    <label class="solo"><input type="checkbox" id="solo"><span>단계마다 새 대화에서 쓰기 (목표와 열 설명을 매번 포함)</span></label>
+  </div>
+</section>
+
+<section id="sheet" aria-label="단계 목록">
+  <div class="bar">
+    <div class="addr" id="addr"></div>
+    <div class="say" id="say" role="status" aria-live="polite"></div>
+    <div class="acts"><button type="button" id="undo" hidden>되돌리기</button><button type="button" id="reset">샘플 초기화</button><button type="button" id="csv">검증표 CSV</button><button type="button" class="main" id="all">전체 복사</button></div>
+  </div>
+  <p class="caution">낱말 규칙으로 나눈 초안입니다. 단계나 조건을 놓칠 수 있으니 보내기 전에 사람이 목표와 대조해 확인하세요.</p>
+  <p class="warn" id="order" hidden></p>
+  <nav class="flow" id="flow" aria-label="단계 순서"></nav>
+  <div class="hd" aria-hidden="true"><span></span><span>A 구분</span><span>B 프롬프트</span><span>C 작업</span></div>
+  <ol class="sheet" id="list"></ol>
+  <p class="foot">행을 선택하고 <span class="nw">Alt+↑/↓</span>로 순서를 바꾸고, <span class="nw">Ctrl+C</span>로 그 행을 복사합니다. <button type="button" id="def" hidden>기본 순서로</button><br>샘플은 모두 가상 데이터입니다. 입력값은 저장하거나 전송하지 않으며, 새로고침하면 샘플로 돌아갑니다.</p>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+
+var SAMPLES=[
+{name:'매출 집계',goal:'지점 매출 시트 4개를 하나로 합치고 중복 전표를 지운 뒤, 월별·거래처별 합계를 내고 전월과 비교한다.',
+ t1:'전표번호: S-0001 형식\n전표일자: 2026-11-03 형식\n지점: 4곳\n거래처: 거래처 이름\n품목: 품목 이름\n금액: 원, 부가세 제외',t2:'',rows:'1,240',total:'318,450,000',base:'',out:'report',calc:'f'},
+{name:'세금계산서 대사',goal:'매입 세금계산서 목록과 매입 원장을 대사하고, 금액이 다르거나 한쪽에만 있는 건을 추출한다.',
+ t1:'승인번호: 24자리 문자\n작성일자: 2026-11-30 형식\n공급자: 상호\n공급가액: 원\n세액: 원',t2:'전표번호: 문자\n승인번호: 24자리 문자, 빈칸 있음\n거래처: 상호\n공급가액: 원',rows:'312',total:'84,120,000',base:'',out:'new',calc:'f'},
+{name:'미수금 연체',goal:'거래처 마스터에서 담당자를 찾아 붙이고, 기준일까지 연체 일수를 계산해 30일 구간으로 분류한 뒤 잔액이 큰 순으로 정렬한다.',
+ t1:'거래처코드: C001 형식\n거래처명: 상호\n청구번호: 문자\n만기일: 2026-10-31 형식\n잔액: 원',t2:'거래처코드: C001 형식\n담당자: 이름\n연락처: 문자',rows:'186',total:'52,730,000',base:'2026-12-23',out:'side',calc:'f'}
+];
+
+/* 처리 종류: 목표 문장에서 찾는 낱말 */
+var OPS=[
+{id:'merge',name:'여러 표 합치기',re:/취합|합쳐|합치|합친|병합|통합|하나로/g},
+{id:'clean',name:'중복·빈칸 정리',re:/중복|공백|빈칸|빈 칸|정제|표준화|표기 통일|오타/g},
+{id:'lookup',name:'다른 표에서 찾아 붙이기',re:/찾아\s?(?:붙|넣|채|와|오)|조회|매칭|가져오|가져와|끌어오|[VX]?LOOKUP/gi},
+{id:'date',name:'기간·연체 일수 계산',re:/연체|경과|일수|며칠/g},
+{id:'conv',name:'금액 바꾸기 (배율·환산)',re:/(?:\d+(?:\.\d+)?|두|세|네)\s?배(?!\s?(?:이상|이하|초과|미만|넘|가\s?넘)|송|치|포|정|열|수)|절반으로|\d+(?:\.\d+)?\s?[%％]\s?(?:를|을|씩|만큼)?\s?(?:인상|인하|할인(?!액|율)|가산|증액|감액|올[리려린]|내[리려린]|더[하한해]|빼|뺀)|환산|곱[하한해]|\d\s?(?:으로|로)\s?나[누눈눠]|절사|반올림|올림|버림/g},
+{id:'filter',name:'조건에 맞는 행 추출',re:/추출|필터|골라|뽑아|뽑는|뽑고|걸러/g},
+{id:'split',name:'기준별 시트 나누기',re:/[가-힣A-Za-z]{1,10}별(?:로)?\s?(?:(?!합계|집계|평균|합산|소계|건수|총액)[^,.]){0,20}?(?:시트|파일|탭)(?:로|에|을|를)?[^,.]{0,8}?(?:나[누눠눈]|분리|저장|쪼[개갠]|만[들든]|옮[기긴겨])/g},
+{id:'classify',name:'구간·유형 분류',re:/분류|구간|등급|유형화/g},
+{id:'agg',name:'기준별 집계',re:/집계|합계|합산|소계|총액|평균|피벗|건수|최댓값|최대값|최고액|최솟값|최소값|최저액|중앙값/g},
+{id:'compare',name:'비교·대사',re:/비교|대사|대조|차이|증감|불일치|대비/g},
+{id:'sort',name:'정렬·순위',re:/정렬|순위|상위|하위|큰 순|작은 순/g},
+{id:'chart',name:'차트',re:/차트|그래프/g}
+];
+var NEG=/^[가-힣]{0,2}\s?(?:없이|빼고|말고|필요\s?없|하지\s?않|안\s?해|아니라|아닌|대신|(?:만들|그리|그려|넣|추가하|표시하|붙이|하)지\s?(?:말|않|마|안)|(?:제외|생략|금지))/;
+var NOTGROUP=/^(개|특|식|구|차|선|판|송|작|이|단계)$/;
+
+function groups(g){
+  var out=[],re=/([가-힣A-Za-z]{1,10})별(?=로|의|\s|[,·.\/]|$|\s?합|\s?집)/g,m;
+  while((m=re.exec(g)))if(!NOTGROUP.test(m[1])&&out.every(function(x){return x.t!==m[1]}))out.push({t:m[1],at:m.index});
+  return out;
+}
+function detect(goal){
+  var hit={};
+  OPS.forEach(function(o){
+    o.re.lastIndex=0;var m;
+    while((m=o.re.exec(goal))){
+      if(o.id!=='clean'&&NEG.test(goal.slice(m.index+m[0].length)))continue;
+      hit[o.id]={at:m.index,w:m[0]};break;
+    }
+  });
+  var g=groups(goal);
+  if(g.length&&(!hit.agg||g[0].at<hit.agg.at)&&!(hit.agg===undefined&&hit.split&&g.length===1))hit.agg={at:g[0].at,w:g[0].t+'별'};
+  return hit;
+}
+function letter(i){var s='';i++;while(i>0){var r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=(i-1-r)/26}return s}
+var MAXCOL=500;
+function parseCols(txt){
+  /* 엑셀은 줄바꿈이 든 머리글을 따옴표로 감싸 복사한다 */
+  if(/\t/.test(txt))txt=txt.replace(/(^|[\t\n])"((?:[^"]|"")*)"(?=\t|\r?\n|$)/g,function(m,p,q){return p+q.replace(/""/g,'"').replace(/\s*\r?\n\s*/g,' ')});
+  var L=txt.split(/\r?\n/).filter(function(s){return s.trim()}),f=L[0]||'',c=f.split('\t'),items,wide=true;
+  if(/\t/.test(f)&&(L.length===1||c.length>2||!c[0].trim()))items=c;
+  else if(L.length===1&&!/[:：]/.test(f)&&/[,|]/.test(f))items=f.split(/[,|]/);
+  else{items=L;wide=false}
+  items=items.map(function(s){
+    s=s.trim();var m=/^([^:：\t|]+)[:：\t|]\s*(.*)$/.exec(s);
+    return m?{n:m[1].trim(),d:m[2].trim()}:{n:s.replace(/^[:：|\s]+/,''),d:''};
+  });
+  /* 한 행을 붙인 경우 빈 칸도 열 하나다. 끝에 남은 빈 칸만 뺀다 */
+  if(wide){while(items.length&&!items[items.length-1].n)items.pop()}else items=items.filter(function(c){return c.n});
+  var out=items.slice(0,MAXCOL).map(function(c,i){c.l=letter(i);return c});out.cut=items.length>MAXCOL;return out;
+}
+var R={num:/금액|잔액|가액|합계|매출|매입액|단가|수량|세액|비용|원가|amount|qty/i,date:/일자|날짜|일시|만기|기일|date|연월|년월/i,key:/번호|코드|사번|ID$|^No\.?$/i};
+function isDate(c){return R.date.test(c.n)||(/일$/.test(c.n)&&!/(?:요|휴|평|파|메|과|단|매|통|동)일$/.test(c.n))||/\d{4}[-.\/]\d{1,2}[-.\/]\d{1,2}/.test(c.d)}
+function autoSum(goal,cols){
+  var m=mentions(goal,cols).filter(function(h){return R.num.test(h.c.n)})[0];
+  return m?m.c:pick(cols,/금액|가액|잔액|매출|매입액|액$/)||pick(cols,R.num);
+}
+/* 목표에 이름 그대로 나온 열. 겹치면 긴 이름이 먼저다 */
+function mentions(goal,cols){
+  var by=cols.filter(function(c){return c.n.length>1}).sort(function(a,b){return b.n.length-a.n.length}),out=[],i=0;
+  while(i<goal.length){
+    var c=by.filter(function(c){return goal.substr(i,c.n.length)===c.n})[0];
+    if(c){out.push({c:c,at:i,end:i+c.n.length});i+=c.n.length}else i++;
+  }
+  return out;
+}
+/* ‘주문번호로 대사’, ‘주문번호가 같으면’처럼 목표가 직접 지정한 구분 열 */
+function keyChains(goal,cols){
+  var h=mentions(goal,cols).filter(function(x){return!R.num.test(x.c.n)}),out=[],run=[];
+  h.forEach(function(x,i){
+    run.push(x.c);
+    var t=goal.slice(x.end),nx=h[i+1];
+    if(nx&&/^\s?(?:와|과|·|,|및|하고)?\s?$/.test(goal.slice(x.end,nx.at)))return;
+    if(/^(?:(?:으)?로(?!\s?(?:정렬|분류|집계|묶|나누|나눠|계산|바꾸|변환))|(?:을|를)?\s?기준|(?:이|가)\s?(?:같|동일|중복|일치)|(?:을|를)\s?(?:키|연결)|\s?중복)/.test(t)&&!/^\S*\s?기준\S*\s?정렬/.test(t)){
+      var near=t.split(/고\s|,|뒤|다음/)[0].slice(0,24);
+      out.push({cols:run.slice(),dup:/^(?:이|가)\s?(?:같|동일|중복)|중복/.test(near)});
+    }
+    run=[];
+  });
+  return out;
+}
+function dateCols(goal,cols,over){
+  var D=cols.filter(isDate),h=mentions(goal,D),end=null,start=null,sure=true;
+  h.forEach(function(x){
+    var t=goal.slice(x.end);
+    if(/^\s?까지/.test(t))end=x.c;
+    else if(x.c.n!=='기준일'&&(!start||/^\s?(?:부터|로부터|에서|이후)/.test(t)))start=x.c;
+  });
+  var rest=D.filter(function(c){return c!==end&&c.n!=='기준일'});
+  if(!start&&over)start=pick(rest,/만기|납기|기한|기일/);
+  if(!start){start=rest[0]||null;sure=rest.length<2}
+  return{start:start,end:end,sure:sure};
+}
+function groupDate(goal,cols){
+  var D=cols.filter(isDate),h=mentions(goal,D).filter(function(x){return/^(?:을|를)?\s?(?:기준|의?\s?(?:월|연|연도|연월|분기|주|일)별)/.test(goal.slice(x.end))})[0];
+  return h?h.c:D.filter(function(c){return!/만기|납기|기한|기일|기준일/.test(c.n)})[0]||D[0]||null;
+}
+/* 소수를 정수로 바꿔 계산한다(0.1+0.2 오차 방지) */
+var D10={p:function(s){s=String(s).replace(/,/g,'');var i=s.indexOf('.'),k=i<0?0:s.length-i-1;return{v:BigInt(s.replace('.','')),k:k}},
+  s:function(o){var n=o.v<0n,t=String(n?-o.v:o.v).padStart(o.k+1,'0'),a=t.slice(0,t.length-o.k),b=t.slice(t.length-o.k).replace(/0+$/,'');if(!o.k)b='';return(n?'-':'')+a+(b?'.'+b:'')},
+  mul:function(a,b){a=D10.p(a);b=D10.p(b);return D10.s({v:a.v*b.v,k:a.k+b.k})},
+  add:function(a,b,m){a=D10.p(a);b=D10.p(b);var k=Math.max(a.k,b.k),x=a.v*10n**BigInt(k-a.k),y=b.v*10n**BigInt(k-b.k);return D10.s({v:m?x-y:x+y,k:k})}};
+var ROUND=/절사|반올림|올림|버림|환산/;
+/* 목표에 적힌 배율. 하나로 정해지지 않으면 빈 값 */
+function factor(goal){
+  var re=/(\d+(?:\.\d+)?|두|세|네)\s?배(?!\s?(?:이상|이하|초과|미만|넘|가\s?넘)|송|치|포|정|열|수)|(\d+(?:\.\d+)?)\s?[%％]\s?(?:를|을|씩|만큼)?\s?(인상|가산|증액|올[리려린]|더[하한해]|인하|할인(?!액|율)|감액|내[리려린]|빼|뺀)|(절반으로)/g,m,out=[];
+  while((m=re.exec(goal))){
+    if(NEG.test(goal.slice(m.index+m[0].length)))continue;
+    var f=m[4]?'0.5':m[1]?({'두':'2','세':'3','네':'4'}[m[1]]||m[1]):D10.mul(D10.add('100',m[2],/인하|할인|감액|내|빼|뺀/.test(m[3])),'0.01');
+    out.push({f:f,at:m.index});
+  }
+  return out.length===1&&!/곱|나[누눈눠]/.test(goal)&&+out[0].f>=0?out[0]:null;
+}
+var FN=[['sum','합계',/합계|합산|소계|총액/g],['avg','평균',/평균/g],['cnt','건수',/건수/g],['max','최댓값',/최댓값|최대값|최고액/g],['min','최솟값',/최솟값|최소값|최저액/g],['med','중앙값',/중앙값/g]];
+function aggFns(goal){
+  var out=[],w=/가중\s?평균/.exec(goal),g=goal.replace(/가중\s?평균/g,'____');
+  if(w)out.push({id:'wav',n:'가중평균',at:w.index});
+  FN.forEach(function(f){f[2].lastIndex=0;var m;while((m=f[2].exec(g)))if(!NEG.test(g.slice(m.index+m[0].length))){out.push({id:f[0],n:f[1],at:m.index});break}});
+  out.sort(function(a,b){return a.at-b.at});
+  return out.length?out:[{id:'sum',n:'합계',at:0}];
+}
+function dupRule(goal){
+  if(/(?:마지막|끝)\s?(?:행|건|줄)만?\s?(?:을|를)?\s?남/.test(goal))return'last';
+  if(/(?:최신|최근)\s?(?:행|건|줄|것)?만?\s?(?:을|를)?\s?남/.test(goal))return'late';
+  if(/(?:첫|첫\s?번째|처음|맨\s?위|하나|한)\s?(?:행|건|줄|번째|것)?\s?(?:행|건)?만\s?남/.test(goal)||/중복/.test(goal)&&/(?:관계|상관)\s?없이/.test(goal))return'first';
+  return'all';
+}
+function dayGap(a,b){
+  var P=function(s){var m=/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/.exec(s||'');if(!m)return null;var t=Date.UTC(+m[1],+m[2]-1,+m[3]),d=new Date(t);return d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3]?{t:t,s:m[0]}:null};
+  a=P(a);b=P(b);return a&&b?{n:Math.round((b.t-a.t)/864e5),a:a.s,b:b.s}:null;
+}
+function pick(cols,re){for(var i=0;i<cols.length;i++)if(re.test(cols[i].n))return cols[i];return null}
+var ref=function(c,what){return c?c.n+'('+c.l+'열)':what+'에 해당하는 열'};
+function comma(s){var p=s.replace(/,/g,'').split('.'),neg=p[0][0]==='-',a=p[0].replace('-','').replace(/^0+(?=\d)/,'');a=a.replace(/\B(?=(\d{3})+$)/g,',');if(/^0*$/.test(a.replace(/,/g,''))&&!/[1-9]/.test(p[1]||''))neg=false;return(neg?'-':'')+a+(p[1]?'.'+p[1]:'')}
+
+var st={order:null,force:{},act:null,copied:{},sample:0,undo:null};
+var steps=[];
+
+function read(){
+  var x={goal:$('goal').value.replace(/\s+/g,' ').trim(),c1:parseCols($('t1').value),c2:parseCols($('t2').value),out:$('out').value,calc:$('calc').value,solo:$('solo').checked,base:$('base').value,err:[]};
+  var r=$('rows').value.trim(),t=$('total').value.trim().replace(/−/g,'-');
+  x.rows='';x.total='';
+  if(r){var n=/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(r)?+r.replace(/,/g,''):-1;
+    if(n<0)x.err.push('원본 행 수는 0 이상의 정수로, 쉼표는 세 자리마다 넣습니다.');
+    else{x.rows=comma(r);if(n>1048575)x.note='엑셀 시트 하나에는 머리글을 빼고 1,048,575행까지 들어갑니다. 여러 시트를 더한 행 수가 맞는지, 결과가 한 시트에 들어가는지 확인하세요.'}}
+  if(t){if(/^-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(t))x.total=comma(t);else x.err.push('원본 합계는 숫자만 넣고, 쉼표는 세 자리마다 넣습니다.');}
+  $('rows').setAttribute('aria-invalid',String(!!r&&!x.rows));$('total').setAttribute('aria-invalid',String(!!t&&!x.total));
+  if($('base').validity&&$('base').validity.badInput)x.err.push('기준일이 올바른 날짜가 아닙니다.');
+  if(x.err.length)x.err.push('잘못된 값은 프롬프트에서 뺐습니다.');
+  return x;
+}
+function fillSel(id,cols,auto,label){
+  var s=$(id),old=s.value,h='<option value="">'+esc(auto?'자동: '+(label||auto.n):'자동: 못 찾음')+'</option>';
+  cols.forEach(function(c,i){if(c.n)h+='<option value="'+i+'|'+esc(c.n)+'">'+esc(c.l+' '+c.n)+'</option>'});
+  s.innerHTML=h;
+  var keep='';if(old){var at=cols[parseInt(old,10)];if(at&&parseInt(old,10)+'|'+at.n===old)keep=old;var nm=old.slice(old.indexOf('|')+1);cols.forEach(function(c,i){if(!keep&&c.n===nm)keep=i+'|'+c.n})}
+  s.value=keep;return keep?cols[parseInt(keep,10)]:auto;
+}
+
+function build(x){
+  var hit=detect(x.goal),on=OPS.filter(function(o){return st.force[o.id]!==undefined?st.force[o.id]:!!hit[o.id]});
+  on.sort(function(a,b){var p=hit[a.id]?hit[a.id].at:1e6+OPS.indexOf(a),q=hit[b.id]?hit[b.id].at:1e6+OPS.indexOf(b);return p-q});
+  var has=function(i){return on.some(function(o){return o.id===i})};
+  var sum=ref(x.sum,'금액'),key=ref(x.key,'고유 번호'),many=function(a,w){return a&&a.length?a.map(function(c){return ref(c)}).join(' + '):ref(null,w)};
+  var in2=function(c){return x.c2.filter(function(d){return d.n===c.n})[0]};
+  /* 연결 열: 직접 고른 열 → 목표에 적힌 열 → 두 표에 함께 있는 번호 열 */
+  var both=x.c1.filter(function(c){return R.key.test(c.n)&&in2(c)}),lead=x.chains.filter(function(h){return!h.dup}).concat(x.chains).filter(function(h){return h.cols.every(in2)})[0];
+  var j=x.keyPicked&&in2(x.key)?[x.key]:lead?lead.cols:both.length?[pick(both,/번호/)||both[0]]:x.key?[x.key]:null;
+  var k2=j&&j.every(in2)?j.map(in2):pick(x.c2,R.key)?[pick(x.c2,R.key)]:null;
+  var join='연결 열: 첫 번째 표 '+many(j,'고유 번호')+(k2?', 두 번째 표 '+many(k2):', 두 번째 표는 열 이름을 저에게 먼저 묻기')+(j&&j.length>1?'. 모두 같을 때만 같은 건':'');
+  var joinEv='첫 번째 표 '+many(j,'고유 번호')+(k2?', 두 번째 표 '+many(k2):'');
+  /* 중복 판정 */
+  var dupBy=$('dup').value||dupRule(x.goal),dc=x.chains.filter(function(h){return h.dup})[0]||x.chains[0];
+  var ck=x.keyPicked?[x.key]:dc?dc.cols:x.key?[x.key]:null,ckey=many(ck,'고유 번호'),ckn=ck?ck.map(function(c){return c.n}).join('·'):'번호';
+  var keepT={first:'원본 순서에서 첫 행만 남기고 나머지는 지우기',last:'원본 순서에서 마지막 행만 남기고 나머지는 지우기',late:(function(d){return ref(d,'날짜')+' 값이 가장 늦은 행만 남기고, 날짜까지 같으면 지우기 전에 알려 주기'})(groupDate(x.goal,x.c1))}[dupBy];
+  /* 일수 */
+  var over=/연체/.test(x.goal)||!/경과|일수|며칠/.test(x.goal),dcol=x.dcol,dend=x.dates.end&&x.dates.end!==dcol&&!(x.base&&x.dates.end.n==='기준일')?x.dates.end:null,ds=ref(dcol,'날짜');
+  var gap=dcol&&!dend&&x.base?dayGap(dcol.d,x.base):null;
+  var dayRules=[dend?'끝 날짜: '+ref(dend):x.base?'기준일: '+x.base:'기준일을 저에게 먼저 묻고 시작하기','일수 = '+(dend?ref(dend):'기준일')+' − '+ds+'. '+(over?'0 이하면 ‘기한 내’로 표시하기':'음수면 날짜가 뒤바뀐 행으로 따로 적기')];
+  if(gap)dayRules.push('보기: '+dcol.n+' '+gap.a+', 기준일 '+gap.b+'이면 '+(gap.n>0?gap.n.toLocaleString('en-US')+'일':over?'기한 내':gap.n+'일'));
+  dayRules.push('날짜로 읽히지 않는 값은 계산하지 말고 따로 적기');
+  /* 금액 바꾸기 */
+  var fx=has('conv')?factor(x.goal):null,round=ROUND.test(x.goal),cm=mentions(x.goal,x.c1).filter(function(h){return R.num.test(h.c.n)&&(!fx||h.at<fx.at)}).pop(),cc=cm?cm.c:x.sum,cs=ref(cc,'금액');
+  var whole=fx&&!round&&cc===x.sum&&!/만\s|이상|이하|초과|미만|경우|이면|인\s?(?:행|건|거래처)/.test(x.goal);
+  var pos=function(i){return on.map(function(o){return o.id}).indexOf(i)};
+  var amt=function(i){return has('conv')&&cc===x.sum&&pos('conv')<pos(i)?'바꾼 '+(x.sum?x.sum.n:'금액')+' 열':sum};
+  /* 집계 방법 */
+  var fns=aggFns(x.goal),fid=fns.map(function(f){return f.id}),fnn=fns.map(function(f){return f.n}).join('·'),only=function(i){return fid.length===1&&fid[0]===i},side=has('agg')&&fid.indexOf('sum')<0&&!only('cnt');
+  var gdt=ref(groupDate(x.goal,x.c1),'날짜'),aggRules=[];
+  if(fid.indexOf('avg')>=0)aggRules.push('평균 = 기준별 합계 ÷ 숫자가 들어 있는 행 수. 그런 행이 없으면 ‘계산 불가’로 표시하기','전체 평균은 전체 합계 ÷ 숫자가 든 전체 행 수로 구하고, 기준별 평균을 다시 평균 내지 않기');
+  if(fid.indexOf('wav')>=0)aggRules.push('가중치로 쓸 열을 저에게 먼저 묻고, 가중평균 = (값 × 가중치)의 합 ÷ 가중치의 합으로 계산하기');
+  if(fid.indexOf('cnt')>=0)aggRules.push('건수는 행 수로 세고, 같은 번호를 한 건으로 셀지 먼저 묻기');
+  if(side)aggRules.push('검증에 쓰도록 기준별 ‘합계’와 ‘숫자가 든 행 수’ 열을 함께 두기');
+  var gs=groups(x.goal).map(function(g){
+    if(/^(월|연월|일|일자|연도|년|분기|주)$/.test(g.t))return{t:g.t,s:gdt+'에서 뽑은 '+g.t};
+    var c=x.c1.filter(function(c){return c.n===g.t})[0]||x.c1.filter(function(c){return c.n.indexOf(g.t)>=0})[0];return{t:g.t,s:ref(c,g.t)}});
+  /* 비교 상대: 기간 낱말이 있으면 그 값, 없고 두 번째 표도 없으면 목표에 나온 두 금액 열끼리 */
+  var numH=[];mentions(x.goal,x.c1).forEach(function(h){if(R.num.test(h.c.n)&&numH.indexOf(h.c)<0)numH.push(h.c)});
+  var two=!x.c2.length&&numH.length===2?numH:null;
+  var period=(/전월|전년|전기|전분기|지난달|지난해|작년|예산|목표치|계획/.exec(x.goal)||[])[0]||(two?two[1].n:undefined);
+  var prev=period?x.c1.filter(function(c){return R.num.test(c.n)&&c.n.indexOf(period)>=0})[0]:null;
+  var cur=prev?numH.filter(function(c){return c!==prev&&!/합계/.test(c.n)})[0]||x.c1.filter(function(c){return c!==prev&&R.num.test(c.n)})[0]:null;
+  var cmp=prev&&cur?[ref(cur),ref(prev)]:['이번 값',period+' 값'];
+  function gsName(){return gs.length?gs.map(function(g){return g.t}).join('·')+'별 ':'기준별 '}
+  var gname=gs.length?gs.map(function(g){return g.t}).join('·')+'별 '+(only('sum')?'집계':fnn):only('sum')?'기준별 집계':'기준별 '+fnn;
+  var T={
+  merge:['여러 표를 한 표로 합치기','모든 시트의 행을 열 이름 기준으로 맞춰 한 표로 이어 붙여 주세요.',['맨 오른쪽에 ‘출처 시트’ 열을 추가하기','일부 시트에만 있는 열은 버리지 말고 따로 적기','시트마다 있는 머리글·소계 행은 데이터에서 빼기'],'시트별 행 수와 합친 표의 행 수'],
+  clean:['중복·빈칸 정리','중복 행과 표기 차이를 찾아 정리해 주세요.',dupBy!=='all'?['중복 판정: '+ckey+' 값이 같은 행. 다른 열의 값은 보지 않기',keepT,ckn+' 값이 빈 행은 중복으로 보지 않고 남기기','빈칸을 0이나 임의 값으로 채우지 않기']:['중복 판정: '+ckey+' 값이 같은 행',(has('merge')?'‘출처 시트’를 뺀 모든':'모든')+' 열이 같은 행만 한 줄로 줄이고, 번호만 같고 내용이 다른 행은 남기기','빈칸을 0이나 임의 값으로 채우지 않기'],'지운 행 목록, 지운 행 수, '+(dupBy!=='all'?'지운 행의 '+sum+' 합계':'남긴 의심 행')],
+  lookup:['두 번째 표에서 값 찾아 붙이기','두 번째 표에서 필요한 값을 찾아 첫 번째 표에 붙여 주세요.',[join,'못 찾은 행은 0이나 빈칸 대신 ‘미매칭’으로 표시하기','두 번째 표에 같은 값이 여러 번 나오면 붙이기 전에 알려 주기'],'찾은 행 수, 미매칭 행 수와 그 목록'],
+  date:['기간·연체 일수 계산',ds+'을 기준으로 행마다 일수를 계산해 주세요.',dayRules,'가장 긴 일수, '+(over?'기한 내 행 수':'음수인 행 수')+', 읽지 못한 날짜 수'],
+  conv:['금액 바꾸기',cs+'에 계산식을 적용해 새 열에 적어 주세요.',[fx?'계산식: 바꾼 값 = '+cs+' × '+fx.f:'계산식을 한 줄로 적고 시작하기','원본 값은 덮어쓰지 않기',round?'끝수 처리는 목표에 적힌 방법으로 행마다 하기':'반올림하지 말고 소수점 아래까지 남기기','빈칸과 숫자가 아닌 값은 바꾸지 말고 따로 적기'],'바꾸기 전 합계, 바꾼 뒤 합계, 바꾼 행 수'],
+  filter:['조건에 맞는 행 추출','작업 목표의 조건에 맞는 행만 따로 뽑아 주세요.',['추출 조건을 한 문장으로 다시 적고 시작하기','원본 행은 지우지 않기','행마다 뽑힌 이유를 적은 열을 추가하기'],'뽑힌 행 수와 남은 행 수, 각각의 '+amt('filter')+' 합계'],
+  split:[gsName()+'시트 나누기','행을 더하거나 합치지 말고, 기준 값에 따라 행 전체를 서로 다른 시트로 나눠 주세요.',['나누는 기준: '+(gs.length?gs.map(function(g){return g.s}).join(', '):'작업 목표에서 읽은 기준을 먼저 적기'),'기준 값이 같은 행은 여러 개여도 모두 그대로 두기','기준 값이 빈 행은 ‘기준 없음’ 시트에 모으기','시트 이름으로 쓸 수 없는 글자나 겹치는 이름이 있으면 먼저 알려 주기'],'시트 이름, 시트별 행 수와 '+amt('split')+' 합계'],
+  classify:['구간·유형 분류','작업 목표의 기준대로 행마다 구분 값을 하나씩 붙여 주세요.',['구간의 시작과 끝 값을 표로 먼저 보여 주기','경계값이 어느 구간에 들어가는지 적기','어디에도 맞지 않으면 ‘미분류’로 두기'],'구분별 행 수와 미분류 행 수'],
+  agg:[gname,only('sum')?amt('agg')+'을 기준별로 더해 집계표를 만들어 주세요.':only('cnt')?'기준별로 행 수를 세어 집계표를 만들어 주세요.':amt('agg')+'의 '+fnn+'을 기준별로 계산해 집계표를 만들어 주세요.',['묶는 기준: '+(gs.length?gs.map(function(g){return g.s}).join(', '):'작업 목표에서 읽은 기준을 먼저 적기'),'기준 값이 빈 행은 ‘기준 없음’으로 묶어 '+(only('cnt')?'건수':'합계')+'에 포함하기','맨 아래에 전체 '+(only('sum')?'합계':fnn)+' 행을 두기'].concat(aggRules),'기준 값의 개수와 전체 '+fnn],
+  compare:period?[period+' 대비 차이 계산','같은 기준끼리 '+period+' 값과 나란히 놓고 차이를 계산해 주세요.',['차이 = '+cmp[0]+' − '+cmp[1],'증감률(%) = ('+cmp[0]+' − '+cmp[1]+') ÷ '+cmp[1]+' × 100','증감률은 '+cmp[1]+'이 0이거나 음수이거나 비어 있으면 ‘계산 불가’로 표시하고 차이만 적기','한쪽에만 있는 항목도 행으로 남기기'],'차이가 가장 큰 항목 3개와 전체 차이']
+   :['두 표 대사','두 표를 같은 건끼리 맞추고 결과를 네 가지로 나눠 주세요.',[join,'구분: 일치 / 금액 다름 / 첫 번째 표에만 / 두 번째 표에만','금액 차이 = 첫 번째 표 − 두 번째 표. 반올림으로 맞추지 않기'],'구분별 건수와 금액 차이 합계'],
+  sort:['정렬·순위','작업 목표의 순서대로 행 전체를 정렬해 주세요.',['정렬 기준: '+amt('sort')+(/작은 순|하위|오름차순/.test(x.goal)?', 작은 값부터':', 큰 값부터')+' (목표에 다른 기준이 있으면 그 기준)','한 열만 옮기지 말고 행 전체를 함께 옮기기','합계 행은 정렬에서 빼기'],'정렬 후 첫 3행과 마지막 행'],
+  chart:['차트 만들기','앞에서 만든 결과표로 차트 하나를 그려 주세요.',['차트에 쓴 셀 범위를 적기','세로축은 0에서 시작하고 단위를 표시하기','합계 행은 차트에 넣지 않기'],'차트에 쓴 범위와 차트 종류']
+  };
+  var a=[];
+  var add=function(id,ph,t,d,rules,rep,chk){a.push({id:id,ph:ph,t:t,d:d,rules:rules,rep:rep,chk:chk})};
+  add('in1','입력','표 구조 확인','아직 계산하지 말고, 표를 어떻게 읽었는지만 알려 주세요.',['열마다 이름, 자료형, 값 예시 2개를 적기','제가 적은 열과 실제 열이 다르면 고치지 말고 먼저 알려 주기','목표에서 뜻이 갈리는 말이 있으면 질문하기'],'행 수(머리글 제외), 열 목록, 질문');
+  add('in2','입력','원본 값 점검','계산을 망칠 만한 값을 찾아 주세요. 값은 바꾸지 않습니다.',[sum+': 숫자가 아닌 값, 빈칸, 음수',key+': 빈칸과 중복','문자로 저장된 숫자·날짜와 원본 안의 소계 행'],'문제 종류별 건수와 셀 위치, 원본 '+sum+' 합계');
+  if(!on.length)add('gen','처리','목표 작업 실행','작업 목표를 실행해 주세요. 한 번에 한 가지 계산만 합니다.',['계산 순서를 번호로 적고 시작하기','목표에 없는 계산은 넣지 않기','원본 시트는 고치지 않기'],'계산 순서와 결과의 첫 5행');
+  on.forEach(function(o){var q=T[o.id];add(o.id,'처리',q[0],q[1],q[2],q[3])});
+  add('out','처리',{new:'결과를 새 시트에 정리',side:'결과를 원본 오른쪽 열에 추가',report:'보고용 요약표 작성'}[x.out],
+   {new:has('split')?'나눈 시트는 그대로 두고, 시트 이름·행 수·합계 목록을 ‘결과’라는 새 시트에 정리해 주세요.':'지금까지의 결과를 ‘결과’라는 새 시트에 정리해 주세요.',side:'지금까지의 결과를 원본 표의 마지막 열 오른쪽에 추가해 주세요.',report:'지금까지의 결과를 A4 한 쪽에 들어가는 요약표로 정리해 주세요.'}[x.out],
+   [x.calc==='f'?'계산 셀은 수식으로 남기고, 쓴 수식을 열마다 하나씩 보여 주기':'계산 셀은 값으로 넣고, 계산식은 설명으로 따로 적기',x.out==='side'?'기존 열의 값과 순서는 그대로 두기':'원본 시트는 고치지 않기','금액은 천 단위 쉼표, 날짜는 2026-01-31 형식'],'결과가 들어간 셀 범위');
+  var cut=[];if(has('clean'))cut.push('지운 중복 행');if(has('filter'))cut.push('뽑히지 않은 행');
+  var tot=x.total?' '+x.total:'',L='원본 '+sum+' 합계'+tot,res=side?'집계표 ‘합계’ 열을 모두 더한 값':'결과 합계',cutT=cut.join(' + ')+' 합계',exp='',q;
+  var c1=[{q:'원본 행 수'+(x.rows?' '+x.rows+'행':'')+'에서 줄거나 늘어난 행을 단계별로 설명했다',ev:key,o:x.rows}];
+  if(has('agg')&&only('cnt'))c1.push({q:'집계표 건수를 모두 더한 값 = 원본 행 수'+(x.rows?' '+x.rows+'행':'')+(cut.length?' − '+cut.join(' − ')+' 수':''),ev:'집계표 건수 열',o:x.rows,e:cut.length?'':x.rows});
+  else{
+    if(whole){
+      if(x.total&&!cut.length&&!has('merge')){exp=comma(D10.mul(x.total,fx.f));q=L+' × '+fx.f+' = '+res+' '+exp+'. 원본 합계 − 결과 합계 = '+comma(D10.add(x.total,exp,true))}
+      else q=(cut.length?'('+L+' − '+cutT.replace(/ \+ /g,' − ')+')':L)+' × '+fx.f+' = '+res;
+    }else if(has('conv')||!on.length)q=L+' − '+res+' = '+(cut.length?cutT+' + ':'')+'행마다 (원본 값 − 바꾼 값)을 더한 값'+(on.length?'':'. 금액을 바꾸지 않았으면 0');
+    else{q=L+' − '+res+' = '+(cut.length?cutT:'0');if(!cut.length)exp=x.total}
+    c1.push({q:q,ev:sum+(side?', 집계표 합계 열':''),o:x.total,e:exp});
+  }
+  if(has('clean')&&dupBy!=='all')c1.push({q:'정리한 표에 같은 '+ckn+' 값이 두 번 나오지 않는다 (빈칸 제외)',ev:ckey});
+  if(has('filter'))c1.push({q:'뽑힌 행 수 + 남은 행 수 = 추출 전 행 수',ev:'추출 결과와 남은 행'});
+  if(has('split'))c1.push({q:'나눈 시트의 행 수를 모두 더한 값 = 나누기 직전 행 수',ev:'나눈 시트 전체'});
+  if(has('merge'))c1.push({q:'시트별 행 수를 더한 값 = 합친 직후 행 수',ev:'‘출처 시트’ 열'});
+  add('v1','검증','행 수와 합계 맞추기','원본과 결과를 처음부터 다시 세어 비교해 주세요. 앞에서 말한 숫자를 옮겨 쓰지 않습니다.',null,'항목마다 원본 값, 결과 값, 차이. 하나라도 어긋나면 고치지 말고 원인부터',c1);
+  var few=x.rows&&+x.rows.replace(/,/g,'')<5;
+  var c2=[{q:(few?'결과의 모든 행에':'결과에서 5행을 골라')+' 원본 셀 위치와 계산 과정을 적었다',ev:'결과의 계산 열과 원본 '+(x.sum?sum:key)}];
+  var ge=gs.length?gs.map(function(g){return g.s}).join(', ')+', '+(only('cnt')?'행 수':sum):only('cnt')?'집계 기준 열':sum;
+  var V={lookup:['미매칭 행을 직접 검색해도 두 번째 표에 없다',joinEv],date:['가장 긴 일수 1건을 달력 날짜로 다시 계산했다',ds+(dend?', '+ref(dend):x.base?', 기준일 '+x.base:', 기준일')],conv:['바꾼 행 하나를 골라 원본 값에 계산식을 다시 적용했다',cs+', 바꾼 값 열'],split:['시트마다 기준 값이 한 가지뿐이다',(gs.length?gs.map(function(g){return g.s}).join(', '):'기준 열')+', 나눈 시트'],classify:['경계값에 걸린 행의 구분이 기준표와 맞다','구분 값 열'],
+    agg:[only('sum')?'집계표에서 가장 큰 칸 하나를 원본 행으로 다시 더했다':only('avg')?'평균 칸 하나를 골라 원본 행의 합계를 행 수로 나눠 다시 계산했다':'집계표에서 기준 하나를 골라 원본 행만으로 다시 계산했다 ('+fnn+')',ge],
+    compare:period?[cmp[1]+'이 0·음수·빈칸인 항목의 증감률이 ‘계산 불가’로 남아 있다',prev&&cur?cmp.join(', '):period+' 값 열']:['네 구분의 건수를 더하면 대사한 전체 건수와 같다',joinEv],sort:['정렬 전후로 '+key+'과 '+amt('sort')+'의 짝이 그대로다',key+', '+amt('sort')],chart:['차트 값과 결과표 값이 같다','차트에 쓴 셀 범위']};
+  on.forEach(function(o){if(V[o.id])c2.push({q:V[o.id][0],ev:V[o.id][1]})});
+  c2.push({q:'#N/A, #REF!, #DIV/0! 오류 셀이 0개다',ev:'결과의 모든 셀'});
+  add('v2','검증','표본 재계산과 오류 셀 확인','결과를 믿기 전에 표본을 직접 다시 계산해 주세요.',null,'항목마다 통과 또는 실패와 근거 셀 위치',c2);
+  x.warn=[];
+  if(has('date')&&!x.dates.sure&&!x.dcolPicked)x.warn.push('날짜 열이 여러 개라 '+ds+'을 골랐습니다. ‘일수를 셀 날짜 열’에서 확인해 주세요.');
+  if((has('lookup')||has('compare')&&!period)&&!lead&&!(x.keyPicked&&in2(x.key))&&both.length>1)x.warn.push('두 표에 함께 있는 번호 열이 '+both.length+'개라 '+many(j)+'로 이었습니다. ‘행을 구분하는 열’에서 확인해 주세요.');
+  $('dcolBox').hidden=!has('date');$('dupBox').hidden=!has('clean');
+  $('dup').options[0].textContent='자동: '+$('dup').options[{all:1,first:2,last:3,late:4}[dupRule(x.goal)]].textContent;
+  return{list:a,hit:hit,on:on};
+}
+function arrange(list){
+  if(!st.order)return list;
+  var by={};list.forEach(function(s){by[s.id]=s});
+  var ids=st.order.filter(function(i){return by[i]});
+  list.forEach(function(s,i){if(ids.indexOf(s.id)<0){var p=i>0?ids.indexOf(list[i-1].id):-1;ids.splice(p+1,0,s.id)}});
+  st.order=ids;
+  return ids.map(function(i){return by[i]});
+}
+function cols(c){return c.map(function(k){return k.l+'열 '+(k.n||'(머리글 비어 있음)')+(k.d?' ('+k.d+')':'')}).join('\n')}
+function prompt(s,i,n,x){
+  var o=['['+(i+1)+'/'+n+'단계 · '+s.ph+'] '+s.t];
+  if(i===0||x.solo){
+    o.push('작업 목표: '+(x.goal||'(아직 적지 않음. 목표를 먼저 물어봐 주세요)'));
+    o.push(x.c1.length?'입력 표\n'+cols(x.c1):'입력 표: 열 이름을 저에게 먼저 물어봐 주세요');
+    if(x.c2.length)o.push('두 번째 표\n'+cols(x.c2));
+    if(i>0)o.push('앞 단계까지의 결과 파일을 함께 붙였습니다.');
+    o.push('');
+  }
+  o.push(s.d);
+  if(s.rules)s.rules.forEach(function(r){o.push('- '+r)});
+  if(s.chk){o.push('아래 항목을 하나씩 확인하고 표시해 주세요.');s.chk.forEach(function(r){o.push('[ ] '+r.q+' / 근거: '+r.ev)})}
+  o.push('답에 적을 것: '+s.rep);
+  if(i<n-1)o.push('여기서 멈추고 제 확인을 기다려 주세요.');
+  return o.join('\n');
+}
+
+function show(id,msg){$(id).textContent=msg||'';$(id).hidden=!msg}
+function render(msg){
+  var x=read();
+  x.chains=keyChains(x.goal,x.c1);
+  var kc=(x.chains.filter(function(h){return h.cols.some(function(c){return R.key.test(c.n)})})[0]||x.chains[0]||{}).cols;
+  x.sum=fillSel('sum',x.c1,autoSum(x.goal,x.c1));x.key=fillSel('key',x.c1,kc?kc[0]:pick(x.c1,R.key),kc&&kc.map(function(c){return c.n}).join(' + '));x.keyPicked=!!$('key').value;
+  x.dates=dateCols(x.goal,x.c1,/연체/.test(x.goal)||!/경과|일수|며칠/.test(x.goal));x.dcol=fillSel('dcol',x.c1,x.dates.start);x.dcolPicked=!!$('dcol').value;
+  var b=build(x),def=b.list.map(function(s){return s.id}).join();
+  steps=arrange(b.list);
+  if(st.order&&st.order.join()===def)st.order=null;
+  var n=steps.length;
+  steps.forEach(function(s,i){s.p=prompt(s,i,n,x)});
+  if(!steps.some(function(s){return s.id===st.act}))st.act=steps[0].id;
+
+  var c=function(p){return steps.filter(function(s){return s.ph===p}).length};
+  $('n').textContent=n;
+  $('mix').innerHTML=['입력','처리','검증'].map(function(p){return'<span class="nw">'+p+' '+c(p)+'</span>'}).join(' · ');
+
+  $('tabs').innerHTML=SAMPLES.map(function(s,i){return'<button type="button" data-s="'+i+'" aria-pressed="'+(st.sample===i)+'">'+s.name+'</button>'}).join('');
+  var act=document.activeElement,foc=act&&act.getAttribute&&act.getAttribute('data-op');
+  $('ops').innerHTML=OPS.map(function(o){
+    var on=b.on.indexOf(o)>=0,f=st.force[o.id],h=b.hit[o.id];
+    var why=f===true&&!h?'직접 켬':f===false&&h?'직접 끔':h?'‘'+h.w+'’에서 찾음':'';
+    return'<li><label><input type="checkbox" data-op="'+o.id+'"'+(on?' checked':'')+'><span>'+o.name+'</span><small>'+esc(why)+'</small></label></li>'}).join('');
+  if(foc){var e=$('ops').querySelector('[data-op="'+foc+'"]');if(e)e.focus()}
+
+  $('view').hidden=!x.c1.length;
+  $('view').innerHTML=x.c1.length?'<ul>'+x.c1.map(function(k){return'<li><i>'+k.l+'</i><b>'+esc(k.n||'빈 머리글')+'</b><span>'+esc(k.d||(k.n?'설명 없음':'위치만 셈'))+'</span></li>'}).join('')+'</ul>':'';
+
+  show('goalW',x.goal?(b.on.length?'':'처리 낱말을 찾지 못해 ‘목표 작업 실행’ 한 단계로 묶었습니다. 아래 처리 종류에서 직접 켤 수 있습니다.'):'목표가 비어 있습니다. 기본 단계만 만들었습니다.');
+  var seen=Object.create(null),dup=[],gone=function(c){return c.filter(function(k){return!k.n}).map(function(k){return k.l+'열'}).join(', ')},t1=[];x.c1.forEach(function(k){if(!k.n)return;if(seen[k.n]&&dup.indexOf(k.n)<0)dup.push(k.n);seen[k.n]=1});
+  if(!x.c1.length)t1.push('열이 비어 있습니다. 1행 프롬프트에 열 이름을 먼저 묻는 문장을 넣었습니다.');
+  if(gone(x.c1))t1.push('머리글이 빈 열: '+gone(x.c1)+'. 뒤 열의 위치는 엑셀과 같게 셌습니다.');
+  if(dup.length)t1.push('이름이 같은 열: '+dup.join(', ')+'. AI가 혼동하지 않게 이름을 다르게 적어 주세요.');
+  if(x.c1.cut||x.c2.cut)t1.push('표마다 '+MAXCOL+'열까지만 읽었습니다. 그 뒤 열은 프롬프트에 없습니다.');
+  show('t1W',t1.join(' '));show('colW',x.warn.join(' '));
+  var need=b.list.some(function(s){return s.id==='lookup'||s.t==='두 표 대사'});
+  show('t2W',need&&!x.c2.length?'두 표를 잇는 단계가 있지만 두 번째 표가 비어 있습니다.':gone(x.c2)?'머리글이 빈 열: '+gone(x.c2):'');
+  show('numW',x.err.join(' '));show('numN',x.note);
+
+  $('list').innerHTML=steps.map(function(s,i){
+    var on=s.id===st.act;
+    return'<li class="row'+(on?' on':'')+(i&&steps[i-1].ph!==s.ph?' sep':'')+'" data-id="'+s.id+'" tabindex="0" aria-label="'+(i+1)+'행 '+s.ph+' '+esc(s.t)+'"><div class="no">'+(i+1)+'</div><div class="ph"><b>'+s.ph+'</b>'+(s.ph==='검증'?'<small>항상 포함</small>':'')+'</div><div class="tx"><h3>'+esc(s.t)+'</h3>'+body(s)+'</div><div class="go"><button type="button" class="cp" data-a="copy" aria-label="'+(i+1)+'행 복사">'+(st.copied[s.id]===s.p?'복사됨':'복사')+'</button><button type="button" data-a="up" aria-label="'+(i+1)+'행 위로"'+(i===0?' aria-disabled="true"':'')+'>위로</button><button type="button" data-a="down" aria-label="'+(i+1)+'행 아래로"'+(i===n-1?' aria-disabled="true"':'')+'>아래</button></div></li>'}).join('');
+
+  var fv=-1,lp=-1,fi=-1,li=-1;steps.forEach(function(s,i){if(s.ph==='검증'&&fv<0)fv=i;if(s.ph==='처리'){lp=i;if(fi<0)fi=i}if(s.ph==='입력')li=i});
+  show('order',fv<lp?'순서 확인: '+(fv+1)+'행 검증이 '+(lp+1)+'행 처리보다 앞에 있습니다. 뒤에 바뀐 결과는 검증되지 않습니다.':li>fi?'순서 확인: '+(li+1)+'행 입력 점검이 '+(fi+1)+'행 처리보다 뒤에 있습니다.':'');
+  $('def').hidden=!st.order;$('undo').hidden=!st.undo;
+  flow();
+  bar(msg);
+}
+/* 날짜·숫자·단위가 줄 끝에서 갈라지지 않게 묶는다 */
+function num(v){return esc(v).replace(/&#?\w+;|\d{4}-\d\d-\d\d|-?\d[\d,]*(?:\.\d+)?(?:행|일|원|%|배)?/g,function(m){return m.charAt(0)==='&'||m.length<3||m.length>24?m:'<span class="nw">'+m+'</span>'})}
+/* 검증 단계는 확인할 것과 근거 열을 나란히 놓는다. 복사되는 글은 s.p 그대로다 */
+function body(s){
+  var t=s.p.slice(s.p.indexOf('\n')+1),pre=function(v){return'<div class="pr">'+num(v)+'</div>'};
+  if(!s.chk)return pre(t);
+  var a=t.indexOf('\n[ ] '),b=t.indexOf('\n답에 적을 것:');
+  return pre(t.slice(0,a))+'<ul class="ck">'+s.chk.map(function(c){return'<li><span class="bx" aria-hidden="true">[ ]</span><span>'+num(c.q)+'</span><span class="ev"><small>근거</small>'+num(c.ev)+'</span></li>'}).join('')+'</ul>'+pre(t.slice(b+1));
+}
+function flow(){
+  var runs=[];steps.forEach(function(s,i){var l=runs[runs.length-1];if(!l||l.ph!==s.ph)runs.push(l={ph:s.ph,h:''});
+    l.h+='<button type="button" data-go="'+s.id+'"'+(s.id===st.act?' aria-current="step"':'')+'><b>'+(i+1)+'</b>'+esc(s.t)+'</button>'});
+  $('flow').innerHTML=runs.map(function(l){return'<div class="run"><span>'+l.ph+'</span><div>'+l.h+'</div></div>'}).join('');
+}
+function bar(msg){
+  var i=0;steps.forEach(function(s,k){if(s.id===st.act)i=k});
+  $('addr').textContent='B'+(i+1);
+  $('say').setAttribute('aria-live',msg?'polite':'off');
+  $('say').innerHTML=msg?esc(msg):esc(steps[i].t)+' <span class="nw">'+steps[i].p.length.toLocaleString('en-US')+'자</span>';
+}
+function select(id){
+  if(st.act===id)return;st.act=id;
+  $('list').querySelectorAll('.row').forEach(function(r){r.classList.toggle('on',r.getAttribute('data-id')===id)});
+  $('flow').querySelectorAll('[data-go]').forEach(function(b){if(b.getAttribute('data-go')===id)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  bar();
+}
+function rowEl(id){return $('list').querySelector('[data-id="'+id+'"]')}
+function idx(id){for(var i=0;i<steps.length;i++)if(steps[i].id===id)return i;return-1}
+function move(id,d,via){
+  var i=idx(id),j=i+d;if(i<0||j<0||j>=steps.length){bar(d<0?'이미 첫 행입니다':'이미 마지막 행입니다');return}
+  var ids=steps.map(function(s){return s.id});ids.splice(i,1);ids.splice(j,0,id);
+  st.order=ids;st.act=id;render((i+1)+'행을 '+(j+1)+'행으로 옮겼습니다');
+  var r=rowEl(id),b=via&&r.querySelector('[data-a="'+via+'"]');(b||r).focus();
+}
+function toClip(t,ok,no){
+  var old=function(){var a=document.createElement('textarea'),f=document.activeElement,r=false;a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='0';a.style.opacity='0';document.body.appendChild(a);a.focus();a.select();try{r=document.execCommand('copy')}catch(e){}a.remove();if(f&&f.focus)f.focus();r?ok():no()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();
+}
+function fail(){bar('복사가 막혀 있습니다. 프롬프트를 드래그해 직접 복사해 주세요')}
+function mark(s,p){st.copied[s.id]=p;var r=rowEl(s.id);if(r&&s.p===p)r.querySelector('.cp').textContent='복사됨'}
+function copyRow(id){
+  var s=steps[idx(id)],p=s.p;select(id);
+  toClip(p,function(){mark(s,p);var k=steps.filter(function(q){return st.copied[q.id]===q.p}).length;bar((idx(id)+1)+'행을 복사했습니다 ('+k+'/'+steps.length+')')},fail);
+}
+var F=['goal','t1','t2','rows','total','base','out','calc','dup'],SEL=['sum','key','dcol'];
+function snap(){var o={f:{},solo:$('solo').checked,sum:$('sum').value,key:$('key').value,dcol:$('dcol').value,st:JSON.stringify({order:st.order,force:st.force,act:st.act,copied:st.copied,sample:st.sample})};F.forEach(function(k){o.f[k]=$(k).value});return o}
+function put(o){F.forEach(function(k){$(k).value=o[k]==null?'':o[k]})}
+function load(i,msg,first){
+  if(!first)st.undo=snap();
+  put(SAMPLES[i]);$('solo').checked=false;SEL.forEach(function(k){$(k).innerHTML=''});
+  st.order=null;st.force={};st.act=null;st.copied={};st.sample=i;render(msg);
+}
+
+function edited(){st.undo=null;render()}
+F.concat(SEL,['solo']).forEach(function(k){$(k).addEventListener(/^(goal|t1|t2|rows|total)$/.test(k)?'input':'change',edited)});
+$('ops').addEventListener('change',function(e){var i=e.target.getAttribute('data-op');if(!i)return;
+  var auto=!!detect(read().goal)[i];if(e.target.checked===auto)delete st.force[i];else st.force[i]=e.target.checked;edited()});
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-s]');if(!b)return;var i=+b.getAttribute('data-s');load(i,SAMPLES[i].name+' 샘플을 불러왔습니다');$('tabs').querySelector('[data-s="'+i+'"]').focus()});
+$('reset').addEventListener('click',function(){load(st.sample,SAMPLES[st.sample].name+' 샘플로 초기화했습니다')});
+$('undo').addEventListener('click',function(){var o=st.undo;if(!o)return;put(o.f);$('solo').checked=o.solo;var s=JSON.parse(o.st);for(var k in s)st[k]=s[k];st.undo=null;
+  SEL.forEach(function(k){$(k).innerHTML='<option value="'+esc(o[k])+'">-</option>';$(k).value=o[k]});render('이전 입력으로 되돌렸습니다');$('reset').focus()});
+$('def').addEventListener('click',function(){st.order=null;render('기본 순서로 돌렸습니다');rowEl(st.act).focus()});
+$('flow').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;var id=b.getAttribute('data-go');select(id);rowEl(id).focus()});
+/* 엑셀에서 열어 결과 값을 채우는 검증표. 글자로 된 칸이 수식으로 읽히지 않게 막는다 */
+function cell(v){v=String(v==null?'':v);if(/^-?\d[\d,]*(\.\d+)?$/.test(v))v=v.replace(/,/g,'');else if(/^\s*[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+$('csv').addEventListener('click',function(){
+  var out=[['단계','확인할 것','근거','원본 값','기대 값','결과 값','판정']];
+  steps.forEach(function(s,i){if(s.chk)s.chk.forEach(function(c){out.push([i+1,c.q,c.ev,c.o,c.e,'',''])})});
+  var u=URL.createObjectURL(new Blob(['\ufeff'+out.map(function(r){return r.map(cell).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=u;a.download='검증표.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+  bar('검증 항목 '+(out.length-1)+'개로 CSV를 만들었습니다');
+});
+$('all').addEventListener('click',function(){var list=steps.slice(),n=list.length;toClip(list.map(function(s){return s.p}).join('\n\n---\n\n'),function(){list.forEach(function(s){mark(s,s.p)});bar(n+'단계를 모두 복사했습니다')},fail)});
+$('list').addEventListener('click',function(e){
+  var r=e.target.closest('.row');if(!r)return;var id=r.getAttribute('data-id'),b=e.target.closest('[data-a]');
+  if(!b){select(id);return}
+  var a=b.getAttribute('data-a');if(a==='copy')copyRow(id);else move(id,a==='up'?-1:1,a)});
+$('list').addEventListener('focusin',function(e){var r=e.target.closest('.row');if(r)select(r.getAttribute('data-id'))});
+$('list').addEventListener('keydown',function(e){
+  var r=e.target.closest('.row');if(!r)return;var id=r.getAttribute('data-id'),up=e.key==='ArrowUp',dn=e.key==='ArrowDown';
+  if(e.altKey&&(up||dn)){e.preventDefault();move(id,up?-1:1);return}
+  if(e.target!==r)return;
+  if((up||dn)&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){var q=steps[idx(id)+(up?-1:1)];if(q){e.preventDefault();rowEl(q.id).focus();select(q.id)}return}
+  if((e.ctrlKey||e.metaKey)&&(e.key==='c'||e.key==='C')&&!String(window.getSelection())){e.preventDefault();copyRow(id)}
+});
+load(0,'',true);
+})();
+</script>
+</body>
+</html>

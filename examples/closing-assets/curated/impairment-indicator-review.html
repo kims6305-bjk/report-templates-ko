@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자산손상 징후 검토표 (K-IFRS 1036)</title>
+<style>
+:root{
+  --bg:#F1EFEA; --ink:#1E1D1A; --mute:#66635B; --line:#D6D2C7; --line2:#E5E2DA; --hi:#FAF9F6;
+  --ctl:#858176; --field:#FFFFFF; --acc:#2F5D50; --bad:#B3382F;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+.vdata{display:inline-block;font-size:14px;font-weight:700;line-height:1.4;color:#fff;background:#8a2c1f;padding:3px 10px;border-radius:3px;white-space:nowrap}
+.manual{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--bad);background:var(--hi);font-size:14px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);word-break:keep-all}
+.t{font-variant-numeric:tabular-nums;white-space:nowrap}
+.page{max-width:1200px;margin:0 auto;padding:26px 24px 48px}
+.title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;font-weight:500;margin:0}
+.title .sub{font-size:14px;color:var(--mute)}
+.assets{display:flex;gap:0;margin:18px 0 0;border-bottom:1px solid var(--ink);position:relative;overflow-x:auto}
+.assets button{font:inherit;font-size:14px;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px 8px;cursor:pointer;color:var(--mute);white-space:nowrap;flex:none;min-height:44px}
+.assets button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+.assets button .s{margin-left:8px;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;margin-top:24px}
+h2{font-size:15px;font-weight:600;margin:0 0 6px}
+.grp{margin-bottom:22px}
+.grp h3{font-size:14px;font-weight:600;color:var(--mute);margin:0;padding:6px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) 108px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2)}
+.row label{cursor:pointer}
+.row .ex{display:block;font-size:13px;color:var(--mute)}
+.row input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc);margin:0;cursor:pointer}
+.row.on{background:var(--hi)}
+.w{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:13px;color:var(--mute);white-space:nowrap}
+.w input{width:52px;text-align:right;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;border:1px solid var(--ctl);background:var(--field);border-radius:2px;padding:4px 6px;min-height:40px;color:var(--ink)}
+.w input[aria-invalid="true"]{border:2px solid var(--bad)}
+.mat{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px}
+.mat label{display:flex;align-items:center;gap:8px;min-height:40px}
+.mat .rs{flex:1 1 260px;min-width:0;white-space:nowrap}
+.mat .rs input{flex:1;min-width:0;width:100%;font:inherit;border:1px solid var(--ctl);background:var(--field);color:var(--ink);border-radius:2px;padding:6px 8px;min-height:40px}
+.err{grid-column:2/-1;margin:0;font-size:13px;color:var(--bad)}
+.hint{margin:8px 0 0;font-size:14px;color:var(--bad)}
+input:focus-visible,button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+aside{border-left:1px solid var(--line);padding-left:28px}
+.gauge svg{width:220px;height:128px;display:block}
+.grade{font-size:14px;margin:4px 0 24px}
+.grade span{display:block;color:var(--mute);font-size:13px}
+.verdict{border-bottom:1px solid var(--ink);padding-bottom:20px;margin-bottom:20px}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:4px 16px;flex-wrap:wrap}
+.vh h2{font-size:16px;margin:0}
+.vh label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);white-space:nowrap;min-width:0;max-width:100%}
+.vh select{font:inherit;font-size:14px;color:var(--ink);background:var(--field);border:1px solid var(--ctl);border-radius:2px;padding:6px 8px;min-height:40px;min-width:0}
+.need{margin:12px 0 0;font-size:clamp(28px,3.6vw,40px);line-height:1.2;font-weight:600;letter-spacing:-.02em}
+.need.bad{color:var(--bad)}
+.why{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.rank{list-style:none;padding:0;margin:0 0 24px;counter-reset:r}
+.rank li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.rank li::before{counter-increment:r;content:counter(r);color:var(--mute);font-variant-numeric:tabular-nums}
+.rank li.cur{font-weight:600}
+.rank .bar{grid-column:2/4;height:4px;background:var(--line2);position:relative;margin-top:-2px}
+.rank .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--mute)}
+.cap{margin:0 0 4px;font-size:13px;color:var(--mute)}
+.rank li.cur .bar i{background:var(--acc)}
+.rank .sc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+label.f input,label.f textarea{display:block;width:100%;margin-top:3px;font:inherit;font-size:14px;color:var(--ink);background:var(--field);border:1px solid var(--ctl);border-radius:2px;padding:6px 8px;min-height:40px}
+textarea{resize:vertical;min-height:60px}
+.basis{margin-top:16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.basis p{margin:6px 0 10px;background:var(--hi);border:1px solid var(--line);padding:12px 14px;font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+button.b{font:inherit;font-size:14px;border:1px solid var(--ink);background:var(--ink);color:var(--field);padding:6px 14px;border-radius:2px;cursor:pointer;min-height:40px;white-space:nowrap}
+button.b.ghost{background:transparent;color:var(--ink)}
+button.b:hover{background:var(--acc);border-color:var(--acc);color:var(--field)}
+.foot{font-size:13px;color:var(--mute);margin-top:26px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--field);padding:8px 14px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (max-width:900px){.body{grid-template-columns:minmax(0,1fr)}aside{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:20px}}
+@media (max-width:480px){.page{padding:20px 16px 40px}.vh label{width:100%}.vh select{flex:1}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="title">
+    <h1>자산손상 징후 검토표</h1>
+    <span class="vdata">가상 데이터</span>
+    <span class="sub">K-IFRS 1036 문단 12·14 징후 · 기준일 <span class="t">2026-12-31</span> · 지어낸 자산군 5개</span>
+  </div>
+  <div class="assets" role="tablist" id="tabs" aria-label="자산군"></div>
+  <div class="body">
+    <section role="tabpanel" id="panel" aria-labelledby="tab0">
+      <div class="verdict">
+        <div class="vh">
+          <h2 id="aName"></h2>
+          <label for="type">자산 유형 <select id="type">
+            <option value="general">일반 자산</option>
+            <option value="goodwill">사업결합으로 취득한 영업권</option>
+            <option value="indefinite">비한정 내용연수 무형자산</option>
+            <option value="notyet">아직 사용할 수 없는 무형자산</option>
+          </select></label>
+        </div>
+        <p class="need" id="need" role="status"></p>
+        <p class="why" id="why"></p>
+        <p class="manual">체크한 내용으로만 정리한 결과입니다. 표에 없는 징후나 빠뜨린 체크는 놓칠 수 있으니 사람이 확인하십시오. 종속기업·공동기업·관계기업에서 받은 배당금과 관련된 징후는 이 표에 없습니다.</p>
+        <p class="hint" id="typeHint" hidden></p>
+        <div class="basis">
+          <h2>검토 근거 문장</h2>
+          <p id="basis"></p>
+          <div class="acts">
+            <button type="button" class="b" id="copy">근거 문장 복사</button>
+            <button type="button" class="b ghost" id="csv">전체 검토표 CSV</button>
+            <button type="button" class="b ghost" id="reset">샘플로 되돌리기</button>
+          </div>
+        </div>
+      </div>
+      <div id="checks"></div>
+    </section>
+    <aside>
+      <h2>위험 점수</h2>
+      <div class="gauge" id="gauge"></div>
+      <div class="grade" id="grade"></div>
+      <h2>자산군 순위</h2>
+      <p class="cap" id="cap"></p>
+      <ol class="rank" id="rank"></ol>
+      <h2>검사 일정</h2>
+      <label class="f">회수가능액 산정 예정일 <input type="date" id="due"></label>
+      <p class="hint" id="dueHint" hidden>추정이 필요한데 예정일이 비어 있습니다.</p>
+      <label class="f">메모 <textarea id="memo"></textarea></label>
+    </aside>
+  </div>
+  <p class="foot">K-IFRS 1036 문단 9·10·12·14·15: 2026-12-24 기준, 신고 전 원문 확인. 문단 9·12·14·15의 내용은 재게시본과 호주 기준서로만 맞춰 보았고 기준서 원문으로 확인하지 못한 가정입니다. 문단 12에는 이 표의 (1)~(7) 말고 배당금 징후 (8)이 더 있을 가능성이 큽니다. 중요한 징후가 하나라도 있으면 점수와 상관없이 회수가능액을 추정합니다(문단 9). 사업결합으로 취득한 영업권, 비한정 내용연수 무형자산, 아직 사용할 수 없는 무형자산은 징후가 없어도 매년 검사하며(문단 10), 중요성(문단 15)을 이유로 생략할 수 없습니다. 점수는 어느 자산부터 볼지 정하는 내부 참고값으로, 체크한 징후 가중치 합 ÷ 전체 가중치 합 × 100입니다. 구간은 <span class="t">20 미만</span> 낮음, <span class="t">20~39</span> 관찰, <span class="t">40~59</span> 높음, <span class="t">60 이상</span> 매우 높음입니다. 이 표에 없는 징후는 따로 검토하십시오. 입력값은 브라우저 밖으로 전송하지 않습니다. 결산 반영 전 원본 증빙과 최신 기준서를 확인하십시오.</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+var SIGNS=[
+  {id:"mv",p:"12(1)",side:"외부",name:"시장가치 유의적 하락",ex:"시간 경과·정상 사용으로 예상한 수준보다 크게 하락"},
+  {id:"env",p:"12(2)",side:"외부",name:"기술·시장·경제·법률 환경의 불리한 변화",ex:"규제 강화, 대체 기술 등장, 주요 시장 수요 감소"},
+  {id:"rate",p:"12(3)",side:"외부",name:"시장금리 상승",ex:"사용가치 할인율이 올라 회수가능액이 크게 줄 가능성"},
+  {id:"cap",p:"12(4)",side:"외부",name:"순자산 장부금액 > 시가총액",ex:"보고기업 전체의 순자산 장부금액과 시가총액을 비교. 비상장 사업부의 추정 가치는 여기에 체크하지 않음"},
+  {id:"obs",p:"12(5)",side:"내부",name:"진부화 또는 물리적 손상",ex:"화재·사고, 생산 품목 단종으로 쓰임이 줄어듦"},
+  {id:"use",p:"12(6)",side:"내부",name:"사용 범위·방식의 불리한 변화",ex:"유휴화, 사업 중단·구조조정, 내용연수 전 처분 계획"},
+  {id:"perf",p:"12(7)",side:"내부",name:"경제적 성과가 예상보다 나쁨",ex:"내부 보고상 영업손실·이익 감소가 지속"},
+  {id:"cf",p:"14(2)",side:"내부",name:"영업현금흐름이 예산에 유의적으로 미달",ex:"실제 순현금흐름이나 영업손익이 예산보다 유의적으로 나쁨. 단순 미달은 체크하지 않음"}
+];
+function sample(){
+  return {
+    sel:0,
+    draft:{},
+    w:{mv:3,env:3,rate:2,cap:2,obs:4,use:4,perf:3,cf:3},
+    assets:[
+      {name:"생산설비 B라인",type:"general",exc:{},chk:["env","obs","perf","cf"],due:"2027-01-20",memo:"주력 품목 단종 예정, 사용가치 재산정"},
+      {name:"물류센터 A",type:"general",exc:{},chk:["rate","use"],due:"",memo:"2층 일부 유휴, 임대 전환 검토"},
+      {name:"본사 사옥",type:"general",exc:{rate:"직전 계산에서 할인율을 1%p 올려도 회수가능액이 장부금액을 넘음"},chk:["rate"],due:"",memo:""},
+      {name:"개발비 결제모듈",type:"notyet",exc:{},chk:["env","perf"],due:"2027-02-05",memo:"출시 6개월 지연"},
+      {name:"영업권 현금창출단위 나",type:"goodwill",exc:{},chk:["cap","perf"],due:"2027-01-31",memo:"연례 검사 대상"}
+    ]
+  };
+}
+function score(asset,w){
+  var tot=SIGNS.reduce(function(s,g){return s+(w[g.id]||0)},0);
+  var got=SIGNS.reduce(function(s,g){return s+(asset.chk.indexOf(g.id)>=0?(w[g.id]||0):0)},0);
+  return tot?Math.round(got/tot*100):0;
+}
+function grade(s){ return s>=60?{k:4,t:"매우 높음"}:s>=40?{k:3,t:"높음"}:s>=20?{k:2,t:"관찰"}:{k:1,t:"낮음"}; }
+var TYPES={general:"일반 자산",goodwill:"사업결합으로 취득한 영업권",indefinite:"비한정 내용연수 무형자산",notyet:"아직 사용할 수 없는 무형자산"};
+function isAnnual(asset){ return asset.type!=="general"; }
+/* 체크한 징후는 모두 중요하다고 본다. '중요하지 않음'에 사유까지 적은 것만 뺀다. */
+function excused(asset,id){ return !!(asset.exc[id]&&asset.exc[id].trim()); }
+function checked(asset){ return SIGNS.filter(function(g){return asset.chk.indexOf(g.id)>=0}); }
+function material(asset){ return checked(asset).filter(function(g){return !excused(asset,g.id)}); }
+function needTest(asset){ return isAnnual(asset)||material(asset).length>0; }
+function whyText(asset){
+  var m=material(asset).length, c=checked(asset).length;
+  if(isAnnual(asset)) return "문단 10 매년 검사 대상"+(m?", 문단 9 중요한 징후 "+m+"개":"")+(c>m?". 징후를 중요하지 않다고 보아도 매년 검사는 생략할 수 없음":"");
+  if(m) return "문단 9, 중요한 징후 "+m+"개";
+  return c?"문단 15, 징후 "+c+"개를 중요하지 않다고 판단":"문단 9, 체크한 징후 없음";
+}
+function parseWeight(raw){
+  var t=String(raw).trim();
+  return /^[1-5]$/.test(t)?Number(t):null;
+}
+function ranking(st){
+  return st.assets.map(function(a,i){return {i:i,name:a.name,need:needTest(a),s:score(a,st.w)}})
+    .sort(function(x,y){return y.need-x.need||y.s-x.s||x.i-y.i});
+}
+function basisText(asset,w){
+  var s=score(asset,w), g=grade(s), all=checked(asset), mat=material(asset);
+  function names(side){return all.filter(function(x){return x.side===side}).map(function(x){return "'"+x.name+"'"}).join(", ")}
+  var ext=names("외부"), inn=names("내부");
+  var t=asset.name+" 손상 징후 검토(기준일 2026-12-31): ";
+  if(!all.length) t+="확인된 외부·내부 징후 없음. ";
+  else t+="확인된 징후: "+[ext?"외부 "+ext:"", inn?"내부 "+inn:""].filter(Boolean).join(" / ")+". ";
+  t+="위험 점수 "+s+"점("+g.t+"). ";
+  var ex=all.filter(function(x){return excused(asset,x.id)});
+  if(ex.length) t+="중요하지 않다고 본 징후: "+ex.map(function(x){return "'"+x.name+"'(사유: "+asset.exc[x.id].trim()+")"}).join(", ")+". ";
+  if(isAnnual(asset)) t+=TYPES[asset.type]+"이므로 징후와 관계없이 K-IFRS 1036 문단 10에 따라 매년 회수가능액을 추정한다."+(mat.length?" 중요한 징후도 있어 문단 9도 함께 적용한다.":"");
+  else if(mat.length) t+="중요한 징후가 있으므로 K-IFRS 1036 문단 9에 따라 회수가능액을 추정한다.";
+  else if(all.length) t+="K-IFRS 1036 문단 15의 중요성에 따라 이번 기에는 회수가능액을 추정하지 않고, 다음 보고기간 말에 징후를 다시 검토한다.";
+  else t+="K-IFRS 1036 문단 9에 따른 징후가 없어 회수가능액을 추정하지 않는다.";
+  return t;
+}
+function csvCell(v){
+  var t=String(v);
+  if(/^[=+\-@\t\r]/.test(t)) t="'"+t;
+  return /[",\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;
+}
+function csvText(st){
+  var rows=[["자산군","자산 유형","추정 판정","위험 점수","점수 구간","확인된 징후","중요하지 않다고 본 징후와 사유","산정 예정일","메모","근거 문장"]];
+  ranking(st).forEach(function(r){
+    var a=st.assets[r.i];
+    rows.push([a.name,TYPES[a.type],r.need?"필요":"불필요",r.s,grade(r.s).t,
+      checked(a).map(function(g){return g.name}).join("; "),
+      checked(a).filter(function(g){return excused(a,g.id)}).map(function(g){return g.name+": "+a.exc[g.id].trim()}).join("; "),
+      a.due||"미정",a.memo,basisText(a,st.w)]);
+  });
+  return "\uFEFF"+rows.map(function(r){return r.map(csvCell).join(",")}).join("\r\n")+"\r\n";
+}
+if(typeof module!=="undefined") module.exports={SIGNS:SIGNS,sample:sample,score:score,grade:grade,ranking:ranking,basisText:basisText,needTest:needTest,parseWeight:parseWeight,csvText:csvText};
+
+if(typeof document!=="undefined"){
+  var S=sample(), $=function(i){return document.getElementById(i)};
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function renderChecks(){
+    var a=S.assets[S.sel], h="";
+    ["외부","내부"].forEach(function(side){
+      h+='<div class="grp"><h3>'+side+' 징후</h3>';
+      SIGNS.filter(function(g){return g.side===side}).forEach(function(g){
+        var on=a.chk.indexOf(g.id)>=0, ex=on&&a.exc[g.id]!==undefined, wv=S.draft[g.id]!==undefined?S.draft[g.id]:S.w[g.id];
+        h+='<div class="row'+(on?" on":"")+'"><input type="checkbox" id="c_'+g.id+'" data-id="'+g.id+'"'+(on?" checked":"")+'>'+
+          '<label for="c_'+g.id+'">'+esc(g.name)+'<span class="ex">'+g.ex+' <span class="t">(문단 '+g.p+')</span></span></label>'+
+          '<span class="w">가중치<input type="number" min="1" max="5" step="1" data-w="'+g.id+'" value="'+esc(wv)+'" aria-label="'+esc(g.name)+' 가중치, 1부터 5" aria-describedby="we_'+g.id+'"></span>'+
+          '<p class="err" id="we_'+g.id+'" hidden></p>'+
+          '<div class="mat" id="m_'+g.id+'"'+(on?"":" hidden")+'><label><input type="checkbox" data-x="'+g.id+'"'+(ex?" checked":"")+' aria-label="'+esc(g.name)+': 중요하지 않음">중요하지 않음</label>'+
+          '<label class="rs" id="rs_'+g.id+'"'+(ex?"":" hidden")+'>사유<input type="text" data-r="'+g.id+'" value="'+esc(a.exc[g.id]||"")+'" aria-label="'+esc(g.name)+': 중요하지 않다고 본 사유" aria-describedby="re_'+g.id+'"></label></div>'+
+          '<p class="err" id="re_'+g.id+'" hidden>사유를 적어야 판정에서 빠집니다.</p></div>';
+      });
+      h+='</div>';
+    });
+    $("checks").innerHTML=h;
+    SIGNS.forEach(function(g){markWeight(g.id);markReason(g.id);});
+  }
+  function markWeight(id){
+    var bad=S.draft[id]!==undefined, e=$("we_"+id), inp=$("checks").querySelector('[data-w="'+id+'"]');
+    inp.setAttribute("aria-invalid",bad?"true":"false"); e.hidden=!bad;
+    e.textContent=bad?"1~5 사이 정수를 입력하십시오. 점수는 직전 값 "+S.w[id]+"로 계산했습니다.":"";
+  }
+  function markReason(id){
+    var a=S.assets[S.sel]; $("re_"+id).hidden=!(a.exc[id]!==undefined&&!excused(a,id));
+  }
+  function gaugeSvg(s){
+    var cx=110,cy=108,r=78, a=function(v){return Math.PI*(1-v/100)};
+    function pt(v,rr){return [+(cx+rr*Math.cos(a(v))).toFixed(1),+(cy-rr*Math.sin(a(v))).toFixed(1)]}
+    function arc(v0,v1,rr){var p=pt(v0,rr),q=pt(v1,rr);return "M"+p[0]+" "+p[1]+" A"+rr+" "+rr+" 0 0 1 "+q[0]+" "+q[1]}
+    var g='<svg viewBox="0 0 220 128" role="img" aria-label="위험 점수 100점 만점에 '+s+'점">';
+    g+='<path d="'+arc(0,100,r)+'" fill="none" stroke="var(--line)" stroke-width="12"/>';
+    if(s>0) g+='<path d="'+arc(0,s,r)+'" fill="none" stroke="var(--acc)" stroke-width="12"/>';
+    [20,40,60].forEach(function(v){var p=pt(v,r-9),q=pt(v,r+9);g+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="var(--bg)" stroke-width="3"/>';var l=pt(v,r+20);g+='<text x="'+l[0]+'" y="'+(l[1]+4)+'" font-size="12" text-anchor="middle" fill="var(--mute)">'+v+'</text>'});
+    g+='<text x="'+cx+'" y="'+(cy-10)+'" text-anchor="middle" font-size="32" font-weight="600" fill="var(--ink)" style="font-variant-numeric:tabular-nums">'+s+'</text>';
+    g+='<text x="'+cx+'" y="'+(cy+10)+'" text-anchor="middle" font-size="12" fill="var(--mute)">/ 100점</text>';
+    return g+'</svg>';
+  }
+  function put(id,t){ if($(id).textContent!==t) $(id).textContent=t; }
+  function hints(){
+    var a=S.assets[S.sel], m=/아직 사용할 수 없는|비한정|영업권/.exec(a.memo), show=!!m&&!isAnnual(a);
+    put("typeHint",show?"메모에 '"+m[0]+"'이 있는데 자산 유형은 일반 자산입니다. 유형을 확인하십시오.":"");
+    $("typeHint").hidden=!show;
+    $("dueHint").hidden=!(needTest(a)&&!a.due);
+  }
+  function renderTabs(){
+    $("tabs").innerHTML=S.assets.map(function(x,i){return '<button type="button" role="tab" id="tab'+i+'" aria-controls="panel" tabindex="'+(i===S.sel?0:-1)+'" aria-selected="'+(i===S.sel)+'" data-i="'+i+'">'+esc(x.name)+'<span class="s">'+(needTest(x)?"필요 ":"불필요 ")+score(x,S.w)+'점</span></button>'}).join("");
+    $("panel").setAttribute("aria-labelledby","tab"+S.sel);
+  }
+  function renderSide(){
+    var a=S.assets[S.sel], s=score(a,S.w), g=grade(s), n=needTest(a), bads=Object.keys(S.draft).length;
+    put("aName",a.name);
+    $("type").value=a.type;
+    $("need").className="need"+(n?" bad":"");
+    put("need",n?"회수가능액 추정 필요":"체크한 징후로는 추정 불필요");
+    put("why",whyText(a));
+    put("basis",basisText(a,S.w));
+    $("gauge").innerHTML=gaugeSvg(s);
+    var next=[20,40,60].filter(function(v){return v>s})[0];
+    $("grade").innerHTML=g.t+(next?', 다음 구간까지 <b class="t">'+(next-s)+'점</b>':"")+(bads?'<span>가중치 오류 '+bads+'개는 직전 값으로 계산했습니다.</span>':"");
+    var rk=ranking(S);
+    put("cap","추정 필요 "+rk.filter(function(r){return r.need}).length+"개 / 전체 "+rk.length+"개. 판정, 점수 순으로 정렬");
+    $("rank").innerHTML=rk.map(function(r){return '<li class="'+(r.i===S.sel?"cur":"")+'"><span>'+esc(r.name)+'</span><span class="sc">'+(r.need?"필요 ":"불필요 ")+r.s+'점</span><span class="bar"><i style="width:'+r.s+'%"></i></span></li>'}).join("");
+    renderTabs(); hints();
+    if(document.activeElement!==$("due")) $("due").value=a.due;
+    if(document.activeElement!==$("memo")) $("memo").value=a.memo;
+  }
+  function renderAll(){renderChecks();renderSide();}
+  function pick(i){
+    S.sel=i; if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); renderAll();
+    var b=$("tab"+i); b.focus({preventScroll:true}); b.scrollIntoView({block:"nearest",inline:"nearest"});
+  }
+  $("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(b)pick(+b.dataset.i);});
+  $("tabs").addEventListener("keydown",function(e){
+    var n=S.assets.length, to={ArrowRight:(S.sel+1)%n,ArrowLeft:(S.sel+n-1)%n,Home:0,End:n-1}[e.key];
+    if(to===undefined)return; e.preventDefault(); pick(to);
+  });
+  $("type").addEventListener("change",function(e){S.assets[S.sel].type=e.target.value;renderSide();});
+  $("checks").addEventListener("change",function(e){
+    var id=e.target.dataset.id, a=S.assets[S.sel];
+    if(id){ var k=a.chk.indexOf(id); if(e.target.checked&&k<0)a.chk.push(id); if(!e.target.checked&&k>=0)a.chk.splice(k,1); e.target.closest(".row").classList.toggle("on",e.target.checked);
+      if(!e.target.checked){ delete a.exc[id]; $("checks").querySelector('[data-x="'+id+'"]').checked=false; $("checks").querySelector('[data-r="'+id+'"]').value=""; $("rs_"+id).hidden=true; markReason(id); }
+      $("m_"+id).hidden=!e.target.checked; renderSide(); }
+    var x=e.target.dataset.x;
+    if(x){ if(e.target.checked) a.exc[x]=$("checks").querySelector('[data-r="'+x+'"]').value; else delete a.exc[x]; $("rs_"+x).hidden=!e.target.checked; markReason(x); renderSide(); }
+  });
+  $("checks").addEventListener("input",function(e){
+    var rid=e.target.dataset.r;
+    if(rid){ S.assets[S.sel].exc[rid]=e.target.value; markReason(rid); renderSide(); return; }
+    var wid=e.target.dataset.w; if(!wid)return; var n=parseWeight(e.target.value);
+    if(n===null) S.draft[wid]=e.target.value; else { S.w[wid]=n; delete S.draft[wid]; }
+    markWeight(wid); renderSide();
+  });
+  $("due").addEventListener("input",function(e){S.assets[S.sel].due=e.target.value;hints();});
+  $("memo").addEventListener("input",function(e){S.assets[S.sel].memo=e.target.value;hints();});
+  function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");setTimeout(function(){el.classList.remove("on")},2500);}
+  function blocked(){
+    var id=SIGNS.map(function(g){return g.id}).filter(function(i){return S.draft[i]!==undefined})[0];
+    if(!id)return false;
+    toast("가중치 오류를 고친 뒤 내보내십시오"); $("checks").querySelector('[data-w="'+id+'"]').focus(); return true;
+  }
+  $("csv").onclick=function(){
+    if(blocked())return;
+    var u=URL.createObjectURL(new Blob([csvText(S)],{type:"text/csv;charset=utf-8"})), l=document.createElement("a");
+    l.href=u; l.download="자산손상_징후검토_2026-12-31.csv"; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},1000); toast("자산군 "+S.assets.length+"개를 CSV로 저장했습니다");
+  };
+  $("copy").onclick=function(){
+    if(blocked())return;
+    var a=S.assets[S.sel], txt=$("basis").textContent+(a.due?" 산정 예정일 "+a.due+".":"")+(a.memo?" 메모: "+a.memo:"");
+    function fb(){var t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{toast(document.execCommand("copy")?"근거 문장을 복사했습니다":"복사하지 못했습니다")}catch(e){toast("복사하지 못했습니다")}t.remove();}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast("근거 문장을 복사했습니다")},fb);else fb();
+  };
+  $("reset").onclick=function(){S=sample();renderAll();toast("샘플 상태로 되돌렸습니다");};
+  renderAll();
+}
+</script>
+</body>
+</html>

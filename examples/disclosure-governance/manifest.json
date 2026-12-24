@@ -1,0 +1,728 @@
+[
+ {
+  "slug": "audit-sample-size",
+  "title": "감사 표본 크기 간이 계산기",
+  "source_id": "2026-12-18-app-8",
+  "topic": "공시·내부통제",
+  "shape": "calculator",
+  "description": "모집단 크기와 허용·예상 이탈률, 신뢰수준을 넣으면 통제테스트 표본 수와 계통추출 목록이 나온다.",
+  "fixed": [
+   "글자·빈칸·음수·16진수·깨진 쉼표를 숫자로 읽던 것을 막고 칸 옆에 이유 표시",
+   "표본이 모집단 이상이면 이탈 허용 건수 대신 전수 검사로 안내",
+   "재현할 수 있다던 시드를 넣을 칸이 없어 추가",
+   "복사에 실패해도 복사됨으로 나오던 것 수정",
+   "모집단 건수를 설명문에 박아 둔 것 제거",
+   "근거 없는 \"1~2건 이내\" 문구 삭제",
+   "허용·예상 이탈률이 가까울 때 느리던 계산 개선",
+   "표본표의 일반적인 방식이라는 단정을 원문 미대조 가정으로 바꿈"
+  ],
+  "law_constants": [
+   {
+    "name": "표본 수 산출 방식",
+    "value": "이항분포에서 P(X≤k)가 위험 이하인 가장 작은 n, k는 n×예상 이탈률 올림",
+    "basis": "원본 화면은 AICPA 속성표본 표와 같은 원리라고 적었음. 원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://ezto.mheducation.com/extMedia/bne/Louwers_9e/Module_E/louwers_aicpa_samplesizetables_2.htm"
+   }
+  ]
+ },
+ {
+  "slug": "disclosure-note-progress",
+  "title": "재무제표 주석 항목 작성 점검표",
+  "source_id": "2026-12-19-app-6",
+  "topic": "공시·내부통제",
+  "shape": "checklist",
+  "description": "주석 항목마다 작성·해당없음·미작성과 사유를 고르면 진행률과 남은 항목 목록이 나온다.",
+  "fixed": [
+   "이름에서 필수항목 누락을 잡아 주는 듯한 말 제거, 놓칠 수 있음 표시",
+   "\"-\" 같은 사유를 완료로 세던 것 수정",
+   "진행률을 버림으로 바꿔 남은 것이 있으면 100%가 되지 않게 함",
+   "항목 수 24를 글자로 박은 것 제거, DATA 한 곳으로 모음",
+   "요약 목록에서 사유를 적으면 줄이 사라져 다음 칸으로 못 가던 것 수정",
+   "묶음 이름에 빠진 기준서 번호 추가",
+   "초기화 전 확인, 12px 미만 글자와 명암비 수정",
+   "근거 문단이 비공식 게재본과만 맞춘 가정임을 표시",
+   "제1118호 적용을 2027-01-01 이후 시작하는 회계연도로 고치고 DATA의 연도에 따라 안내",
+   "잔여 수행의무를 기준서 용어인 나머지 수행의무로 바꿈"
+  ],
+  "law_constants": [
+   {
+    "name": "주석 근거: 일반사항(회사 개요)",
+    "value": "K-IFRS 1001 문단 138",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1001"
+   },
+   {
+    "name": "주석 근거: 재무제표 작성기준",
+    "value": "K-IFRS 1001 문단 16·112",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1001"
+   },
+   {
+    "name": "주석 근거: 자본관리",
+    "value": "K-IFRS 1001 문단 134~136",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1001"
+   },
+   {
+    "name": "주석 근거: 중요한 회계정책 정보",
+    "value": "K-IFRS 1001 문단 117",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1001"
+   },
+   {
+    "name": "주석 근거: 중요한 회계추정 및 판단",
+    "value": "K-IFRS 1001 문단 122·125",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1001"
+   },
+   {
+    "name": "주석 근거: 회계정책 변경·제정 기준서",
+    "value": "K-IFRS 1008 문단 28·30",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1008"
+   },
+   {
+    "name": "주석 근거: 유형자산 변동내역",
+    "value": "K-IFRS 1016 문단 73",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1016"
+   },
+   {
+    "name": "주석 근거: 무형자산 변동내역",
+    "value": "K-IFRS 1038 문단 118",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1038"
+   },
+   {
+    "name": "주석 근거: 자산손상",
+    "value": "K-IFRS 1036 문단 126·130",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1036"
+   },
+   {
+    "name": "주석 근거: 투자부동산 공정가치",
+    "value": "K-IFRS 1040 문단 75·79",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1040"
+   },
+   {
+    "name": "주석 근거: 사용권자산·리스부채",
+    "value": "K-IFRS 1116 문단 53",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1116"
+   },
+   {
+    "name": "주석 근거: 리스부채 만기분석",
+    "value": "K-IFRS 1116 문단 58",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1116"
+   },
+   {
+    "name": "주석 근거: 범주별 금융상품",
+    "value": "K-IFRS 1107 문단 8",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1107"
+   },
+   {
+    "name": "주석 근거: 공정가치 서열체계",
+    "value": "K-IFRS 1113 문단 93",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1113"
+   },
+   {
+    "name": "주석 근거: 신용위험·기대신용손실",
+    "value": "K-IFRS 1107 문단 35A~35N",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1107"
+   },
+   {
+    "name": "주석 근거: 유동성위험 만기분석",
+    "value": "K-IFRS 1107 문단 39",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1107"
+   },
+   {
+    "name": "주석 근거: 수익의 구분",
+    "value": "K-IFRS 1115 문단 114",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1115"
+   },
+   {
+    "name": "주석 근거: 계약자산·계약부채",
+    "value": "K-IFRS 1115 문단 116",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1115"
+   },
+   {
+    "name": "주석 근거: 나머지 수행의무",
+    "value": "K-IFRS 1115 문단 120",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1115"
+   },
+   {
+    "name": "주석 근거: 확정급여채무 변동",
+    "value": "K-IFRS 1019 문단 140",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1019"
+   },
+   {
+    "name": "주석 근거: 보험수리적 가정·민감도",
+    "value": "K-IFRS 1019 문단 144·145",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1019"
+   },
+   {
+    "name": "주석 근거: 이연법인세 변동",
+    "value": "K-IFRS 1012 문단 81",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1012"
+   },
+   {
+    "name": "주석 근거: 충당부채 변동",
+    "value": "K-IFRS 1037 문단 84",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1037"
+   },
+   {
+    "name": "주석 근거: 특수관계자 거래·잔액",
+    "value": "K-IFRS 1024 문단 18",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://accountingwiki.co.kr/standards/1024"
+   },
+   {
+    "name": "K-IFRS 제1118호 의무 적용일",
+    "value": "2027-01-01 이후 시작하는 회계연도(2026-01-01 이후 시작 회계연도는 조기적용 가능)",
+    "basis": "금융위원회 보도자료. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.fsc.go.kr/no010101/85886"
+   }
+  ]
+ },
+ {
+  "slug": "shareholder-vote-dividend-limit",
+  "title": "의결정족수·배당가능이익 계산서",
+  "source_id": "2026-12-20-app-3",
+  "topic": "공시·내부통제",
+  "shape": "calculator",
+  "description": "주식 수와 찬성 수, 순자산과 준비금을 넣으면 보통·특별결의 요건 충족 여부와 주당 배당 상한이 나온다.",
+  "fixed": [
+   "빈칸·음수·글자를 0으로 계산하던 것을 보류로 바꿈",
+   "출석과 찬성이 0일 때 특별결의가 가결 가능으로 나올 수 있던 것 수정",
+   "입력 오류인데 부결로 표시하던 것을 판정 보류로 바꿈",
+   "출석 자체가 모자란 경우를 구분해 안내",
+   "배당을 원 단위 정수로 계산해 합계와 항목이 맞고 한도가 올림되지 않게 함",
+   "검토 배당금 칸이 글자를 칠 때마다 다시 그려지던 것 수정",
+   "출석 의결권에서 자동으로 뺀다고 잘못 적은 설명 수정",
+   "발행주식총수에서 빼는 주식에 상호보유주식 칸 추가, 감사 선임 3% 초과 주식 안내",
+   "이익준비금 기준을 금전배당액에서 주식배당을 뺀 이익배당액의 10분의 1 이상으로 수정"
+  ],
+  "law_constants": [
+   {
+    "name": "보통결의",
+    "value": "출석 의결권의 과반수, 발행주식총수의 1/4 이상",
+    "basis": "상법 제368조 제1항. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=%EC%83%81%EB%B2%95&efYd=20261224&lsId=prec20261224&lsClsCd=L&joNo=036800&mode=11&lnkJoNo=undefined"
+   },
+   {
+    "name": "특별결의",
+    "value": "출석 의결권의 2/3 이상, 발행주식총수의 1/3 이상",
+    "basis": "상법 제434조. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1026992043&chrClsCd=010202"
+   },
+   {
+    "name": "배당가능이익 공제 항목",
+    "value": "자본금, 자본준비금·이익준비금, 그 결산기에 적립할 이익준비금, 미실현이익",
+    "basis": "상법 제462조. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=900414664&chrClsCd=010202"
+   },
+   {
+    "name": "이익준비금 적립률",
+    "value": "주식배당을 뺀 이익배당액(현물배당 포함)의 10분의 1 이상, 화면은 최저액 10%로 계산",
+    "basis": "상법 제458조. 2026-12-24 대조",
+    "verdict": "수정함",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLawLinkInfo.do?lsJoLnkSeq=1001154275&chrClsCd=010202"
+   },
+   {
+    "name": "이익준비금 적립 한도",
+    "value": "자본금의 1/2",
+    "basis": "상법 제458조. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLawLinkInfo.do?lsJoLnkSeq=1001154275&chrClsCd=010202"
+   },
+   {
+    "name": "발행주식총수에서 빼는 주식",
+    "value": "의결권 배제·제한 종류주식, 자기주식, 상호보유주식 중 의결권 없는 주식. 감사 선임 시 3% 초과 주식(대법원 2016다222996)",
+    "basis": "상법 제371조 제1항, 제344조의3 제1항, 제369조 제2항·제3항. 2026-12-24 대조",
+    "verdict": "수정함",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032334969"
+   }
+  ]
+ },
+ {
+  "slug": "annual-report-readiness",
+  "title": "사업보고서 목차·첨부서류 작성 진행 점검표",
+  "source_id": "2026-12-21-app-6",
+  "topic": "공시·내부통제",
+  "shape": "checklist",
+  "description": "사업보고서 항목과 첨부서류의 상태를 고르면 가중 진행률과 남은 항목이 나온다.",
+  "fixed": [
+   "100%여도 빠진 항목이 있을 수 있음을 표시, 완성도라는 이름 변경",
+   "진행률을 정수로 더하고 버림해 남은 것이 있으면 100%가 되지 않게 함",
+   "완료인데 파일명이 없는 첨부 알림 추가",
+   "가려진 항목으로 이동할 때 아무 일도 없던 것 수정",
+   "목차를 키보드로 쓸 수 있게 버튼으로 바꿈",
+   "상태를 바꾸면 초점을 잃던 것 수정",
+   "상태·가중치·항목을 DATA 한 곳으로 모음, 가중치가 가정임을 표시",
+   "빠져 있던 첨부서류 둘(감사의 감사보고서, 내부감시장치 평가의견서) 추가",
+   "해당할 때만 내는 서류 둘 안내, 본문 목차는 미확인 가정으로 표시"
+  ],
+  "law_constants": [
+   {
+    "name": "사업보고서 목차",
+    "value": "회사의 개요, 사업의 내용, 재무에 관한 사항, 경영진단·감사·기관 등 13개 항목",
+    "basis": "줄여 만든 목록. 원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://dart.fss.or.kr/info/main.do?menu=210"
+   },
+   {
+    "name": "사업보고서 첨부서류",
+    "value": "회계감사인의 감사보고서, 연결감사보고서(연결재무제표 작성대상법인), 감사의 감사보고서, 내부감시장치 가동현황에 대한 감사의 평가의견서, 내부회계관리제도 운영보고서, 정관, 영업보고서. 해당 시 자기주식 보유에 관한 보고서, 법 제162조 제1항 제4호의 자의 동의서",
+    "basis": "자본시장법 시행령 제168조 제6항, 증권의 발행 및 공시 등에 관한 규정 제4-3조 제4항(2026-03-01 시행본으로 확인, 현행 본문은 미확인), DART 안내. 2026-12-24 대조",
+    "verdict": "수정함",
+    "checked_at": "2026-12-24",
+    "source_url": "https://dart.fss.or.kr/info/main.do?menu=210"
+   }
+  ]
+ },
+ {
+  "slug": "account-remapping-impact",
+  "title": "계정과목 매핑 변경 영향",
+  "source_id": "2026-12-22-app-6",
+  "topic": "결산·회계",
+  "shape": "compare",
+  "description": "계정별 금액과 이전·이후 표시과목을 고르면 이동 금액과 표시과목별 전후 합계가 나온다.",
+  "fixed": [
+   "1,20을 120으로 읽던 쉼표 처리 수정",
+   "음수 금액이 들어올 때 이후 막대가 이후 합계보다 길던 것 수정",
+   "유동·비유동 맞교환을 영향 없음으로 적던 것 수정",
+   "차이가 0인데 불일치로 적던 문구를 총액과 미매핑으로 분리",
+   "계정 수 10개를 글자로 박은 것 제거",
+   "초기화 전 확인 추가",
+   "현금성자산 3개월 요건의 뜻을 적고 미확인 가정으로 표시"
+  ],
+  "law_constants": [
+   {
+    "name": "현금성자산 만기 요건",
+    "value": "취득일부터 3개월",
+    "basis": "메모에 적힌 값, 원본에 기준서 문단 없음. 원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.ifrs.org/news-and-events/updates/iasb/2026/iasb-update-october-2026/"
+   }
+  ]
+ },
+ {
+  "slug": "disclosure-deadline-backplan",
+  "title": "공시·IR 마감 역산 캘린더",
+  "source_id": "2026-12-22-up-9",
+  "topic": "공시·내부통제",
+  "shape": "other",
+  "description": "공시 제출 목표일과 단계별 소요일을 넣으면 단계마다 시작일과 마감일, 남은 일수가 나온다.",
+  "fixed": [
+   "빠져 있던 노동절·제헌절과 그 대체공휴일 추가",
+   "공휴일 목록이 없는 해를 공휴일 미확인 연도로 표시",
+   "법정 제출기한을 적고 기준일이 기한 안인지는 검사하지 않는다고 표시",
+   "복사·CSV의 글자 칸이 수식이 되지 않게 함",
+   "값을 바꾼 뒤에도 남던 저장·복사 안내와 예전 복사 상자 정리",
+   "초기화 전 확인 추가",
+   "휴일 이월을 미확인에서 다음 근무일 규칙으로 바꾸고 2026·2027년 12월 결산 법정기한을 계산해 표시"
+  ],
+  "law_constants": [
+   {
+    "name": "평일 공휴일·대체공휴일·노동절 목록",
+    "value": "2026년 16일, 2027년 15일",
+    "basis": "reference/holidays.json (2026-12-24 대조)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://m.korea.kr/briefing/pressReleaseView.do?newsId=156768474"
+   },
+   {
+    "name": "분기·반기보고서 제출기한",
+    "value": "기간 경과 후 45일 이내(12월 결산 5/15, 8/14, 11/14)",
+    "basis": "자본시장법 제160조, reference/quarterly-earnings-compare.json. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLinkProc.do?lsNm=자본시장과금융투자업에관한법률&joNo=016000000&mode=2"
+   },
+   {
+    "name": "사업보고서 제출기한",
+    "value": "사업연도 경과 후 90일 이내(12월 결산 3/31, 윤년 3/30)",
+    "basis": "자본시장법 제159조 제1항, reference/quarterly-earnings-compare.json. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/lsLinkProc.do?lsNm=자본시장과금융투자업에관한법률&joNo=015900000&mode=2"
+   },
+   {
+    "name": "기한이 휴일일 때의 이월",
+    "value": "마지막 날이 토요일·공휴일이면 다음 근무일(토요일은 민법에 따른 해석)",
+    "basis": "DART 기업공시 길라잡이, 민법 제161조. 2026-12-24 대조",
+    "verdict": "수정함",
+    "checked_at": "2026-12-24",
+    "source_url": "https://dart.fss.or.kr/info/main.do?menu=210"
+   }
+  ]
+ },
+ {
+  "slug": "material-event-report-check",
+  "title": "주요사항보고서 제출 사유 1차 점검",
+  "source_id": "2026-12-23-app-6",
+  "topic": "공시·내부통제",
+  "shape": "checklist",
+  "description": "사건 유형과 발생일, 거래 금액과 재무 총액을 넣으면 제출 사유 해당 여부와 기한, 첨부 서류가 나온다.",
+  "fixed": [
+   "금액과 비율을 1원·0.000001% 단위 정수로 비교해 표시와 판정이 어긋나지 않게 함",
+   "1,00을 100으로 읽던 것과 1원 미만 입력을 막음",
+   "기준 비율을 10%로 반올림해 보이던 것 수정",
+   "칸을 벗어나면 금액만 바뀌고 판정이 남던 것 수정",
+   "휴일이 60일 넘게 이어지면 멈추던 이월 수정",
+   "납입 1주 전을 앞당긴다는 것을 체크 문구에 밝힘",
+   "일반 기한을 바꾸면 합병 메모도 바뀌게 함",
+   "기준 비율이 비면 서류 없음 대신 판정 대기로 표시",
+   "공휴일 목록에 노동절·제헌절 추가, 미확인 연도 표시",
+   "놓칠 수 있음 표시, 바깥 주소 링크를 글자로 바꿈",
+   "연결 총액은 K-IFRS 연결 작성대상법인만 쓰도록 재무제표 선택지 수정",
+   "빠져 있던 만기 연장 가능 사채(고시 사채) 사유 추가",
+   "전환사채 기한도 다른데 합병류만 다르다고 적던 메모 수정",
+   "간이회생·매매거래정지 조치 포함, 제외 사유의 근거 조문 보충",
+   "영업 일부 정지 10%, 납입 1주 전 휴일, 확인 못 한 첨부 서류를 가정으로 표시",
+   "2025-07-22 전 발생분과 2027-02-04 시행 예정본 안내"
+  ],
+  "law_constants": [
+   {
+    "name": "평일 공휴일·대체공휴일·노동절 목록",
+    "value": "2026년 16일, 2027년 15일",
+    "basis": "reference/holidays.json (2026-12-24 대조)",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://m.korea.kr/briefing/pressReleaseView.do?newsId=156768474"
+   },
+   {
+    "name": "자산·매출·부채 비율 기준",
+    "value": "10% 이상",
+    "basis": "시행령 제171조 제2항 제1·2·3·5호. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "영업 일부 정지의 비율 기준",
+    "value": "10% (가정)",
+    "basis": "법 제161조 제1항 제2호에는 비율이 없음. 원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "자산액으로 쓰는 금액",
+    "value": "장부가액과 거래금액 중 큰 금액",
+    "basis": "시행령 제171조 제2항 제1호·제5호. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "비율 분모",
+    "value": "최근 사업연도말 자산총액·매출액·부채총액. K-IFRS 적용 연결재무제표 작성대상법인은 연결, 그 밖의 법인은 개별·별도(해석)",
+    "basis": "시행령 제171조 제2항. 2026-12-24 대조",
+    "verdict": "수정함",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "일반 기한",
+    "value": "발생일의 다음 날",
+    "basis": "법 제161조 제1항. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "합병·분할·교환·이전 기한",
+    "value": "발생일부터 3일 이내",
+    "basis": "법 제161조 제1항 본문 괄호(제6호). 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "전환사채 등 발행 기한",
+    "value": "발생일의 다음 날과 납입기일 1주 전 중 이른 날",
+    "basis": "법 제161조 제1항 본문 괄호(제9호). 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "납입 1주 전 기한의 적용 시작일",
+    "value": "2025-07-22 이후 발생분",
+    "basis": "법률 제20718호 부칙(공포 후 6개월). 발생분 기준은 시행일에 따른 해석. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsRvsDocListP.do?lsId=010513&chrClsCd=010202&lsRvsGubun=all"
+   },
+   {
+    "name": "말일이 휴일일 때",
+    "value": "다음 영업일",
+    "basis": "민법 제161조. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=민법&joNo=016100&mode=11"
+   },
+   {
+    "name": "납입 1주 전이 휴일일 때",
+    "value": "직전 영업일 (가정)",
+    "basis": "원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 의무자",
+    "value": "사업보고서 제출대상법인",
+    "basis": "법 제161조 제1항. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 영업양수·양도, 자산양수·양도",
+    "value": "법 제161조 제1항 제7호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 자산 양도 권리 부여 계약",
+    "value": "시행령 제171조 제3항 제5호(제2항 제1호·제5호의 양수·양도에 한정)",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 합병·분할·포괄적 교환·이전",
+    "value": "법 제161조 제1항 제6호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 증자·감자·조건부자본증권 발행",
+    "value": "법 제161조 제1항 제5호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 전환·신주인수권부·교환사채 발행",
+    "value": "법 제161조 제1항 제9호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 자기주식 취득·처분, 신탁계약",
+    "value": "법 제161조 제1항 제8호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 어음·수표 부도, 당좌거래 정지",
+    "value": "법 제161조 제1항 제1호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 영업정지",
+    "value": "법 제161조 제1항 제2호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 회생절차개시 신청",
+    "value": "법 제161조 제1항 제3호(간이회생절차개시 신청 포함)",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 해산사유 발생",
+    "value": "법 제161조 제1항 제4호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 증권 관련 소송",
+    "value": "시행령 제171조 제3항 제2호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 기업구조조정 관리절차",
+    "value": "시행령 제171조 제3항 제1호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 조건부자본증권 전환·상환 감면 사유",
+    "value": "시행령 제171조 제3항 제6호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 해외 증권시장 상장·상장폐지",
+    "value": "시행령 제171조 제3항 제3호",
+    "basis": "2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "제외: 증권신고서 제출 모집·매출",
+    "value": "제출 사유에서 뺌",
+    "basis": "법 제161조 제1항 제9호 단서, 시행령 제171조 제1항 단서. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   },
+   {
+    "name": "제외: 주식매수선택권 행사 등 고시 예외",
+    "value": "제출 사유에서 뺌",
+    "basis": "시행령 제171조 제1항 단서, 금융위 고시. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "제외: 일상 거래",
+    "value": "제출 사유에서 뺌",
+    "basis": "시행령 제171조 제2항 제5호 단서, 금융위 고시. 2026-12-24 대조",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "사유별 첨부 서류",
+    "value": "이사회의사록 사본, 계약서, 외부평가기관 평가의견서, 부도 확인서 등",
+    "basis": "화면에 원문 확인 표시. 원문을 확인하지 못한 가정",
+    "verdict": "미확인",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률+시행령&joNo=017100&mode=11"
+   },
+   {
+    "name": "제출 사유 근거: 만기 자동연장·발행자 연장 사채 발행",
+    "value": "법 제161조 제1항 제5호, 시행령 제171조 제1항 제2호 나목(금융위 고시 사채)",
+    "basis": "증자·감자 항목의 대조 메모. 고시한 사채의 목록은 확인하지 못함",
+    "verdict": "맞음",
+    "checked_at": "2026-12-24",
+    "source_url": "https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=자본시장과+금융투자업에+관한+법률&joNo=016100&mode=11"
+   }
+  ]
+ },
+ {
+  "slug": "approval-authority-matrix",
+  "title": "승인 한도 위임전결 기준표 점검",
+  "source_id": "2026-12-24-app-7",
+  "topic": "공시·내부통제",
+  "shape": "compare",
+  "description": "업무별 기안자와 금액 구간별 승인자를 넣으면 미지정·중복·본인 승인·단독 승인·직급 역전 경고와 개정 전후 차이가 나온다.",
+  "fixed": [
+   "결과 바로 옆에 놓칠 수 있음과 보지 않는 범위 표시",
+   "경고 0건을 문제없음으로 읽지 않게 문구 수정",
+   "신규·유지·해소가 금액이 아닌 구간 순서 기준임을 표시",
+   "가상 데이터 표시를 위쪽에 눈에 띄게 추가",
+   "복사한 목록에도 한계를 적음"
+  ],
+  "law_constants": []
+ }
+]

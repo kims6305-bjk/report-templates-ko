@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>활동기준원가(ABC) 배부 시뮬레이터</title>
+<style>
+:root{
+  --paper:#f5f3ee;
+  --sheet:#fbfaf7;
+  --ink:#24231f;
+  --ink-2:#55534c;
+  --ink-3:#67645c;
+  --rule:#d9d5cb;
+  --rule-strong:#24231f;
+  --abc:#c98a00;
+  --abc-text:#875c00;
+  --abc-tint:#f6ecd4;
+  --trad:#9c9a93;
+  --trad-tint:#ebe9e3;
+  --bad:#b3261e;
+  --good:#2e6b3a;
+  --focus:#875c00;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px;line-height:1.55;word-break:keep-all}
+.num,input.n,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:end;border-bottom:2px solid var(--rule-strong);padding-bottom:14px}
+h1{font-size:22px;line-height:1.3;margin:0;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--ink);padding:2px 8px;white-space:nowrap}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink-2);flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:-1px}
+.legend .k-abc{background:var(--abc)}
+.legend .k-trad{background:var(--trad)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding:26px 0 22px;border-bottom:1px solid var(--rule)}
+.hero .lbl{font-size:13px;color:var(--ink-2);margin:0 0 6px}
+.hero .big{font-size:56px;line-height:1;font-weight:700;letter-spacing:-.02em;color:var(--abc-text)}
+.hero .big small{font-size:22px;font-weight:600;margin-left:4px}
+.hero .what{margin:10px 0 0;font-size:15px}
+.hero dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-self:end;font-size:14px}
+.hero dt{color:var(--ink-2)}
+.hero dd{margin:0;text-align:right}
+
+section{margin-top:34px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+h2{font-size:16px;margin:0;display:flex;gap:10px;align-items:baseline}
+h2 .step{font-size:12px;color:var(--ink-3);font-weight:600;white-space:nowrap}
+.note{font-size:13px;color:var(--ink-2);margin:0}
+
+/* matrix */
+.scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:2px solid var(--rule-strong);border-bottom:2px solid var(--rule-strong);background:var(--sheet)}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}
+th{font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap;background:var(--paper)}
+th.n,td.n{text-align:right}
+td.prod{background:var(--abc-tint);border-left:1px solid var(--sheet)}
+th.prod{background:var(--abc-tint);color:var(--abc-text)}
+tfoot td{border-bottom:0;border-top:2px solid var(--rule-strong);font-weight:700;background:var(--paper)}
+tfoot td.prod{background:var(--abc-tint)}
+input{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--rule);padding:4px 2px;width:100%;min-height:36px;border-radius:0}
+input.n{text-align:right}
+input:focus{outline:2px solid var(--focus);outline-offset:1px;border-bottom-color:transparent;background:var(--sheet)}
+td.prod input{border-bottom-color:var(--abc)}
+.alloc{display:block;font-size:12px;color:var(--abc-text);text-align:right;margin-top:3px}
+.muted{color:var(--ink-3)}
+.w-name{min-width:120px}.w-cost{min-width:140px}.w-drv{min-width:110px}.w-use{min-width:116px}
+button{font:inherit;cursor:pointer;min-height:40px;padding:6px 14px;border:1px solid var(--ink);background:var(--sheet);color:var(--ink)}
+button:hover{background:var(--ink);color:var(--sheet)}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button.del{border-color:var(--rule);color:var(--ink-2);min-height:36px;padding:4px 10px;font-size:13px}
+button.del:hover{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+button:disabled{cursor:not-allowed;background:var(--trad-tint);color:var(--ink-2);border-style:dashed}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.recon{margin-top:12px;padding:10px 12px;border-left:4px solid var(--good);background:var(--sheet);font-size:14px}
+.recon.off{border-left-color:var(--bad)}
+.recon b{white-space:nowrap}
+.recon .st{font-weight:700;color:var(--good);white-space:nowrap}
+.recon.off .st{color:var(--bad)}
+.warn{color:var(--bad);font-size:13px;margin:6px 0 0}
+.ferr{display:block;color:var(--bad);font-size:12px;text-align:right;white-space:normal}
+.ferr:empty{display:none}
+input[aria-invalid=true]{outline:2px solid var(--bad)}
+
+/* products */
+.ptable{min-width:620px}
+.ptable td.trad{color:var(--ink-2)}
+
+/* compare */
+.cmp{border-top:2px solid var(--rule-strong)}
+.prow{display:grid;grid-template-columns:150px minmax(0,1fr) 230px;gap:18px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:center}
+.prow .pn{font-weight:700}
+.prow .pq{font-size:12px;color:var(--ink-3)}
+.bars svg{display:block;width:100%;height:56px;overflow:visible}
+.bars .b-abc{fill:var(--abc)}
+.bars .b-trad{fill:var(--trad)}
+.bars text{font-size:12px;fill:var(--ink);font-variant-numeric:tabular-nums}
+.bars .axis{stroke:var(--ink);stroke-width:1}
+.unit{font-size:13px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px}
+.unit dt{color:var(--ink-2)}
+.unit dd{margin:0;text-align:right}
+.unit .d{font-weight:700;font-size:15px}
+.unit .d.up{color:var(--abc-text)}
+.verdict{grid-column:1/-1;font-size:13px;color:var(--ink-2);margin:0}
+.foot{margin-top:36px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--rule);padding-top:10px}
+
+@media (max-width:760px){
+  .wrap{padding:20px 14px 48px}
+  header.top{grid-template-columns:minmax(0,1fr)}
+  .hero{grid-template-columns:minmax(0,1fr);gap:16px}
+  .hero .big{font-size:44px}
+  .prow{grid-template-columns:minmax(0,1fr);gap:8px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bars rect{transition:width .25s ease}
+}
+.vd{margin:0 0 12px;padding:6px 12px;border:2px solid var(--abc-text);color:var(--abc-text);background:var(--abc-tint);font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="vd">가상 데이터 · 처음 보이는 이름과 숫자는 모두 지어낸 값입니다.</p>
+  <header class="top">
+    <div>
+      <h1>활동기준원가(ABC) 배부 시뮬레이터</h1>
+      <p class="sub">활동별 원가와 제품별 동인 소비량으로 간접비를 나누고, 직접노동시간 단일 기준 배부와 나란히 봅니다.</p>
+    </div>
+    <div>
+      <span class="tag" id="size"></span>
+      <div class="legend" style="margin-top:8px"><span><i class="k-abc"></i>ABC</span><span><i class="k-trad"></i>전통(직접노동시간)</span></div>
+    </div>
+  </header>
+
+  <div class="hero" id="hero" aria-live="polite"></div>
+
+  <section>
+    <div class="sec-h">
+      <h2><span class="step">1 / 활동 × 제품 배부 행렬</span>활동원가와 동인 소비량</h2>
+      <p class="note">음영 칸에 소비량을 넣으면 아래 작은 숫자로 배부액이 나옵니다. 배부율 = 활동원가 ÷ 소비량 합계. 배부액은 원 단위로 맞춰 칸의 합이 활동원가와 같습니다.</p>
+    </div>
+    <div class="scroll"><table id="mtx"></table></div>
+    <div class="actions">
+      <button type="button" id="addAct">활동 행 추가</button>
+      <button type="button" id="reset">샘플로 되돌리기</button>
+    </div>
+    <div class="recon" id="recon" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <div class="sec-h">
+      <h2><span class="step">2 / 제품 입력</span>생산량과 전통 방식 배부기준</h2>
+      <p class="note" id="tradRate"></p>
+    </div>
+    <div class="scroll"><table class="ptable" id="ptbl"></table></div>
+  </section>
+
+  <section>
+    <div class="sec-h">
+      <h2><span class="step">3 / 비교</span>제품별 간접비 배부액과 단위당 간접비</h2>
+      <p class="note">막대 길이는 배부액입니다. 단위당 값은 원 단위로 반올림했습니다.</p>
+    </div>
+    <div class="cmp" id="cmp"></div>
+  </section>
+
+  <p class="foot">모든 수치는 가상 샘플이며 실제 회사 원가 자료가 아닙니다. 입력값은 이 화면에만 있고 저장되지 않습니다.</p>
+</div>
+
+<script>
+/* ---------- pure calculation ---------- */
+function sampleState(){
+  return {
+    products:[
+      {name:"A 표준형", qty:50000, dlh:30000},
+      {name:"B 옵션형", qty:15000, dlh:12000},
+      {name:"C 맞춤형", qty:3000,  dlh:8000}
+    ],
+    activities:[
+      {name:"기계 셋업", cost:120000000, driver:"셋업 횟수", use:[20,60,120]},
+      {name:"품질 검사", cost:80000000,  driver:"검사 시간", use:[400,600,1000]},
+      {name:"자재 처리", cost:60000000,  driver:"자재 이동 횟수", use:[300,300,400]},
+      {name:"기계 가동", cost:140000000, driver:"기계시간", use:[12000,5000,3000]}
+    ]
+  };
+}
+var LIMIT=1e12;
+/* 값은 적은 글자 그대로 두고 여기서만 읽는다. 천 단위 쉼표만 허용하고 나머지는 이유를 돌려준다 */
+function readNum(raw,dec){
+  var t=String(raw).trim().replace(/,/g,"");
+  if(t==="") return {e:"빈칸입니다. 없으면 0"};
+  if(/^[-−]/.test(t)) return {e:"음수는 넣을 수 없습니다"};
+  if(!/^\d+(\.\d+)?$/.test(t)) return {e:"숫자만 넣어 주세요"};
+  if((t.split(".")[1]||"").length>dec) return {e:dec?"소수는 "+dec+"자리까지":"정수로 넣어 주세요"};
+  if(Number(t)>LIMIT) return {e:"1조 이하로 넣어 주세요"};
+  return {v:Number(t)};
+}
+/* total(정수)을 비중대로 나눠 합이 정확히 total이 되게 한다. 남는 원은 소수점 아래가 큰 칸부터 */
+function split(total,w){
+  var sum=w.reduce(function(a,b){return a+b;},0);
+  if(!(sum>0)) return w.map(function(){return 0;});
+  var ex=w.map(function(x){return total*(x/sum);}), out=ex.map(Math.floor);
+  var left=total-out.reduce(function(a,b){return a+b;},0);
+  var ord=ex.map(function(x,i){return i;}).filter(function(i){return w[i]>0;}).sort(function(a,b){return (ex[b]-out[b])-(ex[a]-out[a])||a-b;});
+  for(var k=0;left>0;k++,left--) out[ord[k%ord.length]]++;
+  for(k=ord.length-1;left<0;k--,left++) out[ord[(k+ord.length)%ord.length]]--;
+  return out;
+}
+function readState(s){
+  var bad=[];
+  function get(id,raw,dec,name){ var r=readNum(raw,dec); if(r.e){ bad.push({id:id,e:r.e,name:name}); return 0; } return r.v; }
+  return {
+    activities:s.activities.map(function(a,i){ return {cost:get("a"+i+"-cost",a.cost,0,a.name+" 활동원가"),
+      use:s.products.map(function(p,j){ return get("a"+i+"-use"+j,a.use[j],2,a.name+" "+p.name+" 소비량"); })}; }),
+    products:s.products.map(function(p,j){ return {qty:get("p"+j+"-qty",p.qty,0,p.name+" 생산량"), dlh:get("p"+j+"-dlh",p.dlh,2,p.name+" 직접노동시간")}; }),
+    bad:bad};
+}
+function compute(s){
+  var P=s.products.length, totalCost=0, abc=new Array(P).fill(0), acts=[];
+  s.activities.forEach(function(a){
+    var cost=a.cost; totalCost+=cost;
+    var dt=0; for(var j=0;j<P;j++) dt+=a.use[j];
+    dt=Math.round(dt*100)/100;
+    var rate = dt>0 ? cost/dt : null;
+    var alloc=split(cost,a.use); alloc.forEach(function(x,j){ abc[j]+=x; });
+    acts.push({cost:cost, driverTotal:dt, rate:rate, alloc:alloc});
+  });
+  var abcTotal=abc.reduce(function(a,b){return a+b;},0);
+  var dlhTotal=0; s.products.forEach(function(p){ dlhTotal+=p.dlh; });
+  dlhTotal=Math.round(dlhTotal*100)/100;
+  var tradRate = dlhTotal>0 ? totalCost/dlhTotal : null;
+  var trad=split(totalCost,s.products.map(function(p){ return p.dlh; }));
+  var tradTotal=trad.reduce(function(a,b){return a+b;},0);
+  var prods=s.products.map(function(p,j){
+    var q=p.qty;
+    /* 표시하는 원 단위 값끼리 빼야 화면의 뺄셈이 맞는다 */
+    var ua = q>0 ? Math.round(abc[j]/q) : null, ut = q>0 ? Math.round(trad[j]/q) : null;
+    return {abc:abc[j], trad:trad[j], diff:abc[j]-trad[j], unitAbc:ua, unitTrad:ut,
+      unitDiff:(ua===null||ut===null)?null:ua-ut,
+      unitPct:(ua===null||ut===null||ut===0)?null:(ua-ut)/ut};
+  });
+  var gap=totalCost-abcTotal;
+  return {totalCost:totalCost, acts:acts, abcTotal:abcTotal, gap:gap,
+    reconciled:gap===0, unallocated:acts.filter(function(a){return a.cost>0&&a.rate===null;}).length,
+    dlhTotal:dlhTotal, tradRate:tradRate, tradTotal:tradTotal, prods:prods};
+}
+if(typeof module!=="undefined"){ module.exports={compute:compute, readState:readState, sampleState:sampleState}; }
+
+/* ---------- UI ---------- */
+if(typeof document!=="undefined"){
+(function(){
+  var state=sampleState();
+  var won=function(v){ return Math.round(v).toLocaleString("ko-KR"); };
+  var sgn=function(v){ var r=Math.round(v); return (r>0?"+":r<0?"−":"")+Math.abs(r).toLocaleString("ko-KR"); };
+  var mil=function(v){ return (v/1e6).toLocaleString("ko-KR",{minimumFractionDigits:1,maximumFractionDigits:1}); };
+  var rateFmt=function(v){ return v===null?"—":(v>=100?won(v):v.toLocaleString("ko-KR",{maximumFractionDigits:2})); };
+  var esc=function(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
+  var pretty=function(raw){ var r=readNum(raw,2); return r.e?String(raw):r.v.toLocaleString("ko-KR",{maximumFractionDigits:2}); };
+  var $=function(id){ return document.getElementById(id); };
+
+  function numInput(val,attrs,label,id){
+    return '<input class="n" id="'+id+'" inputmode="decimal" autocomplete="off" value="'+esc(pretty(val))+'" '+attrs+' aria-label="'+esc(label)+'" aria-describedby="e-'+id+'"><span class="ferr" id="e-'+id+'"></span>';
+  }
+
+  function buildMatrix(){
+    var P=state.products, h='<thead><tr><th class="w-name">활동</th><th class="n w-cost">활동원가(원)</th><th class="w-drv">원가동인</th>';
+    P.forEach(function(p){ h+='<th class="n prod w-use">'+esc(p.name)+' 소비량</th>'; });
+    h+='<th class="n">동인 총량</th><th class="n">배부율(원/동인)</th><th><span class="muted">행</span></th></tr></thead><tbody>';
+    state.activities.forEach(function(a,i){
+      h+='<tr><td><input value="'+esc(a.name)+'" data-a="'+i+'" data-f="name" aria-label="활동 '+(i+1)+' 이름"></td>';
+      h+='<td class="n">'+numInput(a.cost,'data-a="'+i+'" data-f="cost"',a.name+' 활동원가','a'+i+'-cost')+'</td>';
+      h+='<td><input value="'+esc(a.driver)+'" data-a="'+i+'" data-f="driver" aria-label="'+esc(a.name)+' 원가동인"></td>';
+      P.forEach(function(p,j){
+        h+='<td class="n prod">'+numInput(a.use[j],'data-a="'+i+'" data-f="use" data-j="'+j+'"',a.name+' '+p.name+' 소비량','a'+i+'-use'+j)+'<span class="alloc num" id="al-'+i+'-'+j+'"></span></td>';
+      });
+      h+='<td class="n" id="dt-'+i+'"></td><td class="n" id="rt-'+i+'"></td>';
+      h+='<td><button type="button" class="del" data-del="'+i+'" '+(state.activities.length<=1?'disabled':'')+'>삭제</button></td></tr>';
+    });
+    h+='</tbody><tfoot><tr><td>ABC 배부 합계</td><td class="n" id="ft-cost"></td><td></td>';
+    P.forEach(function(p,j){ h+='<td class="n prod" id="ft-'+j+'"></td>'; });
+    h+='<td></td><td></td><td></td></tr></tfoot>';
+    $("mtx").innerHTML=h;
+  }
+
+  function buildProducts(){
+    var h='<thead><tr><th>제품</th><th class="n">생산량(개)</th><th class="n">직접노동시간(h)</th><th class="n">전통 배부액(원)</th><th class="n">ABC 배부액(원)</th></tr></thead><tbody>';
+    state.products.forEach(function(p,j){
+      h+='<tr><td><input value="'+esc(p.name)+'" data-p="'+j+'" data-f="name" aria-label="제품 '+(j+1)+' 이름"></td>';
+      h+='<td class="n">'+numInput(p.qty,'data-p="'+j+'" data-f="qty"',p.name+' 생산량','p'+j+'-qty')+'</td>';
+      h+='<td class="n">'+numInput(p.dlh,'data-p="'+j+'" data-f="dlh"',p.name+' 직접노동시간','p'+j+'-dlh')+'</td>';
+      h+='<td class="n trad" id="pt-'+j+'"></td><td class="n" id="pa-'+j+'"></td></tr>';
+    });
+    h+='</tbody>';
+    $("ptbl").innerHTML=h;
+  }
+
+  function barsSvg(r,max){
+    var W=1000, labW=110, scale=max>0?(W-labW)/max:0;
+    var wa=Math.max(r.abc*scale,0), wt=Math.max(r.trad*scale,0);
+    return '<svg viewBox="0 0 '+W+' 56" preserveAspectRatio="none" role="img" aria-label="ABC '+mil(r.abc)+'백만원, 전통 '+mil(r.trad)+'백만원">'+
+      '<line class="axis" x1="0" x2="0" y1="0" y2="56"/>'+
+      '<rect class="b-abc" x="0" y="4" height="20" width="'+wa.toFixed(1)+'"/>'+
+      '<rect class="b-trad" x="0" y="32" height="20" width="'+wt.toFixed(1)+'"/>'+
+      '</svg>';
+  }
+
+  function update(){
+    var P=state.products, d=readState(state), hold="";
+    $("size").textContent="활동 "+state.activities.length+"개 · 제품 "+P.length+"개";
+    document.querySelectorAll("input.n").forEach(function(x){ x.removeAttribute("aria-invalid"); $("e-"+x.id).textContent=""; });
+    d.bad.forEach(function(b){ $(b.id).setAttribute("aria-invalid","true"); $("e-"+b.id).textContent=b.e; });
+    if(d.bad.length){
+      state.activities.forEach(function(a,i){ P.forEach(function(p,j){ $("al-"+i+"-"+j).textContent="보류"; }); $("dt-"+i).textContent="—"; $("rt-"+i).textContent="—"; });
+      $("ft-cost").textContent="—"; P.forEach(function(p,j){ $("ft-"+j).textContent="—"; $("pt-"+j).textContent="—"; $("pa-"+j).textContent="—"; });
+      $("recon").className="recon off";
+      $("recon").innerHTML='<span class="st">계산 보류</span> 고칠 칸 '+d.bad.length+'개: '+d.bad.map(function(b){ return esc(b.name)+" ("+b.e+")"; }).join(", ");
+      $("tradRate").textContent="입력을 고치면 다시 계산합니다.";
+      $("cmp").innerHTML='<p class="warn">잘못된 입력이 있어 비교를 내지 않습니다.</p>';
+      $("hero").innerHTML='<div><p class="lbl">단위당 간접비 차이 (ABC − 전통)</p><div class="big num">—</div><p class="what">빨간 칸을 고치면 다시 계산합니다.</p></div>';
+      return;
+    }
+    var c=compute(d);
+    // matrix
+    c.acts.forEach(function(a,i){
+      P.forEach(function(p,j){ $("al-"+i+"-"+j).textContent = a.rate===null?"배부 불가":"→ "+won(a.alloc[j])+"원"; });
+      $("dt-"+i).textContent=won(a.driverTotal);
+      $("rt-"+i).textContent=rateFmt(a.rate);
+    });
+    $("ft-cost").textContent=won(c.totalCost);
+    c.prods.forEach(function(r,j){ $("ft-"+j).textContent=won(r.abc); });
+    // reconciliation
+    var rc=$("recon");
+    rc.className="recon"+(c.reconciled?"":" off");
+    rc.innerHTML='대사: 활동원가 합계 <b class="num">'+won(c.totalCost)+'원</b> − ABC 배부 합계 <b class="num">'+won(c.abcTotal)+'원</b> = <b class="num">'+sgn(c.gap)+'원</b> · <span class="st">'+(c.reconciled?"일치":"불일치")+'</span>'+
+      (c.unallocated?'<p class="warn">동인 소비량 합계가 0인 활동 '+c.unallocated+'개는 배부되지 않았습니다. 소비량을 넣어 주세요.</p>':'');
+    // products
+    $("tradRate").innerHTML = c.tradRate===null ? "직접노동시간 합계가 0이라 전통 배부율을 계산할 수 없습니다."
+      : '전통 배부율 = 간접비 <span class="num">'+won(c.totalCost)+'원</span> ÷ 직접노동시간 <span class="num">'+won(c.dlhTotal)+'h</span> = <span class="num">'+won(c.tradRate)+'원/h</span>';
+    c.prods.forEach(function(r,j){ $("pt-"+j).textContent=won(r.trad); $("pa-"+j).textContent=won(r.abc); });
+    // compare
+    if(c.unallocated) hold="배부되지 않은 활동이 있어 두 방식을 비교하지 않습니다. 1번 표의 소비량을 넣어 주세요.";
+    else if(c.tradRate===null) hold="직접노동시간 합계가 0이라 전통 방식과 비교할 수 없습니다.";
+    else if(c.prods.every(function(r){return r.unitDiff===null;})) hold="생산량이 모두 0이라 단위당 간접비를 비교할 수 없습니다.";
+    if(hold){
+      $("cmp").innerHTML='<p class="warn">'+hold+'</p>';
+      $("hero").innerHTML='<div><p class="lbl">단위당 간접비 차이 (ABC − 전통)</p><div class="big num">—</div><p class="what">'+hold+'</p></div>';
+      return;
+    }
+    var max=0; c.prods.forEach(function(r){ max=Math.max(max,r.abc,r.trad); });
+    var h='';
+    c.prods.forEach(function(r,j){
+      var p=P[j], ud=r.unitDiff;
+      var verdict = ud===null ? "생산량이 0이라 단위당 간접비를 계산할 수 없습니다."
+        : ud===0 ? (r.diff===0 ? "두 방식의 간접비가 같습니다." : "단위당 간접비 차이는 원 단위로 반올림하면 0원입니다 (총 "+won(Math.abs(r.diff))+"원 차이).")
+        : "직접노동시간 기준은 1개당 "+won(Math.abs(ud))+"원 "+(ud>0?"적게":"많이")+" 배부합니다 (총 "+won(Math.abs(r.diff))+"원 차이).";
+      h+='<div class="prow"><div><div class="pn">'+esc(p.name)+'</div><div class="pq num">'+won(d.products[j].qty)+'개 생산</div></div>'+
+        '<div class="bars">'+barsSvg(r,max)+
+        '<div class="num" style="font-size:12px;display:flex;gap:14px;flex-wrap:wrap"><span><i style="display:inline-block;width:10px;height:10px;background:var(--abc);margin-right:5px"></i>ABC '+won(r.abc)+'원</span><span><i style="display:inline-block;width:10px;height:10px;background:var(--trad);margin-right:5px"></i>전통 '+won(r.trad)+'원</span><span>차이 '+sgn(r.diff)+'원</span></div></div>'+
+        '<dl class="unit"><dt>단위당 ABC</dt><dd class="num">'+(r.unitAbc===null?"—":won(r.unitAbc)+"원")+'</dd>'+
+        '<dt>단위당 전통</dt><dd class="num">'+(r.unitTrad===null?"—":won(r.unitTrad)+"원")+'</dd>'+
+        '<dt>차이</dt><dd class="num d'+(ud>0?" up":"")+'">'+(ud===null?"—":sgn(ud)+"원"+(r.unitPct===null?"":" ("+(r.unitPct>=0?"+":"−")+Math.abs(r.unitPct*100).toFixed(1)+"%)"))+'</dd></dl>'+
+        '<p class="verdict">'+verdict+'</p></div>';
+    });
+    $("cmp").innerHTML=h;
+    // hero
+    var bi=-1, bv=0;
+    c.prods.forEach(function(r,j){ if(r.unitDiff!==null&&Math.abs(r.unitDiff)>Math.abs(bv)){ bv=r.unitDiff; bi=j; } });
+    var hero=$("hero");
+    if(bi<0){
+      hero.innerHTML='<div><p class="lbl">단위당 간접비 차이 (ABC − 전통)</p><div class="big num">0<small>원</small></div><p class="what">입력값 기준으로 두 방식의 차이가 없습니다.</p></div>';
+    } else {
+      var r=c.prods[bi];
+      hero.innerHTML='<div><p class="lbl">단위당 간접비 차이가 가장 큰 제품 (ABC − 전통)</p>'+
+        '<div class="big num">'+sgn(bv)+'<small>원</small></div>'+
+        '<p class="what"><b>'+esc(P[bi].name)+'</b> 1개에 실리는 간접비가 직접노동시간 기준에서는 '+won(r.unitTrad)+'원, 활동 소비량 기준에서는 '+won(r.unitAbc)+'원입니다.</p></div>'+
+        '<dl><dt>간접비 총액</dt><dd class="num">'+won(c.totalCost)+'원</dd>'+
+        '<dt>ABC 배부 합계</dt><dd class="num">'+won(c.abcTotal)+'원</dd>'+
+        '<dt>전통 배부 합계</dt><dd class="num">'+won(c.tradTotal)+'원</dd>'+
+        '<dt>'+esc(P[bi].name)+' 총 차이</dt><dd class="num">'+sgn(r.diff)+'원</dd></dl>';
+    }
+  }
+
+  function onInput(e){
+    var t=e.target; if(t.tagName!=="INPUT") return;
+    var f=t.dataset.f;
+    var v=t.value;
+    if(t.dataset.a!==undefined){
+      var a=state.activities[+t.dataset.a];
+      if(f==="use") a.use[+t.dataset.j]=v; else a[f]=v;
+    } else if(t.dataset.p!==undefined){
+      var p=state.products[+t.dataset.p]; p[f]=v;
+      if(f==="name"){ buildMatrix(); }
+    }
+    update();
+  }
+  function onBlur(e){
+    var t=e.target; if(t.tagName==="INPUT"&&t.classList.contains("n")) t.value=pretty(t.value);
+  }
+  document.addEventListener("input",onInput);
+  document.addEventListener("focusout",onBlur);
+  $("mtx").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-del]"); if(!b) return;
+    state.activities.splice(+b.dataset.del,1); buildMatrix(); update();
+  });
+  $("addAct").addEventListener("click",function(){
+    state.activities.push({name:"새 활동 "+(state.activities.length+1), cost:0, driver:"동인", use:state.products.map(function(){return 0;})});
+    buildMatrix(); update();
+    var inp=document.querySelector('input[data-a="'+(state.activities.length-1)+'"][data-f="name"]'); if(inp) inp.focus();
+  });
+  $("reset").addEventListener("click",function(){ state=sampleState(); buildMatrix(); buildProducts(); update(); });
+
+  buildMatrix(); buildProducts(); update();
+})();
+}
+</script>
+</body>
+</html>

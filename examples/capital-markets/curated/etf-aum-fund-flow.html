@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETF 순자산·거래 동향 (가상 데이터)</title>
+<style>
+:root{--bg:#eef1f3;--surf:#f8fafb;--ink:#14202b;--ink2:#4a5866;--ink3:#586572;--rule:#d3dae0;--acc:#0b6f7c;--accl:#cfe6e9;--mute:#aab5bf;--bad:#b42318;--good:#18794e;--g1:#9aa6b1;--g2:#b5bfc8;--g3:#c8d0d7;--g4:#8a97a3;--g5:#a7b2bc;--g6:#d5dbe0;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;word-break:keep-all}
+.num,.tk,.lv,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#e1e6ea;color:var(--ink);border-right:1px solid var(--rule);padding:22px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:17px;font-weight:600;margin:0 0 4px;line-height:1.35}
+aside .s{font-size:12px;color:var(--ink2);margin:0 0 22px}
+aside fieldset{border:0;padding:0;margin:0 0 20px}
+aside legend,aside label.l{font-size:12px;color:var(--ink2);margin-bottom:6px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button,.tl button{font:inherit;font-size:13px;background:var(--surf);color:var(--ink);border:1px solid #b8c2cb;border-radius:3px;padding:5px 9px;min-height:34px;cursor:pointer}
+.seg button[aria-pressed="true"],.tl button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tl{display:flex;flex-direction:column;gap:4px}
+.tl button{text-align:left;display:flex;justify-content:space-between;gap:8px}
+.tl button[aria-pressed="true"]{box-shadow:inset 3px 0 0 var(--acc)}
+select{font:inherit;font-size:14px;width:100%;background:var(--surf);color:var(--ink);border:1px solid #b8c2cb;border-radius:3px;padding:6px 8px;min-height:36px}
+.rst{font:inherit;font-size:13px;background:transparent;color:var(--ink2);border:1px dashed #8d99a4;border-radius:3px;padding:6px 10px;min-height:34px;cursor:pointer;width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{padding:24px 28px 40px;min-width:0}
+.headline{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 40px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.hl .lab{font-size:13px;color:var(--ink2)}
+.big{font-size:60px;font-weight:300;line-height:1;margin:8px 0 6px;letter-spacing:0}
+.big .u{font-size:20px;font-weight:400;color:var(--ink2);margin-left:6px}
+.hl .d{font-size:14px;color:var(--ink2)}
+.up{color:var(--good)}.dn{color:var(--bad)}
+.minis{display:flex;flex-wrap:wrap;gap:8px 32px;margin-left:auto}
+.minis div{min-width:120px}
+.minis span{display:block;font-size:12px;color:var(--ink2)}
+.minis b{font-size:20px;font-weight:500}
+.tag{font-size:12px;color:var(--ink2);background:var(--surf);border:1px solid var(--rule);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;padding:20px 0;border-bottom:1px solid var(--rule)}
+h2{font-size:15px;font-weight:600;margin:0 0 2px}
+.cap{font-size:13px;color:var(--ink2);margin:0 0 12px}
+.stack{display:flex;height:22px;margin:4px 0 6px;overflow:hidden;border-radius:2px}
+.stack span{display:block;height:100%;border-right:2px solid var(--bg)}
+.stackl{font-size:12px;color:var(--ink2);margin-bottom:16px}
+.div{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:7px 0;align-items:center;font-size:13px}
+.div .nm{padding-right:10px;white-space:nowrap}
+.div .neg{display:flex;justify-content:flex-end;border-right:1px solid var(--ink3);height:16px}
+.div .pos{display:flex;height:16px}
+.div i{display:block;height:100%;background:var(--mute)}
+.div .on i{background:var(--acc)}
+.div .neg i{background:#c9d0d6}
+.div .on .neg i,.div .neg.on i{background:var(--bad)}
+.div .v{padding-left:10px;text-align:right;min-width:82px}
+.div .hl{font-weight:600}
+.tbl{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:500;color:var(--ink2);font-size:12px}
+td.n,th.n{text-align:right}
+tr.sel td{background:var(--accl)}
+th[aria-sort] {color:var(--acc)}
+.trend{padding:20px 0 8px}
+.lc .grid{stroke:var(--rule)}.lc .tk{fill:var(--ink3);font-size:12px}.lc .lv{font-size:12px;font-weight:600}.lc .band{fill:var(--accl)}
+footer{font-size:12px;color:var(--ink2);line-height:1.7;padding-top:10px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto}.grid2{grid-template-columns:minmax(0,1fr)}main{padding:18px 16px 32px}.minis{margin-left:0}}
+@media (max-width:400px){.big{font-size:46px}main{padding:16px 12px 28px}aside{padding:16px 12px}}
+/* 공통 표시 */
+[hidden]{display:none!important}
+.vd{margin:0;padding:8px 16px;font-size:14px;line-height:1.5;text-align:center;background:#0b6f7c;color:#ffffff}
+.vd b{font-size:15px;font-weight:700}
+#dataError{margin:16px;padding:12px 16px;border:2px solid currentColor;font-size:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> · ETF 이름과 금액은 모두 지어낸 값입니다. 실제 상품이나 통계가 아닙니다.</p>
+<div id="dataError" role="alert" hidden></div>
+<div class="shell" id="view">
+<aside>
+  <h1>ETF 순자산·거래 동향</h1>
+  <p class="s">가상 ETF 시장 · 월말 기준 · <span class="num" id="asof"></span></p>
+  <fieldset><legend>기간</legend><div class="seg" id="per" role="group" aria-label="기간"></div></fieldset>
+  <fieldset><legend>유형 강조</legend><div class="tl" id="types" role="group" aria-label="유형 선택"></div></fieldset>
+  <label class="l" for="sortBy">거래 집중도 정렬</label>
+  <select id="sortBy"><option value="tv">일평균 거래대금</option><option value="aum">순자산</option><option value="turn">회전율</option></select>
+  <div style="height:20px"></div>
+  <button type="button" class="rst" id="reset">보기 초기화</button>
+</aside>
+<main>
+  <section class="headline">
+    <div class="hl">
+      <div class="lab">ETF 순자산총액 · <span class="num" id="lastLab"></span> <span class="tag">가상 데이터</span></div>
+      <div class="big num" id="aum"></div>
+      <div class="d num" id="aumD"></div>
+    </div>
+    <div class="minis">
+      <div><span>일평균 거래대금 (기간)</span><b class="num" id="tv"></b></div>
+      <div><span>기간 순유입</span><b class="num" id="flow"></b></div>
+      <div><span>상장 종목 수</span><b class="num" id="cnt"></b></div>
+    </div>
+  </section>
+  <section class="grid2">
+    <div>
+      <h2>유형별 순유입</h2>
+      <p class="cap" id="flowCap"></p>
+      <div class="stack" id="stack" role="img" aria-label="유형별 순자산 비중"></div>
+      <div class="stackl" id="stackL"></div>
+      <div class="div" id="div"></div>
+    </div>
+    <div>
+      <h2 id="concT"></h2>
+      <p class="cap" id="concCap"></p>
+      <div class="tbl"><table id="conc"><thead><tr><th scope="col">순위</th><th scope="col">종목</th><th scope="col">유형</th><th class="n" scope="col" data-k="tv">일평균 거래대금(억원)</th><th class="n" scope="col" data-k="aum">순자산(억원)</th><th class="n" scope="col" data-k="turn">회전율</th><th class="n" scope="col">거래 비중</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+  <section class="trend">
+    <h2>순자산총액 추세</h2>
+    <p class="cap" id="trCap"></p>
+    <div id="trend"></div>
+  </section>
+  <footer>실데이터를 넣을 때 참고할 기관: 한국거래소, 금융투자협회. 상품 이름과 숫자는 모두 지어낸 값이며 투자 권유가 아닙니다. 회전율 = 일평균 거래대금 ÷ 순자산. 증감률 = 비교 월말 대비 기준 월말. 합계는 반올림 전 금액으로 계산해 표시된 값의 합과 끝자리가 다를 수 있습니다.</footer>
+</main>
+</div>
+<script>
+/*
+DATA 모양 (금액 단위: 억원. 화면은 1조원 = 10,000억원으로 바꿔 표시)
+  months    'YYYY-MM' 연속한 달, 2~60개. 마지막 달이 기준 월
+  types     유형(1~8개). name 이름, aum 월말 순자산(0 이상), flow 그 달 순유입(음수 가능). 달마다 하나씩
+  turnover  달마다의 시장 전체 일평균 거래대금(0 이상)
+  count     달마다의 상장 종목 수(0 이상)
+  funds     거래 집중도 후보 종목. name 이름, type types의 순서(0부터), aum 순자산, tv 일평균 거래대금
+*/
+const DATA = {
+  months: ["2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"],
+  types: [
+    {
+      name: "국내주식 지수형",
+      aum: [10000,10200,10400,10600,10800,11000,11200,11400,11600,11800,12000,12200,12400,12600,12800,13000,13200,13400,13600,13800,14000,14200,14400,14600],
+      flow: [150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150]
+    },
+    {
+      name: "해외주식",
+      aum: [8000,8300,8600,8900,9200,9500,9800,10100,10400,10700,11000,11300,11600,11900,12200,12500,12800,13100,13400,13700,14000,14300,14600,14900],
+      flow: [250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250]
+    },
+    {
+      name: "채권형",
+      aum: [6000,6100,6200,6300,6400,6500,6600,6700,6800,6900,7000,7100,7200,7300,7400,7500,7600,7700,7800,7900,8000,8100,8200,8300],
+      flow: [80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80]
+    },
+    {
+      name: "테마·섹터",
+      aum: [3000,3100,3000,3100,3000,3100,3000,3100,3000,3100,3000,3100,3000,3100,3000,3100,3000,3100,3000,3100,3000,3100,3000,3100],
+      flow: [50,-30,50,-30,50,-30,50,-30,50,-30,50,-30,50,-30,50,-30,50,-30,50,-30,50,-30,50,-30]
+    },
+    {
+      name: "레버리지·인버스",
+      aum: [4000,3950,3900,3850,3800,3750,3700,3650,3600,3550,3500,3450,3400,3350,3300,3250,3200,3150,3100,3050,3000,2950,2900,2850],
+      flow: [-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40]
+    },
+    {
+      name: "원자재·기타",
+      aum: [1000,1010,1020,1030,1040,1050,1060,1070,1080,1090,1100,1110,1120,1130,1140,1150,1160,1170,1180,1190,1200,1210,1220,1230],
+      flow: [10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10]
+    }
+  ],
+  turnover: [1000,1010,1020,1030,1040,1050,1060,1070,1080,1090,1100,1110,1120,1130,1140,1150,1160,1170,1180,1190,1200,1210,1220,1230],
+  count: [100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123],
+  funds: [
+    { name: "가상 대형주 추종 A", type: 0, aum: 4000, tv: 120 },
+    { name: "가상 해외지수 B", type: 1, aum: 5000, tv: 110 },
+    { name: "가상 레버리지 C", type: 4, aum: 1000, tv: 100 },
+    { name: "가상 인버스 D", type: 4, aum: 500, tv: 90 },
+    { name: "가상 단기채권 E", type: 2, aum: 3000, tv: 80 },
+    { name: "가상 해외기술 F", type: 1, aum: 4000, tv: 70 },
+    { name: "가상 전지 테마 G", type: 3, aum: 1000, tv: 60 },
+    { name: "가상 부품 섹터 H", type: 3, aum: 900, tv: 50 },
+    { name: "가상 금리 연동 I", type: 2, aum: 2000, tv: 40 },
+    { name: "가상 귀금속 J", type: 5, aum: 600, tv: 30 },
+    { name: "가상 종합채권 K", type: 2, aum: 1500, tv: 20 },
+    { name: "가상 고배당 L", type: 0, aum: 2000, tv: 10 }
+  ]
+};
+/* DATA 끝 — 아래는 고치지 않아도 됩니다 */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const isName = v => typeof v === 'string' && v.trim() !== '';
+const numArr = (a, n, min = -Infinity) => Array.isArray(a) && a.length === n && a.every(v => isNum(v) && v >= min);
+const ymNo = m => /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m.slice(0, 4) * 12 + Number(m.slice(5)) - 1 : NaN;
+const monthsOk = a => Array.isArray(a) && a.length > 0 && a.every((m, i) => isNum(ymNo(m)) && (!i || ymNo(m) === ymNo(a[i - 1]) + 1));
+const dayNo = d => { const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00Z') : NaN; return isNum(t) && new Date(t).toISOString().slice(0, 10) === d ? t / 864e5 : NaN; };
+const datesOk = a => Array.isArray(a) && a.length > 0 && a.every((d, i) => isNum(dayNo(d)) && (!i || dayNo(d) > dayNo(a[i - 1])));
+/* DATA가 약속한 모양과 다르면 이유를 적고 결과를 내지 않는다 */
+function stopIfBad(list) {
+  if (!list.length) return;
+  const e = document.getElementById('dataError');
+  e.hidden = false;
+  e.textContent = 'DATA 오류: ' + list.join(' / ') + ' — 고칠 때까지 결과를 내지 않습니다.';
+  document.getElementById('view').hidden = true;
+  throw new Error('DATA 오류: ' + list.join(' / '));
+}
+stopIfBad([
+  !(monthsOk(DATA.months) && DATA.months.length >= 2 && DATA.months.length <= 60) && 'months는 연속한 YYYY-MM 2~60개여야 합니다',
+  !(Array.isArray(DATA.types) && DATA.types.length >= 1 && DATA.types.length <= 8) && 'types는 1~8개여야 합니다',
+  ...(DATA.types || []).map((t, i) => !(isName(t.name) && numArr(t.aum, DATA.months.length, 0) && numArr(t.flow, DATA.months.length)) && (i + 1) + '번째 유형의 이름, aum, flow를 확인하세요'),
+  !numArr(DATA.turnover, DATA.months.length, 0) && 'turnover는 달마다 0 이상인 숫자여야 합니다',
+  !numArr(DATA.count, DATA.months.length, 0) && 'count는 달마다 0 이상인 숫자여야 합니다',
+  !(Array.isArray(DATA.funds) && DATA.funds.length) && 'funds가 비었습니다',
+  ...(DATA.funds || []).map((e, i) => !(isName(e.name) && DATA.types[e.type] && numArr([e.aum, e.tv], 2, 0)) && (i + 1) + '번째 종목의 이름, type, aum, tv를 확인하세요')
+].filter(Boolean));
+/* 공통 유틸: 숫자 포맷, 반올림 눈금, SVG 선 차트(점 마커 없음, 마지막 값만 라벨) */
+const NFc={};
+function NF(d){return NFc[d]||(NFc[d]=new Intl.NumberFormat('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}));}
+function fmt(v,d){d=d||0;if(v==null||!isFinite(v))return '—';var r=Number(Math.abs(v).toFixed(d));return (v<0&&r!==0?'−':'')+NF(d).format(r);}
+function fmtS(v,d){d=d==null?1:d;if(v==null||!isFinite(v))return '—';var r=Number(Math.abs(v).toFixed(d));if(r===0)return '±0';return (v>0?'+':'−')+NF(d).format(r);}
+function pct(a,b){return (b==null||b===0||!isFinite(b))?NaN:(a-b)/Math.abs(b)*100;}
+function decOf(st){var s=String(+st.toFixed(6));var i=s.indexOf('.');return i<0?0:s.length-i-1;}
+function niceTicks(min,max,count){count=count||4;if(!isFinite(min)||!isFinite(max)){min=0;max=1;}if(min===max){min-=1;max+=1;}
+  var raw=(max-min)/count,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;
+  var st=(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;var lo=Math.floor(min/st+1e-9)*st,hi=Math.ceil(max/st-1e-9)*st;var t=[];
+  for(var v=lo;v<=hi+st/2;v+=st)t.push(+v.toFixed(10));return {ticks:t,lo:lo,hi:hi,step:st,dec:decOf(st)};}
+function sum(a){var t=0;for(var i=0;i<a.length;i++)t+=a[i];return t;}
+function mean(a){return a.length?sum(a)/a.length:NaN;}
+/* lineChart(el,{labels,series:[{values,color,width,dash,name,axis:'l'|'r',fmt,noLabel}],h,yFmtL,yFmtR,unitL,unitR,band:[[i0,i1],...],ref:{v,label,color},hi:{i,color}}) */
+function lineChart(el,o){
+  var W=Math.max(300,Math.round(el.clientWidth||640)),H=o.h||220,n=o.labels.length;
+  var hasR=o.series.some(function(s){return s.axis==='r';});
+  var pl=48,pr=hasR?52:70,pt=o.unitL||o.unitR?30:18,pb=26,iw=W-pl-pr,ih=H-pt-pb;
+  function ext(side){var v=[];o.series.forEach(function(s){if((s.axis==='r')===(side==='r'))s.values.forEach(function(x){if(x!=null&&isFinite(x))v.push(x);});});
+    if(side==='l'&&o.ref&&isFinite(o.ref.v))v.push(o.ref.v);if(o.zero&&side==='l')v.push(0);return v.length?[Math.min.apply(null,v),Math.max.apply(null,v)]:[0,1];}
+  var eL=ext('l'),tL=niceTicks(eL[0],eL[1],o.ticks||4),tR=null;if(hasR){var eR=ext('r');tR=niceTicks(eR[0],eR[1],tL.ticks.length-1);}
+  var X=function(i){return pl+(n<=1?iw/2:i*iw/(n-1));};
+  var Y=function(v,t){return pt+ih-(v-t.lo)/(t.hi-t.lo)*ih;};
+  var fL=o.yFmtL||function(v){return fmt(v,tL.dec);},fR=o.yFmtR||function(v){return fmt(v,tR.dec);};
+  var s='<svg class="lc" viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="'+esc(o.aria||'선 차트')+'">';
+  (o.band||[]).forEach(function(b){var x0=X(b[0])-(n>1?iw/(n-1)/2:0),x1=X(b[1])+(n>1?iw/(n-1)/2:0);x0=Math.max(pl,x0);x1=Math.min(pl+iw,x1);
+    s+='<rect x="'+x0.toFixed(1)+'" y="'+pt+'" width="'+(x1-x0).toFixed(1)+'" height="'+ih+'" class="band"/>';});
+  tL.ticks.forEach(function(t){var y=Y(t,tL);s+='<line x1="'+pl+'" x2="'+(pl+iw)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" class="grid"/><text x="'+(pl-6)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" class="tk">'+fL(t)+'</text>';});
+  if(tR)tR.ticks.forEach(function(t){var y=Y(t,tR);s+='<text x="'+(pl+iw+6)+'" y="'+(y+4).toFixed(1)+'" class="tk">'+fR(t)+'</text>';});
+  if(o.unitL)s+='<text x="'+(pl-6)+'" y="10" text-anchor="end" class="tk u">'+esc(o.unitL)+'</text>';
+  if(o.unitR&&tR)s+='<text x="'+(pl+iw+6)+'" y="10" class="tk u">'+esc(o.unitR)+'</text>';
+  var every=Math.max(1,Math.ceil(n/Math.max(2,Math.floor(iw/64))));
+  for(var i=0;i<n;i++){if(i%every===0||i===n-1){if(i!==n-1&&n-1-i<every*0.7)continue;var a=i===0?'start':i===n-1?'end':'middle';s+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+a+'" class="tk">'+esc(o.labels[i])+'</text>';}}
+  if(o.ref&&isFinite(o.ref.v)){var ry=Y(o.ref.v,tL);s+='<line x1="'+pl+'" x2="'+(pl+iw)+'" y1="'+ry.toFixed(1)+'" y2="'+ry.toFixed(1)+'" class="ref" style="stroke:'+(o.ref.color||'currentColor')+'"/><text x="'+(pl+4)+'" y="'+(ry-5).toFixed(1)+'" class="tk" style="fill:'+(o.ref.color||'currentColor')+'">'+esc(o.ref.label||'')+'</text>';}
+  if(o.hi&&o.hi.i!=null){var hx=X(o.hi.i);s+='<line x1="'+hx.toFixed(1)+'" x2="'+hx.toFixed(1)+'" y1="'+pt+'" y2="'+(pt+ih)+'" class="hiline"/>';}
+  var labels=[];
+  o.series.forEach(function(se){var t=se.axis==='r'?tR:tL,d='',pen=false;
+    se.values.forEach(function(v,i){if(v==null||!isFinite(v)){pen=false;return;}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v,t).toFixed(1);pen=true;});
+    s+='<path d="'+d+'" fill="none" style="stroke:'+se.color+'" stroke-width="'+(se.width||2)+'" stroke-linejoin="round" stroke-linecap="round"'+(se.dash?' stroke-dasharray="'+se.dash+'"':'')+'/>';
+    if(!se.noLabel){for(var j=se.values.length-1;j>=0;j--){if(se.values[j]!=null&&isFinite(se.values[j])){labels.push({x:X(j),y:Y(se.values[j],t),txt:(se.fmt||function(v){return fmt(v,1);})(se.values[j]),c:se.labelColor||se.color});break;}}}});
+  labels.sort(function(a,b){return a.y-b.y;});for(var k=1;k<labels.length;k++){if(labels[k].y-labels[k-1].y<14)labels[k].y=labels[k-1].y+14;}
+  labels.forEach(function(l){if(hasR)s+='<text x="'+(l.x-4).toFixed(1)+'" y="'+(l.y-7).toFixed(1)+'" text-anchor="end" class="lv" style="fill:'+l.c+'">'+esc(l.txt)+'</text>';
+    else s+='<text x="'+(l.x+6).toFixed(1)+'" y="'+(l.y+4).toFixed(1)+'" class="lv" style="fill:'+l.c+'">'+esc(l.txt)+'</text>';});
+  if(o.hi&&o.hi.i!=null&&o.hi.v!=null){var hy=Y(o.hi.v,tL);s+='<circle cx="'+X(o.hi.i).toFixed(1)+'" cy="'+hy.toFixed(1)+'" r="6" class="hiring" style="stroke:'+(o.hi.color||'currentColor')+'"/>';
+    if(o.hi.txt)s+='<text x="'+X(o.hi.i).toFixed(1)+'" y="'+(hy-12).toFixed(1)+'" text-anchor="'+(o.hi.i===0?'start':o.hi.i===n-1?'end':'middle')+'" class="lv" style="fill:'+(o.hi.color||'currentColor')+'">'+esc(o.hi.txt)+'</text>';}
+  s+='</svg>';el.innerHTML=s;return {tL:tL,tR:tR};}
+var _rz=[];function onResize(f){_rz.push(f);}var _rt;window.addEventListener('resize',function(){clearTimeout(_rt);_rt=setTimeout(function(){_rz.forEach(function(f){f();});},120);});
+
+var LAB=DATA.months.map(function(m){return m.replace('-','.');}),N=LAB.length;
+var TYPES=DATA.types.map(function(t){return t.name;}),aumT=DATA.types.map(function(t){return t.aum;}),flowT=DATA.types.map(function(t){return t.flow;});
+var aumTot=LAB.map(function(_,i){return sum(aumT.map(function(a){return a[i];}));});
+var ETF=DATA.funds.map(function(e){return {nm:e.name,ty:e.type,aum:e.aum,tv:e.tv,turn:e.aum>0?e.tv/e.aum*100:null};});
+var jo=function(v,d){return fmt(v/10000,d);};
+var PER=[['3','3개월'],['6','6개월'],['12','12개월'],['ytd','올해'],['all','전체']];
+PER=PER.filter(function(p){return !(+p[0]>N-1);});
+var DEF={per:N>12?'12':'all',type:Math.min(1,TYPES.length-1),sort:'tv'},st=JSON.parse(JSON.stringify(DEF));
+function kOf(){if(st.per==='all')return N-1;if(st.per==='ytd'){var c=0;for(var i=N-1;i>=0&&LAB[i].slice(0,4)===LAB[N-1].slice(0,4);i--)c++;return Math.min(c,N-1);}return +st.per;}
+function render(){
+  var k=kOf(),from=N-1-k; /* 기준 = from월 말, 대상 = from+1..N-1 */
+  var lab=LAB;
+  document.getElementById('asof').textContent=lab[N-1];document.getElementById('lastLab').textContent=lab[N-1];
+  var seg=document.getElementById('per');seg.innerHTML='';PER.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[1];b.setAttribute('aria-pressed',String(st.per===p[0]));b.onclick=function(){st.per=p[0];render();document.getElementById('per').children[PER.indexOf(p)].focus();};seg.appendChild(b);});
+  var tl=document.getElementById('types');tl.innerHTML='';TYPES.forEach(function(t,j){var b=document.createElement('button');b.type='button';b.innerHTML='<span>'+esc(t)+'</span>';b.setAttribute('aria-pressed',String(st.type===j));b.onclick=function(){st.type=j;render();document.getElementById('types').children[j].focus();};tl.appendChild(b);});
+  var a1=aumTot[N-1],a0=aumTot[from],chg=pct(a1,a0);
+  document.getElementById('aum').innerHTML=jo(a1,1)+'<span class="u">조원</span>';
+  document.getElementById('aumD').innerHTML=lab[from]+' 말 '+jo(a0,1)+'조원 대비 '+(isFinite(chg)?'<span class="'+(Math.round(chg*10)>0?'up':Math.round(chg*10)<0?'dn':'')+'">'+fmtS(chg,1)+'%</span>':'(증감률 계산 불가)');
+  var tvW=DATA.turnover.slice(from+1);document.getElementById('tv').textContent=fmt(mean(tvW)/10000,2)+'조원';
+  var fl=TYPES.map(function(_,j){return sum(flowT[j].slice(from+1));}),FT=sum(fl);
+  document.getElementById('flow').textContent=fmtS(FT/10000,2)+'조원';
+  document.getElementById('cnt').textContent=fmt(DATA.count[N-1])+'개';
+  document.getElementById('flowCap').innerHTML='<span class="num">'+lab[from+1]+'~'+lab[N-1]+'</span> 누적 · 단위 억원 · 막대 위 비중 띠는 '+lab[N-1]+' 순자산 구성';
+  /* stack */
+  var sh=TYPES.map(function(_,j){return (a1>0?aumT[j][N-1]/a1*100:0);}),greys=['var(--g1)','var(--g2)','var(--g3)','var(--g4)','var(--g5)','var(--g6)'];
+  document.getElementById('stack').innerHTML=TYPES.map(function(t,j){return '<span title="'+esc(t)+' '+fmt(sh[j],1)+'%" style="width:'+sh[j].toFixed(2)+'%;background:'+(j===st.type?'var(--acc)':greys[j%6])+'"></span>';}).join('');
+  document.getElementById('stackL').innerHTML='<b style="color:var(--acc)">'+esc(TYPES[st.type])+'</b> <span class="num">'+fmt(sh[st.type],1)+'% · '+jo(aumT[st.type][N-1],1)+'조원</span>';
+  var mx=Math.max.apply(null,fl.map(Math.abs))||1,h='';
+  fl.forEach(function(v,j){var on=j===st.type,w=(Math.abs(v)/mx*100).toFixed(1);
+    h+='<span class="nm'+(on?' hl':'')+'">'+esc(TYPES[j])+'</span><span class="neg'+(on&&v<0?' on':'')+'">'+(v<0?'<i style="width:'+w+'%"></i>':'')+'</span><span class="pos'+(on?' on':'')+'">'+(v>=0?'<i style="width:'+w+'%"></i>':'')+'</span><span class="v num'+(on?' hl':'')+'">'+fmtS(v,0)+'</span>';});
+  document.getElementById('div').innerHTML=h;
+  /* concentration */
+  var key=st.sort,rows=ETF.slice().sort(function(a,b){return (b[key]===null?-1:b[key])-(a[key]===null?-1:a[key]);}).slice(0,10),TVall=sum(ETF.map(function(e){return e.tv;}));
+  var top3=sum(ETF.slice().sort(function(a,b){return b.tv-a.tv;}).slice(0,3).map(function(e){return e.tv;}));
+  document.getElementById('concCap').innerHTML='거래대금 상위 '+Math.min(3,ETF.length)+'종목이 아래 후보 '+ETF.length+'종목 거래대금의 <b class="num">'+(TVall>0?fmt(top3/TVall*100,1)+'%':'—')+'</b> · 선택 유형 행 강조';
+  document.getElementById('concT').textContent={tv:'일평균 거래대금',aum:'순자산',turn:'회전율'}[key]+' 상위 '+rows.length+'종목';
+  document.querySelectorAll('#conc th[data-k]').forEach(function(th){if(th.dataset.k===key)th.setAttribute('aria-sort','descending');else th.removeAttribute('aria-sort');});
+  document.querySelector('#conc tbody').innerHTML=rows.map(function(e,ix){return '<tr'+(e.ty===st.type?' class="sel"':'')+'><td class="num">'+(ix+1)+'</td><td>'+esc(e.nm)+'</td><td>'+esc(TYPES[e.ty])+'</td><td class="n">'+fmt(e.tv)+'</td><td class="n">'+fmt(e.aum)+'</td><td class="n">'+(e.turn===null?'—':fmt(e.turn,1)+'%')+'</td><td class="n">'+(TVall>0?fmt(e.tv/TVall*100,1)+'%':'—')+'</td></tr>';}).join('');
+  /* trend */
+  var w=aumTot.slice(from).map(function(v){return v/10000;}),wl=lab.slice(from);
+  document.getElementById('trCap').innerHTML='<span class="num">'+wl[0]+' 말 '+fmt(w[0],1)+'조원 → '+wl[wl.length-1]+' 말 '+fmt(w[w.length-1],1)+'조원</span>';
+  lineChart(document.getElementById('trend'),{labels:wl,series:[{values:w,color:'var(--acc)',width:2.25,fmt:function(v){return fmt(v,1)+'조';}}],h:232,unitL:'조원',aria:'ETF 순자산총액 추세'});
+}
+document.getElementById('sortBy').onchange=function(e){st.sort=e.target.value;render();};
+document.getElementById('reset').onclick=function(){st=JSON.parse(JSON.stringify(DEF));document.getElementById('sortBy').value=st.sort;render();};
+onResize(render);render();
+</script>
+</body>
+</html>

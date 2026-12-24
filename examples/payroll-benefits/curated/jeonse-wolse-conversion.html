@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전월세 전환율 계산기 · 보증금↔월세 환산</title>
+<style>
+:root{
+  --bg:#eceef0; --paper:#f7f8f9; --line:#cfd4d9; --line-strong:#9aa2ab;
+  --ink:#1d2228; --ink-2:#4a535d; --ink-3:#58616a;
+  --accent:#a8430f; --accent-soft:#f3e3d9; --bar:#aeb5bd; --warn:#a1301a;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num,.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+header.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px}
+header.top h1{font-size:20px;margin:0;letter-spacing:-.02em}
+header.top .meta{font-size:12px;color:var(--ink-3)}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line-strong);padding:1px 6px;color:var(--ink-2);white-space:nowrap}
+section{margin-top:22px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sec-h h2{font-size:13px;margin:0;font-weight:700;letter-spacing:.04em;color:var(--ink-2)}
+.sec-h h2 b{color:var(--accent);margin-right:6px}
+.sec-h .hint{font-size:12px;color:var(--ink-3)}
+
+/* calculator band */
+.calc{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--accent);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.calc .inputs{padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;border-right:1px solid var(--line)}
+.fld label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:4px;font-weight:600}
+.fld .box{display:flex;align-items:center;border:1px solid var(--line-strong);background:var(--paper)}
+.fld .box:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
+.fld input[type=number],.fld input[type=text]{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:17px;padding:9px 10px;color:var(--ink);font-variant-numeric:tabular-nums;outline:none}
+.fld .unit{font-size:12px;color:var(--ink-3);padding-right:10px;white-space:nowrap}
+.fld .sub{font-size:12px;color:var(--ink-3);margin-top:3px}
+.err{font-size:12px;color:var(--warn);font-weight:600}
+.err:empty{display:none}
+.fld .box.bad{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.fake{margin:12px 0 0;padding:8px 12px;border:2px solid var(--accent);background:var(--accent-soft);font-size:13px}
+.fake b{color:var(--accent)}
+.fld.full{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:2px 0 0}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3)}
+.calc .result{padding:16px;display:flex;flex-direction:column;gap:10px}
+.result .lbl{font-size:12px;color:var(--ink-2);font-weight:600}
+.big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--ink)}
+.big small{font-size:16px;font-weight:600;color:var(--ink-2);margin-left:4px}
+.formula{font-size:12.5px;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:8px}
+.sens{font-size:12.5px;color:var(--ink-2)}
+.sens b{color:var(--accent)}
+.addrow{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.addrow .fld{flex:1;min-width:140px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--paper);border:0;padding:0 16px;min-height:44px;font-weight:700;align-self:flex-end}
+.btn:hover{filter:brightness(.92)}
+.btn:focus-visible,.del:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn:disabled{background:var(--bar);color:var(--ink);cursor:not-allowed}
+.msg{font-size:12px;color:var(--warn);min-height:1em}
+
+/* law note */
+.law{margin-top:10px;font-size:12.5px;color:var(--ink-2);background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--ink-2);padding:10px 12px}
+.law.over{border-left-color:var(--warn)}
+.law strong{color:var(--ink)}
+.law .over-t{color:var(--warn);font-weight:700}
+
+/* compare rows */
+.cmp{background:var(--paper);border:1px solid var(--line)}
+.cmp-head,.row{display:grid;grid-template-columns:44px minmax(0,1.6fr) repeat(3,minmax(0,1fr)) minmax(0,1.15fr) 52px;align-items:center}
+.cmp-head{font-size:12px;color:var(--ink-3);font-weight:600;border-bottom:1px solid var(--line-strong);padding:8px 0}
+.cmp-head div,.row > div{padding:0 10px}
+.cmp-head .r,.row .r{text-align:right}
+.row{border-bottom:1px solid var(--line);min-height:64px;padding:8px 0}
+.row:last-child{border-bottom:0}
+.row.best{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+.rank{font-size:20px;font-weight:800;color:var(--ink-3);text-align:center}
+.row.best .rank{color:var(--accent)}
+.nm{font-weight:700;overflow-wrap:anywhere}
+.nm .ty{display:block;font-weight:400;font-size:12px;color:var(--ink-3)}
+.badge{display:inline-block;background:var(--accent);color:var(--paper);font-size:12px;font-weight:700;padding:1px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.cost{font-size:18px;font-weight:800}
+.diff{display:block;font-size:12px;color:var(--ink-3);font-weight:400}
+.del{background:transparent;border:1px solid var(--line-strong);color:var(--ink-2);width:44px;height:44px;font-size:12px}
+.del:hover{border-color:var(--warn);color:var(--warn)}
+.empty{padding:22px;text-align:center;color:var(--ink-3);font-size:13px}
+.mlab{display:none}
+
+/* chart */
+.chart{background:var(--paper);border:1px solid var(--line);padding:12px 12px 6px}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font-family:var(--font);font-variant-numeric:tabular-nums}
+.foot{margin-top:24px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:10px}
+
+@media (max-width:760px){
+  .calc{grid-template-columns:minmax(0,1fr)}
+  .calc .inputs{border-right:0;border-bottom:1px solid var(--line)}
+  .big{font-size:38px}
+  .cmp-head{display:none}
+  .row{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) 48px;grid-template-areas:"rk nm nm dl" "rk dp rt dl" "rk cv cs dl";row-gap:6px;padding:12px 0}
+  .row .rank{grid-area:rk;align-self:start}
+  .row .c-nm{grid-area:nm}.row .c-dp{grid-area:dp}.row .c-rt{grid-area:rt}.row .c-cv{grid-area:cv}.row .c-cs{grid-area:cs}.row .c-dl{grid-area:dl;align-self:start;padding:0 4px}
+  .row .r{text-align:left}
+  .mlab{display:block;font-size:12px;color:var(--ink-3)}
+}
+@media (max-width:420px){
+  .calc .inputs{grid-template-columns:minmax(0,1fr)}
+  .big{font-size:34px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>전월세 환산 계산기</h1>
+  <div class="meta">단위 <span class="n">만원</span> · 2026-12-24 기준, 신고 전 원문 확인</div>
+</header>
+<p class="fake"><b>가상 데이터</b> 매물 이름과 금액, 전환율은 모두 지어낸 값입니다. 실제 조건으로 바꿔 쓰세요.</p>
+
+<section aria-labelledby="h-calc">
+  <div class="sec-h"><h2 id="h-calc"><b>01</b>보증금 ↔ 월세 환산</h2><span class="hint">전세금·보증금·전환율을 고치면 월세를, 월세를 고치면 보증금을 다시 계산합니다</span></div>
+  <div class="calc">
+    <div class="inputs">
+      <div class="fld">
+        <label for="jeonse">기준 전세금</label>
+        <div class="box"><input id="jeonse" type="text" autocomplete="off" inputmode="numeric" value="25,000" aria-describedby="e-jeonse"><span class="unit">만원</span></div>
+        <div class="sub" id="jeonseTxt"></div><div class="err" id="e-jeonse"></div>
+      </div>
+      <div class="fld">
+        <label for="deposit">보증금</label>
+        <div class="box"><input id="deposit" type="text" autocomplete="off" inputmode="numeric" value="5,000" aria-describedby="e-deposit"><span class="unit">만원</span></div>
+        <div class="sub">올리면 월세가 내려갑니다</div><div class="err" id="e-deposit"></div>
+      </div>
+      <div class="fld">
+        <label for="rent">월세</label>
+        <div class="box"><input id="rent" type="text" autocomplete="off" inputmode="decimal" value="75" aria-describedby="e-rent"><span class="unit">만원/월</span></div>
+        <div class="sub">고치면 보증금을 만원 단위로 역산합니다</div><div class="err" id="e-rent"></div>
+      </div>
+      <div class="fld">
+        <label for="rateNum">전환율</label>
+        <div class="box"><input id="rateNum" type="text" autocomplete="off" inputmode="decimal" value="4.5" aria-describedby="e-rateNum"><span class="unit">%/년</span></div>
+        <div class="sub" id="capSub"></div><div class="err" id="e-rateNum"></div>
+      </div>
+      <div class="fld">
+        <label for="base">한국은행 기준금리</label>
+        <div class="box"><input id="base" type="text" autocomplete="off" inputmode="decimal" value="3.25" aria-describedby="e-base"><span class="unit">%/년</span></div>
+        <div class="sub">2026-11-26 결정 값입니다. 바뀌면 새 값을 넣으세요</div><div class="err" id="e-base"></div>
+      </div>
+      <div class="fld">
+        <label for="rate">전환율 민감도 <span class="n" id="rateLbl"></span></label>
+        <input id="rate" type="range" min="2" max="10" step="0.1" value="4.5" aria-describedby="sens">
+        <div class="scale"><span class="n">2%</span><span class="n">6%</span><span class="n">10%</span></div>
+      </div>
+    </div>
+    <div class="result">
+      <div class="lbl">이 조건의 월세</div>
+      <div class="big num" id="bigRent" aria-live="polite">0<small>만원/월</small></div>
+      <div class="formula" id="formula"></div>
+      <div class="sens" id="sens"></div>
+      <div class="addrow">
+        <div class="fld">
+          <label for="cname">후보 이름</label>
+          <div class="box"><input id="cname" type="text" maxlength="16" value="D 후보"></div>
+        </div>
+        <button class="btn" id="addBtn" type="button">비교에 추가</button>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+  <div class="law" id="law"></div>
+</section>
+
+<section aria-labelledby="h-cmp">
+  <div class="sec-h"><h2 id="h-cmp"><b>02</b>후보 매물 비교</h2><span class="hint" id="cmpHint"></span></div>
+  <div class="cmp" role="table" aria-label="후보 매물 비교">
+    <div class="cmp-head" role="row">
+      <div role="columnheader">순위</div><div role="columnheader">매물</div>
+      <div class="r" role="columnheader">보증금</div><div class="r" role="columnheader">월세</div>
+      <div class="r" role="columnheader">환산 전세금</div><div class="r" role="columnheader">월 환산비용</div><div role="columnheader"></div>
+    </div>
+    <div id="rows"></div>
+  </div>
+</section>
+
+<p class="msg" style="color:var(--ink-3)">보증금 5,000만원 이상에 월세가 있으면 ‘반전세’로 적습니다. 이 화면에서만 쓰는 구분입니다.</p>
+<section aria-labelledby="h-chart">
+  <div class="sec-h"><h2 id="h-chart"><b>03</b>월 환산비용</h2><span class="hint">월세 + 보증금 × 전환율 ÷ 12</span></div>
+  <div class="chart" id="chart"></div>
+</section>
+
+<p class="foot">계산 결과와 법정 상한 안내는 참고용입니다. 기준금리는 수시로 바뀌니 계약 전에는 한국은행 기준금리와 주택임대차보호법·시행령 원문에서 상한과 적용 범위(신규 계약인지, 계약 중 전환인지)를 확인하세요. 중개보수, 관리비, 대출이자, 세금은 넣지 않았습니다.</p>
+</div>
+
+<script>
+/* ---- pure calc ---- */
+function capRate(base){ return Math.min(10, base + 2); }
+// 월세 = (전세금 - 보증금) × 전환율 / 12
+function rentFrom(jeonse, deposit, rate){ return (jeonse - deposit) * rate / 100 / 12; }
+// 보증금 = 전세금 - 월세 × 12 / 전환율
+function depositFrom(jeonse, rent, rate){ return rate > 0 ? jeonse - rent * 12 / (rate / 100) : jeonse; }
+// 환산 전세금 = 보증금 + 월세 × 12 / 전환율
+function jeonseEquiv(deposit, rent, rate){ return rate > 0 ? deposit + rent * 12 / (rate / 100) : deposit; }
+// 월 환산비용 = 월세 + 보증금 × 전환율 / 12
+function monthlyCost(deposit, rent, rate){ return rent + deposit * rate / 100 / 12; }
+function rankCandidates(list, rate){
+  return list.map(function(c){ return Object.assign({}, c, {cost: monthlyCost(c.deposit, c.rent, rate), equiv: jeonseEquiv(c.deposit, c.rent, rate)}); })
+             .sort(function(a,b){ return a.cost - b.cost; });
+}
+/* ---- end pure calc ---- */
+
+var MAX = 4;
+var state = {
+  rate: 4.5,
+  cands: [
+    {id:1, name:"A 오피스텔", type:"전세", deposit:23000, rent:0},
+    {id:2, name:"B 투룸", type:"반전세", deposit:10000, rent:48},
+    {id:3, name:"C 원룸", type:"월세", deposit:2000, rent:82}
+  ],
+  nextId: 4
+};
+var $ = function(id){ return document.getElementById(id); };
+function fmt(n, d){ return Number(n).toLocaleString("ko-KR", {maximumFractionDigits: d||0, minimumFractionDigits: d||0}); }
+function won(n){ // 만원 -> 억/만원 표기
+  n = Math.round(n);
+  var eok = Math.floor(n / 10000), man = n % 10000;
+  if (eok && man) return eok + "억 " + fmt(man) + "만원";
+  if (eok) return eok + "억원";
+  return fmt(man) + "만원";
+}
+function typeOf(dep, rent){ return rent <= 0 ? "전세" : (dep >= 5000 ? "반전세" : "월세"); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
+
+/* 입력 읽기: 말없이 0이나 상한값으로 바꾸지 않는다 */
+var RULE = {
+  jeonse:{lo:1, hi:10000000, dec:0, unit:"만원"}, deposit:{lo:0, hi:10000000, dec:0, unit:"만원"},
+  rent:{lo:0, hi:1000000, dec:1, unit:"만원"}, rateNum:{lo:1, hi:12, dec:2, unit:"%"}, base:{lo:0, hi:20, dec:2, unit:"%"}
+};
+function parseNum(s, r){
+  s = String(s).trim();
+  if (!s) return {e:"값을 넣어 주세요"};
+  if (/^[-−]/.test(s)) return {e:"음수는 넣을 수 없습니다"};
+  if (!/^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)) return {e:"숫자로만 넣어 주세요 (예: 25,000)"};
+  if ((s.split(".")[1] || "").length > r.dec) return {e: r.dec ? "소수 " + r.dec + "자리까지 넣을 수 있습니다" : "소수점 없이 넣어 주세요"};
+  var v = Number(s.replace(/,/g, ""));
+  if (v < r.lo || v > r.hi) return {e: fmt(r.lo) + "~" + fmt(r.hi) + r.unit + " 사이로 넣어 주세요"};
+  return {v:v};
+}
+function err(id, m){
+  $("e-" + id).textContent = m || "";
+  $(id).setAttribute("aria-invalid", m ? "true" : "false");
+  $(id).parentNode.classList.toggle("bad", !!m);
+}
+function get(id){ var p = parseNum($(id).value, RULE[id]); err(id, p.e); return p.e ? null : p.v; }
+function round1(x){ return Math.round(x * 10 + 1e-9) / 10; }
+function f1(x){ x = round1(x); return fmt(x, x % 1 ? 1 : 0); }
+function rt(x){ return String(+x.toFixed(2)); }
+var cur = null;
+
+function recalc(from, commit){
+  var j = get("jeonse"), rate = get("rateNum"), d, r;
+  $("msg").textContent = "";
+  cur = null;
+  if (from === "rent"){
+    r = get("rent"); err("deposit", "");
+    if (j !== null && rate !== null && r !== null){
+      d = Math.round(depositFrom(j, r, rate));
+      if (d < 0) err("rent", "전세금 전체를 월세로 바꾼 값(" + f1(Math.floor(rentFrom(j, 0, rate) * 10) / 10) + "만원)보다 큽니다");
+      else { d = d || 0; $("deposit").value = fmt(d); cur = {j:j, d:d, r:rentFrom(j, d, rate), rate:rate}; if (commit) $("rent").value = f1(cur.r); }
+    }
+  } else {
+    d = get("deposit");
+    if (d !== null && j !== null && d > j) err("deposit", "보증금은 기준 전세금보다 클 수 없습니다");
+    else if (j !== null && rate !== null && d !== null){ cur = {j:j, d:d, r:rentFrom(j, d, rate), rate:rate}; $("rent").value = f1(cur.r); err("rent", ""); }
+  }
+  renderCalc();
+}
+
+function renderCalc(){
+  var rate = state.rate, base = get("base");
+  $("rateLbl").textContent = rate === null ? "" : "· " + rt(rate) + "%";
+  $("addBtn").disabled = !cur || state.cands.length >= MAX;
+  if (!cur){
+    $("bigRent").textContent = "—"; $("jeonseTxt").textContent = ""; $("sens").textContent = "";
+    $("formula").textContent = "표시된 칸을 고치면 결과가 나옵니다.";
+  } else {
+    var j = cur.j, d = cur.d, r = cur.r;
+    $("bigRent").innerHTML = f1(r) + "<small>만원/월</small>";
+    $("jeonseTxt").textContent = won(j);
+    $("formula").innerHTML = '(<span class="n">' + fmt(j) + '</span> − <span class="n">' + fmt(d) + '</span>) × <span class="n">' + rt(rate) + '%</span> ÷ 12 = <span class="n">' + f1(r) + '만원</span>';
+    $("sens").innerHTML = '전환율이 <span class="n">1%p</span> 오르면 월세 <b class="n">+' + f1(rentFrom(j, d, 1)) + '만원</b>' +
+      (j - d >= 1000 ? ', 보증금 <span class="n">1,000만원</span>을 더 내면 월세 <b class="n">−' + f1(rentFrom(1000, 0, rate)) + '만원</b>' : '');
+  }
+  if (base === null){ $("capSub").textContent = ""; $("law").className = "law"; $("law").textContent = "기준금리를 고치면 참고 상한이 나옵니다."; return; }
+  var cap = capRate(base), over = rate !== null && rate > cap + 1e-9;
+  $("capSub").textContent = "참고 상한 " + rt(cap) + "%";
+  $("law").className = "law" + (over ? " over" : "");
+  $("law").innerHTML = '<strong>법정 전환율 상한(참고)</strong> — 주택임대차보호법 제7조의2와 시행령 제9조는 보증금을 월세로 바꿀 때 <span class="n">연 10%</span>와 <span class="n">기준금리 + 2%p</span> 중 낮은 비율을 넘지 못하게 합니다. 기준금리를 <span class="n">' + rt(base) + '%</span>로 넣어 상한을 <span class="n">' + rt(cap) + '%</span>로 계산했습니다. 신규 계약에도 적용되는지는 확인하지 못했습니다. 2026-12-24 기준, 신고 전 원문 확인.' +
+    (over ? ' <span class="over-t">현재 ' + rt(rate) + '%는 참고 상한보다 ' + rt(rate - cap) + '%p 높습니다.</span>' : '');
+}
+
+function renderCompare(){
+  var rows = $("rows");
+  if (state.rate === null){ $("cmpHint").textContent = ""; rows.innerHTML = $("chart").innerHTML = '<div class="empty">전환율을 고치면 비교가 나옵니다.</div>'; return; }
+  var ranked = rankCandidates(state.cands, state.rate);
+  $("cmpHint").textContent = state.cands.length + " / " + MAX + "건 · 전환율 " + rt(state.rate) + "% 기준, 낮은 순";
+  if (!ranked.length){ rows.innerHTML = '<div class="empty">비교할 후보가 없습니다. 위 계산기에서 조건을 넣고 ‘비교에 추가’를 누르세요.</div>'; renderChart(ranked); return; }
+  var best = round1(ranked[0].cost), ties = ranked.filter(function(c){ return round1(c.cost) === best; }).length;
+  rows.innerHTML = ranked.map(function(c, i){
+    var isBest = round1(c.cost) === best;
+    var diff = isBest ? (ties > 1 ? "공동 최저" : "가장 낮음") : "+" + fmt(round1(c.cost) - best, 1) + "만원"; // 표시한 값끼리 뺀다
+    return '<div class="row' + (isBest ? ' best' : '') + '" role="row" data-id="' + c.id + '">' +
+      '<div class="rank n" role="cell">' + (isBest ? 1 : i + 1) + '</div>' +
+      '<div class="c-nm nm" role="cell">' + esc(c.name) + (isBest ? '<span class="badge">최저 비용</span>' : '') + '<span class="ty">' + typeOf(c.deposit, c.rent) + '</span></div>' +
+      '<div class="c-dp r" role="cell"><span class="mlab">보증금</span><span class="n">' + won(c.deposit) + '</span></div>' +
+      '<div class="c-rt r" role="cell"><span class="mlab">월세</span><span class="n">' + (c.rent ? fmt(c.rent, c.rent % 1 ? 1 : 0) + '만원' : '없음') + '</span></div>' +
+      '<div class="c-cv r" role="cell"><span class="mlab">환산 전세금</span><span class="n">' + won(c.equiv) + '</span></div>' +
+      '<div class="c-cs r" role="cell"><span class="mlab">월 환산비용</span><span class="cost n">' + fmt(round1(c.cost), 1) + '만원</span><span class="diff n">' + diff + '</span></div>' +
+      '<div class="c-dl" role="cell"><button class="del" type="button" data-del="' + c.id + '" aria-label="' + esc(c.name) + ' 삭제">삭제</button></div>' +
+    '</div>';
+  }).join("");
+  renderChart(ranked);
+}
+
+function renderChart(ranked){
+  var box = $("chart");
+  if (!ranked.length){ box.innerHTML = '<div class="empty">후보가 없어 차트를 그리지 않았습니다.</div>'; return; }
+  var W = Math.max(280, Math.round((box.clientWidth || 664) - 24)), rowH = 34, labW = W < 480 ? 92 : 128, padR = 92, top = 8, H = top + ranked.length * rowH + 26;
+  var max = Math.max.apply(null, ranked.map(function(c){ return c.cost; }));
+  var tickStep = niceStep(max);
+  var axisMax = Math.ceil(max / tickStep) * tickStep || tickStep;
+  var plotW = W - labW - padR;
+  var x = function(v){ return labW + v / axisMax * plotW; };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="후보별 월 환산비용 막대 차트">';
+  for (var t = 0; t <= axisMax + 1e-9; t += tickStep){
+    s += '<line x1="' + x(t) + '" x2="' + x(t) + '" y1="' + top + '" y2="' + (H - 22) + '" stroke="var(--line)" stroke-width="1"/>';
+    s += '<text x="' + x(t) + '" y="' + (H - 6) + '" font-size="12" text-anchor="middle" fill="var(--ink-3)">' + (+t.toFixed(4)).toLocaleString("ko-KR") + '</text>';
+  }
+  ranked.forEach(function(c, i){
+    var y = top + i * rowH + 6, bh = rowH - 14, best = round1(c.cost) === round1(ranked[0].cost);
+    s += '<text x="' + (labW - 10) + '" y="' + (y + bh / 2 + 4) + '" font-size="12.5" text-anchor="end" fill="var(--ink)" font-weight="' + (best ? 700 : 400) + '">' + esc(trim(c.name, W < 480 ? 6 : 9)) + '</text>';
+    s += '<rect x="' + labW + '" y="' + y + '" width="' + Math.max(2, x(c.cost) - labW) + '" height="' + bh + '" fill="' + (best ? 'var(--accent)' : 'var(--bar)') + '"/>';
+    s += '<text x="' + (x(c.cost) + 6) + '" y="' + (y + bh / 2 + 4) + '" font-size="12.5" fill="var(--ink)" font-weight="700">' + fmt(round1(c.cost), 1) + '만원</text>';
+  });
+  s += '</svg>';
+  box.innerHTML = s;
+}
+function trim(s, n){ return s.length > n ? s.slice(0, n) + "…" : s; }
+function niceStep(max){
+  var raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), m = raw / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+}
+
+function setRate(src){
+  if (src === "range") $("rateNum").value = String(parseFloat($("rate").value));
+  state.rate = get("rateNum");
+  if (src !== "range" && state.rate !== null) $("rate").value = Math.min(10, Math.max(2, state.rate));
+  recalc("deposit");
+  renderCompare();
+}
+
+$("jeonse").addEventListener("input", function(){ recalc("jeonse"); });
+$("deposit").addEventListener("input", function(){ recalc("deposit"); });
+$("rent").addEventListener("input", function(){ recalc("rent"); });
+$("rent").addEventListener("change", function(){ recalc("rent", true); });
+$("rate").addEventListener("input", function(){ setRate("range"); });
+$("rateNum").addEventListener("input", function(){ setRate("num"); });
+$("base").addEventListener("input", renderCalc);
+["jeonse", "deposit"].forEach(function(id){ $(id).addEventListener("blur", function(){ var p = parseNum(this.value, RULE[id]); if (!p.e) this.value = fmt(p.v); }); });
+window.addEventListener("resize", renderCompare);
+$("addBtn").addEventListener("click", function(){
+  if (state.cands.length >= MAX){ $("msg").textContent = "후보는 최대 4개까지 비교합니다."; return; }
+  if (!cur) return;
+  var d = cur.d, r = round1(cur.r), name = $("cname").value.trim() || ("후보 " + state.nextId);
+  state.cands.push({id: state.nextId++, name: name, deposit: d, rent: r});
+  $("cname").value = String.fromCharCode(64 + Math.min(26, state.cands.length + 1)) + " 후보";
+  renderCompare(); renderCalc();
+  $("msg").textContent = state.cands.length >= MAX ? "4개가 찼습니다. 추가하려면 하나를 지우세요." : "";
+});
+$("rows").addEventListener("click", function(e){
+  var b = e.target.closest("[data-del]"); if (!b) return;
+  var id = +b.getAttribute("data-del");
+  state.cands = state.cands.filter(function(c){ return c.id !== id; });
+  $("msg").textContent = ""; renderCompare(); renderCalc();
+});
+recalc("deposit");
+renderCompare();
+</script>
+</body>
+</html>

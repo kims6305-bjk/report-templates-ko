@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주식보상비용·희석 EPS 시뮬레이터</title>
+<!-- 디자인: 에디토리얼 연차보고서 스프레드 · 쿨 라이트그레이 + 딥 틸 단일 강조 -->
+<style>
+:root{
+  --bg:#e9ecee;
+  --paper:#f4f6f7;
+  --ink:#172124;
+  --ink-2:#3b484d;
+  --muted:#55626a;
+  --rule:#c3cbcf;
+  --rule-strong:#172124;
+  --accent:#0c5a5a;
+  --accent-soft:#d6e4e3;
+  --bad:#a3322b;
+  --serif:"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;word-break:keep-all}
+.num,td,th,input,.fig{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.sheet{max-width:1180px;margin:0 auto;padding:40px 40px 64px}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;border-bottom:2px solid var(--rule-strong);padding-bottom:14px}
+.kicker{font-size:13px;letter-spacing:.08em;color:var(--accent);font-weight:700;margin:0 0 6px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.15;margin:0;letter-spacing:-.01em}
+.mast p.deck{grid-column:1/-1;margin:6px 0 0;color:var(--ink-2);max-width:62ch}
+.mast .meta{font-size:13px;color:var(--muted);text-align:right}
+button.reset{font:inherit;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:2px;padding:10px 16px;min-height:44px;cursor:pointer}
+button.reset:hover{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.fake{margin:14px 0 0;padding:8px 12px;border:2px solid var(--accent);background:var(--accent-soft);font-size:14px}
+.fake b{color:var(--accent)}
+.fig.long{font-size:clamp(26px,5vw,44px)!important}
+.total-fig.long{font-size:20px}
+.fig,.facts dd,.formula{max-width:100%;overflow-wrap:anywhere}
+section{padding-top:28px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 14px}
+.sec-no{font-family:var(--serif);font-size:15px;color:var(--accent);font-weight:700}
+h2{font-family:var(--serif);font-size:22px;margin:0;font-weight:700}
+.sec-note{margin-left:auto;font-size:13px;color:var(--muted)}
+
+/* 입력: 2단 */
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.col{padding:0 28px 0 0}
+.col + .col{padding:0 0 0 28px;border-left:1px solid var(--rule)}
+.col h3{font-size:13px;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;font-weight:700}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 170px;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--rule)}
+.field label{font-size:15px}
+.field small{display:block;font-size:12.5px;color:var(--muted)}
+.inp{display:flex;align-items:center;border-bottom:1.5px solid var(--ink);background:var(--paper)}
+.inp input{width:100%;border:0;background:transparent;font:inherit;font-size:17px;text-align:right;padding:8px 6px;color:var(--ink);min-height:40px}
+.inp span{font-size:13px;color:var(--muted);padding-right:8px;white-space:nowrap}
+.field.err .inp{border-bottom-color:var(--bad)}
+.errmsg{grid-column:1/-1;color:var(--bad);font-size:13px;margin:-2px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent)}
+
+/* 연도별 */
+.sched{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0}
+.sched .tbl{padding-right:28px}
+.sched .chart{padding-left:28px;border-left:1px solid var(--rule)}
+.scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th{font-size:12.5px;font-weight:700;color:var(--muted);border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--paper)}
+tbody tr.sel td{background:var(--accent-soft)}
+tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+tfoot td{font-weight:700;border-top:1.5px solid var(--ink);border-bottom:0}
+.tbl-note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.total-fig{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.1;margin:2px 0 2px}
+.chart .lbl{font-size:13px;color:var(--muted)}
+svg text{font-family:var(--sans);font-variant-numeric:tabular-nums}
+
+/* EPS */
+.eps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);border-top:2px solid var(--rule-strong);border-bottom:1px solid var(--rule);margin-top:4px}
+.eps .basic{padding:22px 28px 22px 0;border-right:1px solid var(--rule)}
+.eps .dil{padding:22px 0 22px 28px}
+.eps .tag{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.eps .dil .tag{color:var(--accent)}
+.fig{font-family:var(--serif);font-weight:700;white-space:nowrap;line-height:1}
+.fig small{font-family:var(--sans);font-size:.32em;font-weight:600;margin-left:6px;color:var(--muted)}
+.basic .fig{font-size:clamp(40px,5vw,56px);color:var(--ink-2);margin:12px 0 10px}
+.dil .fig{font-size:clamp(64px,9vw,112px);color:var(--accent);margin:10px 0 12px}
+.formula{font-size:13.5px;color:var(--ink-2);margin:0}
+.facts{display:grid;grid-template-columns:repeat(3,auto);gap:4px 28px;margin:14px 0 0;justify-content:start}
+.facts dt{font-size:12.5px;color:var(--muted)}
+.facts dd{margin:0;font-size:17px;font-weight:600;white-space:nowrap}
+.verdict{margin:14px 0 0;font-size:14.5px;padding:10px 0 0;border-top:1px solid var(--rule);color:var(--ink)}
+.verdict b{color:var(--accent)}
+.foot{margin-top:28px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 24px}
+
+@media (max-width:860px){
+  .sheet{padding:24px 18px 48px}
+  .spread,.sched,.eps{grid-template-columns:minmax(0,1fr)}
+  .col,.col + .col{padding:0;border-left:0}
+  .col + .col{margin-top:18px}
+  .sched .tbl{padding-right:0}
+  .sched .chart{padding:20px 0 0;border-left:0;border-top:1px solid var(--rule);margin-top:18px}
+  .eps .basic{padding:18px 0;border-right:0;border-bottom:1px solid var(--rule)}
+  .eps .dil{padding:18px 0}
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .mast .meta{text-align:left}
+  .field{grid-template-columns:minmax(0,1fr) 160px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="mast">
+    <div>
+      <p class="kicker">주식기준보상 · K-IFRS 1102 / 1033</p>
+      <h1>주식보상비용·희석 EPS 시뮬레이터</h1>
+    </div>
+    <div class="meta">
+      <div><span class="nw">단위 원, 주</span></div>
+      <button type="button" class="reset" id="reset">샘플 초기화</button>
+    </div>
+    <p class="deck">부여 조건을 넣으면 가득기간별 보상비용 배분과 자기주식법 희석주식수, 기본·희석 EPS가 바로 계산됩니다.</p>
+  </header>
+  <p class="fake"><b>가상 데이터</b> 부여 조건, 주가, 이익은 모두 지어낸 값입니다. 기준서 문단은 2026-12-24 기준, 신고 전 원문 확인이 필요합니다.</p>
+
+  <section aria-labelledby="h-in">
+    <div class="sec-head"><span class="sec-no">01</span><h2 id="h-in">부여 조건</h2><span class="sec-note">입력 즉시 반영 · 저장하지 않음</span></div>
+    <div class="spread">
+      <div class="col">
+        <h3>옵션</h3>
+        <div class="field" data-k="qty"><label for="qty">부여 옵션 수<small>가득 예상 수량</small></label><div class="inp"><input id="qty" inputmode="numeric" autocomplete="off"><span>개</span></div></div>
+        <div class="field" data-k="fv"><label for="fv">개당 공정가치<small>부여일 기준</small></label><div class="inp"><input id="fv" inputmode="numeric" autocomplete="off"><span>원</span></div></div>
+        <div class="field" data-k="years"><label for="years">가득기간<small>일괄 가득, 정액 배분 가정, 1~10년</small></label><div class="inp"><input id="years" inputmode="numeric" autocomplete="off"><span>년</span></div></div>
+        <div class="field" data-k="strike"><label for="strike">행사가격<small>주당</small></label><div class="inp"><input id="strike" inputmode="numeric" autocomplete="off"><span>원</span></div></div>
+      </div>
+      <div class="col">
+        <h3>주가·이익</h3>
+        <div class="field" data-k="price"><label for="price">기중 평균주가<small>보통주 시가 평균</small></label><div class="inp"><input id="price" inputmode="numeric" autocomplete="off"><span>원</span></div></div>
+        <div class="field" data-k="ni"><label for="ni">보상비용 차감 전 순이익<small>보통주 귀속, 매년 동일 가정</small></label><div class="inp"><input id="ni" inputmode="numeric" autocomplete="off"><span>원</span></div></div>
+        <div class="field" data-k="disc"><label for="disc">중단영업손익<small>위 순이익에 든 세후 금액, 없으면 0</small></label><div class="inp"><input id="disc" inputmode="numeric" autocomplete="off"><span>원</span></div></div>
+        <div class="field" data-k="shares"><label for="shares">가중평균 유통보통주식수<small>기본 EPS 분모</small></label><div class="inp"><input id="shares" inputmode="numeric" autocomplete="off"><span>주</span></div></div>
+        <label class="check"><input type="checkbox" id="adj"><span>미인식 보상원가를 가정 행사대금에 더함 (K-IFRS 1033 문단 47A, 기중 평균 미인식분)</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-sch">
+    <div class="sec-head"><span class="sec-no">02</span><h2 id="h-sch">연도별 보상비용 배분</h2><span class="sec-note">행을 누르면 아래 EPS 연도가 바뀝니다</span></div>
+    <div class="sched">
+      <div class="tbl">
+        <div class="scroll" tabindex="0" role="region" aria-label="연도별 보상비용과 EPS 표">
+          <table aria-describedby="tblnote">
+            <thead><tr>
+              <th>연도</th><th>당기 보상비용</th><th>누적 비용</th><th>누적 인식률</th><th>조정 행사가</th><th>증분주식</th><th>기본 EPS</th><th>희석 EPS</th>
+            </tr></thead>
+            <tbody id="tb"></tbody>
+            <tfoot><tr><td>합계</td><td id="tsum">—</td><td colspan="6"></td></tr></tfoot>
+          </table>
+        </div>
+        <p class="tbl-note" id="tblnote">원 미만은 마지막 연도에서 조정해 합계를 총 보상원가와 맞춥니다. 법인세 효과는 반영하지 않았습니다.</p>
+        <p class="tbl-note" id="slnote">해마다 같은 금액으로 나누는 정액 배분은 기준서 문구로 확인하지 못한 가정입니다. 가득기간에 걸쳐 인식한다는 점까지만 확인했습니다(IFRS 2 문단 15). 전량이 한 번에 가득되는 부여에만 쓰고, 해마다 나눠 가득되는 부여는 회차별로 따로 계산해 확인하세요.</p>
+      </div>
+      <div class="chart">
+        <div class="lbl">총 보상원가 (옵션 수 × 공정가치)</div>
+        <div class="total-fig nw" id="totalFig">—</div>
+        <div class="lbl" id="perYear">—</div>
+        <svg id="cum" viewBox="0 0 360 200" width="100%" role="img" aria-label="누적 보상비용 추이"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-eps">
+    <div class="sec-head"><span class="sec-no">03</span><h2 id="h-eps">주당이익 비교 · <span id="yrLabel">1년차</span></h2><span class="sec-note">자기주식법</span></div>
+    <div class="eps">
+      <div class="basic">
+        <div class="tag">기본 EPS</div>
+        <div class="fig" id="basicFig">—</div>
+        <p class="formula" id="basicF">—</p>
+      </div>
+      <div class="dil">
+        <div class="tag">희석 EPS</div>
+        <div class="fig" id="dilFig">—</div>
+        <p class="formula" id="dilF">—</p>
+        <dl class="facts">
+          <div><dt>증분주식수</dt><dd id="incF">—</dd></div>
+          <div><dt>EPS 차이</dt><dd id="gapF">—</dd></div>
+          <div><dt>희석률</dt><dd id="rateF">—</dd></div>
+        </dl>
+        <p class="verdict" id="verdict">—</p>
+      </div>
+    </div>
+    <div class="foot">
+      <span>주식선택권 한 종류만 다룹니다. 성과조건, 중도 상실, 현금결제형, 다른 잠재적보통주는 반영하지 않습니다.</span>
+      <span>옵션은 회계연도 내내 유통된 것으로 가정합니다.</span>
+      <span>반희석인지는 당기순이익이 아니라 보상비용을 뺀 보통주 귀속 계속영업손익으로 판단합니다(IAS 33 문단 41~43).</span>
+      <span>대응 국제기준 IFRS 2와 IAS 33 원문으로 확인했으며 K-IFRS 국문 본문은 열지 못했습니다. 2027년 1월 1일 이후 시작하는 회계연도부터 K-IFRS 제1118호가 적용되지만, 함께 바뀌는 IAS 33 문단 목록에 이 화면이 쓰는 41~47A는 없습니다.</span>
+      <span>증분주식은 1주 단위, EPS는 원 단위로 반올림합니다. 희석률은 반올림 전 EPS로 구합니다.</span>
+    </div>
+  </section>
+</main>
+
+<script id="calc">
+// 계산 로직 (DOM 없음 — node 검증 대상)
+var SAMPLE = {qty:100000, fv:3000, years:3, strike:20000, price:25000, ni:12000000000, disc:0, shares:10000000, adj:true};
+
+function schedule(qty, fv, years){
+  var total = qty * fv;
+  var base = Math.floor(total / years);
+  var rows = [], cum = 0;
+  for (var y = 1; y <= years; y++){
+    var exp = (y === years) ? total - cum : base;
+    cum += exp;
+    rows.push({year:y, expense:exp, cum:cum, rate:total > 0 ? cum/total : null, unrecEnd:total-cum, unrecBegin:total-(cum-exp)});
+  }
+  return {total:total, rows:rows};
+}
+
+// 자기주식법: 증분주식 = N × (P − K') / P, P ≤ K' 이면 0
+function incremental(qty, price, effStrike){
+  if (!(price > effStrike) || price <= 0) return 0;
+  return Math.round(qty * (price - effStrike) / price);   // 화면의 분모와 같도록 1주 단위
+}
+
+function epsYear(inp, row, total){
+  var ni = inp.ni - row.expense;
+  var basic = ni / inp.shares;
+  var unrecAvgPer = inp.adj ? ((row.unrecBegin + row.unrecEnd) / 2) / inp.qty : 0;
+  var effStrike = inp.strike + unrecAvgPer;
+  var inc = incremental(inp.qty, inp.price, effStrike);
+  var cont = ni - inp.disc;   // 보상비용을 뺀 계속영업손익
+  var anti = false;
+  var diluted = ni / (inp.shares + inc);
+  if (inc > 0 && cont < 0){ anti = true; diluted = basic; }   // 계속영업손실이면 반희석 → 희석 EPS = 기본 EPS
+  if (inc === 0) diluted = basic;
+  return {ni:ni, cont:cont, basic:basic, diluted:diluted, inc:anti?0:inc, rawInc:inc, effStrike:effStrike, anti:anti};
+}
+
+function simulate(inp){
+  var s = schedule(inp.qty, inp.fv, inp.years);
+  s.rows.forEach(function(r){ r.eps = epsYear(inp, r, s.total); });
+  return s;
+}
+
+if (typeof module !== 'undefined') module.exports = {SAMPLE:SAMPLE, schedule:schedule, incremental:incremental, simulate:simulate};
+</script>
+
+<script>
+(function(){
+  var KEYS = ['qty','fv','years','strike','price','ni','disc','shares'];
+  var LIMITS = {
+    qty:[1,1e9,'1개 이상 입력하세요'], fv:[0,1e9,'0원 이상 입력하세요'], years:[1,10,'1~10년 정수로 입력하세요'],
+    strike:[0,1e9,'0원 이상 입력하세요'], price:[1,1e9,'1원 이상 입력하세요'], ni:[-1e15,1e15,'-1,000조~1,000조 원 사이로 입력하세요'], disc:[-1e15,1e15,'-1,000조~1,000조 원 사이로 입력하세요'], shares:[1,1e12,'1주 이상 입력하세요']
+  };
+  var state = {sel:1};
+  var $ = function(id){ return document.getElementById(id); };
+  var won = function(v){ return Math.round(v).toLocaleString('ko-KR'); };
+  var signed = function(v){ var r = Math.round(v); return (r < 0 ? '−' : '') + Math.abs(r).toLocaleString('ko-KR'); };
+  // 세 자리 쉼표가 맞는 정수만 읽는다. 글자·소수·잘린 쉼표는 NaN
+  var parse = function(s){ s = String(s).trim().replace(/^−/,'-'); return /^-?(\d+|\d{1,3}(,\d{3})+)$/.test(s) ? Number(s.replace(/,/g,'')) : NaN; };
+
+  function fill(d){
+    KEYS.forEach(function(k){ $(k).value = Number(d[k]).toLocaleString('ko-KR'); });
+    $('adj').checked = !!d.adj; state.sel = 1;
+  }
+
+  function read(){
+    var inp = {adj:$('adj').checked}, ok = true;
+    KEYS.forEach(function(k){
+      var f = document.querySelector('.field[data-k="'+k+'"]');
+      var v = parse($(k).value), L = LIMITS[k];
+      var why = $(k).value.trim() === '' ? '값을 입력하세요' : isNaN(v) ? '정수로 입력하세요 (예: 12,000)' : v > L[1] ? '값이 너무 큽니다' : L[2];
+      if (k === 'fv' && isFinite(v) && inp.qty * v > 9e15){ v = Infinity; why = '옵션 수 × 공정가치가 9,000조 원을 넘습니다'; }
+      var bad = !isFinite(v) || v < L[0] || v > L[1] || (k === 'years' && Math.floor(v) !== v);
+      f.classList.toggle('err', bad);
+      $(k).setAttribute('aria-invalid', bad ? 'true' : 'false');
+      var m = f.querySelector('.errmsg');
+      if (bad && !m){ m = document.createElement('p'); m.className = 'errmsg'; m.id = k+'-err'; f.appendChild(m); $(k).setAttribute('aria-describedby', m.id); }
+      if (m){ m.textContent = bad ? why : ''; m.hidden = !bad; }
+      if (bad) ok = false; inp[k] = v;
+    });
+    return ok ? inp : null;
+  }
+
+  function niceStep(max){
+    var raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+  }
+  function short(v){
+    if (v >= 1e8) return (v/1e8).toLocaleString('ko-KR',{maximumFractionDigits:2}) + '억';
+    if (v >= 1e4) return (v/1e4).toLocaleString('ko-KR',{maximumFractionDigits:1}) + '만';
+    return won(v);
+  }
+
+  function chart(s){
+    var svg = $('cum'), W = 360, H = 200, L = 46, R = 70, T = 14, B = 28;
+    if (!s || s.total <= 0){ svg.innerHTML = '<text x="'+L+'" y="'+(H/2)+'" font-size="13" fill="#55626a">보상원가가 0원입니다</text>'; return; }
+    var step = niceStep(s.total), top = Math.ceil(s.total / step) * step, n = s.rows.length;
+    var x = function(i){ return L + (W-L-R) * i / n; }, y = function(v){ return T + (H-T-B) * (1 - v/top); };
+    var g = '';
+    for (var v = 0; v <= top + 1e-6; v += step){
+      g += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#c3cbcf" stroke-width="1"/>';
+      g += '<text x="'+(L-6)+'" y="'+(y(v)+4)+'" font-size="12.5" fill="#55626a" text-anchor="end">'+(v===0?'0':short(v))+'</text>';
+    }
+    var pts = [[x(0),y(0)]];
+    s.rows.forEach(function(r,i){ pts.push([x(i+1), y(r.cum)]); });
+    var every = Math.ceil(n / 6);
+    for (var i = 0; i <= n; i++){
+      if (i === 0 || i === n || i % every === 0) g += '<text x="'+x(i)+'" y="'+(H-8)+'" font-size="12.5" fill="#55626a" text-anchor="middle">'+(i===0?'부여':i+'년')+'</text>';
+    }
+    var selX = x(state.sel);
+    g += '<line x1="'+selX+'" x2="'+selX+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#0c5a5a" stroke-width="1" stroke-dasharray="3 3"/>';
+    g += '<polyline fill="none" stroke="#0c5a5a" stroke-width="2.25" stroke-linejoin="round" points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>';
+    var last = pts[pts.length-1];
+    g += '<text x="'+(last[0]+6)+'" y="'+(last[1]+4)+'" font-size="12" font-weight="700" fill="#0c5a5a">'+short(s.total)+'</text>';
+    svg.innerHTML = g;
+  }
+
+  function render(){
+    var inp = read();
+    if (!inp){
+      $('tb').innerHTML = '<tr><td colspan="8">입력값을 확인하세요.</td></tr>';
+      ['basicFig','dilFig'].forEach(function(id){ $(id).className = 'fig'; });
+      ['tsum','totalFig','perYear','basicFig','dilFig','basicF','dilF','incF','gapF','rateF','verdict'].forEach(function(id){ $(id).textContent = '—'; });
+      chart(null); return;
+    }
+    var s = simulate(inp);
+    if (state.sel > inp.years) state.sel = inp.years;
+    var html = '';
+    s.rows.forEach(function(r){
+      var e = r.eps;
+      html += '<tr tabindex="0" data-y="'+r.year+'"'+(r.year===state.sel?' class="sel" aria-selected="true"':'')+'>'+
+        '<td>'+r.year+'년차</td><td>'+won(r.expense)+'</td><td>'+won(r.cum)+'</td><td>'+(r.rate === null ? '–' : (r.rate*100).toFixed(1)+'%')+'</td>'+
+        '<td>'+won(e.effStrike)+'</td><td>'+won(e.inc)+'</td><td>'+signed(e.basic)+'</td><td>'+signed(e.diluted)+'</td></tr>';
+    });
+    $('tb').innerHTML = html;
+    var sum = s.rows.reduce(function(a,r){ return a + r.expense; }, 0);
+    $('tsum').textContent = won(sum);
+    $('totalFig').textContent = won(s.total) + '원';
+    $('totalFig').className = 'total-fig nw' + (s.total >= 1e12 ? ' long' : '');
+    $('perYear').textContent = inp.years + '년 정액 · 연 ' + won(s.rows[0].expense) + '원' + (inp.years > 1 && s.rows[0].expense !== s.rows[inp.years-1].expense ? ' (마지막 해 '+won(s.rows[inp.years-1].expense)+'원)' : '');
+    chart(s);
+
+    var r = s.rows[state.sel-1], e = r.eps;
+    $('yrLabel').textContent = r.year + '년차';
+    var long = Math.max(Math.abs(e.basic), Math.abs(e.diluted)) >= 1e5;
+    ['basicFig','dilFig'].forEach(function(id){ $(id).className = 'fig' + (long ? ' long' : ''); });
+    $('basicFig').innerHTML = signed(e.basic) + '<small>원</small>';
+    $('dilFig').innerHTML = signed(e.diluted) + '<small>원</small>';
+    $('basicF').textContent = '순이익 ' + signed(e.ni) + '원 ÷ ' + won(inp.shares) + '주';
+    $('dilF').textContent = '순이익 ' + signed(e.ni) + '원 ÷ (' + won(inp.shares) + ' + ' + won(e.inc) + ')주';
+    $('incF').textContent = won(e.inc) + '주';
+    var gap = Math.round(e.basic) - Math.round(e.diluted);
+    $('gapF').textContent = (gap > 0 ? '−' : '') + Math.abs(gap).toLocaleString('ko-KR') + '원';
+    $('rateF').textContent = (e.basic !== 0 ? ((e.basic - e.diluted) / Math.abs(e.basic) * 100) : 0).toFixed(2) + '%';
+    var v;
+    if (e.anti) v = '계속영업손실이라 옵션은 반희석입니다. 희석 EPS = 기본 EPS, <b>희석 효과 0</b>.';
+    else if (e.inc === 0 && inp.price > e.effStrike) v = '증분주식이 1주에 못 미쳐 <b>희석 효과 0</b>으로 봅니다.';
+    else if (e.inc === 0) v = '평균주가 ' + won(inp.price) + '원이 조정 행사가 ' + won(e.effStrike) + '원 이하라 행사를 가정하지 않습니다. <b>희석 효과 0</b>.';
+    else v = '평균주가가 조정 행사가보다 ' + won(inp.price - e.effStrike) + '원 높아 <b>' + won(e.inc) + '주</b>가 분모에 더해집니다.';
+    if (e.inc > 0 && e.ni < 0) v += ' 당기순손실이지만 계속영업이익이 있어 행사를 가정합니다. 희석 주당손실이 기본보다 작게 나옵니다.';
+    if (!inp.adj) v += ' 미인식 보상원가를 더하지 않아 K-IFRS 1033 문단 47A를 반영하지 않은 참고값입니다.';
+    $('verdict').innerHTML = v;
+  }
+
+  KEYS.forEach(function(k){
+    $(k).addEventListener('input', render);
+    $(k).addEventListener('blur', function(){ var v = parse(this.value); if (isFinite(v)) this.value = v.toLocaleString('ko-KR'); });
+  });
+  $('adj').addEventListener('change', render);
+  $('tb').addEventListener('click', function(ev){ var tr = ev.target.closest('tr[data-y]'); if (tr){ state.sel = +tr.dataset.y; render(); } });
+  $('tb').addEventListener('keydown', function(ev){
+    var tr = ev.target.closest('tr[data-y]'); if (!tr || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+    ev.preventDefault(); state.sel = +tr.dataset.y; render();
+    var again = document.querySelector('tr[data-y="'+state.sel+'"]'); if (again) again.focus();
+  });
+  $('reset').addEventListener('click', function(){ fill(SAMPLE); render(); });
+  fill(SAMPLE); render();
+})();
+</script>
+</body>
+</html>

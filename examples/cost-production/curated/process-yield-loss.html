@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공정별 수율·불량원가 추적 보드</title>
+<style>
+:root{color-scheme:dark;
+--bg:#17181a;--panel:#202225;--cell:#0c0d0e;--line:#3a3d41;--edge:#787d84;
+--ink:#efede8;--ink2:#b8b7b2;--good:#666a70;--amber:#ffb224;--amber-dim:#8f6a24;--bad:#ff8f80;
+--sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,"D2Coding","Apple SD Gothic Neo","Malgun Gothic",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.wrap{max-width:1200px;margin:0 auto;padding:16px 24px 48px}
+h1,h2,p{margin:0}
+h1{font-size:17px;font-weight:600}
+h2{font-size:16px;font-weight:600}
+.n{white-space:nowrap}
+.m{font-family:var(--mono)}
+.sub{color:var(--ink2);font-size:14px}
+.bad{color:var(--bad)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button,input{font:inherit;color:inherit}
+button{min-height:40px;padding:0 12px;background:transparent;border:1px solid var(--edge);border-radius:3px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--line)}
+button:disabled{color:var(--ink2);border-color:var(--line);cursor:default;background:transparent}
+input[type=text]{width:100%;min-width:0;height:40px;padding:0 8px;background:var(--cell);border:1px solid var(--edge);border-radius:3px;font-size:16px}
+input.num{font-family:var(--mono);text-align:right}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+
+header{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--line)}
+
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;padding:24px 0;border-bottom:1px solid var(--line)}
+.total{container-type:inline-size;min-width:0}
+.total h2{color:var(--ink2);font-weight:400}
+.digits{--c:min(66px,calc((100cqw - 40px)/var(--n)));display:flex;align-items:flex-end;margin:8px 0 12px;font-family:var(--mono);font-size:calc(var(--c)*1.32);line-height:1.36;font-weight:600;color:var(--amber);white-space:nowrap}
+.digits b{width:calc(var(--c) - 2px);margin-right:2px;background:var(--cell);text-align:center;font-weight:inherit}
+.digits i{width:var(--c);text-align:center;font-style:normal}
+.digits span{font:400 20px/1.6 var(--sans);color:var(--ink);padding-left:8px}
+.lead{font-size:16px;max-width:44em}
+.stats{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:8px}
+.stats .m{color:var(--ink);font-size:16px}
+
+.sim{min-width:0}
+.simrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.simrow input[type=text]{width:88px;flex:none}
+.simrow input[type=range]{flex:1;min-width:0;height:40px;margin:0 0 0 8px;accent-color:var(--ink)}
+.simout{margin-top:8px;font-size:14px}
+.simout dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0 0 8px}
+.simout dt{color:var(--ink2)}
+.simout dd{margin:0;text-align:right;font-family:var(--mono);font-size:16px;white-space:nowrap}
+
+.bar-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:20px 0 8px}
+.seg{display:flex;border:0;margin:0 0 0 auto;padding:0}
+.seg label{position:relative;display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--edge);cursor:pointer;white-space:nowrap;color:var(--ink2)}
+.seg label+label{border-left:0}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--bg);font-weight:600}
+.seg label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px;z-index:1}
+.key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px;color:var(--ink2)}
+.key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.key i{width:16px;height:10px;background:var(--good)}
+.key .kd{background:var(--amber)}
+.key .kt{width:2px;height:16px;background:var(--ink)}
+
+.board{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:136px minmax(0,1fr) 250px;gap:4px 24px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.nm{display:flex;gap:10px;min-width:0;line-height:26px;font-size:16px;font-weight:600}
+.nm .m{color:var(--ink2);font-weight:400}
+.nm .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flow{position:relative;display:flex;height:26px}
+.flow .g{background:var(--good);flex:none}
+.flow .d{background:var(--amber);flex:none}
+.flow .tk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.info{grid-column:2;display:flex;flex-wrap:wrap;gap:0 16px;font-size:14px;color:var(--ink2)}
+.info .bad{margin-left:auto}
+.amt{grid-column:3;grid-row:1/3}
+.amt .v{display:flex;justify-content:space-between;align-items:baseline;gap:8px;line-height:26px;white-space:nowrap}
+.amt .v .m{font-size:20px}
+.amt .lb{height:6px;background:var(--amber-dim);margin-top:8px}
+.hot .amt .v .m{color:var(--amber);font-weight:700}
+.hot .amt .lb{background:var(--amber)}
+.err .info{grid-column:2/4}
+.err .info .bad{margin-left:0}
+
+.entry{margin-top:16px;padding:16px;background:var(--panel)}
+.entry-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.r{display:grid;grid-template-columns:28px minmax(110px,1fr) 112px 112px 124px 76px 68px 68px 160px 106px;gap:0 12px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.r>div{min-width:0}
+.hd{border-top:0;color:var(--ink2);font-size:13px}
+.hd .q,.o{text-align:right}
+.o{white-space:nowrap;font-family:var(--mono)}
+.r .lab{display:none}
+.r .msg{grid-column:2/-1;font-size:14px;padding:2px 0}
+.r .btns{display:flex;gap:6px;justify-content:flex-end}
+.r .btns button{padding:0 10px;font-size:14px}
+.ft{font-weight:600;min-height:44px}
+.ft .f1{grid-column:1/6}
+#add{margin-top:8px}
+.lng.lng{font-size:12px}
+.board .lng.lng{font-size:14px}
+.live{min-height:22px;font-size:14px;color:var(--ink2);margin-top:8px}
+.note{margin-top:16px;font-size:14px;color:var(--ink2);max-width:60em}
+
+@media (max-width:1180px){
+ .top{grid-template-columns:minmax(0,1fr);gap:20px}
+ .sim{max-width:480px}
+ .hd{display:none}
+ .r{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:12px 0}
+ .r .lab{display:block;font:13px/1.5 var(--sans);color:var(--ink2)}
+ .r .no{display:none}
+ .r .name{grid-column:1/3;grid-row:1}
+ .r .btns{grid-column:3;grid-row:1;align-self:end}
+ .r .o{text-align:left}
+ .r .o.am{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}
+ .r .o.e{display:none}
+ .r .msg{grid-column:1/-1}
+ .ft .f1{grid-column:auto}
+}
+@media (max-width:700px){
+ .wrap{padding:12px 16px 40px}
+ .top{padding:16px 0}
+ .board li{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+ .flow{grid-column:1/3;grid-row:2;height:22px}
+ .info{grid-column:1/3;grid-row:4}
+ .amt{display:contents}
+ .amt .v{grid-column:2;grid-row:1}
+ .amt .lb{grid-column:1/3;grid-row:3;margin:0;justify-self:start}
+ .err .info{grid-column:1/3;grid-row:2}
+ .info .bad{margin-left:0}
+ .seg{margin-left:0}
+ .entry{margin-left:-16px;margin-right:-16px}
+ .acts{margin-left:0}
+ .r .btns{gap:4px}
+ .r .btns button{padding:0 8px}
+}
+@media (prefers-reduced-motion:no-preference){button{transition:background-color .12s ease-out}}
+.vd{margin:0 0 12px;padding:6px 12px;border:2px solid var(--amber);color:var(--amber);background:var(--panel);font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="vd">가상 데이터 · 처음 보이는 이름과 숫자는 모두 지어낸 값입니다.</p>
+<header>
+ <h1>공정별 수율·불량원가 추적 보드</h1>
+ <p class="sub" id="src"></p>
+</header>
+<main>
+<section class="top">
+ <div class="total">
+  <h2 id="totalH">총 불량원가</h2>
+  <div class="digits" id="total" role="img" aria-labelledby="totalH totalT"></div>
+  <span class="vh" id="totalT"></span>
+  <p class="lead" id="lead"></p>
+  <p class="bad" id="excl" hidden></p>
+  <p class="stats sub"><span class="n">불량 <span class="m" id="sDef"></span></span><span class="n">누적 수율 <span class="m" id="sRty"></span></span><span>공정 수율을 모두 곱한 값</span></p>
+ </div>
+ <div class="sim">
+  <h2><label for="tgt">목표 수율 시뮬레이션</label></h2>
+  <div class="simrow"><input type="text" id="tgt" class="num" inputmode="decimal" autocomplete="off" value="97.0" aria-describedby="tgtMsg"><span>%</span>
+  <input type="range" id="tgtR" min="80" max="100" step="0.1" value="97" aria-label="목표 수율 조절, 80%에서 100%"></div>
+  <p class="bad" id="tgtMsg" hidden></p>
+  <div class="simout" id="simOut"><dl><dt>모자란 양품</dt><dd id="sLack"></dd><dt>줄어드는 불량원가</dt><dd id="sSave"></dd><dt>달성 후 불량원가</dt><dd id="sAfter"></dd></dl>
+  <p class="sub">투입수량은 그대로 두고, 미달 공정만 목표까지 올린 값입니다.</p></div>
+ </div>
+</section>
+
+<section aria-labelledby="bh">
+ <div class="bar-head">
+  <h2 id="bh">공정별 손실</h2>
+  <div class="key"><span><i></i>양품 수량</span><span><i class="kd"></i>불량 수량</span><span><i class="kt"></i>목표 양품</span></div>
+  <fieldset class="seg"><legend class="vh">막대 정렬 기준</legend>
+   <label><input type="radio" name="sort" id="sortP" value="p" checked>공정 순</label>
+   <label><input type="radio" name="sort" id="sortA" value="a">손실 금액 순</label></fieldset>
+ </div>
+ <ol class="board" id="board"></ol>
+</section>
+
+<section class="entry" aria-labelledby="eh">
+ <div class="entry-head"><h2 id="eh">공정 입력</h2>
+  <div class="acts"><button type="button" id="undo" disabled>실행 취소</button><button type="button" id="sample">샘플 불러오기</button><button type="button" id="clear">모두 비우기</button></div></div>
+ <div role="table" aria-labelledby="eh">
+  <div class="r hd" role="row"><div role="columnheader">순</div><div role="columnheader">공정</div><div role="columnheader" class="q">투입수량(개)</div><div role="columnheader" class="q">양품수량(개)</div><div role="columnheader" class="q">단위원가(원)</div><div role="columnheader" class="q">불량</div><div role="columnheader" class="q">수율</div><div role="columnheader" class="q">불량률</div><div role="columnheader" class="q">불량원가</div><div role="columnheader"><span class="vh">행 조작</span></div></div>
+  <div id="rows" role="rowgroup"></div>
+  <div class="r ft" role="row"><div class="f1" role="cell">합계</div><div class="o" role="cell" id="fDef"></div><div class="o e" role="cell"><span class="vh">해당 없음</span></div><div class="o e" role="cell"><span class="vh">해당 없음</span></div><div class="o" role="cell" id="fAmt"></div></div>
+ </div>
+ <button type="button" id="add">공정 추가</button>
+ <p class="live" id="live" role="status"></p>
+</section>
+<p class="note">불량원가는 (투입 − 양품) × 단위원가입니다. 단위원가에는 그 공정까지 쌓인 개당 원가를 넣습니다. 재작업비와 불량품 매각 대금은 빠져 있습니다. 입력값은 저장하거나 전송하지 않으며 새로고침하면 샘플로 돌아갑니다.</p>
+</main>
+</div>
+<script>
+/* 이 부분만 바꾸면 총액, 막대, 표, 요약 문장, 목표 시뮬레이션이 모두 따라온다. 모두 지어낸 값이다.
+   모양: [공정 이름, 투입수량(개), 양품수량(개), 단위원가(원/개)] 를 공정 순서대로. 최대 12행.
+   단위원가는 그 공정까지 쌓인 개당 원가. 앞 공정의 양품수량이 다음 공정의 투입수량과 이어진다. */
+const DATA = [
+  ['절단', 1150, 1069, 2400],
+  ['가공', 1069, 1036, 6800],
+  ['용접', 1036, 1000, 9500],
+  ['조립', 1000, 940, 12000],
+  ['도장', 940, 905, 15500],
+  ['검사', 905, 884, 19800]
+];
+(function(){
+'use strict';
+var MAXQ=9999999,MAXC=99999999,MAXROW=12,HOT=0.5;
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+var fmt=function(n){return String(n).replace(/^(\d+)/,function(d){return d.replace(/\B(?=(\d{3})+$)/g,',')})};
+var seq=0,rows=[],undoBuf=null,isSample=true;
+function mk(a){return {id:++seq,name:a[0],in:a[1]===''?'':fmt(a[1]),good:a[2]===''?'':fmt(a[2]),cost:a[3]===''?'':fmt(a[3])}}
+
+/* 빈칸, 형식 오류, 정상 값을 구분해 돌려준다 */
+function parse(raw,label,dec,max){
+ var s=String(raw).normalize('NFKC').trim().replace(/,/g,'').replace(/\u2212/g,'-');
+ if(s==='')return {blank:true};
+ if(/^-/.test(s))return {err:label+'에 음수는 넣을 수 없습니다'};
+ if(!/^(\d+\.?\d*|\.\d+)$/.test(s))return {err:label+'에는 숫자만 넣습니다'};
+ var f=(s.split('.')[1]||'').replace(/0+$/,'');
+ if(f.length>dec)return {err:dec?label+(dec===2?'는':'은')+' 소수 '+dec+'자리까지 넣습니다':label+'은 정수로 넣습니다'};
+ var v=+s;
+ if(v>max)return {err:label+' 최댓값은 '+fmt(max)+'입니다'};
+ return {v:v};
+}
+/* 개수 × 원가(소수 둘째 자리). 원가를 0.01원 정수로 바꿔 곱해 반올림이 한 원 밀리지 않게 한다 */
+function money(n,cost){return Math.round(n*Math.round(cost*100)/100)}
+function calc(r,i){
+ var a=parse(r.in,'투입수량',0,MAXQ),b=parse(r.good,'양품수량',0,MAXQ),c=parse(r.cost,'단위원가',2,MAXC);
+ var o={r:r,i:i,name:r.name.trim()||'공정 '+(i+1),bad:{},ok:false,a:a,b:b};
+ var es=[];
+ [['in',a],['good',b],['cost',c]].forEach(function(x){if(x[1].err){o.bad[x[0]]=1;es.push(x[1].err)}});
+ if(a.v===0){o.bad.in=1;es.push('투입수량은 1개 이상이어야 합니다')}
+ else if(a.v!=null&&b.v!=null&&b.v>a.v){o.bad.good=1;es.push('양품 '+fmt(b.v)+'개가 투입 '+fmt(a.v)+'개보다 많습니다')}
+ if(es.length){o.msg=es.join('. ');o.kind='err';return o}
+ var bl=[];if(a.blank)bl.push('투입수량');if(b.blank)bl.push('양품수량');if(c.blank)bl.push('단위원가');
+ if(bl.length){o.msg=bl.join('·')+' 미입력';o.kind='blank';return o}
+ o.ok=true;o.in=a.v;o.good=b.v;o.cost=c.v;o.def=a.v-b.v;o.amt=money(o.def,c.v);o.y=b.v/a.v;o.dr=o.def/a.v;
+ return o;
+}
+/* 100%가 아닌데 반올림으로 100.0%가 되거나, 0이 아닌데 0.0%가 되는 표시를 막는다 */
+function pct(num,den){
+ if(num===den)return '100.0%';if(num===0)return '0.0%';
+ return lim(Math.floor((num*2000+den)/(2*den)));
+}
+function lim(t){
+ if(t>=1000)return '99.9% 초과';if(t<=0)return '0.1% 미만';
+ return (t/10).toFixed(1)+'%';
+}
+/* 불량률은 100%에서 표시 수율을 뺀 값이라 둘을 더하면 항상 100.0%다 */
+function dpct(x){
+ if(!x.def)return '0.0%';if(!x.good)return '100.0%';
+ return lim(1000-Math.floor((x.good*2000+x.in)/(2*x.in)));
+}
+function target(){
+ var p=parse($('tgt').value,'목표 수율',1,100);
+ if(p.blank)return {msg:'목표 수율 미입력'};
+ if(p.err)return {msg:p.err};
+ if(p.v===0)return {msg:'목표 수율은 0보다 커야 합니다'};
+ return {t:Math.round(p.v*10)};
+}
+function set(id,t){$(id).textContent=t}
+function show(id,t){$(id).textContent=t||'';$(id).hidden=!t}
+
+function update(){
+ var L=rows.map(calc),V=L.filter(function(x){return x.ok}),T=target();
+ var tot=0,def=0,rty=1,lack=0,save=0;
+ V.forEach(function(x){tot+=x.amt;def+=x.def;rty*=x.y;
+  if(T.t){x.need=Math.floor((x.in*T.t+999)/1000);x.lack=Math.max(0,x.need-x.good);
+   x.save=x.lack?x.amt-money(x.def-x.lack,x.cost):0;lack+=x.lack;save+=x.save}});
+ var by=V.slice().sort(function(p,q){return q.amt-p.amt||p.i-q.i}),cum=0,hot=[];
+ by.forEach(function(x){x.rank=1+V.filter(function(z){return z.amt>x.amt}).length;if(x.amt>0&&cum<tot*HOT){x.hot=true;hot.push(x)}cum+=x.amt});
+
+ /* 총액 */
+ var s=V.length?fmt(tot):'----';
+ $('total').style.setProperty('--n',Math.max(s.length,7));
+ $('total').innerHTML=s.split('').map(function(c){return c===','?'<i>,</i>':'<b>'+c+'</b>'}).join('')+'<span>원</span>';
+ set('totalT',V.length?s+'원':'계산할 공정 없음');
+ var ld='';
+ if(!V.length)ld='투입수량, 양품수량, 단위원가를 모두 넣은 공정이 없습니다.';
+ else if(!def)ld='입력한 '+V.length+'개 공정에 불량이 없습니다.';
+ else if(!tot)ld='불량 '+fmt(def)+'개가 있지만 단위원가가 0원이라 금액이 없습니다.';
+ else{
+  var hs=hot.reduce(function(a,x){return a+x.amt},0);
+  var nm=hot.length>3?esc(hot[0].name)+' 외 '+(hot.length-1)+'곳':hot.map(function(x){return esc(x.name)}).join(', ');
+  ld=V.length===1?'불량률은 <span class="n">'+dpct(V[0])+'</span>입니다.':
+   nm+' <span class="n">'+hot.length+'개 공정이</span> 전체의 <span class="n">'+pct(hs,tot)+'</span>입니다. ';
+  if(V.length>1){var w=V.slice().sort(function(p,q){return q.dr-p.dr||q.amt-p.amt})[0];
+   ld+='불량률 1위'+(w.rank===1?'도 ':'는 ')+esc(w.name)+'(<span class="n">'+dpct(w)+'</span>)'+(w.rank===1?'입니다.':', 금액 순위는 <span class="n">'+w.rank+'위</span>입니다.')}
+ }
+ $('lead').innerHTML=ld;
+ var ex=L.filter(function(x){return !x.ok});
+ show('excl',ex.length&&V.length?'입력을 확인할 '+ex.length+'개 공정('+(ex.length>3?ex[0].name+' 외 '+(ex.length-1)+'곳':ex.map(function(x){return x.name}).join(', '))+')은 합계와 누적 수율에서 빠졌습니다.':'');
+ set('sDef',V.length?fmt(def)+'개':'–');
+ set('sRty',V.length?pct(rty===1||!def?1:Math.min(rty,1-1e-12),1):'–');
+ set('src',isSample?'가상 샘플 '+rows.length+'개 공정':'샘플에서 수정한 값, '+rows.length+'개 공정');
+
+ /* 시뮬레이션 */
+ show('tgtMsg',T.msg);$('tgt').setAttribute('aria-invalid',T.msg?'true':'false');
+ $('simOut').hidden=!T.t||!V.length;
+ set('sLack',fmt(lack)+'개');set('sSave',(save?'−':'')+fmt(save)+'원');set('sAfter',fmt(tot-save)+'원');
+
+ /* 막대 */
+ var mx=V.reduce(function(a,x){return Math.max(a,x.in)},1),ma=by.length?by[0].amt:0;
+ var ord=$('sortA').checked?by.concat(ex):L;
+ var W=function(v){return Math.round(v/mx*1e4)/100};
+ $('board').innerHTML=ord.map(function(x){
+  var h='<div class="nm"><span class="m">'+(x.i<9?'0':'')+(x.i+1)+'</span><span class="t" title="'+esc(x.name)+'">'+esc(x.name)+'</span></div>';
+  if(!x.ok)return '<li class="err">'+h+'<div class="info"><span class="'+(x.kind==='err'?'bad':'')+'">'+(x.kind==='err'?'입력 오류로 계산하지 않음':'빈칸이 있어 계산하지 않음')+'</span></div></li>';
+  var st=!T.t?'':x.lack?'<span class="bad n">목표에 '+fmt(x.lack)+'개 미달, '+fmt(x.save)+'원</span>':'<span class="n">목표 충족</span>';
+  return '<li class="'+(x.hot?'hot':'')+'">'+h+
+  '<div class="flow" aria-hidden="true"><div class="g" style="width:'+W(x.good)+'%"></div>'+(x.def?'<div class="d" style="width:max(2px,'+W(x.def)+'%)"></div>':'')+(T.t?'<div class="tk" style="left:calc('+W(x.need)+'% - 1px)"></div>':'')+'</div>'+
+  '<div class="info"><span class="n">수율 '+pct(x.good,x.in)+'</span><span class="n">불량 '+fmt(x.def)+'개</span>'+st+'</div>'+
+  '<div class="amt"><div class="v"><span class="sub">'+(x.amt?x.rank+'위'+(x.hot?', 상위':''):'손실 없음')+'</span><span class="m'+(fmt(x.amt).length>13?' lng':'')+'">'+fmt(x.amt)+'원</span></div>'+(x.amt?'<div class="lb" style="width:max(2px,'+Math.round(x.amt/ma*1e4)/100+'%)"></div>':'')+'</div></li>'}).join('')||'<li class="err"><div class="info">공정을 추가하면 막대가 나타납니다.</div></li>';
+
+ /* 표: 입력칸은 그대로 두고 결과 칸만 바꾼다 */
+ L.forEach(function(x){
+  var q=function(k){return $(k+x.r.id)};
+  q('no').textContent=x.i+1;
+  q('d').textContent=x.ok?fmt(x.def)+'개':'–';q('y').textContent=x.ok?pct(x.good,x.in):'–';
+  q('p').textContent=x.ok?dpct(x):'–';q('a').textContent=x.ok?fmt(x.amt)+'원':'–';q('a').className=x.ok&&fmt(x.amt).length>14?'lng':'';
+  ['in','good','cost'].forEach(function(k){q(k).setAttribute('aria-invalid',x.bad[k]?'true':'false')});
+  var m=x.msg||'',prev=L[x.i-1];
+  if(!m&&prev&&prev.ok&&prev.good!==x.in)m='앞 공정('+prev.name+') 양품 '+fmt(prev.good)+'개보다 투입이 '+fmt(Math.abs(x.in-prev.good))+'개 '+(x.in>prev.good?'많습니다':'적습니다');
+  var e=q('msg');e.textContent=m;e.hidden=!m;e.className='msg '+(x.kind==='err'?'bad':'sub');
+  q('up').disabled=x.i===0;
+  q('up').setAttribute('aria-label',x.name+' 공정 위로');q('del').setAttribute('aria-label',x.name+' 공정 삭제');
+ });
+ set('fDef',V.length?fmt(def)+'개':'–');set('fAmt',V.length?fmt(tot)+'원':'–');$('fAmt').className='o'+(fmt(tot).length>14?' lng':'');
+ $('add').disabled=rows.length>=MAXROW;
+}
+function field(r,k,label,cls){
+ return '<div role="cell" class="'+(k==='name'?'name':'')+'"><label class="lab" for="'+k+r.id+'">'+label+'</label><input type="text" id="'+k+r.id+'" data-k="'+k+'" class="'+cls+'" value="'+esc(r[k])+'" aria-label="'+label+'" autocomplete="off" '+(k==='name'?'maxlength="20"':'maxlength="16" inputmode="'+(k==='cost'?'decimal':'numeric')+'" aria-describedby="msg'+r.id+'"')+'></div>';
+}
+function build(){
+ $('rows').innerHTML=rows.map(function(r){
+  var o=function(k,l,c){return '<div role="cell" class="o '+(c||'')+'"><span class="lab">'+l+'</span><span id="'+k+r.id+'"></span></div>'};
+  return '<div class="r" role="row" data-id="'+r.id+'"><div role="cell" class="no m sub" id="no'+r.id+'"></div>'+field(r,'name','공정','')+
+  field(r,'in','투입수량(개)','num')+field(r,'good','양품수량(개)','num')+field(r,'cost','단위원가(원)','num')+
+  o('d','불량')+o('y','수율')+o('p','불량률')+o('a','불량원가','am')+
+  '<div class="btns" role="cell"><button type="button" id="up'+r.id+'" data-a="up">위로</button><button type="button" id="del'+r.id+'" data-a="del">삭제</button></div>'+
+  '<div role="cell" class="msg" id="msg'+r.id+'" hidden></div></div>'}).join('');
+ update();
+}
+var snap=function(){undoBuf={rows:rows.map(function(r){return Object.assign({},r)}),s:isSample};$('undo').disabled=false};
+var say=function(t){set('live',t)};
+function find(el){var d=el.closest('[data-id]');return d?rows.findIndex(function(r){return r.id===+d.getAttribute('data-id')}):-1}
+
+$('rows').addEventListener('input',function(e){var i=find(e.target),k=e.target.getAttribute('data-k');if(i<0||!k)return;rows[i][k]=e.target.value;isSample=false;undoBuf=null;$('undo').disabled=true;update()});
+$('rows').addEventListener('focusout',function(e){var i=find(e.target),k=e.target.getAttribute('data-k');if(i<0||!k||k==='name')return;
+ var p=parse(e.target.value,'',k==='cost'?2:0,k==='cost'?MAXC:MAXQ);if(p.v!=null){rows[i][k]=e.target.value=fmt(p.v)}});
+$('rows').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=find(b),r=rows[i],nm=r.name.trim()||'공정 '+(i+1);
+ snap();isSample=false;
+ if(b.getAttribute('data-a')==='up'){if(i<1)return;rows.splice(i,1);rows.splice(i-1,0,r);build();say(nm+' 공정을 '+i+'번째로 옮겼습니다.');(i-1?$('up'+r.id):$('name'+r.id)).focus()}
+ else{rows.splice(i,1);build();say(nm+' 공정을 삭제했습니다.');var n=rows[Math.min(i,rows.length-1)];(n?$('name'+n.id):$('add')).focus()}});
+$('add').addEventListener('click',function(){if(rows.length>=MAXROW)return;snap();isSample=false;var r=mk(['','','','']);rows.push(r);build();say(rows.length===MAXROW?'공정은 '+MAXROW+'개까지 넣습니다.':rows.length+'번째 공정을 추가했습니다.');$('name'+r.id).focus()});
+$('undo').addEventListener('click',function(){if(!undoBuf)return;rows=undoBuf.rows;isSample=undoBuf.s;undoBuf=null;build();$('undo').disabled=true;say('직전 상태로 되돌렸습니다.');$('add').focus()});
+$('sample').addEventListener('click',function(){snap();load();say('샘플을 불러왔습니다.')});
+$('clear').addEventListener('click',function(){snap();isSample=false;rows=rows.map(function(r){return {id:r.id,name:r.name,in:'',good:'',cost:''}});build();say('공정명만 남기고 숫자를 비웠습니다.')});
+$('sortP').addEventListener('change',update);$('sortA').addEventListener('change',update);
+$('tgt').addEventListener('input',function(){var T=target();if(T.t)$('tgtR').value=T.t/10;update()});
+$('tgt').addEventListener('focusout',function(){var T=target();if(T.t)$('tgt').value=(T.t/10).toFixed(1)});
+$('tgtR').addEventListener('input',function(){$('tgt').value=(+$('tgtR').value).toFixed(1);update()});
+function load(){rows=DATA.map(mk);isSample=true;build()}
+load();
+})();
+</script>
+</body>
+</html>

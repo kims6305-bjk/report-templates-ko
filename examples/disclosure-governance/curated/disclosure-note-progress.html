@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주석 항목 작성 점검표</title>
+<style>
+:root{
+  --bg:#E7EAEE; --paper:#F7F8F9; --line:#C9CFD6; --line-soft:#DCE0E5;
+  --ink:#1F262E; --ink-2:#4A5562; --ink-3:#4F5965;
+  --slate:#3A4552; --slate-2:#55616F;
+  --acc:#C9A227; --acc-ink:#6E5508; --acc-soft:#F3E8C4;
+  --bad:#A81F15; --bad-soft:#FBEAE8; --good:#17653E;
+  --r:4px;
+}
+*{box-sizing:border-box}
+::placeholder{color:var(--ink-3);opacity:1}
+.vdata{display:inline-block;background:var(--acc-soft);color:var(--acc-ink);font-size:13px;font-weight:700;padding:2px 8px;margin:0 0 8px;border-radius:var(--r)}
+.limit{margin:0 0 14px;padding:10px 12px;border-left:4px solid var(--acc);background:var(--acc-soft);font-size:13px;color:var(--ink)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+.num,.pct,.cnt,code{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:20px 28px 16px;background:var(--slate);color:#EEF1F4;border-bottom:4px solid var(--acc)}
+.top h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.top .meta{margin:4px 0 0;font-size:13px;color:#C3CAD3}
+.top .meta b{color:#fff;font-weight:600}
+.prog{text-align:right}
+.prog .lbl{font-size:12px;color:#C3CAD3;letter-spacing:.04em}
+.prog .pct{display:block;font-size:56px;line-height:1;font-weight:700;color:#fff}
+.prog .pct small{font-size:24px;font-weight:600;color:var(--acc);margin-left:2px}
+.prog .sub{font-size:12px;color:#C3CAD3;margin-top:6px}
+.prog .sub .cnt{color:#fff}
+.bar{height:6px;background:#56616E;margin-top:8px;width:260px;margin-left:auto}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .2s ease}
+
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 110px)}
+nav.tree{background:#D5DAE0;border-right:1px solid var(--line);padding:16px 0 24px}
+.tree h2{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);margin:0 18px 8px}
+.tab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;width:calc(100% - 14px);margin:0 0 2px 0;padding:9px 12px 9px 16px;border:1px solid transparent;border-left:6px solid transparent;border-radius:0 var(--r) var(--r) 0;background:transparent;text-align:left;cursor:pointer}
+.tab:hover{background:#E2E6EA}
+.tab[aria-current="true"]{background:var(--paper);border-color:var(--line);border-left-color:var(--acc);width:calc(100% + 1px);border-right-color:var(--paper);border-radius:0}
+.tab .std{font-size:12px;color:var(--ink-3)}
+.tab .nm{font-size:14px;font-weight:600;grid-column:1}
+.tab .cnt{grid-row:1 / span 2;grid-column:2;align-self:center;font-size:12px;color:var(--ink-2)}
+.tab .cnt.done{color:var(--good);font-weight:600}
+.tab .cnt.warn{color:var(--bad);font-weight:600}
+.tree .foot{margin:18px 18px 0;font-size:12px;color:var(--ink-3)}
+
+main{background:var(--paper);padding:20px 28px 40px;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:14px}
+.toolbar h2{margin:0;font-size:17px;font-weight:700;margin-right:auto}
+.toolbar h2 span{font-size:13px;font-weight:400;color:var(--ink-3);margin-left:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+.seg button{border:0;border-right:1px solid var(--line);background:transparent;padding:5px 11px;font-size:13px;cursor:pointer;min-height:32px;white-space:nowrap;color:var(--ink-2)}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:#EEF0F2}
+.seg button[aria-pressed="true"]{background:var(--slate);color:#fff}
+.seg.st button[aria-pressed="true"][data-v="done"]{background:var(--slate)}
+.seg.st button[aria-pressed="true"][data-v="na"]{background:var(--acc-soft);color:var(--acc-ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.seg.st button[aria-pressed="true"][data-v="todo"]{background:var(--bad-soft);color:var(--bad);box-shadow:inset 0 -2px 0 var(--bad)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:6px 12px;font-size:13px;cursor:pointer;min-height:32px;white-space:nowrap}
+.btn:hover{border-color:var(--slate-2)}
+.btn.pri{background:var(--slate);border-color:var(--slate);color:#fff}
+
+.tbl-wrap{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
+th{font-size:12px;font-weight:600;color:var(--ink-3);background:#F0F2F4;white-space:nowrap;border-bottom:1px solid var(--line)}
+tr.grp td{background:#F4F5F6;font-size:12px;font-weight:700;color:var(--ink-2);padding:6px 12px;border-left:4px solid var(--acc)}
+td.no{width:64px;color:var(--ink-3);font-size:13px}
+td.item .t{font-weight:600}
+td.item .p{font-size:12px;color:var(--ink-3)}
+td.st{width:232px}
+td.rs{min-width:220px}
+.rs input{width:100%;border:1px solid var(--line);border-radius:var(--r);padding:5px 8px;font-size:13px;background:#fff}
+.rs input.warn{border-color:var(--bad);background:var(--bad-soft)}
+.rs .msg{font-size:12px;color:var(--bad);margin-top:3px}
+.rs .dash{color:var(--ink-3);font-size:13px}
+tr.hl td{background:#FFFBEA}
+.empty{padding:24px;text-align:center;color:var(--ink-3);font-size:14px}
+
+section.sum{margin-top:28px;border-top:2px solid var(--slate);padding-top:16px}
+.sum h3{margin:0 0 4px;font-size:16px}
+.sum .lead{margin:0 0 14px;font-size:13px;color:var(--ink-2)}
+.sum .lead b{color:var(--bad)}
+.sum-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+.miss{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.miss li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;padding:9px 12px;border-bottom:1px solid var(--line-soft);align-items:center}
+.miss li:last-child{border-bottom:0}
+.miss .k{font-size:13px;font-weight:600}
+.miss .k span{display:block;font-size:12px;font-weight:400;color:var(--ink-3)}
+.miss input{width:100%;border:1px solid var(--line);border-radius:var(--r);padding:5px 8px;font-size:13px}
+.miss .tag{font-size:12px;font-weight:700;color:var(--bad);margin-right:6px}
+.miss .tag.na{color:var(--acc-ink)}
+.miss .tag.fine{color:var(--good)}
+.out label{display:block;font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:4px}
+.out textarea{width:100%;height:300px;border:1px solid var(--line);border-radius:var(--r);padding:10px;font:12.5px/1.6 ui-monospace,"D2Coding",Menlo,Consolas,monospace;background:#FBFBFA;resize:vertical}
+.out .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.out .ok{font-size:12px;color:var(--good)}
+.note{font-size:12px;color:var(--ink-3);margin-top:18px}
+
+@media (max-width:860px){
+  header.top{flex-direction:column;align-items:flex-start;padding:16px}
+  .prog{text-align:left}.bar{margin-left:0;width:100%}
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  #tabs{display:flex;gap:4px}
+  nav.tree{position:relative;min-width:0;overflow-x:auto;padding:8px;gap:4px;border-right:0;border-bottom:1px solid var(--line)}
+  .tree h2,.tree .foot{display:none}
+  .tab{flex:0 0 auto;width:auto;border-left-width:1px;border-top:4px solid transparent;border-radius:var(--r)}
+  .tab[aria-current="true"]{width:auto;border-left-color:var(--line);border-top-color:var(--acc);border-right-color:var(--line)}
+  main{padding:16px}
+  .sum-grid{grid-template-columns:minmax(0,1fr)}
+  .miss li{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <p class="vdata">가상 데이터</p>
+    <h1>재무제표 주석 항목 작성 점검표</h1>
+    <p class="meta"><span id="mCo"></span> · <span id="mYear"></span> 회계연도 · 주석 <b class="num" id="mTotal"></b>개 항목</p>
+  </div>
+  <div class="prog" aria-live="polite">
+    <span class="lbl">진행률</span>
+    <span class="pct" id="pct">0<small>%</small></span>
+    <div class="bar"><i id="barFill" style="width:0"></i></div>
+    <div class="sub" id="progSub"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tree" aria-label="기준서별 항목 그룹">
+    <h2>기준서 탭</h2>
+    <div id="tabs"></div>
+    <p class="foot">진행률 = (작성 + 사유 기재된 해당없음) ÷ 전체</p>
+  </nav>
+
+  <main>
+    <p class="limit">골라 둔 항목만 봅니다. 기준서가 요구하는 주석 전부가 아니고 내용이 맞는지도 보지 않으므로 <b>진행률이 다 차도 누락이 있을 수 있습니다. 사람이 확인하십시오.</b> 근거 문단은 비공식 게재본과만 맞춰 보았고 <b>공식 기준서로는 확인하지 못한 가정</b>입니다. 2026-12-24 기준, 신고 전 원문 확인. <span id="std1118"></span></p>
+    <div class="toolbar">
+      <h2 id="viewTitle">전체 항목</h2>
+      <div class="seg" role="group" aria-label="상태로 골라 보기" id="filter">
+        <button type="button" data-f="all" aria-pressed="true">전체</button>
+        <button type="button" data-f="todo" aria-pressed="false">미작성만</button>
+        <button type="button" data-f="na" aria-pressed="false">해당없음</button>
+        <button type="button" data-f="done" aria-pressed="false">작성</button>
+      </div>
+      <button type="button" class="btn" id="reset">처음 데이터로</button>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>주석</th><th>공시 항목 / 근거</th><th>상태</th><th>사유 · 메모</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <section class="sum" aria-labelledby="sumH">
+      <h3 id="sumH">누락 요약</h3>
+      <p class="lead" id="sumLead"></p>
+      <div class="sum-grid">
+        <div>
+          <ul class="miss" id="missList"></ul>
+        </div>
+        <div class="out">
+          <label for="outText">체크 결과 (복사용)</label>
+          <textarea id="outText" readonly></textarea>
+          <div class="row"><button type="button" class="btn pri" id="copy">목록 복사</button><span class="ok" id="copyMsg" role="status"></span></div>
+        </div>
+      </div>
+      <p class="note">제1118호로 바뀔 때 비공식 게재본에서 찾은 대응 문단: 1001 문단 138은 1118 문단 116, 문단 134~136은 1118 문단 126 이하, 문단 112는 1118 문단 113, 문단 16은 1008 문단 6A~6N, 문단 117은 1008 문단 27A~27I. 문단 122·125의 새 번호는 확인하지 못했습니다. 금융감독원은 2026년 재무제표에 제1118호 적용의 주요 영향을 충분히 공시하도록 안내했습니다.</p>
+      <p class="note">가상 데이터입니다. 입력 내용은 저장되지 않으며 새로고침하면 처음 데이터로 돌아갑니다.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+/* DATA 한 곳만 바꾸면 탭·표·진행률·요약·복사문이 따라온다.
+   company: 회사 표시 이름, year: 회계연도(숫자)
+   groups: {id, std 기준서 묶음, nm 이름}
+   items: [묶음 id, 주석 번호(겹치지 않게), 항목, 근거 문단, 상태 done|na|todo, 사유]
+   근거 문단은 원본 값 그대로다. 2026-12-24 기준, 쓰기 전 원문 확인. */
+const DATA={company:"가상회사",year:2026,
+groups:[
+  {id:"g1001",std:"K-IFRS 1001",nm:"재무제표 표시"},
+  {id:"g1008",std:"K-IFRS 1001·1008",nm:"회계정책·추정"},
+  {id:"g1016",std:"K-IFRS 1016·1036·1038·1040",nm:"유형·무형자산"},
+  {id:"g1116",std:"K-IFRS 1116",nm:"리스"},
+  {id:"g1107",std:"K-IFRS 1107·1113",nm:"금융상품"},
+  {id:"g1115",std:"K-IFRS 1115",nm:"고객과의 계약수익"},
+  {id:"g1019",std:"K-IFRS 1019",nm:"종업원급여"},
+  {id:"g1012",std:"K-IFRS 1012",nm:"법인세"},
+  {id:"g1037",std:"K-IFRS 1037·1024",nm:"충당부채·특수관계자"}
+],
+items:[
+  ["g1001","1","일반사항(회사 개요)","1001 문단 138","done",""],
+  ["g1001","2","재무제표 작성기준","1001 문단 16·112","done",""],
+  ["g1001","3","자본관리","1001 문단 134~136","todo",""],
+  ["g1008","4","중요한 회계정책 정보","1001 문단 117","done",""],
+  ["g1008","5","중요한 회계추정 및 판단","1001 문단 122·125","todo",""],
+  ["g1008","6","회계정책 변경·제정 기준서","1008 문단 28·30","na",""],
+  ["g1016","7","유형자산 변동내역","1016 문단 73","done",""],
+  ["g1016","8","무형자산 변동내역","1038 문단 118","done",""],
+  ["g1016","9","자산손상","1036 문단 126·130","na","손상징후 없음(검토 완료)"],
+  ["g1016","10","투자부동산 공정가치","1040 문단 75·79","na",""],
+  ["g1116","11","사용권자산·리스부채","1116 문단 53","done",""],
+  ["g1116","12","리스부채 만기분석","1116 문단 58","todo",""],
+  ["g1107","13","범주별 금융상품","1107 문단 8","done",""],
+  ["g1107","14","공정가치 서열체계","1113 문단 93","todo",""],
+  ["g1107","15","신용위험·기대신용손실","1107 문단 35A~35N","done",""],
+  ["g1107","16","유동성위험 만기분석","1107 문단 39","todo",""],
+  ["g1115","17","수익의 구분","1115 문단 114","done",""],
+  ["g1115","18","계약자산·계약부채","1115 문단 116","done",""],
+  ["g1115","19","나머지 수행의무","1115 문단 120","na",""],
+  ["g1019","20","확정급여채무 변동","1019 문단 140","done",""],
+  ["g1019","21","보험수리적 가정·민감도","1019 문단 144·145","todo",""],
+  ["g1012","22","이연법인세 변동","1012 문단 81","done",""],
+  ["g1037","23","충당부채 변동","1037 문단 84","done",""],
+  ["g1037","24","특수관계자 거래·잔액","1024 문단 18","todo",""]
+]};
+var GROUPS=DATA.groups,SAMPLE=DATA.items;
+var LABEL={done:"작성",na:"해당없음",todo:"미작성"};
+var items=[],view={grp:"all",filter:"all"};
+
+function load(){
+  items=SAMPLE.map(function(r){return {g:r[0],no:r[1],t:r[2],p:r[3],st:r[4],rs:r[5]};});
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+/* 사유로 치는 글: 글자나 숫자가 두 개 이상 이어져야 한다("-", "." 는 사유가 아니다) */
+function hasReason(it){return /[가-힣A-Za-z0-9]{2}/.test(it.rs);}
+/* 계산: 순수 함수 */
+function stats(list){
+  var s={total:list.length,done:0,na:0,naNoReason:0,todo:0,complete:0};
+  list.forEach(function(it){
+    if(it.st==="done"){s.done++;s.complete++;}
+    else if(it.st==="na"){s.na++; if(hasReason(it)) s.complete++; else s.naNoReason++;}
+    else s.todo++;
+  });
+  s.pct=s.total?Math.floor(s.complete*100/s.total):0; /* 버림: 하나라도 남으면 100%가 되지 않는다 */
+  return s;
+}
+function buildReport(list,groups){
+  var lines=[],s=stats(list);
+  lines.push("[주석 항목 작성 점검 결과] 가상 데이터, 고른 항목만 봄(누락이 더 있을 수 있음)");
+  lines.push("진행률 "+s.pct+"% ("+s.complete+"/"+s.total+") · 작성 "+s.done+" · 해당없음 "+s.na+" · 미작성 "+s.todo);
+  if(s.naNoReason) lines.push("경고: 사유 없는 해당없음 "+s.naNoReason+"건");
+  lines.push("");
+  lines.push("■ 미작성 ("+s.todo+"건)");
+  groups.forEach(function(g){
+    list.filter(function(i){return i.g===g.id&&i.st==="todo";}).forEach(function(i){
+      lines.push("- 주석 "+i.no+" "+i.t+" ["+g.std+", "+i.p+"] 사유: "+(i.rs.trim()||"(미입력)"));
+    });
+  });
+  lines.push("");
+  lines.push("■ 해당없음 ("+s.na+"건)");
+  groups.forEach(function(g){
+    list.filter(function(i){return i.g===g.id&&i.st==="na";}).forEach(function(i){
+      lines.push("- 주석 "+i.no+" "+i.t+" ["+g.std+"] 사유: "+(hasReason(i)?i.rs.trim():"(사유 없음, 확인 필요)"));
+    });
+  });
+  return lines.join("\n");
+}
+function filterItems(list,grp,f){
+  return list.filter(function(i){return (grp==="all"||i.g===grp)&&(f==="all"||i.st===f);});
+}
+
+/* 렌더 */
+var $=function(id){return document.getElementById(id);};
+function renderTabs(){
+  var all=stats(items);
+  var h='<button type="button" class="tab" data-g="all" aria-current="'+(view.grp==="all")+'"><span class="std">전체</span><span class="nm">모든 기준서</span><span class="cnt '+(all.naNoReason?"warn":"")+'">'+all.complete+'/'+all.total+'</span></button>';
+  GROUPS.forEach(function(g){
+    var s=stats(items.filter(function(i){return i.g===g.id;}));
+    var cls=s.naNoReason?"warn":(s.complete===s.total?"done":"");
+    h+='<button type="button" class="tab" data-g="'+g.id+'" aria-current="'+(view.grp===g.id)+'"><span class="std">'+g.std+'</span><span class="nm">'+g.nm+'</span><span class="cnt '+cls+'">'+s.complete+'/'+s.total+'</span></button>';
+  });
+  $("tabs").innerHTML=h;
+}
+function rowHtml(i){
+  var seg='<div class="seg st" role="group" aria-label="주석 '+i.no+' 상태">'+["done","na","todo"].map(function(v){
+    return '<button type="button" data-id="'+i.no+'" data-v="'+v+'" aria-pressed="'+(i.st===v)+'">'+LABEL[v]+'</button>';}).join("")+'</div>';
+  var rs;
+  if(i.st==="done") rs='<span class="dash">해당 없음</span>';
+  else{
+    var warn=i.st==="na"&&!hasReason(i);
+    var ph=i.st==="na"?"해당없음 사유 (예: 해당 거래 없음)":"미작성 사유 · 작성 예정일";
+    rs='<input type="text" data-rs="'+i.no+'" value="'+esc(i.rs)+'" placeholder="'+ph+'" aria-label="주석 '+i.no+' 사유" class="'+(warn?"warn":"")+'">'+(warn?'<div class="msg">사유를 두 글자 이상 적어야 완료로 셉니다.</div>':'');
+  }
+  return '<tr data-row="'+i.no+'"><td class="no num">주석 '+i.no+'</td><td class="item"><div class="t">'+esc(i.t)+'</div><div class="p">'+esc(i.p)+'</div></td><td class="st">'+seg+'</td><td class="rs">'+rs+'</td></tr>';
+}
+function renderRows(){
+  var list=filterItems(items,view.grp,view.filter),h="";
+  GROUPS.forEach(function(g){
+    var sub=list.filter(function(i){return i.g===g.id;});
+    if(!sub.length) return;
+    h+='<tr class="grp"><td colspan="4">'+g.std+' · '+g.nm+'</td></tr>';
+    sub.forEach(function(i){h+=rowHtml(i);});
+  });
+  $("rows").innerHTML=h||'<tr><td colspan="4" class="empty">조건에 맞는 항목이 없습니다.</td></tr>';
+  var g=GROUPS.filter(function(x){return x.id===view.grp;})[0];
+  $("viewTitle").innerHTML=(g?esc(g.std+" "+g.nm):"전체 항목")+'<span class="num">'+list.length+'개 표시</span>';
+}
+function renderHead(){
+  var s=stats(items);
+  $("pct").innerHTML=s.pct+"<small>%</small>";
+  $("barFill").style.width=s.pct+"%";
+  $("progSub").innerHTML='완료 <span class="cnt">'+s.complete+'/'+s.total+'</span> · 미작성 <span class="cnt">'+s.todo+'</span> · 사유 없는 해당없음 <span class="cnt">'+s.naNoReason+'</span>';
+  $("sumLead").innerHTML='미작성 <b class="num">'+s.todo+'건</b>, 사유 없는 해당없음 <b class="num">'+s.naNoReason+'건</b>. 여기서 입력한 사유는 위 표와 같이 반영됩니다.';
+  $("mTotal").textContent=s.total;$("outText").value=buildReport(items,GROUPS);$("copyMsg").textContent="";
+}
+function renderSummary(){
+  renderHead();
+  var miss=items.filter(function(i){return i.st==="todo"||(i.st==="na"&&!hasReason(i));}),h="";
+  miss.forEach(function(i){
+    var g=GROUPS.filter(function(x){return x.id===i.g;})[0];
+    var na=i.st==="na";
+    h+='<li data-miss="'+i.no+'"><div class="k"><span class="tag '+(na?"na":"")+'">'+(na?"해당없음·사유 없음":"미작성")+'</span>주석 '+i.no+' '+esc(i.t)+'<span>'+g.std+'</span></div><input type="text" data-rs="'+i.no+'" value="'+esc(i.rs)+'" placeholder="'+(na?"해당없음 사유":"미작성 사유 · 작성 예정일")+'" aria-label="주석 '+i.no+' 사유"></li>';
+  });
+  $("missList").innerHTML=h||'<li><div class="k" style="color:var(--good)">고른 항목 중 남은 것이 없습니다. 목록 밖 주석은 따로 확인하십시오.</div></li>';
+}
+function renderAll(){renderTabs();renderRows();renderSummary();}
+function find(no){return items.filter(function(i){return i.no===no;})[0];}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.v&&b.dataset.id){find(b.dataset.id).st=b.dataset.v;renderAll();
+    var r=document.querySelector('[data-row="'+b.dataset.id+'"] [data-v="'+b.dataset.v+'"]');if(r)r.focus();
+    if(b.dataset.v!=="done"){var inp=document.querySelector('#rows [data-rs="'+b.dataset.id+'"]');if(inp&&!inp.value&&b.dataset.v==="na")inp.focus();}
+    return;}
+  if(b.dataset.g){view.grp=b.dataset.g;renderAll();return;}
+  if(b.dataset.f){view.filter=b.dataset.f;[].forEach.call($("filter").children,function(x){x.setAttribute("aria-pressed",x===b);});renderRows();return;}
+});
+document.addEventListener("input",function(e){
+  var no=e.target.dataset&&e.target.dataset.rs;if(!no)return;
+  var it=find(no);it.rs=e.target.value;
+  /* 같은 항목의 다른 입력란 동기화 (포커스 유지) */
+  document.querySelectorAll('[data-rs="'+no+'"]').forEach(function(x){if(x!==e.target)x.value=it.rs;});
+  var rowIn=document.querySelector('#rows [data-rs="'+no+'"]');
+  if(rowIn&&it.st==="na"){var w=!hasReason(it);rowIn.classList.toggle("warn",w);var m=rowIn.parentNode.querySelector(".msg");
+    if(w&&!m){m=document.createElement("div");m.className="msg";m.textContent="사유를 두 글자 이상 적어야 완료로 셉니다.";rowIn.parentNode.appendChild(m);} if(!w&&m)m.remove();}
+  renderTabs();
+  renderHead();
+  /* 요약 목록은 입력 중에 다시 그리지 않는다. 줄이 사라지면 Tab으로 옮길 칸을 잃는다 */
+  var li=document.querySelector('[data-miss="'+no+'"]'),tag=li&&li.querySelector(".tag");
+  if(tag&&it.st==="na"){var fine=hasReason(it);tag.classList.toggle("fine",fine);tag.textContent=fine?"해당없음·사유 입력됨":"해당없음·사유 없음";}
+});
+$("reset").addEventListener("click",function(){if(!confirm("입력한 상태와 사유를 지우고 처음 데이터로 되돌릴까요?"))return;load();view={grp:"all",filter:"all"};[].forEach.call($("filter").children,function(x){x.setAttribute("aria-pressed",x.dataset.f==="all");});renderAll();$("copyMsg").textContent="";});
+$("copy").addEventListener("click",function(){
+  var t=$("outText");t.focus();t.select();var ok=false;
+  try{ok=document.execCommand("copy");}catch(err){}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(function(){$("copyMsg").textContent="복사했습니다.";},function(){$("copyMsg").textContent=ok?"복사했습니다.":"선택됨 · Ctrl+C로 복사";});}
+  else $("copyMsg").textContent=ok?"복사했습니다.":"선택됨 · Ctrl+C로 복사";
+});
+/* 제1118호: 2027-01-01 이후 시작하는 회계연도부터 의무 적용. 1월 1일에 시작하는 회계연도로 본다 */
+$("std1118").textContent="K-IFRS 제1118호는 2027년 1월 1일 이후 시작하는 회계연도부터 의무 적용되어 제1001호를 대체합니다(2026년 1월 1일 이후 시작하는 회계연도는 조기 적용 가능). "+(DATA.year>=2027?DATA.year+" 회계연도는 의무 적용 대상이므로 1001 문단 근거를 바꿔야 합니다.":DATA.year+" 회계연도는 조기 적용하지 않으면 제1001호를 씁니다.");
+$("mCo").textContent=DATA.company;$("mYear").textContent=DATA.year;
+load();renderAll();
+</script>
+</body>
+</html>

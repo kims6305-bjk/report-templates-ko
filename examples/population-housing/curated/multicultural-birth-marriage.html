@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다문화 출생·혼인 동향 (가상 데이터)</title>
+<style>
+:root{--bg:#f5f4f5;--surface:#fcfbfc;--ink:#231c21;--ink2:#5d545a;--line:#d8d3d6;--strong:#7d7379;--bar:#b9b1b6;--accent:#74345b;--bad:#a3271f;
+--t1:#efe6eb;--t2:#dcc4d1;--t3:#c199ae;--t4:#93567a;--t5:#5b2446;--on:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:24px 24px 48px}
+h1,h2,p,dl,dd,figure{margin:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:17px;font-weight:600;line-height:1.4}
+.n{white-space:nowrap}
+.sub{color:var(--ink2);font-size:13px}
+.basis{margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;padding:16px 0;margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.f{display:grid;gap:4px;min-width:0}
+.f label,.f .lab{font-size:13px;color:var(--ink2)}
+select,input,button{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+select,input{font-size:16px}
+select,input,.btn{height:44px;padding:0 12px;border:1px solid var(--strong);border-radius:4px;background:var(--surface)}
+select{min-width:112px}
+.btn{cursor:pointer;margin-left:auto}
+.btn:hover{border-color:var(--ink)}
+.seg{display:flex}
+.seg button{height:44px;padding:0 20px;border:1px solid var(--strong);background:var(--surface);cursor:pointer}
+.seg button:first-child{border-radius:4px 0 0 4px}
+.seg button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 416px;gap:64px;padding:32px 0 40px}
+.top>*,.split>*,.pair>*{min-width:0}
+.kl{font-size:17px;font-weight:600}
+.big{font-size:clamp(76px,11vw,128px);line-height:1.1;font-weight:600;letter-spacing:-.04em;color:var(--accent);white-space:nowrap}
+.big small{font-size:.45em;letter-spacing:0;margin-left:4px}
+.say{font-size:17px;max-width:34em}
+dl{margin-top:24px;border-top:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--ink2)}
+dd{text-align:right;white-space:nowrap}
+dd span{color:var(--ink2);font-size:13px;margin-left:8px}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px}
+.tile{aspect-ratio:1.12;min-height:60px;border:0;border-radius:2px;padding:8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;line-height:1.3}
+.tile b{font-weight:600;font-size:17px;white-space:nowrap}
+.tile span{font-size:14px}
+.s3{color:var(--ink)}
+.s1{background:var(--t1)}.s2{background:var(--t2)}.s3{background:var(--t3)}.s4{background:var(--t4);color:var(--on)}.s5{background:var(--t5);color:var(--on)}
+.tile[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ink);z-index:1}
+.tile:focus-visible{outline-offset:6px;z-index:2}
+.leg{grid-column:2/5;align-self:end;padding-left:12px}
+.leg ul{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-size:12px;color:var(--ink2);white-space:nowrap}
+.leg i{display:block;height:12px;margin-bottom:4px}
+section{border-top:1px solid var(--ink);padding:20px 0 40px}
+.split{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px}
+.split p{margin-top:8px}
+.pair{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;margin-top:16px;align-items:start}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-size:12px;fill:var(--ink2)}
+svg .st{fill:var(--accent);font-weight:600;font-size:13px}
+svg .nm{fill:var(--ink);font-size:13px}
+.grid{stroke:var(--line);stroke-width:1}
+.b0{fill:var(--bar)}.b1{fill:var(--accent)}
+.avg{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
+.avg.on{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:none}
+.l0{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-dasharray:5 4}
+.l1{fill:none;stroke:var(--accent);stroke-width:2.75;stroke-linejoin:round}
+.scroll{position:relative;overflow-x:auto}
+.virtual{margin:0 0 16px;padding:8px 12px;border:2px solid var(--accent);font-size:14px}
+.virtual b{color:var(--accent);margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+caption{text-align:left;font-size:13px;color:var(--ink2);padding-bottom:4px}
+th,td{padding:7px 0 7px 16px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{color:var(--ink2);font-size:13px;border-bottom-color:var(--strong)}
+tr.cur>*{font-weight:600;border-bottom:0}
+tfoot tr>*{font-weight:600;border-top:1px solid var(--ink);border-bottom:0}
+#age{min-width:520px}
+.edit{display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);padding:16px}
+.edit input{width:100%;text-align:right}
+.edit input:disabled{background:var(--bg);color:var(--ink2);border-color:var(--line)}
+.edit input[aria-invalid=true]{border:2px solid var(--bad)}
+.err{color:var(--bad);font-size:13px}
+.err:empty{display:none}
+.note{margin-top:8px}
+footer{border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:13px;display:grid;gap:4px}
+@media (max-width:920px){.top{grid-template-columns:minmax(0,1fr);gap:32px}.map{max-width:416px}.split,.pair{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media (max-width:480px){.wrap{padding:16px 16px 32px}.f{flex:1 1 40%}.f select{width:100%;min-width:0}.f.wide{flex-basis:100%}.seg button{flex:1;padding:0 8px}.btn{margin-left:0;width:100%}.top{padding:24px 0 32px}.say{font-size:16px}.tile{padding:6px 8px}.tile b{font-size:16px}#yr th,#yr td{padding-left:10px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<p class="virtual"><b>가상 데이터</b>지역 이름과 숫자는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<header>
+<h1>다문화 출생·혼인 동향</h1>
+<p class="sub basis" id="basis"></p>
+</header>
+<div class="bar">
+<div class="f wide"><span class="lab" id="ml">지표</span><div class="seg" role="group" aria-labelledby="ml"><button type="button" id="mB" aria-pressed="true">출생</button><button type="button" id="mM" aria-pressed="false">혼인</button></div></div>
+<div class="f"><label for="year">기준연도</label><select id="year"></select></div>
+<div class="f"><label for="region">지역</label><select id="region"></select></div>
+<button type="button" class="btn" id="reset">처음 상태로</button>
+</div>
+
+<div class="top">
+<div>
+<p class="kl" id="kl"></p>
+<p class="big" id="big"></p>
+<p class="say" id="say" aria-live="polite"></p>
+<dl id="facts"></dl>
+</div>
+<div>
+<h2>지역별 비중</h2>
+<p class="sub">칸을 누르면 그 지역으로 바뀌고, 다시 누르면 전체로 돌아옵니다. 칸의 위치에는 뜻이 없습니다</p>
+<div class="map" id="map" role="group" aria-label="지역 선택 격자"></div>
+</div>
+</div>
+
+<section class="split">
+<div><h2 id="barT"></h2><p id="barS"></p><p class="sub">세로선은 전체 비중</p></div>
+<div id="bars"></div>
+</section>
+
+<section>
+<h2 id="trT"></h2>
+<div class="pair">
+<div><div id="trend"></div><p class="sub note" id="trN"></p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="연도별 표"><table id="yr"></table></div>
+</div>
+</section>
+
+<section>
+<h2 id="agT"></h2>
+<div class="pair">
+<div><div class="scroll" tabindex="0" role="region" aria-label="연령대별 표"><table id="age"></table></div><p class="sub note" id="agN"></p></div>
+<div class="edit">
+<div><h2>숫자 바꿔 넣기</h2><p class="sub" id="edN"></p></div>
+<div class="f"><label for="iT" id="iTl"></label><input id="iT" inputmode="numeric" autocomplete="off" aria-describedby="eT"><span class="err" id="eT" role="alert"></span></div>
+<div class="f"><label for="iX" id="iXl"></label><input id="iX" inputmode="numeric" autocomplete="off" aria-describedby="eX"><span class="err" id="eX" role="alert"></span></div>
+</div>
+</div>
+</section>
+
+<footer>
+<p>실데이터를 넣을 때 참고할 기관: 통계청(현 국가데이터처) 다문화 인구동태 통계. 이 화면의 숫자는 그곳 자료가 아닙니다. 넣은 숫자는 저장하거나 보내지 않습니다.</p>
+<p>이 화면의 다문화 기준: 부부(부모) 중 한 사람이 외국 국적이고 다른 한 사람이 한국 국적이거나, 한 사람 이상이 귀화·인지로 한국 국적을 얻은 경우. 외국인끼리의 혼인·출생은 넣지 않습니다. 공식 통계 원문의 정의 문구는 확인하지 못한 가정입니다(2026-12-24 대조).</p>
+</footer>
+</main>
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약·문장이 모두 따라온다 =====
+   firstYear : 첫 연도(연간 통계). 아래 배열은 이 해부터 한 해씩 이어진다. 3년 이상 넣는다
+   regions   : 지역 → 연도마다 [출생 전체(명), 다문화 출생(명), 혼인 전체(건), 다문화 혼인(건)]. 다문화는 전체에 포함된다
+   metrics   : b=출생, m=혼인
+     cut   : 격자 색을 나누는 비중 경계 4개, %
+     bands : 나이 구간 이름 / mix, otherMix : 다문화와 그 외 건수를 나이로 나눌 때 쓰는 비율(합 100이 아니어도 됨)
+     drift : 마지막 해보다 한 해 앞설 때마다 비율을 줄이는 정도
+   '전체'는 적지 않는다. 화면이 지역을 더해서 만든다. 값은 모두 지어낸 것이다. */
+const DATA={
+firstYear:2016,
+regions:{
+"가온":[[1592,227,993,209],[1377,208,907,205],[1221,208,871,228],[1144,214,779,237],[991,199,688,157],[928,182,600,136],[844,163,590,183],[767,159,593,226],[756,162,628,221],[758,177,636,241]],
+"나루":[[11570,1159,7489,1200],[10367,1156,6920,1251],[9248,1112,6531,1305],[8501,1101,6141,1400],[7714,1089,5375,937],[7260,950,4767,783],[6771,856,4846,1062],[6191,810,4802,1247],[6082,819,5303,1269],[6291,892,5334,1325]],
+"다솔":[[808,106,471,83],[716,102,444,87],[674,101,442,93],[605,99,411,100],[554,94,361,64],[531,84,335,56],[502,77,323,73],[466,74,331,88],[480,80,373,94],[491,83,390,98]],
+"라온":[[2222,230,1464,220],[1981,215,1420,228],[1841,217,1408,251],[1780,215,1330,259],[1615,200,1190,166],[1541,183,1085,147],[1490,155,1120,184],[1407,154,1139,225],[1449,160,1293,232],[1470,164,1336,238]],
+"마루":[[745,67,477,64],[668,63,450,64],[634,65,447,71],[595,63,426,74],[553,63,405,53],[547,55,361,43],[524,50,374,58],[502,50,394,73],[505,50,451,74],[534,55,457,77]],
+"버들":[[1336,171,834,160],[1147,165,775,169],[1038,163,733,179],[942,164,675,194],[813,150,585,125],[752,131,510,105],[705,123,505,143],[644,116,503,169],[634,122,538,171],[614,125,521,175]],
+"새별":[[448,85,278,80],[395,82,257,82],[359,79,253,87],[326,78,231,92],[291,74,202,60],[279,66,179,51],[263,59,180,66],[233,56,184,83],[236,60,198,85],[235,62,204,89]],
+"아름":[[1048,85,690,77],[933,82,639,79],[869,82,630,85],[789,81,586,91],[713,77,510,58],[696,72,469,52],[655,65,471,69],[599,60,491,84],[625,67,532,87],[616,68,539,89]],
+"이든":[[992,76,608,70],[877,74,591,76],[838,75,565,79],[787,76,542,87],[704,70,497,57],[687,65,441,49],[650,56,461,64],[613,55,475,80],[635,59,522,80],[640,61,554,87]],
+"자람":[[1514,209,996,191],[1401,200,976,196],[1323,198,943,204],[1221,189,909,216],[1148,189,822,146],[1128,167,778,126],[1105,154,788,166],[1028,142,824,196],[1056,152,956,213],[1122,163,975,216]],
+"초롱":[[1364,91,908,94],[1190,88,842,98],[1050,85,800,104],[950,87,721,112],[844,84,627,75],[786,74,560,64],[732,67,546,84],[645,62,528,97],[633,65,579,103],[619,69,568,108]],
+"카람":[[330,18,141,13],[282,16,133,13],[260,16,129,14],[237,15,118,14],[211,15,104,10],[197,13,91,8],[192,12,92,10],[171,11,90,12],[175,11,101,12],[173,12,102,13]],
+"타래":[[1141,189,696,151],[1016,178,669,155],[912,171,657,167],[833,162,595,166],[760,156,542,112],[737,139,498,96],[702,126,484,123],[643,117,499,147],[649,123,556,153],[677,130,575,158]],
+"파랑":[[4547,429,3600,554],[4128,417,3409,569],[3921,432,3359,626],[3673,424,3231,670],[3384,408,2838,431],[3218,352,2628,369],[3110,314,2661,475],[2893,297,2727,566],[2936,304,3088,580],[3025,324,3247,620]],
+"하늘":[[1141,109,805,116],[1070,110,763,120],[972,104,771,129],[946,106,729,135],[873,102,681,93],[831,95,629,85],[837,84,630,104],[790,83,650,128],[804,88,740,135],[844,94,772,142]],
+"햇살":[[1122,136,705,128],[985,135,661,137],[863,128,614,142],[797,130,563,152],[710,130,490,103],[658,116,423,88],[602,101,417,113],[550,98,416,138],[535,106,453,149],[535,111,451,153]],
+"해솔":[[1282,170,832,157],[1118,160,766,158],[1037,161,743,171],[933,157,679,179],[841,147,615,119],[796,136,546,105],[736,118,535,133],[677,114,540,161],[680,116,594,160],[684,125,599,171]]
+},
+metrics:{
+ b:{name:'출생',who:'출생아',u:'명',off:0,cut:[10,12,14,16],age:'어머니 나이',bands:['24세 이하','25~29세','30~34세','35~39세','40세 이상'],mix:[11,24,33,24,8],otherMix:[1.5,10,46,35.5,7],drift:[-.05,-.03,0,.02,.04]},
+ m:{name:'혼인',who:'혼인',u:'건',off:2,cut:[16,20,24,28],age:'아내 나이',bands:['24세 이하','25~29세','30~34세','35~39세','40세 이상'],mix:[15,25,24,15,21],otherMix:[3.5,30,39,13.5,14],drift:[-.05,-.03,0,.02,.04]}
+}
+};
+/* DATA 끝 */
+(function(){
+'use strict';
+const ALL='전체',GRID=Object.keys(DATA.regions),Y0=DATA.firstYear,Y1=Y0+DATA.regions[GRID[0]].length-1,M=DATA.metrics;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=id=>document.getElementById(id);
+let st,over;
+const init=()=>{st={m:'b',y:Y1,r:ALL};over={}};
+const num=v=>v.toLocaleString('ko-KR').replace('-','−');
+const r1=v=>Math.round(v*10+1e-9)/10;
+const pc=v=>v==null||!isFinite(v)?'—':r1(v).toFixed(1)+'%';
+const pp=(a,b)=>{if(a==null||b==null)return '—';const d=r1(r1(a)-r1(b));return d>0?'▲ '+d.toFixed(1)+'%p':d<0?'▼ '+(-d).toFixed(1)+'%p':'변동 없음'};
+const N=s=>'<span class="n">'+s+'</span>';
+// [전체, 다문화]. 고친 값이 있으면 그 값
+function get(r,y,m){
+ if(r===ALL)return GRID.reduce((a,g)=>{const v=get(g,y,m);return[a[0]+v[0],a[1]+v[1]]},[0,0]);
+ const o=over[[m,r,y]];if(o)return o;
+ const d=DATA.regions[r][y-Y0],k=M[m].off;return[d[k],d[k+1]];
+}
+const share=v=>v[0]>0?v[1]/v[0]*100:null;
+const sh=(r,y,m)=>share(get(r,y,m));
+function step(lo,hi,n){const raw=(hi-lo)/n||1,p=10**Math.floor(Math.log10(raw));return[1,2,2.5,5,10].find(k=>k*p>=raw-1e-9)*p}
+function ticks(lo,hi,n){const s=step(lo,hi,n),a=Math.floor(lo/s+1e-9),b=Math.ceil(hi/s-1e-9),o=[];for(let i=a;i<=Math.max(b,a+1);i++)o.push(+(i*s).toFixed(4));return o}
+const tk=(v,a)=>v.toFixed(a.some(x=>x%1)?1:0)+'%';
+// 건수를 가중치대로 나누고 남는 수는 소수점이 큰 칸부터 채운다
+function split(n,w){const t=w.reduce((a,b)=>a+b),x=w.map(v=>n*v/t),o=x.map(Math.floor);let left=n-o.reduce((a,b)=>a+b);
+ x.map((v,i)=>[v-o[i],i]).sort((a,b)=>b[0]-a[0]).forEach(e=>{if(left>0){o[e[1]]++;left--}});return o}
+
+GRID.forEach(g=>{const b=document.createElement('button');b.type='button';b.dataset.r=g;b.innerHTML='<span>'+esc(g)+'</span><b></b>';b.addEventListener('click',()=>{st.r=st.r===g?ALL:g;all()});$('map').append(b)});
+$('map').insertAdjacentHTML('beforeend','<div class="leg"><span class="sub">비중(%), 진할수록 높음</span><ul id="leg"></ul></div>');
+for(let y=Y1;y>=Y0+2;y--)$('year').insertAdjacentHTML('beforeend','<option value="'+y+'">'+y+'년</option>');
+[ALL,...GRID].forEach(g=>$('region').insertAdjacentHTML('beforeend','<option value="'+esc(g)+'">'+esc(g)+'</option>'));
+
+function drawTop(){
+ const m=M[st.m],o=st.m==='b'?'m':'b',v=get(st.r,st.y,st.m),s=share(v),nat=sh(ALL,st.y,st.m),cnt=Object.keys(over).length;
+ $('basis').innerHTML='기준연도 '+N(st.y+'년')+', 연간 통계'+(cnt?' · 직접 고친 값 '+N(cnt+'곳')+' 반영':'');
+ $('mB').setAttribute('aria-pressed',st.m==='b');$('mM').setAttribute('aria-pressed',st.m==='m');
+ $('year').value=st.y;$('region').value=st.r;
+ $('kl').textContent=st.r+' 다문화 '+m.name+' 비중';
+ $('big').innerHTML=s==null?'—':r1(s).toFixed(1)+'<small>%</small>';
+ const per=v[1]?Math.round(v[0]/v[1]):0;
+ $('say').innerHTML=N(st.y+'년')+' '+m.who+' '+N(num(v[0])+m.u)+' 가운데 '+N(num(v[1])+m.u)+(per>1?', 약 '+N(per+m.u)+'에 '+N('1'+m.u)+'꼴':'');
+ const pv=sh(st.r,st.y-1,st.m),p0=sh(st.r,Y0,st.m);
+ const f=[['전년 대비',pp(s,pv),(st.y-1)+'년 '+pc(pv)],[Y0+'년 대비',pp(s,p0),Y0+'년 '+pc(p0)]];
+ if(st.r!==ALL)f.push(['전체 비중과 차이',pp(s,nat).replace('변동 없음','같음'),'전체 '+pc(nat)],['높은 순서',(1+GRID.filter(g=>r1(sh(g,st.y,st.m))>r1(s)).length)+'번째',GRID.length+'개 지역 중']);
+ f.push(['다문화 '+M[o].name+' 비중',pc(sh(st.r,st.y,o)),num(get(st.r,st.y,o)[1])+M[o].u]);
+ $('facts').innerHTML=f.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'<span>'+x[2]+'</span></dd></div>').join('');
+}
+function map(){
+ const c=M[st.m].cut;
+ document.querySelectorAll('.map button').forEach(b=>{const g=b.dataset.r,v=r1(sh(g,st.y,st.m));b.className='tile s'+(1+c.filter(x=>v>=x).length);b.setAttribute('aria-pressed',g===st.r);b.querySelector('b').textContent=pc(v)});
+ $('leg').innerHTML=[c[0]+' 미만',c[0],c[1],c[2],c[3]+' 이상'].map((t,i)=>'<li><i class="s'+(i+1)+'"></i>'+t+(i&&i<4?'~':'')+'</li>').join('');
+}
+function bars(){
+ const m=M[st.m],a=GRID.map(g=>[g,sh(g,st.y,st.m)]).sort((x,y)=>y[1]-x[1]),hi=a[0],lo=a[a.length-1],K=GRID.length,nat=sh(ALL,st.y,st.m);
+ $('barT').textContent=st.y+'년 다문화 '+m.name+' 비중, 높은 순';
+ $('barS').innerHTML=esc(hi[0])+' '+N(pc(hi[1]))+', '+esc(lo[0])+' '+N(pc(lo[1]))+'. 양 끝의 차이는 '+N(r1(r1(hi[1])-r1(lo[1])).toFixed(1)+'%p')+'입니다';
+ const w=Math.max(280,$('bars').clientWidth),L=40,R=52,T=24,rh=24,H=T+K*rh+24,tt=ticks(0,hi[1]||1,w<480?4:6),mx=tt[tt.length-1],x=v=>L+v/mx*(w-L-R);
+ let s='';
+ tt.forEach(t=>s+='<line class="grid" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+T+'" y2="'+(T+K*rh)+'"/><text text-anchor="middle" x="'+x(t)+'" y="'+(H-6)+'">'+tk(t,tt)+'</text>');
+ a.forEach((d,i)=>{const y=T+i*rh,on=d[0]===st.r;s+='<text class="'+(on?'st':'nm')+'" x="0" y="'+(y+17)+'">'+esc(d[0])+'</text><rect class="b'+(+on)+'" x="'+L+'" y="'+(y+4)+'" width="'+(x(d[1])-L).toFixed(1)+'" height="16"/><text class="'+(on?'st':'nm')+'" text-anchor="end" x="'+w+'" y="'+(y+17)+'">'+pc(d[1])+'</text>'});
+ const n=x(nat);s+='<line class="avg'+(st.r===ALL?' on':'')+'" x1="'+n+'" x2="'+n+'" y1="'+(T-4)+'" y2="'+(T+K*rh)+'"/><text class="'+(st.r===ALL?'st':'nm')+'" text-anchor="middle" x="'+n+'" y="13">전체 '+pc(nat)+'</text>';
+ $('bars').innerHTML='<svg role="img" aria-label="'+st.y+'년 지역별 다문화 '+m.name+' 비중 막대. '+a.map(d=>esc(d[0])+' '+pc(d[1])).join(', ')+'" viewBox="0 0 '+w+' '+H+'" height="'+H+'">'+s+'</svg>';
+}
+function trend(){
+ const m=M[st.m],ys=[];for(let y=Y0;y<=st.y;y++)ys.push(y);
+ const A=ys.map(y=>sh(st.r,y,st.m)),B=st.r===ALL?null:ys.map(y=>sh(ALL,y,st.m)),v=B?A.concat(B):A;
+ const pk=A.indexOf(Math.max(...A));
+ $('trT').innerHTML=esc(st.r)+' 다문화 '+m.name+' 비중 추이, '+N(Y0+'~'+st.y+'년');
+ const w=Math.max(280,$('trend').clientWidth),H=w<480?250:300,L=40,R=84,T=12,Bt=28,tt=ticks(Math.min(...v),Math.max(...v),4),a=tt[0],b=tt[tt.length-1];
+ const X=i=>L+i/(ys.length-1)*(w-L-R),Y=q=>T+(b-q)/(b-a)*(H-T-Bt);
+ let s='';
+ tt.forEach(t=>s+='<line class="grid" x1="'+L+'" x2="'+(w-R)+'" y1="'+Y(t)+'" y2="'+Y(t)+'"/><text x="0" y="'+(Y(t)+4)+'">'+tk(t,tt)+'</text>');
+ const ev=Math.ceil(ys.length*40/(w-L-R));
+ ys.forEach((y,i)=>{if((ys.length-1-i)%ev===0)s+='<text text-anchor="middle" x="'+X(i)+'" y="'+(H-6)+'">'+y+'</text>'});
+ const pts=q=>q.map((z,i)=>X(i).toFixed(1)+','+Y(z).toFixed(1)).join(' '),e=ys.length-1;
+ let ya=Y(A[e]),yb=B?Y(B[e]):0;
+ if(B&&Math.abs(ya-yb)<18){const mid=(ya+yb)/2,up=ya<=yb?-9:9;ya=mid+up;yb=mid-up}
+ if(B)s+='<polyline class="l0" points="'+pts(B)+'"/><text class="nm" id="lastB" x="'+(w-R+8)+'" y="'+(yb+4)+'">전체 '+pc(B[e])+'</text>';
+ s+='<polyline class="l1" points="'+pts(A)+'"/><text class="st" id="lastA" x="'+(w-R+8)+'" y="'+(ya+4)+'">'+esc(st.r)+' '+pc(A[e])+'</text>';
+ $('trend').innerHTML='<svg role="img" aria-label="'+esc(st.r)+' 다문화 '+m.name+' 비중 추이. '+ys.map((y,i)=>y+'년 '+pc(A[i])).join(', ')+'" viewBox="0 0 '+w+' '+H+'" height="'+H+'">'+s+'</svg>';
+ $('trN').innerHTML='가장 높았던 해는 '+N(ys[pk]+'년')+' '+N(pc(A[pk]))+(a>0?'. 세로축은 '+N(tk(a,tt))+'에서 시작':'')+(B?'. 점선은 전체':'');
+ $('yr').innerHTML='<caption>단위 '+m.u+', %</caption><thead><tr><th scope="col">연도</th><th scope="col">전체 '+m.name+'</th><th scope="col">다문화</th><th scope="col">비중</th></tr></thead><tbody>'+ys.slice().reverse().map(y=>{const q=get(st.r,y,st.m);return'<tr'+(y===st.y?' class="cur"':'')+'><th scope="row">'+y+'</th><td>'+num(q[0])+'</td><td>'+num(q[1])+'</td><td>'+pc(share(q))+'</td></tr>'}).join('')+'</tbody>';
+}
+function age(){
+ const m=M[st.m],v=get(st.r,st.y,st.m),t=st.y-Y1,adj=w=>w.map((x,i)=>x*Math.max(0,1+m.drift[i]*t));
+ const a=split(v[1],adj(m.mix)),o=split(v[0]-v[1],adj(m.otherMix)),rest=v[0]-v[1];
+ const pa=a.map(x=>v[1]?x/v[1]*100:null),po=o.map(x=>rest?x/rest*100:null);
+ $('agT').textContent=st.r+' '+m.age+'별 구성, '+st.y+'년';
+ $('age').innerHTML='<caption>건수 단위 '+m.u+'</caption><thead><tr><th scope="col">'+m.age+'</th><th scope="col">다문화</th><th scope="col">구성비</th><th scope="col">그 외</th><th scope="col">구성비</th><th scope="col">다문화 비중</th></tr></thead><tbody>'+m.bands.map((b,i)=>'<tr><th scope="row">'+b+'</th><td>'+num(a[i])+'</td><td>'+pc(pa[i])+'</td><td>'+num(o[i])+'</td><td>'+pc(po[i])+'</td><td>'+(a[i]+o[i]?pc(a[i]/(a[i]+o[i])*100):'—')+'</td></tr>').join('')+'</tbody><tfoot><tr><th scope="row">합계</th><td>'+num(v[1])+'</td><td>'+(v[1]?'100.0%':'—')+'</td><td>'+num(rest)+'</td><td>'+(rest?'100.0%':'—')+'</td><td>'+pc(share(v))+'</td></tr></tfoot>';
+ const off=[pa,po].some(p=>p[0]!=null&&Math.abs(p.reduce((q,x)=>q+r1(x),0)-100)>.01);
+ $('agN').innerHTML=(v[1]&&rest?esc(m.bands[0])+'와 '+esc(m.bands[1])+'를 더하면 다문화 '+N(pc((a[0]+a[1])/v[1]*100))+', 그 외 '+N(pc((o[0]+o[1])/rest*100))+'. ':'')+'나이별 건수는 모든 지역에 같은 가상 비율로 나눈 추정입니다'+(off?'. 구성비 합은 반올림 때문에 100.0%와 다를 수 있음':'');
+}
+function fill(){
+ const m=M[st.m],v=get(st.r,st.y,st.m),off=st.r===ALL;
+ $('edN').innerHTML=off?'전체는 지역 합계라 고칠 수 없습니다. 지역을 고르면 칸이 열립니다':esc(st.r)+' '+N(st.y+'년')+' 값입니다. 고치면 전체 합계까지 다시 계산합니다';
+ $('iTl').textContent='전체 '+m.name+' ('+m.u+')';$('iXl').textContent='다문화 '+m.name+' ('+m.u+')';
+ [['iT',v[0],'eT'],['iX',v[1],'eX']].forEach(q=>{$(q[0]).value=num(q[1]);$(q[0]).disabled=off;$(q[0]).setAttribute('aria-invalid','false');$(q[2]).textContent=''});
+}
+function draw(){drawTop();map();bars();trend();age()}
+function all(){draw();fill()}
+function edit(){
+ const rd=id=>{const s=$(id).value.trim();return s===''?'빈칸입니다':/^(\d{1,7}|\d{1,3}(,\d{3}){1,2})$/.test(s)&&s.replace(/,/g,'').length<8?+s.replace(/,/g,''):'0 이상 정수만, 일곱 자리까지'};
+ const t=rd('iT'),x=rd('iX'),cur=get(st.r,st.y,st.m);
+ let et=typeof t==='string'?t:t<1?'1 이상이어야 비중이 나옵니다':'',ex=typeof x==='string'?x:'';
+ if(!et&&!ex&&x>t)ex='전체 '+num(t)+M[st.m].u+'보다 클 수 없습니다';
+ const keep=i=>'. '+num(cur[i])+M[st.m].u+' 그대로 계산합니다';
+ $('eT').textContent=et?et+keep(0):'';$('eX').textContent=ex?ex+keep(1):'';
+ $('iT').setAttribute('aria-invalid',!!et);$('iX').setAttribute('aria-invalid',!!ex);
+ if(et||ex)return;
+ const k=[st.m,st.r,st.y],d=DATA.regions[st.r][st.y-Y0],o=M[st.m].off;
+ if(d[o]===t&&d[o+1]===x)delete over[k];else over[k]=[t,x];
+ draw();
+}
+$('mB').addEventListener('click',()=>{st.m='b';all()});
+$('mM').addEventListener('click',()=>{st.m='m';all()});
+$('year').addEventListener('change',e=>{st.y=+e.target.value;all()});
+$('region').addEventListener('change',e=>{st.r=e.target.value;all()});
+$('reset').addEventListener('click',()=>{init();all()});
+$('iT').addEventListener('input',edit);$('iX').addEventListener('input',edit);
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{bars();trend()},100)});
+init();all();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>예금 만기 래더 · 유동성 커버리지</title>
+<style>
+:root{
+  --bg:#FFFFFF; --rail:#F3F4F5; --ink:#202326; --mute:#5F656B; --line:#D9DCDF; --line2:#ECEEF0;
+  --acc:#1F5FAD; --acc-soft:#E1EAF5; --out:#8A9097; --bad:#B3382F; --bad-soft:#F8E3E0; --good:#1E7A55;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+.vdata{margin:0;padding:9px 22px;background:var(--ink);color:#fff;font-size:14px}
+.vdata b{margin-right:8px}
+.err{display:block;color:var(--bad);font-size:12px;line-height:1.35;white-space:normal;text-align:left;max-width:170px;margin-left:auto}
+.err:empty,.alert:empty{display:none}
+.alert{color:var(--bad);font-size:13px;margin:8px 0 0}
+input[aria-invalid=true]{border-color:var(--bad)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);word-break:keep-all}
+.t{font-variant-numeric:tabular-nums;white-space:nowrap}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--rail);border-right:1px solid var(--line);padding:24px 22px}
+.rail h1{font-size:16px;font-weight:600;margin:0 0 2px;line-height:1.4}
+.rail .meta{font-size:12.5px;color:var(--mute)}
+.k1{margin:26px 0 4px;font-size:13px;color:var(--mute)}
+.big{font-size:64px;font-weight:600;line-height:1}
+.big small{font-size:24px;font-weight:500}
+.big.bad{color:var(--bad)}
+.delta{font-size:13px;color:var(--mute);margin-top:6px;min-height:20px}
+dl.ks{margin:22px 0 0;border-top:1px solid var(--line)}
+dl.ks div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+dl.ks dt{font-size:13.5px;color:var(--mute)}
+dl.ks dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+dd.bad{color:var(--bad)}
+.rail h2{font-size:13px;font-weight:600;margin:24px 0 8px}
+.tg{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:14px}
+.tg input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc)}
+.tg span small{display:block;color:var(--mute);font-size:12.5px}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.cmp th,table.cmp td{padding:5px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;color:var(--mute)}
+table.cmp th{font-size:12px;color:var(--mute);font-weight:600}
+main{padding:24px 30px 48px;min-width:0}
+h2.sec{font-size:15px;font-weight:600;margin:0 0 4px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+h2.sec small{font-weight:400;font-size:12.5px;color:var(--mute)}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--mute);margin:4px 0 6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:10px;margin-right:5px;vertical-align:-1px}
+.chart svg{display:block}
+.scroll,.chart{position:relative;overflow-x:auto}
+.scroll{;margin-top:6px}
+table.g{border-collapse:collapse;width:100%;font-size:13.5px}
+table.g th,table.g td{padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+table.g th{font-size:12.5px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--ink)}
+table.g th.l,table.g td.l{text-align:left}
+tr.neg td{background:var(--bad-soft)}
+tr.neg td.cum{font-weight:600}
+td.dn{color:var(--bad)}
+input,select{font:inherit;font-size:13.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:2px;padding:4px 6px;min-height:34px}
+input.n{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+input.nm{width:150px}
+input:focus-visible,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.sp{margin-top:30px}
+button{font:inherit;font-size:13.5px;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:6px 12px;border-radius:2px;cursor:pointer;min-height:36px}
+button:hover{color:var(--acc);border-color:var(--acc)}
+button.x{border-color:var(--line);color:var(--mute);min-height:32px;padding:2px 8px}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.foot{font-size:12.5px;color:var(--mute);margin-top:28px;border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.rail{border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px 40px}.big{font-size:52px}}
+</style>
+</head>
+<body>
+<p class="vdata"><b>가상 데이터</b>예금, 차입, 지급 예정은 모두 지어낸 값입니다.</p>
+<div class="app">
+  <aside class="rail">
+    <h1>예금 만기 래더 · 유동성 커버리지</h1>
+    <div class="meta">기준일 <span class="t" id="baseDay"></span> · 단위 억원</div>
+    <div class="k1">30일 커버리지</div>
+    <div class="big t" id="big">0<small>%</small></div>
+    <div class="delta" id="delta"></div>
+    <p class="alert" id="gap30" role="status"></p>
+    <p class="alert" id="alert" role="status"></p>
+    <dl class="ks">
+      <div><dt>90일 커버리지</dt><dd id="k90"></dd></div>
+      <div><dt>최저 누적 잔액</dt><dd id="kMin"></dd></div>
+      <div><dt>부족 구간</dt><dd id="kNeg"></dd></div>
+      <div><dt>요구불 현금</dt><dd><input class="n" id="cash" aria-label="요구불 현금" inputmode="decimal"><span class="err" id="cashErr" role="status"></span></dd></div>
+    </dl>
+    <h2>시나리오</h2>
+    <label class="tg"><input type="checkbox" id="scExt"><span>만기 연장<small>'연장' 표시 차입 만기 +90일</small></span></label>
+    <label class="tg"><input type="checkbox" id="scPre"><span>조기 상환<small>'조기' 표시 차입을 기준일에 상환</small></span></label>
+    <table class="cmp" id="cmp"></table>
+  </aside>
+  <main>
+    <h2 class="sec">만기 구간별 래더 <small>막대 위 유입, 아래 유출 · 선은 구간 끝 누적 잔액</small></h2>
+    <div class="legend"><span><i style="background:var(--acc)"></i>예금 만기 유입</span><span><i style="background:var(--out)"></i>차입 상환·지급 유출</span><span><i style="background:var(--ink);height:2px;vertical-align:3px"></i>누적 잔액</span><span><i style="background:var(--bad-soft)"></i>구간 중 잔액이 음수인 날이 있음</span></div>
+    <div class="chart" id="chart" tabindex="0" role="region" aria-label="만기 구간별 래더 차트, 가로 스크롤"></div>
+
+    <div class="sp">
+      <h2 class="sec">구간별 순현금흐름과 누적 잔액</h2>
+      <div class="scroll"><table class="g" id="bucketTable"></table></div>
+    </div>
+
+    <div class="sp">
+      <h2 class="sec">예금·차입·지급 예정 <small id="cnt"></small></h2>
+      <div class="scroll"><table class="g" id="itemTable"></table></div>
+      <div class="tools">
+        <button type="button" id="addDep">예금 추가 (25일 만기 10억)</button>
+        <button type="button" id="addRow">빈 행 추가</button>
+        <button type="button" id="reset">샘플로 되돌리기</button>
+      </div>
+    </div>
+    <p class="foot">커버리지 = (요구불 현금 + 기간 내 만기 예금) ÷ 기간 내 차입 상환·지급 예정액이고 소수 둘째 자리는 버립니다. 최저 잔액은 만기일마다 잔액을 다시 세어 구합니다. 같은 날 들어오고 나가는 돈은 상계합니다. 이자와 중도해지는 반영하지 않는 간이 계산입니다. 입력값은 브라우저 밖으로 전송하지 않습니다. 결과는 참고용이며 자금 집행 전 원본 증빙과 최신 잔액을 확인하십시오.</p>
+  </main>
+</div>
+<script>
+"use strict";
+/* 이 값만 바꾸면 표·그래프·요약이 모두 따라온다.
+   base: 기준일(표시용), cash: 기준일 요구불 현금(억원)
+   items: [{name 이름, kind 'dep' 예금 | 'loan' 차입 | 'pay' 지급, amt 금액(억원, 소수 2자리),
+            days 기준일부터 만기까지 일수(정수), flag '' | 'ext' 연장 가능 | 'pre' 조기 상환 가능(차입만)}] */
+const DATA={base:"2026-12-31",cash:42,items:[
+    {name:"정기예금 A",kind:"dep",amt:30,days:12,flag:""},
+    {name:"정기예금 B",kind:"dep",amt:25,days:45,flag:""},
+    {name:"양도성예금 C",kind:"dep",amt:40,days:120,flag:""},
+    {name:"정기예금 D",kind:"dep",amt:20,days:250,flag:""},
+    {name:"단기차입 갑",kind:"loan",amt:35,days:20,flag:"ext"},
+    {name:"기업어음 1회차",kind:"loan",amt:50,days:60,flag:"pre"},
+    {name:"운전자금 을",kind:"loan",amt:30,days:85,flag:"ext"},
+    {name:"시설자금 병",kind:"loan",amt:80,days:400,flag:""},
+    {name:"세금 납부 예정",kind:"pay",amt:18,days:28,flag:""},
+    {name:"배당금 지급 예정",kind:"pay",amt:22,days:75,flag:""}
+]};
+/* 숫자 해석: 쉼표만 허용한다. "1만2천"처럼 일부만 읽히는 값은 받지 않는다 */
+function readNum(s,o){
+  s=String(s).trim().replace(/[\u2212\u2013]/g,'-');
+  if(!s) return {e:'빈칸'};
+  if(!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)) return {e:'숫자만 입력'};
+  var v=Number(s.replace(/,/g,'')), d=(s.split('.')[1]||'').length;
+  if(v<o.min||v>o.max) return {e:o.min.toLocaleString('ko-KR')+'~'+o.max.toLocaleString('ko-KR')+' 범위 밖'};
+  if(d>o.dec) return {e:o.dec?'소수 '+o.dec+'자리까지':'정수만 입력'};
+  return {v:v===0?0:v};
+}
+var BUCKETS=[{n:"0–7일",a:0,b:7},{n:"8–30일",a:8,b:30},{n:"31–90일",a:31,b:90},{n:"91–180일",a:91,b:180},{n:"181–365일",a:181,b:365},{n:"1년 초과",a:366,b:Infinity}];
+var KIND={dep:"예금",loan:"차입",pay:"지급"};
+function sample(){ return {cash:DATA.cash,ext:false,pre:false,items:JSON.parse(JSON.stringify(DATA.items))}; }
+function c2(v){ return Math.round(v*100)/100; } // 소수 2자리 금액의 이진 오차 제거
+function effDays(it,sc){
+  if(it.kind==="loan"&&sc.pre&&it.flag==="pre") return 0;
+  if(it.kind==="loan"&&sc.ext&&it.flag==="ext") return it.days+90;
+  return it.days;
+}
+function bucketOf(d){ for(var i=0;i<BUCKETS.length;i++) if(d>=BUCKETS[i].a&&d<=BUCKETS[i].b) return i; return BUCKETS.length-1; }
+function ladder(st,sc){
+  sc=sc||{ext:st.ext,pre:st.pre};
+  var rows=BUCKETS.map(function(b){return {name:b.n,inf:0,out:0,net:0,cum:0,low:0}}), byDay={};
+  st.items.forEach(function(it){
+    var d=effDays(it,sc), r=rows[bucketOf(d)];
+    if(it.kind==="dep") r.inf=c2(r.inf+it.amt); else r.out=c2(r.out+it.amt);
+    byDay[d]=c2((byDay[d]||0)+(it.kind==="dep"?it.amt:-it.amt));
+  });
+  // 구간 끝 잔액만 보면 구간 안에서 모자란 날을 놓친다 → 만기일마다 잔액을 센다
+  var bal=st.cash, min={v:bal,d:0,start:true}, min30=bal, day30=0;
+  var days=Object.keys(byDay).map(Number).sort(function(a,b){return a-b;});
+  rows.forEach(function(r,i){
+    r.low=bal;
+    days.forEach(function(d){
+      if(bucketOf(d)!==i) return;
+      bal=c2(bal+byDay[d]);
+      if(bal<r.low) r.low=bal;
+      if(bal<min.v) min={v:bal,d:d};
+      if(d<=30&&bal<min30){ min30=bal; day30=d; }
+    });
+    r.net=c2(r.inf-r.out); r.cum=bal;
+  });
+  function cov(h){
+    var inf=0,out=0;
+    st.items.forEach(function(it){ if(effDays(it,sc)<=h){ if(it.kind==="dep")inf+=it.amt; else out+=it.amt; }});
+    return out>0?Math.floor(c2(st.cash+inf)/c2(out)*1000+1e-9)/10:Infinity;
+  }
+  return {rows:rows,cov30:cov(30),cov90:cov(90),min:min,min30:min30,day30:day30,neg:rows.filter(function(r){return r.low<0}).length};
+}
+function niceTicks(lo,hi,n){
+  var span=hi-lo||1, step=Math.pow(10,Math.floor(Math.log10(span/n))), e=span/n/step;
+  if(e>=7.5)step*=10;else if(e>=3.5)step*=5;else if(e>=1.5)step*=2;
+  var t=[];for(var x=Math.floor(lo/step)*step;x<=hi+step*0.5;x+=step)t.push(+x.toFixed(10));return t;
+}
+
+if(typeof document!=="undefined"){
+  var S=sample(), $=function(i){return document.getElementById(i)};
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function n0(v){var r=c2(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ko-KR")}
+  function pct(v){return isFinite(v)?v.toFixed(1)+"%":"유출 없음"}
+  function chartSvg(L){
+    var rows=L.rows, W=Math.max($("chart").clientWidth||760,600),H=280,PL=50,PR=70,PT=16,PB=30;
+    var vals=[0];rows.forEach(function(r){vals.push(r.inf,-r.out,r.cum)});vals.push(S.cash);
+    var ticks=niceTicks(Math.min.apply(null,vals),Math.max.apply(null,vals),5), lo=ticks[0], hi=ticks[ticks.length-1];
+    var Y=function(v){return PT+(H-PT-PB)*(hi-v)/(hi-lo)}, bw=(W-PL-PR)/rows.length, X=function(i){return PL+bw*i+bw/2};
+    var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="만기 구간별 유입·유출과 누적 잔액">';
+    rows.forEach(function(r,i){ if(r.low<0) s+='<rect x="'+(PL+bw*i)+'" y="'+PT+'" width="'+bw+'" height="'+(H-PT-PB)+'" fill="var(--bad-soft)"/>'; });
+    ticks.forEach(function(t){s+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="'+(t===0?"var(--ink)":"var(--line2)")+'"/><text x="'+(PL-6)+'" y="'+(Y(t)+4)+'" font-size="12" text-anchor="end" fill="var(--mute)" style="font-variant-numeric:tabular-nums">'+t.toLocaleString("ko-KR")+'</text>'});
+    rows.forEach(function(r,i){
+      var w=Math.min(34,bw*0.42);
+      if(r.inf) s+='<rect x="'+(X(i)-w/2)+'" y="'+Y(r.inf)+'" width="'+w+'" height="'+(Y(0)-Y(r.inf))+'" fill="var(--acc)"/>';
+      if(r.out) s+='<rect x="'+(X(i)-w/2)+'" y="'+Y(0)+'" width="'+w+'" height="'+(Y(-r.out)-Y(0))+'" fill="var(--out)"/>';
+      s+='<text x="'+X(i)+'" y="'+(H-10)+'" font-size="12" text-anchor="middle" fill="var(--mute)">'+r.name+'</text>';
+    });
+    var d="M"+PL+" "+Y(S.cash).toFixed(1)+rows.map(function(r,i){return " L"+X(i).toFixed(1)+" "+Y(r.cum).toFixed(1)}).join("");
+    s+='<path d="'+d+'" fill="none" stroke="var(--ink)" stroke-width="2"/>';
+    var last=rows[rows.length-1], bw2=Math.min(34,bw*0.42)/2; // 라벨은 막대 오른쪽 끝보다 바깥에 둔다
+    s+='<text x="'+(X(rows.length-1)+bw2+6)+'" y="'+(Y(last.cum)+4)+'" font-size="12" font-weight="600" fill="'+(last.cum<0?"var(--bad)":"var(--ink)")+'" style="font-variant-numeric:tabular-nums">'+n0(last.cum)+'</text>';
+    return s+'</svg>';
+  }
+  function renderItems(){
+    var h='<thead><tr><th class="l">이름</th><th class="l">구분</th><th>금액</th><th>만기(일)</th><th class="l">시나리오 표시</th><th>삭제</th></tr></thead><tbody>';
+    S.items.forEach(function(it,i){
+      h+='<tr><td class="l"><input class="nm" data-i="'+i+'" data-k="name" value="'+esc(it.name)+'" aria-label="이름"></td>'+
+        '<td class="l"><select data-i="'+i+'" data-k="kind" aria-label="구분">'+Object.keys(KIND).map(function(k){return '<option value="'+k+'"'+(k===it.kind?" selected":"")+'>'+KIND[k]+'</option>'}).join("")+'</select></td>'+
+        '<td><input class="n" data-i="'+i+'" data-k="amt" value="'+it.amt+'" inputmode="decimal" aria-label="금액"><span class="err" role="status"></span></td>'+
+        '<td><input class="n" data-i="'+i+'" data-k="days" value="'+it.days+'" inputmode="numeric" aria-label="만기까지 일수"><span class="err" role="status"></span></td>'+
+        '<td class="l"><select data-i="'+i+'" data-k="flag" aria-label="시나리오 표시"'+(it.kind!=="loan"?" disabled":"")+'><option value="">없음</option><option value="ext"'+(it.flag==="ext"?" selected":"")+'>연장</option><option value="pre"'+(it.flag==="pre"?" selected":"")+'>조기</option></select></td>'+
+        '<td><button type="button" class="x" data-del="'+i+'" aria-label="'+esc(it.name)+' 삭제">삭제</button></td></tr>';
+    });
+    $("itemTable").innerHTML=h+'</tbody>';
+    $("cnt").textContent=S.items.length+"건";
+  }
+  function render(){
+    var L=ladder(S), B=ladder(S,{ext:false,pre:false}), scen=S.ext||S.pre;
+    $("big").innerHTML=isFinite(L.cov30)?L.cov30.toFixed(1)+'<small>%</small>':'<small>유출 없음</small>';
+    $("big").className="big t"+(L.cov30<100?" bad":"");
+    $("delta").textContent=scen&&isFinite(B.cov30)&&isFinite(L.cov30)?"기본 "+pct(B.cov30)+" 대비 "+(L.cov30>=B.cov30?"+":"−")+Math.abs(L.cov30-B.cov30).toFixed(1)+"%p":"100% 미만이면 30일 안에 현금 부족";
+    $("gap30").textContent=L.min30<0?"30일 안에 잔액이 가장 낮은 날은 "+L.day30+"일째, "+n0(L.min30)+"억원입니다."+(L.cov30>=100?" 커버리지가 100% 이상이어도 그날은 모자랍니다.":""):"";
+    var bad=document.querySelectorAll('[aria-invalid="true"]').length;
+    $("alert").textContent=bad?"잘못 입력한 칸 "+bad+"개는 직전 정상 값으로 계산했습니다.":"";
+    $("k90").textContent=pct(L.cov90); $("k90").className=L.cov90<100?"bad":"";
+    $("kMin").textContent=n0(L.min.v)+" · "+(L.min.start?"기준일":L.min.d+"일째"); $("kMin").className=L.min.v<0?"bad":"";
+    $("kNeg").textContent=L.neg+"개"; $("kNeg").className=L.neg?"bad":"";
+    $("chart").innerHTML=chartSvg(L);
+    var h='<thead><tr><th class="l">구간</th><th>예금 유입</th><th>상환·지급</th><th>순현금흐름</th><th>구간 중 최저</th><th>누적 잔액</th></tr></thead><tbody>';
+    h+='<tr><td class="l">기준일 현금</td><td></td><td></td><td></td><td></td><td class="cum">'+n0(S.cash)+'</td></tr>';
+    L.rows.forEach(function(r){h+='<tr class="'+(r.low<0?"neg":"")+'"><td class="l">'+r.name+'</td><td>'+n0(r.inf)+'</td><td>'+n0(r.out)+'</td><td class="'+(r.net<0?"dn":"")+'">'+(r.net>0?"+":"")+n0(r.net)+'</td><td class="'+(r.low<0?"dn":"")+'">'+n0(r.low)+'</td><td class="cum">'+n0(r.cum)+'</td></tr>'});
+    $("bucketTable").innerHTML=h+'</tbody>';
+    $("cmp").innerHTML='<thead><tr><th></th><th>기본</th><th>시나리오</th></tr></thead><tbody>'+
+      '<tr><td>30일</td><td>'+pct(B.cov30)+'</td><td>'+(scen?pct(L.cov30):"—")+'</td></tr>'+
+      '<tr><td>90일</td><td>'+pct(B.cov90)+'</td><td>'+(scen?pct(L.cov90):"—")+'</td></tr>'+
+      '<tr><td>최저 잔액</td><td>'+n0(B.min.v)+'</td><td>'+(scen?n0(L.min.v):"—")+'</td></tr>'+
+      '<tr><td>부족 구간</td><td>'+B.neg+'개</td><td>'+(scen?L.neg+"개":"—")+'</td></tr></tbody>';
+  }
+  /* 잘못된 값은 직전 정상 값을 쓰고 칸 옆에 적는다 */
+  function take(inp,err,old,opt){
+    var r=readNum(inp.value,opt);
+    inp.setAttribute("aria-invalid",r.e?"true":"false");
+    err.textContent=r.e?r.e+" · 직전 값 "+old.toLocaleString("ko-KR")+" 사용":"";
+    return r.e?old:r.v;
+  }
+  var AMT={min:0,max:1000000,dec:2}, DAYS={min:0,max:36500,dec:0};
+  $("cash").addEventListener("input",function(e){S.cash=take(e.target,$("cashErr"),S.cash,AMT);render();});
+  $("scExt").addEventListener("change",function(e){S.ext=e.target.checked;render();});
+  $("scPre").addEventListener("change",function(e){S.pre=e.target.checked;render();});
+  $("itemTable").addEventListener("input",function(e){
+    var i=e.target.dataset.i,k=e.target.dataset.k; if(i==null||e.target.tagName==="SELECT")return;
+    if(k==="name"){S.items[i].name=e.target.value;return;}
+    S.items[i][k]=take(e.target,e.target.parentNode.querySelector(".err"),S.items[i][k],k==="days"?DAYS:AMT); render();
+  });
+  $("itemTable").addEventListener("change",function(e){
+    if(e.target.tagName!=="SELECT")return; var it=S.items[e.target.dataset.i]; it[e.target.dataset.k]=e.target.value;
+    if(it.kind!=="loan")it.flag=""; renderItems(); render();
+  });
+  $("itemTable").addEventListener("click",function(e){var d=e.target.dataset.del;if(d!=null){S.items.splice(+d,1);renderItems();render();}});
+  $("addDep").onclick=function(){S.items.push({name:"신규 정기예금",kind:"dep",amt:10,days:25,flag:""});renderItems();render();};
+  $("addRow").onclick=function(){S.items.push({name:"",kind:"pay",amt:0,days:30,flag:""});renderItems();render();};
+  $("reset").onclick=function(){S=sample();$("cash").value=S.cash;$("cash").setAttribute("aria-invalid","false");$("cashErr").textContent="";$("scExt").checked=false;$("scPre").checked=false;renderItems();render();};
+  $("baseDay").textContent=DATA.base; $("cash").value=S.cash; renderItems(); render();
+  window.addEventListener("resize",function(){ $("chart").innerHTML=chartSvg(ladder(S)); });
+}
+</script>
+</body>
+</html>

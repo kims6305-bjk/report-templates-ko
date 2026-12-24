@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주주총회 의결정족수·배당가능이익 계산기</title>
+<style>
+:root{
+  --cream:#F4EEDF; --page:#FBF7EC; --ink:#211C18; --ink-2:#574E45; --ink-3:#6B6256;
+  --rule:#D6CCB6; --ox:#7A1F2B; --ox-soft:#EEDCD8;
+  --f:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --serif:"AppleMyungjo","Nanum Myeongjo","Batang","Noto Serif KR",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 var(--f);word-break:keep-all}
+.num,.n,input{font-variant-numeric:tabular-nums;white-space:nowrap}
+.doc{max-width:720px;margin:32px auto 56px;background:var(--page);border:1px solid var(--rule);padding:44px 56px 48px}
+.head{border-bottom:1px solid var(--ink);padding-bottom:16px;margin-bottom:8px}
+.kicker{font-size:12px;color:var(--ink-3);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kicker .s{color:#fff;background:var(--ox);font-size:13px;font-weight:700;padding:1px 8px;white-space:nowrap}
+[aria-invalid="true"]{border-bottom:2px solid var(--ox)!important}
+.err:empty{display:none}
+h1{font:500 26px/1.35 var(--serif);margin:8px 0 0;letter-spacing:0}
+.tools{display:flex;justify-content:flex-end;margin-top:12px}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--ink-3);padding:6px 14px;min-height:36px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
+h2{font:500 18px/1.4 var(--serif);margin:36px 0 12px;display:flex;gap:10px;align-items:baseline}
+h2 span{color:var(--ox);font-size:15px;white-space:nowrap}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px}
+.fields label{display:block;font-size:13px;color:var(--ink-2)}
+.fields input{display:block;width:100%;margin-top:2px;font:inherit;font-size:16px;text-align:right;background:transparent;border:0;border-bottom:1px solid var(--ink-3);padding:4px 2px;min-height:36px;color:var(--ink)}
+.fields input:focus{border-bottom-color:var(--ox)}
+.fields .hint{font-size:12px;color:var(--ink-3)}
+.err{color:var(--ox);font-size:13px;min-height:0}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:6px}
+.res > div{padding:14px 16px 16px}
+.res > div + div{border-left:1px solid var(--rule)}
+.res .t{font-size:13px;color:var(--ink-2)}
+.res .v{font:500 30px/1.25 var(--serif);white-space:nowrap}
+.res .v.fail{color:var(--ox)}
+.res .why{font-size:13px;color:var(--ink-2)}
+ol.steps{margin:14px 0 0;padding:0;list-style:none;counter-reset:s;font-size:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 8px;padding:7px 0;border-bottom:1px dotted var(--rule)}
+ol.steps li::before{content:"(" counter(s) ")";color:var(--ink-3);font-size:13px}
+ol.steps .f{color:var(--ink-2)}
+ol.steps .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ol.steps .r b{font-weight:600}
+ol.steps .r .no{color:var(--ox);font-weight:600}
+ol.steps li.sum{border-bottom:3px double var(--ink);font-weight:600}
+.cap{font-size:13px;color:var(--ink-2);margin:20px 0 4px}
+.hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:18px 0 4px}
+.hero .lab{font-size:14px;color:var(--ink-2)}
+.hero .big{font:500 46px/1.1 var(--serif);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:18px;margin-left:4px}
+.hero .side{font-size:14px;color:var(--ink-2)}
+.scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:500;font-size:12px;color:var(--ink-2);text-align:right;padding:6px 8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.over td{color:var(--ox)}
+tr.over td.st{font-weight:600}
+tr.mine td{background:var(--ox-soft)}
+td input{width:96px;font:inherit;font-size:14px;text-align:right;border:0;border-bottom:1px solid var(--ox);background:transparent;padding:2px;min-height:32px}
+.warn{margin-top:14px;border-left:3px solid var(--ox);background:var(--ox-soft);padding:10px 14px;font-size:14px}
+.warn[hidden]{display:none}
+.note{font-size:12px;color:var(--ink-3);margin-top:28px;border-top:1px solid var(--rule);padding-top:10px}
+@media (max-width:720px){
+  .doc{margin:0;border:0;padding:24px 18px 36px}
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .res{grid-template-columns:minmax(0,1fr)}
+  .res > div + div{border-left:0;border-top:1px solid var(--rule)}
+  ol.steps li{grid-template-columns:28px minmax(0,1fr)}
+  ol.steps .r{grid-column:2;text-align:left}
+  .hero .big{font-size:36px}
+}
+</style>
+</head>
+<body>
+<article class="doc">
+  <div class="head">
+    <div class="kicker"><span>제12기 정기주주총회 사전 검토</span><span class="s">가상 데이터</span></div>
+    <h1>의결정족수 · 배당가능이익 계산서</h1>
+    <div class="tools"><button id="reset" type="button">처음 데이터로</button></div>
+  </div>
+
+  <h2><span>제1항</span>주식 현황</h2>
+  <div class="fields" id="f1">
+    <label>발행주식총수 (주)<input id="issued" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-issued"><span class="err" id="e-issued"></span></label>
+    <label>자기주식 (주)<input id="treasury" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-treasury"><span class="err" id="e-treasury"></span></label>
+    <label>그 밖의 의결권 없는·제한 주식 (주)<input id="nonvote" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-nonvote"><span class="hint">이 의안에 의결권이 없는 종류주식. 감사 선임이면 3% 초과 주식도 더합니다</span><span class="err" id="e-nonvote"></span></label>
+    <label>상호보유주식 (주)<input id="cross" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-cross"><span class="hint">상법 제369조 제3항에 따라 의결권이 없는 주식. 없으면 0</span><span class="err" id="e-cross"></span></label>
+    <label>출석 의결권 수 (주)<input id="present" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-present"><span class="hint">이 의안에 의결권을 쓸 수 없는 주식은 빼고 넣습니다</span><span class="err" id="e-present"></span></label>
+    <label>찬성 의결권 수 (주)<input id="yes" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-yes"><span class="err" id="e-yes"></span></label>
+  </div>
+  <p class="err" id="err1" role="alert"></p>
+
+  <h2><span>제2항</span>결의 요건 판정</h2>
+  <div class="res" aria-live="polite">
+    <div><div class="t">보통결의 (상법 제368조 제1항)</div><div class="v" id="ordV"></div><div class="why" id="ordW"></div></div>
+    <div><div class="t">특별결의 (상법 제434조)</div><div class="v" id="spcV"></div><div class="why" id="spcW"></div></div>
+  </div>
+  <ol class="steps" id="vsteps"></ol>
+
+  <h2><span>제3항</span>배당가능이익 (상법 제462조)</h2>
+  <div class="fields" id="f2">
+    <label>대차대조표상 순자산 (백만원)<input id="na" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-na"><span class="hint">자본잠식이면 앞에 − 를 붙입니다</span><span class="err" id="e-na"></span></label>
+    <label>자본금 (백만원)<input id="cap" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-cap"><span class="err" id="e-cap"></span></label>
+    <label>자본준비금 (백만원)<input id="capres" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-capres"><span class="err" id="e-capres"></span></label>
+    <label>이익준비금 (백만원)<input id="erres" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-erres"><span class="err" id="e-erres"></span></label>
+    <label>미실현이익 (백만원)<input id="unreal" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-unreal"><span class="hint">원칙은 미실현손실과 상계하지 않은 금액</span><span class="err" id="e-unreal"></span></label>
+  </div>
+  <ol class="steps" id="dsteps"></ol>
+  <div class="hero">
+    <span class="lab">최대 배당총액</span>
+    <span class="big" id="dmax"></span>
+    <span class="side" id="dps"></span>
+  </div>
+
+  <p class="cap">주당 배당금 시나리오 (배당 대상 = 발행주식총수 − 자기주식)</p>
+  <div class="scroll"><table>
+    <thead><tr><th>주당 배당금</th><th>배당총액</th><th>이익준비금 적립</th><th>합계</th><th>여유 / 초과</th><th>판정</th></tr></thead>
+    <tbody id="scen"></tbody>
+  </table></div>
+  <p class="err" id="e-mine" role="alert"></p>
+  <div class="warn" id="warn" role="alert" hidden></div>
+
+  <p class="note">2026-12-24 기준, 신고 전 원문 확인. 상법 조문과 비율은 2026-12-24에 대조했습니다. 2027년 1월 1일 시행되는 제368조 개정은 대리권 증명 방법에 관한 것이고 제1항 결의 요건은 그대로입니다.<br>간이 계산입니다. 의결권 없는·제한 주식, 자기주식, 상호보유주식은 발행주식총수에서 뺍니다(상법 제371조 제1항). 출석 의결권 수에서는 자동으로 빼지 않으니 뺀 수를 넣으십시오. 의결권 제한 주식은 의결권이 없는 의안에서만 뺍니다(조문 해석). 감사를 선임할 때 3%를 넘는 주식도 발행주식총수에 넣지 않습니다(대법원 2016다222996). 특별이해관계인 주식도 빼는지는 원문으로 확인하지 못했습니다. 법이나 정관에 다른 요건이 있으면 그 요건이 먼저입니다. 종류주식별 배당률 차이, 중간배당, 주식배당은 반영하지 않았습니다. 이익준비금은 주식배당을 뺀 이익배당액(현물배당 포함)의 10분의 1 이상을 자본금의 1/2이 될 때까지 적립합니다(상법 제458조). 이 화면은 최저액인 10%로 계산하므로 더 적립하면 한도가 줄어듭니다. 미실현이익은 위험회피 거래 등 상법 시행령 제19조가 정한 경우에만 미실현손실과 상계합니다.</p>
+</article>
+<script>
+/* 가상 데이터. 주식 수는 주, na~unreal은 백만원, mine·dpsList는 원 */
+const DATA={issued:10000000,treasury:400000,nonvote:500000,cross:100000,present:6000000,yes:3900000,
+  na:48500,cap:5000,capres:12000,erres:1800,unreal:1200, mine:1500, dpsList:[1000,2000,3000]};
+var MAX_SH=1e11, MAX_MW=1e8, MW=1e6; // 주식 수 한도, 금액 한도(백만원), 1백만원=1e6원
+var NAME={issued:'발행주식총수',treasury:'자기주식',nonvote:'의결권 없는·제한 주식',cross:'상호보유주식',present:'출석 의결권 수',yes:'찬성 의결권 수',na:'순자산',cap:'자본금',capres:'자본준비금',erres:'이익준비금',unreal:'미실현이익'};
+var VK=['issued','treasury','nonvote','cross','present','yes'], DK=['na','cap','capres','erres','unreal'];
+
+// 정수만 읽는다. 쉼표는 세 자리 묶음만. 부호는 neg일 때만
+function parse(raw,max,neg){
+  var s=String(raw).trim().replace(/^[−–]/,'-');
+  if(s==='') return {e:'비어 있습니다. 없으면 0을 넣으십시오'};
+  if(/^-/.test(s)&&!neg) return {e:'0 이상으로 넣으십시오'};
+  if(!/^-?(\d+|\d{1,3}(,\d{3})+)$/.test(s)) return {e:'정수만 넣으십시오 (쉼표는 세 자리마다)'};
+  var v=Number(s.replace(/,/g,''));
+  if(Math.abs(v)>max) return {e:fmt(max)+' 이하로 넣으십시오'};
+  return {v:v===0?0:v};
+}
+function votes(s){
+  var base=s.issued-s.treasury-s.nonvote-s.cross, p=s.present, y=s.yes;
+  function rule(needAtt,needIss){
+    var need=Math.max(needAtt,needIss), att=p>0&&y>=needAtt, iss=y>=needIss;
+    return {needAtt:needAtt,needIss:needIss,att:att,iss:iss,pass:att&&iss,short:Math.max(0,need-y),reach:need<=p};
+  }
+  // 과반수: 절반 초과. 나머지는 이상이므로 올림
+  return {base:base,present:p,yes:y,ord:rule(Math.floor(p/2)+1,Math.ceil(base/4)),spc:rule(Math.ceil(p*2/3),Math.ceil(base/3))};
+}
+// 모든 금액을 원 단위 정수로 계산한다
+function divs(s){
+  var base=(s.na-s.cap-s.capres-s.erres-s.unreal)*MW;
+  var room=Math.max(0,s.cap*MW/2-s.erres*MW);
+  function reserve(tot){return Math.min(Math.ceil(tot/10),room)}
+  // D + D/10 <= base 를 만족하는 가장 큰 D 와, 적립 여력을 다 쓰는 D 중 큰 쪽
+  var dmax=base<=0?0:Math.max(Math.floor(base*10/11),base-room);
+  var shares=s.issued-s.treasury;
+  function scen(dps){var tot=dps*shares, res=reserve(tot), sum=tot+res;return {dps:dps,total:tot,reserve:res,sum:sum,slack:base-sum,over:sum>Math.max(0,base)}}
+  return {base:base,room:room,dmax:dmax,shares:shares,maxDps:shares>0?Math.floor(dmax/shares):0,scen:scen};
+}
+function fmt(x){return (x<0?'−':'')+Math.abs(x).toLocaleString('ko-KR',{maximumFractionDigits:6})}
+function mw(won){return fmt(won/MW)} // 원 → 백만원, 1원까지 그대로
+
+var $=function(i){return document.getElementById(i)};
+function ok(b){return b?'<b>충족</b>':'<span class="no">미달</span>'}
+// 칸을 읽어 값과 오류를 돌려주고 칸 옆에 이유를 적는다
+function read(keys,max){
+  var out={},bad=[];
+  keys.forEach(function(k){
+    var r=parse($(k).value,max,k==='na');
+    out[k]=r.v; if(r.e) bad.push(NAME[k]);
+    $('e-'+k).textContent=r.e||''; $(k).setAttribute('aria-invalid',r.e?'true':'false');
+  });
+  return {v:out,bad:bad};
+}
+function hold(k,why){$(k+'V').textContent='판정 보류';$(k+'V').className='v';$(k+'W').textContent=why}
+function renderVotes(){
+  var R=read(VK,MAX_SH), s=R.v, errs=[];
+  if(R.bad.length) errs.push(R.bad.join(', ')+' 칸을 고치면 판정합니다');
+  else{
+    var base=s.issued-s.treasury-s.nonvote-s.cross;
+    if(base<=0) errs.push('자기주식과 의결권 없는 주식의 합이 발행주식총수 이상이라 의결권 있는 주식이 없습니다');
+    else if(s.present>base) errs.push('출석 의결권 수가 의결권 있는 주식수('+fmt(base)+'주)를 넘습니다');
+    if(s.yes>s.present) errs.push('찬성 수가 출석 의결권 수를 넘습니다');
+  }
+  $('err1').textContent=errs.join(' · ');
+  if(errs.length){hold('ord','입력값 확인 필요');hold('spc','입력값 확인 필요');$('vsteps').innerHTML='';return}
+  var V=votes(s);
+  function card(k,r,labA,labB){
+    $(k+'V').textContent=r.pass?'요건 충족':'요건 미달'; $(k+'V').className='v'+(r.pass?'':' fail');
+    var miss=[]; if(!r.att)miss.push(labA); if(!r.iss)miss.push(labB);
+    $(k+'W').textContent=r.pass?'두 요건 모두 충족':V.present===0?'출석한 의결권이 없습니다':
+      miss.join('·')+' 요건 미달. '+(r.reach?'같은 출석 수에서 찬성 '+fmt(r.short)+'주가 더 필요합니다':'출석한 의결권이 모두 찬성해도 모자라 출석부터 늘어야 합니다');
+  }
+  card('ord',V.ord,'출석 과반수','발행주식 1/4');
+  card('spc',V.spc,'출석 2/3','발행주식 1/3');
+  function li(a,b){return '<li><span class="f">'+a+'</span><span class="r">'+b+'</span></li>'}
+  $('vsteps').innerHTML=
+    li('의결권 있는 발행주식 = 발행주식총수 − 자기주식 − 의결권 없는·제한 주식 − 상호보유주식',fmt(V.base)+'주')+
+    li('보통결의 ① 찬성 &gt; 출석 '+fmt(V.present)+' × 1/2, '+fmt(V.ord.needAtt)+'주 이상',fmt(V.yes)+' '+ok(V.ord.att))+
+    li('보통결의 ② 찬성 ≥ 발행 '+fmt(V.base)+' × 1/4, '+fmt(V.ord.needIss)+'주 이상',fmt(V.yes)+' '+ok(V.ord.iss))+
+    li('특별결의 ① 찬성 ≥ 출석 '+fmt(V.present)+' × 2/3, '+fmt(V.spc.needAtt)+'주 이상',fmt(V.yes)+' '+ok(V.spc.att))+
+    li('특별결의 ② 찬성 ≥ 발행 '+fmt(V.base)+' × 1/3, '+fmt(V.spc.needIss)+'주 이상',fmt(V.yes)+' '+ok(V.spc.iss));
+}
+function buildScen(){ // 줄은 한 번만 만든다. 입력 중에 칸을 다시 그리지 않으려고
+  $('scen').innerHTML=[0].concat(DATA.dpsList).map(function(d,i){
+    return '<tr id="s'+i+'"><td>'+(i?fmt(d)+'원':'<input id="mine" type="text" inputmode="numeric" autocomplete="off" aria-label="검토 주당 배당금 (원)" aria-describedby="e-mine"> 원')+'</td>'+
+      ['t','r','s','l','j'].map(function(c){return '<td id="s'+i+c+'"'+(c==='j'?' class="st"':'')+'></td>'}).join('')+'</tr>'}).join('');
+}
+function renderDiv(){
+  var R=read(DK,MAX_MW), s=R.v, w=$('warn');
+  var is=parse($('issued').value,MAX_SH), tr=parse($('treasury').value,MAX_SH), m=parse($('mine').value,1e8);
+  $('e-mine').textContent=m.e?'검토 주당 배당금: '+m.e:''; $('mine').setAttribute('aria-invalid',m.e?'true':'false');
+  var stop=R.bad.length?R.bad.join(', ')+' 칸을 고치면 계산합니다':(is.e||tr.e)?'제1항의 발행주식총수와 자기주식을 고치면 계산합니다':is.v-tr.v<=0?'배당 대상 주식이 없습니다':'';
+  function rowOut(i,c){
+    $('s'+i).className=((c&&c.over)?'over':'')+(i?'':' mine');
+    $('s'+i+'t').textContent=c?mw(c.total):'–';$('s'+i+'r').textContent=c?mw(c.reserve):'–';$('s'+i+'s').textContent=c?mw(c.sum):'–';
+    $('s'+i+'l').textContent=c?mw(c.slack):'–';$('s'+i+'j').textContent=c?(c.over?'한도 초과':'가능'):'계산 안 함';
+  }
+  if(stop){
+    $('dsteps').innerHTML='';$('dmax').innerHTML='–<small>백만원</small>';$('dps').textContent=stop;w.hidden=true;
+    [0].concat(DATA.dpsList).forEach(function(_,i){rowOut(i,null)});return;
+  }
+  s.issued=is.v;s.treasury=tr.v;
+  var D=divs(s);
+  function li(a,b,c){return '<li'+(c||'')+'><span class="f">'+a+'</span><span class="r">'+b+'</span></li>'}
+  $('dsteps').innerHTML=li('순자산',fmt(s.na))+li('− 자본금','−'+fmt(s.cap))+
+    li('− 자본준비금 및 이익준비금 합계','−'+fmt(s.capres+s.erres))+li('− 미실현이익','−'+fmt(s.unreal))+
+    li('당기 이익준비금 적립 전 배당가능이익',mw(D.base),' class="sum"')+
+    li('이익준비금 적립 여력 = 자본금 × 1/2 − 이익준비금 (0보다 작으면 0)',mw(D.room))+
+    li('최대 배당총액 D: D + 최저 적립액 min(D × 10%, 적립 여력) ≤ 배당가능이익, 1원 미만 버림',mw(D.dmax));
+  $('dmax').innerHTML=fmt(Math.floor(D.dmax/MW))+'<small>백만원</small>';
+  $('dps').textContent=D.base<=0?'배당가능이익이 없습니다':'주당 '+fmt(D.maxDps)+'원까지 · 대상 '+fmt(D.shares)+'주 · 백만원 미만 버림';
+  var list=DATA.dpsList.map(function(d,i){var c=D.scen(d);rowOut(i+1,c);return c}), mine=m.e?null:D.scen(m.v);
+  rowOut(0,mine);
+  var cap=D.maxDps>0?'주당 '+fmt(D.maxDps)+'원 이하로 낮춰야 합니다.':'배당할 수 있는 금액이 없습니다.';
+  if(mine&&mine.over){w.hidden=false;w.textContent='검토안 주당 '+fmt(mine.dps)+'원은 적립금을 더해 '+mw(mine.sum)+'백만원이라 배당가능이익 '+mw(D.base)+'백만원을 넘습니다. '+cap}
+  else if(list.some(function(c){return c.over})){w.hidden=false;w.textContent='표의 다른 시나리오 중 한도를 넘는 것이 있습니다. '+(D.maxDps>0?'상한은 주당 '+fmt(D.maxDps)+'원입니다.':cap)}
+  else w.hidden=true;
+}
+function render(){renderVotes();renderDiv()}
+function load(){VK.concat(DK,'mine').forEach(function(k){$(k).value=fmt(DATA[k])});render()}
+buildScen();
+VK.concat(DK,'mine').forEach(function(k){
+  $(k).addEventListener('input',render);
+  $(k).addEventListener('change',function(){var r=parse($(k).value,k==='mine'?1e8:DK.indexOf(k)<0?MAX_SH:MAX_MW,k==='na');if(!r.e)$(k).value=fmt(r.v)});
+});
+$('reset').addEventListener('click',load);
+load();
+</script>
+</body>
+</html>

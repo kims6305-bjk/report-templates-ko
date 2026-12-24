@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>외화 환산손익 시뮬레이터</title>
+<style>
+:root{
+  --bg:#eef0f2; --panel:#f8f9fa; --line:#cdd2d7; --line-strong:#9aa1a8; --field:#767e86; --head:#e6e9ec; --hover:#e2e5e8; --white:#ffffff; --grid:#d6dade;
+  --ink:#23272b; --ink-2:#4f575f; --ink-3:#5d656d;
+  --accent:#b07d12; --accent-ink:#8a610c; --accent-wash:#f3ead6; --accent-head:#e9dfc6;
+  --gain:#3b7550; --loss:#a3433a;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 48px}
+.num,td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px}
+header.top h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.meta{font-size:13px;color:var(--ink-2)}
+.sample{display:inline-block;border:1px solid var(--ink-2);padding:0 6px;margin-right:8px;font-size:12px;color:var(--ink);border-radius:2px}
+section{margin-top:32px}
+header.top+section{margin-top:16px}
+h2{font-size:16px;font-weight:700;color:var(--ink);margin:0 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h2 .hint{font-size:13px;font-weight:400;color:var(--ink-3)}
+.vdata{margin:0 0 14px;padding:8px 12px;border:2px solid var(--accent-ink);background:var(--accent-wash);font-size:14px}
+.vdata b{margin-right:8px}
+.scroll{position:relative;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{font-size:12px;font-weight:600;color:var(--ink-2);text-align:left;white-space:nowrap;background:var(--head);border-bottom:1px solid var(--line-strong)}
+tbody tr:last-child td{border-bottom:0}
+.inp{min-width:980px}
+.inp th,.inp td{padding:8px}
+.inp td{vertical-align:top}
+.inp tfoot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
+.inp td.c-net,.inp td.c-pnl{padding-top:16px}
+.inp td:first-child{border-left:4px solid transparent}
+.inp tr.asset td:first-child{border-left-color:var(--accent)}
+.inp tr.liab td:first-child{border-left-color:var(--ink)}
+.ccy{font-weight:700;font-size:16px}
+.ccy small{display:block;font-weight:400;font-size:12px;color:var(--ink-3)}
+input.numi{font:inherit;font-variant-numeric:tabular-nums;width:100%;min-width:88px;min-height:40px;padding:6px 8px;border:1px solid var(--field);border-radius:3px;background:var(--white);color:var(--ink);text-align:right}
+.inp .c-asset input,.inp .c-liab input{min-width:144px}
+input.numi.long{font-size:12px}
+input.numi[aria-invalid=true]{border:2px solid var(--loss)}
+.err{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--loss);text-align:left;white-space:normal}
+.err:empty{display:none}
+.scroll:focus-visible,input.numi:focus-visible,input[type=range]:focus-visible,button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.scn{min-width:240px}
+.scn .ctl{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center;margin-top:4px}
+.scn .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.scn b{font-size:15px}
+.scn .pct{font-size:12px;color:var(--ink-3)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:40px}
+.tag{display:inline-block;font-size:12px;line-height:18px;padding:0 6px;border-radius:2px;white-space:nowrap;font-weight:600}
+.tag.asset{background:var(--accent-ink);color:var(--white);border:1.5px solid var(--accent-ink)}
+.tag.liab{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.gain{color:var(--gain)} .loss{color:var(--loss)}
+.btn{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--ink-2);background:transparent;color:var(--ink);border-radius:3px;cursor:pointer;min-height:40px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-top:8px}
+.bar .msg{font-size:13px;color:var(--ink-2);margin-right:auto}
+.btn:hover{background:var(--hover)}
+
+.summary{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.hero{padding:18px 24px 20px 0;border-right:1px solid var(--line)}
+.hero .lbl{font-size:14px;color:var(--ink-2)}
+.hero .big{font-size:56px;line-height:1.1;font-weight:700;color:var(--accent-ink);letter-spacing:-.02em;white-space:nowrap;margin:4px 0 8px}
+.hero .big.long{font-size:36px}
+.hero .big.xlong{font-size:24px}
+.hero .big .unit{font-size:max(12px,.45em);font-weight:600;margin-left:4px}
+.hero .sub{font-size:14px;color:var(--ink-2)}
+.hero .sub b{color:var(--ink)}
+.expo{padding:12px 0 12px 24px}
+.expo table td{padding:8px 4px;border-bottom:1px dashed var(--line)}
+.expo table tr:last-child td{border-bottom:0}
+.expo .krw{color:var(--ink-3);font-size:13px}
+
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.sens td.n{font-size:14px}
+.sens td .r{display:block;font-size:12px;color:var(--ink-3)}
+.sens .base{background:var(--accent-wash)}
+.sens thead .base{background:var(--accent-head)}
+.sens tfoot td{border-top:2px solid var(--ink);font-weight:700;border-bottom:0}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 8px 4px}
+.chart svg{display:block;width:100%}
+.chart text{font-family:var(--font);font-size:12px;fill:var(--ink-2)}
+.chart .k{font-size:14px;font-weight:700;fill:var(--ink)}
+.chart .v{font-size:14px;font-weight:600}
+.chart .v.gain{fill:var(--gain)} .chart .v.loss{fill:var(--loss)}
+.chart .halo{paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
+.chart .gl{stroke:var(--grid);stroke-width:1} .chart .zero{stroke:var(--ink);stroke-width:1.25}
+.chart .b-asset,.chart .b-flat{fill:var(--accent)} .chart .b-liab{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
+.jr td:first-child{font-weight:600}
+.jr .cr td:first-child{padding-left:32px}
+.jr tfoot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);padding:4px 6px 6px}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px}
+.note{margin-top:32px;font-size:13px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:12px}
+.note p{margin:4px 0}
+@media (max-width:1160px){
+  .inp{min-width:0}
+  .inp .c-asset input,.inp .c-liab input{min-width:0}
+  .inp,.inp tbody,.inp tfoot{display:block}
+  .inp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .inp tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px;border-left:4px solid transparent;border-bottom:1px solid var(--line-strong)}
+  .inp tr.asset{border-left-color:var(--accent)} .inp tr.liab{border-left-color:var(--ink)}
+  .inp tbody tr:last-child{border-bottom:0}
+  .inp td,.inp td.c-net,.inp td.c-pnl{display:block;min-width:0;padding:0;border:0}
+  .inp tr.asset td:first-child,.inp tr.liab td:first-child,.inp td:first-child{border:0}
+  .inp td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:400;color:var(--ink-2);margin-bottom:4px;text-align:left}
+  .inp td.c-net::before,.inp td.c-pnl::before{text-align:right}
+  .inp .c-ccy{order:1;grid-column:span 2} .inp .c-net{order:2} .inp .c-pnl{order:3}
+  .inp .c-asset{order:4} .inp .c-liab{order:5} .inp .c-book{order:6} .inp .c-cur{order:7}
+  .inp .scn{order:8;grid-column:1/-1}
+  .inp tfoot tr{border-top:2px solid var(--ink);border-bottom:0;grid-template-columns:auto minmax(0,1fr)}
+  .inp tfoot td{border:0} .inp tfoot td.c-ccy{grid-column:auto}
+  .inp td.c-pnl,.inp td.c-net{white-space:normal;overflow-wrap:anywhere}
+  .hero .big{font-size:48px}
+}
+@media (max-width:780px){
+  .summary,.lower{grid-template-columns:minmax(0,1fr)}
+  .hero{border-right:0;border-bottom:1px solid var(--line);padding:12px 0 16px}
+  .expo{padding:4px 0}
+  .hero .big{font-size:44px} .hero .big.long{font-size:28px} .hero .big.xlong{font-size:18px}
+  input.numi{font-size:16px} input.numi.long{font-size:13px}
+  .inp tr{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 12px}
+  .inp .c-ccy{grid-column:auto} .inp .c-pnl{order:2} .inp .c-net{order:3;grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .inp td.c-net::before{margin:0}
+}
+@media (max-width:560px){
+  .wrap{padding:16px 16px 40px}
+  .expo table,.expo tbody{display:block}
+  .expo tr{display:grid;grid-template-columns:40px auto minmax(0,1fr);align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .expo tr:last-child{border-bottom:0}
+  .expo table td{border:0;padding:0} .expo .krw{grid-column:1/-1}
+  .sens th,.sens td,.jr th,.jr td{padding:8px 4px}
+  .sens td:first-child,.sens th:first-child,.jr td:first-child,.jr th:first-child{padding-left:8px}
+  .jr .cr td:first-child{padding-left:20px}
+  .sens td.n{font-size:13px} .jr td{font-size:14px}
+  .bar .btn{flex:1 1 auto} .bar .msg{flex:1 0 100%}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:var(--white);font-size:12px} .wrap{max-width:none;padding:0}
+  .bar,input[type=range],.err{display:none}
+  .scroll{overflow:visible} section{margin-top:16px} .summary,.chart,.jr,tr{break-inside:avoid}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="vdata"><b>가상 데이터</b>자산·부채 금액과 환율은 모두 지어낸 값입니다. 실제 시세가 아닙니다.</p>
+  <header class="top">
+    <h1>외화 자산·부채 환산손익 시뮬레이터</h1>
+    <div class="meta"><span class="nw">결산 기준일 2026-12-31 가정 · 단위 원</span></div>
+  </header>
+
+  <section aria-labelledby="h-sum">
+    <h2 id="h-sum" class="sr">환산손익 합계와 순노출 요약</h2>
+    <div class="summary">
+      <div class="hero">
+        <div class="lbl">시나리오 환율 적용 시 환산손익 합계 <span id="totalWord"></span></div>
+        <div class="big" id="totalPnl" aria-live="polite">0</div>
+        <div class="sub" id="totalSub"></div>
+      </div>
+      <div class="expo">
+        <table><caption class="sr">통화별 순노출과 시나리오 환율 원화 환산액</caption><tbody id="expoBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-input">
+    <h2 id="h-input"><span>통화별 잔액과 환율</span><span class="hint">시나리오 입력 범위: 현재환율 <span class="nw">±15%</span></span></h2>
+    <div class="scroll">
+      <table class="inp" id="inputTable">
+        <thead><tr>
+          <th>통화</th><th class="n">자산(외화)</th><th class="n">부채(외화)</th><th class="n">순노출</th>
+          <th class="n">장부환율</th><th class="n">현재환율</th><th>시나리오 환율</th><th class="n">환산손익</th>
+        </tr></thead>
+        <tbody id="inputBody"></tbody>
+        <tfoot><tr><td class="c-ccy">합계</td><td class="c-pnl n" colspan="7" id="inTotal"></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="bar"><button class="btn" id="resetBtn" type="button">시나리오를 현재환율로 되돌리기</button></div>
+  </section>
+
+  <section class="lower" aria-label="민감도">
+    <div>
+      <h2><span>민감도 표</span><span class="hint">시나리오 환율 대비 ±5%</span></h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="민감도 표">
+        <table class="sens">
+          <thead><tr><th>통화</th><th class="n">−5%</th><th class="n base">0%</th><th class="n">+5%</th></tr></thead>
+          <tbody id="sensBody"></tbody>
+          <tfoot id="sensFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2><span>통화별 환산손익</span><span class="hint">시나리오 환율 기준</span></h2>
+      <div class="chart">
+        <svg id="chart" viewBox="0 0 520 220" height="220" role="img" aria-label="통화별 환산손익 막대 차트"></svg>
+        <div class="legend"><span><i style="background:var(--accent)"></i>자산 초과</span><span><i style="border:1.5px solid var(--ink)"></i>부채 초과</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-jr">
+    <h2 id="h-jr"><span>결산 분개</span><span class="hint">시나리오 환율을 결산일 마감환율로 볼 때 · 단위 원</span></h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="결산 분개 표">
+      <table class="jr">
+        <thead><tr><th>계정</th><th class="n">차변</th><th class="n">대변</th></tr></thead>
+        <tbody id="jrBody"></tbody>
+        <tfoot id="jrFoot"></tfoot>
+      </table>
+    </div>
+    <div class="bar"><span class="msg" id="msg" role="status"></span>
+      <button class="btn" id="copyBtn" type="button">분개 복사</button>
+      <button class="btn" id="csvBtn" type="button">CSV 저장</button>
+      <button class="btn" id="printBtn" type="button">인쇄</button></div>
+  </section>
+
+  <div class="note">
+    <p>환산손익 = 순노출(자산 − 부채) × (시나리오 환율 − 장부환율). JPY 환율은 100엔당 원으로 입력하고 계산합니다.</p>
+    <p>자산과 부채의 장부환율이 같다고 가정합니다. 외화예금·매출채권·차입금 같은 화폐성 항목만 입력하세요. 마감환율로 환산하고(제1021호 문단 23) 차이를 당기손익으로 적는 것(문단 28)은 K-IFRS 국문 원문에서 확인하지 못한 가정입니다(2026-12-24 기준, 신고 전 원문 확인).</p>
+    <p>해외사업장순투자의 일부인 항목과 현금흐름위험회피로 지정한 항목은 넣지 마세요. 환산차이를 당기손익으로 적지 않을 수 있습니다. 분개의 계정 이름은 예시이니 회사 계정과목에 맞추세요.</p>
+    <p>통화별 환산손익은 원 단위로 반올림한 뒤 더합니다. 분개의 외화부채 금액은 통화별 환산손익에서 외화자산 금액을 뺀 값이라 합계가 1원까지 맞습니다.</p>
+    <p>칸에 잘못된 값을 넣으면 칸 아래에 이유를 적고 직전 값으로 계산합니다.</p>
+  </div>
+</div>
+
+<script>
+(function(root){
+  'use strict';
+  /* ---------- 계산 ---------- */
+  var SAMPLE = [
+    {code:'USD', name:'미국 달러', unit:1,   asset:2000000,   liab:1000000,  book:1300, cur:1400},
+    {code:'EUR', name:'유로',      unit:1,   asset:600000,    liab:900000,   book:1500, cur:1600},
+    {code:'JPY', name:'일본 엔',   unit:100, asset:200000000, liab:100000000, book:1000,  cur:900}
+  ];
+  function clone(a){ return a.map(function(c){ var o={}; for(var k in c) o[k]=c[k]; o.scn=c.cur; return o; }); }
+/* 숫자 해석: 쉼표만 허용한다. "1만2천"처럼 일부만 읽히는 값은 받지 않는다 */
+function readNum(s,o){
+  s=String(s).trim().replace(/[\u2212\u2013]/g,'-');
+  if(!s) return {e:'빈칸'};
+  if(!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)) return {e:'숫자만 입력'};
+  var v=Number(s.replace(/,/g,'')), d=(s.split('.')[1]||'').length;
+  if(v<o.min||v>o.max) return {e:o.min.toLocaleString('ko-KR')+'~'+o.max.toLocaleString('ko-KR')+' 범위 밖'};
+  if(d>o.dec) return {e:o.dec?'소수 '+o.dec+'자리까지':'정수만 입력'};
+  return {v:v===0?0:v};
+}
+  function net(c){ return Math.round((c.asset - c.liab)*100)/100; }
+  /* 원화는 정수로 계산해 0.5원에서 소수 오차가 나지 않게 한다. 0.5원은 0에서 먼 쪽으로 */
+  function toBig(v,p){ return BigInt(Math.round(v*p)); }
+  function wonOf(fx,diff,unit){ var n=toBig(fx,100)*diff, d=100000000n*BigInt(unit), a=n<0n?-n:n, q=Number((2n*a+d)/(2n*d)); return n<0n?-q||0:q; }
+  function rateDiff(rate,book){ return toBig(rate,1e6)-toBig(book,1e6); }
+  /* 환율 1단위(JPY는 100엔)당 원 → 외화 1단위당 원으로 나눠 환산 */
+  function pnlAt(c, rate){ return wonOf(net(c), rateDiff(rate, c.book), c.unit); }
+  function pnl(c){ return pnlAt(c, c.scn); }
+  function totalAt(list, factor){ var s=0; for(var i=0;i<list.length;i++) s += pnlAt(list[i], list[i].scn*factor); return s; }
+  function total(list){ return totalAt(list, 1); }
+  function sensitivity(list){
+    var steps=[0.95,1,1.05];
+    return {
+      rows: list.map(function(c){ return {code:c.code, cells: steps.map(function(f){ return {rate:c.scn*f, pnl:pnlAt(c, c.scn*f)}; })}; }),
+      totals: steps.map(function(f){ return totalAt(list, f); })
+    };
+  }
+  function side(c){ var n=net(c); return n>0?'asset':(n<0?'liab':'flat'); }
+  function fmtInt(n){ return Math.abs(Math.round(n)).toLocaleString('ko-KR'); }
+  function fmtFx(n){ return (n>0?'+':(n<0?'−':''))+Math.abs(n).toLocaleString('ko-KR',{maximumFractionDigits:2}); }
+  function plain(v){ return v.toLocaleString('ko-KR',{maximumFractionDigits:4}); }
+  function fmtSigned(n){ n=Math.round(n); return (n>0?'+':(n<0?'−':''))+fmtInt(n); }
+  function fmtRate(r){ return r.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:4}); }
+  function cls(n){ return n>0?'gain':(n<0?'loss':''); }
+  function niceStep(span, n){ var raw=span/(n||4), p=Math.pow(10,Math.floor(Math.log10(raw||1))), m=raw/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; }
+
+  /* 자산분과 부채분을 따로 나눈 평가손익. 둘의 합은 통화별 환산손익과 1원까지 맞춘다 */
+  function split(c){ var p=pnl(c), a=wonOf(c.asset, rateDiff(c.scn, c.book), c.unit); return {asset:a||0, liab:(p-a)||0}; }
+  /* 분개: 이익과 손실을 상계하지 않고 총액으로 적는다 */
+  function journal(list){
+    var dr=[], cr=[], gain=0, loss=0;
+    list.forEach(function(c){
+      var s=split(c);
+      [['외화자산',s.asset],['외화부채',s.liab]].forEach(function(x){
+        if(!x[1]) return;
+        var row={acct:x[0]+' ('+c.code+')', dr:x[1]>0?x[1]:0, cr:x[1]<0?-x[1]:0};
+        (x[1]>0?dr:cr).push(row);
+        if(x[1]>0) gain+=x[1]; else loss-=x[1];
+      });
+    });
+    if(loss) dr.push({acct:'외화환산손실', dr:loss, cr:0});
+    if(gain) cr.push({acct:'외화환산이익', dr:0, cr:gain});
+    var rows=dr.concat(cr);
+    return {rows:rows, gain:gain, loss:loss, dr:rows.reduce(function(s,r){return s+r.dr;},0), cr:rows.reduce(function(s,r){return s+r.cr;},0)};
+  }
+
+  var FX = {split:split, journal:journal, SAMPLE:SAMPLE, clone:clone, net:net, pnlAt:pnlAt, pnl:pnl, total:total, totalAt:totalAt, sensitivity:sensitivity, side:side, fmtSigned:fmtSigned, fmtInt:fmtInt, niceStep:niceStep};
+  root.FX = FX;
+  if (typeof document === 'undefined' || !document.getElementById) return;
+
+  /* ---------- 화면 ---------- */
+  var state = clone(SAMPLE);
+  var $ = function(id){ return document.getElementById(id); };
+  var SIDE_LABEL = {asset:'자산 초과', liab:'부채 초과', flat:'노출 없음'};
+  function find(code){ for(var i=0;i<state.length;i++) if(state[i].code===code) return state[i]; }
+  function unitLabel(c){ return c.unit===100 ? '원/100엔' : '원/'+c.code; }
+
+  var LIMIT = {asset:[0,1e12], liab:[0,1e12], book:[1,5000], cur:[1,5000]};
+  function opt(c,f){ var l=f==='scn'?range(c):LIMIT[f]; return {min:l[0],max:l[1],dec:f==='asset'||f==='liab'?(c.unit===100?0:2):4}; }
+  var LABEL = {asset:'자산', liab:'부채', book:'장부환율', cur:'현재환율', scn:'시나리오 환율'};
+  function range(c){ return [Math.ceil(c.cur*8.5-1e-9)/10, Math.floor(c.cur*11.5+1e-9)/10]; }
+  function fmtLimit(v){ return v===1e12 ? '1조' : v.toLocaleString('ko-KR',{maximumFractionDigits:2}); }
+  function setErr(c,f,why){
+    var e=$('err-'+c.code+'-'+f), t=$('in-'+c.code+'-'+f), lim=f==='scn'?range(c):LIMIT[f];
+    if(why) t.setAttribute('aria-invalid','true'); else t.removeAttribute('aria-invalid');
+    var msg = why ? why+'. '+fmtLimit(lim[0])+'~'+fmtLimit(lim[1])+' 입력. 계산에는 직전 값 '+c[f].toLocaleString('ko-KR',{maximumFractionDigits:4})+' 사용' : '';
+    if(e.textContent!==msg) e.textContent=msg;
+  }
+
+  function buildInputs(){
+    $('inputBody').innerHTML = state.map(function(c){
+      var k=c.code;
+      function num(f,v){ return '<input type="text" class="numi" inputmode="decimal" autocomplete="off" id="in-'+k+'-'+f+'" value="'+plain(v)+'" data-code="'+k+'" data-field="'+f+'" aria-label="'+k+' '+LABEL[f]+(f==='scn'?' 직접 입력':'')+'" aria-describedby="err-'+k+'-'+f+'">'; }
+      function err(f){ return '<p class="err" id="err-'+k+'-'+f+'" role="status"></p>'; }
+      return '<tr id="row-'+k+'">'+
+        '<td class="c-ccy"><span class="ccy">'+k+'<small>'+c.name+'</small></span></td>'+
+        '<td class="n c-asset" data-label="자산(외화)">'+num('asset',c.asset)+err('asset')+'</td>'+
+        '<td class="n c-liab" data-label="부채(외화)">'+num('liab',c.liab)+err('liab')+'</td>'+
+        '<td class="n c-net" data-label="순노출"><div id="net-'+k+'"></div><div id="side-'+k+'"></div></td>'+
+        '<td class="n c-book" data-label="장부환율">'+num('book',c.book)+err('book')+'</td>'+
+        '<td class="n c-cur" data-label="현재환율">'+num('cur',c.cur)+err('cur')+'</td>'+
+        '<td class="scn" data-label="시나리오 환율"><div class="row"><b id="scnv-'+k+'"></b><span class="pct" id="scnp-'+k+'"></span></div>'+
+          '<div class="ctl"><input type="range" id="sl-'+k+'" data-code="'+k+'" data-field="scn" step="0.1" aria-label="'+k+' 시나리오 환율">'+num('scn',c.scn)+'</div>'+err('scn')+'</td>'+
+        '<td class="n c-pnl" data-label="환산손익"><b id="pnl-'+k+'"></b></td></tr>';
+    }).join('');
+    state.forEach(setRange);
+    $('inputBody').querySelectorAll('.numi').forEach(fitLen);
+  }
+  /* 긴 숫자는 글자를 줄여 끝자리가 잘리지 않게 한다 */
+  function fitLen(t){ var f=t.dataset.field, max=f==='asset'||f==='liab'?14:f==='scn'?10:7; t.classList.toggle('long', t.value.length>max); }
+  function setRange(c){
+    var sl=$('sl-'+c.code); if(!sl) return;
+    var lim=range(c), lo=lim[0], hi=lim[1];
+    var was=c.scn; c.scn=Math.min(hi,Math.max(lo,c.scn));
+    sl.min=lo; sl.max=hi; sl.value=c.scn;
+    $('in-'+c.code+'-scn').value=plain(c.scn); setErr(c,'scn','');
+    if(was!==c.scn) $('err-'+c.code+'-scn').textContent='±15% 범위에 맞춰 '+plain(was)+'에서 '+plain(c.scn)+'로 조정';
+  }
+
+  function render(){
+    var T = total(state);
+    state.forEach(function(c){
+      var k=c.code, p=pnl(c), s=side(c);
+      $('net-'+k).textContent = fmtFx(net(c));
+      $('side-'+k).innerHTML = '<span class="tag '+s+'">'+SIDE_LABEL[s]+'</span>';
+      $('row-'+k).className = s;
+      $('scnv-'+k).textContent = fmtRate(c.scn)+' '+unitLabel(c);
+      var d = c.cur ? (c.scn/c.cur-1)*100 : 0;
+      $('sl-'+k).setAttribute('aria-valuetext', fmtRate(c.scn)+' '+unitLabel(c));
+      $('scnp-'+k).textContent = '현재 대비 '+(d>0.005?'+':(d<-0.005?'−':''))+Math.abs(d).toFixed(1)+'%';
+      var pe=$('pnl-'+k); pe.textContent = fmtSigned(p); pe.className = cls(p);
+    });
+    // 요약
+    $('totalPnl').innerHTML = fmtSigned(T)+'<span class="unit">원</span>';
+    var len=fmtSigned(T).length; $('totalPnl').className = 'big'+(len>17?' xlong':len>12?' long':'');
+    $('inTotal').innerHTML = '<span class="'+cls(T)+'">'+fmtSigned(T)+'원</span>';
+    var w=$('totalWord'); w.textContent = T>0?'· 이익':(T<0?'· 손실':''); w.className = cls(T);
+    var atCur = state.reduce(function(s,c){ return s+pnlAt(c,c.cur); },0);
+    var top = state.reduce(function(a,c){ return Math.abs(pnl(c))>Math.abs(pnl(a))?c:a; });
+    $('totalSub').innerHTML = (T===atCur ? '현재환율 기준 금액과 같습니다.' :
+      '현재환율 기준 <b class="nw">'+fmtSigned(atCur)+'원</b>, 시나리오로 <b class="nw '+cls(T-atCur)+'">'+fmtSigned(T-atCur)+'원</b> 달라집니다.')+
+      (pnl(top) ? ' 금액이 가장 큰 통화는 '+top.code+' <b class="nw">'+fmtSigned(pnl(top))+'원</b>입니다.' : '');
+    $('expoBody').innerHTML = state.map(function(c){
+      var s=side(c), krw=net(c)*c.scn/c.unit;
+      return '<tr><td><b>'+c.code+'</b></td><td><span class="tag '+s+'">'+SIDE_LABEL[s]+'</span></td>'+
+        '<td class="num">'+fmtFx(net(c))+' '+(c.code==='JPY'?'엔':c.code)+'</td>'+
+        '<td class="num krw">'+fmtSigned(krw)+'원</td></tr>';
+    }).join('');
+    // 민감도
+    var S = sensitivity(state);
+    $('sensBody').innerHTML = S.rows.map(function(r){
+      var c=find(r.code);
+      return '<tr><td><b>'+r.code+'</b></td>'+r.cells.map(function(x,i){
+        return '<td class="n'+(i===1?' base':'')+'"><span class="'+cls(x.pnl)+'">'+fmtSigned(x.pnl)+'</span><span class="r">@ '+fmtRate(x.rate)+'</span></td>';
+      }).join('')+'</tr>';
+    }).join('');
+    $('sensFoot').innerHTML = '<tr><td>합계</td>'+S.totals.map(function(t,i){
+      return '<td class="n'+(i===1?' base':'')+'" id="sens-total-'+i+'"><span class="'+cls(t)+'">'+fmtSigned(t)+'</span></td>';
+    }).join('')+'</tr>';
+    drawJournal();
+    drawChart();
+  }
+
+  function drawJournal(){
+    var J=journal(state), n=function(v){ return v?fmtInt(v):''; };
+    $('jrBody').innerHTML = J.rows.length ? J.rows.map(function(r){
+      return '<tr class="'+(r.cr?'cr':'dr')+'"><td>'+r.acct+'</td><td class="n">'+n(r.dr)+'</td><td class="n">'+n(r.cr)+'</td></tr>';
+    }).join('') : '<tr><td colspan="3">평가차이가 없어 분개할 금액이 없습니다.</td></tr>';
+    $('jrFoot').innerHTML = '<tr><td>합계</td><td class="n" id="jr-dr">'+fmtInt(J.dr)+'</td><td class="n" id="jr-cr">'+fmtInt(J.cr)+'</td></tr>';
+  }
+
+  function drawChart(){
+    // 컨테이너 폭에 맞춰 다시 그린다. 이름과 금액은 막대 위 줄에 두어 겹치지 않는다
+    var svg=$('chart'), W=Math.max(240, Math.round(svg.clientWidth||520)), padL=32, padR=32, top=4, rowH=56, n=state.length, axisY=top+rowH*n+4;
+    var vals=state.map(pnl), mn=Math.min(0,Math.min.apply(null,vals)), mx=Math.max(0,Math.max.apply(null,vals));
+    if(mn===mx){ mx=1; }
+    var step=Math.max(1,niceStep(mx-mn, W<440?2:4)), lo=Math.floor(mn/step)*step, hi=Math.ceil(mx/step)*step;
+    var x=function(v){ return padL+(v-lo)/(hi-lo)*(W-padL-padR); };
+    var o=[], none=vals.every(function(v){ return v===0; });
+    for(var t=lo;t<=hi+step/2;t+=step){
+      if(none && t!==0) continue;
+      var tx=x(t).toFixed(1);
+      o.push('<line class="gl" x1="'+tx+'" x2="'+tx+'" y1="'+top+'" y2="'+axisY+'"/>');
+      o.push('<text x="'+tx+'" y="'+(axisY+16)+'" text-anchor="middle">'+axisLabel(t)+'</text>');
+    }
+    var z=x(0);
+    o.push('<line class="zero" x1="'+z.toFixed(1)+'" x2="'+z.toFixed(1)+'" y1="'+top+'" y2="'+axisY+'"/>');
+    state.forEach(function(c,i){
+      var v=vals[i], s=side(c), y=top+i*rowH, x0=Math.min(z,x(v)), w=Math.abs(x(v)-z);
+      o.push('<text class="k halo" x="4" y="'+(y+18)+'">'+c.code+'</text>');
+      o.push('<text class="halo" x="40" y="'+(y+18)+'">'+SIDE_LABEL[s]+'</text>');
+      o.push('<text class="v halo '+cls(v)+'" x="'+(W-4)+'" y="'+(y+18)+'" text-anchor="end">'+fmtSigned(v)+'</text>');
+      if(v) o.push('<rect class="b-'+s+'" x="'+x0.toFixed(1)+'" y="'+(y+28)+'" width="'+Math.max(w,1).toFixed(1)+'" height="18"/>');
+    });
+    svg.setAttribute('viewBox','0 0 '+W+' '+(axisY+24)); svg.setAttribute('height',axisY+24);
+    svg.setAttribute('aria-label','통화별 환산손익 막대 차트. '+state.map(function(c,i){ return c.code+' '+fmtSigned(vals[i])+'원'; }).join(', '));
+    svg.innerHTML=o.join('');
+  }
+  function axisLabel(v){
+    if(v===0) return '0';
+    var a=Math.abs(v), s=v<0?'−':'';
+    if(a>=1e12) return s+(+(a/1e12).toFixed(2)).toLocaleString('ko-KR')+'조';
+    if(a>=1e8) return s+(+(a/1e8).toFixed(2)).toLocaleString('ko-KR')+'억';
+    if(a>=1e4) return s+(+(a/1e4).toFixed(1)).toLocaleString('ko-KR')+'만';
+    return s+a.toLocaleString('ko-KR');
+  }
+
+  function onInput(e){
+    var t=e.target, k=t.dataset && t.dataset.code, f=t.dataset && t.dataset.field;
+    if(!k||!f) return;
+    if(t.type!=='range') fitLen(t);
+    var c=find(k), r=readNum(t.value,opt(c,f)), v=r.v;
+    if(f==='scn' && t.type==='range'){ if(r.e) return; c.scn=v; $('in-'+k+'-scn').value=plain(v); }
+    else if(r.e){ setErr(c,f,r.e); say(''); return; }
+    else if(f==='scn'){ c.scn=v; $('sl-'+k).value=v; }
+    else c[f]=v;
+    setErr(c,f,'');
+    // 현재환율을 바꾸면 시나리오는 '현재 대비 %'를 유지한 채 따라간다
+    if(f==='scn') c.ratio=c.scn/c.cur;
+    if(f==='cur'){ c.scn=(c.ratio||1)===1?c.cur:Math.round(c.cur*c.ratio*100)/100; setRange(c); }
+    say('');
+    render();
+  }
+
+  /* ---------- 내보내기 ---------- */
+  function say(s){ $('msg').textContent=s; }
+  /* 글자 칸이 = + - @ 로 시작하면 엑셀이 수식으로 읽으므로 앞에 '를 붙인다 */
+  function csvCell(v){ if(typeof v==='number') return String(v); v=String(v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+  function csv(){
+    var L=[['구분','가상 데이터로 시작한 시뮬레이션','결산 기준일 2026-12-31 가정'],[],
+      ['통화','환율단위','자산(외화)','부채(외화)','순노출','장부환율','현재환율','시나리오환율','환산손익(원)']];
+    state.forEach(function(c){ L.push([c.code,c.unit,c.asset,c.liab,net(c),c.book,c.cur,c.scn,pnl(c)]); });
+    L.push(['합계','','','','','','','',total(state)],[],['계정','차변','대변']);
+    var J=journal(state);
+    J.rows.forEach(function(r){ L.push([r.acct,r.dr||'',r.cr||'']); });
+    L.push(['합계',J.dr,J.cr]);
+    return '\ufeff'+L.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n')+'\r\n';
+  }
+  function saveCsv(){
+    var u=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'})), a=document.createElement('a');
+    a.href=u; a.download='외화환산손익_20261231.csv'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); },1000); say('CSV를 저장했습니다.');
+  }
+  function copyJournal(){
+    var J=journal(state), s=[['계정','차변','대변']].concat(J.rows.map(function(r){ return [r.acct,r.dr||'',r.cr||'']; }),[['합계',J.dr,J.cr]]).map(function(r){ return r.join('\t'); }).join('\n');
+    function old(){
+      var t=document.createElement('textarea'); t.value=s; document.body.appendChild(t); t.focus(); t.select();
+      var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} t.remove(); $('copyBtn').focus();
+      say(ok?'분개를 복사했습니다.':'복사하지 못했습니다. CSV 저장을 쓰세요.');
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function(){ say('분개를 복사했습니다.'); }, old); else old();
+  }
+  $('csvBtn').addEventListener('click', saveCsv);
+  $('copyBtn').addEventListener('click', copyJournal);
+  $('printBtn').addEventListener('click', function(){ window.print(); });
+  var lastW=0;
+  window.addEventListener('resize', function(){ var w=$('chart').clientWidth; if(w!==lastW){ lastW=w; drawChart(); } });
+  window.addEventListener('beforeprint', drawChart);
+  window.addEventListener('afterprint', drawChart);
+  $('inputTable').addEventListener('input', onInput);
+  $('resetBtn').addEventListener('click', function(){ state.forEach(function(c){ c.scn=c.cur; c.ratio=1; setRange(c); }); render(); });
+  buildInputs(); render();
+  FX._ui = {state:state, onInput:onInput, render:render};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+</body>
+</html>

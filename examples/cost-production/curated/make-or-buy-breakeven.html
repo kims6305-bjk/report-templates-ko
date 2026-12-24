@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>외주·내재화 의사결정 비용 비교기</title>
+<style>
+:root{
+  --bg:#dad9d5; --field:#efeeeb; --ink:#161514; --muted:#4a4945; --hair:#a3a19b;
+  --out:#6b6a66; --accent:#9c3800;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.board{max-width:1240px;margin:24px auto;border:4px solid var(--ink)}
+h1,h2,h3,p{margin:0}
+.n{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+input,button{font:inherit;color:inherit;border-radius:0}
+input:focus-visible,button:focus-visible,a:focus-visible,.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:12px 24px}
+h1{font-size:18px;font-weight:700;line-height:1.4}
+.src{color:var(--muted);font-size:14px}
+.acts{display:flex;gap:8px}
+.btn{min-height:40px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--field)}
+.btn:active{background:var(--ink);color:var(--bg)}
+.btn:disabled{border-color:var(--hair);color:var(--muted);cursor:not-allowed;background:var(--bg)}
+
+section{border-top:4px solid var(--ink)}
+.quote{display:grid;grid-template-columns:304px minmax(0,1fr)}
+.job{padding:16px 24px 20px;border-right:4px solid var(--ink)}
+.inside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.group{padding:16px 24px 20px;border:0;margin:0;min-width:0;display:flex;flex-direction:column}
+.group+.group{border-left:2px solid var(--ink)}
+h2{font-size:16px;font-weight:700}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.hd span{font-size:13px;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:0 12px;align-items:center;padding:4px 0;border-bottom:1px solid var(--hair)}
+.f.wide{grid-template-columns:64px minmax(0,1fr)}
+.f label small{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.f label{line-height:1.35}
+.f input,.row input,.memo{width:100%;height:40px;background:var(--field);border:1px solid var(--muted);padding:0 8px;font-size:16px}
+.num{text-align:right;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 128px 40px;gap:0 8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--hair)}
+.row .nm{background:transparent;border-color:transparent;padding:0 4px}
+.row .nm:hover{border-color:var(--muted)}
+.row .del{height:40px;border:0;background:transparent;font-size:13px;color:var(--muted);cursor:pointer;padding:0;white-space:nowrap}
+.row .del:hover{color:var(--ink);text-decoration:underline}
+.row .del:disabled{visibility:hidden}
+input[aria-invalid="true"]{border:2px solid var(--ink)!important}
+.err{grid-column:1/-1;font-size:13px;font-weight:700;padding:2px 0 4px}
+.err:empty{display:none}
+.sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:10px}
+.sum b{font-size:20px;line-height:1.3;white-space:nowrap}
+.peek{display:none}
+
+.curve{display:grid;grid-template-columns:304px minmax(0,1fr)}
+.turn{padding:20px 24px 24px}
+.turn h2{font-size:18px}
+.big{font-weight:800;font-size:92px;line-height:1.05;letter-spacing:-.03em;white-space:nowrap;margin-top:4px}
+.big.k{font-size:74px}.big.m{font-size:58px}.big.s{font-size:40px;letter-spacing:-.01em}
+.bigu{font-size:20px;font-weight:700}
+.say{margin-top:14px;font-size:16px}
+.gap{margin-top:10px;color:var(--muted)}
+.warn{margin-top:14px;padding:8px 0 0;border-top:2px solid var(--ink);font-size:14px}
+.warn b{display:block}
+.plot{padding:16px 16px 16px 0;min-width:0}
+.plot svg{display:block;width:100%;overflow:visible}
+.plot text{font-family:var(--font);font-variant-numeric:tabular-nums}
+.t{font-size:13px;fill:var(--muted)}
+.tb{font-size:14px;font-weight:700;fill:var(--ink)}
+.to{fill:var(--muted)}.ti{fill:var(--accent)}
+.grid{stroke:var(--hair);stroke-width:1}
+.base{stroke:var(--ink);stroke-width:3}
+.lo{stroke:var(--out);stroke-width:4;fill:none}
+.li{stroke:var(--accent);stroke-width:5;fill:none}
+.over{stroke-dasharray:9 6}
+.now{stroke:var(--ink);stroke-width:2}
+.drop{stroke:var(--ink);stroke-width:2;stroke-dasharray:3 4}
+.wi{fill:var(--accent);fill-opacity:.12}
+.wo{fill:var(--out);fill-opacity:.16}
+.none{padding:48px 24px;font-size:16px}
+.slide{display:flex;flex-direction:column}
+.slide label{font-size:14px;color:var(--muted)}
+.slide input{width:100%;height:40px;margin:0;accent-color:var(--ink);cursor:pointer}
+.cap{font-size:13px;color:var(--muted);margin-top:4px}
+
+.zone{padding:16px 24px 20px;border-top:2px solid var(--ink)}
+.scroll{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+caption{text-align:left;padding-bottom:8px;font-size:13px;color:var(--muted)}
+caption b{font-size:16px;color:var(--ink);margin-right:8px}
+th,td{padding:7px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--hair);font-weight:400}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+th:last-child,td:last-child{padding-right:0}
+thead th{font-size:13px;color:var(--muted);border-bottom:2px solid var(--ink)}
+tbody th{font-weight:600}
+.zone table{min-width:680px}
+.zone tr.cur th,.zone tr.cur td{background:var(--field)}
+.zone tr.cur th:first-child{box-shadow:inset 4px 0 0 var(--ink);padding-left:12px}
+.tag{font-size:13px;font-weight:700;margin-left:8px}
+.win{font-weight:700}.win.i{color:var(--accent)}
+.zone .c{font-weight:700}
+
+.judge{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.verdict{padding:20px 24px 24px;border-right:2px solid var(--ink)}
+.verdict .line{font-size:26px;font-weight:700;line-height:1.35;margin:8px 0 14px}
+.flip{margin:16px 0 0;padding:0;list-style:none}
+.flip li{padding:8px 0;border-bottom:1px solid var(--hair)}
+.left{margin-top:14px}
+.risk{padding:20px 24px 24px}
+.risk h3{font-size:14px;font-weight:700;margin-top:14px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:4px 12px;align-items:center;padding:4px 0;border-bottom:1px solid var(--hair)}
+.ck label.c{display:flex;gap:10px;align-items:center;min-height:40px;line-height:1.4;cursor:pointer}
+.ck input[type=checkbox]{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ink)}
+.memo{font-size:14px}
+.memo::placeholder{color:var(--muted);opacity:1}
+footer{border-top:4px solid var(--ink);padding:12px 24px;font-size:13px;color:var(--muted)}
+
+@media (max-width:1080px){
+  .quote,.curve,.judge{grid-template-columns:minmax(0,1fr)}
+  .job{border-right:0;border-bottom:2px solid var(--ink)}
+  .verdict{border-right:0;border-bottom:2px solid var(--ink)}
+  .plot{padding:0 24px 16px}
+}
+@media (max-width:680px){
+  .board{margin:0;border-width:0 0 4px}
+  .vd{margin-left:16px;margin-right:16px}
+  header,.job,.group,.turn,.zone,.verdict,.risk,footer{padding-left:16px;padding-right:16px}
+  .inside{grid-template-columns:minmax(0,1fr)}
+  .group+.group{border-left:0;border-top:2px solid var(--ink)}
+  .plot{padding:0 16px 16px}
+  .turn{padding-bottom:12px}
+  .quote{display:block}
+  .verdict .line{font-size:22px}
+  .ck{grid-template-columns:minmax(0,1fr)}
+  .memo{font-size:16px}
+  .peek{display:flex;justify-content:space-between;gap:12px;position:sticky;bottom:0;padding:10px 16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.vd{padding:6px 12px;border:2px solid var(--ink);color:var(--ink);background:var(--field);font-size:14px;font-weight:700;margin:12px 24px 0}
+</style>
+</head>
+<body>
+<main class="board">
+<p class="vd">가상 데이터 · 처음 보이는 이름과 숫자는 모두 지어낸 값입니다.</p>
+<header>
+  <div>
+    <h1>외주·내재화 의사결정 비용 비교기</h1>
+    <p class="src" id="src"></p>
+  </div>
+  <div class="acts">
+    <button type="button" class="btn" id="copy">요약 복사</button>
+    <button type="button" class="btn" id="reset">샘플로 되돌리기</button>
+    <span class="sr" role="status" id="said"></span>
+  </div>
+</header>
+
+<section class="quote" aria-label="비용 입력">
+  <div class="job">
+    <div class="hd"><h2>물량과 외주 단가</h2><span>부가세 제외</span></div>
+    <div class="f wide"><label for="job">업무명</label><input id="job" type="text" maxlength="24" autocomplete="off"></div>
+    <div class="f"><label for="vol">월 물량<small>건/월</small></label><input id="vol" class="num" inputmode="numeric" autocomplete="off" aria-describedby="e-vol"><div class="err" id="e-vol"></div></div>
+    <div class="f"><label for="price">외주 단가<small>원/건</small></label><input id="price" class="num" inputmode="decimal" autocomplete="off" aria-describedby="e-price"><div class="err" id="e-price"></div></div>
+    <div class="f"><label for="cap">내부 처리 한도<small>건/월, 비워도 됨</small></label><input id="cap" class="num" inputmode="numeric" autocomplete="off" aria-describedby="e-cap"><div class="err" id="e-cap"></div></div>
+  </div>
+  <div class="inside">
+    <div class="group" role="group" aria-labelledby="h-fix">
+      <div class="hd"><h2 id="h-fix">내부 고정비</h2><span>원/월, 물량과 무관</span></div>
+      <div id="fix"></div>
+      <p class="hint">인건비에는 회사가 내는 보험료와 퇴직급여를, 장비비에는 임차료나 월 상각비를 넣습니다.</p>
+      <div class="sum"><button type="button" class="btn" id="add-fix">고정비 추가</button><b id="s-fix"></b></div>
+    </div>
+    <div class="group" role="group" aria-labelledby="h-var">
+      <div class="hd"><h2 id="h-var">내부 변동비</h2><span>원/건, 물량에 비례</span></div>
+      <div id="var"></div>
+      <p class="hint">한 건을 더 처리할 때 늘어나는 돈만 적습니다.</p>
+      <div class="sum"><button type="button" class="btn" id="add-var">변동비 추가</button><b id="s-var"></b></div>
+    </div>
+  </div>
+  <div class="peek" id="peek" aria-hidden="true"><span id="pk1"></span><span id="pk2"></span></div>
+</section>
+
+<section aria-label="비용 곡선">
+  <div class="curve">
+    <div class="turn">
+      <h2>전환점</h2>
+      <div class="big" id="be"></div>
+      <div class="bigu" id="beu">건/월</div>
+      <p class="say" id="say"></p>
+      <p class="gap" id="gap"></p>
+      <p class="warn" id="warn" hidden></p>
+    </div>
+    <div class="plot">
+      <div id="chart"></div>
+      <div class="slide" id="slide"><label for="rng">현재 물량 옮기기</label><input type="range" id="rng" min="0" max="100" value="0"></div>
+      <p class="cap" id="cap-note"></p>
+    </div>
+  </div>
+  <div class="zone" id="zone">
+    <div class="scroll" tabindex="0" role="region" aria-label="물량 구간별 총비용 표">
+      <table>
+        <caption><b>물량 구간별 총비용</b>단위 원/월</caption>
+        <thead><tr><th scope="col">월 물량</th><th scope="col">외주</th><th scope="col">내부 고정비</th><th scope="col">내부 변동비</th><th scope="col">내부 합계</th><th scope="col">싼 쪽과 차액</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="judge" aria-label="판단 요약">
+  <div class="verdict">
+    <h2>판단 요약</h2>
+    <p class="line" id="line" aria-live="polite"></p>
+    <div id="cmp" class="scroll" tabindex="0" role="region" aria-label="현재 물량의 비용 비교 표">
+      <table>
+        <caption>현재 물량 기준, 단위 원. 건당은 반올림한 값입니다.</caption>
+        <thead><tr><th scope="col">방식</th><th scope="col">월 합계</th><th scope="col">건당</th><th scope="col">12개월</th></tr></thead>
+        <tbody id="cmpb"></tbody>
+      </table>
+    </div>
+    <ul class="flip" id="flip"></ul>
+    <p class="left" id="left"></p>
+  </div>
+  <div class="risk">
+    <h2>품질·리스크 확인</h2>
+    <p class="hint">비용에 안 잡히는 항목입니다. 확인이 끝나면 체크하고 근거를 메모합니다.</p>
+    <h3>외주로 맡길 때</h3><div id="ck-o"></div>
+    <h3>내부에서 처리할 때</h3><div id="ck-i"></div>
+  </div>
+</section>
+<footer>고정비는 처리 한도 안에서 일정하고 단가는 물량이 늘어도 같다고 보고 계산합니다. 물량 할인, 초기 투자비, 전환 기간의 이중 비용은 들어 있지 않습니다. 입력값은 이 브라우저에만 저장됩니다.</footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+var KEY='make-or-buy-breakeven-v1', NS='http://www.w3.org/2000/svg', LIM=6;
+var RISK=[
+ ['o','검수 기준과 불량 판정표를 계약서에 붙였다'],
+ ['o','납기 지연과 오류에 대한 배상 조건을 정했다'],
+ ['o','개인정보가 든 자료의 위탁 처리 계약을 확인했다'],
+ ['i','담당자가 쉬거나 퇴사할 때 대신할 사람이 있다'],
+ ['i','성수기 물량을 받을 장비와 작업 시간이 있다'],
+ ['i','작업 절차를 문서로 남겼다']
+];
+function sample(){return {job:'반품 상품 검수',vol:'2,400',price:'4,800',cap:'3,500',
+ fix:[['전담 인건비','4,900,000'],['장비비','1,200,000'],['공간·관리비','700,000']],
+ var:[['작업 인건비','1,100'],['소모품비','350'],['재작업비','250']],
+ ck:[[true,'판정표 초안 있음'],[false,''],[false,''],[true,'교대 인원 1명'],[false,''],[false,'']]}}
+var $=function(i){return document.getElementById(i)};
+var S=load()||sample(), scaleX=0, last=null;
+
+function load(){
+  try{var o=JSON.parse(localStorage.getItem(KEY));
+    var str=function(x){return typeof x==='string'&&x.length<60};
+    var list=function(a){return Array.isArray(a)&&a.length>0&&a.length<=LIM&&a.every(function(r){return Array.isArray(r)&&str(r[0])&&str(r[1])})};
+    if(o&&str(o.job)&&str(o.vol)&&str(o.price)&&str(o.cap)&&list(o.fix)&&list(o.var)&&Array.isArray(o.ck)&&o.ck.length===RISK.length&&o.ck.every(function(c){return Array.isArray(c)&&typeof c[0]==='boolean'&&typeof c[1]==='string'}))return o;
+  }catch(e){}
+  return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* 금액은 0.01원 단위 정수로 바꿔 계산한다. 소수 오차로 전환점이 한 건 밀리지 않게 하기 위함 */
+function parse(raw,o){
+  var s=String(raw).trim().replace(/,/g,'').replace(/\s*(원|건)$/,'');
+  if(s==='')return o.opt?{v:null}:{e:o.blank||'비어 있습니다. 없으면 0을 적으세요.',k:'blank'};
+  if(/^[-−]/.test(s))return {e:'음수는 넣을 수 없습니다.'};
+  if(!/^\d+(\.\d+)?$/.test(s))return {e:'숫자만 적으세요.'};
+  var d=(s.split('.')[1]||'').replace(/0+$/,'');
+  if(d.length>o.dec)return {e:o.dec?'소수는 둘째 자리까지 적으세요.':'정수로 적으세요.'};
+  if(Number(s)>o.max)return {e:o.max.toLocaleString('ko-KR')+' 이하로 적으세요.'};
+  return {v:o.dec===2||o.money?Math.round(Number(s)*100):Number(s)}}
+var R={vol:{dec:0,max:1000000,blank:'물량을 적으세요.'},price:{dec:2,max:10000000,blank:'단가를 적으세요.'},cap:{dec:0,max:1000000,opt:true},fix:{dec:0,max:10000000000,money:true},var:{dec:2,max:10000000}};
+function N(x,d){return (x||0).toLocaleString('ko-KR',{maximumFractionDigits:d===undefined?2:d})}
+function W(c){return N(c/100)}
+function h(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nb(s){return '<span class="n">'+s+'</span>'}
+
+/* ---- 입력 행 ---- */
+var uid=0;
+function addRow(g,rec){
+  var id=g+'-'+(++uid),el=document.createElement('div');el.className='row';
+  el.innerHTML='<input class="nm" type="text" maxlength="14" autocomplete="off" aria-label="항목 이름"><input class="num amt" id="'+id+'" autocomplete="off" aria-describedby="e-'+id+'"><button type="button" class="del">삭제</button><div class="err" id="e-'+id+'"></div>';
+  var nm=el.querySelector('.nm'),am=el.querySelector('.amt'),dl=el.querySelector('.del');
+  am.setAttribute('inputmode',g==='fix'?'numeric':'decimal');
+  nm.value=rec[0];am.value=rec[1];el._rec=rec;
+  function lab(){var t=rec[0].trim()||'이름 없는 항목';am.setAttribute('aria-label',t+(g==='fix'?' 원/월':' 원/건'));dl.setAttribute('aria-label',t+' 삭제')}
+  lab();
+  nm.addEventListener('input',function(){rec[0]=nm.value;lab();run()});
+  am.addEventListener('input',function(){rec[1]=am.value;run()});
+  am.addEventListener('blur',function(){tidy(am,R[g],function(v){rec[1]=v})});
+  dl.addEventListener('click',function(){S[g].splice(S[g].indexOf(rec),1);el.remove();run();$('add-'+g).focus()});
+  $(g).appendChild(el);return nm}
+function tidy(inp,o,put){var r=parse(inp.value,o);if(r.e||r.v===null)return;var t=N(o.dec===2||o.money?r.v/100:r.v);if(t!==inp.value){inp.value=t;put(t);save()}}
+['vol','price','cap'].forEach(function(k){
+  $(k).addEventListener('input',function(){S[k]=$(k).value;run()});
+  $(k).addEventListener('blur',function(){tidy($(k),R[k],function(v){S[k]=v})})});
+$('job').addEventListener('input',function(){S.job=$('job').value;run()});
+['fix','var'].forEach(function(g){$('add-'+g).addEventListener('click',function(){if(S[g].length>=LIM)return;var r=['',''];S[g].push(r);var nm=addRow(g,r);run();nm.focus()})});
+$('rng').addEventListener('input',function(){S.vol=N(Number($('rng').value));$('vol').value=S.vol;run(true)});
+
+RISK.forEach(function(r,i){
+  var el=document.createElement('div');el.className='ck';
+  el.innerHTML='<label class="c" for="ck'+i+'"><input type="checkbox" id="ck'+i+'"><span>'+h(r[1])+'</span></label><label class="sr" for="mm'+i+'">메모: '+h(r[1])+'</label><input class="memo" id="mm'+i+'" type="text" maxlength="60" placeholder="메모" autocomplete="off">';
+  $('ck-'+r[0]).appendChild(el);
+  $('ck'+i).addEventListener('change',function(){S.ck[i][0]=$('ck'+i).checked;run(true)});
+  $('mm'+i).addEventListener('input',function(){S.ck[i][1]=$('mm'+i).value;save();origin()})});
+
+function fill(){
+  ['job','vol','price','cap'].forEach(function(k){$(k).value=S[k]});
+  ['fix','var'].forEach(function(g){$(g).textContent='';S[g].forEach(function(r){addRow(g,r)})});
+  RISK.forEach(function(r,i){$('ck'+i).checked=S.ck[i][0];$('mm'+i).value=S.ck[i][1]})}
+function origin(){$('src').textContent=JSON.stringify(S)===JSON.stringify(sample())?'가상 샘플입니다. 실제 계약 정보가 아닙니다.':'직접 고친 값으로 계산 중입니다.'}
+
+/* ---- 계산 ---- */
+function readAll(){
+  var bad=[],o={fix:0,var:0};
+  function put(inp,r,name){var x=$('e-'+inp.id);x.textContent=r.e||'';if(r.e){inp.setAttribute('aria-invalid','true');bad.push(name)}else inp.removeAttribute('aria-invalid')}
+  [['vol','월 물량'],['price','외주 단가'],['cap','내부 처리 한도']].forEach(function(k){var r=parse(S[k[0]],R[k[0]]);put($(k[0]),r,k[1]);o[k[0]]=r.v});
+  ['fix','var'].forEach(function(g){
+    var ok=true,els=$(g).children;
+    for(var i=0;i<els.length;i++){var rec=els[i]._rec,r=parse(rec[1],R[g]);put(els[i].querySelector('.amt'),r,rec[0].trim()||'이름 없는 항목');if(r.e)ok=false;else o[g]+=r.v;els[i].querySelector('.del').disabled=els.length<2}
+    $('s-'+g).textContent=ok?'합계 '+W(o[g])+(g==='fix'?'원/월':'원/건'):'합계 보류';
+    $('add-'+g).disabled=els.length>=LIM});
+  o.bad=bad;return o}
+function solve(o){
+  var d=o.price-o.var;
+  if(d>0&&o.fix>0){var q=Math.floor(o.fix/d),r=o.fix%d;return {k:'cross',x:o.fix/d,n:r?q+1:q,same:r===0}}
+  if(d>0)return {k:'in'};
+  if(d===0&&o.fix===0)return {k:'eq'};
+  return {k:'out',d:d}}
+function at(o,n){var a=o.price*n,v=o.var*n;return {n:n,out:a,fix:o.fix,vr:v,inn:o.fix+v,w:a===o.fix+v?'=':a<o.fix+v?'o':'i',gap:Math.abs(a-o.fix-v)}}
+function step(t,min){var p=Math.pow(10,Math.floor(Math.log10(t))),c=[1,2,2.5,5,10];for(var i=0;i<5;i++){var s=c[i]*p;if(s>=t*(1-1e-9)&&s>=min&&(c[i]!==2.5||p>=10*min))return Math.round(s)}return min}
+
+function run(keep){
+  save();origin();
+  var o=readAll(),ok=!o.bad.length;
+  ['zone','slide','cmp','flip','left'].forEach(function(i){$(i).hidden=!ok});
+  $('copy').disabled=!ok;
+  if(!ok){
+    last=null;scaleX=0;
+    var b=o.bad.map(h).join(', ');
+    $('be').textContent='보류';$('be').className='big m';$('beu').hidden=true;$('warn').hidden=true;$('gap').textContent='';$('cap-note').textContent='';
+    $('say').textContent='빈칸이나 잘못된 값이 있어 계산을 멈췄습니다.';
+    $('chart').innerHTML='<p class="none">비용 곡선은 입력이 다 채워지면 그립니다.</p>';
+    $('line').innerHTML='확인할 입력 '+nb(o.bad.length+'개')+': '+b;
+    $('pk1').textContent='전환점 보류';$('pk2').textContent='확인할 입력 '+o.bad.length+'개';return}
+  var s=solve(o),c=at(o,o.vol);
+  if(!keep||!scaleX){
+    var t=o.vol*1.5;if(s.k==='cross'&&(o.vol===0||s.x<=o.vol*8))t=Math.max(t,s.x*1.5);if(t<5)t=o.vol||s.k==='cross'?5:100;
+    var st=step(t/5,1);scaleX={st:st,max:Math.ceil(t/st-1e-9)*st}}
+  last={o:o,s:s,c:c};
+  turn(o,s,c);draw();zone(o,s,c);judge(o,s,c)}
+
+function turn(o,s,c){
+  var be=$('be'),say='',gap='',big;
+  if(s.k==='cross'){
+    big=s.n>99999999?'1억 초과':N(s.n);
+    say=s.same?nb(N(s.n)+'건')+'에서 두 비용이 같고, 그보다 많으면 내부가 쌉니다.':s.n===1?nb('1건')+'부터 내부가 쌉니다.':nb(N(s.n-1)+'건')+'까지는 외주, '+nb(N(s.n)+'건')+'부터 내부가 쌉니다.';
+    var df=o.vol-s.n;gap=df===0?'현재 물량이 전환점에 있습니다.':'현재 물량은 전환점보다 '+nb(N(Math.abs(df))+'건')+(df>0?' 많습니다.':' 적습니다.');
+  }else{
+    big='없음';
+    if(s.k==='in')say='고정비가 '+nb('0원')+'이고 건당 비용도 내부가 낮아 '+nb('1건')+'부터 내부가 쌉니다.';
+    else if(s.k==='eq')say='고정비가 '+nb('0원')+'이고 건당 비용이 같아 물량과 관계없이 두 비용이 같습니다.';
+    else if(s.d===0)say='건당 비용이 '+nb(W(o.price)+'원')+'으로 같아 물량을 늘려도 고정비 '+nb(W(o.fix)+'원')+'만큼 외주가 계속 쌉니다.';
+    else say='내부 변동비 '+nb(W(o.var)+'원')+'이 외주 단가 '+nb(W(o.price)+'원')+'보다 비쌉니다. 한 건 늘 때마다 외주가 '+nb(W(-s.d)+'원')+'씩 더 유리해집니다.';
+  }
+  be.textContent=big;be.className='big'+(s.k!=='cross'?' m':big.length>8||/억/.test(big)?' s':big.length>6?' m':big.length>5?' k':'');
+  $('beu').hidden=s.k!=='cross';$('say').innerHTML=say;$('gap').innerHTML=gap;
+  var w='';
+  if(o.cap!==null){
+    if(o.vol>o.cap)w='<b>처리 한도 초과</b>현재 물량이 한도보다 '+nb(N(o.vol-o.cap)+'건')+' 많습니다. 늘릴 인력과 장비를 고정비에 더한 뒤 비교해야 합니다.';
+    else if(s.k==='cross'&&s.n>o.cap)w='<b>한도 안에서는 외주</b>전환점이 처리 한도 '+nb(N(o.cap)+'건')+'보다 높아, 지금 인력과 장비로는 내부가 싸지는 물량까지 가지 못합니다.'}
+  $('warn').hidden=!w;$('warn').innerHTML=w;
+  $('pk1').textContent='전환점 '+big+(s.k==='cross'?'건':'');
+  $('pk2').textContent=c.w==='='?'현재 비용 같음':'현재 '+(c.w==='i'?'내부가':'외주가')+' 쌈'+(o.cap!==null&&o.vol>o.cap?' (한도 초과)':'')}
+
+/* ---- 차트 ---- */
+function unit(m){return m>=1e14?[1e14,'조원']:m>=1e10?[1e10,'억원']:m>=1e7?[1e6,'만원']:[100,'원']}
+function draw(){
+  if(!last)return;
+  var o=last.o,s=last.s,box=$('chart'),w=Math.max(280,box.clientWidth||900),nar=w<560,H=nar?348:432;
+  var L=nar?46:72,Rr=nar?78:96,T=32,B=62,pw=w-L-Rr,ph=H-T-B,X=scaleX.max;
+  var e=at(o,X),m=Math.max(e.out,e.inn,100),u=unit(m),ys=step(m/5,100),Y=Math.ceil(m/ys-1e-9)*ys;
+  u=unit(Y);
+  var x=function(v){return Math.round((L+pw*v/X)*10)/10},y=function(v){return Math.round((T+ph*(1-v/Y))*10)/10};
+  var g='',i,v;
+  for(v=0;v<=Y+1;v+=ys){g+='<line class="'+(v?'grid':'base')+'" x1="'+L+'" x2="'+(L+pw)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text class="t" x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+N(v/u[0])+'</text>'}
+  var cnt=Math.round(X/scaleX.st),every=N(X).length*7.4+8>pw/cnt?2:1;
+  for(v=0,i=0;v<=X;v+=scaleX.st,i++)if((cnt-i)%every===0)g+='<text class="t" x="'+x(v)+'" y="'+(T+ph+20)+'" text-anchor="middle">'+N(v)+'</text>';
+  g+='<text class="t" x="0" y="13">'+u[1]+'</text><text class="t" x="'+(L+pw+Rr)+'" y="'+(T+ph+20)+'" text-anchor="end">'+(nar?'건':'건/월')+'</text>';
+  var P=function(a){return a.map(function(q){return x(q[0])+','+y(q[1])}).join(' ')};
+  var inX=s.k==='cross'&&s.x<X,cy=inX?s.x*o.price:0;
+  if(inX){g+='<polygon class="wo" points="'+P([[0,0],[s.x,cy],[0,o.fix]])+'"/><polygon class="wi" points="'+P([[s.x,cy],[X,e.out],[X,e.inn]])+'"/>'}
+  else g+='<polygon class="'+(s.k==='in'?'wi':'wo')+'" points="'+P([[0,0],[X,e.out],[X,e.inn],[0,o.fix]])+'"/>';
+  g+='<polyline class="lo" points="'+P([[0,0],[X,e.out]])+'"/>';
+  var cp=o.cap!==null&&o.cap<X?o.cap:X;
+  if(cp>0)g+='<polyline class="li" points="'+P([[0,o.fix],[cp,o.fix+o.var*cp]])+'"/>';
+  if(cp<X)g+='<polyline class="li over" points="'+P([[cp,o.fix+o.var*cp],[X,e.inn]])+'"/>';
+  if(inX){
+    var cx=x(s.x),ct='전환점 '+N(s.n)+'건',hw=ct.length*5.2,tx=Math.min(Math.max(cx,hw),w-hw);
+    g+='<line class="drop" x1="'+cx+'" x2="'+cx+'" y1="'+y(cy)+'" y2="'+(T+ph+7)+'"/>'
+      +'<text class="tb" id="c-be" x="'+tx+'" y="'+(T+ph+48)+'" text-anchor="middle">'+ct+'</text>'}
+  if(o.vol<=X){
+    var nx=x(o.vol),nt='현재 '+N(o.vol)+'건',nw=nt.length*5.2,lx=Math.min(Math.max(nx,46+nw),w-nw);
+    g+='<line class="now" x1="'+nx+'" x2="'+nx+'" y1="'+(T-8)+'" y2="'+(T+ph)+'"/><text class="tb" id="c-now" x="'+lx+'" y="'+(T-14)+'" text-anchor="middle">'+nt+'</text>'}
+  /* 끝값 라벨: 두 줄짜리라 38px 이상 벌린다 */
+  var a=y(e.out),b=y(e.inn),up=a<=b,hi=Math.min(a,b),lo=Math.max(a,b);
+  if(lo-hi<38){var mid=(hi+lo)/2;hi=mid-19;lo=mid+19}
+  if(hi<T+4){hi=T+4;lo=Math.max(lo,hi+38)}
+  if(lo>T+ph-20){lo=T+ph-20;hi=Math.min(hi,lo-38)}
+  var dg=u[0]===1e6?(Y<1e8?1:0):u[0]===100?0:u[0]===1e10?(Y>=1e13?0:Y>=1e12?1:2):2,q=function(id,c,t,yy,val){return '<text class="tb '+c+'" x="'+(L+pw+8)+'" y="'+yy+'">'+t+'</text><text class="tb '+c+'" id="'+id+'" x="'+(L+pw+8)+'" y="'+(yy+17)+'">'+N(val/u[0],dg)+u[1]+'</text>'};
+  g+=q('c-out','to','외주',up?hi:lo,e.out)+q('c-in','ti','내부',up?lo:hi,e.inn);
+  var desc='월 물량 0건부터 '+N(X)+'건까지의 총비용 곡선. '+(inX?'두 선은 '+N(s.n)+'건 부근에서 만납니다.':'이 범위에서 두 선은 만나지 않습니다.');
+  box.innerHTML='<svg viewBox="0 0 '+w+' '+H+'" height="'+H+'" role="img" aria-label="'+desc+'">'+g+'</svg>';
+  var r=$('rng');r.max=X;r.step=scaleX.st>=50?scaleX.st/50:1;r.value=Math.min(o.vol,X);r.setAttribute('aria-valuetext',N(o.vol)+'건');
+  $('slide').style.marginLeft=L+'px';$('slide').style.marginRight=Rr+'px';
+  var nn=[];
+  if(s.k==='cross'&&s.x>=X)nn.push('전환점이 멀어 이 차트 범위에는 없습니다.');
+  if(cp<X)nn.push('내부선의 점선은 처리 한도 '+nb(N(o.cap)+'건')+'을 넘는 구간입니다.');
+  if(s.k!=='eq')nn.push(inX?'옅게 칠한 부분은 두 비용의 차액이고, 주황은 내부가 싼 구간입니다.':'옅게 칠한 부분은 두 비용의 차액입니다.');
+  $('cap-note').innerHTML=nn.join(' ')}
+
+function zone(o,s,c){
+  var m={},v;for(v=scaleX.st;v<=scaleX.max;v+=scaleX.st)m[v]=[];
+  (m[o.vol]=m[o.vol]||[]).push('현재');
+  if(s.k==='cross'&&s.n<=scaleX.max)(m[s.n]=m[s.n]||[]).push('전환점');
+  $('rows').innerHTML=Object.keys(m).map(Number).sort(function(a,b){return a-b}).map(function(n){
+    var a=at(o,n),t=m[n].slice();if(o.cap!==null&&n>o.cap)t.push('한도 초과');
+    return '<tr'+(n===o.vol?' class="cur"':'')+'><th scope="row">'+N(n)+'건'+(t.length?'<span class="tag">'+t.join(', ')+'</span>':'')+'</th><td>'+W(a.out)+'</td><td>'+W(a.fix)+'</td><td>'+W(a.vr)+'</td><td class="c">'+W(a.inn)+'</td><td><span class="win '+a.w.replace('=','')+'">'+(a.w==='='?'같음':(a.w==='i'?'내부 ':'외주 ')+W(a.gap))+'</span></td></tr>'}).join('')}
+
+function judge(o,s,c){
+  var job=S.job.trim(),j=job?h(job)+', ':'';
+  $('line').innerHTML=j+nb('월 '+N(o.vol)+'건')+(c.w==='='?'이면 외주와 내부 비용이 같습니다':'이면 '+(c.w==='i'?'내부 처리가 ':'외주가 ')+nb(W(c.gap)+'원')+' 쌉니다')+(o.cap!==null&&o.vol>o.cap?'. 다만 내부 처리 한도 '+nb(N(o.cap)+'건')+'을 넘어, 늘릴 인력·장비 비용을 넣기 전에는 이 비교를 쓸 수 없습니다':'');
+  $('cmpb').innerHTML=[['외주',c.out,'o'],['내부',c.inn,'i']].map(function(r){return '<tr><th scope="row"'+(c.w===r[2]?' class="win '+r[2]+'"':'')+'>'+r[0]+'</th><td>'+W(r[1])+'</td><td>'+(o.vol?N(r[1]/100/o.vol,0):'해당 없음')+'</td><td>'+W(r[1]*12)+'</td></tr>'}).join('');
+  var f=[];
+  if(o.vol>0&&c.w!=='='){
+    /* 결론이 뒤집히는 외주 단가(1원 단위) */
+    var den=o.vol*100,q=Math.floor(c.inn/den),r=c.inn%den;
+    if(c.w==='i'){var p=r?q:q-1;if(p>0)f.push('외주 단가를 '+nb(N(p)+'원')+' 이하로 낮추면 외주가 싸집니다.');
+      f.push('내부 고정비가 '+nb(W((o.price-o.var)*o.vol)+'원')+'을 넘으면 외주가 싸집니다.')}
+    else{f.push('외주 단가가 '+nb(N(q+1)+'원')+' 이상이면 내부가 싸집니다.');
+      var room=(o.price-o.var)*o.vol;
+      f.push(room>0?'내부 고정비를 '+nb(W(room)+'원')+' 아래로 줄이면 내부가 싸집니다.':'고정비를 '+nb('0원')+'으로 줄여도 내부가 싸지지 않습니다.')}}
+  $('flip').innerHTML=f.map(function(t){return '<li>'+t+'</li>'}).join('');$('flip').hidden=!f.length;
+  var side=c.w,all=RISK.map(function(r,i){return {s:r[0],d:S.ck[i][0]}}).filter(function(r){return side==='='||r.s===side}),n=all.filter(function(r){return !r.d}).length;
+  var nm=side==='='?'외주와 내부의':side==='i'?'내부 처리':'외주';
+  $('left').innerHTML=n?nm+' 확인 항목 '+nb(all.length+'개')+' 중 '+nb(n+'개')+'가 남았습니다.':nm+' 확인 항목 '+nb(all.length+'개')+'를 모두 마쳤습니다.'}
+
+/* ---- 복사·초기화 ---- */
+function summary(){
+  var o=last.o,s=last.s,c=last.c,t=function(i){return $(i).textContent};
+  var a=['[외주·내재화 비교] '+t('line'),
+   '전환점: '+t('be')+(s.k==='cross'?'건/월':'')+'. '+t('say'),
+   '외주 '+W(c.out)+'원/월 (단가 '+W(o.price)+'원)',
+   '내부 '+W(c.inn)+'원/월 (고정비 '+W(c.fix)+'원, 변동비 '+W(c.vr)+'원)'];
+  if(!$('warn').hidden)a.push('주의: '+$('warn').querySelector('b').textContent);
+  a.push('확인 항목');
+  RISK.forEach(function(r,i){a.push((S.ck[i][0]?'[완료] ':'[남음] ')+(r[0]==='o'?'외주: ':'내부: ')+r[1]+(S.ck[i][1].trim()?' ('+S.ck[i][1].trim()+')':''))});
+  a.push(t('src'));return a.join('\n')}
+function told(m){$('said').textContent=m;$('copy').textContent=m;setTimeout(function(){$('copy').textContent='요약 복사'},1800)}
+$('copy').addEventListener('click',function(){
+  if(!last)return;var t=summary();
+  function old(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();$('copy').focus();told(ok?'복사됨':'복사 실패')}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){told('복사됨')},old);else old()});
+$('reset').addEventListener('click',function(){
+  if(JSON.stringify(S)!==JSON.stringify(sample())&&!confirm('고친 값과 메모를 지우고 샘플로 되돌릴까요?'))return;
+  S=sample();fill();run()});
+var rw=0,tm;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){var w=$('chart').clientWidth;if(w!==rw){rw=w;draw()}},100)});
+fill();run();
+})();
+</script>
+</body>
+</html>

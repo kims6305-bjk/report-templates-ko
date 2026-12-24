@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주요사항보고서 제출 사유 1차 점검</title>
+<style>
+:root{--paper:#fff;--ink:#161514;--sub:#565350;--line:#d6d2cd;--edge:#7d7873;--soft:#f5f3f1;--brick:#8a3b1e;
+--sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+.vdata{display:inline-block;background:var(--brick);color:#fff!important;font-size:13px;font-weight:700;padding:1px 8px;margin-bottom:6px}
+.limit{margin-top:16px;padding:8px 12px;border-left:4px solid var(--brick);background:var(--soft);font-size:14px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.65 var(--sans);word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+h1,h2,p,ol,ul,dl,dd,fieldset{margin:0;padding:0}
+.page{max-width:1160px;margin:0 auto;padding:0 32px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 16px;border-bottom:2px solid var(--ink)}
+h1{font-size:18px;line-height:1.4;font-weight:700}
+header p{font-size:13px;color:var(--sub)}
+.main{display:grid;grid-template-columns:288px minmax(0,1fr)}
+.main>*{min-width:0}
+.in{padding:24px 28px 0 0;border-right:1px solid var(--line)}
+.out{padding:24px 0 0 40px}
+label,.lab{display:block;font-size:13px;line-height:1.5;color:var(--sub);margin-bottom:4px}
+.hint{font-size:12px;color:var(--sub)}
+.f{margin-bottom:16px}
+fieldset{border:0;border-top:1px solid var(--line);padding-top:16px;min-width:0}
+legend{float:left;width:100%;font-size:14px;font-weight:700;margin-bottom:12px;padding:0}
+legend+*{clear:both}
+input,select,textarea,button{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+input[type=text],input[type=date],select,textarea{width:100%;min-height:40px;padding:8px;border:1px solid var(--edge);border-radius:0;background:var(--paper)}
+input.num{text-align:right}
+textarea{min-height:168px;font-size:14px;line-height:1.6;resize:vertical}
+[aria-invalid=true]{border:2px solid var(--brick)!important}
+.err{font-size:13px;color:var(--brick)}
+.err:empty{display:none}
+.ck{display:flex;gap:8px;align-items:flex-start;min-height:40px;padding:8px 0;margin:0;font-size:14px;color:var(--ink);cursor:pointer}
+input[type=checkbox]{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--ink)}
+button{min-height:40px;padding:8px 16px;border:1px solid var(--ink);background:var(--paper);border-radius:0;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--soft)}
+.act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+summary{min-height:40px;padding:8px 0;font-size:14px;font-weight:700;cursor:pointer}
+details{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:end}
+.art{font-size:14px;color:var(--sub)}
+.big{display:block;margin:8px 0 0 -4px;font-size:clamp(56px,10vw,112px);line-height:1.05;font-weight:700;letter-spacing:-.04em;white-space:nowrap}
+.big.long{font-size:clamp(40px,6.4vw,72px)}
+.on .big,.on .say em{color:var(--brick)}
+.cap{font-size:14px;color:var(--sub);margin-top:4px}
+.say{font-size:clamp(22px,2.7vw,30px);line-height:1.45;font-weight:700;letter-spacing:-.02em;margin-top:20px;text-wrap:balance}
+.say em{font-style:normal}
+.why{margin-top:8px;max-width:44em}
+.rule{position:relative;height:40px;margin-top:16px;border-top:1px solid var(--edge)}
+.rule i{position:absolute;left:0;top:-3px;height:5px;background:var(--ink)}
+.on .rule i{background:var(--brick)}
+.rule b{position:absolute;top:-10px;height:20px;border-left:2px solid var(--ink)}
+.rule span{position:absolute;top:12px;font-size:12px;transform:translateX(-50%);white-space:nowrap;color:var(--sub)}
+section{margin-top:32px;padding-top:12px;border-top:1px solid var(--ink)}
+h2{font-size:15px;line-height:1.5;font-weight:700}
+.due{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:8px 0}
+.due strong{font-size:26px;line-height:1.35;letter-spacing:-.02em;white-space:nowrap}
+.memo{list-style:none;font-size:14px}
+.memo li{padding:4px 0}
+.n{white-space:nowrap}
+.tw{position:relative;overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 12px 8px 0;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th{font-size:13px;font-weight:400;color:var(--sub)}
+td.r,th.r{text-align:right}
+th:last-child,td:last-child{padding-right:0;text-align:right}
+tr.hit td{font-weight:700}
+.basis{list-style:none;counter-reset:b}
+.basis li{counter-increment:b;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:0 8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.basis li:before{content:counter(b) "."}
+.basis small{display:block;font-size:13px;color:var(--sub)}
+.st{font-weight:700;white-space:nowrap}
+.chk{font-size:12px;font-weight:400;border:1px solid var(--edge);padding:0 4px;white-space:nowrap;color:var(--ink)}
+.att{list-style:none}
+.src{margin-top:32px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+.src a{color:var(--ink);display:inline-block;padding:10px 0;white-space:nowrap}
+.mini{display:none}
+[hidden]{display:none!important}
+@media(max-width:820px){
+.page{padding:0 16px 48px}
+.main{grid-template-columns:minmax(0,1fr)}
+.in{padding:16px 0 24px;border-right:0}
+.out{padding:24px 0 0;border-top:2px solid var(--ink)}
+.mini{display:flex;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--ink);padding:8px 0;font-size:14px;font-weight:700;white-space:nowrap}
+.mini span+span{font-weight:400}
+input,select,textarea{font-size:16px!important}
+input[type=text],input[type=date],select,button,.ck,summary{min-height:44px}
+header{flex-wrap:wrap}
+}
+@media print{.in,.act,.mini,#reset{display:none!important}.main{display:block}.out{padding:0}}
+</style>
+</head>
+<body>
+<div class="page">
+<header><div><p class="vdata">가상 데이터</p><h1>주요사항보고서 제출 사유 1차 점검</h1><p>금액 단위 백만원 · 소수 여섯째 자리가 1원</p></div><button type="button" id="reset">처음 데이터로</button></header>
+<div class="mini" id="mini" aria-hidden="true"></div>
+<div class="main">
+<form class="in" id="form" autocomplete="off" aria-label="사건 입력">
+<div class="f"><label for="ev">사건 유형</label><select id="ev"></select></div>
+<div class="f"><label for="date" id="dateL">사유 발생일</label><input type="date" id="date" aria-describedby="dateE"><p class="err" id="dateE"></p></div>
+<div class="f" id="payF"><label for="pay">납입기일</label><input type="date" id="pay" aria-describedby="payE"><p class="err" id="payE"></p></div>
+<div class="f" id="stopF"><label for="stop">정지 범위</label><select id="stop"><option value="all">영업 전부</option><option value="part">영업 일부</option></select></div>
+<fieldset id="amt"><legend>거래 금액</legend><div id="numA"></div></fieldset>
+<fieldset id="base"><legend>최근 사업연도말 재무</legend>
+<div class="f"><label for="fs">재무제표</label><select id="fs"><option value="연결">연결 (K-IFRS 연결 작성대상)</option><option value="개별·별도">개별·별도 (그 밖의 법인)</option></select><p class="hint">연결 총액은 한국채택국제회계기준을 적용하는 연결재무제표 작성대상법인만 씁니다. 일반기업회계기준으로 연결을 만드는 법인은 개별·별도를 고르십시오(조문 문언에 따른 해석).</p></div>
+<div id="numB"></div></fieldset>
+<fieldset><legend>적용 범위</legend><div>
+<label class="ck"><input type="checkbox" id="scope"><span>사업보고서 제출대상법인</span></label>
+<div id="gates"></div></div></fieldset>
+<details id="set"><summary>기준값·휴일 고치기</summary>
+<div class="two">
+<div class="f"><label for="th">기준 비율 (%)</label><input class="num" type="text" inputmode="decimal" id="th" aria-describedby="setE"></div>
+<div class="f"><label for="d1">일반 기한 (일)</label><input class="num" type="text" inputmode="numeric" id="d1" aria-describedby="setE"></div>
+<div class="f"><label for="d3">제6호 기한 (일)</label><input class="num" type="text" inputmode="numeric" id="d3" aria-describedby="setE"></div>
+<div class="f"><label for="d7">납입 전 (일)</label><input class="num" type="text" inputmode="numeric" id="d7" aria-describedby="setE"></div>
+</div><p class="err" id="setE"></p>
+<label class="ck"><input type="checkbox" id="roll"><span>말일이 토·일·공휴일이면 다음 영업일로. 납입 1주 전 날짜는 반대로 직전 영업일로 앞당김(늦지 않게 잡은 가정)</span></label>
+<div class="f"><label for="hol">평일 공휴일 (한 줄에 날짜와 이름)</label><textarea id="hol" spellcheck="false" aria-describedby="holE"></textarea><p class="err" id="holE"></p></div>
+</details>
+</form>
+<div class="out" id="out">
+<div id="verdict"></div>
+<p class="limit">넣은 값과 표시만으로 가린 1차 점검입니다. <b>놓칠 수 있으니 사람이 조문으로 확인하십시오.</b> 목록에 없는 사유와 거래소 공시 의무는 보지 않습니다.</p>
+<section id="calc"><h2>비율 계산</h2><div class="tw" tabindex="0" role="region" aria-label="비율 계산표"><table><thead><tr><th scope="col">요건</th><th scope="col" class="r">대상 금액</th><th scope="col" class="r">재무 금액</th><th scope="col" class="r">해당 시작 금액</th><th scope="col" class="r">비율</th><th scope="col">결과</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2>제출 기한</h2><div id="due"></div></section>
+<section><h2>판정 근거</h2><ol class="basis" id="basis"></ol></section>
+<section><h2>첨부 서류</h2><div class="att" id="att"></div></section>
+<section class="act"><button type="button" id="copy">점검 결과 복사</button><button type="button" id="print">인쇄</button><span id="msg" role="status"></span></section>
+<p class="src">자본시장법 제161조·시행령 제171조. 2026-12-24 기준, 신고 전 원문 확인. 조문 번호, 10% 비율, 기한 일수는 2026년 12월 9일 시행 조문과 대조했습니다. 영업 일부 정지의 비율, 납입 1주 전이 휴일일 때의 처리, 일부 첨부 서류와 금융위 고시 내용은 확인하지 못한 가정입니다. 제출 여부는 현행 조문과 금융위 고시로 확정합니다(<span class="n">law.go.kr</span>, <span class="n">fsc.go.kr</span>).</p>
+</div>
+</div>
+</div>
+<p class="n" id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+<script>
+'use strict';
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const BOARD='이사회의사록 사본';
+const SEEN=[BOARD,'은행의 부도 확인서']; // 시행령 제171조제4항에서 확인한 서류. 나머지는 원문 확인 표시
+const SEC={k:'sec',t:'증권신고서를 내는 모집·매출로 발행',a:'법 제161조제1항제9호 단서, 시행령 제171조제1항 단서'};
+const NOTI={k:'opt',t:'주식매수선택권 행사 등 고시 예외',a:'시행령 제171조제1항 단서, 금융위 고시. 자기주식을 내주는 방식이면 제8호를 따로 확인',q:1};
+const DAILY={k:'daily',t:'상품·제품·원재료 매매 등 일상 거래',a:'시행령 제171조제2항제5호 단서, 금융위 고시',q:1};
+/* g:목록 묶음 n:이름 a:조문 r:비율 요건 x:제외 사유 c:기한 규칙 w:발생일 정의 f:첨부 */
+const EV={
+bizbuy:{g:'영업·자산',n:'영업양수',a:'법 제161조제1항제7호',r:['asset','sales','debt'],f:[BOARD],q:['양수도 계약서','외부평가기관 평가의견서']},
+bizsell:{g:'영업·자산',n:'영업양도',a:'법 제161조제1항제7호',r:['asset','sales'],f:[BOARD],q:['양수도 계약서','외부평가기관 평가의견서']},
+assbuy:{g:'영업·자산',n:'자산양수',a:'법 제161조제1항제7호',r:['only'],x:[DAILY],f:[BOARD],q:['양수도 계약서','외부평가기관 평가의견서']},
+asssell:{g:'영업·자산',n:'자산양도',a:'법 제161조제1항제7호',r:['only'],x:[DAILY],f:[BOARD],q:['양수도 계약서','외부평가기관 평가의견서']},
+put:{g:'영업·자산',n:'자산 양도 권리 부여 계약',a:'시행령 제171조제3항제5호, 제2항제1호·제5호의 양수·양도에 한정',r:['only'],w:'계약 체결 결정일',f:['통지서·소장 등 사실을 증명하는 서류']},
+merge:{g:'조직 재편',n:'합병',a:'법 제161조제1항제6호',c:3,f:[BOARD],q:['합병계약서','외부평가기관 평가의견서']},
+split:{g:'조직 재편',n:'분할·분할합병',a:'법 제161조제1항제6호',c:3,f:[BOARD],q:['분할계획서 또는 분할합병계약서']},
+swap:{g:'조직 재편',n:'주식의 포괄적 교환·이전',a:'법 제161조제1항제6호',c:3,f:[BOARD],q:['주식교환계약서 또는 주식이전계획서']},
+up:{g:'자본·증권',n:'증자',a:'법 제161조제1항제5호',x:[SEC,NOTI],f:[BOARD]},
+down:{g:'자본·증권',n:'감자',a:'법 제161조제1항제5호',f:[BOARD]},
+coco:{g:'자본·증권',n:'조건부자본증권 발행',a:'법 제161조제1항제5호',x:[SEC],f:[BOARD]},
+perp:{g:'자본·증권',n:'만기 자동연장·발행자 연장 사채 발행',a:'법 제161조제1항제5호, 시행령 제171조제1항제2호나목',x:[SEC],m:'금융위가 고시한 사채',mb:'고시 본문을 확인하지 못함. 고시에 있는 사채인지 직접 확인',no:'금융위가 고시한 사채가 아닌 것으로 표시되어 있습니다.',f:[BOARD]},
+cb:{g:'자본·증권',n:'전환·신주인수권부·교환사채 발행',a:'법 제161조제1항제9호',c:'pay',x:[SEC],f:[BOARD]},
+tbuy:{g:'자본·증권',n:'자기주식 취득·신탁계약 체결',a:'법 제161조제1항제8호',f:[BOARD],q:['신탁계약서 (신탁 체결 시)']},
+tsell:{g:'자본·증권',n:'자기주식 처분·신탁계약 해지',a:'법 제161조제1항제8호',f:[BOARD]},
+bounce:{g:'부도·중단',n:'어음·수표 부도',a:'법 제161조제1항제1호',w:'부도 발생일',f:['은행의 부도 확인서']},
+bank:{g:'부도·중단',n:'당좌거래 정지·금지',a:'법 제161조제1항제1호',w:'정지·금지일',f:['은행의 당좌거래정지 확인서']},
+stop:{g:'부도·중단',n:'영업정지',a:'법 제161조제1항제2호',w:'정지일 또는 정지 결정일',f:['이사회의사록 또는 영업정지 처분 명령서']},
+rehab:{g:'부도·중단',n:'회생절차·간이회생절차개시 신청',a:'법 제161조제1항제3호',w:'신청일',f:['법원에 낸 회생절차개시신청서']},
+diss:{g:'부도·중단',n:'해산사유 발생',a:'법 제161조제1항제4호',w:'해산사유 발생일',f:['이사회의사록 또는 파산결정문']},
+suit:{g:'그 밖의 사실',n:'증권 관련 소송 제기',a:'시행령 제171조제3항제2호',w:'소 제기일',m:'증권에 중대한 영향을 미칠 소송',mb:'중대성은 숫자가 아니라 사실관계로 판단. 대상 증권은 시행령 제167조제1항제2호 각 목',no:'증권에 중대한 영향이 없는 소송으로 표시되어 있습니다.',f:['소장 사본']},
+work:{g:'그 밖의 사실',n:'기업구조조정 관리절차 개시·중단',a:'시행령 제171조제3항제1호',w:'개시·중단일',f:['관리절차 통지서']},
+conv:{g:'그 밖의 사실',n:'조건부자본증권 전환·상환 감면 사유',a:'시행령 제171조제3항제6호',w:'사유 발생일',f:['사유 발생을 증명하는 서류']},
+over:{g:'그 밖의 사실',n:'해외 증권시장 상장·상장폐지·매매거래정지 등 조치',a:'시행령 제171조제3항제3호',w:'결정일 또는 사실 발생일',f:['결정·통지 사실을 증명하는 서류']}
+};
+const RQ={
+asset:['시행령 제171조제2항제1호','영업부문 자산액','ta',()=>deal()],
+sales:['시행령 제171조제2항제2호','영업부문 매출액','ts',()=>v('sa')],
+debt:['시행령 제171조제2항제3호','인수할 부채액','tl',()=>v('li')],
+only:['시행령 제171조제2항제5호','거래 자산액','ta',()=>deal()],
+part:['법 제161조제1항제2호','정지 부문 매출액','ts',()=>v('sa')]};
+const NUMS={bk:'대상 자산 장부가액',pr:'거래금액',sa:'대상 부문 매출액',li:'인수할 부채액',ta:'자산총액',ts:'매출액',tl:'부채총액'};
+const NEED={asset:['bk','pr'],sales:['sa'],debt:['li'],only:['bk','pr'],part:['sa']};
+/* 평일에 걸리는 공휴일·대체공휴일·노동절(2026-12-24 대조). 토·일은 따로 계산. 다른 해는 "공휴일 미확인 연도" */
+const HOL_YEARS=[2026,2027];
+const HOL=`2026-01-01 1월 1일
+2026-02-16 설 연휴
+2026-02-17 설날
+2026-02-18 설 연휴
+2026-03-02 삼일절 대체공휴일
+2026-05-01 노동절
+2026-05-05 어린이날
+2026-05-25 부처님오신날 대체공휴일
+2026-06-03 지방선거일
+2026-07-17 제헌절
+2026-08-17 광복절 대체공휴일
+2026-09-24 추석 연휴
+2026-09-25 추석
+2026-10-05 개천절 대체공휴일
+2026-10-09 한글날
+2026-12-25 성탄절
+2027-01-01 1월 1일
+2027-02-08 설 연휴
+2027-02-09 설 대체공휴일
+2027-03-01 삼일절
+2027-05-03 노동절 대체공휴일
+2027-05-05 어린이날
+2027-05-13 부처님오신날
+2027-07-19 제헌절 대체공휴일
+2027-08-16 광복절 대체공휴일
+2027-09-14 추석 연휴
+2027-09-15 추석
+2027-09-16 추석 연휴
+2027-10-04 개천절 대체공휴일
+2027-10-11 한글날 대체공휴일
+2027-12-27 성탄절 대체공휴일`;
+/* 가상 데이터. 금액은 백만원 */
+const SAMPLE={ev:'bizbuy',date:'2026-12-24',pay:'2027-01-08',stop:'part',fs:'연결',bk:'41,300',pr:'52,500',sa:'29,800',li:'18,400',ta:'482,000',ts:'356,000',tl:'211,000',th:'10',d1:'1',d3:'3',d7:'7',hol:HOL};
+const on={};
+const fld=k=>`<div class="f" id="${k}F"><label for="${k}">${NUMS[k]}</label><input class="num" type="text" inputmode="decimal" id="${k}" aria-describedby="${k}E"><p class="err" id="${k}E"></p></div>`;
+$('numA').innerHTML=['bk','pr','sa','li'].map(fld).join('');
+$('numB').innerHTML=['ta','ts','tl'].map(fld).join('');
+{const gs=[...new Set(Object.values(EV).map(e=>e.g))];
+$('ev').innerHTML=gs.map(g=>`<optgroup label="${g}">`+Object.entries(EV).filter(([,e])=>e.g===g).map(([k,e])=>`<option value="${k}">${e.n}</option>`).join('')+'</optgroup>').join('')}
+
+/* 숫자·날짜 */
+/* 소수 여섯째 자리까지의 십진수를 1e6배 정수(BigInt)로 읽는다. 백만원이면 1원 단위, 비율이면 0.000001% 단위.
+   쉼표는 세 자리 묶음만. 못 읽으면 null */
+const U=1000000n,MAXV=10n**9n*U;
+const parse=s=>{s=String(s).trim();if(!/^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,6})?$/.test(s))return null;
+ const[i,f='']=s.replace(/,/g,'').split('.'),n=BigInt(i)*U+BigInt(f.padEnd(6,'0'));return n<=MAXV?n:null};
+const v=k=>parse($(k).value);
+const day=k=>{const s=$(k).value.trim();return /^\d{1,2}$/.test(s)&&+s<=60?+s:null};
+const deal=()=>{const a=v('bk'),b=v('pr');return a===null||b===null?null:a>b?a:b};
+/* 1e6배 정수를 그대로 십진수로. d자리 이하는 버림 */
+const nf=(n,d=6,min=0)=>{const i=n/U;let f=String(n%U).padStart(6,'0').slice(0,d).replace(/0+$/,'');f=f.padEnd(min,'0');return String(i).replace(/\B(?=(\d{3})+$)/g,',')+(f?'.'+f:'')};
+/* 비율(1e6배, 버림)과 표시 자릿수. 기준 비율의 자릿수까지 보여 줘 표시와 판정이 어긋나지 않는다 */
+const rate=(x,d)=>x*100n*U/d;
+const dp=th=>{const f=th===null?'':(nf(th).split('.')[1]||'');return Math.max(2,f.length)};
+const pct=(r,th)=>nf(r,dp(th),2)+'%';
+const num=n=>Number(n)/1e6;
+const DAY=864e5;
+const toD=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);if(!m)return null;const t=Date.UTC(+m[1],m[2]-1,+m[3]);return iso(t)===s&&+m[1]>=2009&&+m[1]<=2099?t:null};
+function iso(t){return new Date(t).toISOString().slice(0,10)}
+const wd=t=>new Date(t).getUTCDay();
+const kd=(t,y)=>{const d=new Date(t);return (y?d.getUTCFullYear()+'년 ':'')+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일('+'일월화수목금토'[wd(t)]+')'};
+const N=s=>`<span class="n">${s}</span>`;
+const Q=' <span class="chk">원문 확인</span>';
+function holidays(){const m=new Map(),bad=[];$('hol').value.split('\n').forEach((l,i)=>{l=l.trim();if(!l)return;const t=toD(l.slice(0,10));if(t===null)bad.push(i+1);else m.set(t,l.slice(10).trim()||'공휴일')});return{m,bad}}
+const off=(t,h)=>h.has(t)?h.get(t):wd(t)===0?'일요일':wd(t)===6?'토요일':'';
+function shift(t,h,dir){const path=[];while(off(t,h)){path.push([t,off(t,h)]);t+=dir*DAY}return{t,path}}
+
+function judge(){
+ const k=$('ev').value,e=EV[k],R={k,e,rows:[],basis:[],th:v('th')};
+ if(R.th!==null&&!(R.th>0n&&R.th<=100n*U))R.th=null;
+ let req=e.r||[];if(k==='stop'&&$('stop').value==='part')req=['part'];
+ R.req=req;
+ R.rows=req.map(q=>{const[a,n,den,get]=RQ[q],x=get(),d=v(den);const ok=x!==null&&d!==null&&d>0n;
+  const line=d>0n&&R.th?(d*R.th+100n*U-1n)/(100n*U):null; // 해당이 되는 가장 작은 금액(원 단위 올림)
+  return{q,a,n,den,x,d,ratio:ok?rate(x,d):null,line,hit:ok&&R.th?x*100n*U>=R.th*d:null}});
+ const hits=R.rows.filter(r=>r.hit).length,unk=R.rows.some(r=>r.hit===null);
+ const ex=(e.x||[]).filter(x=>on[x.k]);
+ const scope=$('scope').checked,major=!e.m||on.major;
+ R.major=major;R.ex=ex;R.hits=hits;
+ R.res=!scope||ex.length||!major?'no':!req.length?'yes':hits?'yes':unk?'wait':'no';
+ R.top=R.rows.filter(r=>r.ratio!==null).sort((a,b)=>{const p=b.x*a.d,q=a.x*b.d;return p>q?1:p<q?-1:0})[0]||null;
+ R.scope=scope;
+ /* 근거 */
+ const B=R.basis;
+ B.push(['사업보고서 제출대상법인','법 제161조제1항',scope?'충족':'제외']);
+ B.push([e.n+(k==='stop'?(req.length?' (일부)':' (전부)'):''),e.a,'사유 유형']);
+ if(e.m)B.push([e.m,e.mb,major?'충족':'제외',1]);
+ if(req.length){const t=R.th?nf(R.th)+'%':'기준 비율';
+  B.push([`요건 ${req.length}개 중 ${hits}개가 ${t} 이상`,k==='stop'?'법에는 ‘중요한 일부’의 비율이 없어 기준 비율을 가정으로 적용':req.length>1?'시행령 제171조제2항, 하나만 넘어도 해당':RQ[req[0]][0],hits?'충족':unk?'입력 필요':'미달',k==='stop']);
+  if(req[0]!=='part'){const a=v('bk'),b=v('pr');B.push([a===null||b===null?'자산액은 장부가액과 거래금액 중 큰 금액':`자산액은 ${b>=a?'거래금액':'장부가액'} ${nf(a>b?a:b)}백만원 적용`,`${$('fs').value}재무제표의 총액과 비교`,a===null||b===null?'입력 필요':'적용'])}}
+ else B.push(['금액·비율 하한 없음','사유가 생긴 사실만으로 판정','해당 없음']);
+ (e.x||[]).forEach(x=>B.push([x.t,x.a,on[x.k]?'제외':'해당 없음',x.q]));
+ R.due=deadline(e,R);
+ return R}
+
+function deadline(e){
+ const D={memo:[]},t=toD($('date').value),{m:h}=holidays(),roll=$('roll').checked;
+ const d=e.c===3?day('d3'):day('d1'),good=n=>n!==null;
+ if(t===null||!good(d)){D.memo.push([t===null?'사유 발생일을 넣으면 기한이 나옵니다.':'기한 일수는 0~60 사이 정수로 넣어 주세요.']);return D}
+ const raw=t+d*DAY;D.rule=e.c===3?`발생일부터 ${d}일 이내`:d===1?'발생일의 다음 날까지':`발생일 뒤 ${d}일까지`;
+ let s=roll?shift(raw,h,1):{t:raw,path:off(raw,h)?[[raw,off(raw,h)]]:[]};
+ let end=s.t;const show=[raw];
+ if(e.c==='pay'&&t>=Date.UTC(2025,6,22)){
+  const p=toD($('pay').value),w=day('d7');D.rule='발생일의 다음 날과 납입기일 1주 전 중 이른 날';
+  if(w!==null&&(d!==1||w!==7))D.rule=`발생일 뒤 ${d}일과 납입 ${w}일 전 중 이른 날`;
+  if(p===null||!good(w)){D.memo.push([p===null?'납입기일을 넣어야 기한이 정해집니다.':'납입 전 일수는 0~60 사이 정수로 넣어 주세요.']);return D}
+  const pr=p-w*DAY,b=roll?shift(pr,h,-1).t:pr;show.push(pr);
+  D.memo.push([`납입기일 ${N(kd(p))}의 ${w}일 전은 ${N(kd(pr))}입니다.`]);
+  if(b!==pr)D.memo.push([`그날이 휴일이라 직전 영업일 ${N(kd(b))}로 앞당겨 잡았습니다. 명시 규정을 찾지 못해 이른 쪽을 쓴 가정입니다.`,1]);
+  if(b<end){end=b;s={path:[]};D.byPay=1}
+  D.memo.push(['근거는 법 제161조제1항 본문 괄호(제9호)입니다.']);
+  if(end<t)D.memo.push([`기한이 발생일 ${N(kd(t))}보다 앞섭니다. 납입기일을 다시 잡아야 합니다.`]);
+ }
+ else if(e.c==='pay')D.memo.push(['2025년 7월 22일 시행 전에 발생한 건이라 납입 1주 전 기한을 적용하지 않았습니다. 시행일에 따른 해석이며, 시행 뒤에 납입하는 건의 처리는 확인하지 못했습니다.',1]);
+ if(end>=Date.UTC(2027,1,4))D.memo.push(['2027년 2월 4일 시행 예정인 법 개정본에서 제161조가 바뀌는지는 확인하지 못했습니다.',1]);
+ D.t=end;D.gap=Math.round((end-t)/DAY);
+ if(!D.byPay&&s.path.length){const names=s.path.map(([x,n])=>/요일$/.test(n)?N(kd(x)):N(kd(x))+' '+esc(n)).join(', ');
+  D.memo.push([roll?`${names}을 건너뛰어 다음 영업일로 미뤘습니다. (민법 제161조. 주요사항보고서에 적용한다는 당국 문구는 찾지 못함)`:`말일 ${names}은 휴일입니다. 이연을 꺼 둔 상태입니다.`,roll?1:0])}
+ if(e.c===3)D.memo.push([`합병·분할·교환·이전만 ${d}일이 적용되고(법 제161조제1항 본문 괄호) 전환사채 등 발행을 뺀 다른 사유는 ${day('d1')===null?'일반 기한(지금 칸이 잘못됨)':day('d1')===1?'다음 날까지':day('d1')===0?'당일까지':'발생일 뒤 '+day('d1')+'일까지'}입니다.`]);
+ const miss=[...new Set([t,...show,end].map(x=>new Date(x).getUTCFullYear()))].filter(y=>!HOL_YEARS.includes(y));
+ if(miss.length)D.memo.push([`${N(miss.join('·')+'년')}은 공휴일 미확인 연도입니다. 토·일과 목록에 직접 넣은 날만 뺐습니다.`,1]);
+ else D.memo.push(['공휴일 목록에 임시공휴일은 없을 수 있습니다.',1]);
+ D.memo.push(['거래소 수시공시 기한은 따로 정해져 있습니다.',1]);
+ return D}
+
+const OBJ=s=>{const c=s.charCodeAt(s.length-1)-0xac00;return c>=0&&c<11172&&c%28?'은':'는'};
+let last=null,ticks={};
+function render(){
+ const k=$('ev').value,e=EV[k];
+ /* 필요한 입력만 */
+ const req=e.r||(k==='stop'&&$('stop').value==='part'?['part']:[]);
+ const need=new Set(req.flatMap(q=>[...NEED[q],RQ[q][2]]));
+ Object.keys(NUMS).forEach(n=>{const show=need.has(n),x=$(n),raw=x.value.trim(),p=parse(raw);$(n+'F').hidden=!show;
+  let m='';if(show){if(!raw)m='금액을 넣어 주세요';else if(p===null)m='0 이상 숫자만. 쉼표는 세 자리마다, 소수는 여섯째 자리(1원)까지, 1,000조원 이하';else if(p===0n&&/^t/.test(n))m='0으로는 비율을 낼 수 없습니다'}
+  $(n+'E').textContent=m;x.setAttribute('aria-invalid',m?'true':'false')});
+ $('amt').hidden=$('base').hidden=!req.length;$('payF').hidden=e.c!=='pay';$('stopF').hidden=k!=='stop';
+ $('dateL').textContent=e.w==='사유 발생일'?e.w:'사유 발생일 ('+(e.w||'이사회 결의일')+')';
+ [['date',1],['pay',e.c==='pay']].forEach(([i,s])=>{const b=s&&toD($(i).value)===null;$(i+'E').textContent=b?'날짜를 넣어 주세요':'';$(i).setAttribute('aria-invalid',b?'true':'false')});
+ const bad=[];[['th',()=>{const n=v('th');return n!==null&&n>0n&&n<=100n*U},'기준 비율은 0 초과 100 이하(소수 여섯째 자리까지)'],...['d1','d3','d7'].map(i=>[i,()=>day(i)!==null,'일수는 0~60 정수'])].forEach(([i,ok,m])=>{const g=ok();$(i).setAttribute('aria-invalid',g?'false':'true');if(!g&&!bad.includes(m))bad.push(m)});
+ $('setE').textContent=bad.join(', ');
+ const hb=holidays().bad;$('holE').textContent=hb.length?hb.slice(0,5).join('·')+'번째 줄의 날짜를 읽지 못해 그 줄은 빼고 계산했습니다':'';$('hol').setAttribute('aria-invalid',hb.length?'true':'false');
+
+ const R=judge(),D=R.due;last=R;
+ const yes=R.res==='yes',wait=R.res==='wait',top=R.top;
+ $('out').className='out '+(yes?'on':'');
+ /* 가장 큰 숫자: 비율 사유는 최고 비율, 나머지는 기한 */
+ let big,cap,ruler='';
+ if(R.req.length){
+  big=top?(top.ratio>9999n*U?'9,999% 초과':pct(top.ratio,R.th)):'–';
+  cap=top?N(`${top.n} ${nf(top.x)}`)+' ÷ '+N(`${NUMS[top.den]} ${nf(top.d)}백만원`):'금액을 넣으면 비율이 나옵니다';
+  if(top&&R.th){const rt=num(top.ratio),tn=num(R.th),mx=Math.max(tn*2,rt*1.1),p=x=>(x/mx*100).toFixed(2),c=Math.min(90,Math.max(10,tn/mx*100)).toFixed(2);
+   ruler=`<div class="rule" role="img" aria-label="비율 ${pct(top.ratio,R.th)}, 기준 ${nf(R.th)}%"><i style="width:${p(rt)}%"></i><b style="left:${p(tn)}%"></b><span style="left:${c}%">기준 ${nf(R.th)}%${req[0]==='part'?' (가정)':''}</span></div>`}
+ }else{big=yes?(D.t!==undefined?kd(D.t):'기한 미정'):'제외';cap=yes?'제출 기한 · 금액과 관계없이 제출하는 사유':'금액 요건이 없는 사유'}
+ const obj=e.n+OBJ(e.n);
+ const say=wait?`${obj} <em>${!R.th?'기준 비율을 넣어야':'빠지거나 잘못된 금액을 채워야'}</em> 판정됩니다`:yes?`${obj} 주요사항보고서 제출 사유에 <em>해당하는 것으로 나옵니다</em>`:`${obj} 주요사항보고서 제출 사유에 <em>해당하지 않는 것으로 나옵니다</em>`;
+ let why='';
+ if(!R.scope)why='사업보고서 제출대상법인이 아니면 법 제161조의 제출 의무가 없습니다.';
+ else if(R.ex.length)why=`‘${R.ex[0].t}’에 표시되어 있어 제외했습니다.`;
+ else if(!R.major)why=e.no;
+ else if(!R.th&&R.req.length)why='기준 비율을 먼저 넣어 주세요.';
+ else if(top&&top.line!==null){const g=top.x>top.line?top.x-top.line:top.line-top.x;why=yes?(g===0n?`기준 금액 ${N(nf(top.line)+'백만원')}과 같습니다. ‘이상’이라 해당합니다.`:`기준 금액 ${N(nf(top.line)+'백만원')}보다 ${N(nf(g)+'백만원')} 많습니다.`):`가장 높은 요건도 기준 금액까지 ${N(nf(g)+'백만원')} 남았습니다.`}
+ if(req[0]==='part'&&R.scope)why+=` 법에는 ‘중요한 일부’라고만 있고 비율이 없습니다. ${R.th?nf(R.th)+'%':'기준 비율'}는 가정이니 이 결과만으로 정하지 마십시오.`;
+ $('verdict').innerHTML=`<p class="art">${e.a}</p><strong class="big${big.length>7?' long':''}">${big}</strong><p class="cap">${cap}</p>${ruler}<p class="say">${say}</p>${why?`<p class="why">${why}</p>`:''}`;
+ $('mini').innerHTML=`<span>${wait?'입력 필요':yes?'해당':'해당 없음'}${R.req.length&&top?' '+big:''}</span><span>${yes&&D.t!==undefined?'기한 '+kd(D.t):''}</span>`;
+ /* 표 */
+ $('calc').hidden=!R.req.length;
+ const c=x=>x===null?'–':nf(x);
+ $('rows').innerHTML=R.rows.map(r=>`<tr class="${r.hit?'hit':''}"><td>${r.n}</td><td class="r">${c(r.x)}</td><td class="r">${c(r.d)}</td><td class="r">${c(r.line)}</td><td class="r">${r.ratio===null?'–':pct(r.ratio,R.th)}</td><td>${r.hit===null?'입력 필요':r.hit?'이상':'미달'}</td></tr>`).join('');
+ /* 기한 */
+ const memo=D.memo.map(m=>`<li>${m[0]}${m[1]?Q:''}</li>`).join('');
+ $('due').innerHTML=(yes?(D.t!==undefined?`<p class="due"><strong>${kd(D.t,1)}</strong><span>${D.rule}</span></p>`:'')+`<ul class="memo">${memo}</ul>`:`<p class="why">${wait?'판정이 끝나면 기한이 나옵니다.':'제출 사유가 아니어서 기한이 없습니다.'}${D.t!==undefined?` 해당으로 바뀌면 ${N(kd(D.t,1))}까지입니다.`:''}</p>`);
+ $('basis').innerHTML=R.basis.map(b=>`<li><div>${b[0]}<small>${b[1]}${b[3]?Q:''}</small></div><span class="st">${b[2]}</span></li>`).join('');
+ /* 첨부 */
+ const at=[...e.f.map(x=>[x,SEEN.includes(x)?0:1]),...(e.q||[]).map(x=>[x,1])];
+ $('att').innerHTML=yes?at.map(([x,q],i)=>`<label class="ck"><input type="checkbox" data-a="${k+i}"${ticks[k+i]?' checked':''}><span>${x}${q?Q:''}</span></label>`).join('')+'<p class="hint">원문 확인 표시가 붙은 서류는 근거 조문을 확인하지 못한 가정입니다.</p>':wait?'<p class="why">판정 대기. 해당으로 판정되면 첨부 서류가 나옵니다.</p>':'<p class="why">해당하지 않는 것으로 나와 표시할 서류가 없습니다.</p>';
+ R.at=at;$('msg').textContent='';
+ const l=$('verdict').querySelector('.say').textContent;if($('live').textContent!==l)$('live').textContent=l}
+
+function gates(){const e=EV[$('ev').value];
+ $('gates').innerHTML=(e.m?`<label class="ck"><input type="checkbox" data-g="major"${on.major?' checked':''}><span>${e.m}</span></label>`:'')+(e.x||[]).map(x=>`<label class="ck"><input type="checkbox" data-g="${x.k}"${on[x.k]?' checked':''}><span>${x.t}</span></label>`).join('')}
+function reset(){Object.entries(SAMPLE).forEach(([k,x])=>$(k).value=x);$('scope').checked=$('roll').checked=true;Object.keys(on).forEach(k=>delete on[k]);on.major=true;ticks={};gates();render()}
+function report(){const R=last,D=R.due,pl=s=>{const d=document.createElement('div');d.innerHTML=s;return d.textContent.trim()};
+ const o=['[주요사항보고서 제출 사유 1차 점검] 가상 데이터로 시작한 화면, 놓칠 수 있으니 사람이 확인',pl($('verdict').querySelector('.say').innerHTML)];
+ if($('date').value)o.push('사유 발생일: '+$('date').value);
+ if(R.res==='yes'&&D.t!==undefined)o.push(`제출 기한: ${iso(D.t)} (${D.rule})`);
+ if(R.rows.length)o.push('','비율 계산 (백만원, '+$('fs').value+')',...R.rows.map(r=>`- ${r.n} ${r.x===null?'미입력':nf(r.x)} / ${NUMS[r.den]} ${r.d===null?'미입력':nf(r.d)}: ${r.ratio===null?'계산 전':pct(r.ratio,R.th)} (${r.hit===null?'입력 필요':r.hit?'기준 이상':'미달'})`));
+ o.push('','판정 근거',...R.basis.map((b,i)=>`${i+1}. ${b[0]} - ${b[2]} (${b[1]}${b[3]?', 원문 확인':''})`));
+ if(R.res==='yes'){o.push('','기한 메모',...D.memo.map(m=>'- '+pl(m[0])+(m[1]?' (원문 확인)':'')));
+  o.push('','첨부 서류',...R.at.map(([x,q],i)=>`[${ticks[R.k+i]?'x':' '}] ${x}${q?' (원문 확인)':''}`))}
+ o.push('','참고용. 2026-12-24 기준, 신고 전 원문 확인. 현행 조문과 금융위 고시로 확정');return o.join('\n')}
+function fallback(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.focus();a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();$('copy').focus();return ok}
+const done=ok=>{$('msg').textContent=ok?'복사했습니다':'복사하지 못했습니다. 인쇄를 써 주세요.'};
+$('copy').addEventListener('click',()=>{const t=report();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done(true),()=>done(fallback(t)));else done(fallback(t))});
+$('print').addEventListener('click',()=>window.print());
+$('reset').addEventListener('click',()=>{if(confirm('입력한 값과 표시를 지우고 처음 데이터로 되돌릴까요?'))reset()});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('input',e=>{const g=e.target.dataset.g;if(g)on[g]=e.target.checked;if(e.target.id==='ev')gates();render()});
+$('form').addEventListener('change',e=>{const n=e.target;if(NUMS[n.id]){const p=parse(n.value);if(p!==null){n.value=nf(p);render()}}});
+$('att').addEventListener('change',e=>{const a=e.target.dataset.a;if(a)ticks[a]=e.target.checked});
+reset();
+</script>
+</body>
+</html>

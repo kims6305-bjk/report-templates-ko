@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WACC·기업가치 민감도 계산기</title>
+<style>
+:root{--num:clamp(84px,11vw,144px);--bg:#F1F4F5;--sheet:#FAFBFB;--ink:#182225;--muted:#526067;--line:#CBD3D6;--rule:#76858B;--debt:#B4BFC3;--accent:#0B5257;--on-accent:#FFFFFF;--bad:#A03028}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+.page{max-width:1264px;margin:0 auto;padding:24px 32px 48px}
+h1,h2,p,dl,dd,fieldset,legend{margin:0;padding:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:16px;font-weight:600;line-height:1.5}
+.n{white-space:nowrap}
+.muted{color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.top p{color:var(--muted);font-size:14px}
+button,select{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:4px;min-height:40px;padding:0 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+button:disabled{color:var(--muted);border-color:var(--line);cursor:not-allowed}
+button:active{background:var(--line)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.vdata{margin-bottom:16px;padding:8px 12px;border:2px solid var(--accent);background:var(--sheet);font-size:14px}
+.vdata b{margin-right:8px;color:var(--accent)}
+.inputs{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,2.3fr);background:var(--sheet);border-bottom:1px solid var(--line)}
+fieldset{border:0;min-width:0;padding:16px 20px 12px}
+fieldset+fieldset{border-left:1px solid var(--line)}
+legend{float:left;width:100%;font-size:14px;font-weight:600;margin-bottom:8px}
+.fields{clear:both;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field label{display:block;font-size:14px;color:var(--muted);line-height:1.4}
+.box{display:flex;align-items:baseline;border-bottom:1px solid var(--rule)}
+.box:focus-within{border-bottom-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.box input{flex:1;min-width:0;width:100%;height:44px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:20px;font-weight:500;padding:0}
+.box input:focus{outline:none}
+.box span{color:var(--muted);font-size:14px;white-space:nowrap;padding-left:4px}
+.hint{font-size:13px;line-height:1.45;color:var(--muted);padding-top:4px}
+.bad .hint{color:var(--bad);font-weight:600}
+.bad .box{border-bottom:2px solid var(--bad)}
+input[type=range]{display:block;width:100%;height:40px;margin:0;accent-color:var(--accent);cursor:pointer}
+
+.wacc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:32px;padding:40px 0;align-items:start}
+.lead{padding-left:20px}
+.big{display:block;font-size:var(--num);font-weight:500;line-height:1;letter-spacing:-.05em;white-space:nowrap;color:var(--accent)}
+.run{display:flex;align-items:center;min-height:var(--num)}
+.run::after{content:"";flex:1;height:2px;margin:0 -32px 0 16px;background:var(--accent)}
+.run.off::after{display:none}
+.big small{font-size:.42em;font-weight:400;letter-spacing:0;padding-left:.08em}
+.big.long{font-size:clamp(68px,9vw,112px)}
+.big.word{font-size:40px;letter-spacing:-.02em;line-height:1.3;color:var(--ink)}
+.lead .muted{font-size:14px;padding-top:8px}
+.split{padding-top:calc(var(--num)/2 - 8px);min-width:0}
+.bar{display:flex;height:64px;background:var(--line)}
+.seg{display:flex;align-items:center;padding-left:12px;overflow:hidden;white-space:nowrap;font-size:15px;font-weight:600;min-width:0;transition:width .16s ease-out}
+.seg.tight{padding-left:0}
+.eq{background:var(--accent);color:var(--on-accent)}
+.de{background:var(--debt);color:var(--ink)}
+.axis{position:relative;height:28px;font-size:12px;color:var(--muted)}
+.axis span{position:absolute;top:0;padding-top:8px;transform:translateX(-50%);white-space:nowrap}
+.axis span::before{content:"";position:absolute;left:50%;top:0;height:6px;border-left:1px solid var(--rule)}
+.axis span:first-child{transform:none}
+.axis span:first-child::before{left:0}
+.nobar{font-size:14px;padding:16px 0}
+table{border-collapse:collapse;width:100%}
+.parts{margin-top:12px}
+.parts th,.parts td{padding:8px 0 0;text-align:right;font-weight:400;white-space:nowrap;vertical-align:baseline}
+.parts th+th,.parts th+td,.parts td+td{padding-left:8px}
+.parts th:first-child{text-align:left}
+.parts thead th{font-size:13px;color:var(--muted);padding:0 0 4px}
+.parts tbody th{font-weight:600}
+.parts td{font-size:17px}
+.parts .f td{font-size:13px;color:var(--muted);text-align:left;padding:0 0 8px 20px;border-bottom:1px solid var(--line)}
+.parts tfoot th,.parts tfoot td{padding-top:12px;font-weight:600}
+.key{display:inline-block;width:12px;height:12px;margin-right:8px}
+.note{font-size:14px;padding-top:12px}
+.warn{font-weight:600;color:var(--bad)}
+[hidden]{display:none!important}
+
+.sens{border-top:2px solid var(--ink);padding-top:20px}
+.value{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;padding-bottom:16px}
+.value strong{font-size:32px;font-weight:600;line-height:1.3;letter-spacing:-.02em;white-space:nowrap}
+.value p{font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-bottom:12px}
+.tools h2{margin-right:auto}
+.tools label{font-size:14px;color:var(--muted);white-space:nowrap}
+.tools select{margin-left:8px}
+.pscroll{position:relative;overflow-x:auto}
+.scroll{position:relative;overflow-x:auto;background:var(--sheet);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.grid{min-width:760px}
+.grid th,.grid td{white-space:nowrap;text-align:right;padding:10px 14px;font-weight:400;border-bottom:1px solid var(--line)}
+.grid tr:last-child th,.grid tr:last-child td{border-bottom:0}
+.grid thead th{font-size:14px;color:var(--muted)}
+.grid th:first-child{position:sticky;left:0;z-index:1;background:var(--sheet);text-align:left;border-right:1px solid var(--line)}
+.grid tbody th{font-size:15px}
+.grid .on{color:var(--accent);font-weight:700}
+.grid td b{display:block;font-size:18px;font-weight:500;line-height:1.35}
+.grid td i{display:block;font-style:normal;font-size:12px;color:var(--muted);line-height:1.4}
+.grid .base{background:var(--accent)}
+.grid .base b,.grid .base i{color:var(--on-accent)}
+.grid .ext{outline:3px solid var(--ink);outline-offset:-3px}
+.grid .ext b{font-weight:700}
+.grid .ext i{color:var(--ink);font-weight:600}
+.grid .base.ext i{color:var(--on-accent)}
+.grid .na{color:var(--muted);font-size:14px}
+.swipe{display:none}
+.foot{margin-top:32px;font-size:14px;color:var(--muted);max-width:820px}
+.foot p+p{padding-top:4px}
+.foot .n{color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media(max-width:1180px){
+ .inputs{grid-template-columns:minmax(0,1fr)}
+ fieldset+fieldset{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:900px){
+ .wacc{grid-template-columns:minmax(0,1fr);padding:28px 0}
+ .lead{padding-left:0}
+ .split{padding-top:20px}
+ .run::after{display:none}
+ .swipe{display:block;font-size:13px;color:var(--muted);padding-top:8px}
+}
+@media(max-width:560px){
+ .page{padding:16px 16px 40px}
+ fieldset{padding:16px 12px 12px}
+ .fields,.fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tools h2{width:100%}
+ .grid th,.grid td{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{background:none}button,.swipe,input[type=range]{display:none}}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="vdata"><b>가상 데이터</b>회사와 입력값은 모두 지어낸 값입니다.</p>
+<header class="top">
+ <div><h1>WACC·기업가치 민감도 계산기</h1>
+ <p>가상기업 A · 금액 단위 <span class="n">억원</span></p></div>
+ <button type="button" id="reset">샘플 값으로 되돌리기</button>
+</header>
+
+<form class="inputs" id="form" novalidate aria-label="평가 가정 입력">
+ <fieldset><legend>자기자본비용</legend><div class="fields">
+  <div class="field"><label for="rf">무위험수익률</label><div class="box"><input id="rf" type="text" inputmode="decimal" autocomplete="off" aria-describedby="rf-h"><span>%</span></div><p class="hint" id="rf-h"></p></div>
+  <div class="field"><label for="rm">시장수익률</label><div class="box"><input id="rm" type="text" inputmode="decimal" autocomplete="off" aria-describedby="rm-h"><span>%</span></div><p class="hint" id="rm-h"></p></div>
+  <div class="field"><label for="beta">베타</label><div class="box"><input id="beta" type="text" inputmode="decimal" autocomplete="off" aria-describedby="beta-h"><span>배</span></div><input type="range" id="beta-r" min="0" max="5" step="0.05" aria-label="베타 조절"><p class="hint" id="beta-h"></p></div>
+ </div></fieldset>
+ <fieldset><legend>타인자본비용과 자본구조</legend><div class="fields">
+  <div class="field"><label for="kd">세전 차입이자율</label><div class="box"><input id="kd" type="text" inputmode="decimal" autocomplete="off" aria-describedby="kd-h"><span>%</span></div><p class="hint" id="kd-h"></p></div>
+  <div class="field"><label for="tax">법인세율</label><div class="box"><input id="tax" type="text" inputmode="decimal" autocomplete="off" aria-describedby="tax-h"><span>%</span></div><p class="hint" id="tax-h"></p></div>
+  <div class="field"><label for="debt">부채 비중</label><div class="box"><input id="debt" type="text" inputmode="decimal" autocomplete="off" aria-describedby="debt-h"><span>%</span></div><input type="range" id="debt-r" min="0" max="100" step="1" aria-label="부채 비중 조절"><p class="hint" id="debt-h"></p></div>
+ </div></fieldset>
+ <fieldset><legend>영구가치</legend><div class="fields two">
+  <div class="field"><label for="fcf">내년 잉여현금흐름</label><div class="box"><input id="fcf" type="text" inputmode="decimal" autocomplete="off" aria-describedby="fcf-h"><span>억원</span></div><p class="hint" id="fcf-h"></p></div>
+  <div class="field"><label for="g">영구성장률</label><div class="box"><input id="g" type="text" inputmode="decimal" autocomplete="off" aria-describedby="g-h"><span>%</span></div><p class="hint" id="g-h"></p></div>
+ </div></fieldset>
+</form>
+
+<section class="wacc" aria-labelledby="wacc-t">
+ <div class="lead">
+  <h2 id="wacc-t">가중평균자본비용(WACC)</h2>
+  <div class="run" id="run"><output class="big" id="wacc" for="rf rm beta kd tax debt"></output></div>
+  <p class="muted" id="wacc-sub"></p>
+ </div>
+ <div class="split">
+  <div id="barwrap"><div class="bar" id="bar" role="img"><div class="seg eq" id="seg-e"></div><div class="seg de" id="seg-d"></div></div><div class="axis" id="axis" aria-hidden="true"></div></div>
+  <p class="nobar muted" id="nobar" hidden></p>
+  <div class="pscroll" tabindex="0" role="region" aria-label="WACC 구성 표"><table class="parts"><caption class="sr">WACC 구성 요소별 비중, 비용, 기여</caption>
+   <thead><tr><th scope="col">구성</th><th scope="col">비중</th><th scope="col">× 비용</th><th scope="col">= 기여</th></tr></thead>
+   <tbody>
+    <tr><th scope="row"><span class="key eq"></span>자기자본</th><td id="we"></td><td id="ke"></td><td id="ce"></td></tr>
+    <tr class="f"><td colspan="4" id="ke-f"></td></tr>
+    <tr><th scope="row"><span class="key de"></span>타인자본(세후)</th><td id="wd"></td><td id="kdt"></td><td id="cd"></td></tr>
+    <tr class="f"><td colspan="4" id="kd-f"></td></tr>
+   </tbody>
+   <tfoot><tr><th scope="row">합계</th><td id="wt"></td><td></td><td id="ct"></td></tr></tfoot>
+  </table></div>
+  <p class="note warn" id="erp" hidden></p>
+  <p class="note muted" id="round" hidden>표시 자릿수 반올림으로 합계와 <span class="n">0.01%p</span> 차이가 납니다.</p>
+ </div>
+</section>
+
+<section class="sens" aria-labelledby="sens-t">
+ <div class="value"><span>영구가치</span><strong id="ev"></strong><p id="impact" role="status"></p></div>
+ <div class="tools">
+  <h2 id="sens-t">성장률·WACC 조합별 영구가치 <span class="muted n">(억원)</span></h2>
+  <label>WACC 간격<select id="sw"><option value="0.25">0.25%p</option><option value="0.5" selected>0.5%p</option><option value="1">1.0%p</option></select></label>
+  <label>성장률 간격<select id="sg"><option value="0.25">0.25%p</option><option value="0.5" selected>0.5%p</option><option value="1">1.0%p</option></select></label>
+  <button type="button" id="copy">표 복사</button>
+ </div>
+ <div class="scroll" id="scroll" tabindex="0" role="region" aria-labelledby="sens-t"><table class="grid"><thead id="gh"></thead><tbody id="gb"></tbody></table></div>
+ <p class="swipe">표를 옆으로 밀면 나머지 WACC 열이 나옵니다.</p>
+ <p class="note" id="msg" role="status"></p>
+</section>
+
+<footer class="foot">
+ <p>참고용 계산이며 평가의견이 아닙니다. 실제 기업 정보는 들어 있지 않습니다.</p>
+ <p>영구가치 = 내년 잉여현금흐름 ÷ (WACC − 영구성장률). 예측기간 현금흐름과 순차입금은 빼고 봅니다. 화면 값은 반올림했고 계산은 반올림 전 값으로 합니다.</p>
+ <p>부채 비중을 바꿔도 베타와 차입이자율은 자동으로 바뀌지 않습니다. 재무위험이 달라진 만큼 직접 고쳐 넣으세요.</p>
+ <p>샘플 법인세율 <span class="n">24.2%</span>는 <span class="n">2026년 1월 1일</span> 이후 시작하는 사업연도의 과세표준 <span class="n">200억원</span> 초과 <span class="n">3,000억원</span> 이하 구간 <span class="n">22%</span>에 법인지방소득세 표준세율 <span class="n">2.2%</span>를 더한 값입니다(2026-12-24 기준, 신고 전 원문 확인). 이 구간을 넘는 소득에 붙는 한계세율이며 전체 소득의 평균세율이 아닙니다. 지방소득세율은 지자체 조례로 달라질 수 있습니다.</p>
+ <p><span class="n">2027년 1월 1일</span> 시행 법인세법 개정문에는 이 세율의 변경이 없습니다. <span class="n">2026년 12월</span> 지방세법 개정 여부는 확인하지 못했으니 2027년 사업연도에 쓰기 전에 다시 확인하세요. 나머지 입력값은 모두 가정입니다.</p>
+</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var F={
+ rf:{v:'3.2',min:-5,max:30,name:'무위험수익률',hint:'가정 · 국고채 수익률 등'},
+ rm:{v:'9.2',min:-20,max:50,name:'시장수익률',hint:'가정 · 장기 기대수익률'},
+ beta:{v:'1.15',min:0,max:5,name:'베타',hint:'가정 · 시장 평균은 1'},
+ kd:{v:'5.4',min:0,max:50,name:'세전 차입이자율',hint:'가정 · 신규 차입 기준'},
+ tax:{v:'24.2',min:0,max:60,name:'법인세율',hint:'한계세율 · 지방소득세 포함'},
+ debt:{v:'30',min:0,max:100,name:'부채 비중',hint:''},
+ fcf:{v:'120',min:0,max:999999,name:'내년 잉여현금흐름',hint:'가정 · 이자 지급 전'},
+ g:{v:'2',min:-20,max:20,name:'영구성장률',hint:'가정 · WACC보다 낮게'}
+};
+var KEYS=Object.keys(F),EPS=1e-9;
+function parse(s){
+ s=String(s).trim().replace(/[\u2212\u2013]/g,'-');
+ if(s==='')return{e:'empty'};
+ if(!/^[+-]?(\d+(\.\d*)?|\.\d+|\d{1,3}(,\d{3})+(\.\d*)?)$/.test(s))return{e:'nan'};
+ return{n:Number(s.replace(/,/g,''))+0};
+}
+function fix(n,d){
+ var p=Math.pow(10,d),r=Math.round(Math.abs(n)*p*(1+1e-13))/p;
+ var s=r.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+ return(n<0&&r!==0?'\u2212':'')+s;
+}
+function pct(n){return fix(n,2)+'%'}
+function trim(n){return String(Math.round(n*1e4)/1e4).replace('-','\u2212')}
+function diff(n){var s=fix(n,1);return(n>0&&s!=='0.0'?'+':'')+s+'%'}
+function won(n){
+ if(n<10000)return fix(n,n<10?2:0)+'억원';
+ var r=Math.round(n),jo=Math.floor(r/10000),uk=r%10000;
+ return fix(jo,0)+'조'+(uk?' '+fix(uk,0)+'억':'')+'원';
+}
+function cell(n){return fix(n,n<10?2:0)}
+function nw(s){return'<span class="n">'+s+'</span>'}
+function value(fcf,w,g){return fcf>0&&w>EPS&&w-g>EPS?fcf/((w-g)/100):null}
+
+function read(){
+ var o={},bad=[];
+ KEYS.forEach(function(k){
+  var f=F[k],p=parse($(k).value),m='';
+  if(p.e==='empty')m='미입력';
+  else if(p.e)m='숫자로 입력하세요';
+  else if(k==='fcf'&&p.n<=0)m='0보다 커야 합니다';
+  else if(p.n<f.min||p.n>f.max)m=trim(f.min)+'~'+f.max.toLocaleString('en-US')+' 사이로 입력하세요';
+  var box=$(k).closest('.field');
+  box.classList.toggle('bad',!!m);
+  if(m){$(k).setAttribute('aria-invalid','true');bad.push(k);o[k]=null}
+  else{$(k).removeAttribute('aria-invalid');o[k]=p.n}
+  $(k+'-h').textContent=m||(k==='debt'?'자기자본 '+trim(100-p.n)+'%':f.hint);
+ });
+ o.bad=bad;return o;
+}
+function calc(o){
+ if(o.bad.some(function(k){return k!=='fcf'&&k!=='g'}))return null;
+ var r={wd:o.debt,we:100-o.debt};
+ r.ke=o.rf+o.beta*(o.rm-o.rf);
+ r.kdt=o.kd*(1-o.tax/100);
+ r.ce=r.we*r.ke/100;r.cd=r.wd*r.kdt/100;
+ r.w=Math.round((r.ce+r.cd)*1e10)/1e10+0;
+ return r;
+}
+function set(id,h){$(id).innerHTML=h}
+function show(id,h){$(id).hidden=!h;if(h)set(id,h)}
+function names(b){return b.map(function(k){return F[k].name}).join(', ')}
+
+function drawWacc(o,r){
+ var big=$('wacc');
+ if(!r){
+  big.className='big word';big.textContent='계산 대기';
+  set('wacc-sub','확인할 입력: '+names(o.bad.filter(function(k){return k!=='fcf'&&k!=='g'})));
+  ['we','ke','ce','wd','kdt','cd','wt','ct'].forEach(function(i){$(i).textContent='–'});
+  set('ke-f','&nbsp;');set('kd-f','&nbsp;');
+  $('barwrap').hidden=true;$('run').className='run off';show('nobar','');show('erp','');$('round').hidden=true;
+  return;
+ }
+ var s=fix(r.w,2);
+ big.className='big'+(s.length>5?' long':'');
+ big.innerHTML=s+'<small>%</small>';
+ set('wacc-sub','자기자본비용 '+nw(pct(r.ke))+', 세후 타인자본비용 '+nw(pct(r.kdt))+'를 '+nw(trim(r.we)+' : '+trim(r.wd))+' 비중으로 섞은 값');
+ $('we').textContent=trim(r.we)+'%';$('wd').textContent=trim(r.wd)+'%';$('wt').textContent='100%';
+ $('ke').textContent=pct(r.ke);$('kdt').textContent=pct(r.kdt);
+ $('ce').textContent=pct(r.ce)+'p';$('cd').textContent=pct(r.cd)+'p';$('ct').textContent=pct(r.w);
+ set('ke-f',nw(trim(o.rf)+'% + '+trim(o.beta)+' × '+(o.rm<o.rf?'('+trim(o.rm-o.rf)+'%p)':trim(o.rm-o.rf)+'%p')));
+ set('kd-f',nw(trim(o.kd)+'% × (1 − '+trim(o.tax)+'%)'));
+ var c=function(n){return(n<0?-1:1)*Math.round(Math.abs(n)*100*(1+1e-13))};
+ $('round').hidden=c(r.ce)+c(r.cd)===c(r.w);
+ var erp=o.rm-o.rf;
+ show('erp',erp<0?'시장수익률이 무위험수익률보다 낮아 베타를 높일수록 WACC가 내려갑니다.':Math.abs(erp)<EPS?'시장수익률과 무위험수익률이 같아 베타를 바꿔도 WACC가 그대로입니다.':'');
+ var ok=r.ce>=0&&r.cd>=0&&r.w>EPS;
+ $('barwrap').hidden=!ok;$('run').className=ok?'run':'run off';
+ show('nobar',ok?'':'기여가 음수이거나 WACC가 0이어서 막대를 그리지 않았습니다.');
+ if(!ok)return;
+ [['seg-e',r.ce],['seg-d',r.cd]].forEach(function(a){
+  var share=a[1]/r.w*100,e=$(a[0]);
+  e.style.width=share.toFixed(3)+'%';
+  e.className='seg '+(a[0]==='seg-e'?'eq':'de')+(share<24?' tight':'');
+  e.textContent=share<24?'':pct(a[1])+'p';
+ });
+ $('bar').setAttribute('aria-label','WACC '+pct(r.w)+' 중 자기자본 '+pct(r.ce)+'p, 타인자본 '+pct(r.cd)+'p');
+ var st=[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100].find(function(x){return r.w/x<=5.5})||100,h='';
+ for(var i=0;i*st<=r.w+EPS;i++)h+='<span style="left:'+(i*st/r.w*100).toFixed(2)+'%">'+trim(i*st)+'%</span>';
+ set('axis',h);
+}
+
+var last=null;
+function drawValue(o,r){
+ var sw=Number($('sw').value),sg=Number($('sg').value),ready=r&&o.fcf!==null&&o.g!==null;
+ $('msg').textContent='';
+ $('copy').disabled=!ready;
+ if(!ready){
+  last=null;$('ev').textContent='계산 대기';
+  set('impact','확인할 입력: '+names(o.bad));
+  set('gh','');set('gb','<tr><td class="na" style="text-align:left">입력값이 모두 맞으면 표가 나옵니다.</td></tr>');
+  return;
+ }
+ var base=value(o.fcf,r.w,o.g);
+ $('ev').textContent=base===null?'산출 불가':won(base);
+ if(base===null){
+  set('impact',r.w<=EPS?'WACC '+nw(pct(r.w))+'는 0% 이하라 할인율로 쓸 수 없습니다.':'WACC '+nw(pct(r.w))+'가 영구성장률 '+nw(trim(o.g)+'%')+' 이하라 값이 무한히 커집니다.');
+ }else{
+  var up=value(o.fcf,r.w+sw,o.g),dn=value(o.fcf,r.w-sw,o.g);
+  set('impact','WACC가 '+nw(trim(sw)+'%p')+' 오르면 '+nw(won(up)+' ('+diff((up/base-1)*100)+')')+', 내리면 '+(dn===null?'산출 불가':nw(won(dn)+' ('+diff((dn/base-1)*100)+')'))
+   +(r.w-o.g<1?'. 성장률과의 차이가 '+nw(fix(r.w-o.g,2)+'%p')+'뿐이라 값이 크게 흔들립니다.':''));
+ }
+ var W=[-3,-2,-1,0,1,2,3].map(function(i){return r.w+i*sw}),G=[-2,-1,0,1,2].map(function(i){return o.g+i*sg});
+ var near=function(a,b){return Math.abs(a-b)<=1e-7*Math.abs(b)};
+ var M=G.map(function(g){return W.map(function(w){return value(o.fcf,w,g)})});
+ var all=[].concat.apply([],M).filter(function(x){return x!==null}),mx=Math.max.apply(null,all),mn=Math.min.apply(null,all);
+ set('gh','<tr><th scope="col">성장률 / WACC</th>'+W.map(function(w,j){return'<th scope="col"'+(j===3?' class="on"':'')+'>'+pct(w)+'</th>'}).join('')+'</tr>');
+ set('gb',M.map(function(row,i){
+  return'<tr><th scope="row"'+(i===2?' class="on"':'')+'>'+trim(G[i])+'%</th>'+row.map(function(v,j){
+   var b=i===2&&j===3,c=[],t=[];
+   if(b){c.push('base');t.push('기준')}
+   if(v===null)return'<td class="na'+(b?' base':'')+'">'+(b?'<b>산출 불가</b><i>기준</i>':'산출 불가')+'</td>';
+   var hi=near(v,mx),lo=near(v,mn);
+   if(hi)t.push('최대');if(lo)t.push('최소');
+   if(hi||lo)c.push('ext');
+   if(!b&&base!==null)t.push(diff((v/base-1)*100));
+   return'<td'+(c.length?' class="'+c.join(' ')+'"':'')+'><b>'+cell(v)+'</b><i>'+(t.join(' ')||'&nbsp;')+'</i></td>';
+  }).join('')+'</tr>';
+ }).join(''));
+ if(!all.length)$('msg').textContent='이 범위에서는 WACC가 모두 성장률 이하라 최대·최소가 없습니다.';
+ last={W:W,G:G,M:M};
+}
+function render(){var o=read(),r=calc(o);drawWacc(o,r);drawValue(o,r)}
+function sync(k){var p=parse($(k).value);if(p.e===undefined&&p.n>=F[k].min&&p.n<=F[k].max)$(k+'-r').value=String(p.n)}
+function reset(){KEYS.forEach(function(k){$(k).value=F[k].v});$('sw').value='0.5';$('sg').value='0.5';sync('beta');sync('debt');render()}
+function center(){
+ var s=$('scroll'),b=s.querySelector('.base'),f=s.querySelector('tbody th');
+ if(b&&f&&s.scrollWidth>s.clientWidth)s.scrollLeft=b.offsetLeft-f.offsetWidth-(s.clientWidth-f.offsetWidth-b.offsetWidth)/2;
+}
+KEYS.forEach(function(k){$(k).addEventListener('input',function(){if(k==='beta'||k==='debt')sync(k);render()})});
+['beta','debt'].forEach(function(k){$(k+'-r').addEventListener('input',function(){$(k).value=String(Number(this.value));render()})});
+['sw','sg'].forEach(function(k){$(k).addEventListener('change',render)});
+$('form').addEventListener('submit',function(e){e.preventDefault()});
+$('reset').addEventListener('click',function(){reset();center()});
+$('copy').addEventListener('click',function(){
+ if(!last)return;
+ var t=['성장률 / WACC'].concat(last.W.map(pct)).join('\t')+'\n'+last.G.map(function(g,i){return[trim(g)+'%'].concat(last.M[i].map(function(v){return v===null?'산출 불가':cell(v)})).join('\t')}).join('\n');
+ t=t.replace(/\u2212/g,'-');
+ var done=function(){$('msg').textContent='표를 복사했습니다. 엑셀에 바로 붙여 넣으세요.'};
+ var old=function(){
+  var a=document.createElement('textarea'),ok=false;a.value=t;a.className='sr';document.body.appendChild(a);a.select();
+  try{ok=document.execCommand('copy')}catch(e){}
+  a.remove();$('copy').focus();
+  if(ok)done();else $('msg').textContent='브라우저가 복사를 막았습니다. 표를 드래그해 복사하세요.';
+ };
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,old);else old();
+});
+reset();center();
+})();
+</script>
+</body>
+</html>

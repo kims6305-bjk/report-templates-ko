@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자동차 등록·전기차 보급 비중 (가상 데이터)</title>
+<!-- 디자인: 아스팔트 다크 + 단일 액센트(샤르트뢰즈=전기차 전용). 다른 연료는 회색 + 점선 패턴으로 구분 -->
+<style>
+:root{
+  --bg:#0e0f0d; --surface:#151713; --line:#2a2d27; --line-soft:#1f221d;
+  --text:#e9ebe4; --muted:#a0a499; --faint:#8f9388;
+  --accent:#c8f03a; --accent-ink:#0e0f0d;
+  --f-gas:#d4d6cf; --f-dsl:#a9aca3; --f-lpg:#8d9087; --f-hev:#bfc2b9; --f-h2:#7c8077;
+  --good:#6fcf7f; --bad:#ef6b5e;
+  --r:4px;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5;word-break:keep-all}
+.num,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 48px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 24px;border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+.meta{color:var(--muted);font-size:13px}
+.tag{display:inline-block;border:1px solid var(--line);color:var(--muted);font-size:12px;padding:1px 7px;border-radius:var(--r);margin-left:8px;vertical-align:2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:16px 0 4px}
+label.ctl{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+select,button{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-height:40px;padding:6px 12px;cursor:pointer}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:hover,select:hover{border-color:var(--faint)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:64px}
+.seg button[aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:600}
+.spacer{flex:1}
+
+/* KPI 스트립: 히어로 1 + 보조 3 */
+.kpis{display:grid;grid-template-columns:minmax(300px,1.35fr) minmax(0,2.65fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:14px}
+.hero{padding:22px 24px 20px 0;border-right:1px solid var(--line)}
+.hero .lbl{font-size:14px;color:var(--muted)}
+.hero .big{font-size:clamp(64px,9vw,112px);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--accent);margin:8px 0 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:.42em;font-weight:700;letter-spacing:0;margin-left:2px}
+.hero .sub{font-size:14px;color:var(--text)}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.strip .k{padding:22px 20px 18px;border-right:1px solid var(--line-soft);display:flex;flex-direction:column;gap:4px}
+.strip .k:last-child{border-right:0}
+.k .lbl{font-size:13px;color:var(--muted)}
+.k .v{font-size:28px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k .v small{font-size:14px;font-weight:500;color:var(--muted);margin-left:3px}
+.k .d{font-size:13px;color:var(--text);white-space:nowrap}
+.src{font-size:12px;color:var(--faint);margin-top:auto;padding-top:8px}
+.hero .src{padding-top:12px}
+
+section.panel{margin-top:28px}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+h2{font-size:16px;margin:0;font-weight:700}
+.ph .note{font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 6px;margin:0 0 8px;padding:0;list-style:none}
+.legend label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;min-height:36px;cursor:pointer;user-select:none}
+.legend input{margin:0;accent-color:var(--accent)}
+.legend label.off{color:var(--faint)}
+.legend svg{display:block}
+.chart{width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.chart svg{display:block;width:100%;height:auto}
+.axis text{fill:var(--muted);font-size:12px;font-family:var(--font);font-variant-numeric:tabular-nums}
+.grid line{stroke:var(--line-soft)}
+.endlbl{font-size:12px;font-family:var(--font);font-variant-numeric:tabular-nums}
+
+.tbl{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+th{font-size:12.5px;color:var(--muted);font-weight:600;background:var(--bg);position:sticky;top:0;border-bottom:1px solid var(--line)}
+th.n,td.n{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--line-soft)}
+tbody tr.sel{background:var(--line-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.bar{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.bar i{display:block;height:6px;background:var(--accent);border-radius:1px}
+.up{color:var(--text)} .dn{color:var(--muted)}
+tfoot td{color:var(--muted);font-size:13px;border-bottom:0}
+footer{margin-top:24px;font-size:12.5px;color:var(--faint);border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:860px){
+  .kpis{grid-template-columns:minmax(0,1fr)}
+  .hero{border-right:0;border-bottom:1px solid var(--line);padding-right:0}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .strip .k:nth-child(2){border-right:0}
+  .strip .k:nth-child(3){grid-column:1 / -1;border-top:1px solid var(--line-soft)}
+}
+@media (max-width:420px){
+  .wrap{padding:18px 14px 40px}
+  .strip{grid-template-columns:minmax(0,1fr)}
+  .strip .k{border-right:0;border-top:1px solid var(--line-soft)}
+  .strip .k:nth-child(3){grid-column:auto}
+}
+@media (prefers-reduced-motion:no-preference){ .bar i{transition:width .2s ease-out} }
+[hidden]{display:none!important}
+.vd,.derr{margin:0 0 16px;padding:10px 14px;font-size:15px;line-height:1.5;background:#c8f03a;color:#0e0f0d}
+.vd b{font-size:18px;margin-right:8px;white-space:nowrap}
+.derr{background:#fff;color:#a01212;border:2px solid #a01212}
+.lnk{min-height:32px;padding:2px 6px;background:none;border:0;text-decoration:underline;text-underline-offset:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="vd" id="vd" role="note"><b>가상 데이터</b> 모든 숫자와 지역 이름은 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="derr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+  <header class="top">
+    <h1>자동차 등록·전기차 보급</h1>
+    <div class="meta"><span class="num" id="asOf"></span> 기준 · 단위 만대(표는 대)</div>
+  </header>
+
+  <div class="controls">
+    <label class="ctl" for="region">지역
+      <select id="region"></select>
+    </label>
+    <span class="ctl">차트 단위
+      <span class="seg" role="group" aria-label="차트 단위">
+        <button type="button" data-unit="share" aria-pressed="true">비중</button>
+        <button type="button" data-unit="count" aria-pressed="false">대수</button>
+      </span>
+    </span>
+    <span class="spacer"></span>
+    <button type="button" id="reset">처음 화면으로</button>
+  </div>
+
+  <section class="kpis" aria-label="핵심 지표">
+    <div class="hero">
+      <div class="lbl" id="heroLbl">전기차 비중 · 전국</div>
+      <div class="big" id="kShare">0<small>%</small></div>
+      <div class="sub" id="kShareD"></div>
+      <div class="src srcline"></div>
+    </div>
+    <div class="strip">
+      <div class="k">
+        <div class="lbl">총 등록대수</div>
+        <div class="v" id="kTotal"></div>
+        <div class="d" id="kTotalD"></div>
+        <div class="src srcline"></div>
+      </div>
+      <div class="k">
+        <div class="lbl">전기차 등록대수</div>
+        <div class="v" id="kEv"></div>
+        <div class="d" id="kEvD"></div>
+        <div class="src srcline"></div>
+      </div>
+      <div class="k">
+        <div class="lbl">전월 대비 전기차 순증</div>
+        <div class="v" id="kNet"></div>
+        <div class="d" id="kNetD"></div>
+        <div class="src srcline"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="hChart">
+    <div class="ph">
+      <h2 id="hChart">연도별 연료별 등록 추이</h2>
+      <span class="note" id="chartNote"></span>
+    </div>
+    <ul class="legend" id="legend" aria-label="연료 구분 범례 (눌러서 표시 전환)"></ul>
+    <div class="chart" id="chart" role="img" aria-label="연도별 연료별 등록 추이 선 차트"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="hTbl">
+    <div class="ph">
+      <h2 id="hTbl">지역별 전기차 비중</h2>
+      <span class="note" id="tblNote"></span>
+    </div>
+    <div class="tbl" tabindex="0" role="region" aria-label="지역별 전기차 비중 표, 가로로 밀어서 보기">
+      <table id="sido">
+        <thead><tr>
+          <th class="n">순위</th><th>지역</th><th class="n">전기차 비중</th><th class="n">전월 대비</th>
+          <th class="n">전기차 대수</th><th class="n">전월 대비 순증</th><th class="n">총 등록대수</th>
+        </tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <footer>실데이터를 넣을 때 참고할 기관: 국토교통부(자동차 등록현황), 한국자동차모빌리티산업협회. <span id="footNote"></span></footer>
+</div></div>
+
+<script>
+/* 이 부분만 바꾸면 표·그래프·요약·문구가 모두 따라온다. 단위: 대(정수)
+   virtual: 실데이터를 넣으면 false → 위쪽 "가상 데이터" 띠가 사라진다
+   periods: 시점 이름. 앞은 연말 값, 마지막은 이번 달 말 값   prevLabel: 지난달 이름
+   fuels: 연료 이름   ev: 전기차가 fuels의 몇 번째인지(0부터)
+   regions[]: name 지역, series[연료][시점] 등록대수, prev[연료] 지난달 말 등록대수. 전국은 지역을 더해 만든다 */
+const DATA = {
+ virtual:true, source:'가상 데이터',
+ periods:["2020","2021","2022","2023","2024","2025","2026.11"], asOf:"2026년 11월 말", prevLabel:"2026년 10월 말",
+ fuels:["휘발유","경유","LPG","하이브리드","전기차","수소"], ev:4,
+ regions:[
+ {name:"가온", series:[[49279,48626,48163,45483,41908,40079,38461],[36314,35186,34127,30900,28350,24748,21643],[8784,8600,8307,7883,7501,6772,6606],[3599,5050,7313,10033,13045,15945,18647],[4337,7347,11805,16823,21747,28013,34782],[237,419,660,975,1285,1768,2130]], prev:[38595,21818,6616,18334,34168,2096]},
+ {name:"나래", series:[[34316,32603,32884,30508,29614,27873,27179],[25065,24299,22906,20878,19668,16838,15507],[6116,6045,5725,5601,5053,4678,4575],[2494,3429,4913,6759,9105,11378,12893],[2951,5213,7881,10975,14662,19299,22415],[169,285,451,645,885,1214,1448]], prev:[27243,15590,4585,12742,22045,1419]},
+ {name:"다솜", series:[[54631,53687,51127,50871,48191,45764,42989],[39577,38285,37473,35470,30883,27891,24361],[10105,9774,9048,8709,8373,7691,7352],[3914,5712,7871,10677,14308,17782,20169],[5316,9177,13995,18802,25980,34623,40787],[269,468,708,1061,1459,1885,2364]], prev:[43153,24575,7395,19932,40135,2309]},
+ {name:"라온", series:[[72478,72114,72175,68601,65078,60981,56568],[53951,53474,50168,47001,43273,37051,33283],[13698,13161,13080,11934,11318,10376,10102],[5390,7750,10994,14541,19097,24033,28704],[9225,16475,24467,35308,48078,62183,74806],[355,620,1014,1429,1952,2609,3102]], prev:[57092,33664,10131,28253,73423,3050]},
+ {name:"마루", series:[[40273,39728,38591,38234,34891,33582,32850],[31127,29495,28593,25273,23508,20802,18201],[7707,7132,7148,6630,6401,5963,5456],[2989,4228,5848,8084,10474,13149,15885],[4472,7677,11595,16993,21729,29567,34240],[194,348,545,782,1090,1416,1789]], prev:[32921,18430,5520,15666,33792,1754]},
+ {name:"바람", series:[[33992,32315,31848,30514,28420,26624,26045],[23921,23238,22937,20566,18649,16486,15192],[6093,5932,5712,5331,5125,4802,4396],[2453,3346,4738,6671,8775,10640,12832],[2979,4874,7866,10722,14721,18976,23020],[166,282,437,639,900,1185,1375]], prev:[26107,15274,4431,12592,22673,1352]},
+ {name:"새길", series:[[61812,61334,59262,60276,54797,52228,48827],[46626,46172,43926,40439,37343,31774,29113],[11622,11207,10678,10522,9425,8986,8468],[4683,6578,9098,12877,16391,20609,23372],[3687,6140,9294,13441,17962,23002,27322],[301,537,871,1230,1741,2219,2679]], prev:[49163,29259,8510,23110,26837,2630]},
+ {name:"아라", series:[[56627,54399,52812,50934,48513,46887,42959],[40884,39385,39158,36169,31289,27883,24618],[10112,10189,9580,8845,8333,7727,7484],[4113,5657,8406,11589,14511,18338,20754],[6849,11652,18388,26377,35539,45172,55617],[274,474,759,1107,1523,1975,2428]], prev:[43306,24892,7505,20453,54814,2382]},
+ {name:"자람", series:[[20512,20888,19877,19804,18677,16832,16830],[15527,14967,14080,12916,12302,10260,9476],[3920,3822,3507,3486,3179,2978,2790],[1521,2122,2984,4162,5357,6825,7985],[2059,3484,5461,7722,10477,13759,15768],[102,175,285,405,551,748,883]], prev:[16830,9556,2803,7902,15624,876]},
+ {name:"초록", series:[[22337,22325,21523,21515,20085,18684,17396],[16965,16166,15782,14222,13147,11067,10029],[4237,3969,3755,3742,3518,3147,2938],[1617,2339,3213,4591,5993,7511,8548],[1145,2050,3166,4368,5693,7497,8970],[110,196,311,429,598,793,989]], prev:[17522,10121,2952,8443,8829,973]},
+ {name:"노을", series:[[75280,70861,69513,68357,65498,59245,56436],[53071,52233,51064,47579,41479,36515,32949],[13327,12979,12685,11609,11057,10201,10100],[5254,7375,10776,14510,18648,24607,28032],[6069,10784,15894,22428,30396,39177,46833],[367,639,1000,1443,1978,2634,3084]], prev:[56599,33244,10106,27776,46188,3050]},
+ {name:"타래", series:[[24966,25254,24403,22673,21974,20629,18947],[18478,18206,17405,15737,14444,12457,11086],[4593,4578,4192,3952,3771,3534,3314],[1857,2665,3641,4990,6406,8328,9415],[2886,4908,7520,10922,14382,19157,22631],[125,218,327,484,667,872,1045]], prev:[19138,11182,3335,9349,22312,1028]},
+ {name:"파란", series:[[62673,63616,59146,58961,54829,52038,49276],[47365,45171,43345,38628,35530,31235,28594],[11397,11280,10762,10272,9751,8614,8540],[4668,6525,9227,12387,16112,20709,23246],[5409,9254,14090,19672,26853,35854,42661],[312,523,825,1190,1692,2279,2708]], prev:[49464,28800,8547,23092,42052,2656]},
+ {name:"하늘", series:[[46885,47937,46258,45902,41848,38509,38499],[35864,34045,32258,30155,27650,24438,22324],[8638,8606,8327,7843,7532,6812,6588],[3487,4856,7235,9755,12316,15449,17789],[3897,6831,10528,14537,19777,25829,31027],[233,400,657,919,1295,1745,2097]], prev:[38500,22507,6606,17502,30463,2059]},
+ {name:"누리", series:[[70674,71525,68127,66291,63602,58738,57312],[52369,50044,49441,45938,41448,36819,31743],[12833,13145,12342,11458,10792,10276,9724],[5387,7353,10376,14068,18284,23722,26522],[4469,7614,11791,16225,21504,28885,35231],[355,604,949,1369,1907,2568,2969]], prev:[57444,32064,9777,26192,34441,2919]},
+ {name:"도담", series:[[35726,35212,35201,32332,31817,29360,28457],[26245,25201,23766,22916,20618,18381,15958],[6382,6347,6245,5817,5487,5169,4808],[2542,3709,5125,7065,9369,11860,13467],[3998,6786,10661,14819,20528,26958,31928],[170,308,467,686,944,1260,1494]], prev:[28511,16258,4832,13366,31329,1479]},
+ {name:"보라", series:[[23111,22862,23131,22070,20863,19571,18645],[18002,17236,15800,14837,13356,12010,10430],[4180,4242,4010,3760,3488,3325,3185],[1680,2495,3429,4609,6097,7586,9118],[2937,5171,7905,11353,15317,18993,24032],[111,200,324,452,612,849,1005]], prev:[18731,10582,3200,8996,23560,987]}
+ ]
+};
+/* DATA 끝 */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* 받침에 맞는 조사 */
+const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
+const need=(ok,msg)=>{if(!ok)throw new Error(msg)};
+const nums=(a,n,where)=>need(Array.isArray(a)&&a.length===n&&a.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0),where+': 0 이상의 숫자 '+n+'개가 필요합니다');
+const uniq=(a,where)=>need(Array.isArray(a)&&a.length>0&&new Set(a).size===a.length,where+': 비어 있거나 겹치는 이름이 있습니다');
+/* DATA가 틀리면 이유를 보여 주고 결과를 내지 않는다 */
+function boot(check,run){
+  const g=i=>document.getElementById(i);
+  g('vd').hidden=DATA.virtual===false;
+  try{check()}catch(e){g('dataErr').textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+e.message;g('dataErr').hidden=false;g('app').hidden=true;return}
+  run();
+}
+
+const $=id=>document.getElementById(id);
+const STYLE=[['--f-gas','',1.6],['--f-dsl','7 4',1.6],['--f-lpg','2 3',1.6],['--f-hev','10 3 2 3',1.6],['--f-h2','1 4',1.8]];
+const EV=DATA.ev, LAST=DATA.periods.length-1;
+const style=f=>f===EV?['--accent','',3]:STYLE[(f>EV?f-1:f)%STYLE.length];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const S={region:-1,unit:'share',hidden:{}};
+const loc=(v,d)=>v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const f1=v=>loc(v,1), f2=v=>loc(v,2), int=v=>Math.round(v).toLocaleString('ko-KR');
+const man=v=>f1(v/10000);
+const pc=v=>v===null?'—':f2(v)+'%';
+function sgn(v,fmt){const r=fmt(Math.abs(v));return r===fmt(0)?'±'+r:(v>0?'▲ ':'▼ ')+r}
+/* 비중 변화는 화면에 보이는 반올림 값끼리 뺀다 */
+const ppt=(a,b)=>a===null||b===null?'비교 불가':sgn((Math.round(a*100)-Math.round(b*100))/100,f2)+'%p';
+const pick=i=>i<0?DATA.regions:[DATA.regions[i]];
+const at=(i,f,t)=>sum(pick(i).map(r=>r.series[f][t]));
+const name=()=>S.region<0?'전국':DATA.regions[S.region].name;
+function kpi(i){
+  const now=DATA.fuels.map((_,f)=>at(i,f,LAST)), was=DATA.fuels.map((_,f)=>sum(pick(i).map(r=>r.prev[f])));
+  const total=sum(now), totalPrev=sum(was);
+  return {total,totalPrev,ev:now[EV],evPrev:was[EV],share:total?now[EV]/total*100:null,sharePrev:totalPrev?was[EV]/totalPrev*100:null,
+    net:now[EV]-was[EV],sinceYearEnd:LAST>0?now[EV]-at(i,EV,LAST-1):null};
+}
+function niceTicks(max,n){const raw=max/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,step=(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p,top=Math.ceil(max/step-1e-9)*step,t=[];for(let v=0;v<=top+step*1e-6;v+=step)t.push(+v.toFixed(6));return t}
+
+function renderKpi(){
+  const k=kpi(S.region);
+  $('heroLbl').textContent=DATA.fuels[EV]+' 비중 · '+name();
+  $('kShare').innerHTML=k.share===null?'—':f2(k.share)+'<small>%</small>';
+  $('kShareD').textContent=DATA.prevLabel+' '+pc(k.sharePrev)+' → '+ppt(k.share,k.sharePrev);
+  $('kTotal').innerHTML=man(k.total)+'<small>만대</small>';
+  $('kTotalD').textContent='전월 대비 '+sgn(k.total-k.totalPrev,int)+'대';
+  $('kEv').innerHTML=man(k.ev)+'<small>만대</small>';
+  $('kEvD').textContent=k.sinceYearEnd===null?'비교할 연말 값 없음':DATA.periods[LAST-1]+'년 말 대비 '+sgn(k.sinceYearEnd,int)+'대';
+  $('kNet').innerHTML=sgn(k.net,int)+'<small>대</small>';
+  $('kNetD').textContent=k.evPrev?'전월 대비 증감률 '+sgn(k.net/k.evPrev*100,f1)+'%':'전월 값이 0이라 증감률 없음';
+}
+function renderLegend(){
+  $('legend').innerHTML=DATA.fuels.map((f,i)=>{const s=style(i),off=S.hidden[i];return '<li><label class="'+(off?'off':'')+'"><input type="checkbox" data-f="'+i+'"'+(off?'':' checked')+'><svg width="28" height="10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" stroke="var('+s[0]+')" stroke-width="'+Math.max(2,s[2])+'" stroke-dasharray="'+s[1]+'"/></svg>'+esc(f)+'</label></li>'}).join('');
+}
+function renderChart(){
+  const share=S.unit==='share', P=DATA.periods, tot=P.map((_,t)=>sum(DATA.fuels.map((_,f)=>at(S.region,f,t))));
+  const vis=DATA.fuels.map((_,f)=>f).filter(f=>!S.hidden[f]);
+  const val=f=>P.map((_,t)=>share?(tot[t]?at(S.region,f,t)/tot[t]*100:0):at(S.region,f,t)/10000);
+  const data=Object.fromEntries(vis.map(f=>[f,val(f)]));
+  const max=Math.max(0,...vis.flatMap(f=>data[f]))||1, ticks=niceTicks(max,5), top=ticks[ticks.length-1];
+  const W=Math.max(300,Math.floor($('chart').clientWidth||1000)),nar=W<600,H=nar?300:360,L=nar?44:56,R=nar?122:150,T=16,B=34;
+  const x=t=>L+(P.length<2?0:t*(W-L-R)/(P.length-1)), y=v=>T+(1-v/top)*(H-T-B);
+  let g='<g class="grid">'+ticks.map(v=>'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/>').join('')+'</g><g class="axis">'+ticks.map(v=>'<text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(share?v+'%':v.toLocaleString('ko-KR'))+'</text>').join('');
+  const step=nar?3:1;
+  P.forEach((p,t)=>{if((LAST-t)%step===0)g+='<text x="'+x(t)+'" y="'+(H-10)+'" text-anchor="middle">'+esc(p)+'</text>'});
+  g+='</g>';
+  vis.slice().sort((a,b)=>(a===EV)-(b===EV)).forEach(f=>{const s=style(f);g+='<path d="'+data[f].map((v,t)=>(t?'L':'M')+x(t).toFixed(1)+' '+y(v).toFixed(1)).join(' ')+'" fill="none" stroke="var('+s[0]+')" stroke-width="'+s[2]+'" stroke-dasharray="'+s[1]+'" stroke-linejoin="round"/>'});
+  const lab=vis.map(f=>({f,v:data[f][LAST],y:y(data[f][LAST])})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<lab.length;i++)lab[i].y=Math.max(lab[i].y,lab[i-1].y+15);
+  if(lab.length)lab[lab.length-1].y=Math.min(lab[lab.length-1].y,H-B);
+  for(let j=lab.length-2;j>=0;j--)lab[j].y=Math.min(lab[j].y,lab[j+1].y-15);
+  lab.forEach(l=>{g+='<text class="endlbl" x="'+(x(LAST)+8)+'" y="'+(l.y+4)+'" style="fill:var('+(l.f===EV?'--accent':'--muted')+')">'+esc(DATA.fuels[l.f])+' '+(share?f2(l.v)+'%':f1(l.v)+'만')+'</text>'});
+  $('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+g+'</svg>';
+  $('chart').setAttribute('aria-label',name()+' 연료별 등록 추이. '+DATA.asOf+' '+lab.map(l=>DATA.fuels[l.f]+' '+(share?f2(l.v)+'%':f1(l.v)+'만대')).join(', '));
+  $('chartNote').textContent=(vis.length?name()+' · '+(share?'연료별 비중(%)':'등록대수(만대)'):'표시할 연료를 하나 이상 고르세요')+' · 마지막 점 = '+DATA.asOf;
+}
+function renderTable(){
+  const rows=DATA.regions.map((r,i)=>({i,name:r.name,...kpi(i)})).sort((a,b)=>(b.share??-1)-(a.share??-1)), maxS=rows[0].share||1;
+  const cells=(k,bar)=>'<td class="n">'+(bar?'<span class="bar"><i style="width:'+((k.share||0)/maxS*90).toFixed(1)+'px"></i>'+pc(k.share)+'</span>':pc(k.share))+'</td><td class="n">'+ppt(k.share,k.sharePrev)+'</td><td class="n">'+int(k.ev)+'</td><td class="n">'+sgn(k.net,int)+'</td><td class="n">'+int(k.total)+'</td>';
+  document.querySelector('#sido tbody').innerHTML=rows.map((r,n)=>'<tr data-i="'+r.i+'"'+(r.i===S.region?' class="sel"':'')+'><td class="n">'+(n+1)+'</td><td><button type="button" class="lnk" data-i="'+r.i+'" aria-pressed="'+(r.i===S.region)+'">'+esc(r.name)+'</button></td>'+cells(r,true)+'</tr>').join('');
+  document.querySelector('#sido tfoot').innerHTML='<tr><td></td><td>전국</td>'+cells(kpi(-1),false)+'</tr>';
+  const hi=rows[0],lo=rows[rows.length-1];
+  $('tblNote').textContent='가장 높은 곳 '+hi.name+' '+pc(hi.share)+', 가장 낮은 곳 '+lo.name+' '+pc(lo.share)+' · 지역을 누르면 위 지표가 바뀝니다';
+}
+function renderAll(){
+  $('region').value=String(S.region);
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===S.unit)));
+  renderKpi();renderLegend();renderChart();renderTable();
+}
+boot(()=>{
+  uniq(DATA.periods,'periods');uniq(DATA.fuels,'fuels');uniq(DATA.regions.map(r=>r.name),'regions');
+  need(Number.isInteger(EV)&&DATA.fuels[EV]!==undefined,'ev: fuels 안의 순번이어야 합니다');
+  DATA.regions.forEach(r=>{need(r.series.length===DATA.fuels.length,r.name+' series: 연료 수와 줄 수가 다릅니다');r.series.forEach((a,f)=>nums(a,DATA.periods.length,r.name+' '+DATA.fuels[f]));nums(r.prev,DATA.fuels.length,r.name+' prev')});
+},()=>{
+  $('asOf').textContent=DATA.asOf;
+  document.querySelectorAll('.srcline').forEach(e=>{e.textContent='자료: '+DATA.source});
+  $('footNote').textContent='마지막 시점은 '+DATA.asOf+' 값, 그 앞은 연말 값이라 마지막 구간은 1년보다 짧을 수 있습니다.';
+  $('region').innerHTML='<option value="-1">전국</option>'+DATA.regions.map((r,i)=>[r.name,i]).sort((a,b)=>a[0].localeCompare(b[0],'ko')).map(r=>'<option value="'+r[1]+'">'+esc(r[0])+'</option>').join('');
+  $('region').addEventListener('change',e=>{S.region=+e.target.value;renderAll()});
+  document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{S.unit=b.dataset.unit;renderAll()}));
+  $('legend').addEventListener('change',e=>{const f=e.target.dataset.f;S.hidden[f]=!e.target.checked;renderLegend();renderChart();const n=document.querySelector('#legend input[data-f="'+f+'"]');if(n)n.focus()});
+  document.querySelector('#sido tbody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const i=+tr.dataset.i;S.region=S.region===i?-1:i;renderAll();const b=document.querySelector('#sido button[data-i="'+i+'"]');if(b)b.focus()});
+  $('reset').addEventListener('click',()=>{S.region=-1;S.unit='share';S.hidden={};renderAll()});
+  window.addEventListener('resize',renderChart);
+  renderAll();
+});
+</script>
+</body>
+</html>

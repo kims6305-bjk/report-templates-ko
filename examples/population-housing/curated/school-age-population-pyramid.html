@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초·중·고 학령인구와 학생 수, 지역별 인구 구조 (가상 데이터)</title>
+<style>
+:root{
+  --paper:#f6f1e7;
+  --paper-2:#efe8da;
+  --ink:#1c1915;
+  --ink-2:#4a443c;
+  --ink-3:#6a6256;
+  --rule:#cfc5b2;
+  --rule-strong:#1c1915;
+  --male:#857c70;
+  --accent:#8a3b26;
+  --accent-soft:#b9806e;
+  --serif:"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:var(--sans);font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 28px 56px}
+.nw{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.tbl-wrap,.chart{position:relative;overflow-x:auto}
+.virtual{margin:0 0 14px;padding:8px 12px;border:2px solid var(--accent);font-size:14px}
+.virtual b{color:var(--accent);margin-right:6px}
+
+/* masthead */
+.mast{border-bottom:3px double var(--rule-strong);padding-bottom:10px}
+.mast-top{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--rule);padding-bottom:6px;flex-wrap:wrap}
+.mast h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,4.6vw,50px);line-height:1.15;letter-spacing:-.02em;margin:14px 0 6px}
+.dek{font-family:var(--serif);font-size:17px;color:var(--ink-2);margin:0;max-width:52em}
+.sample{display:inline-block;border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:700;padding:0 6px;letter-spacing:.04em;vertical-align:2px;margin-left:6px;white-space:nowrap}
+
+/* region selector */
+.regions{display:flex;align-items:center;gap:0;margin:14px 0 0;border-bottom:1px solid var(--rule-strong);flex-wrap:wrap}
+.regions .lab{font-size:12px;color:var(--ink-3);margin-right:14px;white-space:nowrap}
+.regions button{font:inherit;font-family:var(--serif);font-size:17px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--ink-2);padding:8px 14px 6px;margin-bottom:-1px;cursor:pointer;min-height:44px}
+.regions button:hover{color:var(--ink)}
+.regions button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.regions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* main grid */
+.front{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0 36px;margin-top:22px}
+.col-kpi{border-right:1px solid var(--rule);padding-right:28px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);margin:0 0 4px}
+.hero-num{font-family:var(--serif);font-weight:900;color:var(--accent);font-size:50px;line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.hero-num small{font-size:20px;font-weight:700;margin-left:2px}
+.delta{font-size:14px;margin:8px 0 2px;white-space:nowrap}
+.delta b{font-weight:700}
+.tag{display:block;font-size:12px;color:var(--ink-3);margin-top:4px;line-height:1.5}
+.tag .nw{color:var(--ink-2)}
+.kpi-list{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--rule-strong)}
+.kpi-list li{padding:12px 0;border-bottom:1px solid var(--rule)}
+.kpi-list .k{font-size:13px;color:var(--ink-2)}
+.kpi-list .v{font-family:var(--serif);font-size:26px;font-weight:700;line-height:1.2;white-space:nowrap}
+.kpi-list .v small{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--ink-2);margin-left:3px}
+.lede{font-family:var(--serif);font-size:15.5px;line-height:1.7;color:var(--ink);margin:18px 0 0}
+
+.col-main h2,.lower h2{font-family:var(--serif);font-size:24px;font-weight:800;margin:0;letter-spacing:-.01em}
+.sub{font-size:13px;color:var(--ink-3);margin:2px 0 10px}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--ink-2);margin:0 0 4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+.chart svg{display:block}
+.chart text{font-family:var(--sans);font-variant-numeric:tabular-nums}
+.chart .band{font-size:12px;fill:var(--ink-2)}
+.chart .tick{font-size:12px;fill:var(--ink-3)}
+.chart .grid{stroke:var(--rule);stroke-width:1}
+.chart .axis{stroke:var(--ink);stroke-width:1}
+.bar-m{fill:var(--male)}
+.bar-f{fill:var(--accent)}
+.chart rect:hover{opacity:.8}
+.cap{font-size:12px;color:var(--ink-3);border-top:1px solid var(--rule);padding-top:6px;margin-top:6px}
+
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 36px;margin-top:34px;border-top:3px double var(--rule-strong);padding-top:18px}
+.lower > section + section{border-left:1px solid var(--rule);padding-left:36px}
+.line{fill:none;stroke:var(--accent);stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}
+.line-ref{fill:none;stroke:var(--male);stroke-width:1.5;stroke-dasharray:4 3}
+.endlab{font-size:12.5px;font-weight:700;fill:var(--accent)}
+.endlab-ref{font-size:12px;fill:var(--ink-3)}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-weight:700;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--rule-strong);white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.src{white-space:nowrap}
+.url{color:var(--ink-3);font-size:12px;white-space:nowrap}
+.foot{margin-top:30px;border-top:1px solid var(--rule);padding-top:8px;font-size:12px;color:var(--ink-3)}
+
+@media (max-width:860px){
+  .wrap{padding:14px 16px 40px}
+  .front,.lower{grid-template-columns:minmax(0,1fr)}
+  .col-kpi{border-right:0;padding-right:0;border-bottom:1px solid var(--rule-strong);padding-bottom:16px;margin-bottom:18px}
+  .lower > section + section{border-left:0;padding-left:0;margin-top:26px}
+  .regions button{padding:8px 10px 6px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="virtual"><b>가상 데이터</b>지역 이름과 숫자는 모두 지어낸 값이다. 실제 통계가 아니다.</p>
+  <header class="mast">
+    <div class="mast-top"><span>교육 수요 리포트 · 인구와 학교</span><span class="nw">자료 기준 <span class="yr"></span></span></div>
+    <h1>학교 갈 아이는 지역마다 얼마나 다른가</h1>
+    <p class="dek">연령대별 인구 구조와 초·중·고 학생 수를 지역별로 놓고 본다. <span class="sample">가상 데이터</span></p>
+    <nav class="regions" aria-label="지역 선택">
+      <span class="lab">지역</span>
+      <div id="regionBtns" role="group" aria-label="지역"></div>
+    </nav>
+  </header>
+
+  <div class="front">
+    <aside class="col-kpi" aria-label="핵심 지표">
+      <p class="kicker">출생아 수 · <span id="kRegion"></span></p>
+      <div class="hero-num" id="kBirth">—</div>
+      <p class="delta" id="kBirthDelta">—</p>
+      <span class="tag"><span class="yr"></span>, 가상 데이터</span>
+      <ul class="kpi-list">
+        <li><div class="k">초·중·고 학령인구(6~17세)</div><div class="v" id="kSchoolAge">—</div><span class="tag"><span class="yr"></span>. 5세 단위 인구를 나이별로 고르게 나눠 추정</span></li>
+        <li><div class="k">초·중·고 학생 수</div><div class="v" id="kStudents">—</div><span class="tag"><span class="yr"></span></span></li>
+        <li><div class="k">65세 이상 비중</div><div class="v" id="kOld">—</div><span class="tag"><span class="yr"></span></span></li>
+      </ul>
+      <p class="lede" id="lede"></p>
+    </aside>
+
+    <main class="col-main">
+      <h2 id="pyrTitle">인구 피라미드</h2>
+      <p class="sub">5세 단위 연령대별 인구, 단위 명, <span class="yr"></span></p>
+      <div class="legend"><span><i style="background:var(--male)"></i>남자 (왼쪽)</span><span><i style="background:var(--accent)"></i>여자 (오른쪽)</span></div>
+      <div class="chart" id="pyramid"></div>
+      <p class="cap" id="pyrCap"></p>
+    </main>
+  </div>
+
+  <div class="lower">
+    <section aria-labelledby="h-stu">
+      <h2 id="h-stu">초·중·고 학생 수 추이</h2>
+      <p class="sub" id="stuSub"></p>
+      <div class="chart" id="students"></div>
+      <p class="cap" id="stuCap"></p>
+    </section>
+    <section aria-labelledby="h-src">
+      <h2 id="h-src">지표와 참고할 기관</h2>
+      <p class="sub">선택한 지역의 값. 기관은 실데이터를 넣을 때 참고할 곳이며, 이 화면의 숫자는 그곳 자료가 아니다.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="지표 표">
+      <table>
+        <thead><tr><th>지표</th><th class="n">값</th><th>기준연도</th><th>실데이터를 넣을 때 참고할 기관</th></tr></thead>
+        <tbody id="srcBody"></tbody>
+      </table>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot">초·중·고 학령인구는 초등학교 6~11세, 중학교 12~14세, 고등학교 15~17세를 합친 6~17세다. 공식 통계의 학령인구는 대학교(18~21세)까지 넣은 6~21세라 이 값보다 크다(2026-12-24 대조).</p>
+</div>
+
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약·문장이 모두 따라온다 =====
+   years    : 연도 목록(연간 통계). 마지막 해가 기준연도
+   bands    : 5세 단위 연령대 이름 17개. 순서를 바꾸지 않는다(0~4세부터 80세 이상)
+   regions  : 지역별 {name, male, female, births, students}
+     male/female : 기준연도 인구, 단위 명, bands와 같은 순서 17개
+     births      : 출생아 수, 단위 명, years와 같은 개수
+     students    : 초·중·고 학생 수, 단위 명, years와 같은 개수
+   '전체'는 적지 않는다. 화면이 지역을 더해서 만든다. 값은 모두 지어낸 것이다. */
+const DATA = {
+  years: [2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
+  bands: ["0~4","5~9","10~14","15~19","20~24","25~29","30~34","35~39","40~44","45~49","50~54","55~59","60~64","65~69","70~74","75~79","80 이상"],
+  regions: [
+    {"name":"가온","male":[8480,11386,18685,19175,28869,33812,32479,31104,27852,28469,30791,30514,26539,16802,11244,7169,8270],"female":[8051,10809,17738,18461,28225,33623,31753,30790,27764,28047,29664,29505,30534,22273,17223,12746,17175],"births":[5124,4966,4651,4413,4128,3949,3716,3565,3271,3072,2940],"students":[95817,93793,91001,89321,86658,84556,82354,81055,78636,76470,74842]},
+    {"name":"나루","male":[21845,20147,24085,25486,30640,38323,36311,35033,36805,38905,40218,38741,34639,20970,13718,8852,9642],"female":[20738,19125,22864,24594,30367,37004,35917,34557,36210,37753,39594,38266,39854,27797,21010,15738,20027],"births":[7480,7484,7746,7718,7939,8229,8119,8310,8571,8845,8823],"students":[97704,98629,98791,100285,101045,101657,102470,103235,103695,104697,105704]},
+    {"name":"다솔","male":[3012,4389,8783,9184,9508,11292,11223,10521,13678,14002,15022,14305,12741,12033,8243,5747,6740],"female":[2859,4167,8337,8978,9401,11056,11039,10331,13406,13626,14589,14001,14659,15951,12625,10218,14000],"births":[2100,1927,1820,1720,1591,1464,1340,1247,1183,1114,999],"students":[46602,45207,44061,42696,41332,39987,38531,37344,36152,35024,33990]},
+    {"name":"라온","male":[1666,2608,6337,6624,5530,6705,6391,6084,9601,10190,10491,10184,9194,11078,7721,5633,6808],"female":[1581,2476,6016,6437,5392,6515,6201,6005,9455,9821,10190,9938,10577,14685,11825,10013,14140],"births":[1290,1180,1109,1015,922,838,772,703,651,590,538],"students":[34784,33564,32367,31060,29895,28644,27681,26604,25649,24563,23650]},
+    {"name":"마루","male":[3445,4029,6071,6388,7370,8642,8147,8092,9462,9515,10356,9951,8894,7495,5105,3408,4029],"female":[3270,3824,5763,6265,7099,8512,8125,7974,9215,9341,10015,9660,10232,9935,7818,6058,8368],"births":[1705,1677,1624,1559,1475,1487,1435,1387,1354,1294,1258],"students":[28675,28462,27899,27483,27170,26772,26473,26056,25769,25323,25065]}
+  ]
+};
+/* DATA 끝 */
+(function(){
+"use strict";
+var Y=DATA.years,N=DATA.bands.length,LAST=Y.length-1,ALL="전체",cur=ALL;
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";";});}
+function fmt(n,d){return n.toLocaleString("ko-KR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function add(a,b){return a.map(function(v,i){return v+b[i];});}
+function total(a,i0,i1){var s=0;for(var i=i0;i<=i1;i++)s+=a[i];return s;}
+function ratio(a,b){return b>0?a/b*100:null;}
+function pc(v,d){return v==null?"—":fmt(v,d==null?1:d)+"%";}
+function chg(now,old){return old>0?(now-old)/old*100:null;}
+function pick(){
+  if(cur!==ALL)return DATA.regions.filter(function(r){return r.name===cur;})[0];
+  return DATA.regions.reduce(function(a,r){return {name:ALL,male:add(a.male,r.male),female:add(a.female,r.female),births:add(a.births,r.births),students:add(a.students,r.students)};});
+}
+/* 늘었다/줄었다는 값으로 정한다 */
+function moved(v){return v==null?"비교할 값이 없다":Math.abs(v)<.05?"거의 그대로다":pc(Math.abs(v))+(v>0?" 늘었다":" 줄었다");}
+function niceStep(range,count){
+  var raw=range/count,mag=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/mag;
+  return Math.max(1,(n<=1?1:n<=2?2:n<=5?5:10)*mag);
+}
+function text(x,y,s,c,a){return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" class="'+c+'"'+(a?' text-anchor="'+a+'"':'')+'>'+esc(s)+'</text>';}
+function line(x1,x2,y1,y2,c){return '<line x1="'+x1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y1="'+y1.toFixed(1)+'" y2="'+y2.toFixed(1)+'" class="'+c+'"/>';}
+function svg(W,H,label,body){return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label)+'">'+body+'</svg>';}
+function age(b){return b+(/이상$/.test(b)?"":"세");}
+
+function drawPyramid(host,r){
+  var W=Math.max(320,host.clientWidth||0),rowH=24,top=8,mid=78,H=top+N*rowH+36,half=(W-mid)/2-6;
+  var step=niceStep(Math.max.apply(null,r.male.concat(r.female,[1])),W<520?2:4),max=Math.ceil(Math.max.apply(null,r.male.concat(r.female,[1]))/step)*step;
+  /* 양 끝 눈금 글자는 막대 끝에 가운데를 맞추므로 글자 폭의 절반만큼 옆을 비운다 */
+  var pad=Math.max(6,Math.ceil(fmt(max).length*7.5/2)+2);half=(W-mid)/2-pad;
+  var xl=pad+half,xr=xl+mid,yb=top+N*rowH,g="",sx=function(v){return v/max*half;};
+  for(var t=0;t<=max;t+=step){
+    g+=line(xl-sx(t),xl-sx(t),top,yb,"grid")+line(xr+sx(t),xr+sx(t),top,yb,"grid");
+    if(t<max||W>=520){g+=text(xl-sx(t),yb+16,fmt(t),"tick","middle")+text(xr+sx(t),yb+16,fmt(t),"tick","middle");}
+  }
+  for(var i=0;i<N;i++){
+    var y=top+(N-1-i)*rowH,b=age(DATA.bands[i]);
+    g+='<rect class="bar-m" x="'+(xl-sx(r.male[i])).toFixed(1)+'" y="'+(y+3)+'" width="'+sx(r.male[i]).toFixed(1)+'" height="'+(rowH-6)+'"><title>'+esc(b)+' 남자 '+fmt(r.male[i])+'명</title></rect>';
+    g+='<rect class="bar-f" x="'+xr.toFixed(1)+'" y="'+(y+3)+'" width="'+sx(r.female[i]).toFixed(1)+'" height="'+(rowH-6)+'"><title>'+esc(b)+' 여자 '+fmt(r.female[i])+'명</title></rect>';
+    g+=text(xl+mid/2,y+rowH/2+4,b,"band","middle");
+  }
+  g+=line(xl,xl,top,yb,"axis")+line(xr,xr,top,yb,"axis")+text(W/2,yb+32,"명","tick","middle");
+  host.innerHTML=svg(W,H,r.name+" 인구 피라미드. 왼쪽 남자, 오른쪽 여자",g);
+}
+function drawLine(host,vals){
+  var W=Math.max(320,host.clientWidth||0),H=250,l=66,r=88,t=12,b=28;
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),step=niceStep(hi-lo||1,4);
+  var y0=Math.floor(lo/step)*step,y1=Math.ceil(hi/step)*step;if(y1===y0)y1=y0+step;
+  var px=function(k){return l+(LAST?k/LAST:0)*(W-l-r);},py=function(v){return t+(1-(v-y0)/(y1-y0))*(H-t-b);},g="";
+  for(var v=y0;v<=y1;v+=step)g+=line(l,W-r,py(v),py(v),"grid")+text(l-6,py(v)+4,fmt(v),"tick","end");
+  var every=Math.max(1,Math.ceil((LAST+1)*42/(W-l-r)));
+  Y.forEach(function(yr,k){if((LAST-k)%every===0)g+=text(px(k),H-8,yr,"tick","middle");});
+  g+=line(l,W-r,py(vals[0]),py(vals[0]),"line-ref");
+  g+='<path class="line" d="'+vals.map(function(q,k){return (k?"L":"M")+px(k).toFixed(1)+" "+py(q).toFixed(1);}).join(" ")+'"/>';
+  g+=text(W-r+8,py(vals[LAST])+4,fmt(vals[LAST])+"명","endlab");
+  if(Math.abs(py(vals[0])-py(vals[LAST]))>=16)g+=text(W-r+8,py(vals[0])+4,Y[0]+"년 수준","endlab-ref");
+  host.innerHTML=svg(W,H,"초·중·고 학생 수 추이. "+vals.map(function(q,k){return Y[k]+"년 "+fmt(q)+"명";}).join(", "),g);
+}
+function render(){
+  var r=pick(),all=add(r.male,r.female),year=Y[LAST],tot=total(all,0,N-1);
+  /* 6~17세 = 5~9세의 4/5 + 10~14세 전부 + 15~19세의 3/5 */
+  var school=Math.round(all[1]*4/5+all[2]+all[3]*3/5);
+  var old=ratio(total(all,13,N-1),tot),kids=ratio(total(all,0,2),tot),b=r.births,s=r.students;
+  Array.prototype.forEach.call($("regionBtns").children,function(x){x.setAttribute("aria-pressed",String(x.getAttribute("data-region")===cur));});
+  Array.prototype.forEach.call(document.querySelectorAll(".yr"),function(x){x.textContent=year+"년";});
+  $("kRegion").textContent=r.name;
+  $("kBirth").innerHTML=fmt(b[LAST])+"<small>명</small>";
+  var d=LAST?b[LAST]-b[LAST-1]:null,p=LAST?chg(b[LAST],b[LAST-1]):null,sg=d>0?"+":d<0?"−":"";
+  $("kBirthDelta").textContent=p==null?"전년 값이 없어 비교하지 않음":d===0?"전년과 같음":"전년 대비 "+sg+fmt(Math.abs(p),1)+"% ("+sg+fmt(Math.abs(d))+"명)";
+  $("kSchoolAge").innerHTML=fmt(school)+"<small>명</small>";
+  $("kStudents").innerHTML=fmt(s[LAST])+"<small>명</small>";
+  $("kOld").innerHTML=old==null?"—":fmt(old,1)+"<small>%</small>";
+  $("lede").textContent=r.name+"의 "+year+"년 출생아는 "+fmt(b[LAST])+"명으로 "+Y[0]+"년의 "+pc(ratio(b[LAST],b[0]),0)+" 수준이다. 학생 수는 같은 기간 "+moved(chg(s[LAST],s[0]))+".";
+  $("pyrTitle").textContent=r.name+" 인구 피라미드";
+  drawPyramid($("pyramid"),r);
+  $("pyrCap").textContent=age(DATA.bands[0])+" 인구는 "+age(DATA.bands[8])+"의 "+pc(ratio(all[0],all[8]),0)+". 14세 이하 비중 "+pc(kids)+", 65세 이상 "+pc(old)+".";
+  $("stuSub").textContent=Y[0]+"~"+year+"년, 단위 명. 세로축은 0에서 시작하지 않는다.";
+  drawLine($("students"),s);
+  $("stuCap").textContent=Y[0]+"년 "+fmt(s[0])+"명에서 "+year+"년 "+fmt(s[LAST])+"명으로. 점선은 "+Y[0]+"년 값을 그대로 둔 기준선이다.";
+  var KO="통계청(현 국가데이터처) kosis.kr",rows=[
+    ["출생아 수",fmt(b[LAST])+"명",KO],["초·중·고 학령인구(6~17세, 추정)",fmt(school)+"명",KO],
+    ["전체 인구(피라미드 합)",fmt(tot)+"명",KO],["65세 이상 비중",pc(old),KO],["초·중·고 학생 수",fmt(s[LAST])+"명","교육부 moe.go.kr"]];
+  $("srcBody").innerHTML=rows.map(function(x){return "<tr><td>"+x[0]+"</td><td class='n'>"+x[1]+"</td><td class='nw'>"+year+"년</td><td class='src'>"+x[2]+"</td></tr>";}).join("");
+}
+[ALL].concat(DATA.regions.map(function(r){return r.name;})).forEach(function(n){
+  var b=document.createElement("button");b.type="button";b.textContent=n;b.setAttribute("data-region",n);
+  b.addEventListener("click",function(){cur=n;render();});$("regionBtns").appendChild(b);
+});
+var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(render,120);});
+render();
+})();
+</script>
+</body>
+</html>

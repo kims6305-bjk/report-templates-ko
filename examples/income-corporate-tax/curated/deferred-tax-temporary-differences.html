@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이연법인세 일시적차이 계산기</title>
+<style>
+/* 방향: 세무조정 워크페이퍼 — 연한 석회색 바탕, 가는 괘선, 순액에만 숲녹색 */
+:root{
+  --paper:#eeece6; --sheet:#f7f6f2; --ink:#23241f; --ink-2:#55574f; --ink-3:#5f6159;
+  --rule:#c8c4b9; --rule-soft:#dcd8ce;
+  --forest:#2f5a43; --forest-tint:#dfe8e1; --forest-ink:#24473a;
+  --plus:#3b3d37; --plus-tint:#e3e1da;
+  --focus:#2f5a43;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+.num,.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+header.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.ref{font:12px/1.4 var(--mono);color:var(--ink-3)}
+.ref b{font-weight:600;color:var(--ink-2)}
+.virtual{margin:0 0 16px;padding:8px 12px;border:2px solid currentColor;font-size:14px;font-weight:700;line-height:1.5}
+.virtual span{font-weight:400}
+.ferr{display:block;margin:2px 0 0;font-size:12px;line-height:1.4;font-weight:600;text-align:left;white-space:normal}
+.ferr:empty{display:none}
+.ferr{color:#9b2f25}
+input[aria-invalid="true"]{border-bottom:2px solid #9b2f25!important}
+.tw{position:relative;overflow-x:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 요약 스트립 */
+.strip{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);border-bottom:1px solid var(--rule);background:var(--sheet)}
+.strip>div{padding:18px 20px;border-right:1px solid var(--rule-soft)}
+.strip>div:last-child{border-right:0}
+.lbl{font-size:12px;color:var(--ink-3);letter-spacing:.02em}
+.net-v{font-size:40px;line-height:1.1;font-weight:700;color:var(--forest);margin-top:6px;letter-spacing:-.02em}
+.net-k{margin-top:6px;font-size:13px;color:var(--forest-ink);font-weight:600}
+.net-k span{font-weight:400;color:var(--ink-3)}
+.sv{font-size:20px;font-weight:600;margin-top:6px}
+.sv-sub{font-size:12px;color:var(--ink-3);margin-top:2px}
+.rate{display:flex;align-items:center;gap:6px;margin-top:6px}
+.rate input{width:84px;font:600 20px var(--font);font-variant-numeric:tabular-nums;border:0;border-bottom:1px solid var(--ink);background:transparent;padding:2px 0;color:var(--ink);text-align:right}
+.rate span{font-size:18px;font-weight:600}
+
+/* 섹션 */
+section{margin-top:30px}
+.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+h2{font-size:14px;margin:0;font-weight:700;letter-spacing:.01em}
+h2 small{font-weight:400;color:var(--ink-3);margin-left:6px;font-size:12px}
+.legend{font-size:12px;color:var(--ink-2);display:flex;gap:14px;flex-wrap:wrap}
+.btns{display:flex;gap:8px}
+button{font:600 13px var(--font);min-height:40px;padding:0 14px;border:1px solid var(--ink);background:var(--sheet);color:var(--ink);cursor:pointer;border-radius:3px}
+button:hover{background:#e6e3da}
+button.pri{background:var(--ink);color:var(--sheet)}
+button.pri:hover{background:#3a3b35}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+
+/* 워크페이퍼 표 */
+table{width:100%;border-collapse:collapse;background:var(--sheet)}
+th,td{border-bottom:1px solid var(--rule-soft);padding:6px 8px;text-align:left;vertical-align:middle}
+thead th{font-size:12px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--ink);border-top:1px solid var(--ink);white-space:nowrap;background:var(--sheet)}
+th.r,td.r{text-align:right}
+td.idx{color:var(--ink-3);font:12px var(--mono);width:34px}
+.grid input,.grid select{font:14px var(--font);color:var(--ink);background:transparent;border:0;border-bottom:1px dashed var(--rule);padding:5px 2px;width:100%;min-height:34px}
+.grid input.money{text-align:right;font-variant-numeric:tabular-nums}
+.grid input:hover,.grid select:hover{border-bottom-color:var(--ink-3)}
+.grid select{width:auto;min-width:64px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:2px;white-space:nowrap}
+.badge.plus{background:var(--plus);color:#f2f1ec}
+.badge.minus{background:var(--forest-tint);color:var(--forest-ink);box-shadow:inset 0 0 0 1px #b8cbbd}
+.badge.zero{color:var(--ink-3);border:1px solid var(--rule)}
+tr.row-plus td.diff{color:var(--plus);font-weight:600}
+tr.row-minus td.diff{color:var(--forest-ink);font-weight:600}
+tr.row-minus td.eff-a,tr.row-plus td.eff-l{font-weight:600}
+td.mute{color:var(--ink-3)}
+.del{min-height:34px;width:34px;padding:0;border-color:transparent;background:transparent;color:var(--ink-3);font-size:18px;line-height:1}
+.del:hover{border-color:var(--rule);background:transparent;color:var(--ink)}
+tfoot td{border-top:1px solid var(--ink);border-bottom:3px double var(--ink);font-weight:700}
+
+/* 하단 분류별 합계 */
+.totals th,.totals td{padding:9px 10px}
+.totals tbody th{font-weight:600;font-size:14px;white-space:nowrap}
+.totals tr.net td,.totals tr.net th{border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
+.totals tr.net .netcell{color:var(--forest);font-weight:700}
+.note{font-size:12px;color:var(--ink-3);margin-top:10px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:9px 16px;font-size:13px;border-radius:3px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+
+@media (max-width:860px){
+  .strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .strip>div:first-child{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--rule-soft)}
+  .strip>div:nth-child(3){border-right:0}
+  .strip>div:last-child{grid-column:1/-1;border-top:1px solid var(--rule-soft)}
+}
+@media (max-width:680px){
+  .wrap{padding:18px 14px 48px}
+  .net-v{font-size:28px}
+  .grid thead{display:none}
+  .grid,.grid tbody,.grid tfoot{display:block}
+  .grid tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 12px;padding:10px 4px;border-bottom:1px solid var(--rule)}
+  .grid td{border:0;padding:3px 0}
+  .grid td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--ink-3)}
+  .grid td.idx{display:none}
+  .grid td.name{grid-column:1/-1}
+  .grid td.act{grid-column:2;grid-row:2;text-align:right}
+  .grid td.r{text-align:left}
+  .grid tfoot tr{border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
+  .grid tfoot td{border:0}
+  .grid tfoot td.ft-label{grid-column:1/-1}
+  .grid tfoot td.ft-empty{display:none}
+  .totals thead th:nth-child(2),.totals td:nth-child(2){display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>이연법인세 일시적차이 계산기</h1>
+    <div class="ref"><b>W/P D-7</b> · 기준일 <span class="n">2026-12-31</span> · 단위 원</div>
+  </header>
+
+  <p class="virtual" style="margin-top:14px" role="note">가상 데이터 <span>· 표의 항목과 금액은 지어낸 값입니다. 고쳐서 쓰세요.</span></p>
+  <div class="strip" aria-live="polite">
+    <div>
+      <div class="lbl">순액 (자산 − 부채, 상계 요건 검토 전)</div>
+      <div class="net-v num" id="netV">0</div>
+      <div class="net-k" id="netK">이연법인세자산</div>
+    </div>
+    <div>
+      <div class="lbl">이연법인세자산 (차감 × 세율)</div>
+      <div class="sv num" id="dtaV">0</div>
+      <div class="sv-sub">차감 차이 <span class="n" id="dedV">0</span></div>
+    </div>
+    <div>
+      <div class="lbl">이연법인세부채 (가산 × 세율)</div>
+      <div class="sv num" id="dtlV">0</div>
+      <div class="sv-sub">가산 차이 <span class="n" id="taxV">0</span></div>
+    </div>
+    <div>
+      <label class="lbl" for="rate">적용 세율 (지방세 포함)</label>
+      <div class="rate"><input id="rate" type="text" inputmode="decimal" value="24.2" aria-describedby="rateHelp rateErr"><span>%</span></div>
+      <div class="ferr" id="rateErr" role="status"></div>
+      <div class="sv-sub" id="rateHelp">0~100, 소수 1자리까지. 차이가 사라질 해에 적용될 세율을 넣으세요.</div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-h">
+      <h2>항목별 조정 내역<small>입력하면 바로 다시 계산</small></h2>
+      <div class="btns">
+        <button type="button" id="addBtn">행 추가</button>
+        <button type="button" class="pri" id="copyBtn">표 복사</button>
+      </div>
+    </div>
+    <div class="legend" aria-hidden="false">
+      <span><span class="badge plus">가산</span> 미래 과세소득 증가 → 이연법인세부채</span>
+      <span><span class="badge minus">차감</span> 미래 과세소득 감소 → 이연법인세자산</span>
+    </div>
+    <p class="ferr" id="tblErr" role="status"></p>
+    <div class="tw">
+    <table class="grid" style="margin-top:10px">
+      <thead><tr>
+        <th>No.</th><th>계정 · 항목</th><th>구분</th>
+        <th class="r">장부금액</th><th class="r">세무기준액</th>
+        <th class="r">일시적차이</th><th>분류</th>
+        <th class="r">이연법인세자산</th><th class="r">이연법인세부채</th><th><span class="sr">삭제</span></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot><tr>
+        <td class="ft-empty"></td><td class="ft-label">합계 (금액은 자산 − 부채)</td><td class="ft-empty"></td>
+        <td class="r num" data-l="장부금액 (자산 − 부채)" id="fBook"></td><td class="r num" data-l="세무기준액 (자산 − 부채)" id="fTax"></td>
+        <td class="r num" data-l="일시적차이 (가산 − 차감)" id="fDiff"></td><td class="ft-empty"></td>
+        <td class="r num" data-l="이연법인세자산" id="fDta"></td><td class="r num" data-l="이연법인세부채" id="fDtl"></td><td class="ft-empty"></td>
+      </tr></tfoot>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>분류별 합계</h2></div>
+    <div class="tw">
+    <table class="totals">
+      <thead><tr><th>분류</th><th class="r">항목 수</th><th class="r">일시적차이</th><th class="r">세효과</th></tr></thead>
+      <tbody>
+        <tr><th><span class="badge minus">차감</span> 이연법인세자산</th><td class="r num" id="cDed"></td><td class="r num" id="tDed"></td><td class="r num" id="eDed"></td></tr>
+        <tr><th><span class="badge plus">가산</span> 이연법인세부채</th><td class="r num" id="cTax"></td><td class="r num" id="tTax"></td><td class="r num" id="eTax"></td></tr>
+        <tr class="net"><th id="netLabel">순 이연법인세자산</th><td class="r"></td><td class="r num" id="tNet"></td><td class="r num netcell" id="eNet"></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">자산은 장부금액이 세무기준액보다 크면 가산, 작으면 차감입니다. 부채는 반대로 장부금액이 크면 차감입니다. 세효과는 항목마다 원 단위로 반올림한 뒤 더합니다.</p>
+    <p class="note">이연법인세자산을 실제로 쓸 수 있는지(실현 가능성), 자산과 부채를 상계해도 되는지, 재평가잉여금처럼 기타포괄손익에 넣을 세효과인지, 최초 인식 예외인지는 계산하지 않습니다. 사람이 따로 판단해야 합니다.</p>
+    <p class="note">기본 세율 24.2%는 법인세 22%와 법인지방소득세 2.2%를 더한 값으로, 과세표준 200억원 초과 3,000억원 이하 구간에만 맞습니다. 법인지방소득세는 법인세액에 10%를 얹는 것이 아니라 과세표준에 따로 세율(1.0%, 2.0%, 2.2%, 2.5%)을 매깁니다. 두 세율을 더하면 2억원 이하 11%, 200억원 이하 22%, 3,000억원 이하 24.2%, 초과 27.5%입니다(2026-01-01 이후 개시 사업연도, 일반 내국법인). 소규모법인과 조합법인은 세율이 다르고, 지방자치단체 조례로 세율이 달라지는지는 확인하지 못했습니다. 2026-12-24 기준, 신고 전 원문 확인.</p>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---- 계산 로직 (순수 함수) ---- */
+function tempDiff(kind, book, tax){
+  // 양수 = 가산, 음수 = 차감
+  return kind === '부채' ? (tax - book) : (book - tax);
+}
+function classify(t){ return t > 0 ? '가산' : (t < 0 ? '차감' : '없음'); }
+// 세율은 0.1% 단위 정수(242 = 24.2%)로 받아 정수로 계산하고 원 단위에서 반올림한다
+function effect(abs, r10){ return Number((BigInt(abs) * BigInt(r10) + 500n) / 1000n); }
+function computeRow(r, r10){
+  var t = tempDiff(r.kind, r.book, r.tax), cls = classify(t);
+  return {t:t, cls:cls, dta: cls === '차감' ? effect(-t, r10) : 0, dtl: cls === '가산' ? effect(t, r10) : 0};
+}
+function summarize(rows, r10){
+  var s = {ded:0, taxable:0, dta:0, dtl:0, nDed:0, nTax:0, book:0, tax:0, rows:[]};
+  rows.forEach(function(r){
+    var c = computeRow(r, r10), sign = r.kind === '부채' ? -1 : 1;
+    s.rows.push(c); s.book += sign * r.book; s.tax += sign * r.tax;
+    if (c.cls === '차감'){ s.ded += -c.t; s.dta += c.dta; s.nDed++; }
+    if (c.cls === '가산'){ s.taxable += c.t; s.dtl += c.dtl; s.nTax++; }
+  });
+  s.diff = s.taxable - s.ded;
+  s.net = s.dta - s.dtl;
+  s.netSide = s.net > 0 ? '이연법인세자산' : s.net < 0 ? '이연법인세부채' : '이연법인세 없음';
+  return s;
+}
+function fmt(n){ return (n || 0).toLocaleString('ko-KR'); }
+/* 숫자 읽기: 칸 전체가 숫자일 때만 {v}. 아니면 {e:이유}. "1만2천"을 12로 읽는 식의 부분 해석을 하지 않는다. */
+function readNum(raw, o){
+  o = o || {};
+  var s = String(raw == null ? '' : raw).trim().replace(/\u2212/g, '-'), dec = o.dec || 0, unit = o.unit || '';
+  if (s === '') return {e:'빈칸입니다. 없으면 0을 넣으세요', blank:true};
+  if (s.charAt(0) === '-' && !o.neg) return {e:'음수는 넣을 수 없습니다'};
+  if (!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)) return {e:'숫자로만 넣으세요 (예: 1,200,000)'};
+  if ((s.split('.')[1] || '').length > dec) return {e: dec ? '소수 ' + dec + '자리까지 넣으세요' : '소수 없이 정수로 넣으세요'};
+  var v = Number(s.replace(/,/g, ''));
+  if (o.min != null && v < o.min) return {e: o.min.toLocaleString('ko-KR') + unit + ' 이상으로 넣으세요'};
+  if (o.max != null && Math.abs(v) > o.max) return {e: o.max.toLocaleString('ko-KR') + unit + ' 이하로 넣으세요'};
+  return {v:v};
+}
+var MONEY = {neg:true, max:9999999999999, unit:'원'};
+
+var SAMPLE = [
+  {name:'매출채권 (대손충당금)', kind:'자산', book:4850000000, tax:5000000000},
+  {name:'기계장치 (감가상각 한도초과)', kind:'자산', book:1200000000, tax:1380000000},
+  {name:'미수수익', kind:'자산', book:95000000, tax:0},
+  {name:'토지 (재평가잉여금)', kind:'자산', book:3000000000, tax:2400000000},
+  {name:'선급비용', kind:'자산', book:30000000, tax:0},
+  {name:'퇴직급여충당부채', kind:'부채', book:820000000, tax:0},
+  {name:'제품보증충당부채', kind:'부채', book:140000000, tax:0}
+];
+
+/* ---- 화면 ---- */
+if (typeof document !== 'undefined') (function(){
+  var rows = SAMPLE.map(function(r){ return {name:r.name, kind:r.kind, book:fmt(r.book), tax:fmt(r.tax)}; }); // 금액은 넣은 글자 그대로 둔다
+  var tbody = document.getElementById('rows');
+  var rateEl = document.getElementById('rate');
+  function $(id){ return document.getElementById(id); }
+  function state(){
+    var q = readNum(rateEl.value, {dec:1, max:100, unit:'%'}), bad = 0;
+    var parsed = rows.map(function(r){
+      var b = readNum(r.book, MONEY), t = readNum(r.tax, MONEY);
+      if (b.e || t.e) bad++;
+      return {name:r.name, kind:r.kind, book:b.v, tax:t.v, eb:b.e || '', et:t.e || ''};
+    });
+    return {rows:parsed, rateErr:q.e || '', r10: q.e ? null : Math.round(q.v * 10), bad:bad, ok: !q.e && !bad};
+  }
+
+  function build(){
+    tbody.innerHTML = '';
+    rows.forEach(function(r, i){
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="idx">' + String(i+1).padStart(2,'0') + '</td>' +
+        '<td class="name" data-l="계정 · 항목"><input type="text" aria-label="항목명 ' + (i+1) + '" data-f="name"></td>' +
+        '<td data-l="구분"><select aria-label="구분 ' + (i+1) + '" data-f="kind"><option>자산</option><option>부채</option></select></td>' +
+        '<td class="r" data-l="장부금액"><input class="money" type="text" inputmode="numeric" aria-label="장부금액 ' + (i+1) + '" data-f="book" aria-describedby="eb' + i + '"><span class="ferr" id="eb' + i + '"></span></td>' +
+        '<td class="r" data-l="세무기준액"><input class="money" type="text" inputmode="numeric" aria-label="세무기준액 ' + (i+1) + '" data-f="tax" aria-describedby="et' + i + '"><span class="ferr" id="et' + i + '"></span></td>' +
+        '<td class="r num diff" data-l="일시적차이"></td>' +
+        '<td class="cls" data-l="분류"></td>' +
+        '<td class="r num eff-a" data-l="이연법인세자산"></td>' +
+        '<td class="r num eff-l" data-l="이연법인세부채"></td>' +
+        '<td class="act"><button type="button" class="del" aria-label="' + (i+1) + '번 행 삭제">×</button></td>';
+      var q = function(f){ return tr.querySelector('[data-f="' + f + '"]'); };
+      q('name').value = r.name; q('kind').value = r.kind;
+      q('book').value = r.book; q('tax').value = r.tax;
+      q('name').addEventListener('input', function(e){ r.name = e.target.value; });
+      q('kind').addEventListener('change', function(e){ r.kind = e.target.value; update(); });
+      ['book','tax'].forEach(function(f){
+        var el = q(f);
+        el.addEventListener('input', function(){ r[f] = el.value; update(); });
+        el.addEventListener('blur', function(){ var v = readNum(el.value, MONEY); if (!v.e) el.value = r[f] = fmt(v.v); });
+        el.addEventListener('focus', function(){ var v = readNum(el.value, MONEY); if (!v.e) el.value = r[f] = String(v.v); el.select(); });
+      });
+      tr.querySelector('.del').addEventListener('click', function(){ rows.splice(i,1); build(); });
+      tbody.appendChild(tr);
+    });
+    update();
+  }
+
+  function update(){
+    var st = state();
+    $('rateErr').textContent = st.rateErr; rateEl.setAttribute('aria-invalid', String(!!st.rateErr));
+    Array.prototype.forEach.call(tbody.children, function(tr, i){
+      var r = st.rows[i];
+      [['book', r.eb], ['tax', r.et]].forEach(function(x){
+        var el = tr.querySelector('[data-f="' + x[0] + '"]');
+        el.setAttribute('aria-invalid', String(!!x[1])); $((x[0] === 'book' ? 'eb' : 'et') + i).textContent = x[1];
+      });
+    });
+    $('tblErr').textContent = st.ok ? '' : '표시된 칸을 고치면 계산합니다.';
+    if (!st.ok){ blank(); return null; }
+    var s = summarize(st.rows, st.r10);
+    Array.prototype.forEach.call(tbody.children, function(tr, i){
+      var c = s.rows[i];
+      tr.className = c.cls === '가산' ? 'row-plus' : (c.cls === '차감' ? 'row-minus' : '');
+      tr.querySelector('.diff').textContent = (c.t > 0 ? '+' : '') + fmt(c.t);
+      tr.querySelector('.cls').innerHTML = c.cls === '가산' ? '<span class="badge plus">가산</span>' :
+        c.cls === '차감' ? '<span class="badge minus">차감</span>' : '<span class="badge zero">차이 없음</span>';
+      var a = tr.querySelector('.eff-a'), l = tr.querySelector('.eff-l');
+      a.textContent = c.dta ? fmt(c.dta) : '–'; a.classList.toggle('mute', !c.dta);
+      l.textContent = c.dtl ? fmt(c.dtl) : '–'; l.classList.toggle('mute', !c.dtl);
+    });
+    $('netV').textContent = fmt(Math.abs(s.net));
+    $('fDiff').textContent = (s.diff > 0 ? '+' : '') + fmt(s.diff);
+    if (s.net < 0) $('netK').innerHTML = s.netSide + ' <span>(부채 ' + fmt(s.dtl) + ' − 자산 ' + fmt(s.dta) + ')</span>';
+    else $('netK').innerHTML = s.netSide + ' <span>(자산 ' + fmt(s.dta) + ' − 부채 ' + fmt(s.dtl) + ')</span>';
+    $('dtaV').textContent = fmt(s.dta); $('dtlV').textContent = fmt(s.dtl);
+    $('dedV').textContent = fmt(s.ded); $('taxV').textContent = fmt(s.taxable);
+    $('fBook').textContent = fmt(s.book); $('fTax').textContent = fmt(s.tax);
+    $('fDta').textContent = fmt(s.dta); $('fDtl').textContent = fmt(s.dtl);
+    $('cDed').textContent = s.nDed + '건'; $('cTax').textContent = s.nTax + '건';
+    $('tDed').textContent = fmt(s.ded); $('tTax').textContent = fmt(s.taxable);
+    $('eDed').textContent = fmt(s.dta); $('eTax').textContent = fmt(s.dtl);
+    $('tNet').textContent = fmt(Math.abs(s.diff));
+    $('eNet').textContent = fmt(Math.abs(s.net));
+    $('netLabel').textContent = s.net ? '순 ' + s.netSide : s.netSide;
+    return s;
+  }
+
+  function blank(){
+    ['netV','dtaV','dtlV','dedV','taxV','fBook','fTax','fDiff','fDta','fDtl','cDed','cTax','tDed','tTax','eDed','eTax','tNet','eNet'].forEach(function(id){ $(id).textContent = '—'; });
+    $('netK').textContent = '입력을 고치면 계산합니다'; $('netLabel').textContent = '순액';
+    Array.prototype.forEach.call(tbody.children, function(tr){
+      tr.className = '';
+      ['.diff','.cls','.eff-a','.eff-l'].forEach(function(c){ tr.querySelector(c).textContent = '—'; });
+    });
+  }
+
+  function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove('on'); }, 2200); }
+
+  // 탭·줄바꿈은 칸을 깨고, = + - @ 로 시작하는 글자는 엑셀에서 수식이 된다
+  function cell(t){ t = String(t).replace(/[\t\r\n]+/g, ' '); return /^\s*[=+\-@]/.test(t) ? "'" + t : t; }
+  function tsv(){
+    var st = state(); if (!st.ok) return null;
+    var s = summarize(st.rows, st.r10);
+    var out = [['계정·항목','구분','장부금액','세무기준액','일시적차이','분류','이연법인세자산','이연법인세부채'].join('\t')];
+    st.rows.forEach(function(r, i){ var c = s.rows[i];
+      out.push([cell(r.name), r.kind, r.book, r.tax, c.t, c.cls, c.dta, c.dtl].join('\t')); });
+    out.push(['합계(금액은 자산−부채)','',s.book,s.tax,s.diff,'',s.dta,s.dtl].join('\t'));
+    out.push([(s.net ? '순 ' : '') + s.netSide + ' (세율 ' + st.r10 / 10 + '%)','','','','','', s.net > 0 ? s.net : '', s.net < 0 ? -s.net : ''].join('\t'));
+    return out.join('\n');
+  }
+  window.tsv = tsv;
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); return ok;
+  }
+  $('copyBtn').addEventListener('click', function(){
+    var text = tsv(), n = rows.length;
+    if (text === null){ toast('표시된 칸을 고친 뒤 복사하세요.'); return; }
+    var done = function(){ toast(n + '개 항목을 탭 구분으로 복사했습니다. 엑셀에 붙여넣으세요.'); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text) ? done() : toast('복사하지 못했습니다. 브라우저 권한을 확인하세요.'); });
+    else fallbackCopy(text) ? done() : toast('복사하지 못했습니다. 브라우저 권한을 확인하세요.');
+  });
+  $('addBtn').addEventListener('click', function(){
+    rows.push({name:'새 항목', kind:'자산', book:'0', tax:'0'}); build();
+    var ins = tbody.querySelectorAll('input[data-f="name"]'); ins[ins.length-1].focus(); ins[ins.length-1].select();
+  });
+  rateEl.addEventListener('input', update);
+  build();
+})();
+</script>
+</body>
+</html>

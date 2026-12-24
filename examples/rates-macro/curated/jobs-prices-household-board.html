@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고용·물가·가계 지표 (가상 데이터)</title>
+<style>
+:root{
+  --paper:#F3F2EE; --sheet:#FBFAF7; --ink:#16181B; --ink-2:#3B3F45; --muted:#5E636B;
+  --rule:#D9D7D0; --rule-strong:#16181B; --accent:#B4531A; --accent-soft:#F4E6DC;
+  --good:#1E6B4E; --bad:#A3332A;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:15px/1.6 var(--font);word-break:keep-all;-webkit-font-smoothing:antialiased}
+.num,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 문장이 든 줄은 폭에 맞춰 줄바꿈한다(390px 넘침 방지) */
+p.num,b.num,.ind .d.num{white-space:normal}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 28px 48px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:2px solid var(--rule-strong);padding-bottom:14px}
+h1{font-size:26px;line-height:1.25;font-weight:700;margin:0;letter-spacing:-0.01em}
+.meta{margin:4px 0 0;color:var(--muted);font-size:14px}
+.meta b{color:var(--ink);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;background:transparent;color:var(--ink);border:0;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.seg button:focus-visible,.ind:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrl{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.notice{margin:10px 0 0;font-size:13.5px;color:var(--ink-2);padding:0}
+.notice b{font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:0;margin-top:22px;border-bottom:1px solid var(--rule)}
+.hero{padding:4px 28px 22px 0;border-right:1px solid var(--rule)}
+.hero .lab{font-size:15px;color:var(--ink-2);margin:0}
+.hero .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 4px}
+.hero .val{font-size:56px;line-height:1.1;font-weight:700;letter-spacing:-0.02em}
+.hero .unit{font-size:20px;color:var(--ink-2)}
+.hero .chg{font-size:14px;color:var(--muted);margin:0 0 10px}
+.hero .chg span{display:inline-block;margin-right:14px}
+svg.chart{display:block;width:100%;height:auto}
+.stats{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.stats b{font-weight:600;color:var(--ink)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;min-height:40px;padding:8px 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer;white-space:nowrap}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#msg{font-size:13px;color:var(--muted)}
+.fn{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.tblwrap{position:relative;overflow-x:auto}
+.list{margin:0;padding:0;list-style:none}
+.ind{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 12px;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--rule);padding:12px 4px 12px 18px;cursor:pointer;position:relative;min-height:60px}
+.list li:last-child .ind{border-bottom:0}
+.ind:hover{background:var(--sheet)}
+.ind[aria-pressed="true"]{background:var(--sheet)}
+.ind[aria-pressed="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--accent)}
+.ind .nm{font-size:14.5px;font-weight:600}
+.ind .v{font-size:20px;font-weight:600;text-align:right}
+.ind .v small{font-size:13px;font-weight:400;color:var(--muted);margin-left:2px}
+.ind .d{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.up-good,.down-good{font-weight:600}
+.good{color:var(--good)} .bad{color:var(--bad)} .flat{color:var(--muted)}
+section.blk{margin-top:30px}
+h2{font-size:17px;font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 small{font-size:13px;font-weight:400;color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:36px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;text-align:left;color:var(--ink-2);border-bottom:1px solid var(--ink);padding:6px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--rule);padding:6px 8px;vertical-align:top}
+th.n,td.n{text-align:right}
+tr.last td{font-weight:600}
+.src{white-space:nowrap;color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+details{margin-top:28px;border-top:1px solid var(--rule);padding-top:12px;font-size:14px;color:var(--ink-2)}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+pre{background:var(--sheet);border:1px solid var(--rule);padding:12px;overflow:auto;font-size:12.5px;line-height:1.5}
+footer{margin-top:22px;font-size:13px;color:var(--muted)}
+@media (max-width:860px){
+  .wrap{padding:18px 16px 36px}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .hero{border-right:0;padding-right:0;border-bottom:1px solid var(--rule)}
+  .hero .val{font-size:44px}
+  .cols{grid-template-columns:minmax(0,1fr);gap:24px}
+}
+@media (max-width:480px){
+  .wrap{padding:14px 12px 32px}
+  h1{font-size:22px}
+  header.top{align-items:stretch}
+  .ctrl{width:100%;justify-content:space-between}
+  .seg{flex:1}
+  .seg button{flex:1;padding:8px 6px}
+  .hero .val{font-size:40px}
+  .ind{padding:10px 4px 10px 14px}
+  td,th{padding:6px 5px}
+}
+@media print{
+  @page{size:A4;margin:10mm}
+  html,body{background:#fff}
+  body{font-size:12px}
+  .wrap{padding:0;max-width:none}
+  .seg,details,.tools{display:none}
+  h1{font-size:18px}
+  .hero .val{font-size:34px}
+  .main{margin-top:10px}
+  section.blk{margin-top:12px}
+  .ind{min-height:0;padding:5px 4px 5px 12px}
+  .ind .v{font-size:14px}
+  td,th{padding:2px 6px}
+  table{font-size:12px}
+  .notice{padding:4px 8px;margin-top:6px}
+  .blk,.main{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--cx:#5E636B;--cg:#D9D7D0}
+/* 공통: 가상 데이터 표시, 차트, 넓은 표 */
+[hidden]{display:none!important}
+.vd{margin:0 0 14px;padding:8px 12px;border:2px solid currentColor;font-size:14px;line-height:1.5;font-weight:600}
+.vd b{font-size:17px;margin-right:8px}
+.tw{position:relative;overflow-x:auto}
+.law{font-size:12px;line-height:1.6;margin:10px 0 0}
+svg.lc{display:block;width:100%;height:auto;overflow:visible}
+.lc text{font-size:12px;fill:var(--cx);font-variant-numeric:tabular-nums}
+.lc text.le{font-size:13px;font-weight:700}
+.lc .lg{stroke:var(--cg);stroke-width:1}.lc .lz{stroke:var(--cx);stroke-width:1.5}
+.lc .lcur{stroke:var(--cx);stroke-width:1;stroke-dasharray:3 3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="vd" id="vd" role="note"><b>가상 데이터</b>모든 숫자는 지어낸 값입니다. 실제 통계가 아니니 인용하지 마세요.</p>
+<p class="vd" id="bad" role="alert" hidden></p>
+  <header class="top">
+    <div>
+      <h1>고용·물가·가계 지표</h1>
+      <p class="meta">최신 기간 <b class="num" id="asof"></b> · 주기와 단위는 지표마다 다름</p>
+    </div>
+    <div class="ctrl">
+      <span id="seglab">기간</span>
+      <div class="seg" role="group" aria-labelledby="seglab">
+        <button type="button" data-p="6" aria-pressed="false">6개월</button>
+        <button type="button" data-p="12" aria-pressed="true">12개월</button>
+        <button type="button" data-p="24" aria-pressed="false">24개월</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+  <div class="main">
+    <div class="hero">
+      <p class="lab" id="hlab"></p>
+      <div class="big"><span class="val num" id="hval"></span><span class="unit" id="hunit"></span></div>
+      <p class="chg num" id="hchg"></p>
+      <div id="chart" role="group" tabindex="0"></div>
+      <p class="fn num" id="read" aria-live="polite"></p>
+      <p class="stats num" id="stats"></p>
+    </div>
+    <ul class="list" id="cards" aria-label="핵심 지표, 위아래 화살표로 이동"></ul>
+  </div>
+
+  <section class="blk cols">
+    <div>
+      <h2><span id="ttitle"></span><span class="tools"><small id="tsub"></small><button type="button" class="btn" id="csv">CSV 저장</button></span></h2>
+      <p id="msg" role="status"></p>
+      <div class="tblwrap">
+      <table>
+        <thead><tr id="mhead"></tr></thead>
+        <tbody id="mbody"></tbody>
+      </table>
+      </div>
+      <p class="fn" id="tfn"></p>
+    </div>
+    <div>
+      <h2>지표 정의</h2>
+      <div class="tblwrap">
+      <table>
+        <thead><tr><th>지표</th><th>정의</th><th>단위</th><th>주기</th><th>실데이터를 넣을 때 참고할 기관</th></tr></thead>
+        <tbody id="dbody"></tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+  <p class="law">지표 정의(연령 기준, 포함 범위): 2026-12-24 기준, 신고 전 원문 확인. 기준금리를 월말 값으로 모으는 기준은 확인하지 못한 가정입니다.</p>
+
+  <details>
+    <summary>데이터 바꾸는 법</summary>
+    <p>이 파일의 스크립트 맨 위 <code>const DATA</code> 블록만 바꾸면 카드·그래프·표·CSV가 모두 새 값으로 그려집니다. 모양과 단위는 블록 바로 위 주석에 있습니다. 값 개수가 기간과 다르거나 빠진 달이 있으면 그리지 않고 이유를 보입니다.</p>
+  </details>
+  </main>
+
+</div>
+<script>
+/*
+여기만 바꾸면 카드·그래프·표·정의·CSV가 모두 바뀐다.
+fictional: 실제 값을 넣었으면 false
+months: 월 지표의 기간 'YYYY-MM', 오래된 달부터 빠짐없이 / quarters: 분기 지표의 기간 'YYYYQ1'~'YYYYQ4'
+  24개월(8분기) 표의 전년 대비를 모두 채우려면 36개월·12분기가 필요하다.
+indicators: name 이름, unit 단위, dunit 증감 단위, dec 소수 자리, freq 주기('M' 월, 'Q' 분기), good 오르면 좋은 지표 'up'·내리면 좋은 지표 'down'·판단 안 함 '',
+  yoy 전년 대비를 낼지(값 자체가 전년 대비 증감이면 false), v 값(기간과 같은 개수), def 정의, ref 실데이터를 넣을 때 참고할 기관
+*/
+const DATA = {
+  fictional: true,
+  months: ['2023-12', '2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'],
+  quarters: ['2023Q4', '2024Q1', '2024Q2', '2024Q3', '2024Q4', '2025Q1', '2025Q2', '2025Q3', '2025Q4', '2026Q1', '2026Q2', '2026Q3'],
+  indicators: [
+    { name: '실업률', unit: '%', dunit: '%p', dec: 1, freq: 'M', good: 'down', yoy: true, v: [14.9, 15, 15, 15.1, 15.1, 15, 14.9, 14.6, 14.5, 14.4, 14.5, 14.7, 14.8, 14.8, 14.9, 14.9, 14.9, 14.9, 14.8, 14.7, 14.7, 14.6, 14.6, 14.8, 14.9, 15, 15.1, 15.3, 15.2, 15, 15, 14.8, 14.8, 14.9, 15, 15], def: '실업자 ÷ 경제활동인구 × 100. 계절조정실업률은 계절 변동을 뺀 별도 지표', ref: '국가데이터처 국가통계포털(KOSIS)' },
+    { name: '고용률', unit: '%', dunit: '%p', dec: 1, freq: 'M', good: 'up', yoy: true, v: [42.3, 42.5, 42.7, 42.8, 42.8, 42.7, 42.6, 42.2, 42, 41.8, 41.9, 42, 42.2, 42.3, 42.6, 42.8, 42.6, 42.5, 42.4, 42.1, 41.9, 41.8, 41.7, 41.9, 42.3, 42.4, 42.5, 42.5, 42.3, 42.3, 42.1, 42, 41.7, 41.6, 41.6, 41.8], def: '취업자 ÷ 만 15세 이상 인구 × 100. 15~64세 고용률은 별도 지표', ref: '국가데이터처 국가통계포털(KOSIS)' },
+    { name: '취업자 증감', unit: '만 명', dunit: '만 명', dec: 0, freq: 'M', good: 'up', yoy: false, v: [250, 240, 290, 270, 300, 310, 240, 210, 210, 160, 210, 230, 250, 320, 380, 420, 380, 300, 250, 200, 240, 280, 340, 390, 440, 480, 540, 520, 520, 470, 450, 460, 450, 460, 440, 450], def: '취업자 수의 전년 동월 대비 증감', ref: '국가데이터처 국가통계포털(KOSIS)' },
+    { name: '소비자물가 상승률', unit: '%', dunit: '%p', dec: 1, freq: 'M', good: '', yoy: true, v: [12.9, 12.7, 12.6, 12.7, 12.7, 12.5, 12.6, 12.6, 12.7, 12.8, 12.8, 12.8, 12.8, 12.8, 12.8, 12.8, 12.6, 12.4, 12.4, 12.3, 12.1, 12.2, 12.1, 12, 12.1, 12, 12.1, 12.1, 11.9, 11.8, 11.6, 11.5, 11.4, 11.3, 11.2, 11.2], def: '(이달 지수 − 전년 동월 지수) ÷ 전년 동월 지수 × 100', ref: '국가데이터처 국가통계포털(KOSIS)' },
+    { name: '가계신용', unit: '조 원', dunit: '조 원', dec: 1, freq: 'Q', good: '', yoy: true, v: [7551.6, 7578.8, 7597.6, 7622.8, 7652, 7684, 7711.2, 7728.4, 7753.2, 7775.6, 7795.2, 7806.8], def: '가계대출과 판매신용을 합한 분기 말 잔액', ref: '한국은행 경제통계시스템(ECOS)' },
+    { name: '기준금리', unit: '%', dunit: '%p', dec: 2, freq: 'M', good: '', yoy: true, v: [12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.25, 12.25, 12, 12, 11.75, 11.75, 11.75, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5, 11.5], def: '중앙은행이 정하는 정책금리. 월말 값으로 모은다는 것은 이 화면의 집계 기준이며 원문에서 확인하지 못한 가정', ref: '한국은행 경제통계시스템(ECOS)' },
+  ],
+};
+/* DATA 끝. 여기부터는 고치지 않는다 */
+
+/* ---- 공통 도구 ---- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/* 0에서 먼 쪽으로 반올림(음수도 같은 규칙). 5.05 같은 이진 오차를 보정한다 */
+const rnd = (v, d = 0) => { const f = 10 ** d, x = Math.round(Math.abs(v) * f * (1 + 1e-12)) / f; return v < 0 && x !== 0 ? -x : x; };
+const num = (v, d = 0) => (Number.isFinite(v) ? (rnd(v, d) < 0 ? '−' : '') + Math.abs(rnd(v, d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—');
+const sgn = (v, d = 0, u = '') => (Number.isFinite(v) ? (rnd(v, d) > 0 ? '+' : rnd(v, d) < 0 ? '−' : '±') + num(Math.abs(v), d) + u : '—');
+/* 증감률(%). 분모가 0이거나 음수면 뜻이 없으므로 NaN → 화면에는 — */
+const growth = (now, before, d = 1) => (before > 0 ? rnd((now / before - 1) * 100, d) : NaN);
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/* 기간 이름을 순서 숫자로: 2026-11(월), 2026Q3(분기), 2026(연) */
+function ord(p) {
+  let m;
+  if ((m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(p))) return m[1] * 12 + +m[2];
+  if ((m = /^(\d{4})Q([1-4])$/.exec(p))) return m[1] * 4 + +m[2];
+  return /^\d{4}$/.test(p) ? +p : NaN;
+}
+function pname(p) {
+  p = String(p);
+  if (p.includes('Q')) return p.slice(0, 4) + '년 ' + p.slice(5) + '분기';
+  return p.includes('-') ? p.slice(0, 4) + '년 ' + Number(p.slice(5)) + '월' : p + '년';
+}
+const pshort = (p) => { p = String(p); return p.includes('Q') ? p.slice(2, 4) + '.' + p.slice(5) + '분기' : p.includes('-') ? p.slice(2).replace('-', '.') : p; };
+/* DATA 점검: 하나라도 걸리면 이유를 보이고 그리지 않는다 */
+function problems(periods, lists, need) {
+  const out = [];
+  if (periods.length < need) out.push(`기간이 ${periods.length}개입니다(${need}개 이상 필요)`);
+  periods.forEach((p, i) => {
+    if (!Number.isFinite(ord(p))) out.push(`기간 "${p}"의 형식이 다릅니다`);
+    else if (i && ord(p) !== ord(periods[i - 1]) + 1) out.push(`"${periods[i - 1]}" 다음이 "${p}"입니다`);
+  });
+  Object.entries(lists).forEach(([k, a]) => {
+    if (a.length !== periods.length) out.push(`${k} 값이 ${a.length}개입니다(기간 ${periods.length}개)`);
+    if (a.some((v) => !Number.isFinite(v))) out.push(`${k}에 숫자가 아닌 값이 있습니다`);
+  });
+  return out;
+}
+function start(bad, draw) {
+  if (DATA.fictional === false) $('vd').hidden = true;
+  if (bad.length) {
+    $('bad').hidden = false;
+    $('bad').textContent = 'DATA를 고쳐야 합니다. 그래서 화면을 그리지 않았습니다: ' + bad.join(' · ');
+    $('main').hidden = true;
+    return;
+  }
+  draw();
+}
+/* CSV: 글자 칸이 = + - @ 로 시작하면 수식이 되지 않게 ' 를 붙인다. 숫자는 그대로 */
+function csvCell(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+  let s = String(v ?? '');
+  if (/^\s*[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function saveCsv(name, rows) {
+  if (DATA.fictional !== false) rows = [['가상 데이터. 실제 통계 아님'], ...rows];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/* 축 눈금: 1·2·2.5·5 간격 */
+function ticks(lo, hi, n = 4) {
+  if (hi - lo < 1e-9) { const p = Math.abs(hi) * 0.1 || 1; lo -= p; hi += p; }
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].find((k) => k * p >= raw * 0.9999) * p;
+  const a = Math.floor(lo / s + 1e-9), b = Math.ceil(hi / s - 1e-9);
+  const t = Array.from({ length: b - a + 1 }, (_, i) => rnd((a + i) * s, 6));
+  return { t, lo: t[0], hi: t[t.length - 1], d: [0, 1, 2, 3].find((k) => t.every((v) => Math.abs(rnd(v, k) - v) < 1e-9)) ?? 4 };
+}
+/* 선 그래프. 상자 폭에 맞춰 그려 글자가 줄지 않는다.
+   o: labels, series[{v,color,w,dash,end,endColor,step}], h, w(폭을 못 잴 때), zero, unit, pin, read(i|null), pick(i), extra(X,Y,L,R끝) */
+function lineChart(host, o) {
+  const W = Math.max(280, Math.round(host.clientWidth || o.w || 640)), H = o.h || 240, n = o.labels.length;
+  const all = o.series.flatMap((s) => s.v).concat(o.zero ? [0] : []);
+  const k = ticks(Math.min(...all), Math.max(...all)), ax = k.t.map((v) => num(v, k.d) + (o.unit || ''));
+  const wide = (s) => [...s].reduce((a, c) => a + (c > '\u2fff' ? 13 : 7.8), 0);
+  const L = 10 + Math.max(...ax.map(wide)), R = 16 + Math.max(20, ...o.series.map((s) => wide(s.end || ''))), T = 14, B = 26;
+  const X = (i) => L + (n > 1 ? i / (n - 1) : 0.5) * (W - L - R), Y = (v) => T + (k.hi - v) / (k.hi - k.lo) * (H - T - B), f = (v) => v.toFixed(1);
+  let g = k.t.map((v, i) => `<line class="${v === 0 ? 'lz' : 'lg'}" x1="${f(L)}" x2="${f(W - R)}" y1="${f(Y(v))}" y2="${f(Y(v))}"/><text x="${f(L - 6)}" y="${f(Y(v) + 4)}" text-anchor="end">${ax[i]}</text>`).join('');
+  const every = Math.max(1, Math.ceil((n - 1) / Math.max(1, Math.floor((W - L - R) / 54))));
+  for (let i = n - 1; i >= 0; i -= every) g += `<text x="${f(X(i))}" y="${H - 6}" text-anchor="middle">${esc(o.labels[i])}</text>`;
+  g += `<line class="lcur" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/>`;
+  o.series.forEach((s) => {
+    const d = s.v.map((v, i) => (!i ? `M${f(X(0))} ${f(Y(v))}` : s.step ? `H${f(X(i))}V${f(Y(v))}` : `L${f(X(i))} ${f(Y(v))}`)).join('');
+    g += `<path d="${d}" style="fill:none;stroke:${s.color};stroke-width:${s.w || 2};stroke-linejoin:round${s.dash ? ';stroke-dasharray:' + s.dash : ''}"/>`;
+  });
+  if (o.extra) g += o.extra(X, Y, L, W - R);
+  const ends = o.series.filter((s) => s.end).map((s) => ({ s, at: Y(s.v[n - 1]), y: Y(s.v[n - 1]) + 4 })).sort((a, b) => a.y - b.y);
+  /* 끝 라벨끼리 19px 이상 띄운다. 아래로 밀고, 바닥에 닿으면 위로 되민다. 옮긴 라벨은 선 끝과 잇는다 */
+  const GAP = 19;
+  ends.forEach((e, i) => { if (i) e.y = Math.max(e.y, ends[i - 1].y + GAP); });
+  for (let i = ends.length - 1, low = H - B; i >= 0; i--) { ends[i].y = Math.min(ends[i].y, low); low = ends[i].y - GAP; }
+  ends.forEach((e) => { g += (Math.abs(e.y - 4 - e.at) > 2 ? `<path class="lead" d="M${f(W - R + 1)} ${f(e.at)}L${f(W - R + 9)} ${f(e.y - 4)}" style="fill:none;stroke:${e.s.color};stroke-width:1"/>` : '') + `<text class="le" x="${f(W - R + 11)}" y="${f(e.y)}" style="fill:${e.s.endColor || e.s.color}">${esc(e.s.end)}</text>`; });
+  host.innerHTML = `<svg class="lc" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
+  const cur = host.querySelector('.lcur');
+  let at = o.pin ?? n - 1;
+  const show = (i, on) => { at = i; cur.setAttribute('x1', f(X(i))); cur.setAttribute('x2', f(X(i))); cur.setAttribute('visibility', on ? 'visible' : 'hidden'); };
+  const rest = (e) => { if (e && e.pointerType === 'touch') return; show(o.pin ?? n - 1, o.pin != null); if (o.read) o.read(null); };
+  const idx = (e) => { const r = host.getBoundingClientRect(); return clamp(Math.round(((e.clientX - r.left) * W / (r.width || W) - L) / (W - L - R) * (n - 1)), 0, n - 1); };
+  host.onpointermove = host.onpointerdown = (e) => { const i = idx(e); show(i, true); if (o.read) o.read(i); };
+  host.onpointerleave = host.onblur = rest;
+  host.onclick = o.pick ? (e) => o.pick(idx(e)) : null;
+  host.onkeydown = (e) => {
+    const j = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: n - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault(); const i = clamp(j, 0, n - 1); show(i, true); if (o.read) o.read(i); if (o.pick) o.pick(i);
+  };
+  rest();
+}
+let resizeTimer; const onResize = (f) => window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(f, 120); });
+
+const IND = DATA.indicators, periodsOf = (d) => (d.freq === 'Q' ? DATA.quarters : DATA.months), YEAR = (d) => (d.freq === 'Q' ? 4 : 12);
+const WORD = { M: { prev: '전월 대비', yoy: '전년 동월 대비', unit: '개월', col: '월', cyc: '월' }, Q: { prev: '전분기 대비', yoy: '전년 동기 대비', unit: '분기', col: '분기', cyc: '분기' } };
+const V = [], st = { p: 12, sel: Math.min(3, IND.length - 1) };
+/* 고른 기간(개월)을 지표 주기에 맞춘 개수로. 자료가 짧으면 있는 만큼 */
+const count = (d) => Math.min(d.freq === 'Q' ? st.p / 3 : st.p, periodsOf(d).length);
+function delta(k, i, back) { return i - back < 0 || (back === YEAR(IND[k]) && !IND[k].yoy) ? NaN : rnd(V[k][i] - V[k][i - back], IND[k].dec); }
+function word(k, i, back) {
+  const d = IND[k], v = delta(k, i, back);
+  if (back === YEAR(d) && !d.yoy) return { t: '해당 없음', c: 'flat' };
+  if (!Number.isFinite(v)) return { t: '—', c: 'flat' };
+  if (v === 0) return { t: '변동 없음', c: 'flat' };
+  return { t: (v > 0 ? '▲ ' : '▼ ') + num(Math.abs(v), d.dec) + d.dunit, c: !d.good ? 'flat' : (d.good === 'up') === (v > 0) ? 'good' : 'bad' };
+}
+function drawCards() {
+  $('cards').innerHTML = IND.map((d, k) => { const L = V[k].length - 1, w = word(k, L, 1); return '<li><button type="button" class="ind" data-k="' + k + '" aria-pressed="' + (k === st.sel) + '" tabindex="' + (k === st.sel ? 0 : -1) + '"><span class="nm">' + esc(d.name) + '</span><span class="v num">' + num(V[k][L], d.dec) + '<small>' + esc(d.unit) + '</small></span><span class="d num">' + pname(periodsOf(d)[L]) + ' · ' + WORD[d.freq].prev + ' <span class="' + w.c + '">' + esc(w.t) + '</span></span></button></li>'; }).join('');
+}
+function drawSelected() {
+  const k = st.sel, d = IND[k], P = periodsOf(d), n = P.length, L = n - 1, c = count(d), w = WORD[d.freq], v = V[k].slice(-c), lab = P.slice(-c), span = '최근 ' + c + w.unit;
+  $('hlab').textContent = d.name + ' · ' + pname(P[L]); $('hval').textContent = num(V[k][L], d.dec); $('hunit').textContent = d.unit;
+  const m = word(k, L, 1), y = word(k, L, YEAR(d));
+  $('hchg').innerHTML = '<span>' + w.prev + ' <b class="' + m.c + '">' + esc(m.t) + '</b></span><span>' + w.yoy + ' <b class="' + y.c + '">' + esc(y.t) + '</b></span>';
+  $('chart').setAttribute('aria-label', d.name + ' ' + span + ' 추이. 왼쪽·오른쪽 화살표로 값을 읽습니다');
+  lineChart($('chart'), { w: 720, h: 300, labels: lab.map(pshort), series: [{ v, color: 'var(--accent)', w: 2.25, end: num(v[c - 1], d.dec), endColor: 'var(--ink)' }], read: (i) => { const j = i ?? c - 1; $('read').textContent = pname(lab[j]) + ' ' + num(v[j], d.dec) + d.unit; } });
+  const lo = v.indexOf(Math.min(...v)), hi = v.indexOf(Math.max(...v)), diff = rnd(v[c - 1] - v[0], d.dec);
+  $('stats').innerHTML = span + ' 평균 <b>' + num(sum(v) / c, d.dec + 1) + esc(d.unit) + '</b> · 최저 <b>' + num(v[lo], d.dec) + '</b>(' + pshort(lab[lo]) + ') · 최고 <b>' + num(v[hi], d.dec) + '</b>(' + pshort(lab[hi]) + ') · 기간 변화 <b>' + sgn(diff, d.dec, esc(d.dunit)) + '</b>';
+  $('mhead').innerHTML = '<th>' + w.col + '</th><th class="n">값</th><th class="n">' + w.prev + '</th><th class="n">' + w.yoy + '</th>';
+  let h = '';
+  for (let i = L; i > L - c; i--) { const a = word(k, i, 1), b = word(k, i, YEAR(d)); h += '<tr' + (i === L ? ' class="last"' : '') + '><td class="num">' + pname(P[i]) + '</td><td class="n">' + num(V[k][i], d.dec) + '</td><td class="n ' + a.c + '">' + esc(a.t) + '</td><td class="n ' + b.c + '">' + esc(b.t) + '</td></tr>'; }
+  $('mbody').innerHTML = h;
+  $('ttitle').textContent = d.name + ' ' + w.col + '별 값'; $('tsub').textContent = span + ' · 단위 ' + d.unit;
+  $('tfn').textContent = (d.yoy ? '' : '값 자체가 전년 대비 증감이라 전년 대비 변화는 계산하지 않습니다. ') + (d.freq === 'Q' ? '분기마다 나오는 통계라 ' + st.p + '개월을 ' + c + '분기로 보입니다.' : '');
+}
+function draw() { drawCards(); drawSelected(); }
+function csv() {
+  const k = st.sel, d = IND[k], P = periodsOf(d), c = count(d), w = WORD[d.freq], rows = [[w.col, d.name + '(' + d.unit + ')', w.prev + '(' + d.dunit + ')', w.yoy + '(' + d.dunit + ')']];
+  for (let i = P.length - c; i < P.length; i++) rows.push([P[i], V[k][i], delta(k, i, 1), d.yoy ? delta(k, i, YEAR(d)) : '해당 없음']);
+  const name = d.name.replace(/[\s\\/:*?"<>|]/g, '') + '_최근' + c + w.unit + '.csv';
+  saveCsv(name, rows); $('msg').textContent = name + ' 파일을 만들었습니다(' + c + '행).';
+}
+const pick = (freq) => IND.filter((d) => d.freq === freq), named = (a) => Object.fromEntries(a.map((d) => [d.name, d.v]));
+const bad = [...(pick('M').length ? problems(DATA.months, named(pick('M')), 13) : []), ...(pick('Q').length ? problems(DATA.quarters, named(pick('Q')), 5) : [])];
+if (IND.some((d) => !WORD[d.freq])) bad.push("freq는 'M'이나 'Q'여야 합니다");
+start(bad, () => {
+  IND.forEach((d) => V.push(d.v.map((v) => rnd(v, d.dec))));
+  $('asof').textContent = [...new Set(IND.map((d) => { const P = periodsOf(d); return WORD[d.freq].cyc + ' ' + pname(P[P.length - 1]); }))].join(' · ');
+  $('dbody').innerHTML = IND.map((d) => '<tr><td style="white-space:nowrap;font-weight:600">' + esc(d.name) + '</td><td>' + esc(d.def) + '</td><td class="num">' + esc(d.unit) + '</td><td>' + WORD[d.freq].cyc + '</td><td>' + esc(d.ref) + '</td></tr>').join('');
+  document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; st.p = Number(b.getAttribute('data-p')); document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawSelected(); });
+  $('cards').addEventListener('click', (e) => { const b = e.target.closest('.ind'); if (!b) return; st.sel = Number(b.getAttribute('data-k')); draw(); $('cards').querySelector('[data-k="' + st.sel + '"]').focus(); });
+  $('cards').addEventListener('keydown', (e) => { const j = { ArrowDown: st.sel + 1, ArrowRight: st.sel + 1, ArrowUp: st.sel - 1, ArrowLeft: st.sel - 1, Home: 0, End: IND.length - 1 }[e.key]; if (j === undefined) return; e.preventDefault(); st.sel = (j + IND.length) % IND.length; draw(); $('cards').querySelector('[data-k="' + st.sel + '"]').focus(); });
+  $('csv').addEventListener('click', csv); onResize(drawSelected); draw();
+});
+</script>
+</body>
+</html>

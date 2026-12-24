@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>외환시장 거래량·스왑레이트 동향 (가상 데이터)</title>
+<style>
+:root{--bg:#f6f5f1;--ink:#1c1b18;--ink2:#56534b;--ink3:#68645a;--rule:#dcd9d0;--well:#ecebe5;--acc:#8a5a00;--accf:#c9952b;--accl:#f1e4c8;--bad:#b42318;--good:#146842;--t1:#a8a397;--t2:#c4bfb3;--t4:#d9d5ca;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;word-break:keep-all}
+.num,.tk,.lv,td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1140px;margin:0 auto;padding:22px 22px 40px}
+.hd{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+h1{font-size:17px;font-weight:600;margin:0}
+.hd .m{font-size:13px;color:var(--ink2)}
+.tag{font-size:12px;background:var(--well);color:var(--ink2);padding:1px 6px;border-radius:3px;margin-left:6px;white-space:nowrap}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px;padding:22px 0 18px;border-bottom:1px solid var(--rule)}
+.hero .lab{font-size:14px;color:var(--ink2)}
+.big{font-size:76px;font-weight:500;line-height:1;margin:6px 0 6px;letter-spacing:0}
+.big small{font-size:22px;color:var(--ink2);font-weight:400;margin-left:8px}
+.hero .d{font-size:14px;color:var(--ink2)}
+.up{color:var(--good)}.dn{color:var(--bad)}
+.side{display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.seg{display:inline-flex;background:var(--well);border-radius:6px;padding:3px}
+.seg button{font:inherit;font-size:14px;background:transparent;border:0;border-radius:4px;padding:6px 12px;min-height:36px;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--rule)}
+.minis{display:flex;gap:22px;flex-wrap:wrap;justify-content:flex-end}
+.minis div{text-align:right}
+.minis span{display:block;font-size:12px;color:var(--ink2)}
+.minis b{font-size:19px;font-weight:600}
+:focus-visible{outline:3px solid var(--accf);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;padding:22px 0;border-bottom:1px solid var(--rule)}
+h2{font-size:15px;font-weight:600;margin:0 0 2px}
+.cap{font-size:13px;color:var(--ink2);margin:0 0 12px}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chk button,.mat button{font:inherit;font-size:13px;background:#fff;border:1px solid var(--rule);border-radius:4px;padding:5px 10px;min-height:34px;cursor:pointer;color:var(--ink)}
+.chk button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chk button[aria-pressed="false"]{color:var(--ink3);text-decoration:line-through}
+.mat button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.stk{display:flex;height:34px;border-radius:3px;overflow:hidden;margin-bottom:8px}
+.stk span{height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1c1b18;white-space:nowrap;overflow:hidden;border-right:2px solid var(--bg)}
+.stk span.a{color:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--rule);white-space:nowrap;text-align:left}
+th{font-weight:500;color:var(--ink2);font-size:12px}
+td.n,th.n{text-align:right}
+tr.off td{color:var(--ink3)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.mat{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+tr.sum td{font-weight:600;border-top:1px solid var(--ink)}
+.lgd{display:flex;gap:16px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+.lgd i{display:inline-block;width:18px;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.bot{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px;padding:22px 0 8px}
+.tbl{position:relative;overflow-x:auto}
+.rst{font:inherit;font-size:13px;background:transparent;border:1px solid var(--rule);border-radius:4px;padding:5px 10px;min-height:34px;cursor:pointer;color:var(--ink2)}
+footer{font-size:12px;color:var(--ink2);line-height:1.7;border-top:1px solid var(--rule);padding-top:12px;margin-top:12px}
+@media (max-width:860px){.two,.bot{grid-template-columns:minmax(0,1fr);gap:24px}.side{align-items:flex-start}.minis{justify-content:flex-start}.minis div{text-align:left}.big{font-size:58px}}
+@media (max-width:400px){.wrap{padding:16px 12px 30px}.big{font-size:46px}.seg button{padding:6px 9px}}
+:root{--cx:#56534b;--cg:#dcd9d0}
+/* 공통: 가상 데이터 표시, 차트, 넓은 표 */
+[hidden]{display:none!important}
+.vd{margin:0 0 14px;padding:8px 12px;border:2px solid currentColor;font-size:14px;line-height:1.5;font-weight:600}
+.vd b{font-size:17px;margin-right:8px}
+.tw{position:relative;overflow-x:auto}
+.law{font-size:12px;line-height:1.6;margin:10px 0 0}
+svg.lc{display:block;width:100%;height:auto;overflow:visible}
+.lc text{font-size:12px;fill:var(--cx);font-variant-numeric:tabular-nums}
+.lc text.le{font-size:13px;font-weight:700}
+.lc .lg{stroke:var(--cg);stroke-width:1}.lc .lz{stroke:var(--cx);stroke-width:1.5}
+.lc .lcur{stroke:var(--cx);stroke-width:1;stroke-dasharray:3 3}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="vd" id="vd" role="note"><b>가상 데이터</b>모든 숫자는 지어낸 값입니다. 실제 통계가 아니니 인용하지 마세요.</p>
+<p class="vd" id="bad" role="alert" hidden></p>
+<div class="hd"><h1>외환시장 거래량·스왑레이트 동향</h1><div class="m">은행 간 시장 · 거래량 억달러 · 스왑레이트 연율 % · 최종월 <span class="num" id="lm"></span><button type="button" class="rst" id="reset">선택 초기화</button></div></div>
+<main id="main">
+<section class="hero">
+  <div>
+    <div class="lab" id="hLab"></div>
+    <div class="big num" id="hV"></div>
+    <div class="d num" id="hD"></div>
+  </div>
+  <div class="side">
+    <div class="seg" id="per" role="group" aria-label="기간"></div>
+    <div class="minis">
+      <div><span id="mMatL"></span><b class="num" id="mMat"></b></div>
+      <div><span>거래량 변동성</span><b class="num" id="mVol"></b></div>
+      <div><span id="mSwL"></span><b class="num" id="mSw"></b></div>
+    </div>
+  </div>
+</section>
+<section class="two">
+  <div>
+    <h2>거래 구성</h2>
+    <p class="cap" id="cCap"></p>
+    <div class="chk" id="chk" role="group" aria-label="거래 구분 포함 여부"></div>
+    <p class="cap dn" id="chkMsg" role="status"></p>
+    <div class="stk" id="stk" role="img" aria-label="거래 구성비"></div>
+    <div class="tbl"><table id="ct"><thead><tr><th scope="col">구분</th><th class="n" scope="col">일평균(억달러)</th><th class="n" scope="col">구성비</th><th class="n" scope="col">직전 기간 대비</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div>
+    <h2>만기별 스왑레이트 곡선</h2>
+    <p class="cap" id="vCap"></p>
+    <div class="mat" id="mat" role="group" aria-label="만기 선택"></div>
+    <div id="curve" role="group" tabindex="0" aria-label="만기별 스왑레이트 곡선. 왼쪽·오른쪽 화살표로 만기를 고릅니다"></div>
+    <div class="lgd"><span><i style="border-color:var(--acc)"></i><span id="lgNow"></span></span><span><i style="border-color:var(--ink3);border-top-style:dashed"></i><span id="lgPrev"></span></span></div>
+  </div>
+</section>
+<section class="bot">
+  <div>
+    <h2>일평균 거래량 추세</h2>
+    <p class="cap" id="tCap"></p>
+    <div id="trend" role="group" tabindex="0" aria-label="월별 일평균 거래량 추세. 왼쪽·오른쪽 화살표로 읽습니다"></div>
+    <p class="cap" id="tRead" aria-live="polite"></p>
+  </div>
+  <div>
+    <h2 id="sH"></h2>
+    <p class="cap" id="sCap"></p>
+    <div id="swap" role="group" tabindex="0" aria-label="스왑레이트 추이. 왼쪽·오른쪽 화살표로 읽습니다"></div>
+    <p class="cap" id="sRead" aria-live="polite"></p>
+  </div>
+</section>
+</main>
+<footer>기간 일평균 = (월 일평균 × 그달 영업일 수)의 합 ÷ 기간 영업일 수. 구분별로 소수 첫째 자리까지 반올림한 뒤 더합니다. 변동성 = 월별 일평균 거래량 전월비 증감률의 표준편차(표본). 스왑레이트 = (선물환율 − 현물환율) ÷ 현물환율을 연율로 바꾼 값. 산식과 용어는 2026-12-24 기준, 신고 전 원문 확인. 확인하지 못한 가정 두 가지: 스왑레이트를 연율로 바꾸는 방식(며칠 기준인지 포함), 한국은행도 일평균을 이 식으로 내는지. 일평균 식은 국제결제은행(BIS)의 파생상품 일평균 거래액 정의와 같습니다. 실데이터를 넣을 때 참고할 기관: 한국은행.</footer>
+</div>
+<script>
+/*
+여기만 바꾸면 요약·표·그래프가 모두 바뀐다.
+fictional: 실제 값을 넣었으면 false
+months: 'YYYY-MM', 오래된 달부터 빠짐없이, 13개월 이상
+days: 그달 영업일 수(양의 정수)
+volume: 거래 구분별 그달의 일평균 거래량(억달러)
+focus: 위쪽 비중 칸에 보일 거래 구분 이름(volume에 있는 이름)
+swap: 만기별 name과 rate(스왑레이트 월평균, 연율 %, 소수 2자리)
+*/
+const DATA = {
+  fictional: true,
+  months: ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'],
+  days: [20, 19, 21, 21, 21, 21, 21, 21, 20, 20, 21, 21, 20, 19, 21, 21, 21, 21, 21, 21, 20, 20, 21, 21, 20, 19, 21, 21, 21, 21, 21, 21, 20, 20, 21],
+  volume: { '현물환': [2621, 2623, 2603, 2687, 2610, 2678, 2599, 2617, 2578, 2590, 2658, 2711, 2815, 2826, 2884, 2826, 2860, 2959, 2926, 2987, 2901, 2832, 2822, 2926, 2853, 2815, 2774, 2834, 2850, 2949, 2894, 2966, 3075, 3020, 3052], '선물환': [1393, 1377, 1425, 1442, 1408, 1384, 1421, 1455, 1412, 1379, 1362, 1399, 1377, 1372, 1387, 1394, 1382, 1436, 1447, 1422, 1456, 1458, 1417, 1399, 1400, 1381, 1426, 1443, 1450, 1486, 1489, 1502, 1533, 1532, 1509], '외환스왑': [3002, 3082, 3103, 3203, 3164, 3108, 3030, 3016, 2937, 2968, 2931, 3043, 3009, 3015, 3022, 3088, 3105, 3225, 3263, 3183, 3094, 3123, 3042, 3033, 2969, 2928, 2852, 2911, 2869, 2941, 2860, 2854, 2899, 3002, 2958], '통화스왑·기타': [304, 310, 313, 319, 330, 336, 332, 339, 342, 339, 347, 349, 344, 339, 342, 346, 352, 361, 354, 364, 356, 367, 369, 381, 370, 360, 368, 373, 378, 376, 376, 365, 362, 368, 375] },
+  focus: '외환스왑',
+  swap: [
+    { name: '1주', rate: [-7.19, -7.17, -7.17, -7.29, -7.24, -7.11, -7.15, -7.06, -7.1, -7.19, -7.26, -7.26, -7.31, -7.43, -7.44, -7.43, -7.32, -7.31, -7.17, -7.28, -7.18, -7.12, -7.15, -7.15, -7.22, -7.19, -7.09, -7.1, -7.03, -7.17, -7.16, -7.05, -7.06, -7.05, -6.95] },
+    { name: '1개월', rate: [-7.41, -7.38, -7.38, -7.47, -7.47, -7.34, -7.34, -7.24, -7.36, -7.41, -7.47, -7.44, -7.5, -7.6, -7.66, -7.64, -7.53, -7.49, -7.39, -7.47, -7.39, -7.34, -7.34, -7.34, -7.45, -7.39, -7.28, -7.28, -7.3, -7.37, -7.41, -7.24, -7.26, -7.26, -7.18] },
+    { name: '3개월', rate: [-7.58, -7.57, -7.55, -7.65, -7.64, -7.52, -7.53, -7.42, -7.51, -7.55, -7.65, -7.62, -7.69, -7.78, -7.83, -7.82, -7.71, -7.68, -7.57, -7.66, -7.56, -7.5, -7.51, -7.52, -7.61, -7.54, -7.47, -7.47, -7.44, -7.54, -7.56, -7.44, -7.43, -7.43, -7.35] },
+    { name: '6개월', rate: [-7.68, -7.65, -7.66, -7.75, -7.73, -7.6, -7.64, -7.53, -7.58, -7.62, -7.75, -7.74, -7.81, -7.86, -7.94, -7.91, -7.78, -7.8, -7.63, -7.73, -7.63, -7.61, -7.58, -7.62, -7.69, -7.63, -7.53, -7.57, -7.52, -7.63, -7.63, -7.52, -7.49, -7.55, -7.42] },
+    { name: '1년', rate: [-7.74, -7.67, -7.68, -7.8, -7.75, -7.63, -7.65, -7.54, -7.63, -7.68, -7.77, -7.77, -7.81, -7.9, -7.95, -7.95, -7.86, -7.81, -7.72, -7.79, -7.69, -7.62, -7.65, -7.66, -7.73, -7.67, -7.58, -7.59, -7.57, -7.67, -7.67, -7.59, -7.57, -7.57, -7.49] },
+  ],
+};
+/* DATA 끝. 여기부터는 고치지 않는다 */
+
+/* ---- 공통 도구 ---- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/* 0에서 먼 쪽으로 반올림(음수도 같은 규칙). 5.05 같은 이진 오차를 보정한다 */
+const rnd = (v, d = 0) => { const f = 10 ** d, x = Math.round(Math.abs(v) * f * (1 + 1e-12)) / f; return v < 0 && x !== 0 ? -x : x; };
+const num = (v, d = 0) => (Number.isFinite(v) ? (rnd(v, d) < 0 ? '−' : '') + Math.abs(rnd(v, d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—');
+const sgn = (v, d = 0, u = '') => (Number.isFinite(v) ? (rnd(v, d) > 0 ? '+' : rnd(v, d) < 0 ? '−' : '±') + num(Math.abs(v), d) + u : '—');
+/* 증감률(%). 분모가 0이거나 음수면 뜻이 없으므로 NaN → 화면에는 — */
+const growth = (now, before, d = 1) => (before > 0 ? rnd((now / before - 1) * 100, d) : NaN);
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/* 기간 이름을 순서 숫자로: 2026-11(월), 2026Q3(분기), 2026(연) */
+function ord(p) {
+  let m;
+  if ((m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(p))) return m[1] * 12 + +m[2];
+  if ((m = /^(\d{4})Q([1-4])$/.exec(p))) return m[1] * 4 + +m[2];
+  return /^\d{4}$/.test(p) ? +p : NaN;
+}
+function pname(p) {
+  p = String(p);
+  if (p.includes('Q')) return p.slice(0, 4) + '년 ' + p.slice(5) + '분기';
+  return p.includes('-') ? p.slice(0, 4) + '년 ' + Number(p.slice(5)) + '월' : p + '년';
+}
+const pshort = (p) => { p = String(p); return p.includes('Q') ? p.slice(2, 4) + '.' + p.slice(5) + '분기' : p.includes('-') ? p.slice(2).replace('-', '.') : p; };
+/* DATA 점검: 하나라도 걸리면 이유를 보이고 그리지 않는다 */
+function problems(periods, lists, need) {
+  const out = [];
+  if (periods.length < need) out.push(`기간이 ${periods.length}개입니다(${need}개 이상 필요)`);
+  periods.forEach((p, i) => {
+    if (!Number.isFinite(ord(p))) out.push(`기간 "${p}"의 형식이 다릅니다`);
+    else if (i && ord(p) !== ord(periods[i - 1]) + 1) out.push(`"${periods[i - 1]}" 다음이 "${p}"입니다`);
+  });
+  Object.entries(lists).forEach(([k, a]) => {
+    if (a.length !== periods.length) out.push(`${k} 값이 ${a.length}개입니다(기간 ${periods.length}개)`);
+    if (a.some((v) => !Number.isFinite(v))) out.push(`${k}에 숫자가 아닌 값이 있습니다`);
+  });
+  return out;
+}
+function start(bad, draw) {
+  if (DATA.fictional === false) $('vd').hidden = true;
+  if (bad.length) {
+    $('bad').hidden = false;
+    $('bad').textContent = 'DATA를 고쳐야 합니다. 그래서 화면을 그리지 않았습니다: ' + bad.join(' · ');
+    $('main').hidden = true;
+    return;
+  }
+  draw();
+}
+/* CSV: 글자 칸이 = + - @ 로 시작하면 수식이 되지 않게 ' 를 붙인다. 숫자는 그대로 */
+function csvCell(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+  let s = String(v ?? '');
+  if (/^\s*[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function saveCsv(name, rows) {
+  if (DATA.fictional !== false) rows = [['가상 데이터. 실제 통계 아님'], ...rows];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/* 축 눈금: 1·2·2.5·5 간격 */
+function ticks(lo, hi, n = 4) {
+  if (hi - lo < 1e-9) { const p = Math.abs(hi) * 0.1 || 1; lo -= p; hi += p; }
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].find((k) => k * p >= raw * 0.9999) * p;
+  const a = Math.floor(lo / s + 1e-9), b = Math.ceil(hi / s - 1e-9);
+  const t = Array.from({ length: b - a + 1 }, (_, i) => rnd((a + i) * s, 6));
+  return { t, lo: t[0], hi: t[t.length - 1], d: [0, 1, 2, 3].find((k) => t.every((v) => Math.abs(rnd(v, k) - v) < 1e-9)) ?? 4 };
+}
+/* 선 그래프. 상자 폭에 맞춰 그려 글자가 줄지 않는다.
+   o: labels, series[{v,color,w,dash,end,endColor,step}], h, w(폭을 못 잴 때), zero, unit, pin, read(i|null), pick(i), extra(X,Y,L,R끝) */
+function lineChart(host, o) {
+  const W = Math.max(280, Math.round(host.clientWidth || o.w || 640)), H = o.h || 240, n = o.labels.length;
+  const all = o.series.flatMap((s) => s.v).concat(o.zero ? [0] : []);
+  const k = ticks(Math.min(...all), Math.max(...all)), ax = k.t.map((v) => num(v, k.d) + (o.unit || ''));
+  const wide = (s) => [...s].reduce((a, c) => a + (c > '\u2fff' ? 13 : 7.8), 0);
+  const L = 10 + Math.max(...ax.map(wide)), R = 16 + Math.max(20, ...o.series.map((s) => wide(s.end || ''))), T = 14, B = 26;
+  const X = (i) => L + (n > 1 ? i / (n - 1) : 0.5) * (W - L - R), Y = (v) => T + (k.hi - v) / (k.hi - k.lo) * (H - T - B), f = (v) => v.toFixed(1);
+  let g = k.t.map((v, i) => `<line class="${v === 0 ? 'lz' : 'lg'}" x1="${f(L)}" x2="${f(W - R)}" y1="${f(Y(v))}" y2="${f(Y(v))}"/><text x="${f(L - 6)}" y="${f(Y(v) + 4)}" text-anchor="end">${ax[i]}</text>`).join('');
+  const every = Math.max(1, Math.ceil((n - 1) / Math.max(1, Math.floor((W - L - R) / 54))));
+  for (let i = n - 1; i >= 0; i -= every) g += `<text x="${f(X(i))}" y="${H - 6}" text-anchor="middle">${esc(o.labels[i])}</text>`;
+  g += `<line class="lcur" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/>`;
+  o.series.forEach((s) => {
+    const d = s.v.map((v, i) => (!i ? `M${f(X(0))} ${f(Y(v))}` : s.step ? `H${f(X(i))}V${f(Y(v))}` : `L${f(X(i))} ${f(Y(v))}`)).join('');
+    g += `<path d="${d}" style="fill:none;stroke:${s.color};stroke-width:${s.w || 2};stroke-linejoin:round${s.dash ? ';stroke-dasharray:' + s.dash : ''}"/>`;
+  });
+  if (o.extra) g += o.extra(X, Y, L, W - R);
+  const ends = o.series.filter((s) => s.end).map((s) => ({ s, at: Y(s.v[n - 1]), y: Y(s.v[n - 1]) + 4 })).sort((a, b) => a.y - b.y);
+  /* 끝 라벨끼리 19px 이상 띄운다. 아래로 밀고, 바닥에 닿으면 위로 되민다. 옮긴 라벨은 선 끝과 잇는다 */
+  const GAP = 19;
+  ends.forEach((e, i) => { if (i) e.y = Math.max(e.y, ends[i - 1].y + GAP); });
+  for (let i = ends.length - 1, low = H - B; i >= 0; i--) { ends[i].y = Math.min(ends[i].y, low); low = ends[i].y - GAP; }
+  ends.forEach((e) => { g += (Math.abs(e.y - 4 - e.at) > 2 ? `<path class="lead" d="M${f(W - R + 1)} ${f(e.at)}L${f(W - R + 9)} ${f(e.y - 4)}" style="fill:none;stroke:${e.s.color};stroke-width:1"/>` : '') + `<text class="le" x="${f(W - R + 11)}" y="${f(e.y)}" style="fill:${e.s.endColor || e.s.color}">${esc(e.s.end)}</text>`; });
+  host.innerHTML = `<svg class="lc" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
+  const cur = host.querySelector('.lcur');
+  let at = o.pin ?? n - 1;
+  const show = (i, on) => { at = i; cur.setAttribute('x1', f(X(i))); cur.setAttribute('x2', f(X(i))); cur.setAttribute('visibility', on ? 'visible' : 'hidden'); };
+  const rest = (e) => { if (e && e.pointerType === 'touch') return; show(o.pin ?? n - 1, o.pin != null); if (o.read) o.read(null); };
+  const idx = (e) => { const r = host.getBoundingClientRect(); return clamp(Math.round(((e.clientX - r.left) * W / (r.width || W) - L) / (W - L - R) * (n - 1)), 0, n - 1); };
+  host.onpointermove = host.onpointerdown = (e) => { const i = idx(e); show(i, true); if (o.read) o.read(i); };
+  host.onpointerleave = host.onblur = rest;
+  host.onclick = o.pick ? (e) => o.pick(idx(e)) : null;
+  host.onkeydown = (e) => {
+    const j = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: n - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault(); const i = clamp(j, 0, n - 1); show(i, true); if (o.read) o.read(i); if (o.pick) o.pick(i);
+  };
+  rest();
+}
+let resizeTimer; const onResize = (f) => window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(f, 120); });
+
+const N = DATA.months.length, L = N - 1, TYPES = Object.keys(DATA.volume), VOL = TYPES.map((t) => DATA.volume[t]), COLOR = ['var(--t1)', 'var(--t2)', 'var(--acc)', 'var(--t4)'];
+const lab = DATA.months.map((m) => m.replace('-', '.'));
+const PERIODS = [3, 6, 12].filter((p) => p < N).concat(N);
+let st;
+const initial = () => ({ per: 6, on: TYPES.map(() => true), mat: Math.min(2, DATA.swap.length - 1) });
+/* 구분별 기간 일평균: 영업일 수로 가중, 소수 첫째 자리 */
+const avgDaily = (j, a, b) => rnd(sum(VOL[j].slice(a, b).map((v, i) => v * DATA.days[a + i])) / sum(DATA.days.slice(a, b)), 1);
+const add = (a) => rnd(sum(a), 1);
+/* 구성비: 0.1% 단위로 내림한 뒤 나머지가 큰 항목부터 0.1씩 더해 합을 100.0으로 맞춘다 */
+function shares(v) {
+  const s = sum(v); if (!(s > 0)) return v.map(() => NaN);
+  const raw = v.map((x) => x / s * 1000), out = raw.map((x) => Math.floor(x + 1e-9)), rest = 1000 - sum(out);
+  raw.map((x, i) => [x - out[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, rest).forEach(([, i]) => { out[i]++; });
+  return out.map((x) => x / 10);
+}
+function stdev(a) { if (a.length < 2 || a.some((x) => !Number.isFinite(x))) return NaN; const m = sum(a) / a.length; return Math.sqrt(sum(a.map((x) => (x - m) ** 2)) / (a.length - 1)); }
+function buttons(id, names, isOn, click) {
+  $(id).innerHTML = names.map((t, i) => '<button type="button" data-i="' + i + '" aria-pressed="' + isOn(i) + '">' + esc(t) + '</button>').join('');
+  $(id).onclick = (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const i = Number(b.getAttribute('data-i')); $('chkMsg').textContent = ''; click(i); draw(); $(id).children[i].focus(); };
+}
+function draw() {
+  const k = st.per, from = N - k, pf = from - k, av = VOL.map((_, j) => avgDaily(j, from, N)), before = pf >= 0 ? VOL.map((_, j) => avgDaily(j, pf, from)) : null;
+  const T = add(av), TP = before ? add(before) : NaN, p = growth(T, TP), sw = DATA.swap[st.mat].rate, f = TYPES.indexOf(DATA.focus);
+  $('lm').textContent = lab[L];
+  buttons('per', PERIODS.map((x) => (x === N ? '전체 ' : '') + x + '개월'), (i) => PERIODS[i] === k, (i) => { st.per = PERIODS[i]; });
+  $('hLab').innerHTML = '기간 일평균 거래량 · <span class="num">' + lab[from] + '~' + lab[L] + '</span> · 영업일 <span class="num">' + num(sum(DATA.days.slice(from))) + '</span>일';
+  $('hV').innerHTML = num(T, 1) + '<small>억달러</small>';
+  $('hD').textContent = Number.isFinite(p) ? '직전 ' + k + '개월 ' + num(TP, 1) + '억달러 대비 ' + (p > 0 ? '▲ ' : p < 0 ? '▼ ' : '') + num(Math.abs(p), 1) + '%' : '직전 같은 길이 기간 자료 없음';
+  const monthly = DATA.months.map((_, i) => add(VOL.map((v) => v[i]))), chg = [];
+  for (let i = Math.max(1, from); i < N; i++) chg.push((monthly[i] / monthly[i - 1] - 1) * 100);
+  const sd = stdev(chg);
+  $('mVol').textContent = Number.isFinite(sd) ? num(sd, 1) + '%' : '—';
+  $('mSwL').textContent = DATA.focus + ' 비중'; $('mSw').textContent = num(shares(av)[f], 1) + '%';
+  $('mMatL').textContent = DATA.swap[st.mat].name + ' 스왑레이트'; $('mMat').textContent = num(sw[L], 2) + '%';
+  /* 구성 */
+  buttons('chk', TYPES, (i) => st.on[i], (i) => {
+    if (st.on[i] && st.on.filter(Boolean).length === 1) { $('chkMsg').textContent = '적어도 한 구분은 남겨야 해서 ' + TYPES[i] + '을(를) 빼지 않았습니다.'; return; }
+    st.on[i] = !st.on[i];
+  });
+  const S = add(av.filter((_, j) => st.on[j])), sh = shares(av.map((v, j) => (st.on[j] ? v : 0)));
+  $('cCap').innerHTML = '선택한 구분끼리의 구성비 · 합이 100.0%가 되게 끝자리를 맞춥니다';
+  $('stk').innerHTML = TYPES.map((t, j) => (!st.on[j] || !Number.isFinite(sh[j]) ? '' : '<span class="' + (j % 4 === 2 ? 'a' : '') + '" style="width:' + sh[j] + '%;background:' + COLOR[j % 4] + '" title="' + esc(t) + ' ' + num(sh[j], 1) + '%">' + (sh[j] >= 15 ? num(sh[j], 1) + '%' : '') + '</span>')).join('');
+  const sb = before ? add(before.filter((_, j) => st.on[j])) : NaN;
+  document.querySelector('#ct tbody').innerHTML = TYPES.map((t, j) => '<tr' + (st.on[j] ? '' : ' class="off"') + '><td><span class="sw" style="background:' + COLOR[j % 4] + '"></span>' + esc(t) + '</td><td class="n">' + num(av[j], 1) + '</td><td class="n">' + (st.on[j] ? num(sh[j], 1) + '%' : '제외') + '</td><td class="n">' + sgn(before ? growth(av[j], before[j]) : NaN, 1, '%') + '</td></tr>').join('') + '<tr class="sum"><td>선택 합계</td><td class="n">' + num(S, 1) + '</td><td class="n">' + (S > 0 ? num(sum(sh.filter((x) => x > 0)), 1) + '%' : '—') + '</td><td class="n">' + sgn(growth(S, sb), 1, '%') + '</td></tr>';
+  /* 만기 곡선 */
+  const names = DATA.swap.map((x) => x.name), now = DATA.swap.map((x) => x.rate[L]), old = DATA.swap.map((x) => x.rate[L - 12]);
+  buttons('mat', names, (i) => i === st.mat, (i) => { st.mat = i; });
+  $('lgNow').textContent = lab[L]; $('lgPrev').textContent = lab[L - 12] + ' (1년 전)';
+  $('vCap').innerHTML = '<b>' + esc(names[st.mat]) + '</b> <span class="num">' + num(now[st.mat], 2) + '%</span> · 1년 전보다 <span class="num">' + sgn((now[st.mat] - old[st.mat]) * 100, 0, 'bp') + '</span>';
+  lineChart($('curve'), { h: 220, labels: names, unit: '%', series: [{ v: old, color: 'var(--ink3)', w: 1.5, dash: '5 4' }, { v: now, color: 'var(--acc)', w: 2.25 }], pin: st.mat,
+    pick: (i) => { if (i !== st.mat) { st.mat = i; draw(); } },
+    extra: (X, Y) => '<rect x="' + (X(st.mat) - 5).toFixed(1) + '" y="' + (Y(now[st.mat]) - 5).toFixed(1) + '" width="10" height="10" rx="5" style="fill:var(--bg);stroke:var(--acc);stroke-width:2.5"/>' });
+  /* 추세 */
+  const w = monthly.slice(from), wl = DATA.months.slice(from), hi = w.indexOf(Math.max(...w)), lo = w.indexOf(Math.min(...w)), s = sw.slice(from);
+  $('tCap').innerHTML = '월별 일평균, ' + TYPES.length + '개 구분 합계 · 최고 <span class="num">' + num(w[hi], 1) + ' (' + lab[from + hi] + ')</span> · 최저 <span class="num">' + num(w[lo], 1) + ' (' + lab[from + lo] + ')</span>';
+  lineChart($('trend'), { h: 210, labels: wl.map(pshort), series: [{ v: w, color: 'var(--ink)', end: num(w[k - 1], 1) }], read: (i) => { const j = i ?? k - 1; $('tRead').textContent = pname(wl[j]) + ' ' + num(w[j], 1) + '억달러'; } });
+  $('sH').textContent = names[st.mat] + ' 스왑레이트 추이';
+  $('sCap').innerHTML = '전월 대비 <span class="num">' + sgn((sw[L] - sw[L - 1]) * 100, 0, 'bp') + '</span> · 값이 0보다 많이 낮을수록 대체로 원화로 달러를 빌리는 비용이 큽니다';
+  lineChart($('swap'), { h: 210, labels: wl.map(pshort), unit: '%', series: [{ v: s, color: 'var(--acc)', end: num(s[k - 1], 2) + '%' }], read: (i) => { const j = i ?? k - 1; $('sRead').textContent = pname(wl[j]) + ' ' + num(s[j], 2) + '%'; } });
+}
+const bad = problems(DATA.months, { '영업일 수': DATA.days, ...DATA.volume, ...Object.fromEntries(DATA.swap.map((x) => [x.name + ' 스왑레이트', x.rate])) }, 13);
+if (DATA.days.some((d) => !(d > 0) || !Number.isInteger(d))) bad.push('영업일 수는 양의 정수여야 합니다');
+if (VOL.some((v) => v.some((x) => x < 0))) bad.push('거래량에 음수가 있습니다');
+if (!TYPES.includes(DATA.focus)) bad.push('focus가 거래 구분 이름과 다릅니다');
+start(bad, () => { st = initial(); $('reset').addEventListener('click', () => { st = initial(); $('chkMsg').textContent = ''; draw(); }); onResize(draw); draw(); });
+</script>
+</body>
+</html>

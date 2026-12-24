@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<!-- 데이터는 전부 가상. 시험할 때는 window.__TODAY__ = 'YYYY-MM-DD'로 오늘 날짜를 넣을 수 있다(없으면 한국 시간 오늘). -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>일별 전력 예비율과 월별 연료 가격 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#111315; --panel:#16191c; --panel-2:#1c2024;
+  --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.18);
+  --text:#e3e6e8; --muted:#a3aab0; --axis:#8c9399;
+  --accent:#3ccfe6; --ctl:#7b8288; --bad:#ff9384;
+  --g1:#c3c9ce; --g2:#a0a7ad; --g3:#818890; --g4:#666d73;
+  --r:6px;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:15px/1.55 var(--font);word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 24px 48px}
+.num,.nw,time,a.src{white-space:nowrap;font-variant-numeric:tabular-nums}
+a.src{display:inline-block;padding:12px 0;margin:-12px 0}
+.tnum{font-variant-numeric:tabular-nums}
+h1{font-size:22px;font-weight:600;margin:0}
+h2{font-size:15px;font-weight:500;margin:0;color:var(--text)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.head p{margin:0;color:var(--muted);font-size:14px}
+.asof{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 0;border-bottom:1px solid var(--line)}
+.asof label{font-size:14px;color:var(--muted);margin-right:4px}
+.asof input{font:inherit;font-size:16px;font-variant-numeric:tabular-nums;color:var(--text);background:var(--panel);border:1px solid var(--ctl);border-radius:var(--r);height:40px;padding:0 8px;min-width:0;width:160px}
+.asof input[aria-invalid="true"]{border-color:var(--bad)}
+.btn{font:inherit;font-size:14px;color:var(--text);background:transparent;border:1px solid var(--ctl);border-radius:var(--r);min-height:40px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--panel-2)}
+.btn:disabled{color:var(--axis);border-color:var(--line-strong);cursor:default}
+.msg{margin:0;flex:1 1 280px;color:var(--muted);font-size:14px}
+.msg.err{color:var(--bad)}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line-strong);border-radius:4px;padding:0 6px;white-space:nowrap}
+a{color:var(--text);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--text)}
+a:focus-visible,button:focus-visible,input:focus-visible,.tbl-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.meta{margin:0;color:var(--muted);font-size:13px}
+
+/* 상단: 예비율 1개 크게 + 가격 2행 */
+.top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);border-bottom:1px solid var(--line)}
+.hero{padding:24px 28px 24px 0;border-right:1px solid var(--line)}
+.hero-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 32px;margin:8px 0}
+.big{margin:0;font-size:clamp(56px,11vw,96px);line-height:1;font-weight:500;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.big .u{font-size:.42em;margin-left:4px;color:var(--accent)}
+.peak{margin:0 0 8px;display:grid;grid-template-columns:auto auto;gap:4px 16px;font-size:14px}
+.peak dt{color:var(--muted)}
+.peak dd{margin:0;text-align:right}
+.peak dd b{font-weight:500;font-size:20px}
+.read{margin:12px 0 4px;font-size:16px}
+.ref{margin:0 0 12px;color:var(--muted);font-size:14px}
+/* 최근 7일: 위 7:5 열선을 그대로 잇는다 */
+.week{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);border-bottom:1px solid var(--line)}
+.week-c{padding:20px 28px 20px 0;border-right:1px solid var(--line);min-width:0}
+.week-t{padding:20px 0 20px 24px;min-width:0}
+.week .chart{height:208px;margin-top:12px}
+.day-t{width:100%;border-collapse:collapse;font-size:14px}
+.day-t caption{text-align:left;color:var(--muted);font-size:13px;padding-bottom:4px}
+.day-t th,.day-t td{padding:4px 0 4px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.day-t th{font-weight:400;color:var(--muted);font-size:13px}
+.day-t th:first-child,.day-t td:first-child{text-align:left;padding-left:0}
+.day-t tr:last-child td{border-bottom:0}
+.day-t tr.now td{color:var(--text);font-weight:600}
+.day-t tbody td{color:var(--muted)}
+.side{display:flex;flex-direction:column}
+.row{padding:20px 0 20px 24px;border-bottom:1px solid var(--line);flex:1}
+.row:last-child{border-bottom:0}
+.row-main{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0}
+.row-val{font-size:28px;font-weight:500}
+.row-val small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+.row-d{color:var(--muted);font-size:13px}
+
+/* 기간 */
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:20px 0 12px}
+.tools{display:flex;gap:8px;margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--ctl);border-radius:var(--r);overflow:hidden}
+.seg button{font:inherit;font-size:14px;color:var(--muted);background:transparent;border:0;border-left:1px solid var(--ctl);min-height:40px;min-width:72px;padding:0 16px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+.seg button:focus-visible{outline-offset:-4px}
+.seg button[aria-pressed="true"]:focus-visible{outline-color:var(--bg)}
+.range{color:var(--muted);font-size:14px}
+
+/* 차트 */
+.charts{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 16px;min-width:0}
+.panel-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:12px}
+.donut-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.donut{width:180px;height:180px;flex:none}
+.legend{border-collapse:collapse;flex:1;min-width:200px;font-size:14px}
+.legend td,.legend th{padding:4px 0;border-bottom:1px solid var(--line);text-align:right}
+.legend th{font-weight:400;color:var(--muted);font-size:13px}
+.legend td:first-child,.legend th:first-child{text-align:left}
+.legend tfoot td{border-bottom:0;border-top:1px solid var(--line-strong);font-weight:500}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:baseline}
+.legend tr.hl td{color:var(--text)}
+.legend tr.hl td.pct{color:var(--accent)}
+.fn{margin:12px 0 0;color:var(--muted);font-size:12px}
+.mini + .mini{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.mini-h{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;font-size:14px;margin-bottom:8px}
+.mini-h .hl{color:var(--muted);font-size:13px}
+.mini-h span:first-child{color:var(--muted)}
+.chart{width:100%;height:150px;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{fill:var(--axis);font-size:12px;font-family:var(--font)}
+.chart .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .none{fill:var(--muted);font-size:14px;font-family:var(--font)}
+.chart .last{fill:var(--accent);font-size:13px;font-family:var(--font);font-variant-numeric:tabular-nums}
+.donut .seg-0{stroke:var(--g1)} .donut .seg-1{stroke:var(--g2)} .donut .seg-2{stroke:var(--accent)} .donut .seg-3{stroke:var(--g3)} .donut .seg-4{stroke:var(--g4)}
+.sw-0{background:var(--g1)} .sw-1{background:var(--g2)} .sw-2{background:var(--accent)} .sw-3{background:var(--g3)} .sw-4{background:var(--g4)}
+.donut .c1{fill:var(--text);font-size:22px;font-family:var(--font);font-variant-numeric:tabular-nums}
+.donut .c2{fill:var(--muted);font-size:12px;font-family:var(--font)}
+
+/* 출처 */
+.src-sec{margin-top:28px}
+.src-sec h2{margin-bottom:8px}
+.tbl-wrap{overflow-x:auto}
+.src-t{width:100%;border-collapse:collapse;font-size:14px}
+.src-t th{text-align:left;font-weight:400;color:var(--muted);font-size:13px;padding:8px 12px 8px 0;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+.src-t td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.src-t td:last-child,.src-t th:last-child{padding-right:0}
+.foot{margin:16px 0 0;color:var(--muted);font-size:13px}
+
+@media (max-width:820px){
+  .top{grid-template-columns:minmax(0,1fr)}
+  .week{grid-template-columns:minmax(0,1fr)}
+  .week-c{padding:20px 0 12px;border-right:0}
+  .week-t{padding:0 0 16px}
+  .hero{padding:20px 0;border-right:0;border-bottom:1px solid var(--line)}
+  .row{padding:16px 0}
+  .charts{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:420px){
+  .wrap{padding:20px 16px 40px}
+  .panel{padding:16px 12px}
+  .asof label{flex:1 0 100%}
+  .asof input{flex:1 1 136px;width:136px}
+  .asof .btn{padding:0 10px}
+  .seg{display:flex;flex:1 0 100%}
+  .seg button{flex:1}
+  .tools{margin-left:0;flex:1 0 100%}
+  .tools .btn{flex:1}
+  .row-main{flex-wrap:wrap;gap:0 12px}
+  .day-t th,.day-t td{font-size:13px;padding-left:4px}
+  .seg button{min-width:0;padding:0 12px}
+  .donut{width:150px;height:150px}
+  .src-t{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--panel-2:#fff;--line:#d5d9dc;--line-strong:#9aa1a7;--text:#16191c;--muted:#4c5359;--axis:#4c5359;--accent:#0b6b7a;--g1:#4c5359;--g2:#747b81;--g3:#979ea4;--g4:#b9c0c5}
+  @page{margin:12mm}
+  .wrap{max-width:none;padding:0}
+  .asof,.seg,.tools{display:none}
+  .top,.week{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+  .charts{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .big{font-size:64px}
+  .panel,.week,.top,.src-sec{break-inside:avoid}
+  .sw{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.virtual{margin:0 0 14px;padding:8px 12px;font-size:14px;line-height:1.5;border:2px solid var(--accent);background:var(--panel);color:var(--text)}
+.virtual b{font-size:16px;margin-right:8px}
+.scroll,.tscroll,.tbl,.tbl-wrap,.log,.years{position:relative}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="virtual" role="note"><b>가상 데이터</b>수요·공급·가격·발전량은 모두 지어낸 값이며 실제 통계나 시세가 아닙니다.</p>
+  <header class="head">
+    <h1>전력·에너지 수급 대시보드</h1>
+    <p>화면 기준 <time data-k="today"></time></p>
+  </header>
+
+  <div class="asof" role="group" aria-label="기준일 조회">
+    <label for="asof">조회 기준일</label>
+    <input type="date" id="asof" aria-describedby="asofMsg">
+    <button type="button" class="btn" id="dayPrev" aria-label="이전 날">이전</button>
+    <button type="button" class="btn" id="dayNext" aria-label="다음 날">다음</button>
+    <button type="button" class="btn" id="dayReset">오늘</button>
+    <p class="msg" id="asofMsg" role="status"></p>
+  </div>
+
+  <section class="top" aria-label="주요 지표">
+    <article class="hero" data-card="reserve">
+      <h2>공급예비율</h2>
+      <div class="hero-row">
+        <p class="big"><span data-k="reserve">—</span><span class="u" id="reserveUnit">%</span></p>
+        <dl class="peak tnum">
+          <dt>최대전력수요</dt><dd class="num"><b data-k="peak">—</b> GW</dd>
+          <dt>공급능력</dt><dd class="num"><span data-k="cap">—</span> GW</dd>
+        </dl>
+      </div>
+      <p class="read" data-k="rank">—</p>
+      <p class="ref">예비력 <span class="num" data-k="margin">—</span> · 전일 예비율 <span class="num" data-k="reservePrev">—</span></p>
+      <p class="meta">자료 날짜 <time data-k="dayDate">—</time> · 예비율 = (공급능력 − 최대수요) ÷ 최대수요</p>
+    </article>
+    <div class="side">
+      <article class="row" data-card="dubai">
+        <h2>가상 원유</h2>
+        <div class="row-main">
+          <span class="row-val num"><span data-k="dubai">—</span><small>$/bbl</small></span>
+          <span class="row-d num" data-k="dubaiD">—</span>
+        </div>
+        <p class="meta">기준일 <time data-k="dubaiDate">—</time> 월평균</p>
+      </article>
+      <article class="row" data-card="lng">
+        <h2>LNG 도입단가</h2>
+        <div class="row-main">
+          <span class="row-val num"><span data-k="lng">—</span><small>$/MMBtu</small></span>
+          <span class="row-d num" data-k="lngD">—</span>
+        </div>
+        <p class="meta">기준일 <time data-k="lngDate">—</time> 월평균</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="week" aria-label="최근 7일 공급예비율">
+    <div class="week-c">
+      <h2>최근 7일 공급예비율 (%)</h2>
+      <svg class="chart" id="chart-reserve" role="img" aria-label="최근 7일 공급예비율 추이"></svg>
+    </div>
+    <div class="week-t">
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="일별 수급 표">
+        <table class="day-t tnum" id="day-table">
+          <caption>일별 수급 · 단위 GW</caption>
+          <thead><tr><th scope="col">날짜</th><th scope="col">최대수요</th><th scope="col">공급능력</th><th scope="col">예비력</th><th scope="col">예비율</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="차트 기간">
+      <button type="button" data-p="6" aria-pressed="false">6개월</button>
+      <button type="button" data-p="12" aria-pressed="true">12개월</button>
+      <button type="button" data-p="24" aria-pressed="false">24개월</button>
+    </div>
+    <span class="range">구간 <span class="num" data-k="range">—</span> <span data-k="rangeNote"></span></span>
+    <div class="tools">
+      <button type="button" class="btn" id="csv">CSV 저장</button>
+      <button type="button" class="btn" id="print">인쇄</button>
+    </div>
+  </div>
+
+  <section class="charts" aria-label="차트">
+    <div class="panel">
+      <div class="panel-h"><h2>발전원 비중 · 기간 누적 발전량</h2></div>
+      <div class="donut-wrap">
+        <svg class="donut" id="donut" viewBox="0 0 200 200" role="img" aria-label="발전원 비중 도넛 차트"></svg>
+        <table class="legend tnum" id="legend">
+          <thead><tr><th scope="col">발전원</th><th scope="col">TWh</th><th scope="col">비중</th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><td>합계</td><td class="num" data-k="genTotal">—</td><td class="num" data-k="shareTotal">—</td></tr></tfoot>
+        </table>
+      </div>
+      <p class="fn">비중은 합계가 100.0%가 되도록 0.1%p 단위로 나눠 맞춤(최대잉여법)</p>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>연료 가격 · 월평균</h2></div>
+      <div class="mini">
+        <div class="mini-h"><span>가상 원유 ($/bbl)</span><span class="hl num" data-k="dubaiHL"></span></div>
+        <svg class="chart" id="chart-dubai" role="img" aria-label="가상 원유 월평균 가격 추이"></svg>
+      </div>
+      <div class="mini">
+        <div class="mini-h"><span>LNG 도입단가 ($/MMBtu)</span><span class="hl num" data-k="lngHL"></span></div>
+        <svg class="chart" id="chart-lng" role="img" aria-label="LNG 도입단가 월평균 추이"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="src-sec" aria-label="자료 기준일">
+    <h2>자료 기준일과 참고할 기관</h2>
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="자료 기준일 표">
+      <table class="src-t" id="src-table">
+        <thead><tr><th scope="col">지표</th><th scope="col">기준일</th><th scope="col">실데이터를 넣을 때 참고할 기관</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="foot">화면의 숫자는 위 기관의 자료가 아니라 모두 지어낸 값입니다. 공급예비율 산식은 전력거래소 용어 정의와 대조했습니다(법령 조문은 아님. 2026-12-24 기준, 신고 전 원문 확인). 공급능력은 설비용량에서 정비·고장 등으로 발전할 수 없는 양을 뺀 값입니다. 설비용량을 넣으면 공급예비율이 아니라 설비예비율이 됩니다.</p>
+  </section>
+</div>
+
+<script>
+/* 가상 데이터. 이 부분만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+   daily[]: 날짜순 일별 수급. d 'YYYY-MM-DD', cap 공급능력(GW, 설비용량 아님), peak 최대전력수요(GW). 빠진 날이 있어도 된다
+   firstMonth: 월별 자료의 첫 달 'YYYY-MM'
+   crude 원유 가격($/bbl), lng LNG 도입단가($/MMBtu): 월평균, 첫 달부터 차례로, 개수 같음
+   sources[]: 발전원 최대 5개. id, name, twh 월별 발전량(TWh, 소수 첫째 자리, crude와 같은 개수). highlight: 강조할 id */
+const DATA = {
+ daily:[
+  {d:"2026-12-09", cap:50.9, peak:43.5},
+  {d:"2026-12-10", cap:50.8, peak:44.1},
+  {d:"2026-12-11", cap:51, peak:43.7},
+  {d:"2026-12-12", cap:50.5, peak:41.2},
+  {d:"2026-12-13", cap:50.3, peak:40.3},
+  {d:"2026-12-14", cap:50.9, peak:44.5},
+  {d:"2026-12-15", cap:51.2, peak:44.8}
+ ],
+ firstMonth:"2024-12",
+ crude:[36.6,39.2,38.1,36.5,33.9,32,34.8,35.2,34.3,35.1,33.4,32.4,31.5,32.2,33,34.2,35.6,36.8,36.1,37.4,38.1,37,35.8,36.4],
+ lng:[6.71,7.03,7.16,6.94,6.48,6.21,6.05,6.18,6.29,6.11,5.97,5.85,5.76,5.93,6.07,6.24,6.02,5.91,5.83,5.97,6.14,6.31,6.42,6.54],
+ highlight:"lng",
+ sources:[
+  {
+   id:"nuc",
+   name:"원자력",
+   twh:[7.6,7.9,8.1,7.7,7.3,7.6,7.9,8.1,7.7,8,6.9,7.9,8.1,7.7,8,7.6,7.2,8.1,7.7,8,7.6,7.9,7.4,7.7]
+  },
+  {
+   id:"coal",
+   name:"석탄",
+   twh:[7.4,7.9,7.1,6.6,6.1,6.4,6.7,7.3,7.5,6.7,6.3,6.4,7.1,7.6,6.9,6.4,5.8,6.2,6.5,7.1,7.3,6.5,6,6.2]
+  },
+  {
+   id:"lng",
+   name:"LNG",
+   twh:[6.2,6.9,6.1,5.6,5.7,5.6,5.8,6.6,7.4,5.8,5.4,6.1,6.6,6.6,5.8,6,5.4,5.4,6.2,7,7.1,5.6,5.7,5.8]
+  },
+  {
+   id:"ren",
+   name:"신재생",
+   twh:[2.2,2.3,2.3,2.2,2.9,2.9,2.8,3,2.9,2.9,2.5,2.4,2.4,2.5,2.5,2.4,3.1,3.1,3,3.2,3.1,3.1,2.7,2.6]
+  },
+  {
+   id:"etc",
+   name:"기타",
+   twh:[1,1,1,1.1,1,1,1,1.1,1,1,1,1.1,1,1,1,1.1,1,1,1,1.1,1,1,1,1.1]
+  }
+ ]
+};
+// DATA 끝
+
+(function () {
+  'use strict';
+
+  var DAILY = DATA.daily, DUBAI = DATA.crude, LNG = DATA.lng;
+  var MONTH0 = { y: Number(DATA.firstMonth.slice(0, 4)), m: Number(DATA.firstMonth.slice(5)) };
+  var SOURCES = DATA.sources.map(function (s) { return { k: s.id, name: s.name, v: s.twh }; });
+  var HL = SOURCES.map(function (s) { return s.k; }).indexOf(DATA.highlight); // 강조 발전원
+
+  // ---------- 날짜 ----------
+  function kstToday() {
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function isDate(t) {
+    if (typeof t !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(t)) return false;
+    var d = new Date(t + 'T00:00:00Z');
+    return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === t;
+  }
+  function addDays(t, n) { return new Date(Date.parse(t + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+  function dayGap(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+  var HOME = isDate(window.__TODAY__) ? window.__TODAY__ : kstToday(); // 처음 열린 기준일
+  var TODAY = HOME;
+  var MIN_DATE = monthKey(1) + '-01'; // 월별 자료가 1개월 이상 있는 첫날
+  function monthKey(i) {
+    var t = MONTH0.y * 12 + (MONTH0.m - 1) + i;
+    var y = Math.floor(t / 12), m = t % 12 + 1;
+    return y + '-' + (m < 10 ? '0' : '') + m;
+  }
+  var availMonths = 0, dayIdx = -1;
+  function locate() {
+    // 완결된 달만 쓴다: 화면 기준일이 속한 달은 제외
+    availMonths = 0;
+    for (var i = 0; i < DUBAI.length; i++) { if (monthKey(i) < TODAY.slice(0, 7)) availMonths = i + 1; }
+    // 일별은 화면 기준일 전날까지
+    dayIdx = -1;
+    for (var j = 0; j < DAILY.length; j++) { if (DAILY[j].d < TODAY) dayIdx = j; }
+  }
+  locate();
+
+  // ---------- 숫자 ----------
+  function fmt(v, dp) {
+    if (v == null || !isFinite(v)) return '—';
+    var s = Math.abs(v).toFixed(dp).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (v < 0 && Number(s.replace(/,/g, '')) !== 0 ? '−' : '') + s;
+  }
+  function tenths(x) { return Math.round(x * 10); } // TWh → 0.1TWh 정수
+  // 최대잉여법: 정수 가중치 → 합이 total 인 정수 몫
+  function largestRemainder(weights, total) {
+    var W = 0, k;
+    for (k = 0; k < weights.length; k++) W += weights[k];
+    if (W <= 0) return weights.map(function () { return 0; });
+    var base = [], rem = [], used = 0;
+    for (k = 0; k < weights.length; k++) {
+      var q = weights[k] * total;
+      base[k] = Math.floor(q / W);
+      rem.push({ k: k, r: q - base[k] * W });
+      used += base[k];
+    }
+    rem.sort(function (a, b) { return b.r - a.r || a.k - b.k; });
+    for (k = 0; k < total - used; k++) base[rem[k].k]++;
+    return base;
+  }
+  function delta(cur, prev) {
+    if (cur == null || prev == null || prev === 0) return '전월 —';
+    var d = (cur - prev) / prev * 100;
+    if (Math.abs(d) < 0.05) return '전월 대비 ±0.0%';
+    return '전월 대비 ' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '%';
+  }
+  // 축 눈금: 1·2·2.5·5 ×10^k
+  function niceTicks(min, max, target) {
+    if (min === max) { min -= 1; max += 1; }
+    var raw = (max - min) / (target || 4);
+    var p = Math.pow(10, Math.floor(Math.log10(raw)));
+    var steps = [1, 2, 2.5, 5, 10], step = p * 10;
+    for (var s = 0; s < steps.length; s++) { if (steps[s] * p >= raw) { step = steps[s] * p; break; } }
+    var lo = Math.floor(min / step + 1e-9) * step, hi = Math.ceil(max / step - 1e-9) * step;
+    var out = [], dp = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    if (step === 2.5 * p) dp = Math.max(0, dp + 1);
+    for (var v = lo; v <= hi + step / 2; v += step) out.push(Number(v.toFixed(dp)));
+    return { ticks: out, step: step, dp: dp };
+  }
+
+  // ---------- 계산 ----------
+  function gap10(r) { return Math.round((r.cap - r.peak) * 10); } // 예비력(0.1GW 정수)
+  // 공급예비율(%), 화면에 보이는 0.1% 단위로 반올림. 수요가 0이면 낼 수 없다
+  function rate(r) { return r && r.peak > 0 ? Math.round((r.cap - r.peak) / r.peak * 1000 + 1e-9) / 10 : null; }
+  function rate10(r) { return Math.round(rate(r) * 10); }
+  // 마지막 자료 날짜까지 달력으로 7일. 빠진 날은 건너뛴다
+  function week() { return dayIdx < 0 ? [] : DAILY.slice(0, dayIdx + 1).filter(function (r) { return dayGap(r.d, DAILY[dayIdx].d) < 7; }); }
+  function yesterday() { var p = dayIdx >= 1 ? DAILY[dayIdx - 1] : null; return p && dayGap(p.d, DAILY[dayIdx].d) === 1 ? p : null; }
+  function readReserve() {
+    var w = week(), n = w.length;
+    if (!n) return '이 기준일에는 일별 수급 자료가 없습니다.';
+    if (n < 2) return '비교할 이전 날짜 자료가 없습니다.';
+    if (w.some(function (r) { return rate(r) === null; })) return '최대수요가 0인 날이 있어 비교하지 않습니다.';
+    var c = rate10(w[n - 1]), lower = 0, higher = 0;
+    w.forEach(function (r) { if (rate10(r) < c) lower++; if (rate10(r) > c) higher++; });
+    var pos = !lower && !higher ? '동일' : !lower ? '최저' : !higher ? '최고' : (lower + 1) + '번째로 낮음';
+    var y = yesterday();
+    if (!y) return '최근 7일 중 자료가 있는 ' + n + '일에서 ' + pos + ', 바로 전날 자료는 없음';
+    var d = c - rate10(y);
+    return (n === 7 ? '최근 7일 중 ' : '최근 7일 중 자료가 있는 ' + n + '일에서 ') + pos + ', 전일 대비 ' + (d === 0 ? '±0.0' : (d > 0 ? '▲ ' : '▼ ') + (Math.abs(d) / 10).toFixed(1)) + '%p';
+  }
+  function generation(n) {
+    var end = availMonths, start = Math.max(0, end - n), rows = [], i, k;
+    for (k = 0; k < SOURCES.length; k++) {
+      var t = 0;
+      for (i = start; i < end; i++) t += tenths(SOURCES[k].v[i]);
+      rows.push({ name: SOURCES[k].name, t10: t });
+    }
+    var shares = largestRemainder(rows.map(function (r) { return r.t10; }), 1000);
+    var total10 = rows.reduce(function (a, r) { return a + r.t10; }, 0);
+    rows.forEach(function (r, idx) { r.share10 = shares[idx]; });
+    return { rows: rows, total10: total10, start: start, end: end };
+  }
+
+  // ---------- 그리기 ----------
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function q(k) { return document.querySelector('[data-k="' + k + '"]'); }
+  function setK(k, text) { var e = q(k); if (e) e.textContent = text; }
+  function shortMonth(key) { return key.slice(2, 4) + '.' + key.slice(5, 7); }
+
+  function drawLine(svg, series, start, end, dp, o) {
+    o = o || {};
+    var keyOf = o.keyOf || monthKey, shortOf = o.shortOf || shortMonth, name = o.name || '';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = Math.max(280, Math.round(svg.clientWidth || 0) || 560), H = o.h || 150;
+    var L = 40, R = 56, T = 10, B = 24;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var data = series.slice(start, end);
+    if (!data.length) {
+      svg.removeAttribute('data-first'); svg.removeAttribute('data-last-month');
+      svg.setAttribute('aria-label', name + ' 자료 없음');
+      el('text', { 'class': 'none', x: W / 2, y: H / 2, 'text-anchor': 'middle' }, svg).textContent = '자료 없음';
+      return;
+    }
+    var mn = Math.min.apply(null, data), mx = Math.max.apply(null, data);
+    var tk = niceTicks(mn, mx, 4);
+    var lo = tk.ticks[0], hi = tk.ticks[tk.ticks.length - 1];
+    var x = function (i) { return data.length === 1 ? L : L + (W - L - R) * i / (data.length - 1); };
+    var y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
+    var g = el('g', { 'class': 'yaxis' }, svg);
+    tk.ticks.forEach(function (t) {
+      el('line', { 'class': 'grid', x1: L, x2: W - R, y1: y(t).toFixed(1), y2: y(t).toFixed(1) }, g);
+      var lab = el('text', { 'class': 'axis tick', x: L - 6, y: (y(t) + 4).toFixed(1), 'text-anchor': 'end' }, g);
+      lab.textContent = t.toFixed(tk.dp);
+    });
+    var xi = [0, Math.floor((data.length - 1) / 2), data.length - 1];
+    xi.forEach(function (i, n) {
+      if (n > 0 && i === xi[n - 1]) return;
+      var lab = el('text', { 'class': 'axis xlab', x: x(i).toFixed(1), y: H - 6, 'text-anchor': n === 0 ? 'start' : (n === 2 ? 'end' : 'middle') }, svg);
+      lab.textContent = shortOf(keyOf(start + i));
+    });
+    var stub = data.length === 1 ? 16 : 0; // 한 점뿐이면 짧은 선으로 위치를 보인다
+    var pts = data.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+    if (stub) pts += ' ' + (L + stub) + ',' + y(data[0]).toFixed(1);
+    el('polyline', { 'class': 'ln', points: pts, 'data-n': data.length }, svg);
+    var last = el('text', { 'class': 'last', x: (x(data.length - 1) + stub + 6).toFixed(1), y: (y(data[data.length - 1]) + 4).toFixed(1) }, svg);
+    last.textContent = fmt(data[data.length - 1], dp);
+    svg.setAttribute('data-first', keyOf(start));
+    svg.setAttribute('data-last-month', keyOf(end - 1));
+    svg.setAttribute('aria-label', name + ' ' + keyOf(start) + '부터 ' + keyOf(end - 1) + '까지, 최저 ' + fmt(mn, dp) + ', 최고 ' + fmt(mx, dp) + ', 마지막 ' + fmt(data[data.length - 1], dp));
+  }
+  // 구간 최저·최고와 해당 월
+  function hiLo(series, start, end, dp) {
+    if (end - start < 2) return '';
+    var lo = start, hi = start;
+    for (var i = start; i < end; i++) { if (series[i] < series[lo]) lo = i; if (series[i] > series[hi]) hi = i; }
+    return '최저 ' + fmt(series[lo], dp) + ' (' + shortMonth(monthKey(lo)) + ') · 최고 ' + fmt(series[hi], dp) + ' (' + shortMonth(monthKey(hi)) + ')';
+  }
+
+  function arc(cx, cy, r, a0, a1) {
+    var p0 = [cx + r * Math.sin(a0), cy - r * Math.cos(a0)], p1 = [cx + r * Math.sin(a1), cy - r * Math.cos(a1)];
+    var large = (a1 - a0) > Math.PI ? 1 : 0;
+    return 'M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2);
+  }
+  function drawDonut(gen, n) {
+    var svg = document.getElementById('donut');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var a = 0;
+    gen.rows.forEach(function (r, i) {
+      if (!gen.total10 || !r.t10) return;
+      var sweep = 2 * Math.PI * r.t10 / gen.total10;
+      var a1 = a + sweep, gap = Math.min(0.012, sweep / 4);
+      if (sweep >= 2 * Math.PI - 1e-9) {
+        el('circle', { cx: 100, cy: 100, r: 80, fill: 'none', 'stroke-width': 26, 'class': 'seg-' + i }, svg);
+      } else {
+        el('path', { d: arc(100, 100, 80, a + gap, a1 - gap), fill: 'none', 'stroke-width': i === HL ? 30 : 26, 'class': 'seg-' + i, 'data-name': r.name }, svg);
+      }
+      a = a1;
+    });
+    var t1 = el('text', { 'class': 'c1', x: 100, y: 102, 'text-anchor': 'middle' }, svg);
+    t1.textContent = gen.total10 ? fmt(gen.total10 / 10, 1) : '—';
+    var t2 = el('text', { 'class': 'c2', x: 100, y: 122, 'text-anchor': 'middle' }, svg);
+    t2.textContent = gen.total10 ? 'TWh · ' + n + '개월' : '자료 없음';
+    svg.setAttribute('aria-label', gen.total10 ? '발전원 비중: ' + gen.rows.map(function (r) { return r.name + ' ' + fmt(r.share10 / 10, 1) + '%'; }).join(', ') : '발전원 비중 자료 없음');
+
+    var tb = document.querySelector('#legend tbody');
+    while (tb.firstChild) tb.removeChild(tb.firstChild);
+    gen.rows.forEach(function (r, i) {
+      var tr = document.createElement('tr');
+      if (i === HL) tr.className = 'hl';
+      tr.setAttribute('data-src', r.name);
+      var c0 = document.createElement('td');
+      var sw = document.createElement('span'); sw.className = 'sw sw-' + i; sw.setAttribute('aria-hidden', 'true');
+      c0.appendChild(sw); c0.appendChild(document.createTextNode(r.name));
+      var c1 = document.createElement('td'); c1.className = 'num twh'; c1.textContent = gen.total10 ? fmt(r.t10 / 10, 1) : '—';
+      var c2 = document.createElement('td'); c2.className = 'num pct'; c2.textContent = gen.total10 ? fmt(r.share10 / 10, 1) + '%' : '—';
+      tr.appendChild(c0); tr.appendChild(c1); tr.appendChild(c2);
+      tb.appendChild(tr);
+    });
+    setK('genTotal', gen.total10 ? fmt(gen.total10 / 10, 1) : '—');
+    var sum = gen.rows.reduce(function (s, r) { return s + r.share10; }, 0);
+    setK('shareTotal', gen.total10 ? fmt(sum / 10, 1) + '%' : '—');
+  }
+
+  var period = 12;
+  function renderPeriod() {
+    var gen = generation(period);
+    drawDonut(gen, gen.end - gen.start);
+    drawLine(document.getElementById('chart-dubai'), DUBAI, gen.start, gen.end, 1, { name: '가상 원유 월평균 가격($/bbl)' });
+    drawLine(document.getElementById('chart-lng'), LNG, gen.start, gen.end, 2, { name: 'LNG 도입단가 월평균($/MMBtu)' });
+    setK('dubaiHL', hiLo(DUBAI, gen.start, gen.end, 1));
+    setK('lngHL', hiLo(LNG, gen.start, gen.end, 2));
+    setK('rangeNote', gen.end - gen.start < period ? '· ' + period + '개월 중 자료가 있는 달만' : '');
+    setK('range', gen.end > gen.start ? monthKey(gen.start) + ' ~ ' + monthKey(gen.end - 1) + ' (' + (gen.end - gen.start) + '개월)' : '—');
+    var btns = document.querySelectorAll('.seg button');
+    for (var b = 0; b < btns.length; b++) btns[b].setAttribute('aria-pressed', String(Number(btns[b].getAttribute('data-p')) === period));
+  }
+
+  function renderWeek() {
+    var w = week();
+    var ok = w.filter(function (r) { return rate(r) !== null; }); // 수요가 0인 날은 그래프에서 뺀다
+    drawLine(document.getElementById('chart-reserve'), ok.map(rate), 0, ok.length, 1, {
+      h: 208, name: '공급예비율(%)',
+      keyOf: function (i) { return ok[i].d; },
+      shortOf: function (k) { return k.slice(5).replace('-', '.'); }
+    });
+    var tb = document.querySelector('#day-table tbody');
+    while (tb.firstChild) tb.removeChild(tb.firstChild);
+    if (!w.length) {
+      var e = document.createElement('td'); e.setAttribute('colspan', '5'); e.textContent = '자료 없음';
+      var et = document.createElement('tr'); et.appendChild(e); tb.appendChild(et);
+    }
+    w.forEach(function (r, i) {
+      var tr = document.createElement('tr');
+      if (i === w.length - 1) tr.className = 'now';
+      [r.d.slice(5).replace('-', '.'), fmt(r.peak, 1), fmt(r.cap, 1), fmt(gap10(r) / 10, 1), rate(r) === null ? '—' : fmt(rate(r), 1) + '%'].forEach(function (t) {
+        var td = document.createElement('td'); td.textContent = t; tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  }
+
+  function renderKpis() {
+    setK('today', TODAY);
+    var cur = dayIdx >= 0 ? DAILY[dayIdx] : null, prev = yesterday();
+    var rr = rate;
+    setK('reserve', fmt(rr(cur), 1));
+    document.getElementById('reserveUnit').hidden = rate(cur) === null;
+    setK('rank', readReserve());
+    setK('peak', cur ? fmt(cur.peak, 1) : '—');
+    setK('cap', cur ? fmt(cur.cap, 1) : '—');
+    setK('margin', cur ? fmt(gap10(cur) / 10, 1) + ' GW' : '—');
+    setK('reservePrev', rate(prev) !== null ? fmt(rr(prev), 1) + '%' : '—');
+    setK('dayDate', cur ? cur.d : '—');
+    var last = availMonths - 1;
+    var mKey = last >= 0 ? monthKey(last) : '—';
+    setK('dubai', last >= 0 ? fmt(DUBAI[last], 1) : '—');
+    setK('lng', last >= 0 ? fmt(LNG[last], 2) : '—');
+    setK('dubaiD', last >= 1 ? delta(DUBAI[last], DUBAI[last - 1]) : '전월 —');
+    setK('lngD', last >= 1 ? delta(LNG[last], LNG[last - 1]) : '전월 —');
+    setK('dubaiDate', mKey);
+    setK('lngDate', mKey);
+
+    var rows = [
+      ['공급예비율 · 최대전력수요 (일)', cur ? cur.d : '—', '전력거래소(epsis.kpx.or.kr)'],
+      ['발전원별 발전량 (월)', mKey, '전력거래소(epsis.kpx.or.kr)'],
+      ['원유 가격 (월평균)', mKey, '산업통상 담당 부처(www.motie.go.kr)'],
+      ['LNG 도입단가 (월평균)', mKey, '산업통상 담당 부처(www.motie.go.kr)']
+    ];
+    var tb = document.querySelector('#src-table tbody');
+    while (tb.firstChild) tb.removeChild(tb.firstChild);
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      var a = document.createElement('td'); a.textContent = r[0];
+      var b = document.createElement('td'); var t = document.createElement('time'); t.textContent = r[1]; b.appendChild(t);
+      var c = document.createElement('td'); c.textContent = r[2];
+      tr.appendChild(a); tr.appendChild(b); tr.appendChild(c);
+      tb.appendChild(tr);
+    });
+  }
+
+  document.querySelector('.seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-p]');
+    if (!b) return;
+    period = Number(b.getAttribute('data-p'));
+    renderPeriod();
+  });
+  var rt = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { renderPeriod(); renderWeek(); }, 120);
+  });
+
+  // ---------- 기준일 조회 ----------
+  var asof = document.getElementById('asof'), msg = document.getElementById('asofMsg');
+  function say(text, bad) {
+    msg.textContent = text;
+    msg.className = bad ? 'msg err' : 'msg';
+    if (bad) asof.setAttribute('aria-invalid', 'true'); else asof.removeAttribute('aria-invalid');
+  }
+  // 마지막 자료가 기준일 직전 날·직전 달이 아니면 알린다
+  function freshness() {
+    var out = [];
+    if (dayIdx < 0) out.push('일별 자료는 ' + DAILY[0].d + '부터 있습니다.');
+    else {
+      var g = dayGap(DAILY[dayIdx].d, TODAY);
+      if (g > 1) out.push('일별 자료의 마지막 날짜는 ' + DAILY[dayIdx].d + '입니다(기준일 ' + g + '일 전).');
+    }
+    if (availMonths > 0) {
+      var k = monthKey(availMonths - 1);
+      var mg = (Number(TODAY.slice(0, 4)) - Number(k.slice(0, 4))) * 12 + Number(TODAY.slice(5, 7)) - Number(k.slice(5, 7));
+      if (mg > 1) out.push('월별 자료의 마지막 달은 ' + k + '입니다.');
+    } else out.push('월별 자료는 ' + monthKey(0) + '부터 있습니다.');
+    return out.join(' ');
+  }
+  function renderAll() {
+    locate();
+    renderKpis();
+    renderWeek();
+    renderPeriod();
+    asof.value = TODAY;
+    asof.max = HOME; asof.min = MIN_DATE;
+    document.getElementById('dayPrev').disabled = TODAY <= MIN_DATE;
+    document.getElementById('dayNext').disabled = TODAY >= HOME;
+    document.getElementById('dayReset').disabled = TODAY === HOME;
+    say(freshness());
+  }
+  function setDate(t) {
+    if (!isDate(t)) return say('날짜를 연-월-일로 입력하세요. 화면은 ' + TODAY + ' 기준 그대로입니다.', true);
+    if (t < MIN_DATE || t > HOME) return say(MIN_DATE + '부터 ' + HOME + '까지 조회합니다. 화면은 ' + TODAY + ' 기준 그대로입니다.', true);
+    TODAY = t;
+
+    renderAll();
+  }
+  asof.addEventListener('change', function () { setDate(asof.value); });
+  document.getElementById('dayPrev').addEventListener('click', function () { setDate(addDays(TODAY, -1)); });
+  document.getElementById('dayNext').addEventListener('click', function () { setDate(addDays(TODAY, 1)); });
+  document.getElementById('dayReset').addEventListener('click', function () { setDate(HOME); });
+
+  // ---------- 내보내기 ----------
+  // 글자 칸이 = + - @ 탭으로 시작하면 엑셀이 수식으로 읽으므로 앞에 작은따옴표를 붙인다. 값(4번째) 칸은 숫자라 그대로 둔다
+  function csvCell(v, i) {
+    v = String(v);
+    if (i !== 3 && /^\s*[=+\-@]|^[\t\r]/.test(v)) v = "'" + v;
+    return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function csvText() {
+    var out = [['구분', '기준', '항목', '값', '단위']], gen = generation(period), i;
+    week().forEach(function (r) {
+      out.push(['일별', r.d, '최대전력수요', r.peak.toFixed(1), 'GW'], ['일별', r.d, '공급능력', r.cap.toFixed(1), 'GW'],
+        ['일별', r.d, '예비력', (gap10(r) / 10).toFixed(1), 'GW'], ['일별', r.d, '공급예비율', rate(r) === null ? '' : rate(r).toFixed(1), '%']);
+    });
+    for (i = gen.start; i < gen.end; i++) {
+      var k = monthKey(i);
+      out.push(['월별', k, '가상 원유', DUBAI[i].toFixed(1), '$/bbl'], ['월별', k, 'LNG 도입단가', LNG[i].toFixed(2), '$/MMBtu']);
+      SOURCES.forEach(function (x) { out.push(['월별', k, '발전량 ' + x.name, x.v[i].toFixed(1), 'TWh']); });
+    }
+    out.push(['안내', TODAY, '모든 값은 가상 데이터', '', '']);
+    return '\ufeff' + out.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+  document.getElementById('csv').addEventListener('click', function () {
+    var url = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = 'energy_' + TODAY + '_' + period + 'm.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

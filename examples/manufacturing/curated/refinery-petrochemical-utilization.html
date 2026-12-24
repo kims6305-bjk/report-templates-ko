@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정유·석유화학 가동률 동향</title>
+<style>
+:root{
+  --page:#E9EFE9;--paper:#F5F9F4;--grid:#DDE7DE;--grid-major:#B9C9BC;--shade:#CBD6CD;
+  --ink:#1F2923;--ink2:#4D5A52;--line:#5B6860;--edge:#6C7A70;
+  --accent:#7D6200;--bad:#A02C1C;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.6 var(--font);font-variant-numeric:tabular-nums;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{max-width:1240px;margin:0 auto;padding:24px 24px 40px}
+h1,h2,h3,p,dl,dd{margin:0}
+.nw{white-space:nowrap}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:var(--ink)}
+
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px}
+h1{font-size:18px;font-weight:600;line-height:1.4}
+.top p{font-size:13px;color:var(--ink2)}
+.finding{margin:12px 0 20px;font-size:24px;font-weight:500;line-height:1.4;letter-spacing:-.01em;max-width:38em;text-wrap:pretty}
+
+.sheet{background:var(--paper);border:1px solid var(--edge)}
+.read{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--edge)}
+.read>div{padding:12px 20px;min-width:0;border-left:1px solid var(--grid-major)}
+.read>div:first-child{border-left:0}
+dt{font-size:13px;color:var(--ink2)}
+.read dd{font-size:20px;font-weight:600;line-height:1.4}
+.read dd+dd{font-size:13px;font-weight:400;color:var(--ink2)}
+select{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:2px;height:40px;padding:0 8px;max-width:100%}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.pick label{font-size:13px;color:var(--ink2)}
+
+.ctl{display:flex;flex-wrap:wrap;gap:0 20px;padding:4px 20px;align-items:center;border-bottom:1px solid var(--grid-major)}
+.ctl label{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;white-space:nowrap;font-size:14px}
+.ctl input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.ctl svg{display:block}
+.ctl fieldset{display:flex;flex-wrap:wrap;gap:0 20px;border:0;margin:0;padding:0;min-width:0}
+.ctl .opts{margin-left:auto}
+.ctl legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.hero{padding:12px 20px 0}
+.hero b{display:block;font-size:56px;line-height:1.1;font-weight:600;color:var(--accent);letter-spacing:-.02em;white-space:nowrap}
+.hero span{font-size:14px;color:var(--ink2)}
+#chart svg{display:block;width:100%}
+#chart text{font-family:var(--font)}
+.empty{padding:120px 20px;text-align:center;color:var(--ink2)}
+.month{display:grid;grid-template-columns:minmax(160px,280px) minmax(0,1fr);gap:4px 20px;align-items:center;padding:4px 20px;border-top:1px solid var(--grid-major);font-size:14px}
+.month input{width:100%;height:40px;margin:0;accent-color:var(--ink)}
+.month output{display:flex;flex-wrap:wrap;gap:0 16px;min-height:24px}
+
+.low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;margin-top:32px}
+.low>section{min-width:0}
+h2{font-size:17px;font-weight:600;line-height:1.4}
+.sub{font-size:13px;color:var(--ink2);margin-bottom:8px}
+.mix{list-style:none;margin:0;padding:0;border-top:1px solid var(--edge)}
+.mix button{display:grid;grid-template-columns:96px minmax(0,1fr) 60px;gap:12px;align-items:center;width:100%;min-height:44px;padding:0;border:0;border-bottom:1px solid var(--grid-major);background:none;color:var(--ink2);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.mix button:hover{background:var(--paper)}
+.mix i{display:block;height:12px;background:var(--grid-major)}
+.mix em{font-style:normal;text-align:right;white-space:nowrap}
+.mix [aria-pressed=true]{color:var(--accent);font-weight:600}
+.mix [aria-pressed=true] i{background:var(--accent);height:20px}
+.mix [aria-pressed=true] em{font-size:18px}
+#mixNote{margin-top:12px;font-size:14px}
+.scroll{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;border-top:1px solid var(--edge)}
+th,td{padding:8px 12px 8px 0;text-align:left;white-space:nowrap;border-bottom:1px solid var(--grid-major)}
+th{font-size:13px;font-weight:400;color:var(--ink2)}
+th:last-child,td:last-child{padding-right:0}
+.r{text-align:right}
+.bad{color:var(--bad);font-weight:600}
+footer{margin-top:32px;padding-top:12px;border-top:1px solid var(--grid-major);font-size:13px;color:var(--ink2)}
+[hidden]{display:none!important}
+@media (max-width:860px){
+  .low{grid-template-columns:minmax(0,1fr);gap:32px}
+  .ctl .opts{margin-left:0}
+}
+@media (max-width:640px){
+  main{padding:16px 12px 32px}
+  .finding{font-size:20px;margin:8px 0 16px}
+  .read{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .read>div{padding:12px}
+  .read>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--grid-major)}
+  .read>div:nth-child(2){border-left:0}
+  .read dd{font-size:18px}
+  .ctl{padding:4px 12px}.hero{padding:12px 12px 0}
+  .month{grid-template-columns:minmax(0,1fr);padding:4px 12px 12px}
+  .mix button{grid-template-columns:84px minmax(0,1fr) 56px;gap:8px}
+}
+[hidden]{display:none!important}
+.vdata{margin:0 0 14px;padding:8px 12px;border:2px solid #1F2923;background:#F5F9F4;color:#1F2923;font-size:14px;line-height:1.5}
+.vdata b{margin-right:6px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<p class="vdata" role="note"><b>가상 데이터</b> 이 화면의 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="vdata dataerr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+<header class="top">
+  <h1>정유·석유화학 가동률 동향</h1>
+  <p>월별 기록 <span class="nw" id="period"></span> · 가상 데이터</p>
+</header>
+<p class="finding" id="finding"></p>
+
+<div class="sheet">
+  <dl class="read">
+    <div><dt class="pick"><label for="focus">기준 업종</label><select id="focus"></select></dt>
+      <dd style="font-size:14px;font-weight:400" id="kRate"></dd></div>
+    <div><dt>생산량</dt><dd class="nw" id="kProd"></dd><dd id="kProdSub"></dd></div>
+    <div><dt>재고</dt><dd class="nw" id="kStock"></dd><dd id="kStockSub"></dd></div>
+  </dl>
+  <div class="ctl">
+    <fieldset><legend>표시할 업종</legend><span id="sectors" style="display:contents"></span></fieldset>
+    <fieldset class="opts"><legend>차트 표시</legend>
+      <label><input type="checkbox" id="maint" checked>정기보수 음영</label>
+      <label><input type="checkbox" id="drops" checked>하락 구간 강조</label>
+      <label for="range">기간<select id="range"></select></label>
+    </fieldset>
+  </div>
+  <div class="hero" id="hero" hidden></div>
+  <div id="chart"></div>
+  <div class="month">
+    <input type="range" id="month" min="0" max="23" value="23" step="1" aria-label="값을 읽을 월">
+    <output id="monthOut" for="month"></output>
+  </div>
+</div>
+
+<div class="low">
+  <section aria-labelledby="mixH">
+    <h2 id="mixH"></h2>
+    <p class="sub">제품군을 누르면 물량과 전년 동월 차이를 읽습니다</p>
+    <ul class="mix" id="mix"></ul>
+    <p id="mixNote" aria-live="polite"></p>
+  </section>
+  <section aria-labelledby="dropH">
+    <h2 id="dropH">하락 구간 기록</h2>
+    <p class="sub">2개월 이상 이어서 내리고 누적 <span class="nw" id="dropMin"></span> 이상 빠진 구간. 차트의 빨간 선은 정기보수와 겹치지 않은 하락, 검은 선은 겹친 하락입니다. 기계적으로 고른 것이라 놓칠 수 있고, 겹쳤다고 보수가 원인인 것도 아니니 사람이 확인하세요.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="하락 구간 표"><table>
+      <thead><tr><th scope="col">업종</th><th scope="col">고점–저점</th><th scope="col" class="r">가동률</th><th scope="col" class="r">낙폭</th><th scope="col">정기보수</th></tr></thead>
+      <tbody id="dropRows"></tbody></table></div>
+  </section>
+</div>
+
+<footer>
+  <p>생산량 = 월 설비능력 × 가동률, 재고 일수 = 재고 ÷ 하루 생산량(30일 기준). 업종마다 물량 단위가 달라 서로 더하지 않습니다.</p>
+  <p>실데이터를 넣을 때 참고할 기관: 산업통상부(옛 산업통상자원부) <span class="nw">motie.go.kr</span>, 한국석유공사 <span class="nw">knoc.co.kr</span>. 석유화학 업종별 월 가동률은 공개 통계에 없을 수 있어 사내 집계나 조사기관 자료가 필요할 수 있습니다.</p>
+</footer>
+</div>
+</main>
+<script>
+/* ===== 이 DATA만 바꾸면 표·그래프·요약·문장이 모두 따라온다 (지금은 전부 가상 값) =====
+   start   : 첫 달 'YYYY-MM'. rate는 업종마다 개수가 같아야 한다(13개월 이상, 빠진 달 없이)
+   dropMin : 하락 구간으로 볼 누적 낙폭, 단위 %p
+   sectors : 업종. name=이름, unit=물량 단위(글자), decimals=물량 소수 자릿수(0~2)
+     capacity = 월 설비능력(unit 단위), stock = [최종월 말 재고, 전월 말 재고](unit 단위)
+     rate     = 월 가동률, 단위 %(소수 1자리까지)
+     maint    = 정기보수 [시작 달, 끝 달] 'YYYY-MM' 목록(없으면 [])
+     mix      = 제품군 [이름, 최종월 생산 비중 %, 전년 동월 비중 %](소수 1자리까지, 각각 합계 100) */
+const DATA = {
+  start: '2024-12',
+  dropMin: 3,
+  sectors: [
+    {name:'정유', unit:'만 배럴', decimals:0, capacity:1000, stock:[600,500],
+     maint:[['2025-03','2025-04'],['2026-04','2026-05']],
+     rate:[59,60,59.5,56.5,52,54,57.5,59,60,59,58,59.5,60.5,61,60.5,59,55,52.5,56,58.5,59.5,58,56,54],
+     mix:[['경유',30,32],['나프타',22,20],['항공유·등유',18,16],['휘발유',14,16],['중유',6,6],['기타',10,10]]},
+    {name:'기초유분', unit:'만 t', decimals:1, capacity:100, stock:[20,25],
+     maint:[['2025-08','2025-10'],['2026-09','2026-10']],
+     rate:[63.5,64,63,62,61,60,60.5,59,56,51.5,55,59,60,61,60,59,57.5,56.5,57.5,58,57,52,55.5,57.5],
+     mix:[['에틸렌',50,52],['프로필렌',30,28],['부타디엔',10,8],['기타',10,12]]},
+    {name:'합성수지', unit:'만 t', decimals:1, capacity:80, stock:[30,25],
+     maint:[['2026-04','2026-05']],
+     rate:[54,54.5,54,55,55.5,54,53,52,52.5,53.5,52.5,51.5,50.5,52,54,53.5,48,49.5,52.5,51.5,51,50,49.5,48.5],
+     mix:[['PE',40,42],['PP',34,32],['ABS·PS',14,16],['PVC',12,10]]},
+    {name:'방향족', unit:'만 t', decimals:1, capacity:60, stock:[12,15],
+     maint:[['2025-06','2025-07']],
+     rate:[60.5,61.5,62.5,61,59.5,58,53,53.5,58.5,60,61,62,61.5,60,59,60,61,62.5,63.5,64,65,65.5,65,65.5],
+     mix:[['파라자일렌',52,50],['벤젠',30,30],['톨루엔',10,12],['기타',8,8]]}
+  ]
+};
+(function(){
+'use strict';
+/* DATA 검사: 틀리면 이유를 화면 위에 띄우고 결과를 내지 않는다 */
+function checkNums(errs,name,arr,n,dec){
+  if(!Array.isArray(arr)||arr.length!==n){errs.push(name+': 값이 '+n+'개여야 합니다(지금 '+(Array.isArray(arr)?arr.length:0)+'개)');return;}
+  arr.forEach(function(v,i){
+    var p=Math.pow(10,dec);
+    if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째: 0 이상의 숫자여야 합니다');
+    else if(Math.abs(v*p-Math.round(v*p))>1e-6)errs.push(name+' '+(i+1)+'번째: '+(dec?'소수 '+dec+'자리까지만':'정수만')+' 받습니다');
+  });
+}
+function showErrs(errs){
+  var b=document.getElementById('dataErr');
+  if(!errs.length)return false;
+  b.textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+errs.slice(0,5).join(' / ')+(errs.length>5?' / 그 밖에 '+(errs.length-5)+'건':'');
+  b.hidden=false;document.getElementById('app').hidden=true;return true;
+}
+/* 최고·최저가 여러 번이면 "외 n개"를 붙인다. 가장 최근 것을 앞에 쓴다 */
+function tieLabel(values,target,label){
+  var ix=[];values.forEach(function(v,i){if(v===target)ix.push(i);});
+  return label(ix[ix.length-1])+(ix.length>1?' 외 '+(ix.length-1)+'개':'');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+var N=DATA.sectors.length?DATA.sectors[0].rate.length:0,LAST=N-1,MIN_DROP=DATA.dropMin,errs=[],YM=/^\d{4}-(0[1-9]|1[0-2])$/;
+var Y0=+DATA.start.slice(0,4),M0=+DATA.start.slice(5,7)-1;
+var toIdx=function(t){return (+t.slice(0,4)-Y0)*12+(+t.slice(5,7)-1-M0)};
+if(!YM.test(DATA.start))errs.push("start: 'YYYY-MM' 꼴이어야 합니다");
+if(N<13)errs.push('sectors: 업종 1개 이상, 13개월 이상이어야 합니다');
+if(!(MIN_DROP>0))errs.push('dropMin: 0보다 커야 합니다');
+DATA.sectors.forEach(function(s){
+  checkNums(errs,s.name+' rate',s.rate,N,1);checkNums(errs,s.name+' stock',s.stock,2,s.decimals);
+  if(!(s.capacity>0))errs.push(s.name+' capacity: 0보다 커야 합니다');
+  s.maint.forEach(function(p){if(!YM.test(p[0])||!YM.test(p[1])||p[0]>p[1])errs.push(s.name+' maint: [시작, 끝] 순서의 YYYY-MM이어야 합니다('+p.join('~')+')')});
+  if(!s.mix.length)errs.push(s.name+' mix: 제품군이 1개 이상이어야 합니다');
+  [1,2].forEach(function(k){var v=s.mix.map(function(m){return m[k]});checkNums(errs,s.name+' mix',v,s.mix.length,1);
+    var t=v.reduce(function(a,b){return a+b},0);if(Math.abs(t-100)>0.5)errs.push(s.name+' mix: '+(k===1?'최종월':'전년 동월')+' 비중 합계가 '+t.toFixed(1)+'%입니다')});
+});
+if(showErrs(errs))return;
+/* 선 굵기와 점선 모양은 순서대로 돌려 쓴다 */
+var LOOK=[[3.5,''],[1.75,''],[2.5,'11 5'],[2.5,'3 4'],[1.75,'8 3 2 3'],[3.5,'14 4']];
+var S=DATA.sectors.map(function(s,i){var k=LOOK[i%LOOK.length];return {id:'s'+i,name:esc(s.name),unit:esc(s.unit),dec:s.decimals,cap:s.capacity,w:k[0],dash:k[1],stock:s.stock,rate:s.rate,
+  maint:s.maint.map(function(p){return [toIdx(p[0]),Math.min(LAST,toIdx(p[1]))]}).filter(function(p){return p[1]>=0&&p[0]<=LAST}).map(function(p){return [Math.max(0,p[0]),p[1]]}),
+  mix:s.mix.map(function(m){return [esc(m[0]),m[1],m[2]]})}});
+/* 선이 축 끝에 닿지 않게 값 범위의 4%만큼 위아래를 넓힌다(0 아래로는 넓히지 않는다) */
+function room(a){var lo=Math.min.apply(null,a),hi=Math.max.apply(null,a),d=(hi-lo)*0.04;return [lo>=0?Math.max(0,lo-d):lo-d,hi+d];}
+/* 세로축은 모든 업종의 최저·최고를 5단위로 넓혀 잡는다 */
+var ALLR=[].concat.apply([],S.map(function(s){return s.rate})),RNG=room(ALLR),YMIN=Math.floor(RNG[0]/5)*5,YMAX=Math.ceil(RNG[1]/5)*5;
+if(YMAX-YMIN<10){YMAX=YMIN+10}
+var st={focus:0,on:S.map(function(){return true}),maint:true,drops:true,range:N,month:LAST,mix:0};
+var $=function(i){return document.getElementById(i)};
+var r1=function(v){return Math.round(v*10)/10};
+var ym=function(i){var m=M0+i;return (Y0+Math.floor(m/12))+'.'+String(m%12+1).padStart(2,'0')};
+var sg=function(v,u){v=r1(v);return (v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(1)+u};
+var qty=function(v,s){return v.toLocaleString('ko-KR',{maximumFractionDigits:s.dec,minimumFractionDigits:s.dec})+s.unit};
+var prod=function(s,i){return s.cap*s.rate[i]/100};
+var nw=function(t){return '<span class="nw">'+t+'</span>'};
+
+function runs(s){ // 하락 구간: [고점, 저점, 낙폭, 겹친 보수]
+  var out=[],i=0;
+  while(i<LAST){var j=i;while(j<LAST&&s.rate[j+1]<s.rate[j])j++;
+    if(j-i>=2&&r1(s.rate[i]-s.rate[j])>=MIN_DROP){
+      var m=s.maint.filter(function(p){return p[0]<=j&&p[1]>i})[0]||null;
+      out.push({a:i,b:j,d:r1(s.rate[j]-s.rate[i]),m:m});}
+    i=Math.max(j,i+1);}
+  return out;
+}
+function start(){return N-st.range}
+
+function sample(s,color){return '<svg width="32" height="8" aria-hidden="true"><line x1="0" x2="32" y1="4" y2="4" stroke="'+color+'" stroke-width="'+s.w+'" stroke-dasharray="'+s.dash+'"/></svg>'}
+
+function head(){
+  var s=S[st.focus],v=s.rate,i=LAST;
+  while(i>0&&v[i-1]>v[i])i--;
+  var up=i===LAST;if(up)while(i>0&&v[i-1]<v[i])i--;
+  var n=LAST-i,t=s.name+' 가동률 ';
+  if(!n)t+=nw(v[LAST].toFixed(1)+'%')+', 전월과 같습니다.';
+  else t+=(n>1?nw(n+'개월')+' 연속 ':'전월보다 ')+(up?'상승':'하락')+', '+nw(v[i].toFixed(1)+'%')+'에서 '+nw(v[LAST].toFixed(1)+'%')+'로 '+(up?'올랐습니다. ':'내렸습니다. ');
+  var m=s.maint.filter(function(p){return p[0]<=LAST&&p[1]>i})[0],ds=s.stock[1]?r1((s.stock[0]/s.stock[1]-1)*100):null;
+  if(!up&&n)t+=m?'정기보수와 겹친 하락입니다.':'이 기간 정기보수는 없었고 재고는 '+(ds===null?'전월이 0이라 비교할 수 없습니다.':ds===0?'전월과 같습니다.':'전월보다 '+nw(Math.abs(ds).toFixed(1)+'%')+(ds>0?' 늘었습니다.':' 줄었습니다.'));
+  else if(up&&m)t+=nw(ym(m[1]))+'까지 정기보수가 있었습니다.';
+  $('finding').innerHTML=t;
+  $('focus').value=String(st.focus);
+  $('kRate').innerHTML='가동률 전월 대비 <b class="nw">'+sg(v[LAST]-v[LAST-1],'%p')+'</b>, 전년 동월 대비 <b class="nw">'+sg(v[LAST]-v[LAST-12],'%p')+'</b>';
+  var p=prod(s,LAST),p0=prod(s,LAST-12);
+  $('kProd').textContent=qty(p,s);
+  $('kProdSub').innerHTML='전년 동월 대비 '+(p0?nw(sg((p/p0-1)*100,'%')):'비교 불가');
+  $('kStock').textContent=qty(s.stock[0],s);
+  $('kStockSub').innerHTML=(p?nw('생산 '+(s.stock[0]/(p/30)).toFixed(1)+'일분'):'생산이 0이라 일수 계산 불가')+', 전월 대비 '+(ds===null?'비교 불가':nw(sg(ds,'%')));
+}
+
+function sectors(){
+  S.forEach(function(s,i){$('on-'+s.id).checked=st.on[i];$('key-'+s.id).innerHTML=sample(s,i===st.focus&&st.on[i]?'var(--accent)':'var(--line)')});
+}
+
+var lastW=0,geo=null;
+function chart(){
+  var box=$('chart'),W=Math.max(280,box.clientWidth||960),wide=W>=640,s=S[st.focus],a0=start(),hero=$('hero');
+  lastW=W;
+  var vis=S.map(function(x,i){return i}).filter(function(i){return st.on[i]});
+  hero.hidden=wide||!vis.length;
+  hero.innerHTML='<span>'+s.name+' 가동률, '+nw(ym(LAST))+'</span><b>'+s.rate[LAST].toFixed(1)+'%</b>';
+  if(!vis.length){geo=null;box.innerHTML='<p class="empty">표시할 업종을 하나 이상 켜세요.</p>';return}
+  var L=wide?56:36,R=wide?232:88,plotW=W-L-R,cw=plotW/st.range;
+  var X=function(i){return L+(i-a0+.5)*cw};
+  // 보수 막대를 줄에 나눠 담는다
+  var bars=[];
+  if(st.maint)vis.forEach(function(k){S[k].maint.forEach(function(p){if(p[1]<a0)return;
+    var a=Math.max(p[0],a0);bars.push({k:k,a:a,b:p[1],x:X(a)-cw/2,w:(p[1]-a+1)*cw})})});
+  bars.sort(function(p,q){return p.x-q.x});
+  var ends=[],need=wide?64:0;
+  bars.forEach(function(b){var e=b.x+Math.max(b.w,(need?S[b.k].name.length*13+32:0))+8,l=0;while(ends[l]>b.x)l++;ends[l]=e;b.l=l});
+  // 하락 주석은 선·끝 값과 겹치지 않게 그림 아래 전용 줄(strip)에 적는다
+  var foc=st.on[st.focus],falls=st.drops&&foc?runs(s).filter(function(d){return d.b>a0}):[],strip=falls.length?22:0;
+  var T=16+(ends.length||0)*24,H=T+(wide?432:300)+36+strip,PB=H-36-strip;
+  var Y=function(v){return PB-(v-YMIN)/(YMAX-YMIN)*(PB-T)};
+  var o='',f=function(n){return n.toFixed(1)};
+  var line=function(x1,y1,x2,y2,c,w,e){return '<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" stroke="var('+c+')" stroke-width="'+w+'"'+(e||'')+'/>'};
+  var text=function(x,y,t,sz,c,e){return '<text x="'+f(x)+'" y="'+f(y)+'" font-size="'+sz+'" fill="var('+c+')" '+(e||'')+'>'+t+'</text>'};
+  var PR=L+plotW,i,v;
+  // 음영: 겹치는 달은 한 번만 칠한다
+  if(st.maint){var set={};bars.forEach(function(b){for(var q=b.a;q<=b.b;q++)set[q]=1});
+    Object.keys(set).forEach(function(q){o+='<rect class="shade" data-m="'+ym(+q)+'" x="'+f(X(+q)-cw/2)+'" y="'+T+'" width="'+f(cw)+'" height="'+f(PB-T)+'" fill="var(--shade)" fill-opacity=".62"/>'})}
+  if(YMAX-YMIN<=40)for(v=YMIN;v<=YMAX;v++)if(v%5&&wide)o+=line(L,Y(v),PR,Y(v),'--grid',1);
+  for(i=0;i<=st.range;i++)o+=line(L+i*cw,T,L+i*cw,PB,'--grid',1);
+  var gs=wide&&YMAX-YMIN<=60?5:10;for(v=Math.ceil(YMIN/gs)*gs;v<=YMAX;v+=gs){o+=line(L,Y(v),PR,Y(v),'--grid-major',1)+text(L-8,Y(v)+4,v+(v+gs>YMAX&&wide?'%':''),12,'--ink2','text-anchor="end"')}
+  bars.forEach(function(b){var y=8+b.l*24;o+='<rect class="maint" data-s="'+S[b.k].id+'" x="'+f(b.x)+'" y="'+(y+16)+'" width="'+f(b.w)+'" height="4" fill="var(--line)"/>';
+    if(wide)o+=text(b.x,y+11,S[b.k].name+' 보수',12,'--ink2')});
+  var step=Math.max(1,Math.ceil((wide?64:56)/cw));step=[1,2,3,6,12].filter(function(q){return q>=step})[0]||12;
+  for(i=LAST;i>=a0;i-=step)o+=text(Math.max(X(i),L+16),PB+22+strip,ym(i),12,'--ink2','text-anchor="middle"');
+  // 추세선: 기준 업종을 맨 위에
+  var pts=function(z,a,b){var p=[];for(var q=a;q<=b;q++)p.push(f(X(q))+','+f(Y(z.rate[q])));return p.join(' ')};
+  vis.filter(function(k){return k!==st.focus}).concat(foc?[st.focus]:[]).forEach(function(k){var z=S[k],F=k===st.focus;
+    o+='<polyline class="trend" data-s="'+z.id+'" points="'+pts(z,a0,LAST)+'" fill="none" stroke="var('+(F?'--accent':'--line')+')" stroke-width="'+(F?Math.max(z.w,2.5):z.w)+'" stroke-dasharray="'+z.dash+'" stroke-linejoin="round"/>'});
+  if(falls.length){var used=[];
+    falls.sort(function(p,q){return (p.m?1:0)-(q.m?1:0)||q.b-p.b}).forEach(function(d){
+      var a=Math.max(d.a,a0),c=d.m?'--ink':'--bad';
+      o+='<polyline class="drop" data-kind="'+(d.m?'maint':'other')+'" points="'+pts(s,a,d.b)+'" fill="none" stroke="var('+c+')" stroke-width="'+(Math.max(s.w,2.5)+2)+'" stroke-dasharray="'+s.dash+'" stroke-linejoin="round"/>';
+      var t=sg(d.d,'%p')+(d.m?' 보수':wide?' 보수 외':''),tw=wide?96:d.m?80:52,x=Math.min(Math.max(X(d.b),L+tw/2+2),PR-tw/2-2);
+      if(used.some(function(u){return Math.abs(u-x)<tw+4}))return;used.push(x);
+      o+=line(X(d.b),Y(s.rate[d.b])+4,X(d.b),PB+4,c,1,' stroke-dasharray="2 3" class="lead"')+text(x,PB+17,t,13,c,'class="note" text-anchor="middle" font-weight="600"')})}
+  // 오른쪽 끝 값
+  var lab=vis.map(function(k){var F=k===st.focus;return {k:k,F:F,y:Y(S[k].rate[LAST]),t:F&&wide?52:10,b:F&&wide?54:10}}).sort(function(p,q){return p.y-q.y});
+  lab.forEach(function(l){l.p=l.y});
+  var c=lab.map(function(l){return l.F}).indexOf(true);if(c<0)c=0;
+  for(i=c-1;i>=0;i--)lab[i].p=Math.min(lab[i].y,lab[i+1].p-lab[i+1].t-lab[i].b);
+  for(i=c+1;i<lab.length;i++)lab[i].p=Math.max(lab[i].y,lab[i-1].p+lab[i-1].b+lab[i].t);
+  lab.forEach(function(l){var z=S[l.k],val=z.rate[LAST].toFixed(1),x0=X(LAST),x1=PR+(wide?20:10);
+    o+='<polyline points="'+f(x0+2)+','+f(l.y)+' '+f(PR+2)+','+f(l.y)+' '+f(x1-4)+','+f(l.p)+'" fill="none" stroke="var('+(l.F?'--accent':'--line')+')" stroke-width="1"/>';
+    if(l.F&&wide)o+=text(x1,l.p-36,z.name+' 가동률',14,'--ink')+text(x1-2,l.p+22,val+'%',64,'--accent','id="heroSvg" font-weight="600" letter-spacing="-2"')+text(x1,l.p+46,ym(LAST)+' 기준',13,'--ink2');
+    else o+=text(x1,l.p+4,z.name+' '+val+(wide?'%':''),wide?14:12,l.F?'--accent':'--ink2','class="endv" data-s="'+z.id+'"'+(l.F?' font-weight="600"':''))});
+  o+='<line id="cur" y1="'+T+'" y2="'+f(PB)+'" stroke="var(--ink)" stroke-width="1"/>';
+  var desc='업종별 월 가동률 추세, '+ym(a0)+'부터 '+ym(LAST)+'까지. 최근 값 '+vis.map(function(k){return S[k].name+' '+S[k].rate[LAST].toFixed(1)+'%'}).join(', ');
+  box.innerHTML='<svg role="img" aria-label="'+desc+'" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+o+'</svg>';
+  geo={L:L,cw:cw,a0:a0,X:X};
+}
+function month(){
+  var a0=start(),el=$('month');st.month=Math.min(LAST,Math.max(a0,st.month));
+  el.min=String(a0);el.value=String(st.month);el.setAttribute('aria-valuetext',ym(st.month));
+  var h='<b class="nw">'+ym(st.month)+'</b>';
+  S.forEach(function(s,i){if(st.on[i])h+=nw(s.name+' '+s.rate[st.month].toFixed(1)+'%')});
+  $('monthOut').innerHTML=h;
+  var c=$('cur');if(c&&geo){var x=geo.X(st.month).toFixed(1);c.setAttribute('x1',x);c.setAttribute('x2',x);c.setAttribute('visibility',st.month===LAST?'hidden':'visible')}
+}
+function mix(){
+  var s=S[st.focus],mx=Math.max.apply(null,s.mix.map(function(m){return m[1]})),p=prod(s,LAST),m=s.mix[st.mix];
+  $('mixH').textContent=s.name+' 제품군별 생산 비중';
+  $('mix').innerHTML=s.mix.map(function(q,i){return '<li><button type="button" data-i="'+i+'" aria-pressed="'+(i===st.mix)+'"><span>'+q[0]+'</span><i style="width:'+(q[1]/mx*100).toFixed(1)+'%"></i><em>'+q[1].toFixed(1)+'%</em></button></li>'}).join('');
+  var mt=r1(s.mix.reduce(function(a,q){return a+q[1]},0));
+  $('mixNote').innerHTML=m[0]+' '+nw(qty(p*m[1]/100,s))+', 비중은 전년 동월 대비 '+nw(sg(m[1]-m[2],'%p'))+(mt===100?'':'. 표시 비중의 합 '+mt.toFixed(1)+'%는 단수 차이입니다');
+}
+function drops(){
+  var a0=start(),h='';
+  S.map(function(s,i){return i}).filter(function(i){return st.on[i]}).sort(function(a,b){return (b===st.focus)-(a===st.focus)||a-b}).forEach(function(k){
+    runs(S[k]).filter(function(d){return d.b>a0}).reverse().forEach(function(d){var s=S[k];
+      h+='<tr><td>'+s.name+'</td><td>'+ym(d.a)+'–'+ym(d.b)+'</td><td class="r">'+s.rate[d.a].toFixed(1)+' → '+s.rate[d.b].toFixed(1)+'%</td><td class="r'+(d.m?'':' bad')+'">'+sg(d.d,'%p')+'</td><td>'+(d.m?ym(d.m[0])+'–'+ym(d.m[1]):'없음')+'</td></tr>'})});
+  $('dropRows').innerHTML=h||'<tr><td colspan="5">해당 구간이 없습니다</td></tr>';
+}
+function all(){head();sectors();chart();month();mix();drops()}
+function setFocus(i){st.focus=i;st.mix=0}
+
+$('focus').innerHTML=S.map(function(s,i){return '<option value="'+i+'">'+s.name+'</option>'}).join('');
+$('sectors').innerHTML=S.map(function(s){return '<label><input type="checkbox" id="on-'+s.id+'" checked><span id="key-'+s.id+'"></span>'+s.name+'</label>'}).join('');
+$('range').innerHTML='<option value="'+N+'">'+N+'개월</option>'+(N>12?'<option value="12">12개월</option>':'');
+$('month').max=String(LAST);$('month').setAttribute('max',String(LAST));
+$('period').textContent=ym(0)+'–'+ym(LAST);$('dropMin').textContent=MIN_DROP.toFixed(1)+'%p';
+$('focus').addEventListener('change',function(e){var i=+e.target.value;setFocus(i);st.on[i]=true;all()});
+S.forEach(function(s,i){$('on-'+s.id).addEventListener('change',function(e){
+  st.on[i]=e.target.checked;
+  if(!st.on[st.focus]){var n=st.on.indexOf(true);if(n>=0)setFocus(n)}
+  all()})});
+$('maint').addEventListener('change',function(e){st.maint=e.target.checked;chart();month()});
+$('drops').addEventListener('change',function(e){st.drops=e.target.checked;chart();month()});
+$('range').addEventListener('change',function(e){st.range=+e.target.value;all()});
+$('month').addEventListener('input',function(e){st.month=+e.target.value;month()});
+$('chart').addEventListener('pointermove',function(e){if(!geo||e.pointerType==='touch')return;
+  var x=e.clientX-$('chart').getBoundingClientRect().left;st.month=geo.a0+Math.floor((x-geo.L)/geo.cw);month()});
+$('chart').addEventListener('pointerleave',function(e){if(e.pointerType!=='touch'){st.month=LAST;month()}});
+$('mix').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.mix=+b.dataset.i;mix();
+  var n=$('mix').querySelector('[data-i="'+st.mix+'"]');if(n)n.focus()});
+if(window.ResizeObserver)new ResizeObserver(function(){if($('chart').clientWidth!==lastW){chart();month()}}).observe($('chart'));
+all();
+})();
+</script>
+</body>
+</html>

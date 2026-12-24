@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배당·자사주 소각 효과 시뮬레이터</title>
+<style>
+:root{--bg:#f1eeea;--field:#faf8f5;--tint:#e8e2db;--ink:#26221e;--sub:#5f5850;--line:#cfc7bd;--edge:#857b70;--accent:#8a3b22;--bad:#a8101f;
+--sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;--num:"Times New Roman","AppleMyungjo","Batang",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:0 auto;padding:32px 32px 64px}
+h1,h2,p,dl,dd,ul,fieldset{margin:0;padding:0}
+h1{font-size:22px;font-weight:600;line-height:1.35}
+h2{font-size:15px;font-weight:600}
+.vdata{margin:0 0 16px;padding:8px 12px;border:2px solid var(--accent);background:var(--field);font-size:14px}
+.vdata b{margin-right:8px;color:var(--accent)}
+.head{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.head p{font-size:14px;color:var(--sub)}
+.nw{white-space:nowrap}
+.inputs{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 48px;padding:20px 0 24px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;margin-top:12px}
+.plan .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.f label{display:block;font-size:14px;color:var(--sub)}
+.f .box{display:flex;align-items:center;background:var(--field);border:1px solid var(--edge);border-radius:3px}
+.f input{flex:1;min-width:0;width:100%;height:42px;border:0;background:none;color:var(--ink);font:19px/1 var(--num);font-variant-numeric:tabular-nums;text-align:right;padding:0 4px 0 8px;border-radius:3px}
+.f .u{padding-right:10px;font-size:14px;color:var(--sub);white-space:nowrap}
+.f .msg{font-size:13px;line-height:1.45;color:var(--bad)}
+.f .msg:empty{display:none}
+.f.err .box{border-color:var(--bad);border-width:2px}
+.mode{border:0;margin-top:14px;min-width:0}
+.mode legend{padding:0;font-size:14px;color:var(--sub)}
+.mode .opts{display:flex;flex-wrap:wrap;gap:0 20px}
+.mode label{display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap;cursor:pointer}
+.mode input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 48px;align-items:end;padding:24px 0 32px;border-top:1px solid var(--line)}
+.big{display:block;font:88px/1 var(--num);color:var(--accent);white-space:nowrap;margin-top:8px}
+.big.mid{font-size:52px}.big.txt{font:600 30px/1.4 var(--sans);color:var(--ink)}
+.why{max-width:32em;padding-bottom:8px}
+.why .step{font:24px/1.3 var(--num);margin-bottom:6px}
+.why p+p{color:var(--sub)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin-bottom:8px}
+.bar p{font-size:14px;color:var(--sub)}
+.wrap{position:relative;overflow-x:auto}
+table{width:100%;min-width:calc(3*(var(--col,8ch) + var(--pad,32px)));border-collapse:collapse;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+th,td{padding:9px 16px;text-align:right;vertical-align:top;border-top:1px solid var(--line);font-weight:400}
+thead th{width:24.3%;border-top:0;font-size:15px;font-weight:600;white-space:nowrap}
+thead small{display:block;font-weight:400}
+tbody th{text-align:left;padding-left:0;width:27%}
+tbody th .u{color:var(--sub);font-size:13px;margin-left:6px;white-space:nowrap}
+tr.g th{padding-top:20px;padding-bottom:6px;font-size:13px;font-weight:600;color:var(--sub);border-top-color:var(--edge)}
+td b{display:block;font:19px/1.35 var(--num);white-space:nowrap}
+td b.na{font:14px/1.8 var(--sans);color:var(--sub)}
+td b.bad{color:var(--bad)}
+small{font-size:13px;line-height:1.4;color:var(--sub);white-space:nowrap}
+td small{display:block}td small:empty{display:none}
+.both{background:var(--tint)}
+thead .both{border-top:4px solid var(--accent)}
+tr.eps td b{font-size:25px}
+button{min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:3px;background:none;color:var(--ink);font:14px var(--sans);cursor:pointer;white-space:nowrap}
+button:hover{background:var(--tint)}button:active{background:var(--line)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.acts span{font-size:14px;color:var(--sub)}
+.notes{display:grid;grid-template-columns:27% minmax(0,1fr);margin-top:40px;padding-top:16px;border-top:1px solid var(--line)}
+.notes ul{list-style:none;font-size:14px}
+.notes li+li{margin-top:6px}
+@media(max-width:800px){.inputs{grid-template-columns:minmax(0,1fr);gap:24px}.hero{grid-template-columns:minmax(0,1fr)}.notes{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:640px){
+main{padding:20px 16px 48px}
+.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.big{font-size:68px}.big.mid{font-size:38px}
+table,thead,tbody{display:block}table{--pad:16px}
+tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+thead td{display:none}
+th,td{padding:4px 8px 8px}
+tbody th{grid-column:1/-1;width:auto;padding:10px 0 0}
+tbody td{border-top:0}
+thead th{padding:8px;width:auto}
+td b{font-size:17px}tr.eps td b{font-size:21px}
+td small,thead small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="vdata"><b>가상 데이터</b>회사와 모든 수치는 지어낸 값입니다.</p>
+<header class="head"><h1>배당·자사주 소각 효과 시뮬레이터</h1><p>가상기업 A, 연간 기준</p></header>
+
+<form class="inputs" id="form" autocomplete="off">
+<section aria-labelledby="h-co"><h2 id="h-co">회사 수치</h2><div class="fields" id="co"></div></section>
+<section class="plan" aria-labelledby="h-plan"><h2 id="h-plan">환원 계획</h2><div class="fields" id="plan"></div>
+<fieldset class="mode"><legend>한 가지 방식만 쓸 때의 금액</legend><div class="opts">
+<label><input type="radio" name="mode" value="asis" checked>입력한 금액만</label>
+<label><input type="radio" name="mode" value="same">병행 총액과 같게</label></div></fieldset></section>
+</form>
+
+<section class="hero" aria-labelledby="h-hero">
+<div><h2 id="h-hero">배당과 소각을 병행할 때 EPS 변화</h2><output class="big" id="big"></output></div>
+<div class="why"><p class="step" id="step"></p><p id="why"></p></div>
+</section>
+
+<section aria-labelledby="h-t">
+<div class="bar"><h2 id="h-t">방식별 비교</h2><p>작은 숫자는 배당만 할 때와의 차이</p></div>
+<div class="wrap" id="wrap" tabindex="0" role="region" aria-labelledby="h-t">
+<table id="tbl" role="table" aria-labelledby="h-t">
+<thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">배당만<small>비교 기준</small></th><th scope="col" role="columnheader">소각만</th><th scope="col" role="columnheader" class="both">병행</th></tr></thead>
+<tbody id="tb" role="rowgroup"></tbody>
+</table></div>
+<div class="acts"><button type="button" id="copy">표 복사</button><button type="button" id="reset">샘플 값으로 되돌리기</button><span id="said" role="status"></span></div>
+</section>
+
+<section class="notes" aria-labelledby="h-n"><h2 id="h-n">계산에 쓴 가정</h2><ul>
+<li>소각 뒤에도 주가는 현재주가 <span class="nw" id="px"></span>에 고정합니다. 매입 단가, 배당수익률, PER에 모두 이 값을 씁니다.</li>
+<li>순이익은 환원 방식과 관계없이 같습니다. 환원에 쓴 현금의 이자 손실, 세금, 거래비용은 뺐습니다.</li>
+<li>연초에 사서 바로 소각하고, 배당은 남은 유통주식에 지급한다고 봅니다. 우선주는 없습니다.</li>
+<li>유통주식수는 발행주식수에서 자기주식을 뺀 수입니다. 이미 가진 자기주식을 소각하면 유통주식수가 그대로라 EPS도 바뀌지 않습니다.</li>
+<li>잔여 현금은 보유 현금에서 환원액만 뺀 값입니다. 배당가능이익 한도는 따지지 않습니다.</li>
+<li>자사주 매입액으로 입력하면 1주 단위로 내려 소각 주식수를 정합니다. 표의 매입액은 그 주식수에 현재주가를 곱한 값이라 입력액보다 조금 작을 수 있습니다.</li>
+<li>실제 공시 정보가 없는 참고용 계산입니다. 투자 판단이나 공시 문안에 그대로 쓰지 마세요.</li>
+</ul></section>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+// scale: 입력 단위 → 원·주, dp: 허용 소수 자릿수
+var F={
+ ni:{t:'연간 순이익',u:'억원',scale:1e8,dp:2,v:'1,200',neg:1,max:1e7,g:'co'},
+ issued:{t:'발행주식수',u:'만주',scale:1e4,dp:4,v:'3,000',pos:1,max:1e6,g:'co'},
+ own:{t:'이미 가진 자기주식',u:'만주',scale:1e4,dp:4,v:'100',max:1e6,g:'co'},
+ price:{t:'현재주가',u:'원',scale:1,dp:0,v:'52,000',pos:1,max:1e8,g:'co'},
+ cash:{t:'보유 현금',u:'억원',scale:1e8,dp:2,v:'2,400',max:1e7,g:'co'},
+ div:{t:'배당총액',u:'억원',scale:1e8,dp:2,v:'420',max:1e7,g:'plan'},
+ cancel:{t:'소각 주식수',u:'만주',scale:1e4,dp:4,v:'75',max:1e6,g:'plan'},
+ buy:{t:'자사주 매입액',u:'억원',scale:1e8,dp:2,v:'',max:1e7,g:'plan'}
+};
+var ROWS=[
+ {g:'주당지표'},
+ {k:'eps',t:'주당순이익(EPS)',u:'원',dp:0,pct:1},
+ {k:'dps',t:'주당배당금',u:'원',dp:0},
+ {k:'yld',t:'배당수익률',u:'%',dp:2},
+ {k:'per',t:'PER',u:'배',dp:2},
+ {g:'환원율과 현금'},
+ {k:'ratio',t:'총주주환원율',u:'%',dp:1},
+ {k:'left',t:'잔여 현금',u:'억원',dp:2,trim:1},
+ {g:'환원 내역'},
+ {k:'d',t:'배당총액',u:'억원',dp:2,trim:1},
+ {k:'b',t:'자사주 매입액',u:'억원',dp:2,trim:1},
+ {k:'c',t:'소각 주식수',u:'만주',dp:4,trim:1},
+ {k:'out',t:'유통주식수',u:'만주',dp:4,trim:1}
+];
+var COLS=['div','buy','both'],CN=['배당만','소각만','병행'],last='cancel',tsv='';
+
+Object.keys(F).forEach(function(k){var f=F[k];
+ $(f.g).insertAdjacentHTML('beforeend','<div class="f" id="f-'+k+'"><label for="'+k+'">'+f.t+'</label><div class="box"><input id="'+k+'" type="text" inputmode="'+(f.neg?'text':'decimal')+'" aria-describedby="u-'+k+' m-'+k+'"><span class="u" id="u-'+k+'">'+f.u+'</span></div><p class="msg" id="m-'+k+'"></p></div>');});
+$('tb').innerHTML=ROWS.map(function(r){
+ if(r.g)return '<tr class="g" role="row"><th role="rowheader" colspan="4" scope="colgroup">'+r.g+'</th></tr>';
+ return '<tr role="row"'+(r.k==='eps'?' class="eps"':'')+'><th scope="row" role="rowheader">'+r.t+'<span class="u">'+r.u+'</span></th>'+COLS.map(function(c){
+  return '<td role="cell"'+(c==='both'?' class="both"':'')+'><b id="v-'+r.k+'-'+c+'"></b><small id="s-'+r.k+'-'+c+'"></small></td>'}).join('')+'</tr>'}).join('');
+
+function rnd(x,dp){var p=Math.pow(10,dp),a=Math.abs(x)*p,n=Math.round(a+a*1e-14);return (x<0?-n:n)||0} // 정수(10^-dp 단위), -0 제거
+function show(n,dp,trim,sign){ // n: rnd 결과
+ var s=(Math.abs(n)/Math.pow(10,dp)).toFixed(dp),p=s.split('.');
+ p[0]=p[0].replace(/\B(?=(\d{3})+$)/g,',');
+ if(trim&&p[1])p[1]=p[1].replace(/0+$/,'');
+ return (n<0?'−':sign&&n>0?'+':'')+p[0]+(p[1]?'.'+p[1]:'');
+}
+function fmt(x,dp,trim){return show(rnd(x,dp),dp,trim)}
+function parse(k){
+ var f=F[k],s=$(k).value.trim().replace(/[−–]/g,'-');
+ if(s==='')return{e:'미입력',blank:1};
+ if(!/^-?(\d+|\d{1,3}(,\d{3})+)?(\.\d*)?$/.test(s)||!/\d/.test(s))return{e:'숫자로 입력하세요'};
+ var c=s.replace(/,/g,''),d=(c.split('.')[1]||'').length,n=+c;
+ if(d>f.dp)return{e:f.dp?'소수 '+f.dp+'자리까지 입력하세요':'원 단위 정수로 입력하세요'};
+ if(n<0&&!f.neg)return{e:'0 이상으로 입력하세요'};
+ if(n<=0&&f.pos)return{e:'0보다 크게 입력하세요'};
+ if(Math.abs(n)>f.max)return{e:fmt(f.max,0)+f.u+' 이하로 입력하세요'};
+ return{v:Math.round(n*f.scale)||0};
+}
+function err(k,m){$('f-'+k).classList.toggle('err',!!m);$('m-'+k).textContent=m||'';$(k).setAttribute('aria-invalid',m?'true':'false')}
+
+function scen(x,d,c){
+ var out=x.float-c;
+ if(out<=0)return null;
+ var b=c*x.price,eps=x.ni/out,dps=d/out;
+ return{eps:eps,dps:dps,yld:dps/x.price*100,per:x.ni>0?x.price/eps:null,ratio:x.ni>0?(d+b)/x.ni*100:null,
+  left:x.cash==null?(x.cashBad?NaN:undefined):(x.cash-d-b)/1e8,d:d/1e8,b:b/1e8,c:c/1e4,out:out/1e4};
+}
+function render(){
+ var p={},x={},bad=[];
+ Object.keys(F).forEach(function(k){p[k]=parse(k)});
+ // 소각 주식수와 매입액은 마지막에 고친 쪽이 기준, 다른 쪽은 따라간다
+ var other=last==='cancel'?'buy':'cancel',o='';
+ if(p[last].v!=null&&p.price.v!=null)
+  o=last==='cancel'?fmt(p.cancel.v*p.price.v/1e8,2,1):fmt(Math.floor(p.buy.v/p.price.v)/1e4,4,1);
+ $(other).value=o;
+ if(last==='buy'&&o!=='')p.cancel={v:Math.floor(p.buy.v/p.price.v)};
+ else if(last==='buy')p.cancel={};
+ if(p.issued.v!=null&&p.own.v!=null&&p.own.v>=p.issued.v)p.own={e:'발행주식수보다 적게 입력하세요'};
+ var fl=p.issued.v!=null&&p.own.v!=null?p.issued.v-p.own.v:null;
+ if(fl!=null&&p.cancel.v>=fl){p[last]={e:'유통주식수 '+fmt(fl/1e4,4,1)+'만주보다 적어야 합니다'};if(last==='buy')p.cancel={}}
+ Object.keys(F).forEach(function(k){
+  err(k,k===other?'':p[k].e);
+  if(k!==other&&p[k].e&&k!=='cash')bad.push(F[k].t)});
+ $('px').textContent=p.price.v!=null?fmt(p.price.v,0)+'원':'(미입력)';
+ var S=null,same=$('form').querySelector('input[value="same"]').checked;
+ if(!bad.length){
+  x={ni:p.ni.v,price:p.price.v,cash:p.cash.v,cashBad:!!p.cash.e&&!p.cash.blank,float:fl};
+  var d=p.div.v,c=p.cancel.v,sum=d+c*x.price;
+  S=[scen(x,same?sum:d,0),scen(x,0,same?Math.floor(sum/x.price):c),scen(x,d,c)];
+ }
+ hero(S,x,p,bad);table(S);
+}
+function hero(S,x,p,bad){
+ var B=$('big'),t,cls='big';
+ if(!S){t='계산 대기';cls+=' txt';$('step').textContent='';$('why').textContent=bad.join(', ')+' 칸을 고치면 계산합니다.'}
+ else{
+  var a=S[0].eps,b=S[2].eps,c=p.cancel.v;
+  if(x.ni>0){t=show(rnd((b/a-1)*100,2),2,0,1)+'%';if(t.length>7)cls+=' mid'}else{t='비율 산정 불가';cls+=' txt'}
+  $('step').innerHTML='<span class="nw">'+fmt(a,0)+'원</span> → <span class="nw">'+fmt(b,0)+'원</span>';
+  $('why').textContent=x.ni<0?'순손실이면 주식수가 줄수록 주당 손실이 커집니다.':x.ni===0?'순이익이 0이라 주식수를 줄여도 EPS는 0원입니다.':
+   c===0?'소각 주식수가 0이라 EPS가 그대로입니다. 배당은 EPS를 바꾸지 않습니다.':
+   '배당은 EPS를 바꾸지 않습니다. 유통주식 '+fmt(x.float/1e4,4,1)+'만주 중 '+fmt(c/1e4,4,1)+'만주를 소각한 효과입니다.';
+ }
+ B.className=cls;if(B.textContent!==t)B.textContent=t;
+}
+function table(S){
+ var w=6,lines=[['지표','단위'].concat(CN).join('\t')];
+ ROWS.forEach(function(r){if(r.g)return;var line=[r.t,r.u];
+  COLS.forEach(function(c,i){
+   var V=$('v-'+r.k+'-'+c),D=$('s-'+r.k+'-'+c),s=S&&S[i],q=s?s[r.k]:undefined,t,dt='',cls='',base=S&&S[0][r.k];
+   if(!S)t='–';
+   else if(!s){t='계산 불가';cls='na';if(r.k==='eps')dt='유통주식 초과'}
+   else if(q===undefined){t='미입력';cls='na'}
+   else if(q!==q){t='입력 오류';cls='na'}
+   else if(q===null){t='산정 불가';cls='na'}
+   else{
+    var n=rnd(q,r.dp);t=show(n,r.dp,r.trim);
+    if(i&&base!=null){
+     var z=n-rnd(base,r.dp);
+     dt=z?show(z,r.dp,r.trim,1):q!==base&&Math.abs(q-base)>1e-9*Math.abs(base)?'차이 '+(r.dp?Math.pow(10,-r.dp).toFixed(r.dp):'1')+' 미만':'같음';
+     if(r.pct&&z&&base>0)dt+=' ('+show(rnd((q/base-1)*100,2),2)+'%)';
+    }
+    if(r.k==='left'&&n<0){cls='bad';dt=(dt?dt+' ':'')+'부족'}
+   }
+   V.className=cls;V.textContent=t;D.textContent=dt;line.push(t.replace(/−/g,'-'));
+   w=Math.max(w,t.length*(r.k==='eps'?1.3:1.1),dt.length*.75);
+  });
+  lines.push(line.join('\t'));
+ });
+ $('tbl').style.setProperty('--col',Math.ceil(w)+'ch');
+ tsv=S?lines.join('\n'):'';
+}
+function sample(){Object.keys(F).forEach(function(k){$(k).value=F[k].v});last='cancel';$('form').querySelector('input[value="asis"]').checked=true;render()}
+
+$('form').addEventListener('input',function(e){var k=e.target.id;if(k==='cancel'||k==='buy')last=k;$('said').textContent='';render()});
+$('form').addEventListener('change',function(e){ // 칸을 떠날 때만 쉼표 정리
+ var k=e.target.id;if(F[k]){var r=parse(k);if(r.v!=null)$(k).value=fmt(r.v/F[k].scale,F[k].dp,1).replace('−','-')}render()});
+$('form').addEventListener('submit',function(e){e.preventDefault()});
+$('reset').addEventListener('click',function(){sample();$('said').textContent='샘플 값을 넣었습니다'});
+$('copy').addEventListener('click',function(){
+ var say=function(m){$('said').textContent=m};
+ if(!tsv){say('입력 오류를 고친 뒤 복사하세요');return}
+ var fb=function(){var a=document.createElement('textarea'),ok=false;a.value=tsv;a.setAttribute('aria-label','복사할 표');document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove();$('copy').focus();say(ok?'복사했습니다. 엑셀에 붙여넣으세요':'브라우저가 복사를 막았습니다')};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tsv).then(function(){say('복사했습니다. 엑셀에 붙여넣으세요')},fb);else fb();
+});
+sample();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공급망 금융(SCF) 지급연장 비용 시뮬레이터</title>
+<style>
+:root{--bg:#F5F8FA;--field:#FFFFFF;--ink:#23292F;--sub:#535E68;--rule:#D2DAE0;--ctl:#76818B;--mid:#7C8893;--accent:#9A3B12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:1120px;margin:0 auto;padding:32px 24px 64px}
+h1,h2,h3,p,dl,dd,fieldset{margin:0;padding:0}
+h1{font-size:22px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
+h2{font-size:17px;line-height:1.4;font-weight:700}
+.n{white-space:nowrap}
+.sub{color:var(--sub);font-size:14px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+header>div{min-width:0}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{min-height:40px;padding:8px 16px;border:1px solid var(--ctl);border-radius:2px;background:var(--field);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+form{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,2fr);gap:0 32px;padding:20px 0 24px;border-bottom:1px solid var(--rule)}
+fieldset{border:0;min-width:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:12px;align-content:start}
+legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:700}
+.f{min-width:0}
+.f label{display:block;font-size:13px;color:var(--sub);line-height:1.4;margin-bottom:4px}
+/* 단위를 늘 둘째 줄에 둬 이름표 높이를 맞춘다. 한 칸만 접히면 그 입력칸만 아래로 밀린다 */
+.f label .n{display:block}
+input[type=text]{width:100%;height:40px;padding:0 8px;border:1px solid var(--ctl);border-radius:2px;background:var(--field);color:var(--ink);font:inherit;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border:2px solid var(--accent)}
+.err{display:block;font-size:12px;line-height:1.4;color:var(--accent);margin-top:4px}
+.err:empty{display:none}
+.top{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;padding:32px 0 40px}
+.top>*{min-width:0}
+.face{padding:28px 0 28px;border-bottom:1px solid var(--rule)}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+.fr>*{min-width:0;padding-right:16px;text-align:right}
+.fr>*+*{padding:0 0 0 16px;text-align:left}
+.lab{font-size:15px;font-weight:700;line-height:1.4}
+.mid{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em;white-space:nowrap;margin:4px 0 8px}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:28px}
+.duel span{display:flex}
+.duel span:first-child{justify-content:flex-end;border-right:1px solid var(--ink)}
+.duel span+span{border-left:1px solid var(--ink)}
+.duel i{display:block;height:20px;align-self:center;background:var(--accent);border:2px solid var(--accent)}
+.duel span+span i{background:var(--ink);border-color:var(--ink)}
+.duel i.neg,.duel span+span i.neg{background:var(--field)}
+.duel.t{height:20px}.duel.t i{height:12px}
+.say{margin-top:8px;text-align:center}
+.say b{white-space:nowrap}
+.fr2{margin-top:24px;padding-top:16px;border-top:1px solid var(--rule)}
+.fr2 .lab{font-size:14px;font-weight:400;color:var(--sub)}
+.fr2 .val{font-size:18px;font-weight:700;white-space:nowrap;margin:0 0 4px}
+.key{margin-top:16px;text-align:center}
+#warn{margin-top:12px;padding:8px 12px;border:2px solid var(--accent);font-size:14px;text-align:center}
+#warn:empty{display:none}
+.na{color:var(--sub)}
+#chart{outline-offset:4px}
+.big{font-size:52px;line-height:1.1;font-weight:700;letter-spacing:-.03em;color:var(--accent);white-space:nowrap;margin:4px 0 8px}
+.big.s{font-size:40px}
+.st{width:100%;margin-top:8px}
+.st td{padding:8px 0}
+.st tr.wc td{border-bottom-color:var(--ctl)}
+table{border-collapse:collapse;font-size:14px}
+th,td{padding:8px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule);font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead th{color:var(--sub);font-size:13px;vertical-align:bottom;border-bottom-color:var(--ctl)}
+tr.sum>*{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
+.scroll{position:relative;overflow-x:auto;max-width:100%}
+#chart{width:100%;margin-top:8px;touch-action:pan-y}
+#chart svg{display:block}
+#read{min-height:24px}
+.law{margin-top:20px;padding-top:12px;border-top:1px solid var(--ink);font-size:14px}
+.law label{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--sub);font-size:13px}
+.law input{width:80px;flex:none}
+section.b{padding:28px 0 32px;border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:48px}
+.two>*{min-width:0}
+.bars{margin-top:16px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:168px minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:14px}
+.trk{position:relative;height:20px}
+.trk i{position:absolute;left:0;top:0;bottom:0;background:var(--mid)}
+.trk i.k{background:var(--ink)}
+.trk b{position:absolute;top:-8px;bottom:-8px;width:0;border-left:1px dashed var(--ink)}
+.bar .v{text-align:right;font-weight:700;white-space:nowrap}
+.mt{margin-top:12px}
+#zone{font-size:24px;font-weight:700}
+#sens{width:100%;margin-top:12px}
+#sens tr.on>*{font-weight:700}
+#sup{width:100%;min-width:720px;margin-top:12px}
+#sup input{width:72px;height:40px}
+.rate{display:inline-flex;align-items:center;gap:4px}
+dl.t{display:grid;grid-template-columns:176px minmax(0,1fr);gap:8px 24px;margin-top:12px;font-size:14px}
+dl.t dt{font-weight:700}
+details{border-top:1px solid var(--rule)}
+summary{min-height:48px;padding:12px 0;cursor:pointer;font-weight:700}
+details .scroll{padding-bottom:20px}
+#trades{width:100%;max-width:560px}
+#trades label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+#trades td{padding-top:0;padding-bottom:0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink);margin:0}
+footer{padding-top:16px;border-top:1px solid var(--ink);color:var(--sub);font-size:13px}
+@media(max-width:1000px){form{grid-template-columns:minmax(0,1fr);gap:20px}.top{grid-template-columns:minmax(0,1fr);gap:32px}.two{grid-template-columns:minmax(0,1fr);gap:32px}}
+@media(max-width:760px){.fr:not(.fr2){grid-template-columns:minmax(0,1fr);gap:12px}.fr:not(.fr2)>*{padding:0;text-align:left}.fr2>*{padding-right:8px}.fr2>*+*{padding-left:8px}.say,.key,#warn{text-align:left}.fr .big,.fr .mid{margin-bottom:0}.duel{margin-top:8px}}
+@media(max-width:600px){.acts button{padding:8px 12px}main{padding:20px 16px 48px}fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:44px}.big.s{font-size:32px}.acts{width:100%}.bar{grid-template-columns:minmax(0,1fr) 64px;gap:4px 12px}.bar .trk{grid-column:1/-1;grid-row:2}dl.t{grid-template-columns:minmax(0,1fr);gap:4px}dl.t dd{margin-bottom:12px}}
+@media print{body{background:var(--field)}main{max-width:none;padding:0}.acts,#read,summary{display:none}.scroll{overflow:visible}section,.face,.top>*{break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.vd{margin:0;padding:8px 16px;background:#FFE9A8;color:#3A2A00;font-size:14px;line-height:1.5;text-align:center;border-bottom:1px solid #C79A1E}.vd b{margin-right:6px}
+</style>
+</head>
+<body>
+<p class="vd"><b>가상 데이터</b> 금리, 수수료, 매입 거래 10건은 지어낸 값입니다. 실제 약정 조건으로 바꿔 쓰세요.</p>
+<main>
+<header>
+ <div><h1>공급망 금융(SCF) 지급연장 비용 시뮬레이터</h1>
+ <p class="sub">금리·수수료·거래는 모두 가상 샘플입니다. 실제 프로그램 조건으로 바꿔 쓰세요.</p></div>
+ <div class="acts"><span class="sub" id="msg" role="status"></span><button type="button" id="copy">요약 복사</button><button type="button" id="csv">CSV 저장</button><button type="button" id="reset">샘플로 되돌리기</button></div>
+</header>
+
+<form id="form" autocomplete="off">
+ <fieldset style="--c:3"><legend>공통 조건</legend>
+  <div class="f"><label for="A">연간 매입액 <span class="n">(억원)</span></label><input type="text" inputmode="decimal" id="A" aria-describedby="eA"><span class="err" id="eA"></span></div>
+  <div class="f"><label for="D">현재 지급기일 <span class="n">(일)</span></label><input type="text" inputmode="numeric" id="D" aria-describedby="eD"><span class="err" id="eD"></span></div>
+  <div class="f"><label for="i">자사 차입 금리 <span class="n">(연 %)</span></label><input type="text" inputmode="decimal" id="i" aria-describedby="ei"><span class="err" id="ei"></span></div>
+ </fieldset>
+ <fieldset style="--c:4"><legend>지급연장</legend>
+  <div class="f"><label for="N">연장일수 <span class="n">(일)</span></label><input type="text" inputmode="numeric" id="N" aria-describedby="eN"><span class="err" id="eN"></span></div>
+  <div class="f"><label for="p">SCF 금리 <span class="n">(연 %)</span></label><input type="text" inputmode="decimal" id="p" aria-describedby="ep"><span class="err" id="ep"></span></div>
+  <div class="f"><label for="s">자사 보전율 <span class="n">(%)</span></label><input type="text" inputmode="decimal" id="s" aria-describedby="es"><span class="err" id="es"></span></div>
+  <div class="f"><label for="F">연 수수료 <span class="n">(만원)</span></label><input type="text" inputmode="decimal" id="F" aria-describedby="eF"><span class="err" id="eF"></span></div>
+ </fieldset>
+ <fieldset style="--c:2"><legend>조기 지급</legend>
+  <div class="f"><label for="d">대금 할인율 <span class="n">(%)</span></label><input type="text" inputmode="decimal" id="d" aria-describedby="ed"><span class="err" id="ed"></span></div>
+  <div class="f"><label for="T">앞당길 일수 <span class="n">(일)</span></label><input type="text" inputmode="numeric" id="T" aria-describedby="eT"><span class="err" id="eT"></span></div>
+ </fieldset>
+</form>
+
+<section class="face" aria-labelledby="heroT">
+ <div class="fr">
+  <div><h2 class="lab" id="heroT"></h2><p class="big" id="hero" aria-live="polite"></p></div>
+  <div><p class="lab" id="oppT"></p><p class="mid" id="opp"></p></div>
+ </div>
+ <div class="duel" aria-hidden="true"><span><i id="bE1"></i></span><span><i id="bE2"></i></span></div>
+ <p class="say" id="sayE"></p>
+ <div class="fr fr2">
+  <div><p class="lab" id="payT"></p><p class="val" id="payV"></p></div>
+  <div><p class="lab" id="pay2T"></p><p class="val" id="pay2V"></p></div>
+ </div>
+ <div class="duel t" aria-hidden="true"><span><i id="bP1"></i></span><span><i id="bP2"></i></span></div>
+ <p class="say" id="sayP"></p>
+ <p class="sub key">가운데 선 왼쪽이 자사, 오른쪽이 협력사입니다. 채운 막대는 이익, 빈 막대는 부담이며 두 줄의 축척은 같습니다.</p>
+ <p id="warn" role="status"></p>
+</section>
+
+<div class="top">
+ <div>
+  <h2>지급연장 순효과 내역 <span class="sub n">(원)</span></h2>
+  <p id="verdict"></p>
+  <table class="st"><tbody>
+   <tr class="wc"><td>운전자본 개선액</td><td id="wc"></td></tr>
+   <tr><td>차입 이자 절감</td><td id="save"></td></tr>
+   <tr><td>협력사 할인료 보전</td><td id="comp"></td></tr>
+   <tr><td>프로그램 수수료</td><td id="fee"></td></tr>
+   <tr class="sum"><td>연간 순효과</td><td id="net"></td></tr>
+  </tbody></table>
+  <div class="law"><p id="law"></p>
+   <p class="sub" id="lawN">하도급법 제13조, 2026-12-24 기준, 신고 전 원문 확인. 일수는 목적물 등의 수령일부터 세어 넣으세요. 대등한 지위에서 정한 지급기일로 인정되거나, 업종 특성과 경제여건상 정당하다고 인정되면 60일 예외가 있습니다. 정부가 2026-12-22에 60일 단축 추진을 발표했지만 확정된 일수와 시행 시기는 확인하지 못했습니다.</p>
+   <p class="sub" id="rateN">지연이자율은 고시 본문을 확인하지 못한 가정입니다. 원문을 확인해 고쳐 쓰세요.</p>
+   <label for="L">지연이자율 <input type="text" inputmode="decimal" id="L" aria-describedby="eL"> <span class="n">연 %</span></label><span class="err" id="eL"></span></div>
+ </div>
+ <div>
+  <h2>지급일을 옮긴 일수에 따른 자사 연간 순효과</h2>
+  <p class="sub">굵은 선은 입력한 일수까지, 점선은 그 뒤의 값입니다.</p>
+  <div id="chart" tabindex="0" role="group" aria-label="일수별 순효과 차트. 좌우 화살표로 일수를 옮깁니다." aria-describedby="read"></div>
+  <p class="sub" id="read" aria-live="polite"></p>
+ </div>
+</div>
+
+<section class="b two">
+ <div><h2>조기 지급 할인율과 차입 금리</h2>
+  <p class="sub" id="barNote"></p>
+  <div class="bars" id="bars"></div></div>
+ <div><h2>조기 지급이 유리한 구간</h2>
+  <p><span id="zone" class="n"></span></p>
+  <p class="sub" id="zoneNote"></p>
+  <table id="sens"><thead><tr><th scope="col">대금 할인율</th><th scope="col">유리한 구간</th><th scope="col">손익분기</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="b"><h2>협력사 규모별 연간 부담</h2>
+ <p class="sub" id="supNote"></p>
+ <div class="scroll" tabindex="0" role="region" aria-label="협력사 규모별 부담 표"><table id="sup"><thead><tr><th scope="col">규모</th><th scope="col">연 매입액</th><th scope="col">협력사 차입 금리</th><th scope="col" id="h1c"></th><th scope="col">SCF로 현금화할 때 비용</th><th scope="col" id="h3c"></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="b"><h2>용어와 계산식</h2>
+ <dl class="t">
+  <dt>공급망 금융(SCF)</dt><dd>협력사가 금융기관에 매출채권을 넘겨 먼저 현금을 받고, 자사는 늘어난 기일에 금융기관에 갚는 약정입니다.</dd>
+  <dt>운전자본 개선액</dt><dd>연간 매입액 × 연장일수 ÷ 365. 매입채무로 더 들고 있는 평균 잔액이며 이익이 아닙니다.</dd>
+  <dt>지급연장 순효과</dt><dd>개선액 × (차입 금리 − SCF 금리 × 보전율) − 수수료. 이 값이 0이 되는 일수가 연장의 손익분기입니다.</dd>
+  <dt>할인율 연환산</dt><dd>할인율 ÷ (1 − 할인율) × 365 ÷ 앞당길 일수. 대금을 깎아 받는 대신 먼저 낸 돈의 연 수익률입니다.</dd>
+  <dt>조기 지급이 유리한 구간</dt><dd>할인율 연환산이 자사 차입 금리보다 높은 일수입니다. 상한은 할인율 ÷ (1 − 할인율) × 365 ÷ 차입 금리이고, 현재 지급기일을 넘지 못합니다.</dd>
+  <dt>협력사 손익</dt><dd>지급연장은 SCF 할인료 가운데 자사가 보전하지 않는 금액만큼 손해입니다. 조기 지급은 아낀 차입 이자에서 깎아 준 대금을 뺍니다.</dd>
+  <dt>보전율</dt><dd>연장으로 협력사가 더 내는 SCF 할인료 가운데 자사가 대신 부담하는 비율입니다.</dd>
+ </dl>
+</section>
+
+<details><summary>샘플 매입 거래 10건 고르기</summary>
+ <p class="sub" id="trNote"></p>
+ <div class="scroll" tabindex="0" role="region" aria-label="샘플 매입 거래 표"><table id="trades"><thead><tr><th scope="col">거래</th><th scope="col">협력사 규모</th><th scope="col">연 매입액</th></tr></thead><tbody></tbody></table></div>
+</details>
+<details><summary>일수별 순효과 표</summary>
+ <div class="scroll" tabindex="0" role="region" aria-label="일수별 순효과 표"><table id="days"><thead><tr><th scope="col">옮긴 일수</th><th scope="col">운전자본 개선액</th><th scope="col">지급연장</th><th scope="col">조기 지급</th></tr></thead><tbody></tbody></table></div>
+</details>
+<footer>2026년 12월 기준 참고용입니다. 1년은 365일, 매입은 연중 고르게 발생한다고 보며 세금은 뺐습니다. 표의 금액은 항목마다 원에서 반올림한 뒤 더하고, 큰 숫자와 설명 문장은 만원에서 반올림해 보여 줍니다. 공급자금융약정이 K-IFRS 제1007호·제1107호의 공시 대상이라는 설명은 기준서 본문을 확인하지 못한 가정입니다. 조건에 따라 매입채무가 아닌 차입금으로 분류될 수 있습니다. 자금 집행이나 결산에 쓰기 전에 약정서와 최신 규정을 확인하세요. 하도급대금 60일 기한은 2026-12-24 기준, 신고 전 원문 확인. 지연이자율 <span class="n">연 15.5%</span>도 고시 본문을 확인하지 못한 가정이며 고쳐 쓸 수 있습니다. 입력값은 이 기기 밖으로 나가지 않습니다.</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+// 가상 샘플. A 연 매입액(억원), D 지급기일(일), i 차입 금리, N 연장일수, p SCF 금리, s 보전율(%), F 연 수수료(만원), d 대금 할인율(%), T 앞당길 일수, L 지연이자율(연 %)
+var DEF={A:240,D:60,i:5.2,N:30,p:4.4,s:50,F:2400,d:0.6,T:20,L:15.5};
+var LIM={A:[0,1000000],D:[1,365,1],i:[0,30],N:[0,365,1],p:[0,30],s:[0,100],F:[0,10000000],d:[0,20],T:[1,365,1],L:[0,40]};
+var SIZES=['대기업','중견기업','중소기업','소기업'],RDEF=[4.6,5.4,6.8,8.9];
+// 가상 매입 거래 [품목, SIZES 번호, 연 매입액(억원)]
+var TR=[['철강 코일',0,62],['사출 원료',0,34],['전장 모듈',1,38],['금형 제작',1,26],['표면처리',2,21],['체결 부품',2,18],['포장재',2,15],['물류 용역',2,12],['지그 가공',3,8],['시제품 가공',3,6]];
+var on=TR.map(function(){return true}),v={},rates=RDEF.slice(),M=null,lastW=0,hoverDay=null,warn='',NA='산정 불가';
+
+function num(x,k){return Number(x).toLocaleString('ko-KR',{minimumFractionDigits:k||0,maximumFractionDigits:k||0})}
+function money(x,sign){
+  var a=Math.abs(x),t;
+  if(a>=1e12)t=num(a/1e8)+'억원';else if(a>=1e4||a<0.5)t=num(a/1e4)+'만원';else t=num(a)+'원';
+  if(a<0.5)return '0원';
+  return (x<0?'−':sign?'+':'')+t;
+}
+function eok(x){if(x>0&&x<1e6)return money(x);var a=Math.round(x/1e5)/1e3;return num(a,a>=1e4||a%1===0?0:a<1?3:a<10?2:1)+'억원'}
+function won(x,sign){var r=Math.round(x)||0;return (r<0?'−':sign&&r>0?'+':'')+num(Math.abs(r))+'원'}
+function raw(x){return Number(x).toLocaleString('ko-KR',{maximumFractionDigits:10})}
+function pct(x,k){return num(x,k==null?2:k)+'%'}
+function day(x){return num(x,1)+'일'}
+function read(str,lim){
+  var t=String(str).trim();
+  if(t==='')return{e:'값을 넣으세요'};
+  if(/\d\s+\d/.test(t))return{e:'숫자 사이에 빈칸이 있습니다'};
+  if(t.indexOf(',')>=0){
+    if(!/^[-+]?[\d,]*\.?\d*$/.test(t))return{e:'숫자만 넣으세요'};
+    if(!/^[-+]?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(t))return{e:'쉼표 자리가 틀립니다. 소수는 1.5처럼 점으로 넣으세요'};
+    t=t.replace(/,/g,'');
+  }
+  if(!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t))return{e:'숫자만 넣으세요'};
+  var n=+t;
+  if(n<lim[0]||n>lim[1])return{e:num(lim[0])+'~'+num(lim[1])+' 범위'};
+  if(lim[2]&&n%1)return{e:'정수로 넣으세요'};
+  return{n:n};
+}
+function flag(el,er,msg){er.textContent=msg||'';if(msg)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')}
+
+/* 계산: 금액은 원, 금리는 소수 */
+function early(A,d,i,T){return A*(d-(1-d)*i*T/365)}
+function zoneOf(d,i,D){
+  var star=d<=0?0:i<=0?Infinity:d/(1-d)*365/i;
+  var last=star===Infinity?D:Math.min(D,Math.max(0,Math.ceil(star-1e-9)-1));
+  return{star:star,last:last,cap:star>D};
+}
+function calc(){
+  var A=Math.round(v.A*1e8),i=v.i/100,p=v.p/100,s=v.s/100,F=Math.round(v.F*1e4),d=v.d/100,D=v.D,T=Math.min(v.T,D),N=v.N,m=i-p*s;
+  var ext=function(n){return A*n/365*m-F};
+  var star=A>0&&m>1e-12?F*365/(A*m):null;
+  var z=A>0?zoneOf(d,i,D):{star:0,last:0,cap:false}; /* 매입액이 0이면 유리한 구간도 없다 */
+  var save=Math.round(A*N/365*i),comp=Math.round(A*N/365*p*s),net=save-comp-F; /* 항목을 먼저 반올림해 합계와 맞춘다 */
+  var first=star===null?null:Math.floor(star+1e-9)+1;
+  if(first>365)first=null;
+  var hi=Math.max(60,D,N+15,(star!==null&&star<=365)?star+10:0);
+  var xm=Math.min(365,Math.ceil(hi/30)*30);if(xm>330)xm=365;
+  var E=[],P=[],k;
+  for(k=0;k<=xm;k++)E.push(ext(k));E[N]=net;
+  P.push(null);for(k=1;k<=D;k++)P.push(early(A,d,i,k)); /* 0일은 앞당긴 것이 아니므로 값이 없다 */
+  return{A:A,i:i,p:p,s:s,F:F,d:d,D:D,T:T,N:N,m:m,star:star,first:first,z:z,xm:xm,E:E,P:P,flat:F===0&&(A===0||Math.abs(m)<=1e-12),wc:A*N/365,save:save,comp:comp,net:net,pay:P[T],ann:d/(1-d)*365/T};
+}
+function mix(){var t=[0,0,0,0],sum=0;TR.forEach(function(r,k){if(on[k]){t[r[1]]+=r[2];sum+=r[2]}});return{sum:sum,none:sum===0,sh:t.map(function(x){return sum?x/sum:0})}}
+
+function earlyText(r,k){return k>=1&&k<=r.D?money(r.P[k],true):'해당 없음'}
+function zoneText(z){return z.last<1?'없음':z.last===1?'1일':'1~'+z.last+'일'}
+function beText(r){return r.flat?'모든 일수에서 0원':r.star===null?'없음':day(r.star)}
+function starText(z){return z.star===Infinity?'제한 없음':z.star>9999?'9,999일 초과':day(z.star)}
+
+function render(){
+  var r=M=calc(),x=mix();r.na=x.none&&r.A>0;
+  $('heroT').textContent=r.N+'일 연장 시 자사 연간 순효과';
+  var h=money(r.net,true);$('hero').textContent=h;$('hero').className='big'+(h.length>9?' s':'');
+  var t;
+  if(r.flat)t=r.A===0?'매입액과 수수료가 0원이라 순효과가 없습니다.':'보전 후 비용률이 차입 금리와 같고 수수료가 없어 며칠을 미뤄도 순효과가 0원입니다.';
+  else if(r.A===0)t='매입액이 0원이라 수수료만 남습니다.';
+  else if(r.star===null)t='보전 비용률 '+pct(r.p*r.s*100)+'가 차입 금리 '+pct(r.i*100)+' 이상이라 며칠을 미뤄도 이익이 없습니다.';
+  else if(r.star>365)t='손익분기가 365일을 넘어 1년 안에는 수수료를 회수하지 못합니다.';
+  else if(Math.abs(r.N-r.star)<0.05)t=r.net===0?'손익분기 '+day(r.star)+'과 같은 지점입니다.':'손익분기에 아주 가깝지만 아직 '+won(Math.abs(r.net))+(r.net>0?' 이익입니다.':' 손실입니다.');
+  else if(r.N>r.star)t='손익분기 '+day(r.star)+'을 '+day(r.N-r.star)+' 넘겨 이익입니다.';
+  else t='손익분기 '+day(r.star)+'까지 '+day(r.star-r.N)+' 모자라 손실입니다.';
+  $('verdict').textContent=t;
+  $('wc').textContent=eok(r.wc);$('save').textContent=won(r.save,true);$('comp').textContent=won(-r.comp);$('fee').textContent=won(-r.F);$('net').textContent=won(r.net,true);
+
+  var tot=r.D+r.N,sm=r.A*(x.sh[2]+x.sh[3]),over=tot-60,li=sm*v.L/100*over/365;
+  if(over>0&&r.na)$('law').textContent='바뀐 지급기일은 '+tot+'일로 하도급대금 지급 한도 60일을 '+over+'일 넘깁니다. 고른 거래가 없어 중소·소기업 매입과 지연이자는 산정 불가입니다.';
+  else if(over<=0)$('law').textContent='바뀐 지급기일은 '+tot+'일로 하도급대금 지급 한도 60일 안입니다. 하도급이면 60일 안에서도 가능한 짧은 기한으로 정해야 합니다.';
+  else $('law').textContent='바뀐 지급기일은 '+tot+'일입니다. 하도급대금은 수령일부터 60일 이내의 가능한 짧은 기한 안에 줘야 합니다. 중소·소기업 매입 '+eok(sm)+'이 모두 하도급이고 '+over+'일 늦게 준다면 지연이자가 '+money(li)+(r.net>0&&li>r.net?'이라 위 순효과보다 큽니다.':'입니다.');
+
+  drawBars(r);
+  $('zone').textContent=zoneText(r.z);
+  $('zoneNote').textContent=r.A===0?'매입액이 0원이라 비교할 금액이 없습니다.':r.d<=0?'할인율이 0%라 먼저 줄 이유가 없습니다.':r.z.cap?'계산상 손익분기는 '+starText(r.z)+'이지만 현재 지급기일 '+r.D+'일이 한도입니다.':day(r.z.star)+'보다 더 앞당기면 차입 이자가 할인액보다 커집니다.';
+  var ds=[Math.max(0,v.d-0.2),v.d,Math.min(20,v.d+0.2)].filter(function(a,k,q){return k===0||a-q[k-1]>1e-9});
+  $('sens').querySelector('tbody').innerHTML=ds.map(function(a){var z=r.A>0?zoneOf(a/100,r.i,r.D):r.z,c=Math.abs(a-v.d)<1e-9;return '<tr'+(c?' class="on"':'')+'><td>'+pct(a)+(c?' (입력값)':'')+'</td><td>'+zoneText(z)+'</td><td>'+(a<=0||r.A===0?'없음':starText(z))+'</td></tr>'}).join('');
+
+  $('h1c').textContent=r.N+'일 더 기다리는 비용';$('h3c').textContent=r.T+'일 먼저 받을 때 순효과';
+  var S=[0,0,0,0],cs=0,ca=0;r.rows=[];
+  SIZES.forEach(function(_,k){
+    cs+=x.sh[k];var up=Math.round(r.A*Math.min(1,cs)),a=up-ca;ca=up; /* 누계를 반올림해 규모별 합이 매입액과 같다 */
+    var w=a*r.N/365*rates[k]/100,q=a*r.N/365*r.p*(1-r.s),e=a*((1-r.d)*rates[k]/100*r.T/365-r.d);
+    r.rows.push([a,w,q,e].map(function(y){return Math.round(y)||0}));r.rows[k].forEach(function(y,j){S[j]+=y});
+  });
+  r.rows.push(S);
+  if(r.na)r.rows=r.rows.map(function(_,k){return[k===4?r.A:null,null,null,null]});
+  r.rows.forEach(function(a,k){a.forEach(function(y,j){var c=$('c'+k+'_'+j);c.textContent=y===null?NA:won(y,j===3);c.className=y===null?'na':''})});
+  face(r);
+  var c=[0,1,2,3].filter(function(k){return rates[k]/100>r.ann});
+  $('supNote').textContent=r.A===0?'매입액이 0원이라 협력사 비용도 없습니다.':r.na?'고른 거래가 없어 매입액 '+eok(r.A)+'의 규모별 비중을 알 수 없습니다. 아래 ‘샘플 매입 거래 10건 고르기’에서 하나 이상 고르면 계산됩니다.':'SCF 비용은 연장된 '+r.N+'일분에서 자사 보전 '+pct(v.s,v.s%1?1:0)+'를 뺀 값입니다. 조기 지급은 협력사 금리가 연환산 '+pct(r.ann*100)+'보다 높아야 협력사에도 이득이며, '+(c.length?SIZES.filter(function(_,k){return c.indexOf(k)>=0}).join('·')+'이 해당합니다.':'지금은 해당하는 규모가 없습니다.');
+  $('trNote').textContent=x.none?'고른 거래가 없습니다. 하나 이상 골라야 규모별 비중을 계산합니다.':'고른 거래 합계 '+num(x.sum)+'억원. 거래를 바꾸면 연간 매입액과 규모별 비중이 다시 잡히고, 매입액을 직접 고치면 비중만 유지됩니다.';
+
+  var rows='',k;for(k=0;k<=r.xm;k+=15)rows+='<tr><td>'+k+'일</td><td>'+eok(r.A*k/365)+'</td><td>'+money(r.E[k],true)+'</td><td>'+(earlyText(r,k))+'</td></tr>';
+  $('days').querySelector('tbody').innerHTML=rows;
+  hoverDay=null;readout();draw();
+}
+/* 자사 순효과와 협력사 부담을 가운데 선에서 맞댄다 */
+function say(a,b){
+  if(b===null)return '';
+  var c=a+b,z=function(x){return Math.abs(x)<.5},t;
+  if(z(a)&&z(b))t='양쪽 모두 변화가 없습니다.';
+  else if(a>=.5&&b>=.5)t='양쪽 모두 이익입니다.';
+  else if(a<=-.5&&b<=-.5)t='양쪽 모두 부담입니다.';
+  else if(z(b))t='협력사 부담은 없습니다.';
+  else if(z(a))t=b<0?'협력사만 부담합니다.':'협력사만 이익입니다.';
+  else if(z(c))t='한쪽 이익이 다른 쪽 부담과 같습니다.';
+  else if(a>0)t=c<0?'협력사 부담이 자사 이익보다 큽니다.':'자사 이익이 협력사 부담보다 큽니다.';
+  else t=c<0?'자사 부담이 협력사 이익보다 큽니다.':'협력사 이익이 자사 부담보다 큽니다.';
+  var m=function(x){return Math.abs(x)>=1e4?Math.round(x/1e4)*1e4:x}; /* 화면에 보이는 두 값의 합과 맞춘다 */
+  return '합치면 <b>'+money(m(a)+m(b),true)+'</b>, '+t;
+}
+function face(r){
+  var S=r.rows[4],b1=r.na?null:-S[2],b2=S[3],mx=Math.max(Math.abs(r.net),Math.abs(r.pay),Math.abs(b1||0),Math.abs(b2||0),1);
+  var bar=function(id,x){var e=$(id),w=x===null||Math.abs(x)<.5?0:Math.max(1,Math.abs(x)/mx*100);e.style.width=w.toFixed(2)+'%';e.style.display=w?'block':'none';e.className=x<0?'neg':''};
+  bar('bE1',r.net);bar('bE2',b1);bar('bP1',r.pay);bar('bP2',b2);
+  var show=function(id,x){$(id).textContent=x===null?NA:money(x,true)};
+  $('oppT').textContent='같은 연장에서 협력사 손익 (SCF로 현금화)';show('opp',b1);
+  $('payT').textContent=r.T+'일 앞당길 때 자사';show('payV',r.pay);
+  $('pay2T').textContent=r.T+'일 먼저 받는 협력사';show('pay2V',b2);
+  $('sayE').innerHTML=r.na?'고른 거래가 없어 협력사 쪽은 계산하지 않았습니다.':say(r.net,b1)+' SCF 없이 기다리면 협력사 비용은 <b>'+money(S[1])+'</b>으로 바뀝니다.';
+  $('sayP').innerHTML=say(r.pay,b2);
+}
+function drawBars(r){
+  var L=[['할인율 연환산',r.ann,'k'],['자사 차입 금리',r.i,''],['보전 후 SCF 비용률',r.p*r.s,'']],mx=Math.max(r.ann,r.i,r.p*r.s,.0001),g=(r.ann-r.i)*100;
+  $('bars').innerHTML=L.map(function(b){return '<div class="bar"><span>'+b[0]+'</span><span class="trk"><i class="'+b[2]+'" style="width:'+(b[1]/mx*100).toFixed(2)+'%"></i><b style="left:'+(r.i/mx*100).toFixed(2)+'%"></b></span><span class="v">'+pct(b[1]*100)+'</span></div>'}).join('');
+  $('barNote').textContent=r.T+'일 앞당기면 자사 순효과는 연 '+money(r.pay,true)+'. 할인율 연환산이 차입 금리(세로 점선)보다 '+num(Math.abs(g),2)+'%p '+(g>=0?'높습니다.':'낮습니다.');
+  if(Math.abs(g)<.005)$('barNote').textContent=r.T+'일 앞당기면 자사 순효과는 연 '+money(r.pay,true)+'. 할인율 연환산이 차입 금리(세로 점선)와 소수 둘째 자리까지 같습니다.';
+}
+function readout(){
+  var r=M,k=hoverDay;
+  $('read').textContent=k===null?'차트를 짚거나 좌우 화살표를 누르면 일수별 값이 나옵니다.':k+'일: 지급연장 '+money(r.E[k],true)+', 조기 지급 '+(earlyText(r,k));
+}
+function tw(s){var w=0;for(var k=0;k<s.length;k++)w+=s.charCodeAt(k)>0x2E80?12.4:7.2;return w}
+function step(range,n){var q=range/n,b=Math.pow(10,Math.floor(Math.log10(q))),f=q/b;return (f<=1?1:f<=2?2:f<=5?5:10)*b}
+function tick(x,st){
+  if(Math.abs(x)<st/1e6)return '손익분기';
+  var a=Math.abs(x),g=x<0?'−':'';
+  if(st>=1e6)return g+num(a/1e8,Math.max(0,8-Math.floor(Math.log10(st)+1e-9)))+'억';
+  if(st>=1e4)return g+num(a/1e4)+'만';
+  return g+num(a)+'원';
+}
+function draw(){
+  var r=M,W=Math.max(280,Math.floor($('chart').clientWidth||680));lastW=W;
+  var H=W<560?420:460,pt=52,pb=112,pr=12;
+  var lo=0,hi=0;r.E.concat(r.P.slice(1)).forEach(function(y){if(y<lo)lo=y;if(y>hi)hi=y});
+  if(hi-lo<1){hi=1e4;lo=-1e4}
+  var st=step(hi-lo,5);lo=Math.floor(lo/st+1e-9)*st;hi=Math.ceil(hi/st-1e-9)*st;
+  var ys=[],y;for(y=lo;y<=hi+st/2;y+=st)ys.push(Math.round(y/st)*st);
+  var pl=Math.ceil(Math.max.apply(null,ys.map(function(q){return tw(tick(q,st))})))+10;
+  var X=function(k){return pl+(W-pl-pr)*k/r.xm},Y=function(q){return pt+(H-pt-pb)*(hi-q)/(hi-lo)};
+  var o=[],txt=function(x,yy,s,c,a,b){return '<text x="'+x.toFixed(1)+'" y="'+yy.toFixed(1)+'" fill="var('+c+')" font-size="12"'+(a?' text-anchor="'+a+'"':'')+(b?' font-weight="700"':'')+' stroke="var(--bg)" stroke-width="4" paint-order="stroke">'+s+'</text>'};
+  var ln=function(x1,y1,x2,y2,c,w,ds){return '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="var('+c+')" stroke-width="'+w+'"'+(ds?' stroke-dasharray="'+ds+'"':'')+'/>'};
+  ys.forEach(function(q){var z=q===0;o.push(ln(pl,Y(q),W-pr,Y(q),z?'--ink':'--rule',z?1.5:1));o.push(txt(pl-8,Y(q)+4,tick(q,st),z?'--ink':'--sub','end',z))});
+  var xs=r.xm<=90?15:r.xm<=180?30:60;if(W<560)xs=Math.max(30,xs);if(r.xm>180&&W<560)xs=90;
+  for(var k=0;k<=r.xm;k+=xs)o.push(txt(X(k),H-pb+20,k+(k===0?'일':''),'--sub','middle'));
+  var path=function(a,f,t){var s='';for(var j=f;j<=t;j++)s+=(j===f?'M':'L')+X(j).toFixed(1)+' '+Y(a[j]).toFixed(1);return s};
+  var pa=function(id,a,f,t,c,w,ds){if(t>f)o.push('<path id="'+id+'" d="'+path(a,f,t)+'" fill="none" stroke="var('+c+')" stroke-width="'+w+'"'+(ds?' stroke-dasharray="'+ds+'"':'')+'/>')};
+  /* 손익분기 표시 */
+  var guides=[];
+  var be=function(id,x,row,s,c){var gx=X(x),w=tw(s),end=gx+6+w>W-pr;guides.push(gx);o.push('<g id="'+id+'">'+ln(gx,row-10,gx,H-pb,c,1,'3 3')+txt(end?Math.max(pl-40,gx-6-w):gx+6,row,s,c,'',true)+'</g>')};
+  if(r.z.star>0&&r.z.star<=r.D)be('beP',r.z.star,14,'조기 지급 손익분기 '+day(r.z.star),'--ink');
+  if(r.star!==null&&r.star<=r.xm)be('beE',r.star,34,'지급연장 손익분기 '+day(r.star),'--accent');
+  pa('p2',r.P,r.T,r.D,'--sub',1.25,'2 4');pa('e2',r.E,r.N,r.xm,'--accent',1.25,'2 4');
+  pa('p1',r.P,1,r.T,'--sub',2.5);pa('e1',r.E,0,r.N,'--accent',3);
+  /* 끝값 라벨: 선·라벨과 덜 겹치는 자리를 고른다 */
+  var used=[];
+  var lab=function(id,day,val,s,c){
+    var px=X(day),py=Y(val),w=tw(s)*1.04,best=null;
+    [[8,20],[8,-10],[-8,-10],[-8,20],[8,36],[8,-28],[-8,-28],[-8,36]].forEach(function(q,qi){
+      var x0=q[0]>0?px+q[0]:px+q[0]-w,y1=py+q[1],b=[x0,y1-12,x0+w,y1+4],sc=qi*.5;
+      if(x0<pl||b[2]>W)sc+=400;if(b[1]<pt-8||b[3]>H-pb)sc+=300;
+      used.forEach(function(u){if(b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1])sc+=500});
+      [r.E,r.P].forEach(function(a){for(var j=a[0]===null?1:0;j<a.length;j++){var ax=X(j),ay=Y(a[j]);if(ax>b[0]-2&&ax<b[2]+2&&ay>b[1]-2&&ay<b[3]+2)sc+=6}});
+      guides.forEach(function(g){if(g>b[0]&&g<b[2])sc+=8});
+      if(Y(0)>b[1]&&Y(0)<b[3])sc+=20;
+      if(!best||sc<best.sc)best={sc:sc,b:b,y:y1};
+    });
+    var bx=Math.max(pl,Math.min(best.b[0],W-w));used.push([bx,best.b[1],bx+w,best.b[3]]);
+    o.push('<g id="'+id+'">'+txt(bx,best.y,s,c,'',true)+'</g>');
+  };
+  lab('labE',r.N,r.E[r.N],'연장 '+r.N+'일 '+money(r.E[r.N],true),'--accent');
+  lab('labP',r.T,r.P[r.T],'조기 '+r.T+'일 '+money(r.P[r.T],true),'--ink');
+  /* 유리한 구간 띠 */
+  var band=function(id,row,a,b,s,c){
+    var w=tw(s),x=a===null?pl:Math.max(pl,Math.min(X(a),W-pr-w));
+    o.push('<g id="'+id+'">'+txt(x,row,s,c,'',true)+(a===null?'':'<rect x="'+X(a).toFixed(1)+'" y="'+(row+6)+'" width="'+Math.max(2,X(b)-X(a)).toFixed(1)+'" height="4" fill="var('+c+')"/>')+'</g>')};
+  band('bandP',H-60,r.z.last<1?null:Math.min(1,r.z.last-.5),r.z.last,'조기 지급 유리 '+zoneText(r.z),'--ink');
+  var fx=r.first!==null&&r.first<=r.xm;
+  band('bandE',H-24,fx?r.first:null,r.xm,'지급연장 유리 '+(r.first===null?'없음':r.first+'일부터'),'--accent');
+  if(hoverDay!==null)o.push('<g id="cross">'+ln(X(hoverDay),pt,X(hoverDay),H-pb,'--ctl',1)+'</g>');
+  var al='자사 연간 순효과 선 차트. 지급연장 '+r.N+'일 '+money(r.net,true)+', 손익분기 '+beText(r)+'. 조기 지급 '+r.T+'일 '+money(r.pay,true)+', 손익분기 '+(r.d<=0?'없음':starText(r.z))+'.';
+  $('chart').innerHTML='<svg role="img" aria-label="'+al+'" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+o.join('')+'</svg>';
+  draw.inv=function(px){return Math.max(0,Math.min(r.xm,Math.round((px-pl)/(W-pl-pr)*r.xm)))};
+}
+
+function onInput(){
+  Object.keys(DEF).forEach(function(k){
+    var q=read($(k).value,LIM[k]);
+    if(q.e)flag($(k),$('e'+k),q.e+'. 계산에는 '+raw(v[k])+' 사용');
+    else{v[k]=q.n;flag($(k),$('e'+k),'')}
+  });
+  if(!$('eT').textContent&&v.T>v.D)flag($('T'),$('eT'),'지급기일 '+v.D+'일이 한도. 계산에는 '+v.D+'일 사용');
+  SIZES.forEach(function(_,k){var q=read($('r'+k).value,[0,40]);if(q.e)flag($('r'+k),$('er'+k),q.e+'. 계산에는 '+raw(rates[k])+' 사용');else{rates[k]=q.n;flag($('r'+k),$('er'+k),'')}});
+  var bad=Object.keys(DEF).concat(['r0','r1','r2','r3']).filter(function(k){return $(k).getAttribute('aria-invalid')==='true'}).length;
+  warn=bad?'다시 볼 입력이 '+bad+'칸 있습니다. 그 칸은 오류 문구에 적힌 값으로 계산했습니다.':'';
+  $('warn').textContent=warn;
+  $('msg').textContent='';render();
+}
+function setup(){
+  Object.keys(DEF).forEach(function(k){v[k]=DEF[k];$(k).value=num(DEF[k],DEF[k]%1?1:0)});
+  rates=RDEF.slice();on=TR.map(function(){return true});
+  SIZES.forEach(function(_,k){$('r'+k).value=RDEF[k].toFixed(1)});
+  TR.forEach(function(_,k){$('t'+k).checked=true});
+  onInput();
+}
+$('sup').querySelector('tbody').innerHTML=SIZES.map(function(s,k){return '<tr><td>'+s+'</td><td id="c'+k+'_0"></td><td><span class="rate"><input type="text" inputmode="decimal" id="r'+k+'" aria-label="'+s+' 협력사 차입 금리" aria-describedby="er'+k+'">%</span><span class="err" id="er'+k+'"></span></td><td id="c'+k+'_1"></td><td id="c'+k+'_2"></td><td id="c'+k+'_3"></td></tr>'}).join('')+'<tr class="sum"><td>합계</td><td id="c4_0"></td><td></td><td id="c4_1"></td><td id="c4_2"></td><td id="c4_3"></td></tr>';
+$('trades').querySelector('tbody').innerHTML=TR.map(function(t,k){return '<tr><td><label for="t'+k+'"><input type="checkbox" id="t'+k+'" checked>'+t[0]+'</label></td><td>'+SIZES[t[1]]+'</td><td>'+t[2]+'억원</td></tr>'}).join('');
+Object.keys(DEF).forEach(function(k){$(k).addEventListener('input',onInput)});
+SIZES.forEach(function(_,k){$('r'+k).addEventListener('input',onInput)});
+TR.forEach(function(_,k){$('t'+k).addEventListener('change',function(){on[k]=$('t'+k).checked;$('A').value=num(mix().sum);onInput()})});
+$('form').addEventListener('submit',function(e){e.preventDefault()});
+$('reset').addEventListener('click',function(){setup();$('msg').textContent='샘플 값으로 되돌렸습니다'});
+$('copy').addEventListener('click',function(){
+  var r=M,s=['SCF 지급연장 검토 (참고용)','매입액 '+eok(r.A)+', 지급기일 '+r.D+'일에서 '+(r.D+r.N)+'일로 연장','운전자본 개선액 '+eok(r.wc),'연간 순효과 '+money(r.net,true)+', 손익분기 '+beText(r),'조기 지급 '+r.T+'일: 할인율 '+pct(v.d)+' (연환산 '+pct(r.ann*100)+'), 순효과 '+money(r.pay,true),'조기 지급이 유리한 구간 '+zoneText(r.z)+' (차입 금리 '+pct(r.i*100)+')','협력사 손익: 연장 '+(r.na?NA:money(-r.rows[4][2],true))+', 조기 지급 '+(r.na?NA:money(r.rows[4][3],true))].concat(warn?['주의: '+warn]:[]).join('\n');
+  var ok=function(){$('msg').textContent='요약을 복사했습니다'},old=function(){
+    var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();var y=false;try{y=document.execCommand('copy')}catch(e){}a.remove();if(y)ok();else $('msg').textContent='복사하지 못했습니다'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,old);else old();
+});
+function csvText(){
+  var r=M,z=function(x){return x===null?NA:String(Math.round(x)||0)},q=function(s){return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},o=[['SCF 지급연장 시뮬레이션 (가상 샘플 기반, 참고용)']];
+  if(warn)o.push(['주의',warn]);
+  o.push([],['입력','값','단위']);
+  [['연간 매입액','A','억원'],['현재 지급기일','D','일'],['자사 차입 금리','i','연 %'],['연장일수','N','일'],['SCF 금리','p','연 %'],['자사 보전율','s','%'],['연 수수료','F','만원'],['대금 할인율','d','%'],['앞당길 일수','T','일'],['지연이자율','L','연 %']].forEach(function(a){o.push([a[0],String(a[1]==='T'?r.T:v[a[1]]),a[2]])});
+  o.push([],['구분','자사 순효과(원)','협력사 손익(원)'],['지급연장 '+r.N+'일',z(r.net),r.na?NA:z(-r.rows[4][2])],['조기 지급 '+r.T+'일',z(r.pay),z(r.rows[4][3])]);
+  o.push([],['규모','연 매입액(원)','차입 금리(연 %)','기다리는 비용(원)','SCF 현금화 비용(원)','조기 지급 순효과(원)']);
+  r.rows.forEach(function(a,k){o.push([k<4?SIZES[k]:'합계',z(a[0]),k<4?String(rates[k]):'',z(a[1]),z(a[2]),z(a[3])])});
+  o.push([],['옮긴 일수','운전자본 개선액(원)','지급연장 순효과(원)','조기 지급 순효과(원)']);
+  for(var k=0;k<=r.xm;k++)o.push([String(k),z(r.A*k/365),z(r.E[k]),k>=1&&k<=r.D?z(r.P[k]):'해당 없음']);
+  return '\ufeff'+o.map(function(a){return a.map(q).join(',')}).join('\r\n');
+}
+$('csv').addEventListener('click',function(){
+  var u=URL.createObjectURL(new Blob([csvText()],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=u;a.download='SCF_지급연장_'+M.N+'일.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+  $('msg').textContent='CSV를 저장했습니다';
+});
+$('chart').addEventListener('keydown',function(e){
+  var k=hoverDay===null?M.N:hoverDay,n={ArrowRight:k+1,ArrowLeft:k-1,Home:0,End:M.xm}[e.key];
+  if(e.key==='Escape')n=null;else if(n===undefined)return;
+  e.preventDefault();hoverDay=n===null?null:Math.max(0,Math.min(M.xm,n));readout();draw();
+});
+$('chart').addEventListener('blur',function(){if(hoverDay!==null){hoverDay=null;readout();draw()}});
+function hov(e){var b=$('chart').getBoundingClientRect(),k=draw.inv(e.clientX-b.left);if(k!==hoverDay){hoverDay=k;readout();draw()}}
+$('chart').addEventListener('pointermove',hov);$('chart').addEventListener('pointerdown',hov);
+$('chart').addEventListener('pointerleave',function(){hoverDay=null;readout();draw()});
+setup();
+if(window.ResizeObserver)new ResizeObserver(function(){if(Math.abs($('chart').clientWidth-lastW)>1)draw()}).observe($('chart'));
+else window.addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로그 타임스탬프 정규화·시간대 변환 도구</title>
+<style>
+:root{
+  --bg:#eff4f7; --paper:#fafcfd; --ink:#1b262e; --mute:#51606b; --line:#cbd6dd; --edge:#7d8d98;
+  --acc:#27408b; --acc-soft:#e1e7f3; --bad:#a3261c; --bad-soft:#f6e6e4;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"D2Coding","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",monospace;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--mono);font-variant-numeric:tabular-nums;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{max-width:1320px;margin:0 auto;padding:24px 32px 64px}
+h1,h2,p{margin:0}
+h1{font:600 22px/1.35 var(--sans)}
+h2{font:600 18px/1.4 var(--sans)}
+.lead{color:var(--mute);font:14px/1.6 var(--sans);margin-top:4px}
+.nw{white-space:nowrap}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button,select{font:14px/1.3 var(--mono);color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:4px;min-height:40px;padding:0 12px}
+button{cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button:active{background:var(--acc-soft)}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--paper)}
+button.main:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button:disabled{background:var(--bg);border-color:var(--line);color:var(--mute);cursor:not-allowed}
+.top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:16px 40px;margin-top:20px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:40px;margin-bottom:8px}
+.bar>:first-child{margin-right:auto}
+.bar label{font:600 15px/1.4 var(--sans)}
+.tag{color:var(--mute);font:14px/1.4 var(--sans);margin-left:8px;white-space:nowrap}
+.editor{display:flex;height:338px;background:var(--paper);border:1px solid var(--edge);border-radius:4px;overflow:hidden}
+.editor:focus-within{border-color:var(--acc);outline:1px solid var(--acc)}
+#gut{flex:none;min-width:48px;padding:12px 10px;overflow:hidden;text-align:right;white-space:pre;color:var(--mute);background:var(--bg);border-right:1px solid var(--line);font:14px/24px var(--mono);font-variant-numeric:tabular-nums}
+#gut b{font-weight:600;color:var(--bad)}
+#src{flex:1;min-width:0;border:0;padding:12px;resize:none;background:transparent;color:var(--ink);font:14px/24px var(--mono);white-space:pre;overflow:auto;outline:0}
+.nums{display:flex;align-items:flex-end;gap:8px 36px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.nums div{white-space:nowrap}
+.nums .l{display:block;font:14px/1.4 var(--sans);color:var(--mute)}
+#nOk{font-size:72px;line-height:1;font-weight:500;color:var(--acc)}
+#nBad{font-size:44px;line-height:1.1;font-weight:500;color:var(--mute)}
+.has-bad #nBad,.has-bad .bad-l{color:var(--bad)}
+.unit{font:16px/1 var(--sans);margin-left:4px}
+.sub{padding:10px 0 14px;color:var(--mute);font-size:14px}
+.sub span{white-space:nowrap}
+.sub b{font-weight:500;color:var(--ink)}
+.opts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center}
+.opts label{font:14px/1.4 var(--sans)}
+.opts select{width:100%;min-width:0}
+.res{margin-top:32px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;font:14px/1.4 var(--sans);cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
+.note{font:14px/1.6 var(--sans);color:var(--mute);margin-bottom:8px}
+.note.w{color:var(--acc);font-weight:600}
+#msg{font:14px/1.5 var(--sans);min-height:22px;color:var(--mute)}
+#msg.err{color:var(--bad)}
+.vd{display:inline-block;margin-left:10px;padding:1px 8px;border:1px solid var(--acc);border-radius:4px;background:var(--acc-soft);color:var(--acc);font:600 13px/1.5 var(--sans);vertical-align:3px;white-space:nowrap}
+.scroll{position:relative;overflow-x:auto;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{font:600 14px/1.4 var(--sans);text-align:left;color:var(--mute);height:40px;padding:0 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+#tb td{height:64px;padding:0 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+#tb td.rail,th.rail{padding:0;width:96px}
+#tb td.rail{vertical-align:top;border-bottom:0}
+.rail svg{display:block}
+.rail text{font:12px var(--mono);fill:var(--mute)}
+.rail path{fill:none;stroke:var(--edge);stroke-width:1}
+.rail path.mv{stroke:var(--acc);stroke-width:1.5}
+.rail path.on{stroke-width:3.5}
+.rail .x{fill:var(--bad)}
+td.o{text-align:right;color:var(--mute);width:56px}
+td.t{white-space:nowrap;width:1%}
+.t .now{font-size:16px;font-weight:600;line-height:1.4}
+.t .off{color:var(--mute);font-size:14px;font-weight:400}
+.t small,.m small{display:block;font-size:12px;line-height:1.5;color:var(--mute)}
+td.g{white-space:nowrap;text-align:right;width:1%;font-size:14px}
+th.r{text-align:right}
+td.m{white-space:nowrap;width:1%;font-size:14px}
+.m .mv{color:var(--acc);font-weight:600}
+td.b{min-width:260px;font-size:14px;line-height:1.45}
+.b div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+tr.chkrow td:not(.rail){background:var(--acc-soft)}
+.t small.ask{color:var(--acc);font-weight:600}
+.empty{padding:28px 12px;color:var(--mute);font:15px/1.6 var(--sans)}
+#fail{margin-top:36px;scroll-margin-top:12px}
+#fail h2 span{color:var(--mute)}
+.has-bad #fail h2 span{color:var(--bad)}
+#fl{list-style:none;margin:0;padding:0;border-top:2px solid var(--mute)}
+.has-bad #fl{border-top-color:var(--bad)}
+#fl li{display:grid;grid-template-columns:88px minmax(220px,340px) minmax(0,1fr);gap:4px 16px;align-items:center;padding:6px 12px 6px 0;border-bottom:1px solid var(--line)}
+#fl li.f{background:var(--bad-soft)}
+#fl button{color:var(--bad);border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px}
+#fl .why{color:var(--bad);font:14px/1.5 var(--sans)}
+#fl code{font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:36px;border-top:1px solid var(--line);font:14px/1.7 var(--sans)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+summary::before{content:"+";font-family:var(--mono);width:20px}
+details[open] summary::before{content:"−"}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;margin:0 0 8px}
+dt{color:var(--mute);white-space:nowrap}
+dd{margin:0}
+dd code{font:14px/1.6 var(--mono);white-space:nowrap}
+@media (max-width:960px){
+  .top{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  main{padding:16px 16px 48px}
+  .editor{height:290px}
+  .scroll{overflow:visible}
+  table,tbody{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #tb td.rail{display:none}
+  #tb tr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 8px;padding:10px 4px;border-bottom:1px solid var(--line)}
+  #tb td,#tb td.o,#tb td.t{display:block;height:auto;width:auto;min-width:0;padding:0;border:0}
+  #tb td.o{grid-area:1/1;line-height:24px}
+  #tb td.t{grid-area:1/2/2/4;white-space:normal}
+  .t .now,.t .off,.t small span{white-space:nowrap}
+  #tb td.b{grid-area:2/2/3/4}
+  #tb td.m{grid-area:3/2}
+  #tb td.g{grid-area:3/3}
+  tr.chkrow{background:var(--acc-soft)}
+  .m small{display:inline;margin-left:8px}
+  .opts{grid-template-columns:minmax(0,1fr);gap:4px}
+  .opts select{margin-bottom:8px}
+  #fl li{grid-template-columns:72px minmax(0,1fr)}
+  #fl code{grid-column:1/-1;padding-left:12px}
+  dl{grid-template-columns:minmax(0,1fr);gap:0}
+  dd{margin-bottom:8px}
+  dd code{white-space:normal;overflow-wrap:anywhere}
+}
+@media print{button,.chk,.opts,details{display:none}.scroll{overflow:visible}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+  <h1>로그 타임스탬프 정규화·시간대 변환 도구<span class="vd" id="srcTag">가상 데이터</span></h1>
+  <p class="lead">서버마다 다른 시각 표기를 한 형식으로 바꿔 시간순으로 세웁니다. 로그는 브라우저 밖으로 나가지 않고 저장도 하지 않습니다.</p>
+</header>
+
+<section class="top" aria-label="입력과 설정">
+  <div>
+    <div class="bar">
+      <div><label for="src">로그 원문</label><span class="tag" id="tag">가상 데이터 12줄</span></div>
+      <button type="button" id="undo" hidden>이전 입력 복구</button>
+      <button type="button" id="sample">가상 데이터 넣기</button>
+      <button type="button" id="clear">비우기</button>
+    </div>
+    <div class="editor"><div id="gut" aria-hidden="true"></div><textarea id="src" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="로그를 한 줄에 한 건씩 붙여 넣으세요"></textarea></div>
+  </div>
+  <div>
+    <div class="nums">
+      <div><span class="l">변환한 줄</span><span id="nOk">0</span><span class="unit">줄</span></div>
+      <div><span class="l bad-l">실패한 줄</span><span id="nBad">0</span><span class="unit">줄</span></div>
+    </div>
+    <p class="sub" id="sub"></p>
+    <div class="opts">
+      <label for="zin">시간대 표기가 없는 줄</label><select id="zin"></select>
+      <label for="zout">결과 시간대</label><select id="zout"></select>
+      <label for="ord">03/04처럼 모호한 날짜</label>
+      <select id="ord"><option value="md">월/일로 읽기 (3월 4일)</option><option value="dm">일/월로 읽기 (4월 3일)</option><option value="no">읽지 않고 실패로 분류</option></select>
+      <label for="fmt">결과 형식</label>
+      <select id="fmt"><option value="off">날짜 시각 +09:00</option><option value="iso">ISO 8601 (T 구분)</option><option value="plain">날짜 시각만</option><option value="ep">epoch 밀리초</option></select>
+      <label for="dir">정렬</label><select id="dir"><option value="1">이른 시각부터</option><option value="-1">늦은 시각부터</option></select>
+    </div>
+  </div>
+</section>
+
+<section class="res" aria-labelledby="rh">
+  <div class="bar">
+    <h2 id="rh">정렬된 로그</h2>
+    <span class="chk"><input type="checkbox" id="wn"><label class="chk" for="wn">원문 줄 번호도 복사</label></span>
+    <button type="button" class="main" id="copy">정렬 결과 복사</button>
+  </div>
+  <p id="msg" role="status" aria-live="polite"></p>
+  <p class="note">시각 표기는 글자 모양으로 찾아내므로 잘못 읽거나 놓칠 수 있습니다. 표의 작은 글씨(원문과 적용한 시간대)를 사람이 확인하세요.</p>
+  <p class="note w" id="warn" hidden></p>
+  <p class="note w" id="lossy" hidden>epoch 밀리초 형식이라 마이크로초 이하는 버렸습니다. 순서는 원래 정밀도로 정했습니다.</p>
+  <div class="scroll" id="wrap"></div>
+  <p class="note" id="more" hidden></p>
+</section>
+
+<section id="fail" aria-labelledby="fh">
+  <div class="bar"><h2 id="fh">변환 실패 <span id="fc"></span></h2><button type="button" id="copyBad">실패 줄 복사</button></div>
+  <ul id="fl"></ul>
+</section>
+
+<details>
+  <summary>읽는 형식과 규칙</summary>
+  <dl>
+    <dt>ISO 계열</dt><dd><code>2026-12-24T00:03:12.480Z</code>, <code>2026-12-24 09:02:58,113</code>, <code>20261224T090258Z</code></dd>
+    <dt>epoch</dt><dd>줄 맨 앞이나 <code>ts=</code>, <code>"timestamp":</code> 뒤의 10자리(초), 13자리(밀리초), 16자리(마이크로초), 19자리(나노초). 2000~2099년 범위만 시각으로 봅니다.</dd>
+    <dt>슬래시</dt><dd><code>2026/12/24 09:02:36</code>, <code>12/24/2026 9:03:31 AM</code>. 13 이상인 숫자가 있으면 그쪽을 일로 읽습니다.</dd>
+    <dt>월 이름</dt><dd><code>24/Dec/2026:09:03:05 +0900</code>, <code>Thu, 24 Dec 2026 00:03:05 GMT</code></dd>
+    <dt>시간대</dt><dd><code>Z</code>, <code>+09:00</code>, <code>UTC</code>, <code>KST</code>, <code>EST</code> 등을 읽습니다. CST·IST·BST는 가리키는 지역이 둘 이상이라 실패로 분류합니다. EST·EDT·CDT·MST·MDT·PST·PDT는 북미 기준입니다. CDT는 쿠바에서 −04:00, PST는 필리핀에서 +08:00으로도 쓰이니 그런 로그는 +08:00처럼 숫자로 고쳐 넣으세요. 약어의 시차는 2026-12-24 기준, 중요한 분석 전 원문 확인.</dd>
+    <dt>같은 시각</dt><dd>원문 순서를 지킵니다. 이동 칸수는 실패한 줄과 빈 줄을 빼고 셉니다.</dd>
+  </dl>
+</details>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var SAMPLE=[
+'2026-12-24T00:03:12.480Z [api-1] GET /orders 504 응답 4812ms',
+'2026-12-24 09:02:58,113 ERROR [order] DB 커넥션 대기 30초 초과',
+'1798070561 [lb-2] order-3 헬스체크 실패, 대상에서 제외',
+'1798070574902 [queue] 결제 대기열 1240건 적체',
+'[24/Dec/2026:09:03:05 +0900] [web-1] "GET /health" 503',
+'12/24/2026 9:03:31 AM [batch] 재고 동기화 중단',
+'2026/12/24 09:02:36 [warn] [order] 응답 지연 2100ms',
+'2026-12-23T19:03:20-05:00 [cdn-us] 원본 서버 연결 시간 초과',
+'12/11/2026 18:40:02 [deploy] 커넥션 풀 설정 배포 r418',
+'2026-02-30 09:01:10 [backup] 스냅샷 완료',
+'    at order.Pool.acquire(Pool.java:88)',
+'2026-12-24 00:03:40 UTC [auth] 토큰 발급 정상화'].join('\n');
+var ZONES=[['Asia/Seoul','KST','한국'],['UTC','UTC','협정 세계시'],['Asia/Tokyo','JST','일본'],['Asia/Shanghai','상하이','중국'],['Asia/Singapore','싱가포르','싱가포르'],['Asia/Kolkata','콜카타','인도'],['Europe/London','런던','영국'],['Europe/Berlin','베를린','독일'],['America/New_York','뉴욕','미국 동부'],['America/Chicago','시카고','미국 중부'],['America/Los_Angeles','LA','미국 서부']];
+var ABBR={UTC:0,GMT:0,KST:540,JST:540,EST:-300,EDT:-240,CDT:-300,MST:-420,MDT:-360,PST:-480,PDT:-420,CET:60,CEST:120,WET:0,EET:120,EEST:180,SGT:480,HKT:480,AEST:600,AEDT:660};
+var MULTI={CST:'중국 +08:00, 미국 중부 −06:00, 쿠바 −05:00',IST:'인도 +05:30과 이스라엘 +02:00',BST:'영국 +01:00과 방글라데시 +06:00'};
+/* 목록에 없는 시간대 약어. 기본 시간대로 넘겨짚지 않고 실패로 돌린다 */
+var UNKNOWN=/^(AST|ADT|AKST|AKDT|HST|NST|NDT|MSK|BRT|ART|PKT|PHT|WIB|ICT|EAT|WAT|CAT|SAST|WEST|NZST|NZDT|ACST|ACDT|AWST)$/;
+var MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+var MN='(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*',WD='(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*',T='(\\d{1,2}):(\\d{2})(?::(\\d{2})(?:[.,](\\d+))?)?(?![\\d:])',AP='(?:\\s?([AP])\\.?M\\b\\.?)?';
+var R={
+  ymd:new RegExp('(?<![\\d/.-])(\\d{4})([-/.])(\\d{1,2})\\2(\\d{1,2})(?:T|_|,?\\s+)(오전|오후)?\\s*'+T+AP,'i'),
+  sl:new RegExp('(?<![\\d/.-])(\\d{1,2})([-/.])(\\d{1,2})\\2(\\d{4})(?:T|,?\\s+)(오전|오후)?\\s*'+T+AP,'i'),
+  dmy:new RegExp('(?<!\\d)(?:'+WD+',\\s+)?(\\d{1,2})[/ -]'+MN+'[/ -](\\d{4})(?::|,?\\s+)'+T+AP,'i'),
+  mdy:new RegExp('(?<![a-z])(?:'+WD+',?\\s+)?'+MN+'\\s+(\\d{1,2}),?\\s+(\\d{4}),?\\s+'+T+AP,'i'),
+  ct:new RegExp('(?<![a-z])'+WD+'\\s+'+MN+'\\s+(\\d{1,2})\\s+'+T+'\\s+(?:([A-Z]{3,4})\\s+)?(\\d{4})(?!\\d)','i'),
+  cp:/(?<![\d.])((?:19|20)\d{2})(\d{2})(\d{2})(?:T|(?<=^\W*\d{8})\s?)(\d{2})(\d{2})(\d{2})(?:[.,](\d+))?(?!\d)/,
+  ep:/^[\s\["'({<]*(\d{9,19})(?:\.(\d+))?(?=$|[\s\])}>"',;|])/,
+  ek:/(?:^|[\s{,;])["']?(?:@?timestamp|ts|time|epoch)["']?\s*[:=]\s*["']?(\d{9,19})(?:\.(\d+))?(?=$|[\s\])}>"',;|])/i
+};
+
+/* ---- 시간대 오프셋 ---- */
+var dtf={},oc={};
+function offAt(z,sec){
+  if(z==='UTC')return 0;
+  var k=z+Math.floor(sec/900);
+  if(oc[k]!==undefined)return oc[k];
+  var f=dtf[z]||(dtf[z]=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}));
+  var p={};f.formatToParts(new Date(sec*1000)).forEach(function(x){p[x.type]=+x.value});
+  return oc[k]=Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute,p.second)/1000-sec;
+}
+function toUtc(z,local){
+  var a=offAt(z,local-86400),b=offAt(z,local+86400),r=[];
+  [a,b].forEach(function(o){if(offAt(z,local-o)===o&&r.indexOf(o)<0)r.push(o)});
+  return r.sort(function(x,y){return y-x}).map(function(o){return local-o});
+}
+function zShort(z){for(var i=0;i<ZONES.length;i++)if(ZONES[i][0]===z)return ZONES[i][1];return z}
+function p2(n){return(n<10?'0':'')+n}
+function offText(o){var a=Math.abs(o);return(o<0?'-':'+')+p2(Math.floor(a/3600))+':'+p2(Math.floor(a%3600/60))}
+
+/* ---- 줄 하나 읽기 ---- */
+function Bad(m){this.why=m}
+function bad(m){throw new Bad(m)}
+function ns(f){return f?+(f+'000000000').slice(0,9):0}
+function readZone(tail){
+  var m=/^(?:\s?(?:UTC|GMT)([+\-−])(\d{1,2})(?::?(\d{2}))?|([+\-−])(\d{2})(?::?(\d{2}))?|\s([+\-−])(\d{2}):?(\d{2}))(?![\d:])/.exec(tail);
+  if(m){
+    var h=+(m[2]||m[5]||m[8]),n=+(m[3]||m[6]||m[9]||0),neg=(m[1]||m[4]||m[7])!=='+',x=h*60+n;
+    if(n%15||n>59||x>(neg?720:840))bad('시간대 '+m[0].trim()+' 오프셋은 없습니다');
+    return{len:m[0].length+((/^\[[A-Za-z]+\/[\w\/+-]+\]/.exec(tail.slice(m[0].length))||[''])[0].length),off:(neg?-x:x)*60,name:offText((neg?-x:x)*60)};
+  }
+  if(m=/^(?:\s?Z|z)(?![A-Za-z0-9])/.exec(tail))return{len:m[0].length,off:0,name:'Z'};
+  if(m=/^\s?\(?([A-Z]{3,4})(?![A-Za-z0-9])\)?/.exec(tail))return abbr(m[1],m[0].length);
+  if(/^[+\-−]\d/.test(tail))bad('시간대 표기 '+/^\S+/.exec(tail)[0].slice(0,12)+'를 읽을 수 없습니다. +09:00처럼 적어야 합니다');
+  return null;
+}
+function abbr(a,len){
+  if(MULTI[a])bad(a+'는 '+MULTI[a]+' 가운데 어느 쪽인지 알 수 없습니다');
+  if(UNKNOWN.test(a))bad('시간대 '+a+'는 이 도구가 모르는 약어입니다. +09:00처럼 적어야 합니다');
+  return ABBR[a]===undefined?null:{len:len,off:ABBR[a]*60,name:a};
+}
+function civil(y,mo,d,h,mi,s,ap){
+  if(y<1970||y>2099)bad('연도 '+y+'년이 지원 범위(1970~2099년) 밖입니다');
+  if(mo<1||mo>12)bad('월이 '+mo+'입니다. 1~12만 가능합니다');
+  var last=new Date(Date.UTC(y,mo,0)).getUTCDate();
+  if(d<1||d>last)bad(d<1?'일이 0입니다':y+'년 '+mo+'월은 '+last+'일까지인데 '+d+'일로 적혀 있습니다');
+  if(ap){
+    if(h<1||h>12)bad('오전·오후 표기에 '+h+'시는 쓸 수 없습니다');
+    h=h%12+(/p|오후/i.test(ap)?12:0);
+  }
+  if(h>23)bad('시가 '+h+'입니다. 0~23만 가능합니다');
+  if(mi>59)bad('분이 '+mi+'입니다. 0~59만 가능합니다');
+  if(s>59)bad('초가 '+s+'입니다. 0~59만 가능합니다');
+  return Date.UTC(y,mo-1,d,h,mi,s)/1000;
+}
+var EP={10:['epoch 초',0],13:['epoch 밀리초',3],16:['epoch 마이크로초',6],19:['epoch 나노초',9]};
+function parse(line,o){
+  var best=null;
+  Object.keys(R).forEach(function(k){
+    var m=R[k].exec(line);if(!m)return;
+    var at=m.index;
+    if(k==='ep'||k==='ek'){
+      if(!EP[m[1].length])return;
+      at=m.index+m[0].lastIndexOf(m[1]);
+    }
+    if(!best||at<best.at)best={k:k,m:m,at:at};
+  });
+  if(!best)diagnose(line);
+  var m=best.m,k=best.k,out={at:best.at,ask:''},loc,z=null,end;
+  if(k==='ep'||k==='ek'){
+    var e=EP[m[1].length],s=+m[1].slice(0,10),fr=m[1].slice(10)+(m[2]||'');
+    if(s<946684800||s>=4102444800)bad('숫자 '+m[1]+'를 epoch로 읽으면 2000~2099년 밖입니다');
+    out.sec=s;out.ns=ns(fr);out.kind=e[0];out.z='UTC 기준';
+    end=best.at+m[1].length+(m[2]?m[2].length+1:0);
+  }else{
+    end=m.index+m[0].length;
+    if(k==='ymd'){out.kind=m[2]==='-'?'ISO':m[2]==='/'?'연/월/일':'연.월.일';loc=civil(+m[1],+m[3],+m[4],+m[6],+m[7],+(m[8]||0),m[5]||m[10]);out.ns=ns(m[9])}
+    else if(k==='sl'){
+      var a=+m[1],b=+m[3],dm=a>12&&b<=12;
+      if(a<=12&&b<=12&&a!==b){
+        if(o.ord==='no')bad(m[1]+m[2]+m[3]+'이 월/일인지 일/월인지 알 수 없습니다');
+        dm=o.ord==='dm';out.ask=(dm?b+'월 '+a:a+'월 '+b)+'일로 읽음';
+      }
+      if(a>12&&b>12)bad(m[1]+m[2]+m[3]+' 둘 다 12보다 커서 월이 없습니다');
+      out.kind=dm?'일/월/연':'월/일/연';
+      loc=civil(+m[4],dm?b:a,dm?a:b,+m[6],+m[7],+(m[8]||0),m[5]||m[10]);out.ns=ns(m[9]);
+    }
+    else if(k==='dmy'||k==='mdy'){var dfirst=k==='dmy';out.kind='월 이름';loc=civil(+m[3],MON[m[dfirst?2:1].toLowerCase()],+m[dfirst?1:2],+m[4],+m[5],+(m[6]||0),m[8]);out.ns=ns(m[7])}
+    else if(k==='ct'){out.kind='월 이름';loc=civil(+m[8],MON[m[1].toLowerCase()],+m[2],+m[3],+m[4],+(m[5]||0));out.ns=ns(m[6]);if(m[7]){z=abbr(m[7],0);if(!z)bad('시간대 '+m[7]+'를 모릅니다')}}
+    else{out.kind='붙여 쓴 연월일';loc=civil(+m[1],+m[2],+m[3],+m[4],+m[5],+m[6]);out.ns=ns(m[7])}
+    if(!z){z=readZone(line.slice(end));if(z)end+=z.len}
+    if(z){out.sec=loc-z.off;out.z=z.name}
+    else{
+      var c=toUtc(o.zin,loc);
+      if(!c.length)bad(zShort(o.zin)+' 서머타임 전환으로 건너뛴 시각입니다');
+      out.sec=c[0];out.z='기본 '+zShort(o.zin);
+      if(c.length>1)out.ask=(out.ask?out.ask+', ':'')+'서머타임 종료로 두 번 있는 시각, 앞쪽으로 읽음';
+    }
+  }
+  out.raw=line.slice(best.at,end);
+  var pre=line.slice(0,best.at),rest=line.slice(end);
+  if(/^\s*[\[("'<]?\s*$/.test(pre)){
+    if(/[\[("'<]/.test(pre))rest=rest.replace(/^\s*[\])"'>]/,'');
+    out.body=rest.replace(/^\s*[:,|]?\s*/,'').replace(/\s+$/,'');
+  }else out.body=line.trim();
+  return out;
+}
+function diagnose(line){
+  var m;
+  if(/(?<!\d)(\d{4}([-\/.])\d{1,2}\2\d{1,2}|\d{1,2}([\/.-])\d{1,2}\3\d{4})(?!\d)/.test(line))bad('날짜는 있지만 시각을 읽을 수 없습니다');
+  if(/(?<![\d\/])\d{1,2}\/\d{1,2}\/\d{2}(?!\d)/.test(line))bad('연도가 두 자리라 날짜 순서를 정할 수 없습니다');
+  if(new RegExp('(?<![a-z])'+MN+'\\s+\\d{1,2}\\s+\\d{1,2}:\\d{2}','i').test(line))bad('연도가 없는 시각입니다');
+  if(/(?<!\d)\d{1,2}:\d{2}:\d{2}/.test(line))bad('날짜 없이 시각만 있습니다');
+  if(m=(R.ep.exec(line)||R.ek.exec(line)))bad('숫자 '+m[1].length+'자리는 epoch 자릿수(10·13·16·19)가 아닙니다');
+  bad('시각을 찾지 못했습니다');
+}
+
+/* ---- 전체 계산 ---- */
+function compute(text,o){
+  var lines=text===''?[]:text.split(/\r\n|\r|\n/),ok=[],no=[],blank=0;
+  lines.forEach(function(l,i){
+    if(!l.trim()){blank++;return}
+    try{var r=parse(l,o);r.line=i+1;r.rank=ok.length;ok.push(r)}
+    catch(e){if(!(e instanceof Bad))throw e;no.push({line:i+1,why:e.why,text:l})}
+  });
+  if(lines.length&&lines[lines.length-1].trim()===''){blank--;} /* 끝 줄바꿈은 빈 줄로 세지 않음 */
+  var prec=3;ok.forEach(function(r){if(r.ns%1000)prec=9;else if(r.ns%1000000&&prec<6)prec=6});
+  var s=ok.slice().sort(function(a,b){return o.dir*(a.sec-b.sec||a.ns-b.ns)||a.line-b.line});
+  s.forEach(function(r,i){r.pos=i;r.move=r.rank-i;r.out=show(r,o,prec)});
+  return{lines:lines,ok:s,no:no,blank:blank,total:ok.length+no.length,prec:prec};
+}
+function show(r,o,prec){
+  if(o.fmt==='ep')return[String(r.sec*1000+Math.floor(r.ns/1e6)),''];
+  var off=offAt(o.zout,r.sec),d=new Date((r.sec+off)*1000);
+  var t=d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())+(o.fmt==='iso'?'T':' ')+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+':'+p2(d.getUTCSeconds())+'.'+('00000000'+r.ns).slice(-9).slice(0,prec);
+  return[t,o.fmt==='plain'?'':o.fmt==='iso'?(off===0?'Z':offText(off)):' '+offText(off)];
+}
+function dur(a,b){
+  var s=Math.abs(b.sec-a.sec),n=b.ns-a.ns;
+  if(b.sec<a.sec)n=-n;
+  if(n<0){s-=1;n+=1e9} if(s<0){s=0;n=1e9-n}
+  if(s<60)return s+'.'+('00000000'+n).slice(-9).slice(0,3)+'초';
+  if(s<3600)return Math.floor(s/60)+'분 '+s%60+'초';
+  if(s<86400)return Math.floor(s/3600)+'시간 '+Math.floor(s%3600/60)+'분';
+  return Math.floor(s/86400).toLocaleString('ko-KR')+'일 '+Math.floor(s%86400/3600)+'시간';
+}
+
+/* ---- 그리기 ---- */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+var MAX=500,RH=64,st=null;
+function opts(){return{zin:$('zin').value,zout:$('zout').value,ord:$('ord').value,fmt:$('fmt').value,dir:+$('dir').value}}
+function rail(c){
+  var n=c.ok.length,H=n*RH,W=96;
+  if(!n||n>40||H/c.total<16)return'';
+  var all=c.ok.map(function(r){return{l:r.line,r:r}}).concat(c.no.map(function(r){return{l:r.line}})).sort(function(a,b){return a.l-b.l});
+  var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="원문 줄이 정렬 뒤 옮겨 간 위치">';
+  all.forEach(function(x,i){
+    var y=Math.round((i+.5)*H/all.length);
+    s+='<text x="22" y="'+(y+4)+'" text-anchor="end"'+(x.r?'':' class="x"')+'>'+x.l+'</text>';
+    if(x.r){var y2=x.r.pos*RH+RH/2;s+='<path data-l="'+x.l+'"'+(x.r.move?' class="mv"':'')+' d="M28 '+y+'C62 '+y+' 58 '+y2+' 94 '+y2+'"/>'}
+    else s+='<text class="x" x="30" y="'+(y+4)+'">실패</text>';
+  });
+  return s+'</svg>';
+}
+function render(){
+  var o=opts(),text=$('src').value,c=st=compute(text,o),n=c.ok.length,b=c.no.length;
+  $('app').classList.toggle('has-bad',b>0);
+  $('nOk').textContent=n.toLocaleString('ko-KR');
+  $('nBad').textContent=b.toLocaleString('ko-KR');
+  var isS=text===SAMPLE;$('srcTag').textContent=isS?'가상 데이터':'직접 입력';$('lossy').hidden=!(o.fmt==='ep'&&c.prec>3);$('tag').textContent=isS?'가상 데이터 '+c.total+'줄':c.total.toLocaleString('ko-KR')+'줄'+(c.blank>0?', 빈 줄 '+c.blank+'개 제외':'');
+  var mv=c.ok.filter(function(r){return r.move}).length;
+  $('sub').innerHTML=n?'<span>자리가 바뀐 줄 <b>'+mv.toLocaleString('ko-KR')+'줄</b></span>, <span>처음부터 끝까지 <b>'+dur(c.ok[0],c.ok[n-1])+'</b></span>':'아직 변환한 줄이 없습니다.';
+
+  var ask=c.ok.filter(function(r){return r.ask});
+  $('warn').hidden=!ask.length;
+  $('warn').textContent=ask.length?'해석 확인 '+ask.length+'줄: 원문 '+ask.slice(0,8).map(function(r){return r.line+'행'}).join(', ')+(ask.length>8?' 외':'')+'은 여러 시각으로 읽힐 수 있어 바탕을 칠했습니다.':'';
+
+  if(!n)$('wrap').innerHTML='<p class="empty">'+(c.total?'읽을 수 있는 시각이 한 줄도 없습니다. 이유는 아래 실패 목록에 있습니다.':'위 칸에 로그를 붙여 넣으면 여기에 시간순으로 나옵니다.')+'</p>';
+  else{
+    var rl=rail(c),h='<table role="table"><thead role="rowgroup"><tr role="row">'+(rl?'<th class="rail" role="columnheader">원문 줄</th>':'')+'<th class="r" role="columnheader">순서</th><th role="columnheader">시각 ('+esc(o.fmt==='ep'?'epoch':zShort(o.zout))+')</th><th class="r" role="columnheader">앞줄과 간격</th><th role="columnheader">이동</th><th role="columnheader">내용</th></tr></thead><tbody id="tb" role="rowgroup">';
+    c.ok.slice(0,MAX).forEach(function(r,i){
+      h+='<tr role="row" data-l="'+r.line+'"'+(r.ask?' class="chkrow"':'')+'>'+(rl&&!i?'<td class="rail" role="cell" rowspan="'+n+'">'+rl+'</td>':'')+
+      '<td class="o" role="cell">'+(i+1)+'</td>'+
+      '<td class="t" role="cell"><span class="now">'+r.out[0]+'</span>'+(r.out[1]?(r.out[1][0]===' '?' ':'<wbr>')+'<span class="off">'+r.out[1].trim()+'</span>':'')+
+      '<small><span>'+esc(r.raw)+'</span> <span>'+esc(r.kind+', '+r.z)+'</span></small>'+(r.ask?'<small class="ask">확인: '+esc(r.ask)+'</small>':'')+'</td>'+
+      '<td class="g" role="cell">'+(i?(o.dir>0?'+':'−')+dur(c.ok[i-1],r):'처음')+'</td>'+
+      '<td class="m" role="cell">'+r.line+'행 → '+(i+1)+'번째<small'+(r.move?' class="mv"':'')+'>'+(r.move?Math.abs(r.move)+'칸 '+(r.move>0?'위로':'아래로'):'그대로')+'</small></td>'+
+      '<td class="b" role="cell"><div title="'+esc(r.body)+'">'+(r.body?esc(r.body):'(내용 없음)')+'</div></td></tr>';
+    });
+    $('wrap').innerHTML=h+'</tbody></table>';
+  }
+  $('more').hidden=n<=MAX;
+  $('more').textContent=n>MAX?'표에는 앞 '+MAX+'줄만 그렸습니다. 복사하면 '+n.toLocaleString('ko-KR')+'줄이 모두 들어갑니다.':'';
+
+  $('fc').textContent=b.toLocaleString('ko-KR')+'줄';
+  $('fl').innerHTML=b?c.no.slice(0,MAX).map(function(r){return'<li class="f"><button type="button" data-go="'+r.line+'" aria-label="원문 '+r.line+'행으로 이동">'+r.line+'행</button><span class="why">'+esc(r.why)+'</span><code>'+esc(r.text.trim())+'</code></li>'}).join('')+(b>MAX?'<li><span></span><span class="why">앞 '+MAX+'줄만 표시</span></li>':''):'<li style="display:block;padding:14px 12px">'+(n?'실패한 줄이 없습니다.':'아직 확인한 줄이 없습니다.')+'</li>';
+  $('copy').disabled=!n;$('copyBad').disabled=!b;
+  gutter(c);say('');
+}
+function gutter(c){
+  var N=Math.max(1,c.lines.length),f={},a=[],i;
+  c.no.forEach(function(r){f[r.line]=1});
+  for(i=1;i<=N;i++)a.push(f[i]&&N<=5000?'<b>'+i+' !</b>':i+'  ');
+  $('gut').innerHTML=a.join('\n')+'\n\n\n';sync();
+}
+function sync(){$('gut').scrollTop=$('src').scrollTop}
+function say(t,e){$('msg').textContent=t;$('msg').className=e?'err':''}
+
+/* ---- 복사 ---- */
+function resultText(){var w=$('wn').checked;return st.ok.map(function(r){return r.out.join('')+(w?' [원문 '+r.line+'행]':'')+(r.body?' '+r.body:'')}).join('\n')}
+function badText(){return st.no.map(function(r){return r.line+'행\t'+r.why+'\t'+r.text}).join('\n')}
+function copy(t,done){
+  function fb(){
+    var a=document.createElement('textarea'),ok=false,prev=document.activeElement;a.value=t;a.setAttribute('aria-hidden','true');a.style.position='fixed';a.style.opacity='0';
+    document.body.appendChild(a);a.focus();a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove();if(prev&&prev.focus)prev.focus();
+    ok?say(done):say('브라우저가 복사를 막았습니다. 표를 드래그해 복사해 주세요.',true);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){say(done)},fb);else fb();
+}
+
+/* ---- 이벤트 ---- */
+var saved=null,tm=0;
+function swap(t){var cur=$('src').value;if(cur!==t&&cur!==''&&cur!==SAMPLE){saved=cur;$('undo').hidden=false}$('src').value=t;$('src').scrollTop=0;render()}
+['zin','zout'].forEach(function(id){$(id).innerHTML=ZONES.map(function(z){return'<option value="'+z[0]+'">'+(z[1]===z[2]?z[1]:z[1].length<4&&/[A-Z]{3}/.test(z[1])?z[1]+' '+z[2]:z[2]+' ('+z[1]+')')+'</option>'}).join('')});
+['zin','zout','ord','fmt','dir'].forEach(function(id){$(id).addEventListener('change',render)});
+$('src').addEventListener('input',function(){
+  clearTimeout(tm);
+  if($('src').value.length>300000)tm=setTimeout(render,200);else render();
+});
+$('src').addEventListener('scroll',sync);
+$('sample').addEventListener('click',function(){swap(SAMPLE)});
+$('clear').addEventListener('click',function(){swap('');$('src').focus()});
+$('undo').addEventListener('click',function(){$('src').value=saved;saved=null;$('undo').hidden=true;render();$('src').focus()});
+$('copy').addEventListener('click',function(){copy(resultText(),st.ok.length.toLocaleString('ko-KR')+'줄을 복사했습니다.')});
+$('copyBad').addEventListener('click',function(){copy(badText(),'실패 '+st.no.length.toLocaleString('ko-KR')+'줄을 이유와 함께 복사했습니다.')});
+$('fl').addEventListener('click',function(e){
+  var b=e.target.closest('[data-go]');if(!b)return;
+  var n=+b.getAttribute('data-go'),L=$('src').value.split('\n'),s=0,i;
+  for(i=0;i<n-1;i++)s+=L[i].length+1;
+  $('src').focus();$('src').setSelectionRange(s,s+L[n-1].length);$('src').scrollTop=Math.max(0,(n-4)*24);sync();
+});
+function hot(e){
+  var r=e.target.closest&&e.target.closest('tr[data-l]'),l=r&&e.type==='mouseover'?r.getAttribute('data-l'):null;
+  $('wrap').querySelectorAll('.rail path').forEach(function(p){p.classList.toggle('on',l!==null&&p.getAttribute('data-l')===l)});
+}
+$('wrap').addEventListener('mouseover',hot);$('wrap').addEventListener('mouseout',hot);
+$('src').value=SAMPLE;render();
+})();
+</script>
+</body>
+</html>

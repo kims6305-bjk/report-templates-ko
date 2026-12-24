@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원천세 반기납부 대상 여부와 납부일</title>
+<style>
+.virtual{margin:0 0 16px;padding:8px 12px;border:2px solid currentColor;font-size:14px;font-weight:700;line-height:1.5}
+.virtual span{font-weight:400}
+.ferr{display:block;margin:2px 0 0;font-size:12px;line-height:1.4;font-weight:600;text-align:left;white-space:normal}
+.ferr:empty{display:none}
+.virtual{margin:14px 0 0}.ferr{color:#9b2f25}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+input[aria-invalid="true"]{border:2px solid #9b2f25!important}
+:root{
+  --bg:#f1ebe0; --paper:#f8f4ec; --ink:#211d17; --ink2:#4d463b; --muted:#635b4f; --line:#d9cfbe; --line2:#e6ddce;
+  --accent:#85590f; --accent-soft:#eadcc0; --grey-bar:#bdb3a2;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;word-break:keep-all}
+.num{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px 56px}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:22px 0 14px;border-bottom:1px solid var(--ink)}
+.top h1{margin:0;font-size:17px;font-weight:700}
+.top .sub{font-size:13px;color:var(--muted)}
+.top .sp{flex:1}
+.btn{border:1px solid var(--ink);background:transparent;padding:7px 14px;border-radius:2px;font-size:13px;cursor:pointer;min-height:36px}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;margin-top:28px}
+.verdict{border-bottom:1px solid var(--line);padding-bottom:22px}
+.verdict .lbl{font-size:13px;color:var(--muted)}
+.verdict .big{font-size:88px;font-weight:800;line-height:1;letter-spacing:-.03em;margin:6px 0 10px}
+.verdict .big.yes{color:var(--accent)}
+.verdict .big.no{color:var(--ink)}
+.verdict .why{font-size:15px;color:var(--ink2)}
+.verdict .why b{color:var(--ink)}
+.verdict ol{margin:12px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)}
+.verdict ol li{margin:3px 0}
+.verdict ol li.fail{color:var(--ink);font-weight:600}
+fieldset{border:0;margin:22px 0 0;padding:0}
+legend{font-size:13px;font-weight:700;margin-bottom:8px;padding:0}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.months label{display:flex;flex-direction:column;font-size:12px;color:var(--muted)}
+.months input{width:100%;border:1px solid var(--line);background:var(--paper);padding:6px 6px;border-radius:2px;text-align:right;font-variant-numeric:tabular-nums;min-height:36px}
+.avg{margin-top:8px;font-size:13px;color:var(--ink2)}
+.avg b{font-size:16px;color:var(--ink)}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin-top:6px}
+.f2 label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.f2 input,.f2 select{width:100%;min-width:0;border:1px solid var(--line);background:var(--paper);padding:7px 8px;border-radius:2px;min-height:38px;font-variant-numeric:tabular-nums}
+.f2 input{text-align:right}
+.radio{display:flex;gap:0;border:1px solid var(--line);border-radius:2px;overflow:hidden;width:max-content}
+.radio label{padding:7px 14px;font-size:13px;cursor:pointer;background:var(--paper);display:flex;align-items:center;gap:6px;min-height:38px}
+.radio label+label{border-left:1px solid var(--line)}
+.radio input{accent-color:var(--accent);margin:0}
+
+h2{font-size:13px;font-weight:700;margin:0 0 12px;color:var(--ink)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{display:grid;grid-template-columns:150px 18px minmax(0,1fr);align-items:start;min-height:40px}
+.tl .d{font-size:14px;font-weight:600;text-align:right;padding-right:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl .dot{position:relative;height:100%}
+.tl .dot::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:1px;background:var(--line)}
+.tl li:first-child .dot::before{top:9px}
+.tl li:last-child .dot::before{bottom:calc(100% - 9px)}
+.tl .dot::after{content:"";position:absolute;left:4px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--paper);border:1px solid var(--muted)}
+.tl li.pay .dot::after{background:var(--accent);border-color:var(--accent)}
+.tl .t{padding:0 0 14px 8px;font-size:14px}
+.tl .t small{display:block;color:var(--muted);font-size:12px}
+.tl li.pay .t b{color:var(--accent)}
+.tl li.span .d{font-weight:400;color:var(--muted);font-size:13px}
+.cmp{margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
+.cmp-head{display:flex;gap:32px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
+.cmp-head .k{font-size:44px;font-weight:800;line-height:1;color:var(--ink)}
+.cmp-head .k span{font-size:16px;font-weight:600;margin-left:4px}
+.cmp-head .s{font-size:13px;color:var(--ink2)}
+.cmp-head .s b{font-size:15px;color:var(--ink)}
+.chart{position:relative;width:100%;overflow-x:auto}
+.chart svg{display:block;min-width:640px;width:100%;height:auto}
+.chart text{font-family:var(--sans);font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.chart .lab{fill:var(--ink);font-weight:600}
+.chart .axis{stroke:var(--line);stroke-width:1}
+.chart .b-m{fill:var(--grey-bar)}
+.chart .b-h{fill:var(--accent)}
+.keys{display:flex;gap:18px;font-size:12px;color:var(--muted);margin-top:4px}
+.keys i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px}
+.keys .km{background:var(--grey-bar)}
+.keys .kh{background:var(--accent)}
+.tw{position:relative;overflow-x:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+.note{margin-top:28px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:860px){
+  .grid{grid-template-columns:minmax(0,1fr);gap:32px}
+  .verdict .big{font-size:68px}
+  .wrap{padding:0 16px 48px}
+}
+@media (max-width:420px){.months{grid-template-columns:repeat(4,minmax(0,1fr))}.f2{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:118px 18px minmax(0,1fr)}.tl .d{font-size:12px;padding-right:6px}.verdict .big{font-size:48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>원천세 반기납부 대상 여부와 납부일</h1>
+    <span class="sub">상시근로자 수와 업종으로 신청 요건을 보고 납부일을 계산합니다</span>
+    <span class="sp"></span>
+    <button class="btn" id="reset" type="button">샘플 초기화</button>
+  </div>
+
+<p class="virtual" role="note">가상 데이터 <span>· 사업장·인원·세액은 지어낸 값입니다. 고쳐서 쓰세요.</span></p>
+  <div class="grid">
+    <section>
+      <div class="verdict" aria-live="polite">
+        <div class="lbl" id="vLbl"></div>
+        <div class="big" id="vBig"></div>
+        <div class="why" id="vWhy"></div>
+        <ol id="vList"></ol>
+      </div>
+
+      <fieldset>
+        <legend id="mLeg">직전연도 월말 상시근로자 수</legend>
+        <div class="months" id="months"></div>
+        <p class="ferr" id="mErr" role="status"></p>
+        <div class="avg" id="avg"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>업종</legend>
+        <div class="radio" role="radiogroup" aria-label="업종">
+          <label><input type="radio" name="ind" value="general" checked> 일반 업종</label>
+          <label><input type="radio" name="ind" value="finance"> 금융·보험업</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>납부 조건</legend>
+        <div class="f2">
+          <label for="year">적용 연도<input id="year" type="text" inputmode="numeric" aria-describedby="yearErr"><span class="ferr" id="yearErr" role="status"></span></label>
+          <label for="tax">월평균 원천세(원)<input id="tax" type="text" inputmode="numeric" aria-describedby="taxErr"><span class="ferr" id="taxErr" role="status"></span></label>
+          <label for="rate">자금 이자율(연 %)<input id="rate" type="text" inputmode="decimal" aria-describedby="rateErr"><span class="ferr" id="rateErr" role="status"></span></label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section>
+      <h2 id="tlTitle">납부 일정</h2>
+      <ul class="tl" id="tl"></ul>
+      <p class="ferr" id="holNote" role="status"></p>
+
+      <div class="cmp">
+        <h2 id="cmpTitle">월별 납부와 비교</h2>
+        <div class="cmp-head" id="cmpHead"></div>
+        <div class="chart" id="chart"></div>
+        <div class="keys"><span><i class="km"></i>매월 납부</span><span><i class="kh"></i>반기 납부</span></div>
+        <div class="tw"><table><thead><tr><th>지급월</th><th>매월 납부일</th><th>반기 납부일</th><th>늦춰지는 일수</th></tr></thead><tbody id="tb"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+  <p class="note">매월 납부기한은 세금을 뗀 날이 속하는 달의 다음 달 10일이고, 이 화면은 지급한 달에 뗀 것으로 봅니다. 지급시기 의제가 적용되면 실제 지급월과 다를 수 있습니다. 납부기한이 토·일요일, 공휴일, 대체공휴일, 노동절이면 그다음 날로 미루고, 연휴가 이어지면 계속 미룹니다. 공휴일은 2026년과 2027년만 들어 있고, 뒤에 임시공휴일이 생기면 달라집니다. 반기납부는 관할 세무서장의 승인이나 국세청장의 지정을 받아야 적용됩니다. 하반기분부터 적용받으려면 6월 1~30일에 신청합니다. 신규 사업자는 직전 연도 대신 신청일이 속하는 반기의 인원으로 보고, 종교단체는 인원과 관계없이 대상이 될 수 있는데, 이 두 경우는 이 화면으로 판단하지 않습니다. 반기납부에서 빠지는 원천징수세액은 세 가지입니다. ① 법인세법 제67조에 따라 처분된 상여·배당·기타소득 ② 국제조세조정에 관한 법률 제13조 또는 제22조에 따라 처분된 배당소득 ③ 소득세법 제156조의5 제1항·제2항에 따른 원천징수세액. 이 세액은 매월 납부하세요. 연말정산분도 계산에서 뺐습니다. 이자 효과는 1년을 365일로 봅니다. 2026-12-24 기준, 신고 전 원문 확인.</p>
+</div>
+<script>
+(function(){
+"use strict";
+var SAMPLE={heads:[17,17,18,18,19,19,20,21,20,19,19,18],ind:'general',year:2027,tax:3200000,rate:3.5};
+var LIMIT=20;
+function total(arr){return arr.length===12&&arr.every(function(x){return typeof x==='number';})?arr.reduce(function(a,b){return a+b;},0):null;}
+/* 숫자 읽기: 칸 전체가 숫자일 때만 {v}. 아니면 {e:이유}. "1만2천"을 12로 읽는 식의 부분 해석을 하지 않는다. */
+function readNum(raw, o){
+  o = o || {};
+  var s = String(raw == null ? '' : raw).trim().replace(/\u2212/g, '-'), dec = o.dec || 0, unit = o.unit || '';
+  if (s === '') return {e:'빈칸입니다. 없으면 0을 넣으세요', blank:true};
+  if (s.charAt(0) === '-' && !o.neg) return {e:'음수는 넣을 수 없습니다'};
+  if (!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)) return {e:'숫자로만 넣으세요 (예: 1,200,000)'};
+  if ((s.split('.')[1] || '').length > dec) return {e: dec ? '소수 ' + dec + '자리까지 넣으세요' : '소수 없이 정수로 넣으세요'};
+  var v = Number(s.replace(/,/g, ''));
+  if (o.min != null && v < o.min) return {e: o.min.toLocaleString('ko-KR') + unit + ' 이상으로 넣으세요'};
+  if (o.max != null && Math.abs(v) > o.max) return {e: o.max.toLocaleString('ko-KR') + unit + ' 이하로 넣으세요'};
+  return {v:v};
+}
+
+// 소득세법 시행령 186조: 직전연도 상시고용인원 평균 20명 이하, 금융·보험업 제외 → 승인 신청 가능
+function judge(heads,ind){
+  var t=total(heads),a=t===null?null:t/12,c1=t!==null&&t<=LIMIT*12,c2=ind!=='finance';
+  return {sum:t,avg:a,okHeads:c1,okInd:c2,eligible:c1&&c2,complete:a!=null};
+}
+function ymd(y,m,d){return new Date(Date.UTC(y,m-1,d));}
+function fmt(dt){return dt.getUTCFullYear()+'.'+String(dt.getUTCMonth()+1).padStart(2,'0')+'.'+String(dt.getUTCDate()).padStart(2,'0');}
+var WD=['일','월','화','수','목','금','토'];
+function wd(dt){return WD[dt.getUTCDay()];}
+// 평일에 걸리는 공휴일·대체공휴일·노동절. 토·일은 따로 본다
+var HOLIDAYS={"2026": ["2026-01-01", "2026-02-16", "2026-02-17", "2026-02-18", "2026-03-02", "2026-05-01", "2026-05-05", "2026-05-25", "2026-06-03", "2026-07-17", "2026-08-17", "2026-09-24", "2026-09-25", "2026-10-05", "2026-10-09", "2026-12-25"], "2027": ["2027-01-01", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-03", "2027-05-05", "2027-05-13", "2027-07-19", "2027-08-16", "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-04", "2027-10-11", "2027-12-27"]};
+function known(dt){return !!HOLIDAYS[dt.getUTCFullYear()];}
+function off(d){var w=d.getUTCDay();return w===0||w===6||(HOLIDAYS[d.getUTCFullYear()]||[]).indexOf(d.toISOString().slice(0,10))>=0;}
+function nextBiz(dt){var d=new Date(dt.getTime());while(off(d))d.setUTCDate(d.getUTCDate()+1);return d;}
+function days(a,b){return Math.round((a-b)/864e5);}
+// m월 지급분의 납부기한
+function dueMonthly(y,m){return nextBiz(m===12?ymd(y+1,1,10):ymd(y,m+1,10));}
+function dueHalf(y,m){return nextBiz(m<=6?ymd(y,7,10):ymd(y+1,1,10));}
+function compare(y,tax,rate){
+  var rows=[],sum=0;
+  for(var m=1;m<=12;m++){
+    var a=dueMonthly(y,m),b=dueHalf(y,m),d=days(b,a);
+    rows.push({m:m,monthly:a,half:b,defer:d});sum+=d;
+  }
+  return {rows:rows,countMonthly:12,countHalf:2,countDiff:10,avgDefer:sum/12,interest:tax===null||rate===null?null:Math.round(tax*sum*rate/36500)};
+}
+function timeline(y,eligible){
+  if(!eligible){
+    var t=[];for(var m=1;m<=12;m++){var d=dueMonthly(y,m);t.push({date:d,pay:true,title:m+'월 지급분 납부',sub:'다음 달 10일, 휴일이면 다음 날'});}
+    return t;
+  }
+  return [
+    {date:ymd(y-1,12,1),end:ymd(y-1,12,31),title:'반기납부 승인 신청',sub:'관할 세무서. 승인되면 다음 해 1월 지급분부터 적용'},
+    {date:ymd(y,1,1),end:ymd(y,6,30),title:'상반기 급여 지급·원천징수',sub:'1~6월 지급분 모아 둠'},
+    {date:dueHalf(y,1),pay:true,title:'상반기분 신고·납부',sub:'1~6월 지급분 (7월 10일, 휴일이면 다음 날)'},
+    {date:ymd(y,7,1),end:ymd(y,12,31),title:'하반기 급여 지급·원천징수',sub:'7~12월 지급분 모아 둠'},
+    {date:dueHalf(y,7),pay:true,title:'하반기분 신고·납부',sub:'7~12월 지급분 (다음 해 1월 10일, 휴일이면 다음 날)'}
+  ];
+}
+var $=function(id){return document.getElementById(id);};
+function won(n){return Math.round(n).toLocaleString('ko-KR');}
+// 그래프 글자. 1억부터는 억으로 줄여 그림 밖으로 나가지 않게 한다
+function short(v){var f=function(x,d){return x.toLocaleString('ko-KR',{maximumFractionDigits:d});};return v===0?'0':v>=1e8?f(v/1e8,2)+'억':v>=1e4?f(v/1e4,1)+'만':f(v,1)+'원';}
+function niceStep(max){var raw=max/4,p=Math.pow(10,Math.floor(Math.log10(raw))),c=[1,2,2.5,5,10];for(var i=0;i<c.length;i++)if(c[i]*p>=raw)return c[i]*p;return 10*p;}
+
+function field(id,o){var q=readNum($(id).value,o);$(id+'Err').textContent=q.e||'';$(id).setAttribute('aria-invalid',String(!!q.e));return q.e?null:q.v;}
+function readHeads(){
+  var bad=[];
+  var v=Array.prototype.map.call(document.querySelectorAll('#months input'),function(i,k){
+    var q=readNum(i.value,{max:99999,unit:'명'});i.setAttribute('aria-invalid',String(!!q.e));
+    if(q.e){bad.push((k+1)+'월: '+q.e);return null;}return q.v;});
+  $('mErr').textContent=bad.join(' / ');return v;
+}
+function state(){
+  return {heads:readHeads(),ind:document.querySelector('input[name=ind]:checked').value,
+    year:field('year',{min:2020,max:2040}),tax:field('tax',{max:99999999999,unit:'원'}),rate:field('rate',{dec:2,max:20,unit:'%'})};
+}
+function buildMonths(heads){
+  $('months').innerHTML=heads.map(function(h,i){return '<label>'+(i+1)+'월<input type="text" inputmode="numeric" value="'+h+'" aria-label="'+(i+1)+'월 말 인원"></label>';}).join('');
+}
+function load(s){
+  buildMonths(s.heads);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=ind]'),function(r){r.checked=r.value===s.ind;});
+  $('year').value=s.year;$('tax').value=won(s.tax);$('rate').value=s.rate;render();
+}
+
+function render(){
+  var s=state(),j=judge(s.heads,s.ind),y=s.year;
+  if(y===null){
+    $('mLeg').textContent='직전연도 월말 상시근로자 수';$('vLbl').textContent='반기납부';$('vBig').textContent='입력 확인';$('vBig').className='big no';
+    $('vWhy').textContent='적용 연도를 고치면 계산합니다.';$('tlTitle').textContent='납부 일정';$('holNote').textContent='';
+    ['avg','vList','tl','cmpHead','chart','tb'].forEach(function(id){$(id).innerHTML='';});return;
+  }
+  $('mLeg').textContent=(y-1)+'년 월말 상시근로자 수';
+  var av=j.complete?j.avg.toFixed(2):'-';
+  $('avg').innerHTML=j.complete?'합계 '+won(j.sum)+'명 ÷ 12 = 평균 <b class="num">'+av+'</b>명 <span class="nw">(기준 '+LIMIT+'명 이하)</span>':'12개월을 모두 입력해야 평균이 나옵니다';
+  $('vLbl').textContent=y+'년 반기납부';
+  var big=$('vBig');
+  if(!j.complete){big.textContent='입력 부족';big.className='big no';}
+  else{big.textContent=j.eligible?'신청 가능':'대상 아님';big.className='big '+(j.eligible?'yes':'no');}
+  $('vWhy').innerHTML=!j.complete?'월별 인원 12칸을 모두 바르게 넣어야 판단합니다.':j.eligible
+    ?'직전연도 평균 <b class="num">'+av+'명</b>이 20명 이하이고 금융·보험업이 아닙니다. 관할 세무서에 신청해 승인을 받으면 연 2회 납부합니다.'
+    :(j.okHeads?'금융·보험업은 인원과 관계없이 반기납부를 신청할 수 없습니다.':'직전연도 평균 <b class="num">'+av+'명</b>으로 20명을 넘습니다. 매월 다음 달 10일까지 납부합니다.');
+  $('vList').innerHTML=
+    '<li class="'+(j.complete&&!j.okHeads?'fail':'')+'">직전연도 1~12월 월말 상시고용인원 평균 20명 이하 '+(j.complete?(j.okHeads?'— 충족':'— 미충족'):'')+'</li>'+
+    '<li class="'+(!j.okInd?'fail':'')+'">금융·보험업 아님 '+(j.okInd?'— 충족':'— 미충족')+'</li>'+
+    '<li>관할 세무서장 승인 또는 국세청장 지정</li>';
+  var eligible=j.complete&&j.eligible;
+  $('tlTitle').textContent=y+'년 '+(eligible?'반기 납부 일정':'매월 납부 일정');
+  if(!j.complete)$('tlTitle').textContent=y+'년 매월 납부 일정 (판단 전이라 매월 기준)';
+  $('tl').innerHTML=timeline(y,eligible).map(function(t){
+    var d=t.end?(t.date.getUTCFullYear()!==y?fmt(t.date):fmt(t.date).slice(5))+'~'+fmt(t.end).slice(5):fmt(t.date)+' ('+wd(t.date)+')'+(t.pay&&!known(t.date)?'*':'');
+    return '<li class="'+(t.pay?'pay':'span')+'"><span class="d">'+d+'</span><span class="dot"></span><span class="t">'+(t.pay?'<b>'+t.title+'</b>':t.title)+'<small>'+t.sub+'</small></span></li>';
+  }).join('');
+  var c=compare(y,s.tax,s.rate);
+  var unk=[];c.rows.forEach(function(r){[r.monthly,r.half].forEach(function(d){var Y=d.getUTCFullYear();if(!HOLIDAYS[Y]&&unk.indexOf(Y)<0)unk.push(Y);});});
+  $('holNote').textContent=unk.length?'* '+unk.sort().join('·')+'년은 공휴일 미확인 연도입니다. 토·일요일만 반영했으니 공휴일을 따로 확인하세요.':'';
+  $('cmpTitle').textContent=!j.complete?'월별 납부와 비교 (반기납부를 할 수 있을 때)':eligible?'월별 납부와 비교':'월별 납부와 비교 (지금은 대상이 아니므로 참고용)';
+  $('cmpHead').innerHTML='<div class="k num">'+c.countDiff+'<span>회 줄어듦</span></div>'+
+    '<div class="s">납부 <b class="num">12회 → 2회</b><br>평균 <b class="num">'+Math.round(c.avgDefer)+'일</b> 늦게 납부'+(c.interest===null?' · 이자 효과는 세액과 이자율을 고치면 나옵니다':' · 연 '+s.rate+'% 기준 이자 효과 <b class="num nw">'+won(c.interest)+'원</b>')+'</div>';
+  if(s.tax)renderChart(y,s.tax);else $('chart').textContent=s.tax===0?'월평균 원천세가 0원이라 그래프가 없습니다.':'월평균 원천세를 고치면 그래프가 나옵니다.';
+  $('tb').innerHTML=c.rows.map(function(r){return '<tr><td>'+r.m+'월</td><td>'+day(r.monthly)+'</td><td>'+day(r.half)+'</td><td>'+r.defer+'일</td></tr>';}).join('');
+}
+function day(d){return fmt(d)+' ('+wd(d)+')'+(known(d)?'':'*');}
+function renderChart(y,tax){
+  // 납부월(다음 해 1월까지) 기준 납부액
+  var months=[];for(var m=2;m<=13;m++)months.push(m);
+  var mon=months.map(function(){return tax;});
+  var half=months.map(function(m){return m===7?tax*6:m===13?tax*6:0;});
+  var max=Math.max(tax*6,1),step=niceStep(max),top=Math.ceil(max/step)*step;
+  var W=640,H=220,L=56,R=12,T=16,B=28,pw=W-L-R,ph=H-T-B,slot=pw/months.length,bw=Math.min(14,slot/3);
+  var yv=function(v){return T+ph-v/top*ph;};
+  var g='';
+  for(var v=0;v<=top+1e-6;v+=step){g+='<line class="axis" x1="'+L+'" x2="'+(W-R)+'" y1="'+yv(v)+'" y2="'+yv(v)+'"/><text x="'+(L-6)+'" y="'+(yv(v)+4)+'" text-anchor="end">'+short(v)+'</text>';}
+  months.forEach(function(m,i){
+    var x=L+slot*i+slot/2,lbl=m===13?'1월':m+'월';
+    g+='<rect class="b-m" x="'+(x-bw-1)+'" y="'+yv(mon[i])+'" width="'+bw+'" height="'+(ph-(yv(mon[i])-T))+'"/>';
+    if(half[i])g+='<rect class="b-h" x="'+(x+1)+'" y="'+yv(half[i])+'" width="'+bw+'" height="'+(ph-(yv(half[i])-T))+'"/><text class="lab" x="'+(m===13?W-2:x+1+bw/2)+'" y="'+(yv(half[i])-5)+'" text-anchor="'+(m===13?'end':'middle')+'">'+short(half[i])+'</text>';
+    g+='<text x="'+x+'" y="'+(H-10)+'" text-anchor="middle">'+lbl+'</text>';
+  });
+  $('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="납부월별 납부액 비교, '+y+'년 2월부터 '+(y+1)+'년 1월">'+g+'</svg>';
+}
+document.addEventListener('input',function(e){if(e.target.closest&&e.target.closest('.wrap'))render();});
+document.addEventListener('change',function(e){if(e.target.name==='ind')render();});
+$('tax').addEventListener('focus',function(){var q=readNum($('tax').value);if(!q.e)$('tax').value=String(q.v);});
+$('tax').addEventListener('blur',function(){var q=readNum($('tax').value);if(!q.e)$('tax').value=won(q.v);});
+$('reset').addEventListener('click',function(){load(SAMPLE);});
+load(SAMPLE);
+})();
+</script>
+</body>
+</html>

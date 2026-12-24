@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>펀드 설정액·자금 유출입 (가상 데이터)</title>
+<style>
+:root{--bg:#ebebeb;--field:#fbfbfb;--ink:#1f1f1f;--sub:#525252;--rule:#c6c6c6;--edge:#757575;--bar:#7d7d7d;--brass:#735600;--in:#17623a;--out:#a3261d;--in-pale:#b3cbbb;--out-pale:#dfb9b4;
+--font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 32px 40px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;padding-bottom:12px;border-bottom:3px double var(--ink)}
+h1{font-size:20px;line-height:1.4;font-weight:700;margin:0}
+h2{font-size:16px;line-height:1.5;font-weight:700;margin:0}
+.unit{font-size:13px;font-weight:400;color:var(--sub)}
+.basis{margin:0;font-size:14px;color:var(--sub)}
+.n{white-space:nowrap}
+.pos{color:var(--in)}.neg{color:var(--out)}
+.board{display:grid;grid-template-columns:336px minmax(0,1fr);gap:0 40px}
+.board>*{min-width:0}
+.side{padding-top:24px}
+.main{padding:24px 0 0 40px;border-left:1px solid var(--rule)}
+.hero-l{margin:0;font-size:15px;font-weight:700}
+.hero{margin:4px 0 8px;font-size:60px;line-height:1.1;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+.hero.long{font-size:42px}
+.hero small{font-size:16px;font-weight:400;letter-spacing:0;color:var(--sub);margin-left:4px}
+.why{margin:0 0 16px;font-size:15px}
+.sum{margin:0;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.sum dt{color:var(--sub)}.sum dd{margin:0;white-space:nowrap}
+.sum .eq{border-top:1px solid var(--ink);font-weight:700}.sum .eq dt{color:var(--ink)}
+.kinds{margin-top:32px}
+.cap{margin:0 0 8px;font-size:13px;color:var(--sub)}
+.kinds ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.kinds li{border-bottom:1px solid var(--rule)}
+.kind{display:grid;grid-template-columns:minmax(0,1fr) auto 52px;gap:4px 8px;align-items:center;width:100%;min-height:48px;padding:8px 0;border:0;background:none;text-align:left;cursor:pointer}
+.kind:hover .nm{text-decoration:underline;text-underline-offset:4px}
+.kind .am,.kind .sh{text-align:right;white-space:nowrap}.kind .sh{color:var(--sub);font-size:13px}
+.kind .tr{grid-column:1/-1;height:8px;display:block}
+.kind .tr i{display:block;height:8px;background:var(--bar)}
+.kind[aria-pressed="true"]{font-weight:700}
+.kind.type[aria-pressed="true"]{color:var(--brass)}
+.kind.type[aria-pressed="true"] .tr i{background:var(--brass)}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;min-height:44px}
+.pick{color:var(--brass)}
+.scale{display:flex;border:1px solid var(--edge)}
+.scale button{min-height:40px;padding:4px 12px;border:0;background:none;font-size:14px;cursor:pointer;white-space:nowrap}
+.scale button+button{border-left:1px solid var(--edge)}
+.scale button[aria-pressed="true"]{background:var(--ink);color:var(--field)}
+.read{margin:4px 0 8px;font-size:14px;min-height:24px;display:flex;flex-wrap:wrap;gap:0 16px}
+.key{display:flex;flex-wrap:wrap;gap:0 16px;margin:0 0 4px;font-size:13px;color:var(--sub)}
+.key span{white-space:nowrap}
+.key i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
+.k1{background:var(--in)}.k2{background:var(--out)}.k3{background:var(--in-pale)}.k4{background:var(--out-pale)}
+svg{display:block;touch-action:pan-y;overflow:hidden}
+svg text{font:12px var(--font);font-variant-numeric:tabular-nums;fill:var(--sub)}
+svg .last{font-size:14px;font-weight:700}
+svg .g{stroke:var(--rule);stroke-width:1}svg .z{stroke:var(--ink);stroke-width:1.5}
+svg .in{fill:var(--in)}svg .out{fill:var(--out)}svg .inp{fill:var(--in-pale)}svg .outp{fill:var(--out-pale)}
+svg .bal{fill:none;stroke:var(--ink);stroke-width:2}svg .bal.on{stroke:var(--brass);stroke-width:3}
+svg .tone{fill:var(--ink)}svg .tone.on{fill:var(--brass)}
+svg .cur{stroke:var(--edge);stroke-width:1;stroke-dasharray:3 3}svg .hit{fill:transparent}
+.edit{margin-top:24px;padding-top:16px;border-top:1px solid var(--ink)}
+.ehead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.edit label{display:block;font-size:13px;color:var(--sub);white-space:nowrap}
+.edit input,.edit select{width:100%;min-width:0;height:40px;padding:0 8px;border:1px solid var(--edge);border-radius:0;background:var(--field)}
+.edit input{text-align:right}
+.edit input[aria-invalid="true"]{border:2px solid var(--out)}
+.base{display:grid;grid-template-columns:160px 200px;gap:12px;margin:12px 0}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.reset{min-height:40px;padding:4px 16px;border:1px solid var(--ink);background:none;cursor:pointer}
+.reset:hover{background:var(--field)}
+.msg{margin:12px 0 0;font-size:14px;min-height:24px;color:var(--sub)}.msg.bad{color:var(--out)}
+.tab{margin-top:40px;padding-top:16px;border-top:1px solid var(--ink)}
+.wrap{position:relative;overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}
+th,td{padding:8px 0 8px 24px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg)}
+thead th{font-size:13px;font-weight:400;color:var(--sub);border-bottom-color:var(--ink)}
+tbody th{font-weight:400}
+tr.on th{color:var(--brass);font-weight:700}tr.on td{font-weight:700}
+tfoot th,tfoot td{font-weight:700;border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
+.foot{margin:24px 0 0;font-size:13px;color:var(--sub);max-width:76ch}
+.src{margin-top:0}
+@media (max-width:960px){.page{padding:16px 16px 32px}.board{grid-template-columns:minmax(0,1fr)}.main{border-left:0;padding:0;margin-top:32px}}
+@media (max-width:560px){.hero{font-size:52px}.hero.long{font-size:36px}.months{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.base{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.edit input,.edit select{font-size:16px;height:44px}.scale{width:100%}.scale button{flex:1;padding:4px 8px}th,td{padding-left:16px}}
+/* 공통 표시 */
+[hidden]{display:none!important}
+.vd{margin:0;padding:8px 16px;font-size:14px;line-height:1.5;text-align:center;background:#1f1f1f;color:#fbfbfb}
+.vd b{font-size:15px;font-weight:700}
+#dataError{margin:16px;padding:12px 16px;border:2px solid currentColor;font-size:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<p class="vd" role="note"><b>가상 데이터</b> · 유형별 금액은 모두 지어낸 값입니다. 실제 펀드 통계가 아닙니다.</p>
+<div id="dataError" role="alert" hidden></div>
+<div class="page" id="view">
+<header class="top">
+<h1>펀드 설정액·자금 유출입</h1>
+<p class="basis"><span class="n"><span id="asof"></span></span> · <span class="n">단위 억원</span> · <span class="n" id="state"></span></p>
+</header>
+<div class="board">
+<div class="side">
+<section aria-label="이번 달 순유입">
+<p class="hero-l"><span data-now></span> 순유입 합계</p>
+<p class="hero" id="hero"></p>
+<p class="why" id="why"></p>
+<dl class="sum">
+<div><dt><span data-prev></span> 말 설정액</dt><dd id="s0"></dd></div>
+<div><dt><span data-now></span> 순유입</dt><dd id="s1"></dd></div>
+<div class="eq"><dt><span data-now></span> 말 설정액</dt><dd id="s2"></dd></div>
+</dl>
+</section>
+<section class="kinds" aria-labelledby="kt">
+<h2 id="kt">유형별 설정액</h2>
+<p class="cap">유형을 누르면 월별 추이에 표시됩니다.</p>
+<ul id="kinds"></ul>
+</section>
+</div>
+<div class="main">
+<section aria-labelledby="ct">
+<div class="chead"><h2 id="ct"></h2>
+<div class="scale" id="scale" role="group" aria-label="세로축 기준"><button type="button" id="ovl">전체와 겹치기</button><button type="button" id="own">유형만 확대</button></div></div>
+<p class="read" id="read" aria-live="polite"></p>
+<p class="key" id="key"></p>
+<div id="chart" tabindex="0" role="group" aria-label="월별 차트. 좌우 화살표 키로 월을 옮깁니다"></div>
+</section>
+<section class="edit" aria-labelledby="et">
+<div class="ehead"><h2 id="et">입력값 수정</h2><button type="button" class="reset" id="reset">처음 값으로</button></div>
+<div class="base">
+<div><label for="etype">유형</label><select id="etype"></select></div>
+<div><label for="open"><span id="openL"></span> 말 설정액</label><input id="open" type="text" autocomplete="off"></div>
+</div>
+<div class="months" id="months" role="group" aria-label="월별 순유입"></div>
+<p class="msg" id="msg" role="status"></p>
+</section>
+</div>
+</div>
+<section class="tab" aria-labelledby="tt">
+<h2 id="tt">유형별 증감 <span class="unit">억원</span></h2>
+<div class="wrap" tabindex="0" role="region" aria-labelledby="tt"><table>
+<thead><tr><th scope="col">유형</th><th scope="col"><span data-prev></span> 말</th><th scope="col"><span data-now></span> 순유입</th><th scope="col"><span data-now></span> 말</th><th scope="col">전월 대비</th><th scope="col"><span id="cntM"></span>개월 순유입</th></tr></thead>
+<tbody id="rows"></tbody><tfoot id="total"></tfoot></table></div>
+</section>
+<p class="foot">순유입은 설정에서 해지를 뺀 금액입니다. 설정액은 원본 기준이라 평가손익이 들어가지 않고, 월말 잔액은 전월 말 잔액에 순유입을 더한 값과 같습니다. 비중은 반올림해 합계가 100%와 0.1%p 안팎 다를 수 있습니다. 입력값은 저장되지 않습니다.</p>
+<p class="foot src">실데이터를 넣을 때 참고할 기관: 공공데이터포털, 금융투자협회. 화면의 숫자는 모두 지어낸 값이며 투자 권유가 아닙니다.</p>
+</div>
+<script>
+'use strict';
+/*
+DATA 모양 (금액 단위: 억원, 정수)
+  months  'YYYY-MM' 연속한 달, 2~12개. 마지막 달이 기준 월
+  types   유형(1~10개). name 이름(서로 달라야 하고 '전체'는 쓸 수 없음)
+          open 첫 달의 바로 앞 달 말 설정액(0 이상), flow 달마다의 순유입 = 설정 − 해지(음수 가능)
+  월말 설정액은 open에 flow를 차례로 더해 화면이 계산합니다.
+*/
+const DATA = {
+  months: ["2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"],
+  types: [
+    {
+      name: "MMF",
+      open: 2000,
+      flow: [-50,60,10,-40,30,10,-30,20,20,-40,20,-30]
+    },
+    {
+      name: "부동산형",
+      open: 1800,
+      flow: [10,20,10,20,-10,10,20,-10,10,-20,10,20]
+    },
+    {
+      name: "채권형",
+      open: 1600,
+      flow: [-10,20,30,10,20,-10,-20,10,20,10,-10,40]
+    },
+    {
+      name: "특별자산형",
+      open: 1500,
+      flow: [10,10,10,10,10,10,10,10,10,10,10,10]
+    },
+    {
+      name: "주식형",
+      open: 1400,
+      flow: [10,20,30,20,-10,-20,10,20,-10,10,20,30]
+    },
+    {
+      name: "파생형",
+      open: 700,
+      flow: [10,10,-10,10,10,-20,10,10,-10,-10,10,10]
+    },
+    {
+      name: "혼합형",
+      open: 300,
+      flow: [-10,10,10,-10,-10,-10,10,-10,-10,10,10,-10]
+    }
+  ]
+};
+/* DATA 끝 — 아래는 고치지 않아도 됩니다 */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const isName = v => typeof v === 'string' && v.trim() !== '';
+const numArr = (a, n, min = -Infinity) => Array.isArray(a) && a.length === n && a.every(v => isNum(v) && v >= min);
+const ymNo = m => /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m.slice(0, 4) * 12 + Number(m.slice(5)) - 1 : NaN;
+const monthsOk = a => Array.isArray(a) && a.length > 0 && a.every((m, i) => isNum(ymNo(m)) && (!i || ymNo(m) === ymNo(a[i - 1]) + 1));
+const dayNo = d => { const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00Z') : NaN; return isNum(t) && new Date(t).toISOString().slice(0, 10) === d ? t / 864e5 : NaN; };
+const datesOk = a => Array.isArray(a) && a.length > 0 && a.every((d, i) => isNum(dayNo(d)) && (!i || dayNo(d) > dayNo(a[i - 1])));
+/* DATA가 약속한 모양과 다르면 이유를 적고 결과를 내지 않는다 */
+function stopIfBad(list) {
+  if (!list.length) return;
+  const e = document.getElementById('dataError');
+  e.hidden = false;
+  e.textContent = 'DATA 오류: ' + list.join(' / ') + ' — 고칠 때까지 결과를 내지 않습니다.';
+  document.getElementById('view').hidden = true;
+  throw new Error('DATA 오류: ' + list.join(' / '));
+}
+stopIfBad([
+  !(monthsOk(DATA.months) && DATA.months.length >= 2 && DATA.months.length <= 12) && 'months는 연속한 YYYY-MM 2~12개여야 합니다',
+  !(Array.isArray(DATA.types) && DATA.types.length >= 1 && DATA.types.length <= 10) && 'types는 1~10개여야 합니다',
+  new Set((DATA.types || []).map(t => t.name).concat('전체')).size !== (DATA.types || []).length + 1 && '유형 이름은 서로 달라야 하고 전체는 쓸 수 없습니다',
+  ...(DATA.types || []).map((t, i) => !(isName(t.name) && numArr([t.open], 1, 0) && numArr(t.flow, (DATA.months || []).length) && [t.open, ...t.flow].every(Number.isInteger)) && (i + 1) + '번째 유형의 이름, open(0 이상 정수), flow(달마다 정수)를 확인하세요')
+].filter(Boolean));
+const MONTHS=DATA.months.map(m=>[+m.slice(0,4),+m.slice(5)]),NM=MONTHS.length;
+const L=MONTHS.length-1,ALL='전체',LIMIT=99999999;
+const SAMPLE=DATA.types.map(t=>[t.name,t.open,t.flow]);
+const BEFORE=(k=>[Math.floor(k/12),k%12+1])(ymNo(DATA.months[0])-1),PREV=L?MONTHS[L-1]:BEFORE,NOWM=MONTHS[L][1]+'월';
+const fresh=()=>SAMPLE.map(([name,open,flow])=>({name,open,flow:[...flow]}));
+let data=fresh(),pick=ALL,editing=SAMPLE[0][0],own=false,cursor=L;
+const errors=new Map();
+const $=id=>document.getElementById(id);
+const ymK=m=>m[0]+'년 '+m[1]+'월';
+const cma=v=>(v<0?'−':'')+Math.abs(v).toLocaleString('en-US');
+const sgn=v=>(v>0?'+':'')+cma(v);
+const tone=v=>v>0?'pos':v<0?'neg':'';
+const pct=(a,b)=>{if(!(b>0))return'—';const r=Math.round(a/b*10000)/100||0;return(r>0?'+':r<0?'−':'')+Math.abs(r).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'};
+const sum=a=>a.reduce((s,v)=>s+v,0);
+// 월말 설정액 = 전월 말 + 순유입. 화면의 모든 설정액이 이 배열에서 나온다.
+function series(t){let b=t.open;const bal=t.flow.map(f=>b+=f);return{name:t.name,flow:t.flow,bal,prev:L?bal[L-1]:t.open,now:bal[L]}}
+function model(){const types=data.map(series);
+ const total=series({name:ALL,open:sum(data.map(t=>t.open)),flow:MONTHS.map((_,i)=>sum(data.map(t=>t.flow[i])))});
+ return{types,total}}
+const ro=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로'};
+
+function drawSide(m){
+ const v=m.total.flow[L],h=$('hero');
+ h.className='hero '+tone(v)+(sgn(v).length>8?' long':'');h.innerHTML=sgn(v)+'<small>억원</small>';
+ const top=[...m.types].sort((a,b)=>b.flow[L]-a.flow[L]),a=top[0],z=top[top.length-1];
+ const inn=a.flow[L]>0?`${esc(a.name)}${ro(a.name)} <span class="n">${cma(a.flow[L])}억원</span>이 들어왔습니다`:'',out=z.flow[L]<0?`${esc(z.name)}에서 <span class="n">${cma(-z.flow[L])}억원</span>이 빠`:'';
+ $('why').innerHTML=out&&inn?out+'지고 '+inn+'.':out?out+'졌습니다.':inn?inn+'.':NOWM+'에는 유형별 자금 이동이 없습니다.';
+ $('s0').textContent=cma(m.total.prev);$('s1').textContent=sgn(v);$('s1').className=tone(v);$('s2').textContent=cma(m.total.now);
+ const ul=$('kinds'),max=Math.max(1,...m.types.map(t=>t.now)),share=m.total.now>0&&m.types.every(t=>t.now>=0);
+ if(!ul.children.length)ul.innerHTML=[ALL,...data.map(t=>t.name)].map(n=>`<li data-k="${esc(n)}"><button type="button" class="kind${n===ALL?'':' type'}" data-k="${esc(n)}"><span class="nm">${esc(n)}</span><span class="am"></span><span class="sh"></span>${n===ALL?'':'<span class="tr"><i></i></span>'}</button></li>`).join('');
+ const order=[m.total,...[...m.types].sort((x,y)=>y.now-x.now)];
+ order.forEach((t,i)=>{let li=[...ul.children].find(e=>e.dataset.k===t.name);if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]);
+  const b=li.firstElementChild;b.setAttribute('aria-pressed',String(pick===t.name));
+  b.querySelector('.am').textContent=cma(t.now);
+  b.querySelector('.sh').textContent=share?(t.now/m.total.now*100).toFixed(1)+'%':'—';
+  const bar=b.querySelector('.tr i');if(bar)bar.style.width=(Math.max(0,t.now)/max*100).toFixed(2)+'%'});
+}
+function drawTable(m){
+ const row=(t,on)=>`<tr${on?' class="on"':''}><th scope="row">${t.name===ALL?'합계':esc(t.name)}</th><td>${cma(t.prev)}</td><td class="${tone(t.flow[L])}">${sgn(t.flow[L])}</td><td>${cma(t.now)}</td><td class="${tone(t.flow[L])}">${pct(t.flow[L],t.prev)}</td><td class="${tone(sum(t.flow))}">${sgn(sum(t.flow))}</td></tr>`;
+ $('rows').innerHTML=[...m.types].sort((a,b)=>b.now-a.now).map(t=>row(t,t.name===pick)).join('');$('total').innerHTML=row(m.total,false);
+}
+function step(span,n){const r=span/n,p=10**Math.floor(Math.log10(r)),f=r/p;return Math.max(1,(f<=1?1:f<=2?2:f<=5?5:10)*p)}
+function ticks(lo,hi,n){if(lo===hi)hi=lo+Math.max(1,Math.abs(lo)*.01);const s=step(hi-lo,n),a=Math.floor(lo/s),b=Math.ceil(hi/s),o=[];for(let i=a;i<=b;i++)o.push(i*s||0);return o}
+function drawChart(m){
+ const sel=m.types.find(t=>t.name===pick),t=sel||m.total,both=!!sel&&!own;
+ $('ct').innerHTML=sel?`<span class="pick">${esc(sel.name)}</span> 월별 순유입`:'전체 월별 순유입';
+ $('scale').hidden=!sel;$('ovl').setAttribute('aria-pressed',String(!own));$('own').setAttribute('aria-pressed',String(own));
+ $('key').innerHTML='<span><i class="k1"></i>+ 순유입</span><span><i class="k2"></i>− 순유출</span>'+(both?'<span><i class="k3"></i><i class="k4"></i>옅은 막대는 전체</span>':'');
+ const box=$('chart'),W=Math.max(260,box.clientWidth||800),wide=W>=560;
+ const vals=[0,...t.flow,...(both?m.total.flow:[])],yt=ticks(Math.min(...vals),Math.max(...vals),5),bt=ticks(Math.min(...t.bal),Math.max(...t.bal),2);
+ const lastTxt=sgn(t.flow[L]),tw=s=>s.length*7+4;
+ const left=Math.max(...[...yt,...bt].map(v=>tw(cma(v))))+4,right=lastTxt.length*8+8,x1=W-right,slot=(x1-left)/NM;
+ const T=12,H=wide?300:240,my=T+H+20,lt=my+56,LH=88,HH=lt+LH+8;
+ const y=v=>T+(yt[yt.length-1]-v)/(yt[yt.length-1]-yt[0])*H,by=v=>lt+(bt[bt.length-1]-v)/(bt[bt.length-1]-bt[0])*LH,cx=i=>left+slot*(i+.5),f=n=>n.toFixed(1);
+ let s='';
+ yt.forEach(v=>{s+=`<line class="${v===0?'z':'g'}" x1="${f(left)}" x2="${f(x1)}" y1="${f(y(v))}" y2="${f(y(v))}"/><text x="${f(left-8)}" y="${f(y(v)+4)}" text-anchor="end">${cma(v)}</text>`});
+ const bars=(a,w,c1,c2,id)=>a.forEach((v,i)=>{if(!v)return;const h=Math.max(1,Math.abs(y(v)-y(0)));s+=`<rect data-s="${id}" data-v="${v}" class="${v>0?c1:c2}" x="${f(cx(i)-w/2)}" y="${f(v>0?y(0)-h:y(0))}" width="${f(w)}" height="${f(h)}"/>`});
+ if(both)bars(m.total.flow,slot*.72,'inp','outp','total');
+ bars(t.flow,slot*(both?.36:.6),'in','out','main');
+ s+=`<line class="z" x1="${f(left)}" x2="${f(x1)}" y1="${f(y(0))}" y2="${f(y(0))}"/>`;
+ const lv=t.flow[L];s+=`<text class="last ${lv>0?'in':lv<0?'out':'tone'}" x="${f(x1+2)}" y="${f(y(lv)+5)}">${lastTxt}</text>`;
+ MONTHS.forEach(([,mo],i)=>{if(slot>=15||i%2)s+=`<text x="${f(cx(i))}" y="${my}" text-anchor="middle">${mo}${slot>=32?'월':''}</text>`});
+ const cut=MONTHS.findIndex(m=>m[0]!==MONTHS[0][0]);
+ s+=cut>0?`<text x="${f(left+slot*cut-4)}" y="${my+16}" text-anchor="end">${MONTHS[0][0]}년</text><text x="${f(left+slot*cut+4)}" y="${my+16}">${MONTHS[cut][0]}년</text>`:`<text x="${f(left+4)}" y="${my+16}">${MONTHS[0][0]}년</text>`;
+ s+=`<text class="tone${sel?' on':''}" x="0" y="${lt-14}">월말 설정액</text><text class="last tone${sel?' on':''}" x="${f(x1)}" y="${lt-12}" text-anchor="end">${cma(t.now)}</text>`;
+ bt.forEach(v=>{s+=`<line class="g" x1="${f(left)}" x2="${f(x1)}" y1="${f(by(v))}" y2="${f(by(v))}"/><text x="${f(left-8)}" y="${f(by(v)+4)}" text-anchor="end">${cma(v)}</text>`});
+ s+=`<polyline class="bal${sel?' on':''}" points="${t.bal.map((v,i)=>f(cx(i))+','+f(by(v))).join(' ')}"/>`;
+ if(cursor!==L)s+=`<line class="cur" x1="${f(cx(cursor))}" x2="${f(cx(cursor))}" y1="${T}" y2="${lt+LH}"/>`;
+ MONTHS.forEach((_,i)=>{s+=`<rect class="hit" data-i="${i}" x="${f(left+slot*i)}" y="0" width="${f(slot)}" height="${HH}"/>`});
+ box.innerHTML=`<svg role="img" width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}" aria-label="${esc(t.name)} ${ymK(MONTHS[0])}부터 ${ymK(MONTHS[L])}까지 월별 순유입 막대와 월말 설정액 선. ${NOWM} 순유입 ${sgn(lv)}억원, 월말 설정액 ${cma(t.now)}억원">${s}</svg>`;
+ const [yy,mm]=MONTHS[cursor],c=t.flow[cursor];
+ $('read').innerHTML=`<span class="n">${yy}년 ${mm}월</span> <span class="n">순유입 <b class="${tone(c)}">${sgn(c)}</b></span> <span class="n">월말 설정액 ${cma(t.bal[cursor])}</span>${sel?` <span class="n">전체 순유입 ${sgn(m.total.flow[cursor])}</span>`:''}`;
+}
+function changed(){let n=0;SAMPLE.forEach((s,i)=>{if(s[1]!==data[i].open)n++;s[2].forEach((v,j)=>{if(v!==data[i].flow[j])n++})});return n}
+function notes(m){
+ const n=changed();$('state').textContent=n?`가상 데이터에서 ${n}칸 수정`:'가상 데이터';
+ const e=$('msg'),bad=[...errors.values()][0];let text=bad||'';
+ if(!text)for(const t of m.types){const i=t.bal.findIndex(v=>v<0);if(i>=0){text=`${t.name} ${MONTHS[i][0]}년 ${MONTHS[i][1]}월 말 설정액이 ${cma(t.bal[i])}억원입니다. 순유출이 잔액보다 큽니다.`;break}}
+ e.className='msg'+(text?' bad':'');e.textContent=text||'단위는 억원이고 정수만 받습니다. 순유출은 앞에 −를 붙입니다.';
+}
+function render(){const m=model();drawSide(m);drawChart(m);drawTable(m);notes(m)}
+function fillEditor(){
+ errors.clear();const t=data.find(d=>d.name===editing);$('etype').value=editing;
+ const put=(e,v,signed)=>{e.value=signed?sgn(v):cma(v);e.className=signed?tone(v):'';e.removeAttribute('aria-invalid')};
+ put($('open'),t.open,false);t.flow.forEach((v,i)=>put($('m'+i),v,true));
+}
+// 전체가 숫자 하나일 때만 읽는다: 1200, 1,200, +1,200, −1,200, △1,200, (1,200)
+function parse(raw){let s=raw.trim();if(s==='')return{e:'빈칸입니다. 0이면 0을 적어 주세요.'};
+ const p=/^\((.+)\)$/.exec(s);if(p&&/^\d/.test(p[1]))s='-'+p[1];
+ const m=/^([-−–△+]?)(\d+|\d{1,3}(?:,\d{3})+)$/.exec(s);
+ if(!m)return{e:'정수만 적어 주세요(쉼표는 세 자리마다). “1만2천”이나 소수는 읽지 않습니다.'};
+ return{v:(m[1]&&m[1]!=='+'?-1:1)*Number(m[2].replace(/,/g,''))||0}}
+function onEdit(e,i){
+ const t=data.find(d=>d.name===editing),r=parse(e.value),v=r.v,name=i<0?ymK(BEFORE)+' 말 설정액':`${MONTHS[i][0]}년 ${MONTHS[i][1]}월`;let err='';
+ const kept=` 직전 값 ${i<0?cma(t.open):sgn(t.flow[i])}으로 계산하고 있습니다.`;
+ if(r.e)err=`${name} 칸: ${r.e}${kept}`;
+ else if(Math.abs(v)>LIMIT)err=`${name} 칸은 ${cma(LIMIT)}억원까지 받습니다.${kept}`;
+ else if(i<0&&v<0)err=`${name}은 0 이상이어야 합니다.${kept}`;
+ if(err){errors.set(e.id,err);e.setAttribute('aria-invalid','true')}
+ else{errors.delete(e.id);e.removeAttribute('aria-invalid');if(i<0)t.open=v;else{t.flow[i]=v;e.className=tone(v)}}
+ render();
+}
+function choose(n){pick=n;cursor=L;if(n!==ALL&&n!==editing){editing=n;fillEditor()}render()}
+$('asof').textContent=ymK(MONTHS[L])+' 말 기준';$('openL').textContent=ymK(BEFORE);$('cntM').textContent=NM;
+document.querySelectorAll('[data-now]').forEach(e=>{e.textContent=NOWM});document.querySelectorAll('[data-prev]').forEach(e=>{e.textContent=PREV[1]+'월'});
+$('etype').innerHTML=SAMPLE.map(s=>`<option value="${esc(s[0])}">${esc(s[0])}</option>`).join('');
+$('months').innerHTML=MONTHS.map(([y,m],i)=>`<div><label for="m${i}">${y}년 ${m}월</label><input id="m${i}" type="text" autocomplete="off"></div>`).join('');
+[['open',-1],...MONTHS.map((_,i)=>['m'+i,i])].forEach(([id,i])=>{const e=$(id);
+ e.addEventListener('input',()=>onEdit(e,i));
+ e.addEventListener('blur',()=>{if(!errors.has(id)){const t=data.find(d=>d.name===editing);e.value=i<0?cma(t.open):sgn(t.flow[i])}})});
+$('kinds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(b.dataset.k)});
+$('etype').addEventListener('change',e=>{editing=e.target.value;fillEditor();choose(editing)});
+$('ovl').addEventListener('click',()=>{own=false;render()});$('own').addEventListener('click',()=>{own=true;render()});
+$('reset').addEventListener('click',()=>{data=fresh();pick=ALL;editing=SAMPLE[0][0];own=false;cursor=L;fillEditor();render()});
+const move=i=>{if(i!==cursor){cursor=i;drawChart(model())}};
+$('chart').addEventListener('pointermove',e=>{const h=e.target.closest('.hit');if(h)move(+h.dataset.i)});
+$('chart').addEventListener('pointerdown',e=>{const h=e.target.closest('.hit');if(h)move(+h.dataset.i)});
+$('chart').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')move(L)});
+$('chart').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();move(Math.min(L,Math.max(0,cursor+d)))}});
+fillEditor();render();
+let lastW=0;if(window.ResizeObserver)new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lastW){lastW=w;drawChart(model())}}).observe($('chart'));
+</script>
+</body>
+</html>

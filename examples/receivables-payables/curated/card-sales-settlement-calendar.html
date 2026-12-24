@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>신용카드 매출 정산일·수수료 현금흐름 계산기</title>
+<style>
+:root{--bg:#E9E6DE;--paper:#F7F5F0;--off:#E1DDD2;--rule:#CFCABD;--edge:#827D70;--ink:#23221E;--sub:#5A564C;--sea:#0B5A7A;--on-sea:#F7F5F0;--bad:#A32E22}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1240px;margin:0 auto;padding:32px 24px 48px;display:grid;grid-template-columns:364px minmax(0,1fr);gap:24px 32px;align-items:start}
+main>*{min-width:0}
+h1{font-size:22px;line-height:1.4;font-weight:600;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:16px;line-height:1.5;font-weight:600;margin:0}
+p{margin:0}
+.nw,.n{white-space:nowrap}
+.sub{color:var(--sub);font-size:13px}
+.total{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.total .cap{font-size:14px;color:var(--sub)}
+#net{font-size:64px;line-height:1.15;font-weight:600;letter-spacing:-.03em;color:var(--sea);white-space:nowrap}
+#net.long{font-size:40px}
+#net small{font-size:24px;font-weight:500;letter-spacing:0;margin-left:4px}
+.recon{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 12px;margin-top:8px;font-size:15px}
+.recon b{font-weight:600}
+.err{color:var(--bad);font-size:13px}
+.slip,.book{background:var(--paper);border:1px solid var(--rule);border-radius:2px}
+.slip{padding:20px 16px 16px;border-top:2px dashed var(--edge)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;background:transparent;color:var(--ink);border:1px solid var(--edge);border-radius:2px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--off)}
+button:disabled{color:var(--sub);border-style:dashed;cursor:default}
+button.x{border-color:transparent;color:var(--sub);padding:0 8px}
+button.x:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+input,select{font:inherit;width:100%;min-width:0;min-height:40px;padding:4px 8px;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:2px;font-variant-numeric:tabular-nums}
+input.num{text-align:right}
+input[aria-invalid="true"]{border:2px solid var(--bad)}
+label{font-size:13px;color:var(--sub);display:block;margin-bottom:4px}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.rows{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--rule)}
+.rows li{border-bottom:1px solid var(--rule);padding:8px 0}
+.line{display:grid;grid-template-columns:144px minmax(0,1fr) 48px;gap:8px;align-items:center}
+.line button{padding:0}
+.res{font-size:13px;color:var(--sub);margin-top:4px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding-right:56px}
+.res b{font-weight:600;color:var(--ink)}
+.acts{margin-top:12px}
+details{margin-top:12px;border-top:1px solid var(--rule)}
+summary{min-height:40px;padding:8px 0;cursor:pointer;font-size:14px}
+.hol{list-style:none;margin:0;padding:0;font-size:14px}
+.hol li{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.addh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.book section{padding:20px 24px}
+.book section+section{border-top:1px solid var(--rule)}
+.scroll{position:relative;overflow-x:auto}
+#band{margin-top:12px}
+#band svg{display:block}
+#band text{font-size:12px;fill:var(--sub)}
+#band .d{fill:var(--ink)}
+#band .amt{font-size:13px;font-weight:600;fill:var(--ink)}
+#band .offc{fill:var(--off)}
+#band .grid{stroke:var(--rule);stroke-width:1}
+#band .go{stroke:var(--sea);stroke-width:2}
+#band .wait{stroke:var(--edge);stroke-width:2;stroke-dasharray:3 4}
+#band .in{fill:var(--sea)}
+#band .ind{fill:var(--on-sea);font-weight:600}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
+th,td{padding:8px 0 8px 16px;text-align:right;white-space:nowrap;vertical-align:top;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{padding-left:0}
+th.l,td.l{text-align:left}
+thead th{font-weight:500;font-size:13px;color:var(--sub);border-bottom:1px solid var(--ink)}
+tbody th{font-weight:600;text-align:left}
+td.pay{font-weight:600}
+tfoot th,tfoot td{border-top:1px solid var(--ink);border-bottom:3px double var(--ink);font-weight:600}
+.cut{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.cut label{margin:0;color:var(--ink);font-size:14px}
+.cut input{width:152px}
+.note{padding:0;margin:0;list-style:none;font-size:13px;color:var(--sub)}
+.note li+li{margin-top:4px}
+@media (max-width:1000px){
+main{grid-template-columns:minmax(0,1fr);padding:24px 16px 40px;gap:20px}
+.total{align-items:flex-start;text-align:left}.recon{justify-content:flex-start}
+#net{font-size:44px}#net.long{font-size:26px}
+.book section{padding:16px}
+input,select{font-size:16px}
+}
+@media (max-width:400px){.line{grid-template-columns:136px minmax(0,1fr) 40px}.line input{padding:4px}.res{padding-right:48px}}
+.vd{margin:0;padding:8px 16px;background:#FFE9A8;color:#3A2A00;font-size:14px;line-height:1.5;text-align:center;border-bottom:1px solid #C79A1E}.vd b{margin-right:6px}
+</style>
+</head>
+<body>
+<p class="vd"><b>가상 데이터</b> 7일 매출과 정산 조건(D+3, 2.1%)은 지어낸 값입니다. 가맹점 계약 조건과 실제 매출로 바꿔 쓰세요.</p>
+<main>
+<header>
+<h1>신용카드 매출 정산일·수수료 현금흐름 계산기</h1>
+<p class="sub">처음 채워진 7일 매출은 가상 샘플입니다. 입력값은 저장되지 않습니다.</p>
+</header>
+<div class="total">
+<span class="cap">실입금 합계 <span id="last" class="nw"></span></span>
+<output id="net"></output>
+<p class="recon" id="recon"></p>
+<p class="err" id="skip" role="status"></p>
+</div>
+
+<div class="slip">
+<div class="bar"><h2>매출 입력</h2><button type="button" id="reset">샘플로 초기화</button></div>
+<div class="set">
+<div><label for="cycle">주기 <span class="nw">D+영업일</span></label><input id="cycle" class="num" inputmode="numeric" autocomplete="off" aria-describedby="setErr"></div>
+<div><label for="rate">수수료율 %</label><input id="rate" class="num" inputmode="decimal" autocomplete="off" aria-describedby="setErr"></div>
+<div><label for="round">1원 미만</label><select id="round"><option value="r">반올림</option><option value="f">버림</option></select></div>
+</div>
+<p class="err" id="setErr" role="status"></p>
+<ol class="rows" id="rows"></ol>
+<div class="acts"><button type="button" id="add">매출일 추가</button></div>
+<details id="hd"><summary>공휴일 <span id="hc" class="nw"></span></summary>
+<ul class="hol" id="hol"></ul>
+<div class="addh"><input type="date" id="hdate" aria-label="추가할 휴일" min="2000-01-01" max="2099-12-31"><button type="button" id="hadd">휴일 추가</button></div>
+<p class="err" id="hErr" role="status"></p>
+</details>
+</div>
+
+<div class="book">
+<section aria-labelledby="t1"><h2 id="t1">매출일에서 입금일까지</h2>
+<p class="sub">회색 칸은 주말·공휴일, 점선은 휴일로 밀린 구간입니다.</p>
+<div class="scroll" id="band" tabindex="0" role="region" aria-label="정산 날짜 띠"></div></section>
+<section aria-labelledby="t2">
+<div class="bar"><h2 id="t2">입금 예정일별 합계</h2><button type="button" id="copy">표 복사</button></div>
+<div class="scroll" tabindex="0" role="region" aria-label="입금 일정 표"><table>
+<thead><tr><th class="l" scope="col">입금일</th><th class="l" scope="col">매출일</th><th class="l" scope="col">휴일 이연</th><th scope="col">매출</th><th scope="col">수수료</th><th scope="col">입금액</th><th scope="col">입금 누계</th></tr></thead>
+<tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+</section>
+<section class="cut"><label for="cut">미입금 기준일</label><input type="date" id="cut" min="2000-01-01" max="2099-12-31"><p id="open"></p></section>
+<section><ul class="note">
+<li id="rule"></li>
+<li>매출일 다음 날부터 영업일만 세어 입금일을 정합니다. D+0은 매출일이 휴일이면 다음 영업일입니다.</li>
+<li>내장 공휴일은 2026·2027년에 평일과 겹치는 공휴일·대체공휴일·노동절입니다. 토·일과 겹친 공휴일은 주말로 표시합니다. 다른 해는 공휴일 미확인 연도라 직접 추가해야 합니다. 2026-12-24 뒤에 지정되는 임시공휴일은 들어 있지 않으니 ‘휴일 추가’로 넣으세요.<span id="hwarn" class="err"></span></li>
+<li>참고용 계산입니다. 처음 값 <span class="nw">D+3</span>, <span class="nw">2.1%</span>는 가정이므로 가맹점 계약 조건으로 바꿔 주십시오.</li>
+</ul></section>
+</div>
+</main>
+<p class="vh" id="live" role="status"></p>
+<script>
+(function(){
+'use strict';
+// 평일에 걸리는 공휴일·대체공휴일·노동절(월-일). 2026-12-24 확인. 없는 해는 '공휴일 미확인 연도'로 알린다
+var HOL={2026:'01-01 02-16 02-17 02-18 03-02 05-01 05-05 05-25 06-03 07-17 08-17 09-24 09-25 10-05 10-09 12-25',
+2027:'01-01 02-08 02-09 03-01 05-03 05-05 05-13 07-19 08-16 09-14 09-15 09-16 10-04 10-11 12-27'};
+var HNAME={'2026-12-25':'성탄절','2027-01-01':'신정','2027-02-08':'설 연휴','2027-02-09':'설 대체공휴일'};
+// 가상 샘플. cycle D+영업일, rate 수수료율(%), round 1원 미만 처리, cut 미입금 기준일, rows [매출일, 매출액(원)]
+var SAMPLE={cycle:'3',rate:'2.1',round:'r',cut:'2026-12-31',
+rows:[['2026-12-24',3482500],['2026-12-25',5127300],['2026-12-26',6954200],['2026-12-27',5388900],['2026-12-28',2916700],['2026-12-29',3204650],['2026-12-30',3571150]]};
+function holidays(){var o={};Object.keys(HOL).forEach(function(y){HOL[y].split(' ').forEach(function(d){o[y+'-'+d]=HNAME[y+'-'+d]||'공휴일'})});return o}
+function unknown(o){for(var y=+iso(o.s).slice(0,4);y<=+iso(o.d).slice(0,4);y++)if(!HOL[y])return y;return 0}
+var MAXROW=31,MAXSPAN=120,WD='일월화수목금토';
+var $=function(i){return document.getElementById(i)};
+var rows=[],hol={},seq=0,last=null;
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function won(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function day(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m||m[1]<'2000'||m[1]>'2099')return null;
+ var d=Date.UTC(+m[1],m[2]-1,+m[3])/864e5;return iso(d)===s?d:null}
+function iso(d){return new Date(d*864e5).toISOString().slice(0,10)}
+function wd(d){return new Date(d*864e5).getUTCDay()}
+function md(d){return iso(d).slice(5).replace('-','.')}
+function mdw(d){return md(d)+' '+WD[wd(d)]}
+function off(d){var h=hol[iso(d)];if(h)return h;var w=wd(d);return w===0||w===6?WD[w]:''}
+
+function parseAmt(s){s=s.trim().replace(/\s*원$/,'');if(s==='')return{empty:1};
+ if(/^[-\u2212]/.test(s))return{err:'0원 이상으로 입력하십시오. 취소액은 매출에서 빼고 적습니다.'};
+ if(/^[1-9]\d{0,2}(,\d{3})+$/.test(s))s=s.replace(/,/g,'');
+ if(!/^\d+$/.test(s))return{err:'한 줄에 원 단위 숫자 하나만 입력하십시오.'};
+ s=s.replace(/^0+(?=\d)/,'');if(s.length>12)return{err:'12자리까지 입력할 수 있습니다.'};return{v:+s}}
+function parseRate(s){s=s.trim().replace(/\s*%$/,'');if(!/^(\d{1,3}(\.\d{0,3})?|\.\d{1,3})$/.test(s))return null;
+ var p=s.split('.'),k=+(p[0]||0)*1000+ +((p[1]||'')+'000').slice(0,3);return k<=100000?k:null}
+function parseCycle(s){s=s.trim();return /^\d{1,2}$/.test(s)&&+s<=30?+s:null}
+/* 요율은 0.001% 단위 정수, 곱은 BigInt로 계산해 소수 오차를 없앤다 */
+function feeOf(a,k,mode){return Number((BigInt(a)*BigInt(k)+(mode==='r'?50000n:0n))/100000n)}
+function settle(s,n){var d=s,left=n,skip=[],o;
+ if(n===0){while((o=off(d))){skip.push([d,o]);d++}return{d:d,skip:skip}}
+ while(left>0){d++;o=off(d);if(o)skip.push([d,o]);else left--}
+ return{d:d,skip:skip}}
+
+function makeRow(date,amt){var id=++seq,li=document.createElement('li');
+ li.innerHTML='<div class="line"><input type="date" id="d'+id+'" min="2000-01-01" max="2099-12-31"><input class="num" id="a'+id+'" inputmode="numeric" autocomplete="off"><button type="button" class="x" id="x'+id+'">삭제</button></div><div class="res" id="r'+id+'"></div>';
+ $('rows').appendChild(li);
+ var r={id:id,li:li,d:$('d'+id),a:$('a'+id),x:$('x'+id),r:$('r'+id)};
+ r.d.value=date;r.a.value=amt===''?'':won(amt);
+ r.a.setAttribute('aria-describedby','r'+id);r.d.setAttribute('aria-describedby','r'+id);
+ r.d.addEventListener('input',render);r.a.addEventListener('input',render);
+ r.a.addEventListener('blur',function(){var p=parseAmt(r.a.value);if(p.v!==undefined)r.a.value=won(p.v)});
+ r.x.addEventListener('click',function(){var i=rows.indexOf(r);rows.splice(i,1);li.remove();render();(rows[Math.min(i,rows.length-1)]||{x:$('add')}).x.focus()});
+ rows.push(r);return r}
+
+function reset(){rows.forEach(function(r){r.li.remove()});rows=[];seq=0;hol=holidays();
+ $('cycle').value=SAMPLE.cycle;$('rate').value=SAMPLE.rate;$('round').value=SAMPLE.round;$('cut').value=SAMPLE.cut;$('hdate').value='';$('hErr').textContent='';
+ SAMPLE.rows.forEach(function(x){makeRow(x[0],x[1])});drawHol();render()}
+
+function drawHol(){var ks=Object.keys(hol).sort();$('hc').textContent=ks.length+'일';$('hol').innerHTML='';
+ ks.forEach(function(k){var li=document.createElement('li'),b=document.createElement('button');
+  li.innerHTML='<span class="nw">'+k+' '+WD[wd(day(k))]+' '+esc(hol[k])+'</span>';
+  b.type='button';b.className='x';b.textContent='제외';b.setAttribute('aria-label',k+' 휴일에서 제외');
+  b.addEventListener('click',function(){delete hol[k];drawHol();render();$('hdate').focus()});li.appendChild(b);$('hol').appendChild(li)})}
+
+function compute(){var n=parseCycle($('cycle').value),k=parseRate($('rate').value),mode=$('round').value,ok=n!==null&&k!==null,list=[],bad=0;
+ rows.forEach(function(r){var s=day(r.d.value),p=parseAmt(r.a.value),o={r:r,s:s,err:p.err||''};
+  if(s===null)o.err=(o.err?o.err+' ':'')+'매출일을 확인하십시오.';
+  if(p.err||s===null)bad++;else if(p.empty)o.empty=1;
+  o.badD=s===null;o.badA=!!p.err;
+  if(ok&&!o.err&&!o.empty){var t=settle(s,n);o.amt=p.v;o.fee=feeOf(p.v,k,mode);o.net=o.amt-o.fee;o.d=t.d;o.skip=t.skip;o.ok=1}
+  list.push(o)});
+ var L=list.filter(function(o){return o.ok}).sort(function(a,b){return a.s-b.s||a.r.id-b.r.id}),g={};
+ L.forEach(function(o){var q=g[o.d]||(g[o.d]={d:o.d,items:[],amt:0,fee:0,net:0});q.items.push(o);q.amt+=o.amt;q.fee+=o.fee;q.net+=o.net});
+ var G=Object.keys(g).map(function(x){return g[x]}).sort(function(a,b){return a.d-b.d}),c=0;G.forEach(function(q){c+=q.net;q.cum=c});
+ return{n:n,k:k,mode:mode,ok:ok,list:list,L:L,G:G,bad:bad,
+  sales:L.reduce(function(a,o){return a+o.amt},0),fee:G.reduce(function(a,q){return a+q.fee},0),net:c}}
+
+function render(){var m=last=compute();
+ $('cycle').setAttribute('aria-invalid',m.n===null);$('rate').setAttribute('aria-invalid',m.k===null);
+ $('setErr').textContent=[m.n===null?'주기는 0~30 정수로 입력하십시오.':'',m.k===null?'수수료율은 0~100, 소수 셋째 자리까지 입력하십시오.':''].join(' ').trim();
+ m.list.forEach(function(o){var r=o.r,nm=o.s===null?'날짜 없는':md(o.s);
+  r.d.setAttribute('aria-invalid',o.badD);r.a.setAttribute('aria-invalid',o.badA);
+  r.d.setAttribute('aria-label','매출일');r.a.setAttribute('aria-label',nm+' 카드 매출액(원)');r.x.setAttribute('aria-label',nm+' 매출 삭제');
+  r.r.innerHTML=o.err?'<span class="err">'+esc(o.err)+'</span>':o.empty?'<span>금액 미입력</span>':!o.ok?'<span>정산 조건 확인</span>':
+   '<span class="nw"><b>'+mdw(o.d)+'</b> 입금'+(o.skip.length?', '+o.skip.length+'일 이연':'')+(unknown(o)?' <span class="err">'+unknown(o)+'년 공휴일 미확인</span>':'')+'</span><span class="nw">수수료 '+won(o.fee)+'</span>'});
+ var t=won(m.net);$('net').innerHTML=m.ok&&m.L.length?t+'<small>원</small>':'–';$('net').className=t.length>13?'long':'';
+ $('last').textContent=m.G.length?iso(m.G[0].d)+' ~ '+iso(m.G[m.G.length-1].d):'';
+ var diff=m.sales-m.net-m.fee;
+ $('recon').innerHTML=m.ok?'<span class="nw">매출 <b id="sSales">'+won(m.sales)+'</b></span><span class="nw">= 입금 <b id="sNet">'+t+'</b></span><span class="nw">+ 수수료 <b id="sFee">'+won(m.fee)+'</b></span><span class="nw" id="sDiff">'+(diff===0?'차이 0원, 일치':'차이 '+won(diff)+'원, 불일치')+'</span>':'';
+ $('skip').textContent=m.bad?'입력 오류 '+m.bad+'줄은 합계에서 빠졌습니다.':'';
+ $('add').disabled=rows.length>=MAXROW;$('add').textContent=rows.length>=MAXROW?'최대 31줄':'매출일 추가';
+ table(m);band(m);open(m);
+ var w=m.mode==='r'?'반올림':'버림',one=m.ok?feeOf(m.sales,m.k,m.mode):0,gap=m.fee-one;
+ $('rule').textContent='수수료는 매출 한 줄마다 매출액 × 수수료율로 구해 1원 미만을 '+w+'하고, 입금액은 매출액에서 수수료를 뺀 값입니다.'+(m.L.length>1&&gap?' 합계에 요율을 한 번만 곱한 값보다 '+won(Math.abs(gap))+'원 '+(gap>0?'많습니다.':'적습니다.'):'');
+ var out=m.L.filter(unknown).length;
+ $('hwarn').textContent=out?' 매출 '+out+'건이 공휴일 미확인 연도에 걸려 입금일이 더 늦을 수 있습니다.':''}
+
+function dates(q){var a=q.items[0].s,b=q.items[q.items.length-1].s;return (a===b?md(a):md(a)+'~'+md(b))+(q.items.length>1?' '+q.items.length+'건':'')}
+function delay(q){var mx=0,seen={},nm=[];q.items.forEach(function(o){mx=Math.max(mx,o.skip.length);o.skip.forEach(function(x){seen[x[0]]=x[1]})});
+ Object.keys(seen).sort(function(a,b){return a-b}).forEach(function(d){if(nm.indexOf(seen[d])<0)nm.push(seen[d])});
+ var same=q.items.every(function(o){return o.skip.length===mx});
+ return mx?{t:(same?'':'최대 ')+mx+'일',s:nm.slice(0,4).join('·')+(nm.length>4?' 외':'')}:{t:'없음',s:''}}
+function table(m){$('tb').innerHTML=m.G.length?m.G.map(function(q){var e=delay(q);return '<tr><th scope="row">'+iso(q.d)+' '+WD[wd(q.d)]+'</th><td class="l">'+dates(q)+'</td><td class="l">'+e.t+(e.s?' <span class="sub">'+esc(e.s)+'</span>':'')+'</td><td>'+won(q.amt)+'</td><td>'+won(q.fee)+'</td><td class="pay">'+won(q.net)+'</td><td>'+won(q.cum)+'</td></tr>'}).join(''):'<tr><td class="l" colspan="7">'+(m.ok?'매출일과 금액을 입력하면 입금 일정이 나옵니다.':'주기와 수수료율을 먼저 고쳐 주십시오.')+'</td></tr>';
+ $('tf').innerHTML=m.G.length?'<tr><th class="l" scope="row" colspan="3">합계 '+m.L.length+'건</th><td>'+won(m.sales)+'</td><td>'+won(m.fee)+'</td><td>'+won(m.net)+'</td><td></td></tr>':'';
+ $('copy').disabled=!m.G.length}
+function open(m){var c=day($('cut').value);if(c===null){$('open').textContent='기준일을 입력하십시오.';return}
+ if(!m.ok){$('open').textContent='정산 조건을 고치면 미입금 건을 계산합니다.';return}
+ var miss=m.bad?' <span class="err">입력 오류 '+m.bad+'줄은 빠져 있습니다.</span>':'';
+ var a=0,f=0,n=0;m.L.forEach(function(o){if(o.s<=c&&o.d>c){a+=o.amt;f+=o.fee;n++}});
+ $('open').innerHTML=n?'<span class="nw">미입금 매출 '+n+'건 <b>'+won(a)+'원</b></span> <span class="sub nw">수수료 '+won(f)+'원을 빼면 '+won(a-f)+'원 입금 예정</span>'+miss:'이날까지의 매출 중 미입금 건이 없습니다.'+miss}
+
+function band(m){var el=$('band');if(!m.L.length){el.innerHTML='<p class="sub">표시할 매출이 없습니다.</p>';return}
+ var lo=m.L[0].s,hi=m.G[m.G.length-1].d,N=hi-lo+1;
+ if(N>MAXSPAN){el.innerHTML='<p class="sub">기간이 '+won(N)+'일이라 띠를 생략했습니다. '+MAXSPAN+'일까지 그립니다.</p>';return}
+ var lab=Math.max.apply(null,m.L.map(function(o){return won(o.net).length}))*8+16,left=64,W=Math.max(el.clientWidth||0,left+N*28+lab),cw=(W-left-lab)/N,top=48,rh=28,H=top+m.L.length*rh+8,s='',i,d,x;
+ var X=function(d){return left+(d-lo)*cw},f=function(v){return v.toFixed(1)};
+ for(i=0;i<N;i++){d=lo+i;x=X(d);var o=off(d),dd=+iso(d).slice(8);
+  if(o)s+='<rect class="offc" x="'+f(x)+'" y="0" width="'+f(cw)+'" height="'+H+'"><title>'+iso(d)+' '+esc(o)+'</title></rect>';
+  s+='<text class="d" text-anchor="middle" x="'+f(x+cw/2)+'" y="16">'+(dd===1&&i||!i?+iso(d).slice(5,7)+'/':'')+dd+'</text><text text-anchor="middle" x="'+f(x+cw/2)+'" y="34">'+(hol[iso(d)]?'휴':WD[wd(d)])+'</text>'}
+ s+='<line class="grid" x1="0" x2="'+f(W)+'" y1="'+(top-6)+'" y2="'+(top-6)+'"/>';
+ m.L.forEach(function(o,j){var y=top+j*rh+rh/2,a=X(o.s)+cw/2,b=X(o.d),off2={};o.skip.forEach(function(z){off2[z[0]]=1});
+  s+='<text class="d" x="0" y="'+(y+4)+'">'+mdw(o.s)+'</text>';
+  if(o.d>o.s){s+='<line class="go" x1="'+f(a)+'" x2="'+f(a)+'" y1="'+(y-6)+'" y2="'+(y+6)+'"/>';
+   for(var c=o.s;c<o.d;c++){var p=c===o.s?a:X(c),q=X(c+1);s+='<line class="'+(off2[c]?'wait':'go')+'" x1="'+f(p)+'" x2="'+f(q)+'" y1="'+y+'" y2="'+y+'"/>'}}
+  s+='<rect class="in" x="'+f(b+1)+'" y="'+(y-10)+'" width="'+f(cw-2)+'" height="20"><title>'+iso(o.d)+' 입금 '+won(o.net)+'원</title></rect><text class="ind" text-anchor="middle" x="'+f(b+cw/2)+'" y="'+(y+4)+'">'+ +iso(o.d).slice(8)+'</text><text class="amt" x="'+f(b+cw+8)+'" y="'+(y+4)+'">'+won(o.net)+'</text>'});
+ el.innerHTML='<svg role="img" width="'+f(W)+'" height="'+H+'" viewBox="0 0 '+f(W)+' '+H+'" aria-label="매출 '+m.L.length+'건의 매출일과 입금일. '+m.L.map(function(o){return md(o.s)+' 매출은 '+md(o.d)+' 입금 '+won(o.net)+'원'}).join(', ')+'">'+s+'</svg>'}
+
+function copy(){var L=[['입금일','매출일','휴일 이연','매출','수수료','입금액','입금 누계']];
+ last.G.forEach(function(q){L.push([iso(q.d),dates(q),delay(q).t,q.amt,q.fee,q.net,q.cum])});
+ L.push(['합계','','',last.sales,last.fee,last.net,'']);
+ var t=L.map(function(r){return r.join('\t')}).join('\n');
+ var done=function(ok){$('copy').textContent=ok?'복사됨':'복사 실패';$('live').textContent=ok?'입금 일정 표를 복사했습니다.':'복사하지 못했습니다.';setTimeout(function(){$('copy').textContent='표 복사';$('live').textContent=''},1600)};
+ var old=function(){var a=document.createElement('textarea'),ok=false;a.value=t;a.className='vh';document.body.appendChild(a);a.select();a.focus();try{ok=document.execCommand('copy')}catch(e){}a.remove();$('copy').focus();done(ok)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done(true)},old);else old()}
+
+['cycle','rate','round','cut'].forEach(function(i){$(i).addEventListener('input',render)});
+$('reset').addEventListener('click',reset);
+$('copy').addEventListener('click',copy);
+$('add').addEventListener('click',function(){if(rows.length>=MAXROW)return;var mx=null;rows.forEach(function(r){var d=day(r.d.value);if(d!==null&&(mx===null||d>mx))mx=d});
+ var nx=mx===null?SAMPLE.rows[0][0]:day(iso(mx+1))===null?iso(mx):iso(mx+1),r=makeRow(nx,'');render();r.a.focus()});
+$('hadd').addEventListener('click',function(){var v=$('hdate').value,d=day(v),e='';if(d===null)e='추가할 날짜를 고르십시오.';else if(hol[v])e='이미 등록된 날짜입니다.';
+ $('hErr').textContent=e;if(e)return;hol[v]='추가 휴일';$('hdate').value='';drawHol();render()});
+var bw=0;if(window.ResizeObserver)new ResizeObserver(function(){var w=$('band').clientWidth;if(w!==bw){bw=w;if(last)band(last)}}).observe($('band'));
+reset();
+})();
+</script>
+</body>
+</html>

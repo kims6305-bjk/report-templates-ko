@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>계정과목 매핑 변경 영향 미리보기</title>
+<style>
+:root{--paper:#F3F3F0;--sheet:#FAFAF8;--ink:#23231F;--muted:#5C5B55;--rule:#CFCEC8;--field:#85847C;--stay:#A9A8A1;--accent:#8A4B12;--tint:#F3E9DF;--ok:#1E6B47;--bad:#A32A22}
+*{box-sizing:border-box}
+::placeholder{color:var(--muted);opacity:1}
+.vdata{display:inline-block;background:var(--accent);color:#fff;font-size:13px;font-weight:700;padding:1px 8px;margin:0 0 6px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:1240px;margin:0 auto;padding:24px 24px 48px}
+h1,h2,p,dl,dd,ol{margin:0;padding:0}
+h1{font-size:17px;font-weight:600}
+h2{font-size:16px;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{min-height:40px;padding:0 12px;border:1px solid var(--field);border-radius:2px;background:transparent;cursor:pointer;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--sheet);border-color:var(--ink)}
+.btn:disabled{color:var(--muted);border-color:var(--rule);cursor:default}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.top>div{min-width:0}
+.sum{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:end;padding:24px 0 32px}
+.sum>*{min-width:0}
+.big{font-size:80px;line-height:1.1;font-weight:500;letter-spacing:-.02em;color:var(--accent)}
+.big small{font-size:18px;letter-spacing:0;color:var(--muted);font-weight:400;margin-left:8px}
+.big.long{font-size:52px}
+.proof div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
+.proof dd{text-align:right}
+.proof .tot{border-top:1px solid var(--ink);border-bottom:4px double var(--ink);padding:8px 0;margin-top:4px;font-weight:600}
+.proof p{padding-top:8px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.work{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;border-top:1px solid var(--ink);padding-top:16px}
+.work>section{min-width:0}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:8px}
+.scroll{overflow-x:auto;position:relative}
+table{border-collapse:collapse;width:100%}
+th{font-weight:400;font-size:13px;color:var(--muted);text-align:left;white-space:nowrap}
+th,td{padding:4px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.map{min-width:600px}
+.map th:first-child,.map td:first-child{padding-left:4px}
+.map .r,.cmp .r{text-align:right}
+.map input,.map select,.memo{width:100%;min-height:40px;border:1px solid transparent;border-bottom-color:var(--field);border-radius:0;background:transparent;padding:0 4px}
+.map input:hover,.map select:hover,.memo:hover{border-color:var(--field)}
+.map .amt{text-align:right;font-variant-numeric:tabular-nums}
+.map .c1{width:26%}.map .c2{width:17%}.map .c4{width:36px}
+.map .c4 span{display:block;line-height:40px;text-align:center;white-space:nowrap}
+.map tr.moved td{background:var(--tint)}
+.map tr.moved .amt,.map tr.moved .aft,.map tr.moved .c4{color:var(--accent);font-weight:600}
+.map tr.lost .aft{color:var(--bad);font-weight:600}
+.map option{color:var(--ink);font-weight:400}
+.map [aria-invalid="true"]{border-color:var(--bad)}
+.err{display:block;font-size:13px;line-height:1.4;color:var(--bad);padding:4px 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.key span{white-space:nowrap}
+.key svg{vertical-align:-2px;margin-right:4px}
+#chart{margin-top:12px}
+#chart svg{display:block;max-width:100%}
+#chart text{font-size:13px;fill:var(--ink);font-variant-numeric:tabular-nums}
+#chart .t-m{fill:var(--muted)}
+#chart .t-a{fill:var(--accent);font-weight:600}
+.bgc{fill:var(--paper)}
+.g{stroke:var(--rule);stroke-width:1}.z{stroke:var(--field);stroke-width:1}
+.b-pre{fill:none;stroke:var(--field);stroke-width:1}
+.b-stay{fill:var(--stay)}.b-in{fill:var(--accent)}
+.b-cut{fill:none;stroke:var(--accent);stroke-width:1}
+.b-out{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 3}
+.note{border-top:1px solid var(--rule);margin-top:8px;padding-top:8px;font-size:13px}
+summary{min-height:40px;line-height:40px;cursor:pointer;font-size:13px}
+.cmp{min-width:330px;font-size:13px}
+.cmp tfoot td{border-top:1px solid var(--ink);border-bottom:4px double var(--ink);font-weight:600}
+.cmp .mv{color:var(--accent);font-weight:600}
+.log{margin-top:40px;border-top:1px solid var(--ink);padding-top:16px}
+.log ol{list-style:none}
+.log li{display:grid;position:relative;grid-template-columns:140px minmax(0,1.5fr) 96px minmax(0,1.2fr) 112px;gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.log li>*{min-width:0}
+.log .r{text-align:right}
+.log li.undone .what,.log li.undone .r{color:var(--muted);text-decoration:line-through}
+.log .btn{width:100%;padding:0 8px;font-size:13px}
+.log .st{text-align:center;font-size:13px;color:var(--muted)}
+.foot{margin-top:24px;font-size:13px;color:var(--muted)}
+@media (max-width:1040px){.work{grid-template-columns:minmax(0,1fr);gap:32px}}
+@media (max-width:760px){
+main{padding:16px 16px 40px}
+.sum{grid-template-columns:minmax(0,1fr);gap:24px;padding:16px 0 24px}
+.big{font-size:60px}.big.long{font-size:36px}.big small{font-size:15px}
+.map th:first-child,.map td:first-child{position:sticky;left:0;background:var(--paper);z-index:1}
+.map tr.moved td:first-child{background:var(--tint)}
+.map .c1{width:128px}
+.log li{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.log .when{grid-column:1/-1}.log .memo-w{grid-column:1/-1}.log .act{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div><p class="vdata">가상 데이터</p><h1>계정과목 매핑 변경 영향</h1><p class="small muted">자산 계정 <span id="nAcc"></span>개 · 단위 백만원</p></div>
+<button class="btn" id="reset" type="button">처음 데이터로</button>
+</header>
+
+<div class="sum">
+<div>
+<p>이동 금액 합계 <span class="small muted">음수(대변) 잔액은 부호를 떼고 더함</span></p>
+<p class="big n" id="bigwrap"><span id="big"></span><small>백만원</small></p>
+<p id="lead" aria-live="polite"></p>
+</div>
+<div class="proof">
+<dl>
+<div><dt>원천 계정 합계</dt><dd class="n" id="pSrc"></dd></div>
+<div><dt>이전 매핑 합계</dt><dd class="n" id="pPre"></dd></div>
+<div><dt>이후 매핑 합계</dt><dd class="n" id="pPost"></dd></div>
+<div class="tot"><dt>이후 − 이전</dt><dd class="n" id="pDiff"></dd></div>
+</dl>
+<p class="small" id="proofMsg" aria-live="polite"></p>
+</div>
+</div>
+
+<div class="work">
+<section aria-labelledby="hMap">
+<div class="hd"><h2 id="hMap">매핑표</h2><span class="small muted">색이 깔린 줄이 이동 계정</span></div>
+<div class="scroll" tabindex="0" role="region" aria-label="매핑표, 좁은 화면에서 가로 스크롤">
+<table class="map"><thead><tr><th scope="col" class="c1">원천 계정</th><th scope="col" class="c2 r">금액</th><th scope="col">이전 표시과목</th><th scope="col" class="c4"><span class="sr">이동 여부</span></th><th scope="col">이후 표시과목</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+</section>
+<section aria-labelledby="hCmp">
+<div class="hd"><h2 id="hCmp">표시과목별 전후 합계</h2><span class="small muted n">단위 백만원</span></div>
+<div class="key">
+<span><svg width="20" height="12" aria-hidden="true"><rect class="b-pre" x="1" y="1" width="18" height="10"/></svg>이전</span>
+<span><svg width="20" height="12" aria-hidden="true"><rect class="b-stay" x="1" y="3" width="18" height="6"/></svg>이후</span>
+<span><svg width="20" height="12" aria-hidden="true"><rect class="b-in" x="1" y="3" width="18" height="6"/></svg>들어온 금액</span>
+<span><svg width="20" height="12" aria-hidden="true"><rect class="b-cut" x="1" y="3" width="18" height="6"/></svg>들어온 음수 금액이 줄인 몫</span>
+<span><svg width="20" height="12" aria-hidden="true"><rect class="b-out" x="1" y="1" width="18" height="10"/></svg>나간 금액</span>
+</div>
+<div id="chart"></div>
+<p class="note" id="curNote"></p>
+<details><summary>숫자표로 보기</summary><div class="scroll" tabindex="0" role="region" aria-label="표시과목별 숫자표"><table class="cmp"><thead><tr><th scope="col">표시과목</th><th scope="col" class="r">이전</th><th scope="col" class="r">이후</th><th scope="col" class="r">증감</th></tr></thead><tbody id="cmpB"></tbody><tfoot id="cmpF"></tfoot></table></div></details>
+</section>
+</div>
+
+<section class="log" aria-labelledby="hLog">
+<div class="hd"><h2 id="hLog" tabindex="-1">변경 이력</h2><span class="small muted" id="logCnt"></span></div>
+<ol id="log"></ol>
+</section>
+<p class="foot">참고용 계산이며 결산 반영 전에 원본 증빙과 최신 기준서와 대조하세요. 입력값은 이 화면에만 있고 새로고침하면 처음 데이터로 돌아갑니다. 메모에 적힌 현금성자산 3개월 요건(취득일부터 만기일까지 3개월 이내, 결산일 기준 잔여 만기가 아님)은 기준서 원문으로 확인하지 못한 가정입니다. 2026-12-24 기준, 신고 전 원문 확인.</p>
+</main>
+<script>
+(function(){
+'use strict';
+var CAPS=['현금및현금성자산','단기금융상품','매출채권','기타채권','재고자산','기타유동자산','유형자산','무형자산','기타비유동자산'];
+var CURRENT=6, NONE=-1, LIMIT=9999999;
+var SAMPLE=[['10100','보통예금',1842,0,0],['10500','정기예금 6개월',1200,0,1],['10800','외상매출금',3465,2,2],['10900','대손충당금',-148,2,2],['12000','미수임대료',326,2,3],['13100','선급금',284,5,5],['14600','상품',2130,4,4],['19500','비품',890,6,6],['19900','구축 중인 ERP',540,6,7],['23200','임차보증금',750,8,8]];
+var SAMPLE_LOG=[
+{i:1,when:'2026-12-18 10:12',memo:'취득일부터 만기 6개월, 현금성자산 3개월 요건 벗어남'},
+{i:4,when:'2026-12-18 10:31',memo:'사무실 전대 임대료라 영업채권에서 분리'},
+{i:8,when:'2026-12-21 16:05',memo:'라이선스·개발비 성격, 장비분은 계약서로 확인'}];
+var acc,log,seq,lastW=0;
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmt(v){return (v<0?'−':'')+Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function dlt(v){return v===0?'0':(v>0?'▲ ':'▼ ')+fmt(Math.abs(v))}
+function cap(k){return k===NONE?'매핑 안 함':CAPS[k]}
+function nm(a){return a.name.trim()||a.code}
+// 쉼표는 세 자리 묶음만, 음수는 -1,200 또는 (1,200)
+function parse(s){s=s.trim().replace(/[−–]/g,'-');var p=/^\(([\d,]+)\)$/.exec(s);if(p)s='-'+p[1];
+ if(s==='')return{e:'금액이 비어 있음'};if(!/^[+-]?(\d+|\d{1,3}(,\d{3})+)$/.test(s))return{e:'정수만 입력, 쉼표는 세 자리마다'};var v=Number(s.replace(/,/g,''));if(Math.abs(v)>LIMIT)return{e:'한도 '+fmt(LIMIT)};return{v:v===0?0:v}}
+function stamp(){var d=new Date(),p=function(x){return String(x).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+
+function reset(){
+ seq=0;acc=SAMPLE.map(function(s){return{code:s[0],name:s[1],amt:s[2],base:s[2],pre:s[3],post:s[4]}});
+ log=SAMPLE_LOG.map(function(l){var a=acc[l.i];return{id:++seq,i:l.i,f:'post',from:a.pre,to:a.post,amt:a.amt,when:l.when,memo:l.memo,undone:false}}).reverse();
+ $('nAcc').textContent=acc.length;buildRows();drawLog();update();
+}
+function opts(sel,none){return CAPS.map(function(c,k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+c+'</option>'}).join('')+(none?'<option value="-1"'+(sel===NONE?' selected':'')+'>매핑 안 함</option>':'')}
+function buildRows(){
+ $('rows').innerHTML=acc.map(function(a,i){return '<tr id="r'+i+'"><td><input id="nm'+i+'" maxlength="20" aria-label="'+a.code+' 계정명" value="'+esc(a.name)+'"><span class="err" id="ne'+i+'" hidden></span></td>'+
+ '<td><input class="amt" id="amt'+i+'" autocomplete="off" aria-label="'+a.code+' 금액, 백만원" aria-describedby="ae'+i+'" value="'+fmt(a.amt)+'"><span class="err" id="ae'+i+'" hidden></span></td>'+
+ '<td><select id="pre'+i+'" aria-label="'+a.code+' 이전 표시과목">'+opts(a.pre)+'</select></td><td class="c4"><span id="mk'+i+'"></span></td>'+
+ '<td><select class="aft" id="post'+i+'" aria-label="'+a.code+' 이후 표시과목">'+opts(a.post,true)+'</select></td></tr>'}).join('');
+ acc.forEach(function(a,i){
+  $('nm'+i).addEventListener('input',function(e){a.name=e.target.value;var bad=!a.name.trim(),m=$('ne'+i);m.hidden=!bad;m.textContent=bad?'비어 있어 '+a.code+'로 표시':'';drawLog();update()});
+  var am=$('amt'+i);
+  am.addEventListener('input',function(){var r=parse(am.value);a.amt=r.e?a.base:r.v;amtErr(i,r.e);update()});
+  am.addEventListener('change',function(){var r=parse(am.value);if(r.e)return;am.value=fmt(r.v);if(r.v!==a.base){var old=a.base;a.base=a.amt=r.v;add(i,'amt',old,r.v)}});
+  ['pre','post'].forEach(function(f){$(f+i).addEventListener('change',function(e){var v=Number(e.target.value),old=a[f];if(v===old)return;a[f]=v;add(i,f,old,v)})});
+ });
+}
+function amtErr(i,e){var m=$('ae'+i);m.hidden=!e;m.textContent=e?e+'. 직전 값 '+fmt(acc[i].base)+'(으)로 계산 중':'';$('amt'+i).setAttribute('aria-invalid',e?'true':'false')}
+function add(i,f,from,to){log.unshift({id:++seq,i:i,f:f,from:from,to:to,amt:acc[i].amt,when:stamp(),memo:'',undone:false});drawLog();update()}
+function undo(id){var l=log.find(function(x){return x.id===id});if(!l||l.undone||blocked(l))return;var a=acc[l.i];
+ if(l.f==='amt'){a.amt=a.base=l.from;$('amt'+l.i).value=fmt(l.from);amtErr(l.i,'')}else{a[l.f]=l.from;$(l.f+l.i).value=String(l.from)}
+ l.undone=true;drawLog();update();$('hLog').focus()}
+function blocked(l){return log.some(function(x){return x.id>l.id&&!x.undone&&x.i===l.i&&x.f===l.f})}
+
+function drawLog(){
+ var live=log.filter(function(l){return !l.undone}).length;
+ $('logCnt').textContent='유효 '+live+'건, 되돌림 '+(log.length-live)+'건';
+ $('log').innerHTML=log.map(function(l){var a=acc[l.i],b=blocked(l),isAmt=l.f==='amt';
+  var what='<b>'+esc(nm(a))+'</b> <span class="small muted">'+{pre:'이전 기준 수정',post:'이후 매핑',amt:'금액 수정'}[l.f]+(isAmt?'':', 금액은 바꾼 때 기준')+'</span><br>'+(isAmt?'<span class="n">'+fmt(l.from)+' → '+fmt(l.to)+'</span>':cap(l.from)+' → '+cap(l.to));
+  return '<li class="'+(l.undone?'undone':'')+'" data-id="'+l.id+'"><span class="when n small muted">'+l.when+'</span><div class="what">'+what+'</div><span class="r n">'+fmt(isAmt?l.to-l.from:l.amt)+'</span>'+
+  '<div class="memo-w"><label class="sr" for="memo'+l.id+'">'+esc(nm(a))+' 변경 메모</label><input class="memo" id="memo'+l.id+'" maxlength="120" placeholder="변경 사유" value="'+esc(l.memo)+'"></div>'+
+  '<div class="act">'+(l.undone?'<p class="st">되돌림</p>':'<button type="button" class="btn" data-undo="'+l.id+'"'+(b?' disabled':'')+' aria-label="'+esc(nm(a))+(b?' 뒤 변경을 먼저 되돌려야 함':' 변경 되돌리기')+'">'+(b?'뒤 변경 먼저':'되돌리기')+'</button>')+'</div></li>'}).join('')||'<li>기록 없음</li>';
+}
+$('log').addEventListener('click',function(e){var b=e.target.closest('[data-undo]');if(b&&!b.disabled)undo(Number(b.dataset.undo))});
+$('log').addEventListener('input',function(e){var li=e.target.closest('li');if(!li||!li.dataset.id)return;var l=log.find(function(x){return x.id===Number(li.dataset.id)});if(l)l.memo=e.target.value});
+$('reset').addEventListener('click',function(){if(confirm('고친 금액, 매핑, 메모를 지우고 처음 데이터로 되돌릴까요?'))reset()});
+
+function calc(){
+ var c=CAPS.map(function(){return{pre:0,post:0,stay:0,inn:0,out:0,hit:false}}),src=0,move=0,cnt=0,top=null,lost=[],toNon=[0,0],toCur=[0,0];
+ acc.forEach(function(a){src+=a.amt;c[a.pre].pre+=a.amt;if(a.post!==NONE)c[a.post].post+=a.amt;
+  if(a.pre===a.post){c[a.pre].stay+=a.amt;return}
+  c[a.pre].out+=a.amt;c[a.pre].hit=true;
+  if(a.post===NONE){lost.push(a);return}
+  c[a.post].inn+=a.amt;c[a.post].hit=true;if(a.pre<CURRENT&&a.post>=CURRENT){toNon[0]++;toNon[1]+=a.amt}else if(a.pre>=CURRENT&&a.post<CURRENT){toCur[0]++;toCur[1]+=a.amt}move+=Math.abs(a.amt);cnt++;if(!top||Math.abs(a.amt)>Math.abs(top.amt))top=a});
+ var s=function(k,n){return c.slice(0,n).reduce(function(t,x){return t+x[k]},0)};
+ return{c:c,toNon:toNon,toCur:toCur,src:src,move:move,cnt:cnt,top:top,lost:lost,pre:s('pre',CAPS.length),post:s('post',CAPS.length),cp:s('pre',CURRENT),cq:s('post',CURRENT)}
+}
+function update(){
+ var m=calc();
+ $('big').textContent=fmt(m.move);$('bigwrap').className='big n'+(fmt(m.move).length>7?' long':'');
+ $('lead').innerHTML=m.cnt?'계정 <span class="n">'+acc.length+'개 중 '+m.cnt+'개</span>가 표시과목을 옮깁니다. 가장 큰 건은 '+esc(nm(m.top))+' <span class="n">'+fmt(m.top.amt)+'</span>, '+cap(m.top.pre)+'에서 '+cap(m.top.post)+'으로.':'다른 표시과목으로 옮긴 계정이 없습니다.';
+ $('pSrc').textContent=fmt(m.src);$('pPre').textContent=fmt(m.pre);$('pPost').textContent=fmt(m.post);
+ var d=m.post-m.pre,ok=d===0&&m.pre===m.src,p=$('proofMsg'),names=m.lost.map(nm).join(', ');
+ $('pDiff').textContent=dlt(d);$('pDiff').className='n '+(ok?'ok':'bad');p.className='small '+(ok&&!names?'ok':'bad');
+ p.textContent=(ok?'총액 일치.':'총액 불일치.')+(names?' 이후 표시과목이 없는 계정: '+names:' 매핑을 바꿔도 총액은 그대로입니다.');
+ acc.forEach(function(a,i){var lost=a.post===NONE,mv=!lost&&a.pre!==a.post;$('r'+i).className=mv?'moved':lost?'lost':'';$('mk'+i).innerHTML=mv?'→<span class="sr">이동</span>':lost?'<span class="sr">누락</span>×':'<span class="sr">유지</span>'});
+ $('curNote').innerHTML='유동자산 <span class="n">'+fmt(m.cp)+' → '+fmt(m.cq)+'</span>, '+(m.toNon[0]+m.toCur[0]?[m.toNon[0]?'유동에서 비유동으로 '+m.toNon[0]+'개 계정 <span class="n">'+fmt(m.toNon[1])+'</span>':'',m.toCur[0]?'비유동에서 유동으로 '+m.toCur[0]+'개 계정 <span class="n">'+fmt(m.toCur[1])+'</span>':''].filter(Boolean).join(', ')+' 재분류'+(m.cp===m.cq?' (유동자산 합계는 같음)':''):'유동과 비유동 사이를 옮긴 계정은 없음')+(m.lost.length?'. 매핑이 없는 계정은 이후 합계에서 빠짐':'');
+ $('cmpB').innerHTML=m.c.map(function(x,k){return '<tr><td>'+CAPS[k]+'</td><td class="r n">'+fmt(x.pre)+'</td><td class="r n">'+fmt(x.post)+'</td><td class="r n'+(x.hit?' mv':'')+'">'+(x.hit?dlt(x.post-x.pre):'0')+'</td></tr>'}).join('');
+ $('cmpF').innerHTML='<tr><td>합계</td><td class="r n">'+fmt(m.pre)+'</td><td class="r n">'+fmt(m.post)+'</td><td class="r n">'+dlt(d)+'</td></tr>';
+ draw(m);
+}
+function ticks(lo,hi,n){if(hi===lo)hi=lo+1;var raw=(hi-lo)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(function(x){return x*p}).find(function(x){return x>=raw-1e-9});st=Math.max(1,st);if(st%1)st=Math.ceil(st);var a=Math.floor(lo/st),b=Math.ceil(hi/st),o=[];for(var i=a;i<=b;i++)o.push(i*st);return o}
+function tw(s){var w=0;for(var i=0;i<s.length;i++)w+=s.charCodeAt(i)>0x2E80?13:7.6;return w}
+function draw(m){
+ var W=Math.max(240,Math.floor($('chart').clientWidth));lastW=W;
+ var vals=[0];m.c.forEach(function(x){vals.push(x.pre,x.post,x.stay)});
+ var tk=ticks(Math.min.apply(null,vals),Math.max.apply(null,vals),W<420?3:5),lo=tk[0],hi=tk[tk.length-1],X=function(v){return 1+(v-lo)/(hi-lo)*(W-2)};
+ var lab=m.c.map(function(x){return x.hit?[fmt(x.pre)+' → ',fmt(x.post),'  '+dlt(x.post-x.pre)]:['',fmt(x.post),'']});
+ var three=m.c.some(function(x,k){return tw(CAPS[k])+tw(lab[k].join(''))+16>W}),H1=three?36:18,RH=H1+28,B=RH*m.c.length,H=B+24,s='';
+ tk.forEach(function(t,i){var x=X(t);s+='<line class="'+(t===0?'z':'g')+'" x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="0" y2="'+B+'"/><text class="t-m tick" x="'+x.toFixed(1)+'" y="'+(B+18)+'" text-anchor="'+(i===0?'start':i===tk.length-1?'end':'middle')+'">'+fmt(t)+'</text>'});
+ var bar=function(cls,a,b,y,h){if(a===b)return '';var p=X(Math.min(a,b)),q=X(Math.max(a,b));return '<rect class="'+cls+'" x="'+p.toFixed(1)+'" y="'+y+'" width="'+Math.max(1,q-p).toFixed(1)+'" height="'+h+'"/>'};
+ // 이후 막대는 색을 칠한 부분의 끝이 항상 이후 합계다. 유지분이 이후 합계보다 길면 넘치는 몫은 테두리만 그린다
+ var after=function(x,by){var st=x.stay,po=x.post,sameSide=st*po>0,grey=sameSide?(Math.abs(st)<Math.abs(po)?st:po):0;
+  return bar('b-stay',0,grey,by+4,8)+bar('b-in',grey,po,by+4,8)+(st!==grey?bar('b-cut',grey===0?0:po,st,by+4,8):'')};
+ m.c.forEach(function(x,k){var y=k*RH,l=lab[k],by=y+H1+1;
+  s+='<g data-cap="'+k+'"><rect x="0" y="'+y+'" width="'+W+'" height="'+(H1-1)+'" class="bgc"/><text x="0" y="'+(y+14)+'">'+CAPS[k]+'</text><text class="val" x="'+W+'" y="'+(y+(three?31:14))+'" text-anchor="end" xml:space="preserve"><tspan class="t-m">'+l[0]+'</tspan><tspan class="post">'+l[1]+'</tspan><tspan class="t-a">'+l[2]+'</tspan></text>'+
+  after(x,by)+bar('b-pre',0,x.pre,by,16)+bar('b-out',x.stay,x.stay+x.out,by,16)+'</g>'});
+ var hit=m.c.map(function(x,k){return x.hit?CAPS[k]+' '+fmt(x.pre)+'에서 '+fmt(x.post):''}).filter(Boolean).join(', ');
+ $('chart').innerHTML='<svg width="'+W+'" height="'+H+'" role="img" aria-label="표시과목별 이전·이후 합계 막대, 단위 백만원. '+(hit||'이동 없음')+'">'+s+'</svg>';
+}
+reset();
+if(window.ResizeObserver)new ResizeObserver(function(){if(Math.floor($('chart').clientWidth)!==lastW)draw(calc())}).observe($('chart'));
+})();
+</script>
+</body>
+</html>

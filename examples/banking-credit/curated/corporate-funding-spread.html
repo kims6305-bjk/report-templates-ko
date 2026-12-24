@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기업 자금조달 여건: 회사채·CP 금리와 기업대출 (가상 데이터)</title>
+<style>
+:root{
+  --fake:#B3382F;
+  --ink:#141F38; --text:#1C2430; --muted:#5C6675; --steel:#3E5470;
+  --paper:#FAF9F6; --surface:#FFFFFF; --line:#E4E1D8; --edge:#7F8691;
+  --accent:#B84A10; --bad:#B3382F; --good:#1E7A55;
+  --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:40px; --s6:64px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--text);
+  font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px; line-height:1.6; word-break:keep-all; overflow-wrap:break-word;
+}
+.num,.nw{white-space:nowrap}
+.num,table,svg text{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+.page{max-width:1280px; margin:0 auto; padding:var(--s5) var(--s4) var(--s6)}
+.mast{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:var(--s3);
+  padding-bottom:var(--s3); border-bottom:1px solid var(--ink)}
+.mast h1{margin:0; font-size:28px; line-height:1.25; font-weight:700; color:var(--ink); letter-spacing:-0.02em}
+.mast .basis{margin:var(--s1) 0 0; color:var(--muted); font-size:14px}
+.notice{margin:var(--s2) 0 0; color:var(--muted); font-size:13px}
+
+.mast .ver{font-size:13px; font-weight:400; color:var(--muted); letter-spacing:0}
+.period,.target,.tools{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2)}
+.lbl{font-size:13px; color:var(--muted); margin-right:var(--s1)}
+button{
+  min-height:40px; padding:0 var(--s3); border-radius:6px; cursor:pointer; white-space:nowrap;
+  font:inherit; font-size:14px; color:var(--ink); background:transparent; border:1px solid var(--edge);
+  font-variant-numeric:tabular-nums; transition:background-color .12s, border-color .12s;
+}
+button:hover{border-color:var(--ink)}
+button[aria-pressed="true"]{border-color:var(--accent); color:var(--accent); font-weight:600}
+.target{margin-bottom:var(--s3)}
+.tools{margin-top:var(--s5); padding-top:var(--s3); border-top:1px solid var(--line)}
+.tools p{margin:0; font-size:13px; color:var(--muted)}
+
+/* 1단: 핵심 숫자 + 금리 원장 */
+.lead{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:0; margin-top:var(--s4);
+  border-bottom:1px solid var(--line)}
+.hero{padding:var(--s3) var(--s4) var(--s4) 0; border-right:1px solid var(--line); min-width:0}
+.hero h2,.ledger h2,.sec h2{margin:0; font-size:16px; font-weight:600; color:var(--ink); line-height:1.4}
+.big{display:flex; align-items:baseline; gap:var(--s2); margin:var(--s2) 0 0; color:var(--accent)}
+.big .v{font-size:72px; line-height:1; font-weight:700; letter-spacing:-0.03em}
+.big .u{font-size:22px; font-weight:600}
+.hero .chg{margin:var(--s3) 0 0; font-size:16px; font-weight:600}
+.hero .calc{margin:var(--s1) 0 0; color:var(--muted); font-size:14px}
+.src{margin:var(--s2) 0 0; color:var(--muted); font-size:12px}
+
+.ledger{padding:var(--s3) 0 var(--s3) var(--s4); min-width:0}
+.tw{position:relative;overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%}
+table{border-collapse:collapse}
+th{font-weight:600; font-size:13px; color:var(--ink); text-align:left; padding:var(--s2) var(--s3) var(--s2) 0;
+  border-bottom:1px solid var(--ink); white-space:nowrap}
+td{padding:var(--s2) var(--s3) var(--s2) 0; border-bottom:1px solid var(--line); vertical-align:baseline}
+th:last-child,td:last-child{padding-right:0}
+.r{text-align:right}
+.ledger table{width:100%; margin-top:var(--s2)}
+.ledger td.rate{font-size:18px; font-weight:600; color:var(--ink)}
+tbody th{font-weight:400; font-size:inherit; color:inherit; border-bottom:1px solid var(--line); vertical-align:baseline}
+.ledger tr.sel th{font-weight:600; color:var(--ink)}
+.bad{color:var(--bad)} .good{color:var(--good)} .flat{color:var(--muted)}
+.legend{margin:var(--s2) 0 0; color:var(--muted); font-size:12px}
+
+/* 2단: 차트 */
+.sec{margin-top:var(--s5)}
+.sec-head{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:var(--s2) var(--s3)}
+.sec-head p{margin:0; color:var(--muted); font-size:14px}
+.chart{margin:var(--s3) 0 0; min-width:0}
+.chart svg{display:block; width:100%; height:auto}
+.chart .grid{stroke:var(--line); stroke-width:1}
+.chart .axis{stroke:var(--muted); stroke-width:1}
+.chart text{fill:var(--muted); font-size:12px}
+.chart text.ptitle{fill:var(--ink); font-size:13px; font-weight:600}
+.chart .l-cp{stroke:var(--steel); stroke-width:1.75; fill:none}
+.chart .l-gov{stroke:var(--muted); stroke-width:1.75; fill:none; stroke-dasharray:5 3}
+.chart .l-sp{stroke:var(--accent); stroke-width:2.25; fill:none}
+.chart text.end{fill:var(--text); font-size:12px}
+.chart text.end-sp{fill:var(--accent); font-size:13px; font-weight:600}
+.chart line.ref{stroke:var(--ink); stroke-width:1; stroke-dasharray:2 3}
+.probe{display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--s3)}
+.probe label{font-size:13px; color:var(--muted)}
+.probe input{flex:1 1 160px; min-width:0; height:40px; margin:0; accent-color:var(--accent)}
+.probe output{flex:1 1 100%; font-size:14px}
+.probe output b{color:var(--ink); font-weight:600}
+
+/* 3단: 대출 잔액 */
+.loans{display:grid; grid-template-columns:minmax(0,8fr) minmax(0,4fr); gap:var(--s5); margin-top:var(--s3); align-items:start}
+.loans table{min-width:100%}
+.loans td,.loans th{padding-right:var(--s4)}
+.loans td:last-child,.loans th:last-child{padding-right:0}
+.loans tbody tr:first-child>*{font-weight:600; color:var(--ink)}
+.side{border-top:1px solid var(--ink); padding-top:var(--s2); min-width:0}
+.side dl{margin:0}
+.side dt{color:var(--muted); font-size:13px; margin-top:var(--s3)}
+.side dt:first-child{margin-top:0}
+.side dd{margin:0; font-size:20px; font-weight:600; color:var(--ink)}
+.side dd small{font-size:13px; font-weight:400; color:var(--muted)}
+
+@media (max-width:900px){
+  .page{padding:var(--s4) var(--s3) var(--s5)}
+  .lead{grid-template-columns:minmax(0,1fr)}
+  .hero{border-right:0; border-bottom:1px solid var(--line); padding-right:0}
+  .ledger{padding-left:0}
+  .loans{grid-template-columns:minmax(0,1fr); gap:var(--s4)}
+}
+@media (max-width:480px){
+  .mast h1{font-size:22px}
+  .big .v{font-size:56px}
+  button{padding:0 12px}
+  .period .lbl,.target .lbl{flex:1 1 100%}
+  table{font-size:14px}
+  th,td,.loans th,.loans td{padding-right:var(--s2)}
+  .ledger td.rate{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important; animation:none!important}
+}
+
+/* 공통 보강 */
+.fake{margin:0 0 16px;padding:8px 12px;border:2px solid var(--fake);font-size:14px;line-height:1.5}
+.fake b{margin-right:8px;font-size:17px;color:var(--fake)}
+.dataerr{margin:12px 0;padding:10px 12px;border:2px solid var(--fake);font-weight:700}
+.dataerr[hidden]{display:none}
+.sv{position:relative;overflow-x:auto;max-width:100%}
+button:disabled{opacity:1;cursor:not-allowed;text-decoration:line-through}
+</style>
+</head>
+<body>
+<main class="page">
+  <p class="fake" role="note"><b>가상 데이터</b>이 화면의 숫자는 모두 지어낸 값입니다. 실제 통계나 특정 기관의 실적이 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <header class="mast">
+    <div>
+      <h1>기업 자금조달 여건</h1>
+      <p class="basis">기준일 <span class="num" id="asof">—</span> · 금리 연 %, 스프레드 bp, 대출 잔액 조원</p>
+      <p class="notice">실제 조달 금리와 다릅니다. 실데이터를 넣을 때 참고할 기관: 한국은행, 금융투자협회.</p>
+    </div>
+    <div class="period" role="group" aria-label="차트와 대출 표의 구간">
+      <span class="lbl">차트·표 구간</span>
+      <button type="button" data-n="6" aria-pressed="false">6개월</button>
+      <button type="button" data-n="12" aria-pressed="true">12개월</button>
+      <button type="button" data-n="24" aria-pressed="false">24개월</button>
+    </div>
+  </header>
+
+  <section class="lead" aria-label="최신 금리">
+    <div class="hero">
+      <div class="target" role="group" aria-label="국고채와 비교할 금리">
+        <span class="lbl">국고채와 비교</span>
+        <button type="button" data-t="cp91" aria-pressed="true">CP 91일</button>
+        <button type="button" data-t="aaMinus" aria-pressed="false">회사채 AA−</button>
+        <button type="button" data-t="bbbMinus" aria-pressed="false">회사채 BBB−</button>
+      </div>
+      <h2 id="heroTitle">CP 91일(A1) − 국고채 3년 스프레드</h2>
+      <p class="big"><span class="v num" id="heroVal">—</span><span class="u">bp</span></p>
+      <p class="chg" id="heroChg">—</p>
+      <p class="calc" id="heroCalc">—</p>
+      <p class="calc" id="heroRank"></p>
+    </div>
+    <div class="ledger">
+      <h2>월말 금리</h2>
+      <div class="tw" role="region" tabindex="0" aria-label="월말 금리 표">
+        <table id="ledger">
+          <thead><tr>
+            <th scope="col">지표</th><th scope="col" class="r">연 %</th><th scope="col" class="r">전월 대비</th>
+            <th scope="col" class="r">국고채 대비</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="legend">빨강 ▲ 상승은 조달 여건 악화, 초록 ▼ 하락은 개선, 회색은 보합. 대출 잔액 증감에는 이 색을 쓰지 않습니다.</p>
+      <p class="src" id="rateSrc"></p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="chartTitle">
+    <div class="sec-head">
+      <h2 id="chartTitle">스프레드 추이</h2>
+      <p id="chartNote">—</p>
+    </div>
+    <figure class="chart" id="chartBox">
+      <div id="chart"></div>
+      <div class="probe">
+        <label for="probe">조회 월</label>
+        <input type="range" id="probe" min="0" max="23" step="1" value="23">
+        <output id="readout" for="probe"></output>
+      </div>
+      <figcaption class="src" id="chartSrc"></figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" aria-labelledby="loanTitle">
+    <div class="sec-head">
+      <h2 id="loanTitle">기업대출 잔액</h2>
+      <p>예금취급기관 월말 잔액, 단위 조원</p>
+    </div>
+    <div class="loans">
+      <div>
+        <div class="tw" role="region" tabindex="0" aria-label="기업대출 잔액 표">
+          <table id="loanTable">
+            <thead><tr>
+              <th scope="col">월말</th><th scope="col" class="r">대기업</th><th scope="col" class="r">중소기업</th>
+              <th scope="col" class="r">합계</th><th scope="col" class="r">합계 증감</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="src" id="loanSrc"></p>
+      </div>
+      <aside class="side" aria-label="구간 증감">
+        <dl id="loanSide"></dl>
+      </aside>
+    </div>
+  </section>
+
+  <div class="tools">
+    <button type="button" id="csvBtn">전체 CSV 저장</button>
+    <button type="button" id="resetBtn">처음 상태로</button>
+    <p id="status" role="status"></p>
+  </div>
+</main>
+<script>
+/* ===== 실데이터로 바꿀 때는 아래 DATA만 고친다. 표·그래프·요약·설명 문구가 모두 따라온다. =====
+start      첫 달 'YYYY-MM'. 배열은 모두 그 달부터 이어지는 월말 값, 같은 길이(두 달 이상). 값이 없는 달은 null
+   gov3y 국고채 3년, aaMinus 회사채 3년 AA−, bbbMinus 회사채 3년 BBB−, cp91 CP 91일(A1): 연 %, 소수 둘째 자리
+   loanLarge 대기업 대출, loanSme 중소기업 대출: 월말 잔액, 조원, 소수 첫째 자리
+*/
+const DATA = {
+  start: "2024-12",
+  gov3y: [5.25,5.15,5.1,5,4.9,4.8,4.8,4.85,4.95,4.9,5,5.1,5.15,5.1,5.2,5.3,5.4,5.35,5.5,5.6,5.65,5.75,5.7,5.85],
+  aaMinus: [6.5,6.5,6.5,6.35,6.3,6.2,6.2,6.25,6.25,6.2,6.25,6.3,6.35,6.3,6.4,6.5,6.6,6.6,6.75,6.9,7.05,7.1,7.15,7.25],
+  bbbMinus: [11.1,11.05,11.1,11.05,10.9,10.9,10.9,10.95,11,10.9,10.95,11,11.1,10.95,11,11.1,11.15,11.05,11.2,11.3,11.35,11.5,11.5,11.7],
+  cp91: [7.05,7,7,6.95,6.95,6.95,6.85,6.8,6.8,6.7,6.8,6.85,6.95,6.95,7.05,7.2,7.35,7.35,7.45,7.5,7.6,7.8,7.65,7.95],
+  loanLarge: [100.3,102.8,103.4,103.2,102.5,104.3,106.5,108,109.2,111.3,112.1,111.5,112.9,114.9,115.4,114.7,114.4,113.8,113.5,114,113.5,114.5,116.5,116.7],
+  loanSme: [400,401,404.8,407.4,410.8,413.7,415.6,418.6,421.1,425.7,429,432.5,437.3,439,442.4,444.9,445.9,449.7,451.3,455.5,457.9,462.2,466.5,468.7]
+};
+/* DATA 끝 */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const MINUS = '\u2212';
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const total = a => a.reduce((x, y) => x + y, 0);
+const round = (v, d) => { const p = 10 ** d, r = Math.round((Math.abs(v) + 1e-9) * p) / p; return r === 0 ? 0 : v < 0 ? -r : r; };
+/* 숫자 글자. 값이 없으면 줄표. */
+const fmt = (v, d = 0) => !isNum(v) ? '—' : (round(v, d) < 0 ? MINUS : '') + Math.abs(round(v, d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+/* 부호를 붙인 증감 글자 */
+const signed = (v, d = 0) => !isNum(v) ? '—' : (round(v, d) > 0 ? '+' : '') + fmt(v, d);
+/* 증감은 화면에 보이는 자릿수로 반올림한 값끼리 뺀다. 표에서 손으로 빼도 맞는다. */
+const diff = (cur, prev, d) => isNum(cur) && isNum(prev) ? round(round(cur, d) - round(prev, d), d) : null;
+/* 0.1% 단위 비중. 가장 큰 나머지부터 채워 표시값의 합이 정확히 100.0이 된다. 합이 0이면 없음. */
+function shares(vals) {
+  const sum = total(vals);
+  if (!(sum > 0)) return vals.map(() => null);
+  const raw = vals.map(v => v / sum * 1000), base = raw.map(v => Math.floor(v + 1e-9));
+  raw.map((r, i) => [r - base[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
+    .slice(0, 1000 - total(base)).forEach(([, i]) => { base[i]++; });
+  return base.map(v => v / 10);
+}
+function niceTicks(lo, hi, n) {
+  if (!(hi > lo)) { lo -= 1; hi += 1; }
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), x = raw / p;
+  const step = (x <= 1 ? 1 : x <= 2 ? 2 : x <= 2.5 ? 2.5 : x <= 5 ? 5 : 10) * p, t = [];
+  for (let k = Math.floor(lo / step + 1e-9); k <= Math.ceil(hi / step - 1e-9); k++) t.push(+(k * step).toFixed(10));
+  return { t, step, dec: Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (x > 2 && x <= 2.5 ? 1 : 0)) };
+}
+/* 'YYYY-MM'에서 i달 뒤 */
+function ymAt(start, i) { const [y, m] = start.split('-').map(Number), t = y * 12 + m - 1 + i; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); }
+const isYm = s => /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+const ymKo = k => k.slice(0, 4) + '년 ' + Number(k.slice(5)) + '월';
+/* 자료가 잘못됐으면 0으로 채우지 않고 알린 뒤 멈춘다. */
+function badData(list) {
+  if (!list.length) return false;
+  $('dataErr').hidden = false;
+  $('dataErr').textContent = 'DATA가 맞지 않아 계산하지 않았습니다. ' + list.slice(0, 5).join(' / ');
+  return true;
+}
+
+(function(){
+var RATES = [
+  {key:"gov3y",   name:"국고채 3년",      tag:"국고"},
+  {key:"aaMinus", name:"회사채 3년 AA−",  tag:"AA−"},
+  {key:"bbbMinus",name:"회사채 3년 BBB−", tag:"BBB−"},
+  {key:"cp91",    name:"CP 91일(A1)",     tag:"CP"}
+];
+var target = "cp91"; // 국고채와 비교할 금리
+function rateOf(key){ return RATES.filter(function(r){ return r.key === key; })[0]; }
+
+var N = DATA.gov3y.length, ok = isNum, errs = [];
+if (!isYm(DATA.start)) errs.push("start는 YYYY-MM");
+if (N < 2) errs.push("두 달 이상");
+["gov3y", "aaMinus", "bbbMinus", "cp91", "loanLarge", "loanSme"].forEach(function(k){
+  if (DATA[k].length !== N) errs.push(k + "의 달 수가 다름");
+  if (!DATA[k].every(function(v){ return v === null || isNum(v); })) errs.push(k + "에 숫자가 아닌 값(빈 달은 null)");
+  if (/^loan/.test(k) && DATA[k].some(function(v){ return v < 0; })) errs.push(k + "에 음수 잔액");
+});
+if (badData(errs)) return;
+function monthOf(i){
+  var p = DATA.start.split("-"), y = +p[0], m = +p[1] - 1 + i;
+  y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  return {y:y, m:m + 1};
+}
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function ym(i){ var d = monthOf(i); return d.y + "-" + pad(d.m); }
+function monthEnd(i){ var d = monthOf(i); return d.y + "-" + pad(d.m) + "-" + pad(new Date(d.y, d.m, 0).getDate()); }
+function shortYm(i){ var d = monthOf(i); return String(d.y).slice(2) + "." + pad(d.m); }
+function bp(a, b){ return ok(a) && ok(b) ? Math.round((a - b) * 100) : null; }
+function spreadAt(i){ return bp(DATA[target][i], DATA.gov3y[i]); }
+function bpText(v){ return ok(v) ? (v < 0 ? MINUS : "") + Math.abs(v) + "bp" : "—"; }
+function fixed(v, d){
+  if (!ok(v)) return "—";
+  var s = Math.abs(v).toFixed(d), parts = s.split(".");
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  s = parts.join(".");
+  return (v < 0 && +s.replace(/,/g, "") !== 0 ? MINUS : "") + s;
+}
+function pct(v){ return ok(v) ? fmt(v, 2) + "%" : "—"; }
+// 증감(bp): 금리·스프레드 상승 = 조달 여건 악화
+function deltaBp(d){
+  if (!ok(d)) return {t:"—", c:"flat"};
+  if (d === 0) return {t:"0bp 보합", c:"flat"};
+  return {t:(d > 0 ? "▲ " : "▼ ") + Math.abs(d) + "bp", c:d > 0 ? "bad" : "good"};
+}
+function deltaJo(d){
+  if (!ok(d)) return "—";
+  var r = Math.round(d * 10) / 10;
+  if (r === 0) return "0.0조원";
+  return (r > 0 ? "▲ " : "▼ ") + fixed(Math.abs(r), 1) + "조원";
+}
+// 구간 n개월의 증감 기준점은 구간 첫 달의 '전월'. 자료가 없으면 첫 달.
+function baseOf(n){ return Math.max(0, N - n - 1); }
+function loanTotal(i){ var a = DATA.loanLarge[i], b = DATA.loanSme[i]; return ok(a) && ok(b) ? Math.round((a + b) * 10) / 10 : null; }
+
+var last = N - 1, prev = N - 2;
+var asof = monthEnd(last);
+
+/* 1단 */
+function renderLead(){
+  document.getElementById("asof").textContent = asof;
+  var s = spreadAt(last), sp = spreadAt(prev), d = deltaBp(ok(s) && ok(sp) ? s - sp : null);
+  document.getElementById("heroTitle").textContent = rateOf(target).name + " − 국고채 3년 스프레드";
+  document.getElementById("heroVal").textContent = ok(s) ? (s < 0 ? MINUS : "") + Math.abs(s) : "—";
+  var chg = document.getElementById("heroChg");
+  chg.className = "chg " + d.c;
+  chg.innerHTML = '<span class="num">' + d.t + '</span> 전월 대비 <span class="flat">(전월 <span class="num">' + bpText(sp) + '</span>)</span>';
+  document.getElementById("heroCalc").innerHTML = rateOf(target).tag + ' <span class="num">' + pct(DATA[target][last]) + '</span> − 국고채 3년 <span class="num">' + pct(DATA.gov3y[last]) + '</span>';
+  var all = [], above = 0, below = 0;
+  for (var i = 0; i < N; i++){ var a = spreadAt(i); if (ok(a)){ all.push(a); if (a > s) above++; if (a < s) below++; } }
+  document.getElementById("heroRank").innerHTML = !ok(s) ? "" : '최근 <span class="num">' + all.length + '개월</span> 중 ' +
+    (above === 0 && below === 0 ? "모두 같은 값" : above === 0 ? "가장 높은 값" : below === 0 ? "가장 낮은 값" : '<span class="num">' + (above + 1) + '번째</span>로 높은 값');
+  document.getElementById("rateSrc").innerHTML = '가상 데이터. 스프레드는 두 금리의 차이(1bp = 0.01%p).';
+
+  var rows = RATES.map(function(r){
+    var v = DATA[r.key][last], pv = DATA[r.key][prev], dd = deltaBp(bp(v, pv));
+    var vs = r.key === "gov3y" ? "기준" : (function(x){ return ok(x) ? (x > 0 ? "+" : x < 0 ? MINUS : "") + Math.abs(x) + "bp" : "—"; })(bp(v, DATA.gov3y[last]));
+    return '<tr data-key="' + r.key + '"' + (r.key === target ? ' class="sel"' : '') + '><th scope="row" class="name">' + esc(r.name) + '</th>' +
+      '<td class="r num rate">' + fmt(v, 2) + '</td>' +
+      '<td class="r num chg ' + dd.c + '">' + dd.t + '</td>' +
+      '<td class="r num vs">' + vs + '</td></tr>';
+  });
+  document.querySelector("#ledger tbody").innerHTML = rows.join("");
+}
+
+/* nice 눈금: 1·2·2.5·5 × 10^n */
+function niceStep(raw){
+  if (!(raw > 0)) return 1;
+  var p = Math.pow(10, Math.floor(Math.log10(raw))), steps = [1, 2, 2.5, 5, 10];
+  for (var i = 0; i < steps.length; i++) if (steps[i] * p >= raw - 1e-12) return steps[i] * p;
+  return 10 * p;
+}
+function decimalsOf(step){ for (var d = 0; d < 6; d++) if (Math.abs(Math.round(step * Math.pow(10, d)) - step * Math.pow(10, d)) < 1e-9) return d; return 2; }
+function ticks(min, max, target){
+  if (!ok(min) || !ok(max)) return {lo:0, hi:1, step:1, list:[0, 1]};
+  if (min === max){ min -= 1; max += 1; }
+  var step = niceStep((max - min) / target), lo = Math.floor(min / step + 1e-9) * step, hi = Math.ceil(max / step - 1e-9) * step, list = [];
+  for (var v = lo; v <= hi + step / 2; v += step) list.push(Math.round(v / step) * step);
+  return {lo:lo, hi:hi, step:step, list:list, dec:decimalsOf(step)};
+}
+
+/* 2단: 차트 */
+var PERIODS = [6, 12, 24].filter(function(n){ return n <= N; }), START_N = PERIODS.indexOf(12) >= 0 ? 12 : PERIODS.length ? PERIODS[PERIODS.length - 1] : N;
+var period = START_N, probe = last, geom = null;
+function chartWidth(){
+  var el = document.getElementById("chartBox"), w = el ? el.clientWidth : 0;
+  return w > 0 ? Math.max(300, Math.round(w)) : 960;
+}
+function renderChart(){
+  // 위 = 스프레드(핵심), 아래 = 금리 수준. 첫 점은 구간 직전 월말(증감 기준점).
+  var from = baseOf(period), n = N - from, idx = [], tag = rateOf(target).tag, series = DATA[target];
+  for (var i = from; i < N; i++) idx.push(i);
+  var W = chartWidth(), L = 48, R = W < 520 ? 80 : 96, T = 28, H2 = W < 520 ? 168 : 216, G = 44, H1 = W < 520 ? 104 : 128, B = 28;
+  var H = T + H1 + G + H2 + B, pw = W - L - R;
+  geom = {W:W, L:L, pw:pw, from:from, n:n};
+  var x = function(k){ return L + (n === 1 ? pw / 2 : k * pw / (n - 1)); };
+
+  var rateVals = [];
+  idx.forEach(function(i){ [series[i], DATA.gov3y[i]].forEach(function(v){ if (ok(v)) rateVals.push(v); }); });
+  var spVals = idx.map(spreadAt).filter(ok);
+  var t1 = ticks(Math.min.apply(null, rateVals), Math.max.apply(null, rateVals), 3);
+  var t2 = ticks(Math.min.apply(null, spVals), Math.max.apply(null, spVals), 4);
+  var top1 = T + H2 + G;
+  var y1 = function(v){ return top1 + H1 - (v - t1.lo) / (t1.hi - t1.lo) * H1; };
+  var y2 = function(v){ return T + H2 -(v - t2.lo) / (t2.hi - t2.lo) * H2; };
+  var f = function(v){ return v.toFixed(1); };
+
+  var o = [];
+  o.push('<text class="ptitle" x="' + L + '" y="' + (top1 - 12) + '">' + tag + '·국고채 금리 (연 %)</text>');
+  t1.list.forEach(function(v){ var yy = f(y1(v)); o.push('<line class="grid" x1="' + L + '" x2="' + (L + pw) + '" y1="' + yy + '" y2="' + yy + '"/><text x="' + (L - 8) + '" y="' + (+yy + 4) + '" text-anchor="end">' + v.toFixed(t1.dec) + '</text>'); });
+  o.push('<text class="ptitle" x="' + L + '" y="' + (T - 12) + '">' + tag + ' − 국고채 스프레드 (bp)</text>');
+  t2.list.forEach(function(v){ var yy = f(y2(v)); o.push('<line class="grid" x1="' + L + '" x2="' + (L + pw) + '" y1="' + yy + '" y2="' + yy + '"/><text x="' + (L - 8) + '" y="' + (+yy + 4) + '" text-anchor="end">' + v.toFixed(t2.dec) + '</text>'); });
+
+  function path(vals, yf){
+    var d = "", pen = false;
+    vals.forEach(function(v, k){ if (!ok(v)){ pen = false; return; } d += (pen ? "L" : "M") + f(x(k)) + " " + f(yf(v)); pen = true; });
+    return d;
+  }
+  var cx = f(x(probe - from));
+  o.push('<line class="ref" id="cursor" x1="' + cx + '" x2="' + cx + '" y1="' + T + '" y2="' + (top1 + H1) + '"/>');
+  var cp = idx.map(function(i){ return series[i]; }), gv = idx.map(function(i){ return DATA.gov3y[i]; }), sp = idx.map(spreadAt);
+  o.push('<path class="l-gov" data-series="gov3y" d="' + path(gv, y1) + '"/>');
+  o.push('<path class="l-cp" data-series="' + target + '" d="' + path(cp, y1) + '"/>');
+  o.push('<path class="l-sp" data-series="spread" d="' + path(sp, y2) + '"/>');
+
+  // 마지막 값만 라벨 (겹치면 띄움)
+  var ex = f(x(n - 1) + 8), ya = y1(cp[n - 1]), yb = y1(gv[n - 1]);
+  if (ok(cp[n - 1]) && ok(gv[n - 1]) && Math.abs(ya - yb) < 16){ var mid = (ya + yb) / 2; ya = mid - 8; yb = mid + 8; }
+  if (ok(cp[n - 1])) o.push('<text class="end" data-end="' + target + '" x="' + ex + '" y="' + f(ya + 4) + '">' + tag + ' ' + pct(cp[n - 1]) + '</text>');
+  if (ok(gv[n - 1])) o.push('<text class="end" data-end="gov3y" x="' + ex + '" y="' + f(yb + 4) + '">국고 ' + pct(gv[n - 1]) + '</text>');
+  if (ok(sp[n - 1])) o.push('<text class="end-sp" data-end="spread" x="' + ex + '" y="' + f(y2(sp[n - 1]) + 4) + '">' + bpText(sp[n - 1]) + '</text>');
+
+  // 가로축: 마지막 달부터 거꾸로 솎기
+  var every = [1, 2, 3, 4, 6, 12].filter(function(k){ return Math.ceil(n / k) * 52 <= pw + 52; })[0] || 12;
+  var axY = top1 + H1;
+  o.push('<line class="axis" x1="' + L + '" x2="' + (L + pw) + '" y1="' + axY + '" y2="' + axY + '"/>');
+  idx.forEach(function(i, k){
+    if ((n - 1 - k) % every !== 0) return;
+    o.push('<text class="xl" x="' + f(x(k)) + '" y="' + (axY + 18) + '" text-anchor="middle">' + shortYm(i) + '</text>');
+  });
+
+  var sFirst = sp[0], sLast = sp[n - 1];
+  var label = tag + "·국고채 스프레드 " + ym(from) + " " + bpText(sFirst) + "에서 " + ym(last) + " " + bpText(sLast) + ". 같은 달 " + tag + " " + pct(cp[n - 1]) + ", 국고채 3년 " + pct(gv[n - 1]) + ".";
+  document.getElementById("chart").innerHTML =
+    '<svg role="img" aria-label="' + esc(label) + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" preserveAspectRatio="xMinYMin meet">' + o.join("") + '</svg>';
+
+  // 구간 요약: 시작 대비 변화 + 구간 최고·최저
+  var hi = -Infinity, hiI = -1, lo = Infinity, loI = -1;
+  sp.forEach(function(v, k){ if (!ok(v)) return; if (v > hi){ hi = v; hiI = k; } if (v < lo){ lo = v; loI = k; } });
+  var dd = deltaBp(ok(sFirst) && ok(sLast) ? sLast - sFirst : null);
+  document.getElementById("chartNote").innerHTML =
+    '<span class="num ' + dd.c + '">' + dd.t + '</span> <span class="num">' + ym(from) + '</span> 대비 <span class="num">' + (n - 1) + '개월</span> 변화' +
+    (hiI < 0 ? "" : ' · 구간 최고 <span class="num">' + bpText(hi) + ' (' + ym(from + hiI) + ')</span> · 최저 <span class="num">' + bpText(lo) + ' (' + ym(from + loI) + ')</span>');
+  document.getElementById("chartSrc").textContent = "아래 칸은 실선 " + tag + ", 점선 국고채. 세로 점선은 조회 월이며 차트를 눌러도 옮겨집니다.";
+  renderProbe(from);
+}
+
+/* 조회 월: 과거 월말의 정확한 값 */
+function renderProbe(from){
+  var el = document.getElementById("probe"), tag = rateOf(target).tag, s = spreadAt(probe);
+  var d = deltaBp(probe > 0 && ok(s) && ok(spreadAt(probe - 1)) ? s - spreadAt(probe - 1) : null);
+  el.setAttribute("min", String(from)); el.setAttribute("max", String(last)); el.value = String(probe);
+  el.setAttribute("aria-valuetext", ym(probe) + " 스프레드 " + bpText(s));
+  document.getElementById("readout").innerHTML = '<b class="num">' + ym(probe) + '</b> 스프레드 <b class="num">' + bpText(s) + '</b> <span class="nw">(' + tag + ' ' + pct(DATA[target][probe]) + ', 국고채 ' + pct(DATA.gov3y[probe]) + ')</span> ' +
+    (d.t === "—" ? '<span class="flat">전월 자료 없음</span>' : '<span class="nw">전월 대비 <span class="' + d.c + '">' + d.t + '</span></span>');
+}
+function setProbe(i){
+  if (!ok(i)) return;
+  probe = Math.min(last, Math.max(baseOf(period), Math.round(i)));
+  renderChart();
+}
+
+/* 3단: 대출 잔액 */
+function renderLoans(){
+  var n = Math.min(period, N), from = N - n, base = baseOf(period), rows = [];
+  for (var i = last; i >= from; i--){
+    var t = loanTotal(i), pt = i > 0 ? loanTotal(i - 1) : null;
+    rows.push('<tr data-ym="' + ym(i) + '"><th scope="row" class="num">' + monthEnd(i) + '</th>' +
+      '<td class="r num">' + fixed(DATA.loanLarge[i], 1) + '</td>' +
+      '<td class="r num">' + fixed(DATA.loanSme[i], 1) + '</td>' +
+      '<td class="r num tot">' + fixed(t, 1) + '</td>' +
+      '<td class="r num">' + (ok(t) && ok(pt) ? deltaJo(t - pt).replace("조원", "") : "—") + '</td></tr>');
+  }
+  document.querySelector("#loanTable tbody").innerHTML = rows.join("");
+  document.getElementById("loanSrc").innerHTML = '가상 데이터. 합계 증감은 전월 대비.';
+
+  var tL = loanTotal(last), tF = loanTotal(base);
+  var share = ok(tL) && tL > 0 ? fmt(DATA.loanSme[last] / tL * 100, 1) + "%" : "—";
+  document.getElementById("loanSide").innerHTML =
+    '<dt>합계, <span class="num">' + ym(base) + '</span> 대비</dt><dd class="num" id="loanChg">' + (ok(tL) && ok(tF) ? deltaJo(tL - tF) : "—") + '</dd>' +
+    '<dt>중소기업</dt><dd class="num">' + deltaJo(diff(DATA.loanSme[last], DATA.loanSme[base], 1)) + '</dd>' +
+    '<dt>대기업</dt><dd class="num">' + deltaJo(diff(DATA.loanLarge[last], DATA.loanLarge[base], 1)) + '</dd>' +
+    '<dt>중소기업 비중</dt><dd class="num">' + share + ' <small>' + ym(last) + '</small></dd>';
+}
+
+function setPeriod(n){
+  period = n;
+  Array.prototype.forEach.call(document.querySelectorAll(".period button"), function(b){
+    b.setAttribute("aria-pressed", String(+b.getAttribute("data-n") === n));
+  });
+  setProbe(probe); renderLoans();
+}
+function setTarget(key){
+  target = key;
+  Array.prototype.forEach.call(document.querySelectorAll(".target button"), function(b){
+    b.setAttribute("aria-pressed", String(b.getAttribute("data-t") === key));
+  });
+  renderLead(); renderChart();
+}
+Array.prototype.forEach.call(document.querySelectorAll(".period button"), function(b){
+  b.addEventListener("click", function(){ setPeriod(+b.getAttribute("data-n")); });
+});
+Array.prototype.forEach.call(document.querySelectorAll(".target button"), function(b){
+  b.addEventListener("click", function(){ setTarget(b.getAttribute("data-t")); });
+});
+document.getElementById("probe").addEventListener("input", function(){ setProbe(+this.value); });
+document.getElementById("chart").addEventListener("click", function(e){
+  var svg = this.querySelector("svg"), box = svg.getBoundingClientRect();
+  if (!(box.width > 0)) return;
+  var px = (e.clientX - box.left) * geom.W / box.width;
+  setProbe(geom.from + (px - geom.L) / geom.pw * (geom.n - 1));
+});
+
+/* CSV: 구간 선택과 무관하게 전체 월. BOM은 엑셀 한글 깨짐 방지 */
+function csvText(){
+  var out = [["월말(가상 데이터)", "국고채 3년(%)", "회사채 AA-(%)", "회사채 BBB-(%)", "CP 91일(%)", "AA- 스프레드(bp)", "BBB- 스프레드(bp)", "CP 스프레드(bp)", "대기업 대출(조원)", "중소기업 대출(조원)", "대출 합계(조원)"]];
+  var cell = function(v, d){ return ok(v) ? v.toFixed(d) : ""; };
+  for (var i = 0; i < N; i++){
+    var g = DATA.gov3y[i], a = DATA.aaMinus[i], b = DATA.bbbMinus[i], c = DATA.cp91[i];
+    out.push([monthEnd(i), cell(g, 2), cell(a, 2), cell(b, 2), cell(c, 2), cell(bp(a, g), 0), cell(bp(b, g), 0), cell(bp(c, g), 0), cell(DATA.loanLarge[i], 1), cell(DATA.loanSme[i], 1), cell(loanTotal(i), 1)]);
+  }
+  return "\uFEFF" + out.map(function(r){ return r.join(","); }).join("\r\n") + "\r\n";
+}
+document.getElementById("csvBtn").addEventListener("click", function(){
+  var name = "기업자금조달_가상데이터_" + ym(last) + ".csv", url = URL.createObjectURL(new Blob([csvText()], {type:"text/csv;charset=utf-8"})), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  document.getElementById("status").textContent = N + "개월 11열을 " + name + " 파일로 만들었습니다.";
+});
+document.getElementById("resetBtn").addEventListener("click", function(){
+  probe = last; setTarget("cp91"); setPeriod(START_N);
+  document.getElementById("status").textContent = "CP 91일, " + START_N + "개월, " + ym(last) + "로 되돌렸습니다.";
+});
+
+Array.prototype.forEach.call(document.querySelectorAll(".period button"), function(b){ b.disabled = PERIODS.indexOf(+b.getAttribute("data-n")) < 0; });
+document.getElementById("csvBtn").textContent = N + "개월 전체 CSV 저장";
+renderLead();
+setPeriod(START_N);
+
+var lastW = chartWidth(), timer = null;
+window.addEventListener("resize", function(){
+  clearTimeout(timer);
+  timer = setTimeout(function(){ var w = chartWidth(); if (w !== lastW){ lastW = w; renderChart(); } }, 120);
+});
+})();
+</script>
+</body>
+</html>

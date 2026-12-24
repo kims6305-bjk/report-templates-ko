@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>숙박·음식점업 생산·종사자 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#fff; --ink:#0f0f0f; --ink2:#3f3f3f; --ink3:#666; --rule:#0f0f0f; --hair:#e4e4e4; --grey:#c4c4c4; --acc:#b58900; --accText:#7a5e00; --accSoft:#f6efd9;
+  --good:#1d7a46; --bad:#b42318;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all}
+.num,td.n,th.n,.tick{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 28px 48px}
+.mast{border-top:6px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font-size:30px;font-weight:700;margin:0;letter-spacing:-.02em;line-height:1.2}
+.dateline{font-size:13px;color:var(--ink2);margin-top:4px}
+.ctrls{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.ctrls label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:3px}
+select,.btn{font:inherit;font-size:14px;min-height:40px;border:1px solid var(--ink);background:#fff;color:var(--ink);padding:0 10px;border-radius:0}
+.btn{cursor:pointer;font-weight:600}
+.btn:hover{background:var(--ink);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 36px;align-items:end;padding:22px 0;border-bottom:3px double var(--rule)}
+.lead .l{font-size:14px;color:var(--ink2);grid-column:1/-1;margin-bottom:6px}
+.big{font-size:104px;font-weight:700;line-height:.9;letter-spacing:-.04em}
+.lead .facts{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:15px;padding-bottom:8px}
+.facts div{white-space:nowrap}
+.facts .k{color:var(--ink3);font-size:13px;display:block}
+.facts b{font-size:22px;font-weight:600}
+.up{color:var(--good)} .down{color:var(--bad)} .flat{color:var(--ink3)}
+section{padding:20px 0;border-bottom:1px solid var(--rule)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h2{font-size:16px;font-weight:700;margin:0}
+.hint{font-size:12.5px;color:var(--ink3)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--font);font-variant-numeric:tabular-nums}
+svg .bar{cursor:pointer}
+svg .bar:focus{outline:none}
+svg .bar:focus-visible rect{stroke:var(--ink);stroke-width:2}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0}
+.cols>section{min-width:0}
+.cols>section:first-child{padding-right:28px;border-right:1px solid var(--hair)}
+.cols>section:last-child{padding-left:28px}
+.tbl{overflow:auto;max-height:420px;border-top:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap}
+thead th{position:sticky;top:0;background:#fff;font-size:12.5px;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--rule)}
+td.n,th.n{text-align:right}
+td.reg{font-weight:600}
+tr.grp td{border-top:1px solid var(--grey)}
+.count{font-size:12.5px;color:var(--ink3);margin-top:6px}
+footer{padding-top:12px;font-size:12.5px;color:var(--ink3);line-height:1.7}
+@media (max-width:880px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .cols>section:first-child{padding-right:0;border-right:0;border-bottom:1px solid var(--hair)}
+  .cols>section:last-child{padding-left:0}
+  .lead{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:480px){
+  .wrap{padding:12px 12px 32px}
+  h1{font-size:23px}
+  .big{font-size:76px}
+}
+.cs{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+[hidden]{display:none!important}
+.vd,.derr{margin:0 0 16px;padding:10px 14px;font-size:15px;line-height:1.5;background:#0f0f0f;color:#fff}
+.vd b{font-size:18px;margin-right:8px;white-space:nowrap}
+.derr{background:#fff;color:#a01212;border:2px solid #a01212}
+.cs,.tbl{position:relative}
+.cs svg{min-width:1180px}
+.cols .cs svg{min-width:520px}
+tfoot td{font-weight:600;border-top:1px solid var(--rule)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="vd" id="vd" role="note"><b>가상 데이터</b> 모든 숫자와 지역 이름은 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="derr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+  <div class="mast">
+    <div>
+      <h1>숙박·음식점업 생산·종사자</h1>
+      <div class="dateline">생산지수 <b id="base"></b> 분기 · 종사자 반기 조사 · 자료: <span id="srcline"></span></div>
+    </div>
+    <div class="ctrls">
+      <div><label for="region">지역</label><select id="region"></select></div>
+      <div><label for="quarter">기준 분기</label><select id="quarter"></select></div>
+      <button type="button" class="btn" id="reset">처음 화면으로</button>
+    </div>
+  </div>
+
+  <div class="lead">
+    <div class="l"><span id="lReg"></span> · <span class="num" id="lQ"></span> 숙박·음식점업 생산지수</div>
+    <div class="big num" id="big" aria-live="polite">-</div>
+    <div class="facts">
+      <div><span class="k">전년 같은 분기 대비</span><b class="num" id="fYoy">-</b></div>
+      <div><span class="k" id="fEmpL">종사자</span><b class="num" id="fEmp">-</b></div>
+      <div><span class="k">종사자 1년 전 조사 대비</span><b class="num" id="fEmpY">-</b></div>
+      <div><span class="k" id="fRankL"></span><b class="num" id="fRank">-</b></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sh"><h2>지역별 생산지수 <span class="hint num" id="bQ"></span></h2><span class="hint">막대를 누르면 그 지역을 고릅니다 · 점선 = 전국</span></div>
+    <p class="hint" id="say"></p>
+    <div class="cs" tabindex="0" role="region" aria-label="지역별 막대, 가로로 밀어서 보기"><svg id="bars" viewBox="0 0 1180 260" role="group" aria-label="지역별 생산지수 막대"></svg></div>
+  </section>
+
+  <div class="cols">
+    <section>
+      <div class="sh"><h2>분기별 추이 <span class="hint" id="tReg"></span></h2></div>
+      <div class="cs" tabindex="0" role="region" aria-label="분기별 추이, 가로로 밀어서 보기"><svg id="trend" viewBox="0 0 520 280" role="img" aria-label="분기별 생산지수 추이"></svg></div>
+    </section>
+    <section>
+      <div class="sh"><h2>업종 세부 비교 <span class="hint num" id="dQ"></span></h2></div>
+      <div class="tbl" tabindex="0" role="region" aria-label="업종 세부 비교 표">
+        <table>
+          <thead><tr><th>지역</th><th>업종</th><th class="n">생산지수</th><th class="n">전년 같은 분기비</th><th class="n">종사자(명)</th></tr></thead>
+          <tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot>
+        </table>
+      </div>
+      <div class="count num" id="count"></div>
+    </section>
+  </div>
+
+  <footer>
+    실데이터를 넣을 때 참고할 기관: 국가데이터처(옛 통계청) KOSIS의 서비스업동향조사, 고용노동부의 지역별사업체노동력조사. 지역 지수는 분기마다, 지역 종사자는 1년에 두 번(4월·10월 기준) 나옵니다. 이 화면은 4월 기준 조사를 2분기에, 10월 기준 조사를 4분기에 놓습니다.<br>
+    지수 기준연도는 바뀔 수 있으니 값을 넣을 때 기준연도가 모두 같은지 보세요. 지역별 세부 업종 지수가 공표되는지는 확인하지 못했습니다. 주기와 기준연도는 2026-12-24 기준, 신고 전 원문 확인.<br>
+    전국 지수는 지역 지수를 DATA의 가중치로 평균한 값입니다. 업종 지수를 평균해도 지역 지수와 같지 않습니다. 증감 색: 초록 증가, 빨강 감소.
+  </footer>
+</div></div>
+
+<script>
+/* 이 부분만 바꾸면 표·그래프·요약·문구가 모두 따라온다.
+   virtual: 실데이터를 넣으면 false   base: 지수 기준 문구
+   quarters: "연도-분기", 빠짐없이 이어서. 5개 이상   surveys: 종사자 조사의 기준월이 속한 분기(4월 기준은 -2, 10월 기준은 -4)
+   subs: 세부 업종 이름
+   regions[]: name, weight 전국 평균용 가중치, index[분기] 생산지수,
+     sub[업종] = {index[분기] 생산지수(없으면 null), emp[조사] 종사자(명, 정수)}. 지역 종사자는 업종을 더해 만든다 */
+const DATA = {
+ virtual:true, source:'가상 데이터', base:'2020=100',
+ quarters:["2023-1","2023-2","2023-3","2023-4","2024-1","2024-2","2024-3","2024-4","2025-1","2025-2","2025-3","2025-4","2026-1","2026-2","2026-3"],
+ surveys:["2022-4","2023-2","2023-4","2024-2","2024-4","2025-2","2025-4","2026-2"],
+ subs:["호텔","여관·기타 숙박","한식 음식점","외국식 음식점","구내식당·기타","주점·음료"],
+ regions:[
+ {name:"가온", weight:36, index:[104.4,117.7,128.6,112.8,103.2,110.5,123.4,107.3,98.1,109.6,120.2,106.1,95.5,106.7,119.7], sub:[
+  {index:[109.6,117.8,134,115.4,103.5,114.4,130.2,112.4,101.3,112.2,127.5,107.7,98.9,108,121.3], emp:[385,378,377,374,366,360,362,352]},
+  {index:[111.7,120.5,134.4,118.8,107.2,121,131.2,115,105.9,115.9,131.1,111.8,101,111.8,125], emp:[249,244,243,243,233,232,233,225]},
+  {index:[94.9,106.6,117.2,103.5,92.6,101,111.8,99.6,90.6,99.2,110.4,95.5,86.6,98.2,106.3], emp:[1234,1204,1230,1188,1184,1187,1146,1151]},
+  {index:[103.2,112.5,128.5,109.6,102.2,110.7,122.4,107.6,95.8,107.7,117.4,104.3,93.7,104.4,116.4], emp:[678,663,655,641,629,633,621,622]},
+  {index:[105.1,114.7,128.2,111,102.7,110.8,125,105.6,97.2,108,120.2,105.2,95.9,105.6,117.6], emp:[423,418,410,408,405,405,399,389]},
+  {index:[107.5,120.4,133.3,116.3,106.4,114.7,129.8,110.7,102.3,110.3,127,106.8,97.4,110.5,120.5], emp:[575,561,543,537,536,526,521,523]}]},
+ {name:"나래", weight:56, index:[114,126.8,136.9,120,109.2,119.4,132.2,111.7,101.4,112.8,121.1,105.8,96,103.6,113.4], sub:[
+  {index:[107.4,114.7,126.3,111.5,100.5,109,122.3,102.2,95.4,100.7,111.5,99,89.3,98,104], emp:[681,668,670,666,637,636,625,614]},
+  {index:[122.2,131.5,147.7,125.3,116.3,127.5,139.3,119.7,108.7,118.2,131.1,110.8,100.3,110.6,122.3], emp:[436,436,426,423,402,402,399,385]},
+  {index:[112.1,123.5,133.2,114.3,104.5,113.3,128.6,107.2,98.7,108.6,118.3,101.2,93.1,99.2,112.9], emp:[2216,2183,2131,2082,2008,1991,1981,1910]},
+  {index:[124.9,136,147.5,129,118.4,126,138.7,122.1,110.8,122.2,130.5,113.2,104.3,113.9,126.3], emp:[1188,1162,1169,1145,1111,1072,1068,1046]},
+  {index:[108.4,118.5,130.1,113.9,101.7,111.1,122.4,106.2,97.2,105.6,114.6,99.7,89.7,100.5,110.6], emp:[750,753,742,704,695,677,683,649]},
+  {index:[117.4,128.9,139.5,123.3,111.2,121.4,133.1,113.4,104.9,113.7,124.1,107.3,96.9,106.3,115.2], emp:[1011,973,959,966,937,907,887,895]}]},
+ {name:"다솜", weight:85, index:[125.8,138.5,155,138.7,130.3,147.4,166.4,144.3,138.6,153.2,175.5,153.3,143.4,162.1,181.5], sub:[
+  {index:[115.8,131.9,150.6,134.3,120.7,135.7,155.8,140.2,129.8,144.9,163.3,147.9,133,150.9,169.5], emp:[338,331,339,336,347,343,345,348]},
+  {index:[133.1,153.7,171.3,150.9,142.6,161.3,181.1,163.1,150.6,164.6,189.2,170.1,152.9,177.1,201.1], emp:[216,218,218,221,216,218,223,224]},
+  {index:[121.4,139.6,153.8,138.4,126.2,143.1,166.1,143.7,133.8,148.7,168,150,138.7,160.4,181.7], emp:[1040,1084,1060,1088,1080,1099,1116,1137]},
+  {index:[129.4,150.2,166.7,150.3,136.5,157.8,175.3,156.6,142.6,165.5,186.1,162.8,151,172.6,194.1], emp:[582,576,584,594,604,592,604,605]},
+  {index:[112.4,126.2,142.4,125.7,117.2,134.4,151.7,131.8,123.9,139.9,156.9,142.2,130.8,147.3,165.9], emp:[363,360,370,377,377,374,379,384]},
+  {index:[129.4,146.1,166.3,150.3,136.1,156.1,179.2,155.8,144.8,165.2,183.2,164.4,151.4,172.9,191], emp:[491,482,499,495,505,495,504,517]}]},
+ {name:"라온", weight:100, index:[73.2,82.3,88.6,78.1,71.8,77,88,75.6,69.5,76.7,84.6,73.8,65.9,74.2,82.7], sub:[
+  {index:[73.7,83.2,90.9,80.4,72.1,78.2,86.9,76.8,69.8,77.8,87.3,75.4,66.6,74.6,81.3], emp:[627,629,615,612,598,602,583,586]},
+  {index:[76.4,86,93.8,83.4,76,81.6,91.1,79.4,72.9,79.9,90.3,77.7,71.1,77.9,84.3], emp:[406,392,391,390,386,375,377,367]},
+  {index:[74.4,83.8,89.6,79,72.1,80.3,88.7,77.4,69.7,78.6,85,72.8,67.1,75.6,83.7], emp:[2031,2026,1982,1939,1912,1925,1893,1845]},
+  {index:[67.3,75.4,82.9,72.1,67,73.4,79.8,69.8,63.9,70.4,79,68.1,61.8,67.4,74.3], emp:[1111,1090,1066,1058,1049,1026,1005,1012]},
+  {index:[80.3,89.7,99.1,86.3,79.4,86.2,95.8,82.1,74.3,81.6,92.8,78.6,72.7,80,87.6], emp:[686,696,681,666,668,641,655,631]},
+  {index:[73.6,78.9,89.5,78.1,70.6,77.4,86.9,75.1,68.5,73.7,82.8,72.8,66.1,72.3,80.8], emp:[926,921,905,889,889,861,855,861]}]},
+ {name:"마루", weight:92, index:[96.2,106.6,123.6,108,102.2,114.6,131,113.7,104.8,119.1,132.5,117.5,110.8,125.7,139.6], sub:[
+  {index:[97.6,110.8,126.5,110.2,103.3,115.8,131.7,118.2,107.9,119.5,139.9,124.1,115.6,126.4,142.9], emp:[607,611,608,606,619,624,625,636]},
+  {index:[104.4,116.1,135.4,120.7,108.7,122.2,140.5,123.2,115.9,133.2,147.6,129.7,120.1,136.6,153.1], emp:[378,385,392,389,396,399,400,400]},
+  {index:[87.6,99.9,114.3,99.3,92.4,103.8,121.1,103.8,97,111.7,123.1,110.6,102.4,117.8,131.7], emp:[1937,1897,1921,1977,1999,2032,2017,2026]},
+  {index:[93.3,105.2,122.1,105.6,100.6,113.3,126.2,109.9,105.1,117.4,133.2,119.1,109.5,122.3,138.9], emp:[1056,1058,1072,1067,1093,1104,1085,1110]},
+  {index:[101.6,112.2,129.7,117,105.5,121.1,136.1,119,114.5,128.8,143.6,127.5,119.9,130.5,150.4], emp:[666,672,668,662,693,674,704,707]},
+  {index:[102.8,117.2,131,114.2,109.2,120.7,140.6,124.6,115,128,146.2,128.7,119,135.9,149.5], emp:[886,890,900,916,918,932,906,928]}]},
+ {name:"바람", weight:45, index:[95.4,106.1,116.7,101.1,94.8,104.1,114.6,101.2,92.1,104.9,117.1,99.8,93.2,102.5,115.3], sub:[
+  {index:[93.4,102,114.2,100.1,90.2,102.5,115.2,100.1,92,101.5,110.9,97.9,88.8,99.6,110.3], emp:[751,740,729,734,741,731,711,715]},
+  {index:[89.5,99.5,110.6,94.3,88.5,97.9,108.8,95.2,89,95.3,108.5,96.3,87.3,96.6,106.6], emp:[476,466,467,463,458,469,458,448]},
+  {index:[93,103.8,112.3,101.1,92.4,99.8,112.2,98.3,92,99.9,112.6,97.3,89.6,98.8,112.6], emp:[2393,2314,2383,2351,2343,2326,2249,2318]},
+  {index:[95.9,109.7,119.4,106.5,98,109.1,121.1,106.4,96.4,105.3,120.9,104.7,96.9,107.6,120.6], emp:[1290,1270,1286,1289,1281,1248,1240,1237]},
+  {index:[92.7,103,115,102.6,93.5,105.5,116.7,100.2,92.5,104.2,115.9,101.3,90.7,101.8,115.5], emp:[817,794,813,803,804,793,795,782]},
+  {index:[99.7,112.2,123.9,109.6,100.6,108.4,122.5,109.6,99.2,109.2,123.1,108.4,99.1,110.1,124.6], emp:[1083,1069,1056,1058,1058,1037,1034,1036]}]},
+ {name:"새길", weight:97, index:[122.2,133.3,145.5,129.8,118,131,144.9,125.6,113.8,128.3,143,121.6,110.5,123.7,135.2], sub:[
+  {index:[108.4,122.9,137.5,116,108,118.6,131.7,113.9,103.2,114.1,130.7,110.4,101,115.1,127.4], emp:[1005,984,983,965,962,963,950,947]},
+  {index:[109.6,117.4,132.6,117.4,106.6,114.7,127.7,111.3,104,115.5,125.3,111.2,102.3,110,122], emp:[639,626,635,635,613,623,611,592]},
+  {index:[115.3,129.1,141.8,124.3,112.5,126.9,141.1,122.7,111,122.4,138.4,121.6,111,119.2,136.2], emp:[3146,3191,3114,3157,3047,3096,3012,2969]},
+  {index:[114.4,123.3,137.2,122.2,110.5,119.4,135.3,117.2,108.3,120.5,130,117.1,106.3,116.8,129.4], emp:[1759,1698,1674,1704,1653,1638,1619,1600]},
+  {index:[125.5,139.3,154.1,137.3,123.5,135.7,150.4,131.7,121.5,132.8,150.7,130.5,116.5,131.5,146.4], emp:[1078,1084,1074,1064,1040,1043,1052,1045]},
+  {index:[124.4,138.7,155.9,134.4,125.1,139.1,149.7,132.4,122.2,134.6,147.2,128.9,119.4,130.1,144.9], emp:[1460,1440,1429,1404,1429,1387,1404,1382]}]},
+ {name:"아라", weight:77, index:[103.7,113.6,127.3,107.7,98.5,109.8,117.7,103.8,95.1,103.3,111.8,99.2,89,99.1,107.8], sub:[
+  {index:[96,104.8,116.5,100.8,92.9,101,110.1,95.6,88.8,96.7,106.5,90.2,82.4,90.2,99.2], emp:[949,945,916,899,890,880,865,836]},
+  {index:[105.8,116.1,131.1,111.8,103.2,112.5,126.1,108.9,97.5,104.9,117.7,103.5,92,99.6,113.3], emp:[606,585,588,565,554,543,548,539]},
+  {index:[96.4,102.7,115.5,99.3,89.6,99.8,109.6,93.9,87.6,93.2,102.9,91.8,82.1,90.9,100.3], emp:[2989,2898,2881,2817,2794,2803,2759,2644]},
+  {index:[98.9,106.3,120.6,102.6,94,102,112.4,98.9,88.3,96.4,109.5,95.6,85.1,94.2,104.6], emp:[1642,1623,1551,1564,1499,1510,1469,1476]},
+  {index:[109.4,124.1,133.4,118.4,104.8,116.9,127.8,113.3,101.3,110.8,125.2,106.7,96.5,104.3,114.4], emp:[1017,1012,1008,963,950,937,917,929]},
+  {index:[112.5,120.9,138,116.2,107.5,116.6,131.3,113,102.7,110.5,122.9,108.2,96.7,104.1,116.4], emp:[1382,1323,1326,1302,1302,1252,1241,1215]}]},
+ {name:"자람", weight:83, index:[127.8,140.3,163.6,142.5,136.5,152,172.2,157.2,146.4,163,186.7,164.1,155.2,178.6,197.1], sub:[
+  {index:[133.6,151.6,173.5,152.9,141.3,159.2,182.1,162,149.9,170.5,196.4,174.9,163.1,183.7,213.4], emp:[1094,1108,1140,1156,1184,1222,1228,1239]},
+  {index:[125.9,144,163.9,144.3,137.7,156.9,180.4,157.2,144.8,165.4,192.6,165.6,160.7,177.9,198.5], emp:[710,725,723,738,753,778,766,790]},
+  {index:[120.4,137.4,158.2,139.9,131.4,146.4,169.1,147.8,140.1,157.2,178.3,160.3,152,167.7,195], emp:[3549,3580,3668,3760,3813,3825,3886,3945]},
+  {index:[130.7,150,170.7,147.9,141.6,161.1,182.4,164.9,153.6,170.3,197.8,171.5,159.1,181.9,208], emp:[1941,1915,2007,2053,2031,2041,2097,2144]},
+  {index:[114.9,129.8,147.6,131.6,120,140.2,159,141.7,131.8,145.7,169.6,150.5,137.8,155.9,181.2], emp:[1214,1240,1233,1249,1298,1288,1314,1322]},
+  {index:[115.8,130,148.7,131.8,122.6,141.6,157.2,139,130.9,149.6,169.6,153.7,140.4,159.6,181.7], emp:[1606,1629,1689,1664,1693,1720,1785,1825]}]},
+ {name:"초록", weight:88, index:[64.7,73.3,81.3,74.4,69.8,79.3,89,79.3,72.4,82.3,93.5,84.6,77.2,88.6,100.7], sub:[
+  {index:[58.9,66.6,75,66,61.6,71.1,81.5,72.2,65.7,75,84.3,77.6,70.8,79.8,92], emp:[653,669,663,682,687,710,710,714]},
+  {index:[64.1,74.6,83.5,73.2,71.1,79,91.1,79.8,75.9,84.6,97,85.1,80.3,89.9,100.2], emp:[415,415,432,434,445,448,454,457]},
+  {index:[69,76,86.4,77.4,72.4,82.3,95.1,83.9,76.3,87.8,101.7,87.9,83,93.6,106.9], emp:[2072,2058,2169,2173,2193,2214,2276,2315]},
+  {index:[59.8,66.5,76.6,67,62.4,71.1,80.4,72.5,68.8,76.2,86.9,77.9,71.9,83,91.4], emp:[1119,1158,1172,1186,1167,1198,1235,1262]},
+  {index:[63.8,73.7,82.8,73.6,70.1,78.3,89.2,78,73.9,81.4,94.8,83.2,79.5,88,102], emp:[695,717,741,745,739,750,776,794]},
+  {index:[60.1,68.3,78,69.7,64.3,72.9,83.1,74.7,71,78.5,90.2,79.3,75.4,82.6,94.2], emp:[961,966,965,980,990,1004,1010,1039]}]},
+ {name:"노을", weight:94, index:[110.8,122.7,132.9,119,107.2,117.6,127.2,112.1,100.4,110.3,120.1,105.8,94.9,103.6,115.4], sub:[
+  {index:[123.3,135.5,145.7,125.9,113.8,125.1,140.9,122.9,108.5,118,134.4,115.7,101.6,110.2,124.6], emp:[810,780,786,756,753,750,736,706]},
+  {index:[110.8,119.5,130.6,113.7,105.4,114.4,122.9,106.4,97.8,108.1,118.3,103.6,90.5,100.7,111.1], emp:[522,513,495,479,485,478,452,447]},
+  {index:[110.9,125.1,134.9,119.5,105.9,114.3,129.4,110.8,100.1,107.9,123.2,103.4,94.7,101.9,111.5], emp:[2552,2565,2460,2465,2364,2331,2318,2269]},
+  {index:[108.2,118.1,130.5,112.4,102.7,110.5,124.3,103.9,93.7,102.8,113.7,97.9,88.6,99.4,109.5], emp:[1409,1354,1366,1325,1323,1301,1257,1237]},
+  {index:[118.8,131.4,144.8,123.2,111.1,124.6,134.7,117.5,104,115.4,128.7,110.3,97.5,107.2,119.6], emp:[894,873,844,849,813,804,789,787]},
+  {index:[118,132.4,143.2,125,111.4,124.2,134.1,119.1,104.6,117.1,126.3,112.6,101.7,108.4,119.6], emp:[1185,1141,1132,1112,1115,1095,1073,1038]}]},
+ {name:"타래", weight:79, index:[127,143.9,161.5,146.8,135.5,156.3,178,155.2,149.3,163.9,186.4,170.3,153.8,176.6,201.7], sub:[
+  {index:[139.2,157.5,174.3,161.3,147.1,165.6,190.2,172.4,159.2,176.2,204.9,182.8,172.1,190.7,217.5], emp:[177,185,185,188,188,189,198,200]},
+  {index:[136,152.2,174.4,157.9,145.7,164,189.6,168.7,154.1,174.2,203.7,177.5,166.2,185.1,216.4], emp:[115,116,116,118,119,125,125,127]},
+  {index:[136.3,153,170.3,152.4,145.6,163.5,187.8,168,156.5,174.3,197.3,175.4,162.2,187.6,207.8], emp:[572,581,583,605,601,621,629,638]},
+  {index:[131.9,149.9,172.2,151.3,145.9,159.5,182.4,164.6,154,173.6,195.5,175,166.6,184.8,206.3], emp:[307,309,316,321,334,333,334,340]},
+  {index:[122.8,136.3,161.2,143.1,133.1,146.6,168.7,148.2,139.2,157.3,180.4,163.5,150.5,171.3,190.1], emp:[200,197,206,205,205,213,214,212]},
+  {index:[124.9,143.3,163.6,145.7,137.1,154.2,178.4,155.6,148.7,167.1,187.9,169.4,158.1,177.3,203.7], emp:[258,260,272,275,281,284,289,294]}]},
+ {name:"파란", weight:68, index:[76.5,84.6,93.6,82.4,74.6,80.1,89.6,76.7,71.6,77.4,85.5,75.5,66.8,74.3,80.6], sub:[
+  {index:[78.8,84.7,94.1,82.2,73.6,82.4,90.4,78.8,73,78.3,86.5,76.5,69.6,74.1,83], emp:[622,626,603,605,586,571,566,565]},
+  {index:[72.7,80.1,89,75.3,68.7,75.9,83.8,72.4,66.1,73.9,78.6,69,64.1,69.4,77], emp:[393,390,383,375,375,363,368,358]},
+  {index:[81.4,87.1,98.1,84.4,77,83.5,92.2,82.2,73,80.7,89.9,77.2,69.3,78.2,86.5], emp:[1961,1997,1931,1875,1886,1823,1849,1802]},
+  {index:[76.8,83,92.5,81,72.3,80.6,88.9,75.3,69.8,76.6,82.7,73.6,65.6,72.5,79], emp:[1062,1063,1065,1034,1036,987,994,965]},
+  {index:[81.1,90.8,98.4,84.9,78.3,85.1,95.8,82.1,74.5,83.9,92.5,80.2,72.2,77.8,88.3], emp:[672,662,673,647,646,631,620,607]},
+  {index:[72.9,81,89.9,77.1,69,77.2,83.9,72.4,65.8,73.6,81.5,70.4,64.7,71.1,76.5], emp:[921,898,894,887,856,851,825,823]}]},
+ {name:"하늘", weight:83, index:[93.7,106.2,120.1,102.4,94.8,107.6,119.7,105.4,97.2,109.1,119.6,105.8,97.4,110.1,122.3], sub:[
+  {index:[98.3,108.2,122.6,106,99.7,111.9,122.5,107.7,101.4,110.9,126.2,111.7,103.7,114.5,126.2], emp:[1035,998,1027,1015,1010,1026,998,1017]},
+  {index:[91,101.3,110.6,96.8,89,102,114.3,99.7,91.1,103.3,115.7,101.6,92.6,103.2,116.6], emp:[644,634,642,655,643,653,651,650]},
+  {index:[94.8,102.8,114.3,100.7,95.3,103.7,116.8,102.1,93.4,105.7,118.1,103.6,95.2,107.2,121.4], emp:[3191,3186,3163,3173,3208,3187,3153,3215]},
+  {index:[96.5,104.8,118.7,104.9,95,107.9,121.6,103.8,97.8,107.6,121,105.1,98.5,111.1,120.7], emp:[1775,1730,1776,1756,1766,1779,1713,1722]},
+  {index:[87.9,100.1,110.6,98.5,89.9,99.1,113.7,98.4,90.5,102.4,112.6,101.5,92.8,101.6,117.4], emp:[1095,1098,1124,1123,1104,1101,1115,1083]},
+  {index:[100.2,114.4,129.3,110.4,100.9,114.2,127.7,112.7,104.2,116.4,132.8,112.2,105.5,119.7,132.4], emp:[1493,1457,1489,1489,1486,1454,1446,1442]}]},
+ {name:"누리", weight:64, index:[101.3,112.2,127.6,113.6,109.1,123.1,139.4,125.8,114.4,131.2,145.8,131.7,123.1,140.2,159.4], sub:[
+  {index:[100.7,113.7,129.7,116.9,107.4,120.4,137.3,123.2,117.5,130.8,148.9,130.8,124.3,138.1,159.3], emp:[888,915,900,943,951,953,956,992]},
+  {index:[105.9,117.3,138.9,123.2,111.9,130.6,146,133.1,124.6,139.8,159.8,140.8,132.3,147.6,170.8], emp:[568,573,580,589,591,610,624,617]},
+  {index:[92.6,106.9,122.4,109.3,100.9,115.5,130.6,116.1,110.2,122.5,139,124.8,116.3,129.2,146.6], emp:[2777,2855,2920,2983,2982,3061,3131,3184]},
+  {index:[105.6,117.4,132.4,119.6,114.5,124.8,145.4,127.4,122.4,136.2,157.2,137.5,127,143.4,163.1], emp:[1537,1579,1583,1584,1632,1616,1696,1710]},
+  {index:[98.8,110.5,125.5,111.9,107.2,120.8,137.6,120.6,115.1,131.5,147.3,132.8,123.1,136,158.5], emp:[972,999,982,1018,1018,1045,1050,1086]},
+  {index:[97,110.6,125.3,112.9,107.1,116.6,134.9,118.8,113.7,128,143.7,127.3,118.3,134.8,152.3], emp:[1300,1292,1331,1357,1380,1401,1416,1404]}]},
+ {name:"도담", weight:35, index:[108.5,123.2,139,123.5,115.8,133,153.3,132,125.5,138.9,156.2,141.8,131.2,146.1,166.6], sub:[
+  {index:[102.1,118,132.5,118.9,110.3,125.9,142.7,123.7,118.2,131.3,151.8,130.5,122.1,141.7,160.8], emp:[697,704,718,738,731,751,746,757]},
+  {index:[102.7,112.8,130.9,113.8,109.7,119.5,138,123,113.9,127.5,143.5,127.3,119.8,137.5,152.7], emp:[440,458,463,460,477,466,489,477]},
+  {index:[121.4,139.4,155.4,137,127.3,146.9,162.8,144.1,135.8,151.8,174.1,152.6,144.2,160.1,185], emp:[2282,2227,2313,2280,2351,2365,2425,2420]},
+  {index:[119.5,136.1,152.3,137.5,124.2,143.3,163.8,142,133.1,152.7,173.9,148.4,139.4,156.5,182], emp:[1224,1250,1241,1264,1286,1276,1290,1305]},
+  {index:[107.1,118.5,136.8,118.4,112.9,123.9,142.8,126,116.9,132.3,152,132,123.6,139.3,157.9], emp:[766,780,793,782,807,821,828,833]},
+  {index:[110.7,127.5,147.3,126.6,118.7,133.2,155.5,137.9,128.5,144.7,161.2,146.8,132.8,152,171.2], emp:[1016,1048,1033,1081,1066,1069,1082,1123]}]},
+ {name:"보라", weight:56, index:[111.3,126.2,142,123,111.5,127.1,141.1,126,115.4,124.9,144.2,123,112.9,128.2,140.5], sub:[
+  {index:[110.2,118,137.2,117.3,107.6,119,134,120.1,108.5,120.1,136.8,118.3,109.8,123.1,133.7], emp:[875,895,880,892,875,860,888,870]},
+  {index:[120.4,134.9,151.1,132.5,118.9,134,152.4,129.2,120.3,134.2,151,133.7,119.4,135.7,149], emp:[563,566,553,560,548,561,563,559]},
+  {index:[111.1,123.4,140.1,123.5,112.4,127.2,140.2,122.8,112.3,125.8,138.3,121.3,112.4,127.4,141.4], emp:[2848,2820,2850,2802,2827,2771,2740,2768]},
+  {index:[104.7,119.3,131,115.7,108.3,120,130.9,118.3,104.7,118.1,135.4,114.2,105.6,119.3,135.6], emp:[1551,1551,1556,1550,1509,1538,1518,1472]},
+  {index:[111.2,120.8,134.8,119.7,110.4,122.2,139.5,118.8,110.1,123.6,140.2,120.8,112.3,121.7,140], emp:[982,966,948,954,950,959,942,933]},
+  {index:[107.3,118.2,135.9,118.2,108.8,119.5,132.3,117.3,109.3,121.4,132.9,119.2,108.6,119,137.7], emp:[1317,1283,1276,1302,1265,1292,1283,1276]}]}
+ ]
+};
+/* DATA 끝 */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* 받침에 맞는 조사 */
+const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
+const need=(ok,msg)=>{if(!ok)throw new Error(msg)};
+const nums=(a,n,where)=>need(Array.isArray(a)&&a.length===n&&a.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0),where+': 0 이상의 숫자 '+n+'개가 필요합니다');
+const uniq=(a,where)=>need(Array.isArray(a)&&a.length>0&&new Set(a).size===a.length,where+': 비어 있거나 겹치는 이름이 있습니다');
+/* DATA가 틀리면 이유를 보여 주고 결과를 내지 않는다 */
+function boot(check,run){
+  const g=i=>document.getElementById(i);
+  g('vd').hidden=DATA.virtual===false;
+  try{check()}catch(e){g('dataErr').textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+e.message;g('dataErr').hidden=false;g('app').hidden=true;return}
+  run();
+}
+
+const $=id=>document.getElementById(id), G=DATA.regions, QS=DATA.quarters, N=QS.length;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const back=k=>(+k.slice(0,4)-1)+k.slice(4);
+const label=k=>k.slice(0,4)+'년 '+k.slice(5)+'분기';
+const half=k=>k.slice(0,4)+'년 '+(+k.slice(5)<=2?'상반기':'하반기')+' 조사';
+const nat=t=>sum(G.map(r=>r.index[t]*r.weight))/sum(G.map(r=>r.weight));
+const idx=(r,t)=>r<0?nat(t):G[r].index[t];
+/* 기준 분기까지 나온 가장 최근 조사 */
+const surveyAt=t=>{let s=-1;DATA.surveys.forEach((k,i)=>{if(k<=QS[t])s=i});return s};
+const yearAgo=s=>s<0?-1:DATA.surveys.indexOf(back(DATA.surveys[s]));
+const emp=(r,s)=>s<0?null:sum((r<0?G:[G[r]]).flatMap(g=>g.sub.map(x=>x.emp[s])));
+let state={r:-1,t:N-1};
+const fmt=(v,d=0)=>v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function chg(a,b){if(a===null||b===null||b===undefined)return '<span class="flat">비교 자료 없음</span>';if(b===0)return '<span class="flat">비교 값 0</span>';
+  const r=Math.round((a/b-1)*1000)/10;return '<span class="'+(r>0?'up':r<0?'down':'flat')+'">'+(r>0?'▲ ':r<0?'▼ ':'±')+fmt(Math.abs(r),1)+'%</span>'}
+function ticks(a,b,n){if(a===b)b=a+1;const raw=(b-a)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),x=raw/p,s=(x<=1?1:x<=2?2:x<=2.5?2.5:x<=5?5:10)*p,lo=Math.floor(a/s)*s,hi=Math.ceil(b/s)*s,t=[];for(let v=lo;v<=hi+s/1e6;v+=s)t.push(+v.toFixed(8));return{lo,hi,t,d:s<1?1:s%1?1:0}}
+const tx=(x,y,an,s,more='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+an+'" font-size="12" class="tick" '+(more||'fill="#666"')+'>'+esc(s)+'</text>';
+const ln=(x1,x2,y,more)=>'<line x1="'+x1+'" x2="'+x2+'" y1="'+y+'" y2="'+y+'" '+more+'/>';
+
+function drawBars(){
+  const W=1180,H=260,L=40,R=70,T=22,B=30,t=state.t,order=G.map((_,i)=>i).sort((a,b)=>G[b].index[t]-G[a].index[t]);
+  const tk=ticks(0,Math.max(...G.map(r=>r.index[t])),4),bw=(W-L-R)/G.length,sy=v=>T+(1-v/tk.hi)*(H-T-B),ny=sy(nat(t));
+  let g=tk.t.map(v=>ln(L,W-R,sy(v),'stroke="#e4e4e4"')+tx(L-8,sy(v)+4,'end',fmt(v,tk.d))).join('');
+  order.forEach((r,k)=>{const on=r===state.r,x=L+k*bw+bw*.16,w=bw*.68,v=G[r].index[t],y0=sy(v)-6,
+      ly=ny>y0-12&&ny<y0+4?ny-5:y0; /* 전국 점선이 값 글자를 지나면 글자를 점선 위로 올린다 */
+    g+='<g class="bar" tabindex="0" role="button" data-r="'+r+'" aria-pressed="'+on+'" aria-label="'+esc(G[r].name)+' '+fmt(v,1)+'"><rect x="'+x+'" y="'+sy(v)+'" width="'+w+'" height="'+(sy(0)-sy(v))+'" fill="'+(on?'#b58900':'#c4c4c4')+'"/>'+tx(x+w/2,ly,'middle',fmt(v,1),'fill="'+(on?'#7a5e00':'#3f3f3f')+'"')+tx(x+w/2,H-10,'middle',G[r].name,'fill="#0f0f0f"')+'</g>'});
+  g+=ln(L,W-R,ny,'stroke="#0f0f0f" stroke-dasharray="5 4"')+tx(W-R+4,ny+4,'start','전국 '+fmt(nat(t),1),'fill="#0f0f0f"');
+  $('bars').innerHTML=g;$('bQ').textContent=label(QS[t]);
+  const hi=G[order[0]],lo=G[order[order.length-1]];
+  $('say').textContent='가장 높은 곳은 '+hi.name+'('+fmt(hi.index[t],1)+'), 가장 낮은 곳은 '+lo.name+'('+fmt(lo.index[t],1)+')입니다.';
+}
+function drawTrend(){
+  const W=520,H=280,L=40,R=58,T=14,B=30,n=state.t+1,a=[],b=[];
+  for(let t=0;t<n;t++){a.push(idx(state.r,t));b.push(nat(t))}
+  const tk=ticks(Math.min(...a,...b),Math.max(...a,...b),4),sx=i=>L+i/(n-1)*(W-L-R),sy=v=>T+(1-(v-tk.lo)/(tk.hi-tk.lo))*(H-T-B);
+  let g=tk.t.map(v=>ln(L,W-R,sy(v),'stroke="#e4e4e4"')+tx(L-8,sy(v)+4,'end',fmt(v,tk.d))).join('');
+  for(let i=0;i<n;i++)if((n-1-i)%4===0)g+=tx(sx(i),H-8,'middle',QS[i].slice(2,4)+'년 '+QS[i].slice(5)+'분기');
+  const path=x=>x.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+' '+sy(v).toFixed(1)).join(' ');
+  if(state.r>=0)g+='<path d="'+path(b)+'" fill="none" stroke="#767676" stroke-width="1.4" stroke-dasharray="5 4"/>';
+  g+='<path d="'+path(a)+'" fill="none" stroke="#b58900" stroke-width="2.6" stroke-linejoin="round"/>'+tx(sx(n-1)+8,sy(a[n-1])+4,'start',fmt(a[n-1],1),'fill="#7a5e00" font-weight="700"');
+  $('trend').innerHTML=g;
+  $('trend').setAttribute('aria-label',(state.r<0?'전국':G[state.r].name)+' 생산지수, '+label(QS[0])+' '+fmt(a[0],1)+'에서 '+label(QS[n-1])+' '+fmt(a[n-1],1));
+  $('tReg').textContent=(state.r<0?'전국':G[state.r].name+' · 점선 전국')+(tk.lo>0?' · 세로축은 0에서 시작하지 않습니다':'');
+}
+function renderTable(){
+  const t=state.t,s=surveyAt(t),regs=state.r<0?G:[G[state.r]];
+  $('tbody').innerHTML=regs.map((r,k)=>DATA.subs.map((n,i)=>{const v=r.sub[i].index[t],p=r.sub[i].index[t-4];
+    return '<tr'+(i===0&&k?' class="grp"':'')+'><td class="reg">'+(i?'':esc(r.name))+'</td><td>'+esc(n)+'</td><td class="n">'+(v===null?'—':fmt(v,1))+'</td><td class="n">'+chg(v,p)+'</td><td class="n">'+(s<0?'—':fmt(r.sub[i].emp[s]))+'</td></tr>'}).join('')).join('');
+  $('tfoot').innerHTML='<tr><td>합계</td><td></td><td class="n"></td><td class="n"></td><td class="n" id="empSum">'+(s<0?'—':fmt(emp(state.r,s)))+'</td></tr>';
+  $('count').textContent=(state.r<0?G.length+'개 지역':G[state.r].name)+' · '+regs.length*DATA.subs.length+'행 · 종사자는 '+(s<0?'조사 자료 없음':half(DATA.surveys[s])+' 값');
+  $('dQ').textContent=label(QS[t]);
+}
+function render(){
+  const {r,t}=state,s=surveyAt(t),ya=yearAgo(s);
+  $('region').value=String(r);$('quarter').value=String(t);
+  $('lReg').textContent=r<0?'전국':G[r].name;$('lQ').textContent=label(QS[t]);
+  $('big').textContent=fmt(idx(r,t),1);
+  $('fYoy').innerHTML=chg(idx(r,t),idx(r,t-4));
+  $('fEmpL').textContent='종사자'+(s<0?'':'('+half(DATA.surveys[s])+')');
+  $('fEmp').textContent=s<0?'—':fmt(emp(r,s))+'명';
+  $('fEmpY').innerHTML=chg(emp(r,s),emp(r,ya));
+  $('fRankL').textContent=G.length+'개 지역 중 순위';
+  $('fRank').textContent=r<0?'—':1+G.filter(g=>g.index[t]>G[r].index[t]).length+'위';
+  drawBars();drawTrend();renderTable();
+}
+boot(()=>{
+  uniq(QS,'quarters');uniq(DATA.surveys,'surveys');uniq(DATA.subs,'subs');uniq(G.map(r=>r.name),'regions');
+  need(N>=5,'quarters: 전년과 견주려면 5개 이상이어야 합니다');
+  QS.forEach((k,i)=>{need(/^\d{4}-[1-4]$/.test(k),'quarters: "2025-1" 모양이어야 합니다');if(i){const p=QS[i-1],next=p[5]==='4'?(+p.slice(0,4)+1)+'-1':p.slice(0,5)+(+p[5]+1);need(k===next,'quarters: '+p+' 다음은 '+next+'이어야 합니다')}});
+  DATA.surveys.forEach((k,i)=>need(/^\d{4}-[24]$/.test(k)&&(!i||k>DATA.surveys[i-1]),'surveys: 4월 기준은 "2025-2", 10월 기준은 "2025-4"로 이른 순서여야 합니다'));
+  G.forEach(r=>{nums([r.weight],1,r.name+' weight');nums(r.index,N,r.name+' index');need(r.sub.length===DATA.subs.length,r.name+' sub: 업종 수가 다릅니다');
+    r.sub.forEach((x,i)=>{nums(x.index.map(v=>v===null?0:v),N,r.name+' '+DATA.subs[i]+' index');nums(x.emp,DATA.surveys.length,r.name+' '+DATA.subs[i]+' emp')})});
+  need(sum(G.map(r=>r.weight))>0,'weight: 합이 0보다 커야 합니다');
+},()=>{
+  $('base').textContent=DATA.base;$('srcline').textContent=DATA.source;
+  $('region').innerHTML='<option value="-1">전국</option>'+G.map((r,i)=>'<option value="'+i+'">'+esc(r.name)+'</option>').join('');
+  $('quarter').innerHTML=QS.map((k,i)=>[k,i]).slice(4).reverse().map(a=>'<option value="'+a[1]+'">'+label(a[0])+'</option>').join('');
+  $('region').addEventListener('change',e=>{state.r=+e.target.value;render()});
+  $('quarter').addEventListener('change',e=>{state.t=+e.target.value;render()});
+  $('reset').addEventListener('click',()=>{state={r:-1,t:N-1};render()});
+  const pick=e=>{const g=e.target.closest('g');if(!g)return;const r=+g.dataset.r;state.r=state.r===r?-1:r;render();const b=document.querySelector('#bars g[data-r="'+r+'"]');if(b)b.focus()};
+  $('bars').addEventListener('click',pick);
+  $('bars').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+  render();
+});
+</script>
+</body>
+</html>

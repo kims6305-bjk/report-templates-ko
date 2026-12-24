@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>폐기물 발생·재활용률과 목표 비교 (가상 데이터)</title>
+<style>
+:root{--bg:#ECE9E3;--field:#F7F5F1;--ink:#2B2823;--sub:#5E584E;--line:#CDC7BB;--grid:#D9D4C9;--moss:#4F6B2A;--c-burn:#4A443B;--c-fill:#8F887B;--c-etc:#C2BBAD;--bad:#9A3324}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1160px;margin:0 auto;padding:24px 32px 40px}
+h1,h2,p,dl,dd,ol{margin:0}
+h1{font-size:19px;font-weight:600}
+h2{font-size:19px;font-weight:600;line-height:1.4;text-wrap:pretty}
+.n{white-space:nowrap}
+.sub{color:var(--sub);font-size:13px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--moss);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:flex-end;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.ctl>div{min-width:0}
+.ctl label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.ctl select,.ctl input{height:44px;border:1px solid var(--c-fill);border-radius:3px;background:var(--field);padding:0 8px;width:104px}
+.ctl input{text-align:right;width:88px}
+.ctl input[aria-invalid=true]{border:2px solid var(--bad)}
+.unit{display:inline-block;padding-left:6px}
+.btn{height:44px;border:1px solid var(--c-fill);border-radius:3px;background:none;padding:0 14px;cursor:pointer;white-space:nowrap}
+.btn:hover,.seg button:hover{background:var(--grid)}
+#reset{margin-top:25px}
+.err{color:var(--bad);font-size:13px;max-width:200px}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 56px;align-items:end;padding:32px 0 24px}
+.hero>*{min-width:0}
+.big{font-size:128px;line-height:1;font-weight:600;letter-spacing:-.04em;color:var(--moss);white-space:nowrap;margin:4px 0 12px}
+.big span{font-size:.45em;letter-spacing:0;padding-left:.08em}
+.verdict{font-size:19px;line-height:1.45;font-weight:600}
+.bad{color:var(--bad)}.good{color:var(--moss)}
+.facts div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.facts dt{color:var(--sub)}
+.facts dd{text-align:right;white-space:nowrap}
+.flow{padding:0 0 32px}
+.flow .from{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:6px}
+.band{display:flex;gap:2px;height:64px}
+.band i{display:block;min-width:2px;flex-basis:0}
+.k0{background:var(--moss)}.k1{background:var(--c-burn)}.k2{background:var(--c-fill)}.k3{background:var(--c-etc)}
+.to{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 24px;list-style:none;padding:10px 0 0}
+.to li{min-width:0}
+.to b{font-weight:600}
+.sw{display:inline-block;width:11px;height:11px;margin-right:6px}
+.body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 56px;align-items:start}
+.body>*{min-width:0}
+section.s{border-top:1px solid var(--ink);padding:14px 0 32px}
+.s .sub{margin:2px 0 12px}
+.chart{min-width:0;touch-action:pan-y}
+svg{display:block;width:100%;font-size:12.5px;font-family:inherit}
+svg text{fill:var(--sub)}
+svg .t{fill:var(--ink);font-size:14px}
+svg .tb{fill:var(--ink);font-weight:600;font-size:14px}
+svg .end{fill:var(--moss);font-weight:600;font-size:14px}
+.g{stroke:var(--grid);stroke-width:1}
+.guide{stroke:var(--ink);stroke-width:1}
+.l1{fill:none;stroke:var(--moss);stroke-width:3;stroke-linejoin:round}
+.l2{fill:none;stroke:var(--sub);stroke-width:1.75;stroke-dasharray:6 4}
+.l3{fill:none;stroke:var(--ink);stroke-width:1.25;stroke-dasharray:1.5 4}
+.f0{fill:var(--moss)}.f1{fill:var(--c-etc)}
+.read{min-height:24px;font-size:14px}
+.seg{display:flex;margin:0 0 8px}
+.seg button{min-height:40px;padding:0 14px;border:1px solid var(--c-fill);background:none;cursor:pointer}
+.seg button+button{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--field)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:0 0 0 10px;text-align:right;font-weight:400;white-space:nowrap;height:40px;border-bottom:1px solid var(--grid)}
+thead th{font-size:13px;color:var(--sub);height:32px;border-bottom-color:var(--c-fill)}
+th:first-child,td:first-child{padding-left:0}
+.l{text-align:left}
+.rank td:first-child{width:28px;color:var(--sub)}
+.rank .barc{width:38%}
+.bar{display:block;height:14px;background:var(--c-etc);min-width:2px}
+.rank button{min-height:40px;min-width:44px;border:0;background:none;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--c-fill);text-underline-offset:4px}
+.rank tr.on{font-weight:600}
+.rank tr.on td,.rank tr.on button{color:var(--moss);font-weight:600}
+.rank tr.on .bar{background:var(--moss)}
+tfoot td{font-weight:600;border-bottom:0}
+.scroll{overflow-x:auto}
+details{margin-top:8px}
+summary{min-height:40px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;width:max-content}
+.src td.l,.src th.l{white-space:normal;padding-right:16px}
+.note{margin-top:12px;color:var(--sub);font-size:13px;max-width:72ch}
+@media (max-width:860px){
+main{padding:16px 16px 32px}
+.hero,.body{grid-template-columns:minmax(0,1fr)}
+.hero{padding:24px 0}
+.big{font-size:88px}
+.to{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ctl label{white-space:nowrap}
+}
+@media (max-width:400px){.ctl select{width:96px}.ctl{gap:12px 10px}}
+.virtual{margin:0 0 14px;padding:8px 12px;font-size:14px;line-height:1.5;border:2px solid var(--moss);background:var(--field);color:var(--ink)}
+.virtual b{font-size:16px;margin-right:8px}
+.scroll,.tscroll,.tbl,.tbl-wrap,.log,.years{position:relative}
+</style>
+</head>
+<body>
+<main>
+<p class="virtual" role="note"><b>가상 데이터</b>지역 이름과 모든 발생량·재활용량은 지어낸 값이며 실제 통계가 아닙니다.</p>
+<header class="top">
+<div><h1>폐기물 발생·재활용 동향</h1><p class="sub"><span id="scope"></span> · 단위 <span class="n">천 톤</span></p></div>
+<div class="ctl">
+<div><label for="region">지역</label><select id="region"></select></div>
+<div><label for="year">기준 연도</label><select id="year"></select></div>
+<div><label for="goal">목표 재활용률</label><input id="goal" type="text" inputmode="decimal" autocomplete="off" aria-describedby="goalErr"><span class="unit">%</span><p class="err" id="goalErr" role="alert" hidden></p></div>
+<button class="btn" id="reset" type="button">처음 조건으로</button>
+</div>
+</header>
+
+<div class="hero">
+<div aria-live="polite"><p id="bigLab"></p><p class="big" id="big"></p><p class="verdict" id="verdict"></p></div>
+<dl class="facts" id="facts"></dl>
+</div>
+
+<div class="flow">
+<div class="from"><span id="flowFrom"></span><span class="sub" id="flowNote"></span></div>
+<div class="band" id="band" role="img"></div>
+<ol class="to" id="to"></ol>
+</div>
+
+<div class="body">
+<div>
+<section class="s"><h2 id="typeH"></h2><p class="sub">막대 길이는 발생량 비중, <span class="n"><i class="sw k0"></i>재활용한 몫</span> <span class="n"><i class="sw k3"></i>나머지</span></p>
+<div class="chart" id="typeC"></div>
+<p class="note">사업장비배출시설계는 사업장폐기물 중 배출시설 등의 운영과 관련되지 않은 폐기물입니다(폐기물관리법 시행령 제2조제7호·제9호 사업장에서 나온 폐기물 포함). <span id="desig"></span>종류 구분은 2026-12-24 기준, 신고 전 원문 확인</p></section>
+<section class="s"><h2 id="trendH"></h2><p class="sub" id="trendS"></p>
+<p class="read" id="read"></p>
+<div class="chart" id="trendC"></div>
+<details><summary>연도별 수치 표</summary><div class="scroll"><table><thead><tr><th class="l" scope="col">연도</th><th scope="col">발생량</th><th scope="col">재활용량</th><th scope="col">재활용률</th></tr></thead><tbody id="yearT"></tbody></table></div></details></section>
+</div>
+<section class="s"><h2 id="rankH"></h2><p class="sub">지역명을 누르면 화면 전체가 그 지역으로 바뀌고, 다시 누르면 전체로 돌아와요</p>
+<div class="seg" role="group" aria-label="순위 기준"><button type="button" id="byGen" aria-pressed="true">발생량순</button><button type="button" id="byRate" aria-pressed="false">재활용률순</button></div>
+<div class="scroll"><table class="rank"><thead><tr><th class="l" scope="col">순위</th><th class="l" scope="col">지역</th><th scope="col" colspan="2">발생량</th><th scope="col">재활용률</th></tr></thead><tbody id="rankT"></tbody><tfoot id="rankF"></tfoot></table></div></section>
+</div>
+
+<section class="s"><h2>실데이터를 넣을 때 참고할 기관</h2>
+<div class="scroll"><table class="src"><thead><tr><th class="l" scope="col">기관</th><th class="l" scope="col">찾아볼 자료</th><th class="l" scope="col">주소</th></tr></thead><tbody>
+<tr><td class="l">환경부</td><td class="l">전국 폐기물 발생 및 처리 현황</td><td class="l"><span class="n">www.me.go.kr</span></td></tr>
+<tr><td class="l">한국환경공단</td><td class="l">폐기물 통계조사, 지역별 처리 실적</td><td class="l"><span class="n">www.keco.or.kr</span></td></tr>
+</tbody></table></div>
+<p class="note">이 화면의 숫자는 위 기관의 통계가 아니라 모두 지어낸 값입니다. 고른 값은 저장하거나 전송하지 않아요.</p></section>
+</main>
+<script>
+/* 가상 데이터. 이 부분만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+   firstYear: 첫 연도, types: 폐기물 종류 이름, ways: 처리 방법 이름(첫 칸이 재활용, 모두 4칸)
+   amounts[지역 이름][연도][종류] = [재활용, 소각, 매립, 기타] 처리량(천 톤)
+   지역마다 연도 수가 같아야 하고 두 해 이상 있어야 한다. 발생량은 네 처리량의 합으로 계산한다 */
+const DATA = {
+ firstYear:2016,
+ types:["생활폐기물","사업장비배출시설계","사업장배출시설계","건설폐기물","지정폐기물"],
+ ways:["재활용","소각","매립","기타"],
+ amounts:{
+  "가온시":[
+   [
+    [244,125,63,21],
+    [128,49,25,10],
+    [363,32,58,13],
+    [1149,8,39,2],
+    [26,9,8,3]
+   ],
+   [
+    [256,126,63,21],
+    [134,51,26,10],
+    [372,32,58,13],
+    [1167,7,37,2],
+    [27,9,8,3]
+   ],
+   [
+    [259,128,64,21],
+    [138,53,26,11],
+    [399,33,59,13],
+    [1238,7,36,2],
+    [29,9,9,3]
+   ],
+   [
+    [288,135,68,23],
+    [152,53,27,11],
+    [426,34,61,14],
+    [1292,8,39,2],
+    [31,10,9,4]
+   ],
+   [
+    [306,137,68,23],
+    [159,56,28,11],
+    [461,32,58,13],
+    [1385,7,35,2],
+    [33,9,9,4]
+   ],
+   [
+    [306,137,69,23],
+    [155,57,28,11],
+    [455,36,64,14],
+    [1417,7,37,2],
+    [34,10,9,4]
+   ],
+   [
+    [308,133,66,22],
+    [160,52,26,10],
+    [455,33,59,13],
+    [1356,7,36,2],
+    [33,9,9,3]
+   ],
+   [
+    [317,130,65,22],
+    [162,53,26,11],
+    [452,31,56,13],
+    [1388,6,31,2],
+    [34,9,9,3]
+   ],
+   [
+    [319,135,68,23],
+    [166,53,26,11],
+    [480,31,56,13],
+    [1358,6,32,2],
+    [36,9,9,4]
+   ],
+   [
+    [324,136,68,23],
+    [164,54,27,11],
+    [477,30,54,12],
+    [1391,6,30,2],
+    [36,10,9,4]
+   ]
+  ],
+  "나래시":[
+   [
+    [285,152,76,25],
+    [160,67,34,13],
+    [353,33,59,13],
+    [1271,9,43,2],
+    [46,15,14,6]
+   ],
+   [
+    [283,152,76,25],
+    [161,64,32,13],
+    [363,33,59,13],
+    [1297,8,42,2],
+    [46,15,15,6]
+   ],
+   [
+    [292,150,75,25],
+    [165,65,32,13],
+    [367,30,54,12],
+    [1303,8,40,2],
+    [48,15,14,6]
+   ],
+   [
+    [318,152,76,25],
+    [175,66,33,13],
+    [392,32,57,13],
+    [1352,8,39,2],
+    [51,15,14,6]
+   ],
+   [
+    [338,150,75,25],
+    [183,62,31,12],
+    [406,29,52,12],
+    [1384,7,34,2],
+    [53,15,14,6]
+   ],
+   [
+    [329,152,76,25],
+    [181,66,33,13],
+    [398,30,54,12],
+    [1391,7,37,2],
+    [53,15,14,6]
+   ],
+   [
+    [325,141,70,23],
+    [179,60,30,12],
+    [379,26,47,11],
+    [1367,7,34,2],
+    [51,14,13,5]
+   ],
+   [
+    [315,131,65,22],
+    [171,56,28,11],
+    [378,23,42,9],
+    [1350,6,30,1],
+    [51,14,13,5]
+   ],
+   [
+    [319,135,68,23],
+    [172,55,27,11],
+    [371,25,45,10],
+    [1289,6,31,2],
+    [51,14,13,5]
+   ],
+   [
+    [318,134,67,22],
+    [172,55,27,11],
+    [387,24,43,10],
+    [1331,6,29,1],
+    [50,13,12,5]
+   ]
+  ],
+  "다솜시":[
+   [
+    [421,180,90,30],
+    [246,80,40,16],
+    [1023,68,122,27],
+    [2378,11,56,3],
+    [61,16,15,6]
+   ],
+   [
+    [435,182,91,30],
+    [259,85,43,17],
+    [1016,65,117,26],
+    [2416,11,57,3],
+    [62,17,16,6]
+   ],
+   [
+    [456,186,93,31],
+    [269,85,43,17],
+    [1095,66,118,26],
+    [2487,10,52,3],
+    [65,17,16,6]
+   ],
+   [
+    [484,195,97,32],
+    [282,89,44,18],
+    [1159,73,132,29],
+    [2615,11,53,3],
+    [70,18,17,7]
+   ],
+   [
+    [518,200,100,33],
+    [305,92,46,18],
+    [1212,70,126,28],
+    [2842,11,55,3],
+    [74,18,17,7]
+   ],
+   [
+    [526,214,107,36],
+    [304,92,46,18],
+    [1215,74,133,29],
+    [2834,12,60,3],
+    [75,18,17,7]
+   ],
+   [
+    [538,202,101,34],
+    [318,89,45,18],
+    [1229,66,120,27],
+    [2747,9,46,2],
+    [76,18,17,7]
+   ],
+   [
+    [540,194,97,32],
+    [321,86,43,17],
+    [1232,66,119,26],
+    [2855,9,47,2],
+    [74,17,16,6]
+   ],
+   [
+    [525,200,100,33],
+    [317,87,44,17],
+    [1226,60,107,24],
+    [2893,9,46,2],
+    [75,18,17,7]
+   ],
+   [
+    [549,201,100,33],
+    [333,88,44,18],
+    [1300,64,115,26],
+    [2896,9,45,2],
+    [76,18,17,7]
+   ]
+  ],
+  "라온시":[
+   [
+    [182,89,45,15],
+    [93,36,18,7],
+    [56,5,8,2],
+    [787,5,25,1],
+    [8,3,2,1]
+   ],
+   [
+    [190,92,46,15],
+    [99,36,18,7],
+    [54,5,9,2],
+    [820,5,23,1],
+    [8,3,2,1]
+   ],
+   [
+    [198,97,48,16],
+    [100,36,18,7],
+    [59,5,8,2],
+    [856,5,25,1],
+    [9,3,2,1]
+   ],
+   [
+    [213,99,50,17],
+    [110,39,19,8],
+    [63,5,9,2],
+    [903,5,25,1],
+    [9,3,3,1]
+   ],
+   [
+    [226,103,51,17],
+    [112,39,20,8],
+    [65,5,8,2],
+    [944,5,25,1],
+    [10,3,3,1]
+   ],
+   [
+    [229,106,53,18],
+    [114,39,20,8],
+    [68,5,9,2],
+    [968,5,26,1],
+    [10,3,3,1]
+   ],
+   [
+    [225,96,48,16],
+    [119,38,19,8],
+    [68,5,8,2],
+    [946,5,24,1],
+    [10,3,3,1]
+   ],
+   [
+    [228,97,48,16],
+    [116,38,19,8],
+    [67,5,8,2],
+    [957,4,21,1],
+    [10,3,2,1]
+   ],
+   [
+    [234,102,51,17],
+    [118,38,19,8],
+    [68,5,8,2],
+    [974,4,22,1],
+    [10,3,3,1]
+   ],
+   [
+    [238,102,51,17],
+    [122,39,20,8],
+    [70,4,8,2],
+    [971,5,23,1],
+    [10,3,3,1]
+   ]
+  ],
+  "마루군":[
+   [
+    [65,30,15,5],
+    [40,14,7,3],
+    [143,10,19,4],
+    [424,2,11,1],
+    [10,3,3,1]
+   ],
+   [
+    [67,30,15,5],
+    [41,14,7,3],
+    [150,10,18,4],
+    [429,2,11,1],
+    [10,3,3,1]
+   ],
+   [
+    [71,29,15,5],
+    [44,14,7,3],
+    [154,10,18,4],
+    [451,2,10,0],
+    [11,3,3,1]
+   ],
+   [
+    [74,30,15,5],
+    [48,15,8,3],
+    [164,10,19,4],
+    [473,2,10,1],
+    [11,3,3,1]
+   ],
+   [
+    [79,31,16,5],
+    [52,15,7,3],
+    [173,10,18,4],
+    [503,2,10,0],
+    [12,3,3,1]
+   ],
+   [
+    [80,32,16,5],
+    [52,15,8,3],
+    [176,10,18,4],
+    [499,2,10,1],
+    [12,3,3,1]
+   ],
+   [
+    [81,30,15,5],
+    [50,14,7,3],
+    [183,10,18,4],
+    [500,2,9,0],
+    [12,3,3,1]
+   ],
+   [
+    [82,30,15,5],
+    [52,14,7,3],
+    [183,9,17,4],
+    [496,2,8,0],
+    [13,3,3,1]
+   ],
+   [
+    [83,30,15,5],
+    [53,15,7,3],
+    [184,9,17,4],
+    [518,2,8,0],
+    [12,3,3,1]
+   ],
+   [
+    [85,31,15,5],
+    [53,14,7,3],
+    [190,9,17,4],
+    [509,2,8,0],
+    [13,3,3,1]
+   ]
+  ],
+  "바름시":[
+   [
+    [215,124,62,21],
+    [173,77,38,15],
+    [2143,235,423,94],
+    [1718,13,64,3],
+    [220,82,77,31]
+   ],
+   [
+    [218,125,63,21],
+    [174,74,37,15],
+    [2268,224,404,90],
+    [1796,13,66,3],
+    [231,83,78,31]
+   ],
+   [
+    [234,126,63,21],
+    [182,75,38,15],
+    [2414,237,426,95],
+    [1834,13,64,3],
+    [248,84,79,32]
+   ],
+   [
+    [246,126,63,21],
+    [199,78,39,16],
+    [2559,225,405,90],
+    [1970,13,67,3],
+    [258,85,79,32]
+   ],
+   [
+    [263,124,62,21],
+    [211,80,40,16],
+    [2754,219,394,88],
+    [2003,11,57,3],
+    [284,89,83,33]
+   ],
+   [
+    [265,134,67,22],
+    [206,81,41,16],
+    [2781,229,411,91],
+    [2037,13,67,3],
+    [279,91,85,34]
+   ],
+   [
+    [271,128,64,21],
+    [205,74,37,15],
+    [2711,211,379,84],
+    [2026,12,58,3],
+    [285,88,82,33]
+   ],
+   [
+    [269,117,59,20],
+    [209,72,36,14],
+    [2733,192,345,77],
+    [2057,10,51,3],
+    [283,78,73,29]
+   ],
+   [
+    [270,119,60,20],
+    [216,76,38,15],
+    [2726,204,367,82],
+    [2039,10,51,3],
+    [292,82,77,31]
+   ],
+   [
+    [272,120,60,20],
+    [227,74,37,15],
+    [2846,203,365,81],
+    [2040,10,50,3],
+    [293,83,78,31]
+   ]
+  ],
+  "새솔군":[
+   [
+    [386,204,102,34],
+    [259,101,51,20],
+    [1934,170,307,68],
+    [2290,15,76,4],
+    [35,11,11,4]
+   ],
+   [
+    [417,217,108,36],
+    [266,106,53,21],
+    [2017,173,312,69],
+    [2389,15,77,4],
+    [36,12,11,4]
+   ],
+   [
+    [432,211,106,35],
+    [275,105,52,21],
+    [2121,188,338,75],
+    [2426,15,73,4],
+    [37,12,11,4]
+   ],
+   [
+    [454,223,111,37],
+    [288,109,55,22],
+    [2240,183,330,73],
+    [2603,16,82,4],
+    [39,12,12,5]
+   ],
+   [
+    [476,232,116,39],
+    [303,112,56,22],
+    [2316,182,328,73],
+    [2657,16,79,4],
+    [43,13,12,5]
+   ],
+   [
+    [487,241,121,40],
+    [315,118,59,24],
+    [2364,198,356,79],
+    [2800,16,80,4],
+    [42,13,12,5]
+   ],
+   [
+    [476,223,112,37],
+    [307,111,55,22],
+    [2378,179,322,71],
+    [2739,16,80,4],
+    [43,13,12,5]
+   ],
+   [
+    [472,218,109,36],
+    [316,112,56,22],
+    [2325,174,313,69],
+    [2690,14,69,3],
+    [44,12,12,5]
+   ],
+   [
+    [479,218,109,36],
+    [315,110,55,22],
+    [2401,185,333,74],
+    [2638,15,74,4],
+    [44,13,12,5]
+   ],
+   [
+    [492,229,115,38],
+    [324,114,57,23],
+    [2466,182,328,73],
+    [2723,15,76,4],
+    [43,13,12,5]
+   ]
+  ],
+  "아라군":[
+   [
+    [393,221,111,37],
+    [256,114,57,23],
+    [2255,236,424,94],
+    [2892,22,112,6],
+    [80,30,28,11]
+   ],
+   [
+    [395,225,112,37],
+    [272,114,57,23],
+    [2337,239,430,96],
+    [2929,22,112,6],
+    [81,30,28,11]
+   ],
+   [
+    [425,222,111,37],
+    [278,114,57,23],
+    [2458,234,421,94],
+    [3166,22,111,6],
+    [87,30,28,11]
+   ],
+   [
+    [445,231,116,39],
+    [291,115,58,23],
+    [2648,234,422,94],
+    [3270,22,109,5],
+    [95,31,29,12]
+   ],
+   [
+    [493,228,114,38],
+    [325,117,59,23],
+    [2751,227,409,91],
+    [3446,21,104,5],
+    [102,32,30,12]
+   ],
+   [
+    [475,233,116,39],
+    [312,119,60,24],
+    [2789,245,442,98],
+    [3382,21,106,5],
+    [102,32,30,12]
+   ],
+   [
+    [479,214,107,36],
+    [313,112,56,22],
+    [2765,216,389,87],
+    [3346,19,95,5],
+    [101,29,27,11]
+   ],
+   [
+    [480,208,104,35],
+    [324,106,53,21],
+    [2799,184,332,74],
+    [3324,15,77,4],
+    [100,28,27,11]
+   ],
+   [
+    [496,220,110,37],
+    [329,109,54,22],
+    [2877,199,357,79],
+    [3420,18,91,5],
+    [102,28,26,11]
+   ],
+   [
+    [504,221,111,37],
+    [341,109,55,22],
+    [2883,195,351,78],
+    [3403,15,77,4],
+    [104,28,27,11]
+   ]
+  ]
+ }
+};
+// DATA 끝
+
+(function(){
+'use strict';
+var V=DATA.amounts,Y0=DATA.firstYear,NAMES=Object.keys(V),LAST=Y0+V[NAMES[0]].length-1,ALL='전체';
+var TYPES=DATA.types,WAYS=DATA.ways;
+var DEF={region:ALL,year:LAST,goal:87},S,sort='gen';
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+el('scope').textContent=NAMES.length+'개 지역 · '+Y0+'~'+LAST+'년';
+if(TYPES.indexOf('지정폐기물')>=0)el('desig').textContent='이 화면의 발생량 합계에는 지정폐기물이 들어 있어, 지정폐기물을 뺀 지표누리 총발생량과 바로 견줄 수 없습니다. ';
+function num(x){return (x<0?'−':'')+String(Math.abs(Math.round(x))).replace(/\B(?=(\d{3})+$)/g,',')}
+function r1(x){return Math.round((x+1e-9)*10)/10}
+function f1(x){return x==null||!isFinite(x)?'—': (r1(x)<0?'−':'')+Math.abs(r1(x)).toFixed(1)}
+function nw(s){return '<span class="n">'+s+'</span>'}
+function last(w){var c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28>0}
+function sum(a){return a.reduce(function(p,c){return p+c},0)}
+// 지역·연도 집계: 종류×처리 행렬에서 전부 유도
+function agg(region,year){
+ var rs=region===ALL?NAMES:[region],m=TYPES.map(function(_,k){return WAYS.map(function(_,w){return sum(rs.map(function(r){return V[r][year-Y0][k][w]}))})});
+ var way=WAYS.map(function(_,w){return sum(m.map(function(t){return t[w]}))}),gen=sum(way);
+ return {types:m,way:way,gen:gen,rate:gen?way[0]/gen*100:NaN};
+}
+function ticks(lo,hi,n){
+ var raw=(hi-lo)/n||1,p=Math.pow(10,Math.floor(Math.log10(raw))),s=[1,2,2.5,5,10].filter(function(k){return k*p>=raw-1e-9})[0]*p,a=[];
+ for(var i=Math.floor(lo/s+1e-9);;i++){var v=+(i*s).toFixed(6);a.push(v);if(v>=hi-1e-9)break}
+ return a;
+}
+function tx(x,y,s,c,a){return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'"'+(c?' class="'+c+'"':'')+(a?' text-anchor="'+a+'"':'')+'>'+s+'</text>'}
+function ln(x1,y1,x2,y2,c){return '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" class="'+c+'"/>'}
+function rc(x,y,w,h,c){return '<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+Math.max(0,w).toFixed(1)+'" height="'+h+'" class="'+c+'"/>'}
+function svg(w,h,label,body){return '<svg role="img" aria-label="'+label+'" viewBox="0 0 '+w+' '+h+'" height="'+h+'">'+body+'</svg>'}
+function width(e){return Math.max(260,Math.round(e.clientWidth||320))}
+
+function hero(a,p){
+ // 목표 달성은 반올림하지 않은 값으로 가른다. 목표×발생량(목표는 0.1% 정수)과 재활용량×1000을 정수로 비교
+ var g10=Math.round(S.goal*10),short=g10*a.gen-1000*a.way[0],need=Math.ceil(short/1000),diff=Math.abs(S.goal-a.rate),gap=r1(diff);
+ el('bigLab').innerHTML=esc(S.region)+' '+nw(S.year+'년')+' 재활용률';
+ el('big').innerHTML=f1(a.rate)+'<span>%</span>';
+ var gt=gap===0?'0.1%p 미만':f1(gap)+'%p';
+ el('verdict').innerHTML=!a.gen?'발생량이 0이라 재활용률을 낼 수 없습니다':short>0?'<span class="bad n">▼ 목표 미달 '+gt+'</span><br>발생량이 그대로면 '+nw(num(need)+'천 톤')+'을 더 재활용해야 '+nw(f1(S.goal)+'%')
+  :'<span class="good n">▲ 목표 달성</span><br>'+(short===0?'목표 '+nw(f1(S.goal)+'%')+'와 같음':'목표 '+nw(f1(S.goal)+'%')+'보다 '+nw(gt)+' 높음');
+ function row(k,v){return '<div><dt>'+k+'</dt><dd>'+v+'</dd></div>'}
+ var g=(a.gen/p.gen-1)*100,d=r1(r1(a.rate)-r1(p.rate));
+ el('facts').innerHTML=row('발생량',num(a.gen)+'천 톤')
+  +row('발생량 전년 대비',!p.gen?'비교 불가':r1(g)===0?'변동 없음':(g>0?'▲ ':'▼ ')+f1(Math.abs(g))+'%')
+  +row('재활용률 전년 대비',!a.gen||!p.gen?'비교 불가':d===0?'변동 없음':'<span class="'+(d>0?'good':'bad')+'">'+(d>0?'▲ ':'▼ ')+f1(Math.abs(d))+'%p '+(d>0?'개선':'악화')+'</span>')
+  +row('재활용되지 않은 양',num(a.gen-a.way[0])+'천 톤');
+}
+function flow(a){
+ var sh=a.way.map(function(x){return a.gen?r1(x/a.gen*100):0});
+ el('flowFrom').innerHTML='발생 '+nw(num(a.gen)+'천 톤')+'이 간 곳';
+ el('flowNote').textContent=!a.gen||r1(sum(sh))===100?'':'반올림 때문에 합계가 '+f1(sum(sh))+'%';
+ el('band').innerHTML=a.way.map(function(x,i){return '<i class="k'+i+'" style="flex-grow:'+(a.gen?x/a.gen*100:0).toFixed(3)+'"></i>'}).join('');
+ el('band').setAttribute('aria-label','처리 흐름: '+WAYS.map(function(w,i){return w+' '+f1(sh[i])+'%'}).join(', '));
+ el('to').innerHTML=WAYS.map(function(w,i){return '<li><span class="n"><i class="sw k'+i+'"></i>'+esc(w)+' <b>'+f1(sh[i])+'%</b></span><br><span class="sub n">'+num(a.way[i])+'천 톤</span></li>'}).join('');
+}
+function types(a){
+ var L=a.types.map(function(t,k){var g=sum(t);return {name:TYPES[k],g:g,share:a.gen?g/a.gen*100:0,rate:g?t[0]/g*100:NaN}}).sort(function(x,y){return y.g-x.g});
+ el('typeH').innerHTML=!a.gen?'발생량이 없습니다':esc(L[0].name)+(last(L[0].name)?'이 ':'가 ')+nw(f1(L[0].share)+'%')+'로 가장 많고, 재활용률은 '+nw(f1(L[0].rate)+'%');
+ var e=el('typeC'),W=width(e),R=16,t=ticks(0,L[0].share||1,W<480?3:5),mx=t[t.length-1],rowH=54,H=L.length*rowH+30,x=function(v){return 1+v/mx*(W-R-1)},b='';
+ t.forEach(function(v,i){b+=ln(x(v),0,x(v),H-24,'g')+tx(x(v),H-6,v+'%','',i?(i===t.length-1?'end':'middle'):'start')});
+ L.forEach(function(o,i){var y=i*rowH;
+  b+=tx(1,y+17,esc(o.name),'t')+tx(W-R,y+17,'<tspan class="tb">'+f1(o.share)+'%</tspan> · 재활용률 '+f1(o.rate)+'%','','end');
+  b+=rc(1,y+25,x(o.share)-1,18,'f1')+rc(1,y+25,(x(o.share)-1)*(o.rate||0)/100,18,'f0')});
+ e.innerHTML=svg(W,H,esc(S.region)+' '+S.year+'년 종류별 발생 비중. '+L.map(function(o){return esc(o.name)+' '+f1(o.share)+'%'}).join(', '),b);
+}
+var T=null;
+function readout(y){
+ var a=agg(S.region,y);
+ el('read').innerHTML=nw(y+'년 '+esc(S.region)+' '+f1(a.rate)+'%')+(S.region!==ALL?' · '+nw(ALL+' '+f1(agg(ALL,y).rate)+'%'):'')+' · '+nw('발생 '+num(a.gen)+'천 톤');
+}
+function trend(hov){
+ var ys=[];for(var y=Y0;y<=S.year;y++)ys.push(y);
+ var me=ys.map(function(y){return agg(S.region,y).rate}),al=ys.map(function(y){return agg(ALL,y).rate}),one=S.region===ALL,n=ys.length;
+ if(me.concat(al).some(function(v){return !isFinite(v)})){T=null;el('trendH').textContent='발생량이 0인 해가 있어 추이를 그리지 않습니다';el('trendS').textContent='';el('trendC').innerHTML='';readout(S.year);return}
+ var d=r1(r1(me[n-1])-r1(me[0]));
+ el('trendH').innerHTML=nw(Y0+'년 '+f1(me[0])+'%')+'에서 '+nw(S.year+'년 '+f1(me[n-1])+'%')+'로 '+(d===0?'제자리':nw(f1(Math.abs(d))+'%p')+(d>0?' 상승':' 하락'));
+ var vals=me.concat(one?[]:al,[S.goal]),e=el('trendC'),W=width(e),H=W<480?250:270,Lf=48,R=86,Tp=24,B=26;
+ var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),t=ticks(lo,hi,4).filter(function(v){return v<=100});
+ var a=t[0],z=t[t.length-1];
+ el('trendS').textContent=(a>0?'세로축은 '+a+'%에서 시작. ':'')+'그래프에 커서를 올리면 그해 값이 나와요';
+ var X=function(i){return Lf+i/(n-1)*(W-Lf-R)},Y=function(v){return Tp+(z-v)/(z-a)*(H-Tp-B)},b='';
+ b+=tx(Lf-8,12,'재활용률(%)','','start').replace(/x="[^"]*"/,'x="0"');
+ t.forEach(function(v){b+=ln(Lf,Y(v),W-R,Y(v),'g')+tx(Lf-8,Y(v)+4,v+'%','','end')});
+ var st=Math.max(1,Math.ceil(38/((W-Lf-R)/(n-1))));
+ ys.forEach(function(y,i){if((n-1-i)%st===0)b+=tx(X(i),H-6,y,'','middle')});
+ if(hov!=null)b+=ln(X(hov),Tp,X(hov),H-B,'guide');
+ function path(v,c){return '<path class="'+c+'" d="'+v.map(function(q,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(q).toFixed(1)}).join('')+'"/>'}
+ b+=ln(Lf,Y(S.goal),W-R,Y(S.goal),'l3');if(!one)b+=path(al,'l2');b+=path(me,'l1');
+ // 끝 라벨: 17px 이상 띄우고 그림 영역 안으로 민다
+ var lab=[{y:Y(me[n-1]),s:esc(S.region)+' '+f1(me[n-1])+'%',c:'end'},{y:Y(S.goal),s:'목표 '+f1(S.goal)+'%',c:''}];
+ if(!one)lab.push({y:Y(al[n-1]),s:ALL+' '+f1(al[n-1])+'%',c:''});
+ lab.sort(function(p,q){return p.y-q.y});
+ for(var i=1;i<lab.length;i++)lab[i].y=Math.max(lab[i].y,lab[i-1].y+17);
+ var ov=lab[lab.length-1].y-(H-B);if(ov>0){lab[lab.length-1].y-=ov;for(i=lab.length-2;i>=0;i--)lab[i].y=Math.min(lab[i].y,lab[i+1].y-17)}
+ lab.forEach(function(o){b+=tx(W-R+7,o.y+4,o.s,o.c)});
+ e.innerHTML=svg(W,H,esc(S.region)+' 재활용률 추이, 단위 %. '+ys.map(function(y,i){return y+'년 '+f1(me[i])+'%'}).join(', '),b);
+ T={n:n,Lf:Lf,w:W-Lf-R,W:W};
+ readout(hov==null?S.year:Y0+hov);
+}
+function yearTable(){
+ var h='';for(var y=S.year;y>=Y0;y--){var a=agg(S.region,y);h+='<tr><td class="l">'+y+'년</td><td>'+num(a.gen)+'</td><td>'+num(a.way[0])+'</td><td>'+f1(a.rate)+'%</td></tr>'}
+ el('yearT').innerHTML=h;
+}
+function rank(){
+ var L=NAMES.map(function(r){var a=agg(r,S.year);return {r:r,g:a.gen,p:a.gen?a.rate:-1}}),all=agg(ALL,S.year);
+ var byG=L.slice().sort(function(x,y){return y.g-x.g}),byP=L.slice().sort(function(x,y){return y.p-x.p}),mx=byG[0].g||1,use=sort==='gen'?byG:byP;
+ function at(k){var me=L.filter(function(o){return o.r===S.region})[0][k];return 1+L.filter(function(o){return o[k]>me}).length}
+ el('rankH').innerHTML=S.region===ALL?esc(byG[0].r)+(last(byG[0].r)?'이':'가')+' 전체 발생량의 '+nw(f1(byG[0].g/all.gen*100)+'%'):esc(S.region)+' 발생량 '+nw(at('g')+'위')+', 재활용률 '+nw(at('p')+'위');
+ el('rankT').innerHTML=use.map(function(o,i){var on=o.r===S.region;
+  return '<tr'+(on?' class="on"':'')+'><td class="l">'+(i+1)+'</td><td class="l"><button type="button" data-r="'+esc(o.r)+'" aria-pressed="'+on+'">'+esc(o.r)+'</button></td><td class="barc"><span class="bar" style="width:'+(o.g/mx*100).toFixed(1)+'%"></span></td><td>'+num(o.g)+'</td><td>'+(o.p<0?'—':f1(o.p)+'%')+'</td></tr>'}).join('');
+ el('rankF').innerHTML='<tr><td class="l"></td><td class="l">'+ALL+'</td><td class="barc"></td><td>'+num(all.gen)+'</td><td>'+f1(all.rate)+'%</td></tr>';
+ el('byGen').setAttribute('aria-pressed',sort==='gen');el('byRate').setAttribute('aria-pressed',sort==='rate');
+}
+function render(){
+ var a=agg(S.region,S.year);
+ el('region').value=S.region;el('year').value=String(S.year);
+ hero(a,agg(S.region,S.year-1));flow(a);types(a);trend(null);yearTable();rank();
+}
+function goalIn(){
+ var s=el('goal').value.trim().replace(/%$/,''),v=Number(s),ok=/^\d+(\.\d)?$/.test(s)&&v<=100,e=el('goalErr');
+ el('goal').setAttribute('aria-invalid',String(!ok));e.hidden=ok;
+ e.textContent=ok?'':'0~100 사이 숫자를 소수 첫째 자리까지 넣어 주세요. 지금은 직전 값 '+f1(S.goal)+'%로 계산 중입니다';
+ if(ok){S.goal=v;render()}
+}
+function reset(){S={region:DEF.region,year:DEF.year,goal:DEF.goal};sort='gen';el('goal').value=f1(S.goal);goalIn()}
+el('region').innerHTML=[ALL].concat(NAMES).map(function(r){return '<option value="'+esc(r)+'">'+esc(r)+'</option>'}).join('');
+var o='';for(var y=LAST;y>=Y0+1;y--)o+='<option value="'+y+'">'+y+'년</option>';el('year').innerHTML=o;
+el('region').addEventListener('change',function(){S.region=this.value;render()});
+el('year').addEventListener('change',function(){S.year=+this.value;render()});
+el('goal').addEventListener('input',goalIn);
+el('reset').addEventListener('click',reset);
+el('byGen').addEventListener('click',function(){sort='gen';rank()});
+el('byRate').addEventListener('click',function(){sort='rate';rank()});
+el('rankT').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;
+ var r=b.getAttribute('data-r');S.region=S.region===r?ALL:r;render();
+ var f=[].slice.call(el('rankT').querySelectorAll('button')).filter(function(x){return x.getAttribute('data-r')===r})[0];if(f)f.focus({preventScroll:true})});
+el('trendC').addEventListener('pointermove',function(ev){if(!T)return;var q=this.getBoundingClientRect(),x=(ev.clientX-q.left)*T.W/q.width;
+ trend(Math.min(T.n-1,Math.max(0,Math.round((x-T.Lf)/T.w*(T.n-1)))))});
+el('trendC').addEventListener('pointerleave',function(){trend(null)});
+reset();
+if(window.ResizeObserver){var pw=0;new ResizeObserver(function(){var w=el('trendC').clientWidth;if(w!==pw){pw=w;types(agg(S.region,S.year));trend(null)}}).observe(el('trendC'))}
+else window.addEventListener('resize',function(){types(agg(S.region,S.year));trend(null)});
+})();
+</script>
+</body>
+</html>

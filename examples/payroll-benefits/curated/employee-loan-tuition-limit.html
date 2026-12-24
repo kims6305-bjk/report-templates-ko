@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사내대출·학자금 지원 한도 계산기</title>
+<style>
+:root{
+  --paper:#EBE9E5; --sheet:#F6F5F2; --step:#D8D3CB; --line:#C9C4BB; --rule:#8A837A;
+  --field:#FFFFFF; --ink:#2A2724; --muted:#57514b; --accent:#6B2D5C; --on-accent:#FFFFFF;
+  --bad:#9C2A1C;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 24px 48px}
+h1,h2,p,ol,dl,dd{margin:0;padding:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.fake{margin:16px 0 0;padding:8px 12px;border:2px solid var(--accent);background:var(--sheet);font-size:13px}
+.fake b{color:var(--accent)}
+.small{font-size:13px}
+
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+h1{font-size:22px;font-weight:600;line-height:1.35}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;background:transparent;border:1px solid var(--rule);border-radius:3px}
+.btn:hover{background:var(--step)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tabs{display:flex}
+.tabs .btn{border-radius:0}
+.tabs .btn+.btn{border-left:0}
+.tabs .btn:focus-visible,.seg .btn:focus-visible{position:relative;z-index:1}
+
+.cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:0 40px;align-items:start}
+.cols>*{min-width:0}
+section{padding-top:24px}
+h2{font-size:16px;font-weight:600;margin-bottom:12px}
+h2 .art{color:var(--muted);font-weight:400;margin-right:8px}
+
+.f{margin-bottom:16px}
+.f label,.lab{display:block;margin-bottom:4px}
+.box{display:flex;align-items:center;gap:8px}
+input{width:100%;min-width:0;min-height:44px;padding:0 12px;font-size:16px;text-align:right;background:var(--field);border:1px solid var(--rule);border-radius:3px;font-variant-numeric:tabular-nums}
+input[readonly]{background:var(--step);border-color:var(--line)}
+input[aria-invalid="true"]{border:2px solid var(--bad)}
+.box span{flex:none;width:28px;color:var(--muted)}
+.err{color:var(--bad);font-size:13px}
+.err:empty{display:none}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.seg .btn{padding:0;border-radius:0}
+.seg .btn+.btn{border-left:0}
+details{border-top:1px solid var(--line);margin-top:24px}
+summary{min-height:48px;display:list-item;padding:12px 0;cursor:pointer;font-weight:600}
+.tb{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;margin-bottom:8px;align-items:center}
+.tb .cap{color:var(--muted);font-size:13px}
+
+.sheet{background:var(--sheet);border:1px solid var(--line);padding:4px 32px 32px;margin-top:24px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 32px;align-items:end}
+.top>*{min-width:0}
+.big{font-size:52px;font-weight:600;line-height:1.15;letter-spacing:-.02em;color:var(--accent)}
+.big small{font-size:24px;font-weight:400;letter-spacing:0;margin-left:4px}
+.list div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list dt{color:var(--muted)}
+.list dd{text-align:right}
+.warn{margin-top:20px;padding:12px 0;border-top:2px solid var(--bad);border-bottom:1px solid var(--bad)}
+.warn b{color:var(--bad);font-weight:600}
+.pass{margin-top:20px;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--line)}
+[hidden]{display:none!important}
+
+#stairs{margin-bottom:8px}
+#stairs svg{display:block;width:100%}
+#stairs text{font-size:13px;fill:var(--ink)}
+#stairs .in{fill:var(--on-accent)}
+#stairs .last{font-weight:600}
+#stairs .cap{fill:var(--muted)}
+.st{fill:var(--step)} .st.key{fill:var(--accent)}
+.base{stroke:var(--ink)} .req{stroke:var(--ink);stroke-dasharray:5 4;stroke-width:1.5}
+.why{list-style:none}
+.why li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:8px 0;border-top:1px solid var(--line)}
+.why li>*{min-width:0}
+.why .d{grid-column:1/-1;color:var(--muted);font-size:13px}
+.why .key .t{color:var(--accent);font-weight:600}
+
+.scroll{position:relative;overflow-x:auto;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:540px}
+th,td{padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+thead th{font-weight:400;font-size:13px;color:var(--muted)}
+tbody th{font-weight:400}
+th:first-child{text-align:left;padding-left:4px;position:sticky;left:0;background:var(--sheet)}
+tr.sel>*{background:var(--step);font-weight:600}
+td.over{color:var(--bad)}
+.notes{margin-top:12px;font-size:13px;color:var(--muted)}
+.notes p+p{margin-top:4px}
+.notes .tax{color:var(--ink)}
+footer{margin-top:24px;font-size:13px;color:var(--muted)}
+
+@media (max-width:1080px){
+  .top{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:860px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .f-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  .f-grid .wide{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .wrap{padding:20px 16px 40px}
+  .f-grid{grid-template-columns:minmax(0,1fr)}
+  .sheet{padding:0 16px 24px;margin-left:-16px;margin-right:-16px;border-left:0;border-right:0}
+  .big{font-size:40px}
+  .big small{font-size:20px}
+  .acts,.tabs{width:100%}
+  .tabs .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>사내대출·학자금 지원 한도 계산기</h1>
+    <p class="small muted">2026-12-24 기준, 신고 전 원문 확인. 입력값은 저장·전송하지 않음</p>
+  </div>
+  <div class="acts">
+    <div class="tabs" role="group" aria-label="제도 선택">
+      <button type="button" class="btn" data-tab="loan" aria-pressed="true">사내대출</button>
+      <button type="button" class="btn" data-tab="edu" aria-pressed="false">학자금</button>
+    </div>
+    <button type="button" class="btn" id="reset">샘플 초기화</button>
+  </div>
+</header>
+<p class="fake"><b>가상 데이터</b> 직원 조건과 사내 규정은 모두 가정입니다. 우리 회사 규정값으로 바꿔 쓰세요. 당좌대출이자율 <span class="n">4.6%</span>만 2026-12-24에 확인한 법정 값입니다.</p>
+
+<div class="cols">
+  <div>
+    <section aria-labelledby="h-in">
+      <h2 id="h-in"><span class="art">제1조</span>신청 조건</h2>
+      <div class="f-grid" id="inputs"></div>
+      <div class="f">
+        <span class="lab" id="seg-lab">상환 기간(개월)</span>
+        <div class="seg" id="seg" role="group" aria-labelledby="seg-lab"></div>
+      </div>
+      <details id="rules">
+        <summary>별표. 가상 규정값 고치기</summary>
+        <div id="regs"></div>
+      </details>
+    </section>
+  </div>
+
+  <main class="sheet">
+    <section aria-labelledby="h-lim">
+      <h2 id="h-lim"><span class="art">제2조</span><span id="lim-name">사내대출 지원 한도</span></h2>
+      <div class="top">
+        <div>
+          <p class="big n" id="limit"></p>
+          <p id="verdict"></p>
+        </div>
+        <dl class="list" id="facts"></dl>
+      </div>
+      <div id="alert" role="status"></div>
+    </section>
+
+    <section aria-labelledby="h-why" id="sec-why">
+      <h2 id="h-why"><span class="art">제3조</span>한도 산정 근거</h2>
+      <div id="stairs"></div>
+      <ol class="why" id="why"></ol>
+    </section>
+
+    <section aria-labelledby="h-pay" id="sec-pay">
+      <h2 id="h-pay"><span class="art">제4조</span>상환 기간별 월 상환액</h2>
+      <div class="scroll" id="tablebox" tabindex="0" role="region" aria-labelledby="h-pay">
+        <table>
+          <thead><tr><th scope="col">기간</th><th scope="col">월 상환액(원)</th><th scope="col">급여 대비</th><th scope="col">총이자(원)</th><th scope="col">총상환액(원)</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="notes" id="notes"></div>
+    </section>
+  </main>
+</div>
+<footer>참고용. 실제 대출 실행 전 사내 규정 원문, 급여대장, 최신 세법을 대조하세요. 법령 확인: <span class="n">www.law.go.kr</span></footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var TERMS=[12,24,36,48,60];
+function sample(){return{
+  common:{tenure:'7',salary:'4,200,000'},
+  loan:{request:'30,000,000',months:24,base:'50,000,000',mult:'6',rate:'3.0',warn:'20',market:'4.6',
+    t0:'0',l0:'0',t1:'1',l1:'10,000,000',t2:'3',l2:'20,000,000',t3:'5',l3:'30,000,000',t4:'10',l4:'50,000,000'},
+  edu:{request:'10,000,000',heads:'2',months:24,base:'10,000,000',mult:'3',rate:'1.0',warn:'10',market:'4.6',
+    t0:'0',l0:'0',t1:'1',l1:'5,000,000',t2:'3',l2:'10,000,000',t3:'5',l3:'15,000,000',t4:'10',l4:'20,000,000'}
+}}
+var S=sample(),tab='loan',last=null;
+var $=function(id){return document.getElementById(id)};
+var NAME={loan:'사내대출',edu:'학자금'};
+
+/* 입력 정의: k 키, u 단위, min/max, int 정수 */
+var F={
+  tenure:{l:'근속연수',u:'년',min:0,max:50,dec:2},
+  salary:{l:'월급여(세전)',u:'원',min:1,max:1e8,dec:0,money:1},
+  heads:{l:'학자금 대상 인원',u:'명',min:1,max:10,dec:0},
+  request:{l:'신청액',u:'원',min:1,max:1e9,dec:0,money:1},
+  base:{l:'기본 한도',u:'원',min:0,max:1e9,dec:0,money:1},
+  mult:{l:'급여 배수',u:'배',min:0,max:60,dec:2},
+  rate:{l:'약정 이자율(연)',u:'%',min:0,max:20,dec:3},
+  warn:{l:'급여 대비 경고 비율',u:'%',min:1,max:100,dec:2},
+  market:{l:'당좌대출이자율(연)',u:'%',min:0,max:20,dec:3}
+};
+for(var i=0;i<5;i++){
+  F['t'+i]={l:'근속 구간 '+(i+1)+' 시작 연수',u:'년',min:0,max:50,dec:2};
+  F['l'+i]={l:'근속 구간 '+(i+1)+' 한도',u:'원',min:0,max:1e9,dec:0,money:1};
+}
+function store(k){return k==='tenure'||k==='salary'?S.common:S[tab]}
+/* 쉼표는 세 자리 묶음이 맞을 때만 받는다 */
+function parse(s){s=String(s).trim();return /^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)?Number(s.replace(/,/g,'')):NaN}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function com(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,',')}
+function won(n){return '<span class="n">'+com(n)+'원</span>'}
+function man(n){ // 짧은 금액
+  if(n%10000)return com(n)+'원';
+  if(n===0)return '0원';
+  var e=Math.floor(n/1e8),m=(n%1e8)/1e4;
+  return (e?com(e)+'억':'')+(e&&m?' ':'')+(m?com(m)+'만':'')+'원';
+}
+function trim(n,d){return String(Number(n.toFixed(d)))}
+function check(k,raw){
+  var f=F[k],v=parse(raw);
+  if(String(raw).trim()==='')return f.l+' 칸이 비었음';
+  if(isNaN(v))return '0 이상의 숫자로 입력. 쉼표는 세 자리마다';
+  var p=String(raw).replace(/[,\s]/g,'').split('.')[1]||'';
+  if(p.length>f.dec&&Number(p)!==0)return f.dec?'소수 '+f.dec+'자리까지 입력':(f.money?'원':f.u)+' 단위 정수로 입력';
+  if(v<f.min||v>f.max)return com(f.min)+'~'+(f.money?man(f.max):f.max+f.u)+' 사이로 입력';
+  return '';
+}
+
+function field(k,cls){
+  var f=F[k];
+  return '<div class="f '+(cls||'')+'"><label for="'+k+'">'+f.l+'</label><div class="box"><input type="text" autocomplete="off" inputmode="'+(f.dec?'decimal':'numeric')+'" id="'+k+'" data-k="'+k+'" aria-describedby="e-'+k+'" value="'+esc(store(k)[k])+'"><span>'+f.u+'</span></div><p class="err" id="e-'+k+'"></p></div>';
+}
+function buildInputs(){
+  $('inputs').innerHTML=field('tenure')+field('salary')+(tab==='edu'?field('heads'):'')+field('request',tab==='edu'?'':'wide');
+  F.base.l=tab==='edu'?'기본 한도(1명당)':'기본 한도';
+  var h=['base','mult','rate','warn','market'].map(function(k){return field(k)}).join('');
+  h+='<p class="lab">근속 구간별 한도</p><div class="tb cap-row"><span class="cap">시작(년)</span><span class="cap">한도(원)</span></div>';
+  for(var i=0;i<5;i++){
+    h+='<div class="tb">'+['t','l'].map(function(p){var k=p+i;
+      return '<input type="text" autocomplete="off" inputmode="'+(p==='t'?'decimal':'numeric')+'" id="'+k+'" data-k="'+k+'" aria-label="'+F[k].l+'" aria-describedby="e-t"'+(k==='t0'?' readonly':'')+' value="'+esc(store(k)[k])+'">'}).join('')+'</div>';
+  }
+  h+='<p class="err" id="e-t"></p>';
+  $('regs').innerHTML=h;
+  $('seg').innerHTML=TERMS.map(function(m){return '<button type="button" class="btn n" data-m="'+m+'" aria-label="'+m+'개월" aria-pressed="false">'+m+'</button>'}).join('');
+}
+
+/* 원리금균등: 월 상환액·월 이자를 원 단위 반올림, 마지막 회차에서 잔액 정산.
+   남은 잔액보다 더 내지 않고, 가장 큰 납부액(max)으로 급여 대비 비율을 본다 */
+function monthly(P,rate,n){
+  var r=rate/1200;
+  return Math.round(r===0?P/n:P*r/(1-Math.pow(1+r,-n)));
+}
+function interest(bal,rate){return Math.round(bal*Math.round(rate*1000)/1200000)}
+function plan(P,rate,n){
+  var pay=monthly(P,rate,n),bal=P,sum=0,max=0,due=0,i=0;
+  while(i<n&&bal>0){
+    i++;var it=interest(bal,rate);
+    due=i===n?bal+it:Math.min(pay,bal+it);
+    sum+=it;bal-=due-it;max=Math.max(max,due);
+  }
+  return {n:n,pay:pay,interest:sum,total:P+sum,max:max,last:due,done:i};
+}
+/* 납부액이 급여×기준%를 넘으면 양수, 같으면 0. 정수로 비교한다 */
+function versus(pay,v){return pay*10000-v.salary*Math.round(v.warn*100)}
+function pct(x,lim,cmp){ // 반올림해도 기준과의 크기 관계가 뒤집혀 보이지 않게 자릿수를 늘림
+  if(cmp===0)return trim(lim,2)+'%';
+  var d=1;
+  while(d<8&&(cmp>0?Number(x.toFixed(d))<=lim:Number(x.toFixed(d))>=lim))d++;
+  return x.toFixed(d)+'%';
+}
+
+function read(){
+  var keys=['tenure','salary','request'].concat(tab==='edu'?['heads']:[],['base','mult','rate','warn','market']);
+  var v={},bad=[];
+  keys.forEach(function(k){
+    var raw=store(k)[k],m=check(k,raw);
+    $('e-'+k).textContent=m;
+    m?$(k).setAttribute('aria-invalid','true'):$(k).removeAttribute('aria-invalid');
+    if(m)bad.push(k);else v[k]=parse(raw);
+  });
+  var tm='',T=[];
+  for(var i=0;i<5;i++)['t','l'].forEach(function(p){
+    var k=p+i,m=check(k,S[tab][k]);
+    if(!m&&p==='t'&&i>0&&T[i-1]&&!(parse(S[tab][k])>T[i-1].from))m='앞 구간보다 커야 함';
+    m?$(k).setAttribute('aria-invalid','true'):$(k).removeAttribute('aria-invalid');
+    if(m){if(!tm)tm=F[k].l+': '+m;if(p==='t')T[i]=null}
+    else if(p==='t')T[i]={from:parse(S[tab][k])};else if(T[i])T[i].cap=parse(S[tab][k]);
+  });
+  $('e-t').textContent=tm;
+  if(tm)bad.push('t');
+  v.T=T;
+  return {v:v,bad:bad};
+}
+
+function compute(v){
+  var i=0;
+  for(var j=0;j<5;j++)if(v.tenure>=v.T[j].from)i=j;
+  var next=v.T[i+1],range=trim(v.T[i].from,2)+'년 이상'+(next?' '+trim(next.from,2)+'년 미만':'');
+  var baseV=v.base*(tab==='edu'?v.heads:1),payV=Math.floor(Number((v.salary*v.mult).toFixed(4)));
+  var st=[
+    {c:'기본',t:tab==='edu'?'기본 한도 '+man(v.base)+' × '+v.heads+'명':'기본 한도',v:baseV},
+    {c:'근속',t:'근속 '+trim(v.tenure,2)+'년('+range+')',v:v.T[i].cap},
+    {c:'급여',t:'월급여 '+man(v.salary)+' × '+trim(v.mult,2)+'배',v:payV}
+  ];
+  var run=Infinity,key=0;
+  st.forEach(function(s,k){s.before=run;if(s.v<run){run=s.v;key=k}s.run=run});
+  var approved=Math.min(run,v.request);
+  var rows=approved>0?TERMS.map(function(n){var p=plan(approved,v.rate,n);p.ratio=p.max/v.salary*100;p.cmp=versus(p.max,v);p.over=p.cmp>0;return p}):[];
+  return {steps:st,key:key,limit:run,approved:approved,rows:rows,cut:v.request-approved,first:v.T.filter(function(t){return t.cap>0})[0]};
+}
+/* 60개월로도 넘을 때: 기준 안에 들어오는 최대 원금(만원 단위 내림) */
+function fit(v){
+  var r=v.rate/1200,cap=v.salary*v.warn/100,P=r===0?cap*60:cap*(1-Math.pow(1+r,-60))/r;
+  P=(Math.floor(P/1e4)+10)*1e4; // 원 단위 반올림 때문에 이론값보다 조금 위에서 내려온다
+  while(P>0&&versus(plan(P,v.rate,60).max,v)>0)P-=1e4;
+  return Math.max(0,P);
+}
+
+function render(){
+  var q=read(),v=q.v,months=S[tab].months;
+  $('lim-name').textContent=NAME[tab]+' 지원 한도';
+  document.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.tab===tab))});
+  document.querySelectorAll('[data-m]').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.m===months))});
+  if(q.bad.length){
+    last=null;
+    $('limit').textContent='—';
+    $('verdict').textContent='계산을 멈춤. '+q.bad.map(function(k){return k==='t'?'근속 구간':F[k].l}).join(', ')+' 칸을 고치면 이어짐';
+    if(q.bad.some(function(k){return k==='t'||/base|mult|rate|warn|market/.test(k)}))$('rules').open=true;
+    $('facts').innerHTML='';$('alert').innerHTML='';$('sec-why').hidden=true;$('sec-pay').hidden=true;
+    return;
+  }
+  $('sec-why').hidden=false;
+  var c=compute(v),k=c.steps[c.key],sel=c.rows.filter(function(r){return r.n===months})[0];
+  last={c:c,v:v};
+  $('limit').innerHTML=com(c.limit)+'<small>원</small>';
+  var zero=[c.steps[0],c.steps[2]].filter(function(s){return s.v===0}).map(function(s){return s.c}); // 근속이 늘어도 풀리지 않는 0원
+  $('verdict').innerHTML=c.limit===0?(zero.length?zero.join('·')+' 기준이 0원이라 지원 불가':c.first?'근속 '+trim(c.first.from,2)+'년부터 신청 가능':k.c+' 기준이 0원이라 지원 불가')
+    :c.cut>0?'신청액이 한도보다 '+won(c.cut)+' 많음':'신청액이 한도 안. '+won(c.limit-v.request)+' 남음';
+  $('facts').innerHTML=[['신청액',won(v.request)],['승인 가능액',won(c.approved)]].concat(sel?[[months+'개월 월 상환액',won(sel.pay)],['급여 대비','<span class="n">'+pct(sel.ratio,v.warn,sel.cmp)+'</span>']]:[])
+    .map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('');
+
+  var a='';
+  if(sel){
+    var ok=c.rows.filter(function(r){return !r.over})[0],lim='<span class="n">'+trim(v.warn,2)+'%</span>';
+    if(sel.over){
+      var max=ok?0:fit(v);
+      a='<p class="warn"><b>▲ 상환 비율 초과</b> '+months+'개월로 갚으면 '+(versus(sel.pay,v)>0?'':'마지막 회차 '+won(sel.last)+'이 ')+'월급여의 <span class="n">'+pct(sel.ratio,v.warn,sel.cmp)+'</span>로 기준 '+lim+'를 넘음. '
+        +(ok?'<span class="n">'+ok.n+'개월</span>부터 기준 안':max>0?'60개월로도 넘어서 '+won(max)+' 이하로 줄여야 기준 안':'60개월로도 기준을 맞출 수 없음')+'</p>';
+    }else a='<p class="pass">상환 비율 기준 '+lim+' 안. 기준까지 월 '+won(Math.floor(-sel.cmp/10000))+' 여유</p>';
+  }
+  $('alert').innerHTML=a;
+
+  $('why').innerHTML=c.steps.map(function(s,i){
+    var d=i===0?'계산의 출발점':s.v<s.before?'한도가 '+man(s.before-s.v)+' 내려감':s.v===s.before?'앞 단계와 같음':'앞 단계보다 '+man(s.v-s.before)+' 높아 한도는 그대로';
+    if(i===c.key)d+='. 셋 중 가장 낮아 이 금액이 한도';
+    return '<li'+(i===c.key?' class="key"':'')+'><span class="t">'+s.t+'</span><span class="t">'+won(s.v)+'</span><span class="d">'+d+'</span></li>'}).join('');
+  stairs();
+
+  $('sec-pay').hidden=!c.rows.length;
+  $('rows').innerHTML=c.rows.map(function(r){
+    return '<tr'+(r.n===months?' class="sel"':'')+' data-n="'+r.n+'"><th scope="row">'+r.n+'개월</th><td>'+com(r.pay)+'</td><td'+(r.over?' class="over"':'')+'>'+(r.over?'▲ 초과 ':'')+pct(r.ratio,v.warn,r.cmp)+'</td><td>'+com(r.interest)+'</td><td>'+com(r.total)+'</td></tr>'}).join('');
+  var gap=v.market-v.rate,n=[];
+  n.push('<p>원금 '+won(c.approved)+(c.cut>0?'(신청액 중 승인 가능액만 반영)':'')+', 연 <span class="n">'+trim(v.rate,3)+'%</span> 원리금균등. 원 미만 반올림 차이는 마지막 회차에서 정산. 급여 대비는 가장 큰 납부액 기준</p>');
+  if(sel)n.push('<p>'+months+'개월을 고르면 '+(sel.done<months?won(c.approved)+'이 작아 <span class="n">'+sel.done+'회차</span>에 모두 갚음. ':'')+'마지막 납부액은 '+won(sel.last)+'</p>');
+  if(gap>1e-9)n.push('<p class="tax" id="tax">인정이자 검토: 약정 이자율이 당좌대출이자율 <span class="n">'+trim(v.market,3)+'%</span>(2026-12-24 기준, 신고 전 원문 확인)보다 <span class="n">'+trim(gap,3)+'%p</span> 낮아 첫 달 이자가 '+won(interest(c.approved,v.market)-interest(c.approved,v.rate))+' 적음. '
+    +'회사가 가중평균차입이자율을 써야 하면 그 이자율로 다시 비교</p>');
+  n.push('<p id="rule">세법상 시가는 가중평균차입이자율이 원칙이고, 당좌대출이자율은 이를 적용할 수 없거나 회사가 신고하며 선택한 경우 등 예외에 씀(법인세법 시행령 제89조 제3항, 시행규칙 제43조 제2항). 약정 이자율이 당좌대출이자율 이상이어도 가중평균차입이자율보다 낮은지 따로 확인</p>');
+  if(tab==='edu')n.push('<p id="edurule">직원에게 빌려준 학자금(자녀 학자금 포함)은 인정이자 계산에서 빠지는 대상(법인세법 시행규칙 제44조 제7호). 조문은 직원만 적고 있으니 임원 대여액은 따로 확인</p>');
+  if(tab==='edu')n.push('<p>갚는 조건의 학자금 대부만 계산. 무상 지원분은 근로소득 과세 여부를 따로 확인</p>');
+  $('notes').innerHTML=n.join('');
+}
+
+/* 계단 그림: 단계별로 남은 한도 */
+function tw(s){var w=0;for(var i=0;i<s.length;i++)w+=/[가-힣]/.test(s[i])?13:/[ ,.]/.test(s[i])?4:8;return w}
+function hit(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
+function stairs(){
+  if(!last)return;
+  var c=last.c,v=last.v,box=$('stairs'),W=Math.max(240,Math.round(box.clientWidth||600)),top=26,H=150,base=top+H,cw=W/3;
+  var peak=c.steps[0].run,out=v.request>peak*1.5,m=Math.max(peak,out?peak*1.25:v.request)||1;
+  var Y=function(n){return base-n/m*H},ry=out?top:Y(v.request),g='',boxes=[],labels='';
+  c.steps.forEach(function(s,i){
+    var y=Y(s.run),x=i*cw,h=base-y,t=man(s.run),crossed=ry>y-2&&ry<y+28,inside=h>=30&&!crossed;
+    g+='<rect class="st'+(i===c.key?' key':'')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+cw.toFixed(1)+'" height="'+h.toFixed(1)+'"/>';
+    var ty=inside?y+19:ry>y-22&&ry<=y-2?ry-6:y-7;
+    labels+='<text class="'+(inside&&i===c.key?'in ':'')+(i===2?'last':'')+'" x="'+(x+8).toFixed(1)+'" y="'+ty.toFixed(1)+'">'+t+'</text>';
+    labels+='<text class="cap" x="'+(x+8).toFixed(1)+'" y="'+(base+20)+'">'+s.c+'</text>';
+    boxes.push({x:x+8,y:ty-13,w:tw(t),h:17,on:i===c.key});
+  });
+  var rt='신청 '+man(v.request)+(out?' ↑':''),rw=tw(rt),cand=[];
+  [[W-rw-4,ry-6],[W-rw-4,ry+17],[cw+8,ry-6],[cw+8,ry+17],[8,ry-6],[8,ry+17]].forEach(function(p){
+    var b={x:p[0],y:p[1]-13,w:rw,h:17},K=c.key,ky=Y(c.steps[K].run);
+    // 짙은 칸 위에는 글자를 얹지 않음
+    if(p[1]>base-4||b.y<0||boxes.some(function(o){return hit(o,b)})||hit(b,{x:K*cw,y:ky,w:cw,h:base-ky}))return;
+    cand.push(p);
+  });
+  var p=cand[0];
+  g+='<line class="base" x1="0" x2="'+W+'" y1="'+base+'" y2="'+base+'"/>';
+  g+='<line class="req" x1="0" x2="'+W+'" y1="'+ry.toFixed(1)+'" y2="'+ry.toFixed(1)+'"/>';
+  g+=labels;
+  if(p)g+='<text class="rq" x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'">'+rt+'</text>';
+  box.innerHTML='<svg role="img" width="'+W+'" height="'+(base+28)+'" viewBox="0 0 '+W+' '+(base+28)+'" aria-label="단계별 한도: '+c.steps.map(function(s){return s.c+' '+man(s.run)}).join(', ')+'. 점선은 신청액 '+man(v.request)+'">'+g+'</svg>'
+    +(p?'':'<p class="small muted">점선은 신청액 <span class="n">'+man(v.request)+'</span></p>');
+}
+
+document.addEventListener('input',function(e){
+  var k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+  store(k)[k]=e.target.value;render();
+});
+document.addEventListener('focusout',function(e){
+  var k=e.target.dataset&&e.target.dataset.k;if(!k||!F[k].money||check(k,e.target.value))return;
+  e.target.value=store(k)[k]=com(parse(e.target.value));
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m){S[tab].months=+b.dataset.m;render()}
+  else if(b.dataset.tab){tab=b.dataset.tab;buildInputs();render()}
+  else if(b.id==='reset'){S=sample();buildInputs();render()}
+});
+window.addEventListener('resize',stairs);
+buildInputs();render();
+})();
+</script>
+</body>
+</html>

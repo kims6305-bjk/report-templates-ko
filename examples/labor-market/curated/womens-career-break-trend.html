@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여성 경제활동·경력단절 동향</title>
+<style>
+:root{
+  --bg:#fbfbfa; --ink:#222220; --ink2:#55544f; --ink3:#605e58; --rule:#d9d7d1; --bar:#c9c6bf; --acc:#7a4a2a; --accSoft:#efe6df;
+  --good:#1f7a4d; --bad:#b3261e;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);word-break:keep-all}
+.num,td.n,th.n,output,.tick{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 32px 56px}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:end}
+.kicker{font-size:13px;color:var(--ink2);grid-column:1/-1}
+h1{font-size:26px;font-weight:500;margin:0;letter-spacing:-.015em;line-height:1.3}
+.ctrls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.ctrl label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:4px}
+select,button{font:inherit;font-size:14px;color:var(--ink);min-height:40px;border:1px solid var(--ink3);background:#fff;border-radius:2px;padding:0 10px}
+button{cursor:pointer;background:transparent}
+button:hover{background:#f0efeb}
+select:focus-visible,button:focus-visible,[tabindex]:focus-visible,rect:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.band{display:grid;grid-template-columns:minmax(260px,1.2fr) minmax(0,2fr);gap:32px;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);margin-top:20px;padding:22px 0}
+.big{font-size:84px;font-weight:300;line-height:.95;letter-spacing:-.03em}
+.big small{font-size:32px;font-weight:400;margin-left:4px}
+.biglab{font-size:14px;color:var(--ink2);margin-bottom:8px}
+.delta{font-size:14px;margin-top:10px}
+.up{color:var(--good)} .down{color:var(--bad)} .flat{color:var(--ink3)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;align-content:start}
+.fact{padding:4px 18px 10px;border-left:1px solid var(--rule)}
+.fact .l{font-size:13px;color:var(--ink2)}
+.fact .v{font-size:24px;font-weight:500;margin-top:2px}
+.fact .s{font-size:12.5px;color:var(--ink3)}
+section{padding:24px 0;border-bottom:1px solid var(--rule)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+h2{font-size:17px;font-weight:600;margin:0}
+.hint{font-size:13px;color:var(--ink3)}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-family:var(--font);font-variant-numeric:tabular-nums}
+.duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px}
+.tbl{position:relative;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-size:12.5px;font-weight:500;color:var(--ink2);border-bottom:1px solid var(--ink)}
+td.n,th.n{text-align:right}
+td .bar{display:inline-block;height:8px;background:var(--acc);vertical-align:middle;margin-right:8px;opacity:.85}
+tfoot td{font-weight:600;border-bottom:0;border-top:1px solid var(--ink)}
+.note{font-size:12.5px;color:var(--ink3);margin:8px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{padding-top:16px;font-size:12.5px;color:var(--ink3);line-height:1.7}
+@media (max-width:860px){
+  .band,.duo{grid-template-columns:minmax(0,1fr);gap:20px}
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .fact:first-child{border-left:0;padding-left:0}
+}
+@media (max-width:480px){
+  .wrap{padding:18px 12px 36px}
+  h1{font-size:21px}
+  .big{font-size:64px}
+  .facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fact{padding:6px 10px}
+  .fact:nth-child(odd){border-left:0;padding-left:0}
+}
+.cs{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cs svg{overflow:hidden}
+@media (max-width:600px){#mcurve{min-width:560px}}
+/* 가상 데이터 표시와 DATA 오류 */
+.fake{margin:0 0 20px;padding:10px 14px;border:2px solid currentColor;font-size:14px;line-height:1.5}
+.fake b{font-size:16px;margin-right:8px}
+.dataerr{margin:0 0 20px;padding:10px 14px;border:2px solid #9b2c20;color:#9b2c20;background:#fff;font-size:14px;white-space:pre-line}
+[hidden]{display:none!important}
+.fake{color:var(--acc);background:var(--accSoft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="fake"><b>가상 데이터</b>가상 국가 ‘가온국’의 지어낸 숫자입니다. 실제 고용 통계가 아닙니다.</p>
+  <p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <div class="mast">
+    <div class="kicker">가상 데이터 · 한 해 한 번 집계하는 자료로 가정</div>
+    <h1>여성 경제활동·경력단절 동향</h1>
+    <div class="ctrls">
+      <div class="ctrl"><label for="year">기준연도</label><select id="year"></select></div>
+      <div class="ctrl"><label for="age">경력단절 연령대</label><select id="age"></select></div>
+      <button type="button" id="reset">처음 조건으로</button>
+    </div>
+  </div>
+
+  <div class="band">
+    <div>
+      <div class="biglab"><span class="num" id="bYear"></span> 여성 경제활동참가율 (전체 연령)</div>
+      <div class="big num" id="big" aria-live="polite">-</div>
+      <div class="delta num" id="bDelta"></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><div class="l">경력단절 여성</div><div class="v num" id="fCnt">-</div><div class="s num" id="fCntS"></div></div>
+      <div class="fact"><div class="l">기혼여성 중 비율</div><div class="v num" id="fRate">-</div><div class="s" id="fRateS"></div></div>
+      <div class="fact"><div class="l">M자 골 깊이</div><div class="v num" id="fDip">-</div><div class="s" id="fDipS"></div></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sh"><h2>연령대별 경제활동참가율 <span class="hint num" id="mYear"></span></h2><span class="hint">진한 막대 = 선택한 경력단절 연령대</span></div>
+    <div class="cs" tabindex="0" role="region" aria-label="연령대별 참가율 막대, 가로 스크롤"><svg id="mcurve" role="img"></svg></div>
+  </section>
+
+  <div class="duo">
+    <section>
+      <div class="sh"><h2>경력단절 사유 구성 <span class="hint" id="tAge"></span></h2></div>
+      <div class="tbl" tabindex="0" role="region" aria-label="경력단절 사유 구성 표">
+        <table>
+          <thead><tr><th>사유</th><th class="n">인원(천명)</th><th class="n">구성비</th><th style="width:40%"><span class="sr">비중 막대</span></th></tr></thead>
+          <tbody id="tbody"></tbody>
+          <tfoot><tr><td>합계</td><td class="n" id="tSum">-</td><td class="n" id="tPct">-</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <p class="note" id="tNote"></p>
+    </section>
+    <section>
+      <div class="sh"><h2>연도별 참가율</h2><span class="hint" id="trHint"></span></div>
+      <div class="cs"><svg id="trend" role="img"></svg></div>
+    </section>
+  </div>
+
+  <footer>
+    실데이터를 넣을 때 참고할 기관: 국가통계포털 KOSIS(kosis.kr) 경제활동인구조사, 지역별고용조사. 이 화면의 숫자는 이곳에서 가져오지 않았습니다.<br>
+    이 화면의 정의: 경력단절 여성 = 기혼여성 가운데 결혼·임신·출산·육아 같은 사유로 일을 그만두고 지금 일하지 않는 사람. 실데이터를 넣을 때 자료의 정의와 맞는지 확인하세요.<br>
+    구성비는 0.1% 단위 최대잉여법으로 반올림해 항목 합이 100.0%가 되도록 표시합니다. 차이는 화면에 보이는 값끼리 뺍니다.
+  </footer>
+</div>
+
+<script>
+/* 가상 데이터. 실데이터를 넣을 때는 이 DATA만 바꾸면 표·그래프·요약 문구가 모두 따라옵니다.
+   ages     참가율 연령대 이름, 나이순
+   mFrom, mTo  M자 골을 찾을 구간. 앞 봉우리와 끝 연령대의 ages 순번(0부터)
+   groups   경력단절 연령대 [이름, [해당하는 ages 순번]]
+   reasons  경력단절 사유 이름
+   rows     연도순·빠짐없이, 한 해 한 줄
+            [연도, [연령대별 여성 인구(천명)], [연령대별 여성 경제활동인구(천명)],
+             [groups별 기혼여성(천명)], [groups별 [사유별 경력단절 여성(천명)]]]
+   참가율·합계·비율은 넣지 않습니다. 화면이 계산합니다. */
+const DATA = {
+  ages: ["15~19세","20~24세","25~29세","30~34세","35~39세","40~44세","45~49세","50~54세","55~59세","60~64세","65세 이상"],
+  mFrom: 2, mTo: 7,
+  groups: [["15~29세",[0,1,2]],["30~39세",[3,4]],["40~49세",[5,6]],["50~54세",[7]]],
+  reasons: ["결혼","임신·출산","육아","자녀교육","가족돌봄"],
+  rows: [
+    [2015,[120,140,170,170,160,170,180,180,180,140,320],
+          [10,66,128,102,82,99,119,122,103,63,64],
+          [900,2600,2700,1100],[[65,47,37,2,6],[186,233,419,47,31],[202,155,279,93,62],[62,31,47,19,28]]],
+    [2016,[118,138,168,168,160,170,180,180,180,143,332],
+          [10,66,128,103,84,100,120,124,104,66,70],
+          [870,2540,2680,1110],[[63,45,36,2,6],[181,226,407,45,30],[196,151,271,90,60],[60,30,45,18,27]]],
+    [2017,[116,136,166,166,160,170,180,180,180,146,344],
+          [9,64,126,102,84,99,119,123,103,67,71],
+          [840,2480,2660,1120],[[60,43,34,1,6],[172,215,387,43,29],[186,143,258,86,57],[57,29,43,17,26]]],
+    [2018,[114,134,164,164,160,170,180,180,180,149,356],
+          [10,65,126,104,86,101,120,124,105,70,78],
+          [810,2420,2640,1130],[[59,42,33,1,6],[167,209,376,42,28],[181,139,251,84,56],[56,28,42,17,25]]],
+    [2019,[112,132,162,162,160,170,180,180,180,152,368],
+          [10,63,124,103,87,101,120,124,104,71,80],
+          [780,2360,2620,1140],[[56,40,32,1,5],[159,199,358,40,27],[172,133,239,80,53],[53,27,40,16,24]]],
+    [2020,[110,130,160,160,160,170,180,180,180,155,380],
+          [9,62,123,103,88,101,120,123,104,73,83],
+          [750,2300,2600,1150],[[53,38,30,1,5],[151,189,340,38,25],[164,126,227,76,50],[50,25,38,15,23]]],
+    [2021,[108,128,158,158,160,170,180,180,180,158,392],
+          [10,63,123,105,90,103,121,125,106,76,91],
+          [720,2240,2580,1160],[[51,37,29,1,5],[147,184,330,37,24],[159,122,220,73,49],[49,24,37,15,22]]],
+    [2022,[106,126,156,156,160,170,180,180,180,161,404],
+          [10,62,122,105,92,103,121,125,106,78,95],
+          [690,2180,2560,1170],[[49,35,28,1,5],[140,175,315,35,23],[151,117,210,70,47],[47,23,35,14,21]]],
+    [2023,[104,124,154,154,160,170,180,180,180,164,416],
+          [10,62,122,105,94,105,122,126,107,81,101],
+          [660,2120,2540,1180],[[47,34,27,1,4],[134,168,302,34,22],[145,112,201,67,45],[45,22,34,13,20]]],
+    [2024,[102,122,152,152,160,170,180,180,180,167,428],
+          [10,60,121,105,94,104,122,125,107,82,104],
+          [630,2060,2520,1190],[[44,32,25,1,4],[126,158,284,32,21],[137,105,189,63,42],[42,21,32,13,19]]],
+    [2025,[100,120,150,150,160,170,180,180,180,170,440],
+          [10,60,120,105,96,105,122,126,108,85,110],
+          [600,2000,2500,1200],[[42,30,24,1,4],[120,150,270,30,20],[130,100,180,60,40],[40,20,30,12,18]]]
+  ]
+};
+// DATA 끝
+
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);},NS='http://www.w3.org/2000/svg';
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+var ROWS=DATA.rows,AGES=DATA.ages,GR=DATA.groups,RS=DATA.reasons,LAST=ROWS.length-1;
+
+function problems(){
+  var e=[],ok=function(v){return typeof v==='number'&&isFinite(v)&&v>=0;};
+  if(!ROWS.length)e.push('rows가 비어 있습니다.');
+  if(!(DATA.mFrom>=0&&DATA.mFrom<DATA.mTo&&DATA.mTo<AGES.length))e.push('mFrom은 mTo보다 앞이어야 합니다.');
+  ROWS.forEach(function(r,i){
+    var y=r[0]+'년: ';
+    if(i&&r[0]!==ROWS[i-1][0]+1)e.push(ROWS[i-1][0]+'년 다음에 '+r[0]+'년이 왔습니다. 연도를 빠짐없이 넣어 주세요.');
+    if(r[1].length!==AGES.length||r[2].length!==AGES.length||r[3].length!==GR.length||r[4].length!==GR.length||r[4].some(function(b){return b.length!==RS.length;})){e.push(y+'칸 수가 연령대·사유 수와 다릅니다.');return;}
+    if(![].concat.apply(r[1].concat(r[2],r[3]),r[4]).every(ok)){e.push(y+'0 이상의 숫자가 아닌 값이 있습니다.');return;}
+    AGES.forEach(function(a,k){if(!(r[1][k]>0)||r[2][k]>r[1][k])e.push(y+a+' 경제활동인구가 인구보다 많거나 인구가 0입니다.');});
+    GR.forEach(function(g,k){if(sum(r[4][k])>r[3][k])e.push(y+g[0]+' 경력단절 여성이 기혼여성보다 많습니다.');});
+  });
+  return e;
+}
+var bad=problems();
+if(bad.length){$('dataErr').hidden=false;$('dataErr').textContent='DATA를 확인해 주세요. 결과를 그리지 않았습니다.\n'+bad.join('\n');return;}
+
+function ten(a,b){return b>0?Math.round(a*1000/b):null;} // 0.1% 단위 정수
+function pct(t){return t===null?'—':(t/10).toFixed(1)+'%';}
+function fmt(v){return v.toLocaleString('ko-KR');}
+function el(t,a,x){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;}
+function sel(g){return g<0?GR.map(function(_,k){return k;}):[g];}
+function gname(g){return g<0?'전체 연령대':GR[g][0];}
+function lfpr(i){return ten(sum(ROWS[i][2]),sum(ROWS[i][1]));}
+function reasons(i,g){return RS.map(function(_,k){return sum(sel(g).map(function(x){return ROWS[i][4][x][k];}));});}
+function married(i,g){return sum(sel(g).map(function(x){return ROWS[i][3][x];}));}
+function shares(v){ // 0.1% 단위 최대잉여법
+  var t=sum(v);if(!t)return v.map(function(){return null;});
+  var raw=v.map(function(n){return n*1000/t;}),fl=raw.map(Math.floor),left=1000-sum(fl);
+  raw.map(function(r,i){return [r-fl[i],i];}).sort(function(a,b){return b[0]-a[0]||a[1]-b[1];}).slice(0,left).forEach(function(x){fl[x[1]]++;});
+  return fl;
+}
+/* M자 골: 앞 봉우리 뒤로 가장 낮은 연령대. 그 뒤에 다시 오르지 않으면 골로 보지 않는다. */
+function dip(v){
+  var m=DATA.mFrom,i;
+  for(i=DATA.mFrom+1;i<=DATA.mTo;i++)if(v[i]<v[m])m=i;
+  var up=false;for(i=m+1;i<=DATA.mTo;i++)if(v[i]>v[m])up=true;
+  return m!==DATA.mFrom&&up?m:-1;
+}
+
+var st;function init(){st={i:LAST,g:-1};}
+init();
+function opt(s,v,t){var o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o);}
+for(var k=LAST;k>=0;k--)opt($('year'),k,ROWS[k][0]+'년');
+opt($('age'),-1,'전체 연령대');GR.forEach(function(g,k){opt($('age'),k,g[0]);});
+
+function boxW(e){return e.getBoundingClientRect?Math.floor(e.getBoundingClientRect().width):0;} // svg의 clientWidth는 브라우저마다 달라 쓰지 않는다
+function drawM(v,low){
+  var svg=$('mcurve');svg.innerHTML='';
+  var W=Math.max(560,boxW(svg)||1100),H=300,L=44,R=10,T=26,B=34,bw=(W-L-R)/v.length,sy=function(t){return T+(1-t/1000)*(H-T-B);};
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
+  svg.setAttribute('aria-label',ROWS[st.i][0]+'년 연령대별 참가율 '+v.map(function(t,i){return AGES[i]+' '+pct(t);}).join(', '));
+  [0,250,500,750,1000].forEach(function(t){svg.appendChild(el('line',{x1:L,x2:W-R,y1:sy(t),y2:sy(t),stroke:'var(--rule)'}));svg.appendChild(el('text',{x:L-6,y:sy(t)+4,'text-anchor':'end','font-size':12,fill:'var(--ink3)',class:'tick'},t/10+'%'));});
+  var hl=[].concat.apply([],sel(st.g).map(function(g){return GR[g][1];}));
+  v.forEach(function(t,i){
+    var on=hl.indexOf(i)>=0,x=L+i*bw+bw*.18,w=bw*.64;
+    svg.appendChild(el('rect',{x:x,y:sy(t),width:w,height:sy(0)-sy(t),fill:on?'var(--acc)':'var(--bar)'}));
+    svg.appendChild(el('text',{x:x+w/2,y:sy(t)-7,'text-anchor':'middle','font-size':12.5,fill:on?'var(--ink)':'var(--ink3)','font-weight':i===low?700:400,class:'tick'},(t/10).toFixed(1)));
+    svg.appendChild(el('text',{x:x+w/2,y:H-12,'text-anchor':'middle','font-size':12,fill:'var(--ink2)',class:'tick'},AGES[i].replace(/세$/,'').replace('세 이상','+')));
+  });
+}
+function drawTrend(){
+  var svg=$('trend');svg.innerHTML='';
+  var W=Math.max(280,boxW(svg)||520),H=250,L=44,R=56,T=16,B=30,v=ROWS.map(function(_,i){return lfpr(i);}),n=v.length;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
+  svg.setAttribute('aria-label','연도별 여성 참가율 '+v.map(function(t,i){return ROWS[i][0]+'년 '+pct(t);}).join(', '));
+  var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);if(hi-lo<10){lo=Math.max(0,lo-5);hi=Math.min(1000,hi+5);}
+  var s=[5,10,20,50,100,200].filter(function(x){return (hi-lo)/x<=5;})[0];lo=Math.floor(lo/s)*s;hi=Math.ceil(hi/s)*s;
+  var x=function(i){return n===1?L+(W-L-R)/2:L+i/(n-1)*(W-L-R);},y=function(t){return T+(hi-t)/(hi-lo)*(H-T-B);};
+  for(var t=lo;t<=hi;t+=s){svg.appendChild(el('line',{x1:L,x2:W-R,y1:y(t),y2:y(t),stroke:'var(--rule)'}));svg.appendChild(el('text',{x:L-6,y:y(t)+4,'text-anchor':'end','font-size':12,fill:'var(--ink3)',class:'tick'},t/10+'%'));}
+  var skip=n>1?Math.ceil(40/((W-L-R)/(n-1))):1;
+  v.forEach(function(_,i){if((n-1-i)%skip===0)svg.appendChild(el('text',{x:x(i),y:H-8,'text-anchor':'middle','font-size':12,fill:'var(--ink3)',class:'tick'},ROWS[i][0]));});
+  function path(a){return a.map(function(t,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(t).toFixed(1);}).join(' ');}
+  svg.appendChild(el('path',{d:path(v),fill:'none',stroke:'var(--bar)','stroke-width':1.5}));
+  if(st.i>0)svg.appendChild(el('path',{d:path(v.slice(0,st.i+1)),fill:'none',stroke:'var(--acc)','stroke-width':2.5,'stroke-linejoin':'round'}));
+  svg.appendChild(el('circle',{cx:x(st.i),cy:y(v[st.i]),r:3.5,fill:'var(--acc)'}));
+  svg.appendChild(el('text',{x:x(st.i)+6,y:Math.max(12,y(v[st.i])-8),'font-size':13,'font-weight':600,fill:'var(--acc)',class:'tick'},pct(v[st.i])));
+  $('trHint').textContent='진한 선은 '+ROWS[0][0]+'년~기준연도'+(st.i<LAST?', 옅은 선은 그 뒤':'');
+}
+function drawTable(){
+  var v=reasons(st.i,st.g),p=shares(v),t=sum(v),mx=Math.max.apply(null,v);
+  $('tbody').innerHTML=v.map(function(n,i){return '<tr><td>'+esc(RS[i])+'</td><td class="n">'+fmt(n)+'</td><td class="n">'+pct(p[i])+'</td><td><span class="bar" style="width:'+(mx?n/mx*100:0).toFixed(1)+'%"></span></td></tr>';}).join('');
+  $('tSum').textContent=fmt(t);$('tPct').textContent=t?pct(sum(p)):'—';
+  $('tAge').textContent=gname(st.g);
+  if(!t){$('tNote').textContent='경력단절 여성이 0명이라 구성비를 낼 수 없습니다.';return;}
+  var ord=v.map(function(n,i){return i;}).sort(function(a,b){return v[b]-v[a]||a-b;}),tie=ord.filter(function(i){return v[i]===mx;});
+  $('tNote').textContent=gname(st.g)+'에서 가장 많은 사유는 '+tie.map(function(i){return RS[i];}).join(', ')+'('+pct(p[ord[0]])+')입니다.'+(tie.length===1&&ord.length>1?' 다음은 '+RS[ord[1]]+'('+pct(p[ord[1]])+')로 '+((p[ord[0]]-p[ord[1]])/10).toFixed(1)+'%p 차이입니다.':'');
+}
+function render(){
+  var r=ROWS[st.i],now=lfpr(st.i),c=sum(reasons(st.i,st.g)),v=r[2].map(function(n,k){return ten(n,r[1][k]);}),m=dip(v);
+  $('year').value=String(st.i);$('age').value=String(st.g);
+  $('bYear').textContent=$('mYear').textContent=r[0]+'년';
+  $('big').innerHTML=(now/10).toFixed(1)+'<small>%</small>';
+  if(st.i){var p=lfpr(st.i-1),d=now-p;
+    $('bDelta').className='delta num '+(d>0?'up':d<0?'down':'flat');
+    $('bDelta').textContent=(d>0?'▲ ':d<0?'▼ ':'±')+(Math.abs(d)/10).toFixed(1)+'%p · 전년 '+pct(p)+' 대비';
+    var dc=c-sum(reasons(st.i-1,st.g));
+    $('fCntS').innerHTML='<span class="'+(dc<0?'up':dc>0?'down':'flat')+'">'+(dc<0?'▼ ':dc>0?'▲ ':'±')+fmt(Math.abs(dc))+'천명</span> 전년 대비';
+  }else{$('bDelta').className='delta flat';$('bDelta').textContent=r[0]+'년 이전 자료 없음';$('fCntS').textContent='전년 비교 불가';}
+  $('fCnt').textContent=fmt(c)+'천명';
+  $('fRate').textContent=pct(ten(c,married(st.i,st.g)));
+  $('fRateS').textContent=gname(st.g)+' 기혼여성 '+fmt(married(st.i,st.g))+'천명 기준';
+  var f=DATA.mFrom;
+  $('fDip').textContent=m<0?'없음':((v[f]-v[m])/10).toFixed(1)+'%p';
+  $('fDipS').textContent=m<0?AGES[f]+' 뒤로 낮아졌다 다시 오르는 구간이 없습니다':AGES[f]+' '+pct(v[f])+' → '+AGES[m]+' '+pct(v[m]);
+  drawM(v,m);drawTrend();drawTable();
+}
+$('year').addEventListener('change',function(){st.i=+$('year').value;render();});
+$('age').addEventListener('change',function(){st.g=+$('age').value;render();});
+$('reset').addEventListener('click',function(){init();render();});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(render,120);});
+render();
+})();
+</script>
+</body>
+</html>

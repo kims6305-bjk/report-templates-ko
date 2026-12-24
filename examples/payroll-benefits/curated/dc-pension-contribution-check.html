@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>퇴직연금 DC 부담금 납입 점검부</title>
+<style>
+:root{
+  --desk:#ECEBE4;--paper:#FAF9F4;--band:#F1F0E8;--ink:#22241F;--sub:#5A5C53;
+  --rule:#D3D1C5;--rule-strong:#7F8176;--pine:#23584A;--pine-ink:#FAF9F4;
+  --bad:#A3241B;--bad-wash:#F7E7E1;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:15px/1.6 var(--font);word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:0 auto;background:var(--paper);min-height:100vh;padding:28px 40px 40px;border-left:1px solid var(--rule);border-right:1px solid var(--rule)}
+h1,h2,p,dl,dd,ul{margin:0;padding:0}
+h1{font-size:20px;font-weight:600;line-height:1.4}
+h2{font-size:16px;font-weight:600;line-height:1.5}
+.nw{white-space:nowrap}
+.fake{margin:16px 0 0;padding:8px 12px;border:2px solid var(--pine);background:var(--band);font-size:13px}
+.fake b{color:var(--pine)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:3px double var(--pine)}
+.top small{display:block;font-size:13px;color:var(--sub);font-weight:400}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+.btn,select{height:40px;padding:0 12px;border:1px solid var(--rule-strong);border-radius:2px;background:var(--paper)}
+.btn{cursor:pointer}
+.btn:hover{background:var(--band)}
+.btn.main{background:var(--pine);border-color:var(--pine);color:var(--pine-ink)}
+.btn.main:hover{background:var(--ink)}
+:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+.ctl label{display:flex;align-items:center;gap:8px;margin-right:8px;white-space:nowrap}
+.sum{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);border-bottom:1px solid var(--rule-strong)}
+.sum>*{min-width:0;padding:24px 0}
+.sum>section{border-left:1px solid var(--rule);padding-left:32px}
+.sum>div{padding-right:32px}
+.lab{font-size:15px;font-weight:600}
+.big{font-size:64px;line-height:1.2;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.big.long{font-size:clamp(22px,4vw,40px)}
+.big span{font-size:.45em;font-weight:500;letter-spacing:0;margin-left:4px}
+.is-bad .lab,.is-bad .big{color:var(--bad)}
+.facts{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:16px}
+.facts dt{font-size:13px;color:var(--sub)}
+.facts dd{font-size:16px;white-space:nowrap}
+#gaps{list-style:none;margin-top:8px}
+#gaps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:center;border-top:1px solid var(--rule);padding:4px 0}
+#gaps li:last-child{border-bottom:1px solid var(--rule)}
+.go{min-height:40px;padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer;white-space:nowrap}
+.go:hover{color:var(--pine)}
+.amt small{white-space:normal}.amt{text-align:right;color:var(--bad);font-weight:600}
+.amt small{font-size:13px;font-weight:400;color:var(--sub);margin-left:8px}
+.none{margin-top:8px;color:var(--sub)}
+.lead{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding:20px 0 8px}
+.lead p{font-size:13px;color:var(--sub)}
+#msg{min-height:40px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:14px}
+#msg:empty{display:none}
+#err{color:var(--bad);font-size:14px;padding:4px 0 8px}
+#err:empty{display:none}
+.wrap{position:relative;overflow-x:auto;border-top:2px solid var(--pine);border-bottom:3px double var(--pine)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1000px;font-size:15px}
+th,td{padding:4px 12px;border-bottom:1px solid var(--rule);border-left:1px solid var(--rule);text-align:right;white-space:nowrap;height:48px;font-weight:400}
+th:first-child,td:first-child{border-left:0}
+thead th{font-size:13px;color:var(--sub);height:40px;background:var(--band);border-bottom-color:var(--rule-strong)}
+tbody th,thead th:first-child,tfoot th{position:sticky;left:0;z-index:1;text-align:left;background:var(--paper)}
+thead th:first-child{background:var(--band)}
+td:last-child,thead th:last-child,.rt,thead th.rt{text-align:left}
+td.in{padding:4px}
+td.in input{width:100%;min-width:132px;height:40px;padding:0 8px;text-align:right;border:1px solid var(--rule-strong);border-radius:2px;background:var(--paper)}
+td.in input[aria-invalid=true]{border:2px solid var(--bad)}
+.q th,.q td{background:var(--band);font-size:14px;height:40px;border-bottom-color:var(--rule-strong)}
+tfoot th,tfoot td{font-weight:600;border-bottom:0}
+.bad th,.bad>td{background:var(--bad-wash)}
+.bad .d,.bad .s,.bad .r{color:var(--bad);font-weight:600}
+.off .out{color:var(--sub)}
+.rate{display:flex;align-items:center;gap:12px}
+.bar{position:relative;flex:none;width:150px;height:12px;background:var(--rule)}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--pine)}
+.bar::after{content:"";position:absolute;left:80%;top:-4px;bottom:-4px;width:1px;background:var(--ink)}
+.bad .bar i{background:var(--bad)}
+.late .bar i,.q .bar i,tfoot .bar i{background:var(--rule-strong)}
+.r{min-width:64px;text-align:right}
+.scale{display:block;position:relative;width:150px;height:20px}
+.scale b{position:absolute;font-weight:400;left:80%;transform:translateX(-50%)}
+.note{margin-top:20px;font-size:13px;color:var(--sub);max-width:76ch}
+.note p+p{margin-top:4px}
+@media (max-width:820px){
+  main{padding:20px 16px 32px;border:0}
+  .sum{grid-template-columns:minmax(0,1fr)}
+  .sum>div{padding:20px 0 16px}
+  .sum>section{border-left:0;border-top:1px solid var(--rule);padding:16px 0 20px}
+  .big{font-size:clamp(40px,12vw,56px)}
+  .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  .facts dd{font-size:15px}
+  input,select{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <h1>퇴직연금 DC 부담금 납입 점검부<small>2026-12-24 기준, 신고 전 원문 확인</small></h1>
+  <div class="ctl">
+    <label>점검 기간 1월부터 <select id="asof"></select></label>
+    <button class="btn main" id="reset" type="button">샘플 초기화</button>
+    <button class="btn" id="clear" type="button">모두 비우기</button>
+  </div>
+</header>
+<p class="fake"><b>가상 데이터</b> 처음 보이는 급여와 납입액은 지어낸 값입니다. ‘모두 비우기’를 누르고 실제 값을 넣으세요. 회사 합계로 본 추정이라 개인별 누락은 놓칠 수 있으니 가입자별 내역은 사람이 확인하세요.</p>
+
+<div class="sum">
+  <div id="head">
+    <p class="lab" id="lab"></p>
+    <p class="big" id="big" aria-live="polite" aria-atomic="true"></p>
+    <dl class="facts">
+      <div><dt>기준 부담금</dt><dd id="fBase"></dd></div>
+      <div><dt>납입액</dt><dd id="fPaid"></dd></div>
+      <div><dt>납입률</dt><dd id="fRate"></dd></div>
+      <div><dt>초과 납입 잔액</dt><dd id="fOver"></dd></div>
+    </dl>
+  </div>
+  <section aria-labelledby="gh">
+    <h2 id="gh">미납 구간</h2>
+    <ul id="gaps"></ul>
+    <p class="none" id="none"></p>
+  </section>
+</div>
+
+<div class="lead">
+  <h2 id="th">월별 납입 원장</h2>
+  <p>단위 원. 엑셀 열을 복사해 첫 칸에 붙여넣으면 아래로 채워집니다.</p>
+</div>
+<div id="msg" role="status"></div>
+<p id="err" role="alert"></p>
+<div class="wrap" tabindex="0" role="region" aria-labelledby="th">
+<table>
+  <thead><tr>
+    <th scope="col">월</th><th scope="col">급여 총액</th><th scope="col">기준 부담금</th><th scope="col">납입액</th>
+    <th scope="col">차액</th><th scope="col" class="rt"><span class="scale">납입률<b>100%</b></span></th>
+    <th scope="col">미납 누계</th><th scope="col">판정</th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+  <tfoot><tr id="tot"></tr></tfoot>
+</table>
+</div>
+
+<div class="note">
+  <p>기준 부담금은 1월부터의 급여 누계를 12로 나눠 원 미만을 올린 값에서 앞 달까지의 기준을 뺀 금액입니다. 그래서 12개월 합이 연간 급여의 1/12과 맞습니다. 근로자퇴직급여 보장법 제20조 제1항에 따라 DC 사용자부담금은 가입자별 연간 임금총액의 1/12 이상이며 현금으로 냅니다(2026-12-24 기준, 신고 전 원문 확인). 규약 비율이 더 높으면 규약을 따릅니다.</p>
+  <p>어느 달에 기준보다 더 낸 금액은 앞선 미납부터 채우고, 남으면 다음 달 부족분에 씁니다. 회사 합계로 계산하므로 개인별 누락과 지연이자는 나타나지 않습니다.</p>
+  <p>점검 기간에 빈칸이나 잘못된 값이 있으면 판정하지 않습니다. 실제로 0원이면 0을 넣으세요.</p>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+var SAMPLE={asof:11,
+ w:[148200000,151800000,149400000,150600000,152400000,186000000,153600000,154800000,155400000,156000000,156600000,''],
+ p:[12350000,12650000,12450000,8000000,17250000,12700000,12800000,0,6475000,13000000,13050000,'']};
+var MAX=1e13,SCALE=125;
+var $=function(id){return document.getElementById(id)};
+var fmt=function(n){return n.toLocaleString('ko-KR')};
+var won=function(n){return fmt(n)+'원'};
+var signed=function(n){return n>0?'+'+fmt(n):n<0?'−'+fmt(-n):'0'};
+var state={w:[],p:[]},undo=null;
+
+// 빈칸은 blank, 잘못된 값은 err로 구분한다. 점검 기간에 하나라도 있으면 판정을 보류한다
+function parse(t){
+  t=String(t).trim().replace(/^₩\s*/,'').replace(/\s*원$/,'');
+  if(t==='')return{n:0,blank:true};
+  if(/^[-−]\d/.test(t))return{n:0,err:'음수'};
+  if(!/^(\d+|\d{1,3}(,\d{3})+)$/.test(t))return{n:0,err:'원 단위 숫자가 아님'};
+  t=t.replace(/,/g,'');
+  if(+t>MAX)return{n:0,err:'10조 원 초과'};
+  return{n:+t};
+}
+function rate(paid,base){return base>0?paid/base*100:null}
+// 99.99%를 100%로 올려 보이지 않도록 버림
+function rateText(paid,base){
+  if(!(base>0))return'–';
+  var r=Number(BigInt(paid)*1000n/BigInt(base))/10; // 큰 금액도 정확히 버림
+  return r>999?'999% 초과':r.toFixed(1)+'%';
+}
+function calc(){
+  var asof=+$('asof').value,m=[],credit=0,cb=0,cp=0,cw=0,need=[];
+  for(var i=0;i<12;i++){
+    var w=parse(state.w[i]),p=parse(state.p[i]),x={i:i,w:w,p:p,on:i<asof,paid:p.n,left:0,by:0};
+    cw+=w.n;x.base=Math.ceil(cw/12)-Math.ceil((cw-w.n)/12);
+    x.diff=x.paid-x.base;
+    x.need=x.on&&!!(w.blank||w.err||p.blank||p.err);
+    if(x.need)need.push(x);
+    if(x.on){cb+=x.base;cp+=x.paid;x.run=Math.max(0,cb-cp)}
+    m.push(x);
+  }
+  if(!need.length)m.forEach(function(x,i){
+    if(!x.on)return;
+    if(x.diff<0){
+      var use=Math.min(credit,-x.diff);credit-=use;x.left=-x.diff-use;if(use&&!x.left)x.by=-1;
+    }else{
+      var ex=x.diff;
+      m.forEach(function(o){if(o.i<i&&ex&&o.left){var u=Math.min(ex,o.left);o.left-=u;ex-=u;if(!o.left)o.by=i+1}});
+      credit+=ex;
+    }
+  });
+  return{m:m,asof:asof,base:cb,paid:cp,due:Math.max(0,cb-cp),over:credit,need:need};
+}
+function verdict(x,hold){
+  if(!x.on)return'기간 밖';
+  if(x.w.err||x.p.err)return'입력 확인';
+  if(x.need)return x.w.blank?'급여 미입력':'납입 미입력';
+  if(hold)return'보류';
+  if(x.left)return x.left<x.base?'일부 미납':'미납'; // 다른 달 초과분으로 채운 몫도 납입으로 본다
+  if(x.by>0)return x.by+'월에 충당';
+  if(x.by<0)return'선납분으로 충당';
+  return x.diff>0?'초과 납입':'적정';
+}
+function bar(paid,base){
+  var r=rate(paid,base);
+  return '<div class="rate"><div class="bar" aria-hidden="true"><i style="width:'+(r===null?0:Math.min(100,r/SCALE*100)).toFixed(2)+'%"></i></div><span class="r">'+rateText(paid,base)+'</span></div>';
+}
+function build(){
+  var h='';
+  for(var i=0;i<12;i++){
+    h+='<tr id="m'+i+'"><th scope="row">'+(i+1)+'월</th>'+
+    '<td class="in"><input id="w'+i+'" data-k="w" data-i="'+i+'" type="text" inputmode="numeric" autocomplete="off" aria-label="'+(i+1)+'월 급여 총액"></td>'+
+    '<td class="out" id="b'+i+'"></td>'+
+    '<td class="in"><input id="p'+i+'" data-k="p" data-i="'+i+'" type="text" inputmode="numeric" autocomplete="off" aria-label="'+(i+1)+'월 납입액"></td>'+
+    '<td class="out d" id="d'+i+'"></td><td class="out rt" id="r'+i+'"></td><td class="out" id="c'+i+'"></td><td class="out s" id="s'+i+'"></td></tr>';
+    if(i%3===2)h+='<tr class="q" id="q'+((i-2)/3)+'"></tr>';
+  }
+  $('rows').innerHTML=h;
+  var o='';for(i=1;i<=12;i++)o+='<option value="'+i+'">'+i+'월까지</option>';
+  $('asof').innerHTML=o;
+}
+function sumRow(label,l,hold){
+  var a=l.filter(function(x){return x.on}),w=0,b=0,p=0;
+  a.forEach(function(x){w+=x.w.n;b+=x.base;p+=x.paid});
+  var gap=a.some(function(x){return x.need}),e=!a.length||gap,f=function(n){return e?'–':fmt(n)};
+  return '<th scope="row">'+label+'</th><td>'+f(w)+'</td><td>'+f(b)+'</td><td>'+f(p)+'</td><td>'+(e?'–':signed(p-b))+'</td><td class="rt">'+bar(e?0:p,e?0:b)+'</td><td>'+(e||hold?'–':fmt(a[a.length-1].run))+'</td><td>'+(gap?'보류':'')+'</td>';
+}
+function render(){
+  var c=calc(),errs=[],hold=c.need.length>0;
+  c.m.forEach(function(x){
+    var i=x.i,noW=!!(x.w.blank||x.w.err),none=noW||!!(x.p.blank||x.p.err);
+    $('m'+i).className=!x.on?'off':x.left?'bad':x.by?'late':'';
+    $('b'+i).textContent=noW?'–':fmt(x.base);
+    $('d'+i).textContent=none?'–':signed(x.diff);
+    $('r'+i).innerHTML=bar(x.on&&!none?x.paid:0,x.on&&!none?x.base:0);
+    $('c'+i).textContent=x.on&&!hold?fmt(x.run):'–';
+    $('s'+i).textContent=verdict(x,hold);
+    [['w','급여 총액'],['p','납입액']].forEach(function(k){
+      var e=x[k[0]].err,el=$(k[0]+i);
+      if(e){el.setAttribute('aria-invalid','true');errs.push((i+1)+'월 '+k[1]+': '+e)}else el.removeAttribute('aria-invalid');
+    });
+  });
+  for(var q=0;q<4;q++){
+    var part=c.m.slice(q*3,q*3+3);
+    $('q'+q).innerHTML=sumRow((q+1)+'분기 소계',part,hold);
+  }
+  $('tot').innerHTML=sumRow('합계',c.m,hold);
+
+  var span=c.asof===1?'1월':'1월–'+c.asof+'월';
+  $('head').className=!hold&&c.due?'is-bad':'';
+  $('lab').textContent=hold?span+' 판정 보류':span+' 미납액 누계'+(c.due||!c.base?'':', 미납 없음');
+  $('big').innerHTML=hold?'—':fmt(c.due)+'<span>원</span>';
+  $('big').className='big'+(fmt(c.due).length>11?' long':'');
+  $('fBase').textContent=hold?'–':won(c.base);
+  $('fPaid').textContent=hold?'–':won(c.paid);
+  $('fRate').textContent=hold?'–':rateText(c.paid,c.base);
+  $('fOver').textContent=hold?'–':won(c.over);
+
+  var g=[];
+  c.m.forEach(function(x){
+    if(!x.left)return;
+    var l=g[g.length-1];
+    if(l&&l.b===x.i-1){l.b=x.i;l.left+=x.left;l.base+=x.base}
+    else g.push({a:x.i,b:x.i,left:x.left,base:x.base});
+  });
+  $('gaps').innerHTML=g.map(function(s){
+    var n=s.b-s.a+1;
+    return '<li><button type="button" class="go" data-go="'+s.a+'" aria-label="'+(s.a+1)+'월 납입액 칸으로 이동">'+(s.a+1)+'월'+(n>1?'–'+(s.b+1)+'월 ('+n+'개월)':'')+'</button><span class="amt"><span class="nw">미납 '+won(s.left)+'</span> <small class="nw">충당 후 납입률 '+rateText(s.base-s.left,s.base)+'</small></span></li>';
+  }).join('');
+  $('gaps').hidden=!g.length;
+  $('none').textContent=hold?c.need.slice(0,3).map(function(x){return(x.i+1)+'월'}).join(', ')+(c.need.length>3?' 외 '+(c.need.length-3)+'개월':'')+'의 급여 총액과 납입액을 바르게 채우면 판정합니다. 실제로 0원이면 0을 넣으세요.':g.length?'':c.base?span+' 기준 부담금을 모두 채웠습니다.':'기준 부담금이 0원이라 미납도 없습니다.';
+  $('err').textContent=errs.length?'고칠 칸: '+errs.slice(0,3).join(', ')+(errs.length>3?' 외 '+(errs.length-3)+'칸':''):'';
+}
+function pretty(t){var r=parse(t);return r.err||r.blank?String(t).trim():fmt(r.n)}
+function fill(){for(var i=0;i<12;i++){$('w'+i).value=state.w[i];$('p'+i).value=state.p[i]}}
+function snap(){undo={w:state.w.slice(),p:state.p.slice(),asof:$('asof').value}}
+function say(t){
+  $('msg').textContent='';
+  if(!t)return;
+  var s=document.createElement('span');s.textContent=t;
+  var b=document.createElement('button');b.type='button';b.className='btn';b.id='undo';b.textContent='되돌리기';
+  $('msg').appendChild(s);$('msg').appendChild(b);
+}
+function put(d){
+  state.w=d.w.map(pretty);state.p=d.p.map(pretty);$('asof').value=String(d.asof);fill();render();
+}
+$('rows').addEventListener('input',function(e){
+  var t=e.target,k=t.dataset.k;if(!k)return;
+  state[k][+t.dataset.i]=t.value;say('');render();
+});
+$('rows').addEventListener('focusout',function(e){
+  var t=e.target,k=t.dataset.k;if(!k)return;
+  t.value=state[k][+t.dataset.i]=pretty(t.value);
+});
+$('rows').addEventListener('keydown',function(e){
+  var k=e.target.dataset.k;if(!k||e.isComposing)return;
+  var s=e.key==='Enter'||e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0,n=$(k+(+e.target.dataset.i+s));
+  if(s&&n){e.preventDefault();n.focus();n.select()}
+});
+$('rows').addEventListener('paste',function(e){
+  var t=e.target,k=t.dataset.k,s=e.clipboardData?e.clipboardData.getData('text'):'';
+  s=s.replace(/\r\n?/g,'\n').replace(/\n+$/,'');
+  if(!k||!/[\n\t]/.test(s))return;
+  e.preventDefault();snap();
+  var start=+t.dataset.i,cols=k==='w'?['w','p']:['p'],n=0,cut=0,dash=0;
+  s.split('\n').forEach(function(line,r){
+    line.split('\t').forEach(function(v,c){
+      if(!cols[c]||start+r>11){cut++;return}
+      v=v.trim();if(/^[-–]$/.test(v))dash++;state[cols[c]][start+r]=pretty(/^[-–]$/.test(v)?'0':v);n++;
+    });
+  });
+  fill();render();say(n+'칸을 붙여넣었습니다.'+(cut?' 표를 벗어난 '+cut+'칸은 뺐습니다.':'')+(dash?' ‘-’로 적힌 '+dash+'칸은 0원으로 읽었습니다.':''));
+});
+$('gaps').addEventListener('click',function(e){
+  var b=e.target.closest('[data-go]');if(!b)return;
+  var n=$('p'+b.dataset.go);n.focus();n.select();n.scrollIntoView({block:'center',inline:'center'});
+});
+$('asof').addEventListener('change',function(){say('');render()});
+$('reset').addEventListener('click',function(){snap();put(SAMPLE);say('샘플 금액을 다시 채웠습니다.')});
+$('clear').addEventListener('click',function(){
+  snap();var z=Array(12).fill('');put({w:z,p:z,asof:$('asof').value});say('24칸을 비웠습니다.');
+});
+$('msg').addEventListener('click',function(e){
+  if(e.target.id!=='undo'||!undo)return;
+  put(undo);undo=null;say('');$('reset').focus();
+});
+build();put(SAMPLE);
+})();
+</script>
+</body>
+</html>

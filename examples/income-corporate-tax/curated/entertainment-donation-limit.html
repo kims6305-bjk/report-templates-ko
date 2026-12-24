@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>접대비·기부금 손금한도 미리보기</title>
+<style>
+.virtual{margin:0 0 16px;padding:8px 12px;border:2px solid currentColor;font-size:14px;font-weight:700;line-height:1.5}
+.virtual span{font-weight:400}
+.ferr{display:block;margin:2px 0 0;font-size:12px;line-height:1.4;font-weight:600;text-align:left;white-space:normal}
+.ferr:empty{display:none}
+.ferr{color:var(--bad)}
+:root{
+  --ink:#141F38; --text:#1C2430; --muted:#5C6675; --steel:#3E5470;
+  --paper:#FAF9F6; --surface:#FFFFFF; --line:#E4E1D8;
+  --accent:#B84A10; --bad:#B3382F; --good:#1E7A55;
+  --font:-apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+.num,.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--steel)}
+a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.page{max-width:1200px;margin:0 auto;padding:24px 16px 64px}
+.masthead{border-bottom:1px solid var(--ink);padding-bottom:16px;margin-bottom:24px}
+.masthead h1{margin:0;font-size:1.625rem;line-height:1.3;font-weight:700;color:var(--ink);letter-spacing:-0.02em}
+.masthead p:not(.virtual){margin:8px 0 0;color:var(--muted);font-size:0.9375rem}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+@media (min-width:960px){
+  .layout{grid-template-columns:minmax(0,21rem) minmax(0,1fr);gap:64px}
+  .rail{position:sticky;top:24px;align-self:start;border-right:1px solid var(--line);padding-right:40px}
+}
+
+/* 입력 레일 */
+.rail fieldset{border:0;margin:0 0 24px;padding:0;min-width:0}
+.rail > fieldset > legend{font-size:0.8125rem;color:var(--muted);font-weight:600;padding:0;margin-bottom:8px}
+.group-title{display:block;width:100%;font-size:1rem;font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:16px}
+.field{margin-bottom:16px;min-width:0}
+.field > label,.field > .lbl{display:block;font-size:0.875rem;font-weight:600;color:var(--text);margin-bottom:4px}
+.hint{display:block;font-size:0.8125rem;color:var(--muted);margin-top:4px}
+.amt{position:relative}
+.amt input,select{width:100%;min-height:44px;padding:8px 40px 8px 16px;font:inherit;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);background:var(--surface);border:1px solid var(--muted);border-radius:6px}
+select{text-align:left;padding-right:16px}
+.amt .u{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:0.875rem;pointer-events:none}
+.amt input[aria-invalid="true"]{border-color:var(--bad)}
+.err{margin:4px 0 0;font-size:0.8125rem;color:var(--bad);font-weight:600}
+.err:empty{display:none}
+
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{position:relative;flex:1 1 0;min-width:0}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;border:1px solid #80868E;border-radius:6px;color:var(--muted);cursor:pointer;font-size:0.9375rem;text-align:center}
+.seg input:checked + span{border-color:var(--accent);color:var(--accent);background:var(--surface);font-weight:600}
+.seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 결과 */
+.results{min-width:0}
+.headline{padding-bottom:24px;border-bottom:1px solid var(--line)}
+.hl-label{margin:0;font-size:0.9375rem;color:var(--muted)}
+.hl-num{margin:4px 0 0;font-size:clamp(1.75rem,8vw,3.5rem);line-height:1.1;font-weight:700;color:var(--ink);letter-spacing:-0.02em}
+.hl-num .u{font-size:0.45em;font-weight:600;margin-left:4px;letter-spacing:0}
+.hl-num.is-over{color:var(--bad)}
+.hl-break{margin:8px 0 0;font-size:0.9375rem;color:var(--text)}
+
+.block{padding:24px 0 40px;border-bottom:1px solid var(--line)}
+.block-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.block-head h2{margin:0;font-size:1.375rem;font-weight:700;color:var(--ink);letter-spacing:-0.01em}
+.block-head .sub{color:var(--muted);font-size:0.875rem}
+.status{margin:0 0 0 auto;font-weight:700;font-size:0.9375rem;color:var(--steel)}
+.status.is-over{color:var(--bad)}
+.block.minor .block-head h2{font-size:1.125rem}
+
+.eq{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin:0 0 24px;padding:0}
+.eq > div{min-width:0}
+.eq dt{font-size:0.8125rem;color:var(--muted)}
+.eq dd{margin:0;font-size:1.375rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.minor .eq dd{font-size:1.125rem}
+.eq dd.is-over{color:var(--bad)}
+.eq > div[data-op]{display:grid;grid-template-columns:auto minmax(0,auto);column-gap:16px}
+.eq > div[data-op]::before{content:attr(data-op);grid-row:1 / span 2;align-self:end;font-size:1.25rem;color:var(--muted);padding-bottom:4px}
+.eq > div[data-op] dt,.eq > div[data-op] dd{grid-column:2}
+
+.gauge{margin:0 0 24px}
+.g-top{position:relative;height:24px;font-size:0.8125rem;color:var(--ink)}
+.g-top .g-ml{position:absolute;bottom:4px;transform:translateX(-100%);white-space:nowrap;padding-right:4px}
+.g-track{position:relative;height:12px;background:var(--line);border-radius:2px}
+.g-in,.g-over{position:absolute;top:0;bottom:0}
+.g-in{left:0;background:var(--steel);border-radius:2px 0 0 2px}
+.g-over{background:var(--bad)}
+.g-mark{position:absolute;top:-8px;bottom:-4px;width:2px;background:var(--ink);transform:translateX(-1px)}
+.g-scale{display:flex;justify-content:space-between;gap:16px;font-size:0.8125rem;color:var(--muted);margin-top:4px}
+.g-scale .g-pct{color:var(--ink);font-weight:600}
+.g-scale .g-pct.is-over{color:var(--bad)}
+
+.tbl-wrap{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.ledger{border-collapse:collapse;width:100%;font-size:0.9375rem}
+.ledger caption{text-align:left;font-size:0.8125rem;color:var(--muted);padding-bottom:8px}
+.ledger th,.ledger td{padding:8px;border-bottom:1px solid var(--line);vertical-align:baseline;text-align:left}
+.ledger thead th{font-weight:600;font-size:0.8125rem;color:var(--ink);border-bottom:1px solid var(--ink);white-space:nowrap}
+.ledger td.r,.ledger th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ledger td.basis{color:var(--muted);font-variant-numeric:tabular-nums}
+.ledger tr.total th,.ledger tr.total td{font-weight:700;color:var(--ink);border-bottom:1px solid var(--ink)}
+.ledger .tag{font-size:0.8125rem;color:var(--steel);font-weight:600;margin-left:8px;white-space:nowrap}
+
+.notes{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-top:24px;font-size:0.875rem;color:var(--text)}
+@media (min-width:720px){.notes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}}
+.notes h2{margin:0 0 8px;font-size:1rem;font-weight:700;color:var(--ink)}
+.notes ol,.notes ul{margin:0;padding-left:16px}
+.notes li{margin-bottom:4px}
+.notes .src{margin:16px 0 0;color:var(--muted);font-size:0.8125rem}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{font:inherit;font-size:0.875rem;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--ink);color:#fff}
+.btn:hover{background:var(--ink);color:#fff}
+.dock{display:none}
+@media (max-width:959px){
+  .dock{display:flex;position:sticky;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:12px;margin:0 -16px;padding:10px 16px;background:var(--ink);color:#fff;font-size:0.875rem}
+  .dock b{font-size:1.25rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dock a{color:#fff;white-space:nowrap}
+  .dock b.is-over{color:#FFB4AC}
+}
+@media (max-width:400px){
+  .page{padding:16px 12px 0}
+  .dock{margin:0 -12px;padding:10px 12px}
+  .eq{gap:4px 12px}
+  .eq > div[data-op]{column-gap:8px}
+  .eq dd{font-size:1.125rem}
+  .ledger th,.ledger td{padding:8px 4px}
+  .ledger td.basis{font-size:0.8125rem}
+  .block-head .status{margin-left:0;width:100%}
+}
+@media print{
+  .rail .actions,.dock,.btn{display:none}
+  .layout{display:block}
+  .rail{position:static;border:0;padding:0}
+  .block,.headline{break-inside:avoid}
+  body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <h1>접대비·기부금 손금한도 미리보기</h1>
+    <p>접대비(법령상 기업업무추진비)와 기부금의 손금한도, 한도초과액을 결산 전에 추정합니다.</p>
+    <p class="virtual" style="margin:12px 0 0" role="note">가상 데이터 <span>· 회사와 금액은 지어낸 값입니다. 고쳐서 쓰세요.</span></p>
+  </header>
+
+  <div class="layout">
+    <form class="rail" id="inputs" novalidate autocomplete="off">
+      <fieldset>
+        <legend class="group-title">회사</legend>
+        <fieldset class="field">
+          <legend class="lbl">기업 구분</legend>
+          <div class="seg">
+            <label><input type="radio" name="corp" value="general" checked><span>일반법인</span></label>
+            <label><input type="radio" name="corp" value="sme"><span>중소기업</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="months">사업연도 월수</label>
+          <select id="months">
+            <option value="1">1개월</option><option value="2">2개월</option><option value="3">3개월</option>
+            <option value="4">4개월</option><option value="5">5개월</option><option value="6">6개월</option>
+            <option value="7">7개월</option><option value="8">8개월</option><option value="9">9개월</option>
+            <option value="10">10개월</option><option value="11">11개월</option><option value="12" selected>12개월</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="group-title">접대비</legend>
+        <div class="field">
+          <label for="rev">수입금액 합계</label>
+          <div class="amt"><input id="rev" type="text" inputmode="numeric" value="32,000,000,000" aria-describedby="rev-hint rev-err"><span class="u">원</span></div>
+          <span class="hint" id="rev-hint">특수관계인 수입금액을 포함한 기업회계기준 매출액, 원 단위</span>
+          <p class="err" id="rev-err" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="rel">그중 특수관계인 수입금액</label>
+          <div class="amt"><input id="rel" type="text" inputmode="numeric" value="4,000,000,000" aria-describedby="rel-err"><span class="u">원</span></div>
+          <p class="err" id="rel-err" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="ent">접대비 지출액</label>
+          <div class="amt"><input id="ent" type="text" inputmode="numeric" value="85,400,000" aria-describedby="ent-err"><span class="u">원</span></div>
+          <p class="err" id="ent-err" role="alert"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="group-title">기부금</legend>
+        <fieldset class="field">
+          <legend class="lbl">기부금 종류</legend>
+          <div class="seg">
+            <label><input type="radio" name="dkind" value="special"><span>특례기부금</span></label>
+            <label><input type="radio" name="dkind" value="general" checked><span>일반기부금</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="inc">기부금 차감 전 소득금액</label>
+          <div class="amt"><input id="inc" type="text" inputmode="numeric" value="1,850,000,000" aria-describedby="inc-hint inc-err"><span class="u">원</span></div>
+          <span class="hint" id="inc-hint">다른 세무조정 후, 기부금 손금산입 전 금액. 결손(음수)이면 한도가 0원이므로 0을 넣으세요</span>
+          <p class="err" id="inc-err" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="nol">이월결손금</label>
+          <div class="amt"><input id="nol" type="text" inputmode="numeric" value="300,000,000" aria-describedby="nol-err"><span class="u">원</span></div>
+          <p class="err" id="nol-err" role="alert"></p>
+        </div>
+        <div class="field" id="sp-field">
+          <label for="sp">같은 사업연도 특례기부금 지출액</label>
+          <div class="amt"><input id="sp" type="text" inputmode="numeric" value="20,000,000" aria-describedby="sp-hint sp-err"><span class="u">원</span></div>
+          <span class="hint" id="sp-hint">특례 한도(50%) 안의 금액을 일반기부금 한도 계산에서 먼저 뺍니다. 넘는 금액은 손금불산입 합계에 더합니다</span>
+          <p class="err" id="sp-err" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="don" id="don-label">일반기부금 지출액</label>
+          <div class="amt"><input id="don" type="text" inputmode="numeric" value="180,000,000" aria-describedby="don-err"><span class="u">원</span></div>
+          <p class="err" id="don-err" role="alert"></p>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="btn pri" id="btn-csv">계산표 CSV</button>
+        <button type="button" class="btn" id="btn-print">인쇄</button>
+        <button type="button" class="btn" id="btn-reset">샘플값으로 되돌리기</button>
+      </div>
+    </form>
+
+    <main class="results" id="results" tabindex="-1">
+      <section class="headline" aria-live="polite" aria-labelledby="hl-label">
+        <p class="hl-label" id="hl-label">손금불산입 예상액 (접대비·기부금 한도초과액 합계)</p>
+        <p class="hl-num num" id="total-over">—</p>
+        <p class="hl-break" id="total-break"></p>
+        <p class="hl-break">한도만 본 추정치입니다. 적격증빙이 없는 접대비처럼 한도와 별개로 손금에 넣지 못하는 금액은 빠져 있습니다.</p>
+      </section>
+
+      <section class="block" aria-labelledby="ent-h">
+        <div class="block-head">
+          <h2 id="ent-h">접대비</h2>
+          <span class="sub" id="ent-sub"></span>
+          <p class="status" id="ent-status"></p>
+        </div>
+        <dl class="eq">
+          <div><dt>지출액</dt><dd id="ent-spend">—</dd></div>
+          <div data-op="="><dt>손금 인정액</dt><dd id="ent-allowed">—</dd></div>
+          <div data-op="+"><dt>한도초과액</dt><dd id="ent-over">—</dd></div>
+        </dl>
+        <div class="gauge" id="ent-gauge" role="img" aria-label="">
+          <div class="g-top" aria-hidden="true"><span class="g-ml">한도</span></div>
+          <div class="g-track" aria-hidden="true"><span class="g-in"></span><span class="g-over"></span><span class="g-mark"></span></div>
+          <div class="g-scale" aria-hidden="true"><span>0원</span><span class="g-pct">—</span></div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="ledger">
+            <caption>한도 계산</caption>
+            <thead><tr><th scope="col">항목</th><th scope="col">계산 근거</th><th scope="col" class="r">금액(원)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">기본한도</th><td class="basis" id="l-basic-b"></td><td class="r" id="l-basic"></td></tr>
+              <tr><th scope="row">100억원 이하분</th><td class="basis" id="l-t1-b"></td><td class="r" id="l-t1"></td></tr>
+              <tr><th scope="row">100억~500억원분</th><td class="basis" id="l-t2-b"></td><td class="r" id="l-t2"></td></tr>
+              <tr><th scope="row">500억원 초과분</th><td class="basis" id="l-t3-b"></td><td class="r" id="l-t3"></td></tr>
+              <tr><th scope="row">특수관계인 가산</th><td class="basis" id="l-rel-b"></td><td class="r" id="l-rel"></td></tr>
+              <tr class="total"><th scope="row">접대비 한도</th><td class="basis"></td><td class="r" id="ent-limit"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block minor" aria-labelledby="don-h">
+        <div class="block-head">
+          <h2 id="don-h">기부금</h2>
+          <span class="sub" id="don-sub"></span>
+          <p class="status" id="don-status"></p>
+        </div>
+        <dl class="eq">
+          <div><dt>지출액</dt><dd id="don-spend">—</dd></div>
+          <div data-op="="><dt>손금 인정액</dt><dd id="don-allowed">—</dd></div>
+          <div data-op="+"><dt>한도초과액</dt><dd id="don-over">—</dd></div>
+        </dl>
+        <div class="gauge" id="don-gauge" role="img" aria-label="">
+          <div class="g-top" aria-hidden="true"><span class="g-ml">한도</span></div>
+          <div class="g-track" aria-hidden="true"><span class="g-in"></span><span class="g-over"></span><span class="g-mark"></span></div>
+          <div class="g-scale" aria-hidden="true"><span>0원</span><span class="g-pct">—</span></div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="ledger">
+            <caption>한도 계산</caption>
+            <thead><tr><th scope="col">항목</th><th scope="col">계산 근거</th><th scope="col" class="r">금액(원)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">기준소득금액</th><td class="basis">기부금 차감 전 소득금액</td><td class="r" id="d-base"></td></tr>
+              <tr><th scope="row">이월결손금 공제</th><td class="basis" id="d-ded-b"></td><td class="r" id="d-ded"></td></tr>
+              <tr id="d-sp-row"><th scope="row">특례기부금 한도<span class="tag" id="d-sp-tag"></span></th><td class="basis" id="d-sp-b"></td><td class="r" id="d-sp-limit"></td></tr>
+              <tr><th scope="row">특례기부금 손금산입액</th><td class="basis" id="d-spu-b"></td><td class="r" id="d-spu"></td></tr>
+              <tr id="d-spo-row"><th scope="row">특례기부금 한도초과액</th><td class="basis" id="d-spo-b"></td><td class="r" id="d-spo"></td></tr>
+              <tr id="d-gen-row"><th scope="row">일반기부금 한도<span class="tag" id="d-gen-tag"></span></th><td class="basis" id="d-gen-b"></td><td class="r" id="d-gen-limit"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="notes" aria-label="가정과 제외 항목">
+        <div>
+          <h2>적용한 가정</h2>
+          <p class="src"><b>원문으로 확인하지 못한 가정:</b> 접대비 수입금액 구간의 경계(<span class="n">100억원</span>, <span class="n">500억원</span>), 특례기부금 한도 <span class="n">50%</span>, 일반기부금 한도 <span class="n">10%</span>. 법령 사이트에 그림으로만 실려 있어 읽지 못했습니다. 신고 전에 꼭 확인하세요.</p>
+          <ol>
+            <li>접대비 한도 = 기본한도 × 사업연도 월수 ÷ 12 + 수입금액 기준 한도</li>
+            <li>기본한도: 일반법인 <span class="n">1,200만원</span>, 중소기업 <span class="n">3,600만원</span></li>
+            <li>수입금액 기준: 100억원 이하분 <span class="n">0.3%</span>, 100억원 초과 500억원 이하분 <span class="n">0.2%</span>, 500억원 초과분 <span class="n">0.03%</span></li>
+            <li>특수관계인 수입금액: (합계에 구간율 적용액 − 일반수입금액에 적용액) × <span class="n">10%</span>를 더함</li>
+            <li>이월결손금 공제 한도: 기준소득금액의 <span class="n">80%</span>(중소기업 <span class="n">100%</span>, 법인세법 제13조). 회생계획을 이행 중인 기업 등도 <span class="n">100%</span>지만 이 화면은 중소기업만 구분함</li>
+            <li>특례기부금 한도 = (기준소득금액 − 이월결손금 공제) × <span class="n">50%</span></li>
+            <li>일반기부금 한도 = (기준소득금액 − 이월결손금 공제 − 특례기부금 손금산입액) × <span class="n">10%</span></li>
+            <li>손금 인정액 = 지출액과 한도 중 작은 금액, 원 미만 절사</li>
+          </ol>
+        </div>
+        <div>
+          <h2>반영하지 않은 항목</h2>
+          <ul>
+            <li>문화비·전통시장 지출분 추가한도</li>
+            <li>한도를 <span class="n">50%</span>로 줄이는 법인: 지배주주 등 지분 <span class="n">50%</span> 초과, 부동산임대업이 주업이거나 부동산 대여·이자·배당 수입이 매출액의 <span class="n">50%</span> 이상, 상시근로자 <span class="n">5명</span> 미만을 모두 갖춘 경우</li>
+            <li>경조사비 <span class="n">20만원</span>, 그 밖의 지출 <span class="n">3만원</span> 초과분 중 적격증빙 미수취액(한도 계산 전 손금불산입). 이 기준을 <span class="n">30만원</span>, <span class="n">5만원</span>으로 올리는 2026년 세제개편안이 있으나 시행령 공포는 확인하지 못함</li>
+            <li>사회적기업인 법인이 내는 일반기부금의 한도 <span class="n">30%</span>(<span class="n">2026-01-01</span> 이후 개시 사업연도부터, 그 전에 개시했으면 <span class="n">20%</span>)</li>
+            <li>우리사주조합기부금 한도(<span class="n">30%</span>, 원문으로 확인하지 못함)</li>
+            <li>기부금 한도초과액의 <span class="n">10년</span> 이월공제</li>
+            <li>비지정기부금(전액 손금불산입)</li>
+          </ul>
+          <p class="src">근거: 법인세법 제13조·제24조·제25조(<span class="n">law.go.kr</span>), 위 한도율과 금액은 <span class="n">2026-12-24</span> 기준, 신고 전 원문 확인. 신고 금액은 세무조정계산서에서 확정합니다.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="dock" aria-hidden="true"><span>손금불산입 예상 <b id="dock-num">—</b></span><a href="#results" tabindex="-1">계산 근거 보기</a></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var EOK = 10000000000; // 100억
+
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function won(n){ return n == null ? "—" : fmt(n) + "원"; }
+  function pct(spent, limit){
+    if (!(limit > 0)) return "—";
+    return (Math.round(spent / limit * 1000) / 10).toFixed(1) + "%";
+  }
+  function radio(name){
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : null;
+  }
+
+  /* 숫자 읽기: 칸 전체가 숫자일 때만 {v}. 아니면 {e:이유}. "1만2천"을 12로 읽는 식의 부분 해석을 하지 않는다. */
+  function readNum(raw, o){
+    o = o || {};
+    var s = String(raw == null ? '' : raw).trim().replace(/\u2212/g, '-'), dec = o.dec || 0, unit = o.unit || '';
+    if (s === '') return {e:'빈칸입니다. 없으면 0을 넣으세요', blank:true};
+    if (s.charAt(0) === '-' && !o.neg) return {e:'음수는 넣을 수 없습니다'};
+    if (!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s)) return {e:'숫자로만 넣으세요 (예: 1,200,000)'};
+    if ((s.split('.')[1] || '').length > dec) return {e: dec ? '소수 ' + dec + '자리까지 넣으세요' : '소수 없이 정수로 넣으세요'};
+    var v = Number(s.replace(/,/g, ''));
+    if (o.min != null && v < o.min) return {e: o.min.toLocaleString('ko-KR') + unit + ' 이상으로 넣으세요'};
+    if (o.max != null && Math.abs(v) > o.max) return {e: o.max.toLocaleString('ko-KR') + unit + ' 이하로 넣으세요'};
+    return {v:v};
+  }
+  /* 99조원까지 받는다. 그보다 크면 정수 계산이 어긋날 수 있다 */
+  function parseAmt(el){ var q = readNum(el.value, { max: 99999999999999, unit: "원" }); return q.e ? { ok: false, msg: q.e } : { ok: true, v: q.v }; }
+  function setErr(el, msg){
+    var box = $(el.id + "-err");
+    if (msg){ el.setAttribute("aria-invalid", "true"); box.textContent = msg; }
+    else { el.removeAttribute("aria-invalid"); box.textContent = ""; }
+  }
+  /* 수입금액 구간 적용액 */
+  function tiers(R){
+    var a = Math.min(R, EOK);
+    var b = Math.max(0, Math.min(R, 5 * EOK) - EOK);
+    var c = Math.max(0, R - 5 * EOK);
+    var va = Math.floor(a * 3 / 1000), vb = Math.floor(b * 2 / 1000), vc = Math.floor(c * 3 / 10000);
+    return { a: a, b: b, c: c, va: va, vb: vb, vc: vc, sum: va + vb + vc };
+  }
+
+  function calcEnt(sme, months, rev, rel, spent){
+    var basicFull = sme ? 36000000 : 12000000;
+    var basic = Math.floor(basicFull * months / 12);
+    var gen = rev - rel;
+    var tg = tiers(gen);
+    var tAll = tiers(rev);
+    var relAdd = Math.floor((tAll.sum - tg.sum) / 10);
+    var limit = basic + tg.sum + relAdd;
+    var allowed = Math.min(spent, limit);
+    return { basicFull: basicFull, basic: basic, tg: tg, tAll: tAll, relAdd: relAdd, limit: limit,
+             spent: spent, allowed: allowed, over: spent - allowed };
+  }
+
+  function calcDon(sme, kind, base, nol, spInput, spent){
+    var dedCap = base > 0 ? Math.floor(base * (sme ? 10 : 8) / 10) : 0;
+    var ded = Math.min(nol, dedCap);
+    var afterNol = Math.max(0, base - ded);
+    var spLimit = Math.floor(afterNol / 2);
+    // 일반기부금 모드의 특례기부금은 '지출액'으로 받아 한도 안 금액만 손금산입, 넘는 금액은 별도 초과액
+    var spUsed = kind === "special" ? Math.min(spent, spLimit) : Math.min(spInput, spLimit);
+    var spOver = kind === "special" ? 0 : spInput - spUsed;
+    var genLimit = Math.floor(Math.max(0, afterNol - spUsed) / 10);
+    var limit = kind === "special" ? spLimit : genLimit;
+    var allowed = Math.min(spent, limit);
+    return { dedCap: dedCap, ded: ded, afterNol: afterNol, spLimit: spLimit, spUsed: spUsed, spIn: kind === "special" ? 0 : spInput, spOver: spOver,
+             genLimit: genLimit, limit: limit, spent: spent, allowed: allowed, over: spent - allowed };
+  }
+
+  function drawGauge(id, r){
+    var g = $(id);
+    var inEl = g.querySelector(".g-in"), ovEl = g.querySelector(".g-over"), mk = g.querySelector(".g-mark");
+    var ml = g.querySelector(".g-ml"), pc = g.querySelector(".g-pct");
+    if (!r){
+      inEl.style.width = "0%"; ovEl.style.width = "0%"; ovEl.style.left = "0%"; mk.style.left = "100%"; ml.style.left = "100%"; ml.textContent = "한도";
+      pc.textContent = "—"; pc.classList.remove("is-over");
+      g.setAttribute("aria-label", "한도 사용률: 자료 없음");
+      return;
+    }
+    var scale = Math.max(r.spent, r.limit);
+    var w = function(x){ return scale > 0 ? (x / scale * 100) : 0; };
+    var markPos = scale > 0 ? w(r.limit) : 100;
+    inEl.style.width = w(r.allowed) + "%";
+    ovEl.style.left = w(r.allowed) + "%";
+    ovEl.style.width = w(r.over) + "%";
+    mk.style.left = markPos + "%";
+    ml.style.left = markPos + "%";
+    ml.style.transform = markPos < 50 ? "translateX(0)" : "translateX(-100%)";
+    ml.style.paddingLeft = markPos < 50 ? "4px" : "0";
+    ml.textContent = "한도 " + won(r.limit);
+    var p = pct(r.spent, r.limit);
+    pc.textContent = p === "—" ? "사용률 —" : "사용률 " + p;
+    pc.classList.toggle("is-over", r.over > 0);
+    g.setAttribute("aria-label", "한도 " + won(r.limit) + " 중 " + won(r.spent) + " 지출, 사용률 " + p + (r.over > 0 ? ", 한도초과 " + won(r.over) : ""));
+  }
+
+  function setText(id, t){ $(id).textContent = t; }
+
+  function showResult(prefix, r){
+    setText(prefix + "-spend", r ? won(r.spent) : "—");
+    setText(prefix + "-allowed", r ? won(r.allowed) : "—");
+    var ov = $(prefix + "-over");
+    ov.textContent = r ? won(r.over) : "—";
+    ov.classList.toggle("is-over", !!r && r.over > 0);
+    var st = $(prefix + "-status");
+    if (!r){ st.textContent = "입력값을 고치면 계산합니다"; st.classList.remove("is-over"); }
+    else if (r.over > 0){ st.textContent = "한도초과"; st.classList.add("is-over"); }
+    else if (r.limit === 0 && r.spent === 0){ st.textContent = "지출 없음"; st.classList.remove("is-over"); }
+    else { st.textContent = "한도 내 · 여유 " + won(r.limit - r.spent); st.classList.remove("is-over"); }
+    drawGauge(prefix + "-gauge", r);
+  }
+
+  var AMT_IDS = ["rev", "rel", "ent", "inc", "nol", "sp", "don"];
+
+  function render(){
+    var sme = radio("corp") === "sme";
+    var kind = radio("dkind") === "special" ? "special" : "general";
+    var months = parseInt($("months").value, 10);
+
+    var v = {}, bad = {};
+    AMT_IDS.forEach(function(id){
+      var el = $(id), p = parseAmt(el);
+      if (p.ok){ v[id] = p.v; setErr(el, ""); } else { v[id] = null; bad[id] = true; setErr(el, p.msg); }
+    });
+
+    /* 접대비 */
+    if (!bad.rev && !bad.rel && v.rel > v.rev){ bad.rel = true; setErr($("rel"), "수입금액 합계보다 클 수 없습니다"); }
+    var ent = (bad.rev || bad.rel || bad.ent) ? null : calcEnt(sme, months, v.rev, v.rel, v.ent);
+    setText("ent-sub", sme ? "중소기업 · " + months + "개월" : "일반법인 · " + months + "개월");
+    if (ent){
+      setText("l-basic-b", fmt(ent.basicFull) + " × " + months + "/12");
+      setText("l-basic", fmt(ent.basic));
+      setText("l-t1-b", fmt(ent.tg.a) + " × 0.3%");  setText("l-t1", fmt(ent.tg.va));
+      setText("l-t2-b", fmt(ent.tg.b) + " × 0.2%");  setText("l-t2", fmt(ent.tg.vb));
+      setText("l-t3-b", fmt(ent.tg.c) + " × 0.03%"); setText("l-t3", fmt(ent.tg.vc));
+      setText("l-rel-b", "(" + fmt(ent.tAll.sum) + " − " + fmt(ent.tg.sum) + ") × 10%");
+      setText("l-rel", fmt(ent.relAdd));
+      setText("ent-limit", fmt(ent.limit));
+    } else {
+      ["l-basic-b","l-basic","l-t1-b","l-t1","l-t2-b","l-t2","l-t3-b","l-t3","l-rel-b","l-rel","ent-limit"].forEach(function(id){ setText(id, "—"); });
+    }
+    showResult("ent", ent);
+
+    /* 기부금 */
+    var isGen = kind === "general";
+    $("sp-field").hidden = !isGen;
+    setText("don-label", isGen ? "일반기부금 지출액" : "특례기부금 지출액");
+    var spIn = isGen ? v.sp : 0;
+    if (!isGen){ bad.sp = false; setErr($("sp"), ""); }
+    var don = null;
+    if (!bad.inc && !bad.nol && !bad.don && !bad.sp){
+      don = calcDon(sme, kind, v.inc, v.nol, spIn, v.don);
+    }
+    setText("don-sub", isGen ? "일반기부금 · 10% 한도" : "특례기부금 · 50% 한도");
+    if (don){
+      setText("d-base", fmt(v.inc));
+      setText("d-ded-b", "입력 " + fmt(v.nol) + " · 한도 " + fmt(don.dedCap) + "(기준소득의 " + (sme ? "100%" : "80%") + ")");
+      setText("d-ded", fmt(don.ded));
+      setText("d-sp-b", fmt(don.afterNol) + " × 50%");
+      setText("d-sp-limit", fmt(don.spLimit));
+      setText("d-spu-b", isGen ? "특례 지출 " + fmt(don.spIn) + "과 한도 중 작은 금액" : "지출액과 특례 한도 중 작은 금액");
+      setText("d-spu", fmt(don.spUsed));
+      setText("d-gen-b", "(" + fmt(don.afterNol) + " − " + fmt(don.spUsed) + ") × 10%");
+      setText("d-gen-limit", fmt(don.genLimit));
+      setText("d-spo-b", isGen ? fmt(don.spIn) + " − " + fmt(don.spUsed) : "위 한도초과액에 표시");
+      setText("d-spo", isGen ? fmt(don.spOver) : "—");
+    } else {
+      ["d-base","d-ded-b","d-ded","d-sp-b","d-sp-limit","d-spu-b","d-spu","d-gen-b","d-gen-limit","d-spo-b","d-spo"].forEach(function(id){ setText(id, "—"); });
+    }
+    setText("d-sp-tag", isGen ? "" : "적용");
+    setText("d-gen-tag", isGen ? "적용" : "");
+    $("d-sp-row").classList.toggle("total", !isGen);
+    $("d-gen-row").classList.toggle("total", isGen);
+    $("d-spo-row").hidden = !isGen;
+    showResult("don", don);
+
+    /* 핵심 숫자 */
+    var hl = $("total-over"), br = $("total-break");
+    var dock = $("dock-num");
+    if (ent && don){
+      var tot = ent.over + don.over + don.spOver;
+      hl.innerHTML = "";
+      hl.appendChild(document.createTextNode(fmt(tot)));
+      var u = document.createElement("span"); u.className = "u"; u.textContent = "원"; hl.appendChild(u);
+      hl.classList.toggle("is-over", tot > 0);
+      br.textContent = tot > 0
+        ? "접대비 " + won(ent.over) + " + " + (isGen ? "일반" : "특례") + "기부금 " + won(don.over) + (don.spOver > 0 ? " + 특례기부금 " + won(don.spOver) : "") + "을 손금에 넣지 못합니다"
+        : "접대비·기부금 모두 한도 안입니다";
+      dock.textContent = won(tot); dock.classList.toggle("is-over", tot > 0);
+      last = { sme: sme, months: months, kind: kind, v: v, ent: ent, don: don, tot: tot };
+    } else {
+      last = null;
+      dock.textContent = "—"; dock.classList.remove("is-over");
+      hl.textContent = "—";
+      hl.classList.remove("is-over");
+      br.textContent = "오류 문구가 붙은 입력칸을 고치면 합계를 계산합니다";
+    }
+  }
+
+  var last = null;
+  var DEFAULTS = {};
+  AMT_IDS.forEach(function(id){ DEFAULTS[id] = $(id).value; });
+
+  function buildCsv(){
+    if (!last) return null;
+    var e = last.ent, d = last.don, v = last.v, L = [];
+    var q = function(x){ if (typeof x === "string" && /^\s*[=+\-@]/.test(x)) x = "'" + x; x = String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    L.push(["구분","항목","계산 근거","금액(원)"]);
+    L.push(["조건","기업 구분",last.sme ? "중소기업" : "일반법인",""]);
+    L.push(["조건","사업연도 월수",last.months + "개월",""]);
+    L.push(["접대비","기본한도",e.basicFull + " × " + last.months + "/12",e.basic]);
+    L.push(["접대비","100억원 이하분",e.tg.a + " × 0.3%",e.tg.va]);
+    L.push(["접대비","100억~500억원분",e.tg.b + " × 0.2%",e.tg.vb]);
+    L.push(["접대비","500억원 초과분",e.tg.c + " × 0.03%",e.tg.vc]);
+    L.push(["접대비","특수관계인 가산","(" + e.tAll.sum + " − " + e.tg.sum + ") × 10%",e.relAdd]);
+    L.push(["접대비","한도","",e.limit]);
+    L.push(["접대비","지출액","",e.spent]);
+    L.push(["접대비","한도초과액","",e.over]);
+    L.push(["기부금","기준소득금액","",v.inc]);
+    L.push(["기부금","이월결손금 공제","입력 " + v.nol + " · 한도 " + d.dedCap,d.ded]);
+    L.push(["기부금","특례기부금 한도",d.afterNol + " × 50%",d.spLimit]);
+    L.push(["기부금","특례기부금 손금산입액","",d.spUsed]);
+    if (last.kind === "general"){
+      L.push(["기부금","특례기부금 한도초과액","",d.spOver]);
+      L.push(["기부금","일반기부금 한도","(" + d.afterNol + " − " + d.spUsed + ") × 10%",d.genLimit]);
+    }
+    L.push(["기부금",(last.kind === "general" ? "일반" : "특례") + "기부금 지출액","",d.spent]);
+    L.push(["기부금",(last.kind === "general" ? "일반" : "특례") + "기부금 한도초과액","",d.over]);
+    L.push(["합계","손금불산입 예상액","",last.tot]);
+    L.push(["","가상 샘플 또는 직접 입력값으로 낸 추정치","",""]);
+    return "\ufeff" + L.map(function(r){ return r.map(q).join(","); }).join("\r\n");
+  }
+  $("btn-csv").addEventListener("click", function(){
+    var t = buildCsv(); if (!t){ $("total-break").textContent = "오류가 있는 입력칸을 고친 뒤 내려받을 수 있습니다"; return; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/csv;charset=utf-8" }));
+    a.download = "손금한도_계산표.csv"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  });
+  $("btn-print").addEventListener("click", function(){ window.print(); });
+  $("btn-reset").addEventListener("click", function(){
+    AMT_IDS.forEach(function(id){ $(id).value = DEFAULTS[id]; });
+    document.querySelector('input[name="corp"][value="general"]').checked = true;
+    document.querySelector('input[name="dkind"][value="general"]').checked = true;
+    $("months").value = "12";
+    render();
+  });
+  AMT_IDS.forEach(function(id){
+    var el = $(id);
+    el.addEventListener("input", render);
+    el.addEventListener("focus", function(){ var q = readNum(el.value); if (!q.e) el.value = String(q.v); });
+    el.addEventListener("blur", function(){ var q = readNum(el.value); if (!q.e) el.value = fmt(q.v); });
+  });
+  $("inputs").addEventListener("change", render);
+  $("inputs").addEventListener("submit", function(e){ e.preventDefault(); });
+  render();
+})();
+</script>
+</body>
+</html>

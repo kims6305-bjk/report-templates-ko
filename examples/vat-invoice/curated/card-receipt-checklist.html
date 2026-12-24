@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>법인카드 증빙 누락 1차 점검</title>
+<style>
+:root{
+  --paper:#F4F2EE; --sheet:#FBFAF7; --ink:#1A1A18; --ink-2:#55524B; --ink-3:#66625A;
+  --rule:#D9D5CC; --rule-2:#E8E5DE;
+  --accent:#1A1A18; --hl:#F2D45C; --hl-soft:#FBF1C9;
+  --bad:#A3301F; --bad-soft:#F6E6E2; --warn:#7A5300; --warn-soft:#F3EBDA;
+  --font:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;word-break:keep-all}
+.num,td.amt,.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+header.top h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-0.01em}
+header.top .meta{color:var(--ink-3);font-size:13px;white-space:nowrap}
+
+/* 입력 */
+.input{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;margin-top:20px}
+.input label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px;font-weight:600}
+textarea{width:100%;min-height:118px;resize:vertical;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:4px;padding:10px 12px;font:13px/1.5 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vd{margin:12px 0 0;border:2px solid var(--bad);color:var(--bad);background:var(--sheet);padding:6px 12px;font-size:14px}
+.caution{margin:12px 0 0;padding:8px 12px;background:var(--hl-soft);border:1px solid var(--hl);font-size:14px}
+.hint{font-size:12.5px;color:var(--ink-3);margin:6px 0 0}
+.actions{display:flex;flex-direction:column;gap:8px;padding-top:24px}
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:4px;min-height:40px;padding:8px 14px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink)}
+button:hover{border-color:var(--ink-3)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{background:#000}
+#msg{font-size:13px;color:var(--ink-2);min-height:20px;margin-top:4px}
+
+/* 요약 */
+.summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;margin-top:28px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.hero{padding:20px 24px 20px 0;border-right:1px solid var(--rule)}
+.hero .lbl{font-size:13px;color:var(--ink-2);font-weight:600}
+.hero .big{font-size:56px;font-weight:700;line-height:1.05;color:var(--ink-3);letter-spacing:-0.02em;margin-top:6px}
+.hero .big.has{color:var(--bad)}
+.meter{margin-top:10px;height:6px;background:var(--rule-2);max-width:360px}
+.meter i{display:block;height:6px;background:var(--bad);width:0}
+.hero .big small{font-size:20px;font-weight:600;margin-left:4px;color:var(--ink)}
+.hero .sub{margin-top:6px;color:var(--ink-2);font-size:14px}
+.side{display:grid;grid-template-rows:1fr 1fr}
+.side div{padding:14px 0 14px 24px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.side div+div{border-top:1px solid var(--rule-2)}
+#sSum{white-space:normal;text-align:right}
+.side .lbl{font-size:13px;color:var(--ink-2)}
+.side .v{font-size:22px;font-weight:600}
+.empty-sum .big{color:var(--ink-3)}
+
+/* 표 영역 */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:28px}
+.filters{display:flex;gap:0;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--sheet)}
+.filters button{border:0;border-radius:0;border-right:1px solid var(--rule);background:transparent;min-height:38px}
+.filters button:last-child{border-right:0}
+.filters button[aria-pressed="true"]{background:var(--hl);color:var(--ink);font-weight:600}
+.filters .c{margin-left:6px;font-variant-numeric:tabular-nums}
+.right-tools{display:flex;gap:8px}
+.gscroll{position:relative;overflow-x:auto}
+.tablebox{position:relative;margin-top:12px;overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12.5px;font-weight:600;color:var(--ink-2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--ink);white-space:nowrap;background:var(--sheet)}
+td{padding:10px 12px;border-bottom:1px solid var(--rule-2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th.r,td.amt{text-align:right}
+td.d{white-space:nowrap;color:var(--ink-2)}
+td.m{color:var(--ink-2);font-size:13px;min-width:150px}
+.acct b{font-weight:600}
+.acct .alt{display:block;color:var(--ink-3);font-size:12.5px;white-space:nowrap}
+.st{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.st.bad{background:var(--bad-soft);color:var(--bad)}
+.st.warn{background:var(--warn-soft);color:var(--warn)}
+.st.ok{color:var(--ink-3);font-weight:500;padding-left:0}
+.why{display:block;font-size:12px;color:var(--ink-3);margin-top:3px;min-width:120px}
+tr.is-bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.emptyrow td{text-align:center;color:var(--ink-3);padding:28px}
+td select{font:inherit;font-size:13.5px;min-height:34px;padding:4px 6px;border:1px solid var(--rule);border-radius:3px;background:#fff;color:var(--ink)}
+td select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+tr.changed td select{background:var(--hl-soft)}
+.ink3{color:var(--ink-3)}
+
+/* 가이드 */
+.guide{margin-top:36px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;border-top:2px solid var(--ink);padding-top:16px}
+.guide h2{font-size:15px;margin:0;font-weight:700}
+.guide p.gnote{font-size:13px;color:var(--ink-3);margin:6px 0 0}
+.gtable{width:100%;border-collapse:collapse;font-size:13.5px}
+.gtable th{background:transparent;border-bottom:1px solid var(--rule)}
+.gtable td{border-bottom:1px solid var(--rule-2)}
+.gtable td:first-child{font-weight:600;white-space:nowrap}
+footer{margin-top:28px;font-size:12px;color:var(--ink-3)}
+
+@media (max-width:760px){
+  .input{grid-template-columns:minmax(0,1fr)}
+  .actions{padding-top:0;flex-direction:row;flex-wrap:wrap}
+  .actions button{flex:1 1 140px}
+  .summary{grid-template-columns:minmax(0,1fr)}
+  .hero{border-right:0;border-bottom:1px solid var(--rule);padding-right:0}
+  .hero .big{font-size:44px}
+  .side div{padding-left:0}
+  .guide{grid-template-columns:minmax(0,1fr);gap:8px}
+  .gtable{min-width:520px}
+  .right-tools{width:100%}
+  .right-tools button{flex:1}
+}
+@media (max-width:420px){
+  .wrap{padding:16px 12px 48px}
+  header.top{flex-direction:column;gap:2px}
+  .hero .big{font-size:40px}
+  .side .v{font-size:18px}
+  .filters{width:100%}
+  .filters button{flex:1;padding:8px 6px;font-size:13px}
+  td,th{padding:8px 8px}
+}
+@media print{
+  body{background:#fff}
+  .input,.toolbar,.guide,footer,#msg,.meter{display:none!important}
+  td select{border:0;padding:0;appearance:none;background:transparent}
+  .tablebox{border:0}
+  .wrap{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>법인카드 증빙 누락 1차 점검</h1>
+    <span class="meta" id="period">내역 없음</span>
+  </header>
+  <p class="vd"><b>가상 데이터</b> 샘플 12건의 가맹점·거래처·금액은 모두 지어낸 값입니다.</p>
+
+  <section class="input" aria-label="카드 내역 입력">
+    <div>
+      <label for="src">카드 내역 붙여넣기 (CSV 또는 엑셀에서 복사한 표)</label>
+      <textarea id="src" spellcheck="false" placeholder="날짜,가맹점,금액,업종,증빙유형,메모" aria-describedby="srchint"></textarea>
+      <p class="hint" id="srchint">열 순서: 날짜(YYYY-MM-DD), 가맹점, 금액, 업종, 증빙유형, 메모. 금액은 숫자와 쉼표만 읽고 취소 건은 -1000처럼 적습니다. 첫 줄이 머리글이면 건너뜁니다. 증빙유형은 카드전표·세금계산서·현금영수증·간이영수증·미제출 중 하나이고, 점검 뒤 표에서 바로 바꿀 수 있습니다.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="btnRun">붙여넣은 내역 점검</button>
+      <button type="button" id="btnSample">샘플 12건 불러오기</button>
+      <div id="msg" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="summary" id="summary" aria-label="점검 요약">
+    <div class="hero">
+      <div class="lbl">증빙 누락</div>
+      <div class="big num" id="sMissing">0<small>건</small></div>
+      <div class="sub num" id="sMissingAmt">내역을 불러오면 누락 금액이 여기 표시됩니다</div>
+      <div class="meter" aria-hidden="true"><i id="sMeter"></i></div>
+    </div>
+    <div class="side">
+      <div><span class="lbl">총 건수</span><span class="v num" id="sCount">0건</span></div>
+      <div><span class="lbl">금액 합계</span><span class="v num" id="sSum">0원</span></div>
+    </div>
+  </section>
+
+  <p class="caution">업종·가맹점·메모에 든 낱말로 추정한 결과입니다. <b>놓칠 수 있으니 사람이 확인</b>하세요. 전표 원본이 있는지는 이 화면이 알지 못합니다.</p>
+
+  <div class="toolbar">
+    <div class="filters" role="group" aria-label="상태 필터">
+      <button type="button" data-f="all" aria-pressed="true">전체<span class="c" id="cAll">0</span></button>
+      <button type="button" data-f="missing" id="btnMissing" aria-pressed="false">증빙 누락<span class="c" id="cMissing">0</span></button>
+      <button type="button" data-f="check" aria-pressed="false">확인 필요<span class="c" id="cCheck">0</span></button>
+    </div>
+    <div class="right-tools">
+      <button type="button" id="btnPrint">체크리스트 인쇄</button>
+      <button type="button" id="btnCsv">점검 결과 CSV</button>
+    </div>
+  </div>
+
+  <div class="tablebox">
+    <table aria-label="카드 내역 점검 결과">
+      <thead><tr>
+        <th>날짜</th><th>가맹점</th><th class="r">금액</th><th>업종</th><th>증빙</th><th>계정과목 후보</th><th>상태</th><th>메모</th>
+      </tr></thead>
+      <tbody id="rows"><tr class="emptyrow"><td colspan="8">샘플을 불러오거나 내역을 붙여넣으세요</td></tr></tbody>
+    </table>
+  </div>
+
+  <section class="guide" aria-label="계정 구분 가이드">
+    <div>
+      <h2>식대 계정 구분</h2>
+      <p class="gnote">메모에 누구와 먹었는지 적혀 있어야 구분이 됩니다.</p>
+    </div>
+    <div class="gscroll"><table class="gtable">
+      <thead><tr><th>계정</th><th>상대</th><th>판단 기준</th><th>증빙 주의</th></tr></thead>
+      <tbody>
+        <tr><td>기업업무추진비<br>(옛 접대비)</td><td>거래처·고객</td><td>거래처 등 업무 관련자에 대한 접대·선물·경조사. 불특정 다수에게 준 물품은 광고선전비일 수 있음</td><td>한 차례 3만원 초과(경조금은 20만원 초과)면 적격증빙 필요, 상대 회사명 기록</td></tr>
+        <tr><td>회의비</td><td>내부 + 외부 회의 참석자</td><td>회의 안건이 있고 회의 중 제공한 다과·식사</td><td>회의 목적·참석자 수를 메모에 기록</td></tr>
+        <tr><td>복리후생비</td><td>임직원만</td><td>회식·야근 식대·경조사 등 직원 대상 지출</td><td>참석 부서·인원 기록</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer><b>적격증빙 기준 3만원 초과(부가세 포함), 거래처 경조금 20만원 초과, 비품(자산) 검토 기준 100만원 초과는 2026-12-24 기준, 신고 전 원문 확인.</b> 100만원은 결제 건이 아니라 거래단위별 취득가액으로 따지며, 대량으로 보유하는 자산과 사업 개시·확장을 위해 산 자산은 100만원 이하라도 바로 비용으로 처리하는 특례에서 빠집니다. 2026년 세제개편안에 기업업무추진비 기준을 5만원, 경조금을 30만원으로 올리는 안이 있으나 확정 공포는 확인하지 못해 반영하지 않았습니다. 계정과목은 낱말로 고른 후보이므로 최종 분류는 회사 회계 기준으로 확정하세요. 입력한 내역은 저장하거나 전송하지 않습니다.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var SAMPLE = [
+  ['2026-11-03','가상한우 본점',286000,'일반음식점','카드전표','㈜가상물산 구매팀 3명 저녁'],
+  ['2026-11-04','가상문구 본점',48300,'문구·사무용품','카드전표','복사용지, 토너'],
+  ['2026-11-06','가상주유소',72000,'주유소','카드전표','법인차 12가3456'],
+  ['2026-11-07','가상커피 1호점',38500,'카페','미제출','주간 회의 다과 6명'],
+  ['2026-11-11','가상문고 본점',27000,'서점','카드전표','세무 실무서 2권'],
+  ['2026-11-12','가상삼겹살',412000,'일반음식점','카드전표','재무팀 송년회식 14명'],
+  ['2026-11-14','가상클라우드',1184000,'소프트웨어·클라우드','세금계산서','11월 서버 사용료'],
+  ['2026-11-17','가상플라워',95000,'꽃집','간이영수증','거래처 개업 축하 화환'],
+  ['2026-11-19','가상택시',23400,'택시','카드전표','외근 이동 본사-고객사'],
+  ['2026-11-21','가상호텔 부산',198000,'숙박','미제출','부산 출장 1박'],
+  ['2026-11-24','가상주점',164000,'주점','카드전표','저녁 식사'],
+  ['2026-11-27','가상전자 2호점',1390000,'전자제품','카드전표','회의실 모니터 2대']
+];
+var EVID = ['카드전표','세금계산서','현금영수증','간이영수증','미제출'];
+var LIMIT = 30000;          // 건당 거래금액(부가세 포함) 3만원 초과면 적격증빙 필요
+var EVENT_LIMIT = 200000;   // 거래처 경조금은 20만원 초과
+var ASSET_LIMIT = 1000000;  // 거래단위별 취득가액 100만원 초과면 자산 검토 (100만원 정각은 아님)
+var EVENT = ['경조금','축의금','부의금','조의금'];
+var state = {rows:[], filter:'all'};
+
+function has(s, words){ for(var i=0;i<words.length;i++){ if(s.indexOf(words[i])>=0) return true; } return false; }
+
+function suggest(r){
+  // '전자세금계산서'의 '전자'가 전자제품으로 읽히지 않게 증빙 이름은 뺀다
+  var biz = r.biz, memo = r.memo.replace(/전자세금계산서|전자계산서/g,''), all = biz+' '+r.store+' '+memo;
+  var FOOD = ['음식','식당','카페','주점','커피','베이커리','한식','중식','일식'];
+  var CLIENT = ['거래처','고객','㈜','(주)','주식회사','구매팀','협력사','파트너'];
+  // 경조금(현금)은 상대가 거래처일 때만 20만원 기준을 쓴다
+  if(has(memo,EVENT)) return has(memo,CLIENT) ? {main:'기업업무추진비', alt:'복리후생비', event:true} : {main:'복리후생비', alt:'기업업무추진비 · 메모로 구분', unsure:true};
+  if(has(all,['꽃','화환','선물','백화점','상품권'])) return {main:'기업업무추진비', alt:'복리후생비(직원 경조사면)'};
+  if(has(biz,FOOD) || has(r.store,['커피','삼겹살','한우'])){
+    if(has(memo,CLIENT)) return {main:'기업업무추진비', alt:'회의비'};
+    if(has(memo,['회의','미팅','워크숍'])) return {main:'회의비', alt:'복리후생비'};
+    if(has(memo,['회식','팀','직원','야근','송년','부서'])) return {main:'복리후생비', alt:'회의비'};
+    return {main:'복리후생비', alt:'기업업무추진비 · 메모로 구분', unsure:true};
+  }
+  if(has(all,['주유','충전소'])) return {main:'차량유지비', alt:'여비교통비'};
+  if(has(all,['택시','주차','열차','철도','버스','교통'])) return {main:'여비교통비', alt:'차량유지비'};
+  if(has(all,['숙박','호텔','항공','출장'])) return {main:'여비교통비', alt:'교육훈련비'};
+  if(has(all,['문구','사무용품','토너','복사용지'])) return {main:'소모품비', alt:'사무용품비'};
+  if(has(all,['서점','도서','문고'])) return {main:'도서인쇄비', alt:'교육훈련비'};
+  if(has(all,['통신','인터넷','휴대폰'])) return {main:'통신비', alt:'지급수수료'};
+  if(has(all,['클라우드','소프트웨어','SaaS','구독'])) return {main:'지급수수료', alt:'소프트웨어(무형자산 검토)'};
+  if(has(all,['택배','우편','퀵'])) return {main:'운반비', alt:'지급수수료'};
+  if(has(all,['전자','컴퓨터','모니터','노트북','가구'])){
+    return r.amt > ASSET_LIMIT ? {main:'비품(자산)', alt:'소모품비'} : {main:'소모품비', alt:'비품(자산)'};
+  }
+  return {main:'미분류', alt:'업종·메모 확인', unsure:true};
+}
+
+function check(r, acct){
+  if(acct.event && (r.evid === '미제출' || r.evid === '간이영수증')) return r.amt > EVENT_LIMIT ? {code:'missing', why:'20만원 초과 경조금, 적격증빙 없음'} : {code:'check', why:'20만원 이하 경조금, 예외 해당 여부 확인'};
+  if(r.evid === '미제출') return {code:'missing', why:'증빙 미제출'};
+  if(EVID.indexOf(r.evid) < 0) return {code:'missing', why:'증빙유형 확인 불가'};
+  if(r.evid === '간이영수증' && r.amt > LIMIT) return {code:'missing', why:'3만원 초과 간이영수증'};
+  if(acct.main === '기업업무추진비' && !has(r.memo,['㈜','(주)','주식회사','거래처','고객','구매팀','협력사'])) return {code:'check', why:'거래 상대 미기재'};
+  if(acct.unsure) return {code:'check', why:'계정 구분용 메모 부족'};
+  if(acct.main === '비품(자산)') return {code:'check', why:'100만원 초과, 거래단위별 취득가액으로 자산 여부 검토'};
+  return {code:'ok', why:''};
+}
+
+function validDate(s){
+  var m=/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})$/.exec(s); if(!m) return false;
+  var d=new Date(+m[1],+m[2]-1,+m[3]); return d.getFullYear()===+m[1]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[3];
+}
+// 원래 판정 + 입력 품질 점검(날짜·금액·취소·중복)
+function normDate(s){ if(!validDate(s)) return s; return s.split(/[-.\/]/).map(function(x){return x.length<2?'0'+x:x;}).join('-'); }
+// 금액: 숫자와 세 자리 쉼표, 앞의 ₩·끝의 원, 앞의 - 만 읽는다. 그 밖은 null (부분 해석 금지)
+function amount(v){
+  var s=String(v==null?'':v).trim().replace(/^(-?)₩\s*/,'$1').replace(/\s*원$/,'');
+  if(!/^-?(\d+|\d{1,3}(,\d{3})+)$/.test(s)) return null;
+  var n=Number(s.replace(/,/g,'')); return Math.abs(n)<=1e13?n:null;
+}
+function flags(r){
+  var f=[];
+  if(!validDate(r.date)) f.push('날짜 형식 확인');
+  if(r.amtBad) f.push('금액을 읽지 못해 합계에서 뺌');
+  else if(r.amt<0) f.push('취소·환불 건, 원거래와 대조');
+  if(r.dup) f.push('중복 의심(같은 날·가맹점·금액)');
+  return f;
+}
+function evaluate(r){
+  r.acct = suggest(r); r.res = check(r, r.acct);
+  var f = flags(r);
+  if(f.length){
+    if(r.res.code==='ok') r.res = {code:'check', why:f.join(' · ')};
+    else r.res = {code:r.res.code, why:r.res.why+' · '+f.join(' · ')};
+  }
+  return r;
+}
+function build(raw){
+  var rows = raw.map(function(a, i){
+    var n = amount(a[2]);
+    var r = {i:i, date:normDate(String(a[0]||'').trim()), store:String(a[1]||'').trim(), amt:n===null?0:n, amtBad:n===null, amtRaw:String(a[2]==null?'':a[2]).trim(),
+      biz:String(a[3]||'').trim(), evid:String(a[4]||'').trim(), evid0:String(a[4]||'').trim(), memo:String(a[5]||'').trim()};
+    return r;
+  });
+  var seen = {};
+  rows.forEach(function(r){ var k=r.date+'|'+r.store+'|'+(r.amtBad?r.amtRaw:r.amt); if(seen[k]){ r.dup=true; seen[k].dup=true; } else seen[k]=r; });
+  return rows.map(evaluate);
+}
+
+function splitLine(line, delim){
+  if(delim === '\t') return line.split('\t');
+  var out=[], cur='', q=false;
+  for(var i=0;i<line.length;i++){
+    var ch=line[i];
+    if(q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else if(ch==='"') q=true; else if(ch===','){ out.push(cur); cur=''; } else cur+=ch;
+  }
+  out.push(cur); return out;
+}
+
+function parse(text){
+  var lines = text.replace(/\r/g,'').split('\n').filter(function(l){return l.trim()!=='';});
+  parse.skipped = 0; parse.header = false;
+  if(!lines.length) return [];
+  var delim = lines[0].indexOf('\t')>=0 ? '\t' : ',';
+  var rows = lines.map(function(l){return splitLine(l,delim);});
+  // 머리글은 첫 칸이 '날짜·일자'류이거나 셋째 칸 이름이 '금액'류일 때만 건너뛴다. 금액이 글자인 첫 내역을 버리지 않는다
+  if(/^\ufeff?\s*"?(날짜|일자|사용일|거래일|승인일)/.test(rows[0][0]||'') || /^\s*(금액|사용금액|승인금액|이용금액)/.test(rows[0][2]||'')){ rows.shift(); parse.header = true; }
+  var ok = rows.filter(function(r){return r.length>=3;});
+  parse.skipped = rows.length - ok.length;
+  return ok;
+}
+
+var fmt = function(n){ return Math.round(n).toLocaleString('ko-KR'); };
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function $(id){ return document.getElementById(id); }
+
+function visible(){
+  return state.rows.filter(function(r){
+    if(state.filter==='missing') return r.res.code==='missing';
+    if(state.filter==='check') return r.res.code==='check';
+    return true;
+  });
+}
+
+function render(){
+  var rows = state.rows, miss = rows.filter(function(r){return r.res.code==='missing';});
+  var chk = rows.filter(function(r){return r.res.code==='check';});
+  var sum = rows.reduce(function(a,r){return a+r.amt;},0);
+  var missAmt = miss.reduce(function(a,r){return a+r.amt;},0);
+  var badN = rows.filter(function(r){return r.amtBad;}).length;
+  // 취소(음수) 건 때문에 비율이 0~100%를 벗어나면 내지 않는다
+  var share = sum>0 && missAmt>=0 && missAmt<=sum ? missAmt/sum*100 : null;
+  $('sMissing').innerHTML = miss.length + '<small>건</small>';
+  $('sMissing').className = 'big num' + (miss.length ? ' has' : '');
+  $('sMeter').style.width = (share===null ? 0 : share).toFixed(1) + '%';
+  $('sMissingAmt').textContent = rows.length ? (miss.length ? fmt(missAmt)+'원 · '+(share===null?'취소 건이나 0원 합계라 비율은 내지 않음':'전체 금액의 '+share.toFixed(1)+'%')+' · 확인 필요 '+chk.length+'건' : '누락 없음 · 확인 필요 '+chk.length+'건') : '내역을 불러오면 누락 금액이 여기 표시됩니다';
+  $('sCount').textContent = rows.length+'건';
+  $('sSum').textContent = fmt(sum)+'원'+(badN?' (금액 오류 '+badN+'건 제외)':'');
+  $('cAll').textContent = rows.length; $('cMissing').textContent = miss.length; $('cCheck').textContent = chk.length;
+  var dates = rows.map(function(r){return r.date;}).filter(validDate).sort();
+  $('period').textContent = dates.length ? dates[0]+' ~ '+dates[dates.length-1] : '읽을 수 있는 날짜 없음';
+
+  var v = visible(), tb = $('rows');
+  if(!rows.length){ tb.innerHTML='<tr class="emptyrow"><td colspan="8">샘플을 불러오거나 내역을 붙여넣으세요</td></tr>'; return; }
+  if(!v.length){ tb.innerHTML='<tr class="emptyrow"><td colspan="8">이 조건에 해당하는 건이 없습니다</td></tr>'; return; }
+  tb.innerHTML = v.map(function(r){
+    var st = r.res.code==='missing' ? '<span class="st bad">누락</span>' : r.res.code==='check' ? '<span class="st warn">확인</span>' : '<span class="st ok">정상</span>';
+    return '<tr class="'+(r.res.code==='missing'?'is-bad':'')+(r.evid!==r.evid0?' changed':'')+'" data-status="'+r.res.code+'">'+
+      '<td class="d">'+esc(r.date)+'</td><td>'+esc(r.store)+'</td><td class="amt">'+(r.amtBad?esc(r.amtRaw||'빈칸')+'<span class="why">읽지 못함</span>':fmt(r.amt))+'</td>'+
+      '<td>'+esc(r.biz)+'</td><td style="white-space:nowrap">'+evidSelect(r)+'</td>'+
+      '<td class="acct"><b>'+esc(r.acct.main)+'</b><span class="alt">또는 '+esc(r.acct.alt)+'</span></td>'+
+      '<td>'+st+(r.res.why?'<span class="why">'+esc(r.res.why)+'</span>':'')+'</td>'+
+      '<td class="m">'+esc(r.memo)+'</td></tr>';
+  }).join('');
+}
+
+function evidSelect(r){
+  var opts = EVID.slice(); if(r.evid && opts.indexOf(r.evid)<0) opts.unshift(r.evid);
+  if(!r.evid) opts.unshift('');
+  return '<select data-i="'+r.i+'" aria-label="'+esc(r.date+' '+r.store)+' 증빙유형">'+opts.map(function(o){
+    return '<option value="'+esc(o)+'"'+(o===r.evid?' selected':'')+'>'+(o?esc(o):'(비어 있음)')+(o&&EVID.indexOf(o)<0?' · 확인 불가':'')+'</option>'; }).join('')+'</select>';
+}
+function setFilter(f){
+  state.filter = f;
+  [].forEach.call(document.querySelectorAll('.filters button'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-f')===f)); });
+  render();
+}
+
+function toCsv(){
+  var head = ['날짜','가맹점','금액','업종','증빙유형','계정과목 후보','대안 계정','상태','사유','메모'];
+  var label = {missing:'누락',check:'확인 필요',ok:'정상'};
+  // 글자 칸이 = + - @ 로 시작하면 수식이 되므로 작은따옴표를 붙인다. 숫자 금액은 그대로 둔다
+  var q = function(s){ if(typeof s!=='number' && /^\s*[=+\-@\t\r]/.test(s)) s="'"+s; s=String(s); return /[",\r\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
+  var lines = [head.join(',')].concat(visible().map(function(r){
+    return [r.date,r.store,r.amtBad?'읽지 못함: '+r.amtRaw:r.amt,r.biz,r.evid+(r.evid!==r.evid0?' (원래 '+(r.evid0||'빈 값')+')':''),r.acct.main,r.acct.alt,label[r.res.code],r.res.why,r.memo].map(q).join(',');
+  }));
+  return '﻿'+lines.join('\r\n');
+}
+
+function today(){ var d=new Date(), p=function(n){return (n<10?'0':'')+n;}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function download(){
+  if(!state.rows.length){ $('msg').textContent='먼저 내역을 불러오세요'; return; }
+  var blob = new Blob([toCsv()], {type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '카드증빙점검_'+(state.filter==='missing'?'누락_':'')+today()+'.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+
+  $('msg').textContent = a.download+' 저장 ('+visible().length+'건)';
+}
+
+function loadSample(){
+  $('src').value = SAMPLE.map(function(r){return r.map(function(c){return String(c).indexOf(',')>=0?'"'+c+'"':c;}).join(',');}).join('\n');
+  state.rows = build(SAMPLE); setFilter('all');
+  $('msg').textContent = '샘플 '+state.rows.length+'건을 점검한 결과입니다';
+}
+$('btnSample').addEventListener('click', loadSample);
+$('btnRun').addEventListener('click', function(){
+  var raw = parse($('src').value);
+  if(!raw.length){ $('msg').textContent='읽을 수 있는 행이 없습니다. 열 순서를 확인하세요'; return; }
+  state.rows = build(raw); setFilter('all');
+  $('msg').textContent = raw.length+'건을 점검했습니다'+(parse.header?' (머리글 1줄 건너뜀)':'')+(parse.skipped?' · 열이 3개 미만인 '+parse.skipped+'줄은 뺐습니다':'');
+});
+[].forEach.call(document.querySelectorAll('.filters button'), function(b){ b.addEventListener('click', function(){ setFilter(b.getAttribute('data-f')); }); });
+$('btnCsv').addEventListener('click', download);
+$('btnPrint').addEventListener('click', function(){ var prev = state.filter; setFilter('missing'); window.print(); setFilter(prev); $('msg').textContent = '누락 '+state.rows.filter(function(r){return r.res.code==='missing';}).length+'건 체크리스트를 인쇄 창으로 보냈습니다'; });
+$('rows').addEventListener('change', function(e){
+  var el = e.target; if(el.tagName!=='SELECT') return;
+  var i = +el.getAttribute('data-i'), r = state.rows.filter(function(x){return x.i===i;})[0]; if(!r) return;
+  var before = r.res.code; r.evid = el.value; evaluate(r); render();
+  var again = $('rows').querySelector('select[data-i="'+i+'"]');
+  if(again) again.focus(); else $('btnMissing').focus();
+  var lab = {missing:'누락',check:'확인 필요',ok:'정상'};
+  $('msg').textContent = r.store+' 증빙을 '+(r.evid||'빈 값')+'(으)로 바꿨습니다 · '+lab[before]+' → '+lab[r.res.code];
+});
+loadSample(); // 첫 화면부터 샘플 결과를 보여 준다
+
+
+})();
+</script>
+</body>
+</html>

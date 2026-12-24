@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>의료기관·병상·의료인력 동향 대시보드</title>
+<style>
+:root{--s2:#8a8a8a;--s2lb:#5c5c5c;--bg:#ffffff;--ink:#111111;--muted:#5c5c5c;--rule:#d6d6d6;--grid:#ececec;--bar:#bdbdbd;--accent:#1c5bc9;--band:#eef3fb;--good:#1b7a3e;--bad:#b42318;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:14px;line-height:1.5;word-break:keep-all;font-variant-numeric:tabular-nums}
+.page{max-width:1120px;margin:0 auto;padding:0 24px 48px}
+.mast{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;padding:22px 0 10px;border-bottom:4px solid var(--ink)}
+h1{font-size:28px;font-weight:700;margin:0;letter-spacing:-.02em;line-height:1.2}
+.demo{margin:12px 0 0;padding:8px 12px;border:1px solid var(--ink);background:#fff;font-size:14px}
+.demo b{display:inline-block;background:var(--ink);color:#fff;padding:1px 8px;margin-right:8px}
+.err{margin:12px 0;padding:12px 14px;border:2px solid var(--bad);background:#fff;color:var(--bad);font-size:14px}
+[hidden]{display:none!important}
+.mast .sp{flex:1}
+.ctl{display:flex;gap:8px;align-items:center;font-size:13px}
+select,button{font:inherit;border:1px solid var(--ink);background:#fff;color:var(--ink);min-height:36px;padding:4px 10px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sub{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--rule)}
+.lead{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:0;border-bottom:1px solid var(--ink)}
+.hero{padding:22px 28px 22px 0;border-right:1px solid var(--rule)}
+.k{font-size:13px;color:var(--muted)}
+.big{font-size:96px;font-weight:700;line-height:.95;letter-spacing:-.04em;margin:10px 0 6px;white-space:nowrap}
+.big small{font-size:18px;font-weight:500;letter-spacing:0;margin-left:6px}
+.meta{font-size:12px;color:var(--muted)}
+.stat{position:relative;padding:12px 0 12px 28px;overflow-x:auto}
+.stat table td:nth-child(n+2),.stat table th:nth-child(n+2){text-align:right}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+th{font-weight:600;font-size:12px;color:var(--muted)}
+td.n{font-size:16px;font-weight:600}
+.good{color:var(--good)}.bad{color:var(--bad)}.neu{color:var(--muted)}
+h2{font-size:17px;font-weight:700;margin:0}
+.blk{padding:20px 0;border-bottom:1px solid var(--rule)}
+.blk>.meta{display:block;margin:2px 0 8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
+svg{width:100%;height:auto;display:block}
+.tk{font-size:12px;fill:var(--muted)}.end{font-size:12px;font-weight:700}
+.lb{font-size:12px;fill:var(--ink)}.lb.on{font-weight:700;fill:var(--accent)}.val{font-size:12px;fill:var(--ink)}
+.pick{cursor:pointer}
+.key{display:flex;flex-wrap:wrap;gap:18px;font-size:12px;margin-bottom:4px}
+.key i{display:inline-block;width:22px;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.tw{position:relative;overflow-x:auto}
+.tw table{min-width:440px}
+.note{font-size:12px;color:var(--muted);margin:10px 0 0}
+@media (max-width:860px){.lead,.cols{grid-template-columns:minmax(0,1fr)}.hero{border-right:0;border-bottom:1px solid var(--rule);padding-right:0}.stat{padding-left:0}.big{font-size:72px}}
+@media (max-width:400px){.page{padding:0 14px 40px}h1{font-size:22px}.big{font-size:60px}}
+</style></head>
+<body><div class="page">
+<div class="mast"><h1>의료기관·병상·<wbr>의료인력</h1><span class="sp"></span>
+<div class="ctl"><label for="rg">지역</label><select id="rg"></select><button id="reset" type="button">처음 조건으로</button></div></div>
+<p class="demo"><b>가상 데이터</b>지역 이름과 숫자는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<div class="err" id="dataErr" role="alert" hidden></div>
+<div id="view">
+<div class="sub"><span id="subT"></span><span id="subN"></span></div>
+<div class="lead">
+  <div class="hero"><div class="k"><span id="hR"></span> 인구 천 명당 병상</div>
+    <div class="big"><span id="hV">—</span><small>병상</small></div>
+    <div class="meta" id="hD"></div></div>
+  <div class="stat"><table aria-label="공급 지표 요약"><thead><tr><th scope="col">지표</th><th scope="col" id="thC"></th><th scope="col" id="thP"></th><th scope="col">전년 대비</th></tr></thead><tbody id="stat"></tbody></table></div>
+</div>
+<section class="blk" aria-labelledby="t1"><h2 id="t1"><span id="tR"></span> 의료인력 추이</h2>
+  <span class="meta" id="trM"></span>
+  <div class="key" aria-hidden="true"><span><i style="border-color:var(--accent)"></i>의사</span><span><i style="border-color:var(--ink)"></i>간호사</span><span><i style="border-color:var(--s2);border-top-style:dashed"></i>약사</span></div>
+  <svg id="trend" role="img" aria-label="직종별 의료인력 꺾은선 차트"></svg></section>
+<div class="cols">
+<section class="blk" aria-labelledby="t2"><h2 id="t2">지역별 인구 천 명당 병상</h2>
+  <span class="meta" id="barM"></span>
+  <svg id="bars" role="img" aria-label="지역별 천 명당 병상 막대 차트"></svg></section>
+<section class="blk" aria-labelledby="t3"><h2 id="t3">참고 기관</h2>
+  <span class="meta">실데이터를 넣을 때 참고할 기관</span>
+  <div class="tw" tabindex="0" role="region" aria-label="참고 기관 표"><table><thead><tr><th scope="col">지표</th><th scope="col">기준</th><th scope="col">참고할 기관</th></tr></thead><tbody>
+  <tr><td>의료기관 수</td><td class="yN"></td><td>건강보험심사평가원</td></tr>
+  <tr><td>병상 수·천 명당 병상</td><td class="yN"></td><td>건강보험심사평가원</td></tr>
+  <tr><td>의사·간호사·약사</td><td id="yR"></td><td>건강보험심사평가원</td></tr>
+  <tr><td>보건의료 정책 통계</td><td class="yN"></td><td>보건복지부</td></tr>
+  </tbody></table></div>
+  <p class="note" id="sumNote"></p></section>
+</div>
+</div>
+</div>
+<script>
+/* 데이터는 여기 한 곳. 실데이터로 바꿀 때 DATA만 바꾸면 표·그래프·요약·문장이 모두 따라온다. 지금 값은 모두 지어낸 가상 값이다.
+   - years: 의료인력 추이 연도(오름차순, 이어진 해). 마지막 두 해가 '올해'와 '전년'이다. 모두 연말 기준.
+   - regions: 지역마다 한 줄.
+     population(명)·beds(병상 수, 개)·institutions(의료기관 수, 곳)는 [전년, 올해] 두 칸.
+     doctors·nurses·pharmacists(명)는 years와 같은 칸 수. 화면에는 천 명으로 나눠 보인다.
+   '전체'는 regions를 더해 만들므로 따로 적지 않는다. */
+const DATA = {
+  "years": [2015,2016,2017,2018,2019,2020,2021,2022,2023,2024],
+  "regions": [
+    {"name": "가온", "population": [8000000,8000000], "beds": [92000,96000], "institutions": [3200,3280],
+     "doctors": [8000,8400,8800,9200,9600,10000,10400,10800,11200,11600],
+     "nurses": [24000,25600,27200,28800,30400,32000,33600,35200,36800,38400],
+     "pharmacists": [4000,3920,3840,3760,3680,3600,3520,3440,3360,3280]},
+    {"name": "나래", "population": [7000000,7000000], "beds": [140000,140000], "institutions": [2940,3010],
+     "doctors": [7700,8050,8400,8750,9100,9450,9800,10150,10500,10850],
+     "nurses": [21700,23100,24500,25900,27300,28700,30100,31500,32900,34300],
+     "pharmacists": [3500,3570,3640,3710,3780,3850,3920,3990,4060,4130]},
+    {"name": "다솜", "population": [6500000,6500000], "beds": [94250,97500], "institutions": [2860,2920],
+     "doctors": [7800,8130,8450,8780,9100,9430,9750,10080,10400,10730],
+     "nurses": [20800,22100,23400,24700,26000,27300,28600,29900,31200,32500],
+     "pharmacists": [3250,3320,3380,3450,3510,3580,3640,3710,3770,3840]},
+    {"name": "라온", "population": [6000000,6000000], "beds": [49200,48000], "institutions": [2760,2820],
+     "doctors": [7800,8100,8400,8700,9000,9300,9600,9900,10200,10500],
+     "nurses": [19800,21000,22200,23400,24600,25800,27000,28200,29400,30600],
+     "pharmacists": [3000,2940,2880,2820,2760,2700,2640,2580,2520,2460]},
+    {"name": "마루", "population": [5500000,5500000], "beds": [96250,99000], "institutions": [2640,2700],
+     "doctors": [7700,7980,8250,8520,8800,9080,9350,9630,9900,10180],
+     "nurses": [18700,19800,20900,22000,23100,24200,25300,26400,27500,28600],
+     "pharmacists": [2750,2810,2860,2920,2970,3030,3080,3140,3190,3250]},
+    {"name": "바름", "population": [5000000,5000000], "beds": [70000,70000], "institutions": [2500,2550],
+     "doctors": [7500,7750,8000,8250,8500,8750,9000,9250,9500,9750],
+     "nurses": [17500,18500,19500,20500,21500,22500,23500,24500,25500,26500],
+     "pharmacists": [2500,2550,2600,2650,2700,2750,2800,2850,2900,2950]},
+    {"name": "새솔", "population": [4500000,4500000], "beds": [43200,45000], "institutions": [2340,2390],
+     "doctors": [7200,7430,7650,7880,8100,8330,8550,8780,9000,9230],
+     "nurses": [16200,17100,18000,18900,19800,20700,21600,22500,23400,24300],
+     "pharmacists": [2250,2210,2160,2120,2070,2030,1980,1940,1890,1850]},
+    {"name": "아람", "population": [4000000,4000000], "beds": [66000,64000], "institutions": [2160,2200],
+     "doctors": [6800,7000,7200,7400,7600,7800,8000,8200,8400,8600],
+     "nurses": [14800,15600,16400,17200,18000,18800,19600,20400,21200,22000],
+     "pharmacists": [2000,2040,2080,2120,2160,2200,2240,2280,2320,2360]},
+    {"name": "한빛", "population": [3500000,3500000], "beds": [30800,31500], "institutions": [1960,1990],
+     "doctors": [6300,6480,6650,6830,7000,7170,7350,7530,7700,7880],
+     "nurses": [13300,14000,14700,15400,16100,16800,17500,18200,18900,19600],
+     "pharmacists": [1750,1790,1820,1860,1890,1930,1960,2000,2030,2070]},
+    {"name": "해솔", "population": [3000000,3000000], "beds": [64500,66000], "institutions": [1740,1770],
+     "doctors": [5700,5850,6000,6150,6300,6450,6600,6750,6900,7050],
+     "nurses": [11700,12300,12900,13500,14100,14700,15300,15900,16500,17100],
+     "pharmacists": [1500,1470,1440,1410,1380,1350,1320,1290,1260,1230]},
+    {"name": "도담", "population": [2500000,2500000], "beds": [63750,62500], "institutions": [1500,1530],
+     "doctors": [5000,5130,5250,5380,5500,5630,5750,5880,6000,6130],
+     "nurses": [10000,10500,11000,11500,12000,12500,13000,13500,14000,14500],
+     "pharmacists": [1250,1280,1300,1330,1350,1380,1400,1430,1450,1480]},
+    {"name": "미르", "population": [2000000,2000000], "beds": [25600,26000], "institutions": [1240,1260],
+     "doctors": [4200,4300,4400,4500,4600,4700,4800,4900,5000,5100],
+     "nurses": [8200,8600,9000,9400,9800,10200,10600,11000,11400,11800],
+     "pharmacists": [1000,1020,1040,1060,1080,1100,1120,1140,1160,1180]},
+    {"name": "보람", "population": [1000000,1000000], "beds": [10500,11000], "institutions": [640,650],
+     "doctors": [2200,2250,2300,2350,2400,2450,2500,2550,2600,2650],
+     "nurses": [4200,4400,4600,4800,5000,5200,5400,5600,5800,6000],
+     "pharmacists": [500,490,480,470,460,450,440,430,420,410]}
+  ]
+};
+/* DATA 끝 */
+function checkData(D){
+  var e=[],n=D.years.length,seen={};
+  if(n<2||D.years.some(function(y,i){return !Number.isInteger(y)||(i&&y!==D.years[i-1]+1);}))e.push('years는 이어진 연도 두 해 이상이어야 합니다.');
+  if(!D.regions.length)e.push('지역이 없습니다.');
+  D.regions.forEach(function(r){
+    if(r.name===ALL||seen['$'+r.name])e.push('지역 이름이 겹칩니다: '+r.name+'.');seen['$'+r.name]=1;
+    [['population',2],['beds',2],['institutions',2],['doctors',n],['nurses',n],['pharmacists',n]].forEach(function(f){var a=r[f[0]];
+      if(!Array.isArray(a)||a.length!==f[1])e.push(r.name+' '+f[0]+': '+f[1]+'칸이어야 합니다.');
+      else if(a.some(function(v){return typeof v!=='number'||!isFinite(v)||v<0;}))e.push(r.name+' '+f[0]+': 0 이상의 숫자가 아닌 칸이 있습니다.');});});
+  return e;
+}
+function fmt(v,d){d=d||0;if(v==null||!isFinite(v))return '—';var s=Math.abs(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});if(s.replace(/[0.,]/g,'')==='')return s;return (v<0?'−':'')+s;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function cw(svg){var r=svg.getBoundingClientRect?svg.getBoundingClientRect().width:0;return r>0?Math.max(300,Math.round(r)):640;}
+function onResize(f){var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(f,120);});}
+function niceStep(r,n){var raw=r/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p;}
+function niceTicks(lo,hi,n){n=n||4;if(lo===hi){hi=lo+1;}var st=niceStep(hi-lo,n),a=Math.floor(lo/st+1e-9)*st,b=Math.ceil(hi/st-1e-9)*st,t=[];for(var v=a;v<=b+st*1e-6;v+=st)t.push(+v.toFixed(8));return t;}
+function spread(items,gap,lo,hi){items.sort(function(a,b){return a.y-b.y;});for(var i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;var over=items.length?items[items.length-1].y-hi:0;if(over>0)for(var j=items.length-1;j>=0;j--){items[j].y-=over;if(j>0&&items[j].y-items[j-1].y>=gap)break;}return items;}
+/* line chart: lines only, rounded ticks, label only last value */
+function lineChart(svg,o){
+  var W=o.w||cw(svg),H=o.h||(W<480?220:260),m={l:o.ml||52,r:o.mr||(W<480?88:110),t:24,b:28};
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  var all=[];o.series.forEach(function(s){s.values.forEach(function(v){if(v!=null)all.push(v);});});
+  var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);if(o.zero)lo=Math.min(0,lo);
+  var tk=niceTicks(lo,hi,o.nt||4);lo=tk[0];hi=tk[tk.length-1];
+  var n=o.labels.length,pw=W-m.l-m.r,x=function(i){return m.l+(n<2?pw/2:i*pw/(n-1));},y=function(v){return m.t+(hi-v)*(H-m.t-m.b)/(hi-lo||1);};
+  var tdec=o.td!=null?o.td:(String(+(tk[1]-tk[0]).toFixed(6)).split('.')[1]||'').length,g='',tf=o.tickFmt||function(v){return fmt(v,tdec);};
+  if(o.band){var half=n>1?pw/(n-1)/2:10;g+='<rect x="'+(x(o.band[0])-half)+'" y="'+m.t+'" width="'+(x(o.band[1])-x(o.band[0])+2*half)+'" height="'+(H-m.t-m.b)+'" fill="var(--band)"/>';}
+  tk.forEach(function(t){g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--grid)"/><text x="'+(m.l-8)+'" y="'+(y(t)+4)+'" text-anchor="end" class="tk">'+esc(tf(t))+'</text>';});
+  if(o.unit)g+='<text x="'+(m.l-8)+'" y="12" text-anchor="end" class="tk">'+esc(o.unit)+'</text>';
+  var step=Math.ceil(n/(o.maxX||6));
+  for(var i=0;i<n;i++){if((n-1-i)%step===0)g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" class="tk">'+esc(o.labels[i])+'</text>';}
+  if(o.vline!=null)g+='<line x1="'+x(o.vline)+'" x2="'+x(o.vline)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="var(--muted)" stroke-dasharray="2 3"/>';
+  var ends=[];
+  o.series.forEach(function(s){var d='',pen=false;s.values.forEach(function(v,i){if(v==null){pen=false;return;}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true;});
+    g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.width||2)+'" stroke-linejoin="round" stroke-linecap="round"'+(s.dash?' stroke-dasharray="'+s.dash+'"':'')+(s.opacity?' opacity="'+s.opacity+'"':'')+'/>';
+    var li=-1;for(var k=s.values.length-1;k>=0;k--)if(s.values[k]!=null){li=k;break;}
+    if(li>=0&&!s.nolabel)ends.push({y:y(s.values[li])+4,x:x(li)+6,t:(s.name?s.name+' ':'')+(s.fmt||tf)(s.values[li]),c:s.labelColor||s.color});});
+  spread(ends,14,m.t,H-m.b).forEach(function(e){g+='<text x="'+e.x+'" y="'+e.y+'" class="end" fill="'+e.c+'">'+esc(e.t)+'</text>';});
+  svg.innerHTML=g;
+}
+/* horizontal bars */
+function hBars(svg,o){
+  var W=o.w||cw(svg),rh=o.rh||26,lw=o.lw||72,vw=o.vw||120,H=o.rows.length*rh+(o.unit?20:4);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  var mx=Math.max.apply(null,o.rows.map(function(r){return r.value;}))||1,pw=W-lw-vw,g='',top=o.unit?18:2;
+  if(o.unit)g+='<text x="'+W+'" y="12" text-anchor="end" class="tk">'+esc(o.unit)+'</text>';
+  o.rows.forEach(function(r,i){var yy=top+i*rh,bw=Math.max(1,r.value/mx*pw);
+    g+='<g'+(o.onPick?' class="pick" data-k="'+esc(r.key||r.label)+'"':'')+'><rect x="0" y="'+yy+'" width="'+W+'" height="'+rh+'" fill="transparent"/>'+
+    '<text x="'+(lw-8)+'" y="'+(yy+rh/2+4)+'" text-anchor="end" class="lb'+(r.hl?' on':'')+'">'+esc(r.label)+'</text>'+
+    '<rect x="'+lw+'" y="'+(yy+5)+'" width="'+bw.toFixed(1)+'" height="'+(rh-10)+'" fill="'+(r.color||(r.hl?'var(--accent)':'var(--bar)'))+'"/>'+
+    '<text x="'+(lw+bw+6)+'" y="'+(yy+rh/2+4)+'" class="val">'+esc(r.text||fmt(r.value))+'</text>'+(r.side?'<text x="'+W+'" y="'+(yy+rh/2+4)+'" text-anchor="end" class="val" fill="'+(r.sideColor||'var(--muted)')+'">'+esc(r.side)+'</text>':'')+'</g>';});
+  svg.innerHTML=g;
+  if(o.onPick)Array.prototype.forEach.call(svg.querySelectorAll('.pick'),function(el){el.addEventListener('click',function(){o.onPick(el.getAttribute('data-k'));});});
+}
+var ALL='전체 지역',YRS=DATA.years,Y1=YRS[YRS.length-1],Y0=Y1-1,D={};
+var FIELDS=['population','beds','institutions','doctors','nurses','pharmacists'];
+function sumUp(){var N={};FIELDS.forEach(function(f){N[f]=DATA.regions[0][f].map(function(_,i){return DATA.regions.reduce(function(a,r){return a+r[f][i];},0);});});return N;}
+var errs=checkData(DATA),keys=DATA.regions.map(function(r){return r.name;});
+DATA.regions.forEach(function(r){D[r.name]=r;});
+if(!errs.length)D[ALL]=sumUp();
+function rate(d,i){return d.population[i]>0?d.beds[i]/d.population[i]*1000:null;} // 인구 천 명당 병상
+function r1(v){return Math.round((v+1e-9)*10)/10;}
+function kilo(a){return a.map(function(v){return v/1000;});}
+var rg=document.getElementById('rg'),cur=ALL;
+[ALL].concat(keys).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;rg.appendChild(o);});
+rg.value=cur;rg.addEventListener('change',function(){cur=rg.value;show();});
+function row(name,a,b,dec,unit){var c=a>0?(b-a)/a*100:null,q=c==null?null:r1(Math.abs(c));
+  return '<tr><td>'+name+' <span class="meta">'+unit+'</span></td><td class="n">'+fmt(b,dec)+'</td><td>'+fmt(a,dec)+'</td><td class="neu">'+(q==null?'비교 불가':q===0?'변동 없음':(c>0?'▲ ':'▼ ')+fmt(q,1)+'%')+'</td></tr>';}
+function render(){
+  var d=D[cur],n=YRS.length-1,v1=rate(d,1),v0=rate(d,0);
+  document.getElementById('hR').textContent=cur;document.getElementById('tR').textContent=cur;
+  document.getElementById('hV').textContent=fmt(v1,1);
+  var nr=rate(D[ALL],1),el=function(id){return document.getElementById(id);},cmp='';
+  if(cur!==ALL&&v1!=null&&nr!=null){cmp=' · '+ALL+' '+fmt(nr,1)+(r1(v1)===r1(nr)?(/[013678]$/.test(fmt(nr,1))?'과':'와')+' 같음':'보다 '+fmt(Math.abs(r1(v1)-r1(nr)),1)+(r1(v1)>r1(nr)?' 많음':' 적음'));}
+  el('hD').textContent=Y0+'년 '+fmt(v0,1)+' → '+Y1+'년 '+fmt(v1,1)+cmp;
+  el('thC').textContent=Y1+'년';el('thP').textContent=Y0+'년';
+  el('subT').textContent='기준: '+Y1+'년 말 · 의료인력은 의료기관 근무 인원';el('subN').textContent=keys.length+'개 지역';
+  el('trM').textContent=YRS[0]+'~'+Y1+'년 · 연말 기준 · 천 명';el('barM').textContent=Y1+'년 말 · 병상 · 막대를 누르거나 위 지역 칸에서 고릅니다';
+  el('yR').textContent=YRS[0]+'~'+Y1+'년';Array.prototype.forEach.call(document.querySelectorAll('.yN'),function(t){t.textContent=Y1+'년 말';});
+  el('sumNote').textContent=ALL+'은 '+keys.length+'개 지역의 합계이고, 천 명당 병상은 합계 병상을 합계 인구로 나눕니다. 이 화면의 숫자는 위 기관의 자료가 아닙니다.';
+  el('stat').innerHTML=row('의료기관',d.institutions[0],d.institutions[1],0,'곳')+row('병상',d.beds[0],d.beds[1],0,'개')+[['의사','doctors'],['간호사','nurses'],['약사','pharmacists']].map(function(f){var a=d[f[1]];return row(f[0],a[n-1]/1000,a[n]/1000,1,'천 명');}).join('');
+  var f1=function(v){return fmt(v,1);};
+  lineChart(document.getElementById('trend'),{h:280,labels:YRS.map(String),zero:true,unit:'천 명',series:[{name:'간호사',values:kilo(d.nurses),color:'var(--ink)',width:2,fmt:f1},{name:'의사',values:kilo(d.doctors),color:'var(--accent)',width:2.5,fmt:f1},{name:'약사',values:kilo(d.pharmacists),color:'var(--s2)',dash:'6 4',labelColor:'var(--s2lb)',fmt:f1}]});
+  var rows=keys.map(function(k){return {key:k,label:k,value:rate(D[k],1)||0,text:fmt(rate(D[k],1),1),hl:k===cur};}).sort(function(a,b){return b.value-a.value||a.key.localeCompare(b.key,'ko');});
+  document.getElementById('bars').setAttribute('aria-label','지역별 천 명당 병상. '+rows.map(function(r){return r.label+' '+r.text;}).join(', '));
+  document.getElementById('trend').setAttribute('aria-label',cur+' 의료인력(천 명). '+[['의사','doctors'],['간호사','nurses'],['약사','pharmacists']].map(function(f){return f[0]+' '+YRS[0]+'년 '+f1(d[f[1]][0]/1000)+', '+Y1+'년 '+f1(d[f[1]][n]/1000);}).join('. '));
+  hBars(document.getElementById('bars'),{rows:rows,lw:44,vw:50,rh:24,onPick:function(k){cur=k;rg.value=k;show();}});
+}
+document.getElementById('reset').addEventListener('click',function(){cur=ALL;rg.value=cur;show();});
+/* DATA 모양이 틀리면 결과를 내지 않고 이유를 알린다 */
+function show(){if(errs.length){document.getElementById('view').hidden=true;var eb=document.getElementById('dataErr');eb.hidden=false;eb.textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+errs.slice(0,5).join(' ');return;}render();}
+show();onResize(show);
+</script></body></html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>건설공사 기성액·취업자 동향 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#D7D6D2; --slab:#E3E2DE; --slab-2:#CCCBC6; --ink:#1F2124; --ink-2:#45484C; --ink-3:#52565B; --mute:#9A9C9E;
+  --rule:#B6B5B0; --accent:#315a78; --accent-weak:#C5D0D8; --focus:#3D6B8C;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.5;word-break:keep-all}
+.num,.nw,td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px 48px}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 0;border-bottom:3px solid var(--ink);font-size:13px;color:var(--ink-2)}
+.strip b{color:var(--ink)}
+.strip .sep{width:1px;height:14px;background:var(--ink-3)}
+.strip .tag{border:1px solid var(--ink-3);padding:0 6px;font-size:12px}
+.sp{flex:1}
+h1{font-size:26px;letter-spacing:-.02em;margin:22px 0 4px;font-weight:800}
+.lede{margin:0;color:var(--ink-2);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:16px 0 0}
+label.c{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+select,button{font:inherit;color:var(--ink);background:var(--slab);border:1px solid var(--rule);border-radius:0;min-height:36px;padding:4px 10px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink-2)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:20px;background:var(--slab);border-left:6px solid var(--accent)}
+.kmain{padding:22px 26px}
+.kmain .k{font-size:13px;color:var(--ink-2)}
+.kmain .v{font-size:76px;font-weight:800;line-height:1;letter-spacing:-.035em;color:var(--accent);margin:10px 0 8px}
+.kmain .v small{font-size:30px;font-weight:700;margin-left:4px}
+.kmain .s{font-size:14px;color:var(--ink-2)}
+.kside{padding:22px 26px;border-left:1px solid var(--slab-2);display:flex;flex-direction:column;justify-content:center;gap:4px}
+.kside .k{font-size:13px;color:var(--ink-2)}
+.kside .v{font-size:32px;font-weight:700;letter-spacing:-.02em}
+.kside .v small{font-size:15px;font-weight:500;margin-left:3px}
+.kside .s{font-size:13px;color:var(--ink-3)}
+section{margin-top:28px}
+h2{font-size:15px;font-weight:700;margin:0 0 2px}
+.cap{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.bars{border-top:1px solid var(--ink)}
+.bars button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:120px minmax(0,1fr) 96px 74px;gap:12px;align-items:center;width:100%;padding:8px 4px;border-bottom:1px solid var(--rule);cursor:pointer;min-height:40px}
+.bars button:hover{background:var(--slab)}
+.bars button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.bars .grp{font-size:12px;color:var(--ink-3);display:block;line-height:1.1}
+.bars .t{height:14px;position:relative}
+.bars .f{position:absolute;left:0;top:0;bottom:0;background:var(--mute)}
+.bars button[aria-pressed=true]{background:var(--slab)}
+.bars button[aria-pressed=true] .f{background:var(--accent)}
+.bars button[aria-pressed=true] .nm{font-weight:700}
+.bars .amt{text-align:right;font-size:14px}
+.bars .chg{text-align:right;font-size:13px;color:var(--ink-2)}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.gl{stroke:var(--rule);stroke-width:1}
+.al{fill:var(--ink-2);font-size:12px}
+.ln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.ll{fill:var(--ink);font-size:12px;font-weight:700}
+.virtual{margin:14px 0 0;padding:8px 12px;border:2px solid var(--accent);font-size:14px}
+.virtual b{color:var(--accent);margin-right:6px}
+.scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);font-size:14px;text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--ink-3);font-weight:500;border-bottom:1px solid var(--ink)}
+th.n,td.n{text-align:right}
+tfoot td{font-weight:700;border-top:1px solid var(--ink);border-bottom:0}
+.foot{font-size:12px;color:var(--ink-3);margin-top:6px;min-height:18px}
+footer{margin-top:28px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--rule);padding-top:10px}
+@media (max-width:820px){
+  .kpis,.lower{grid-template-columns:minmax(0,1fr)}
+  .kside{border-left:0;border-top:1px solid var(--slab-2)}
+  .kmain .v{font-size:60px}
+  .bars button{grid-template-columns:72px minmax(0,1fr) 52px 68px;gap:8px}
+  .lower section+section{margin-top:28px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="virtual"><b>가상 데이터</b>숫자는 모두 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+  <div class="strip">
+    <span class="nw">기준월 <b id="basis">—</b></span><span class="sep"></span>
+    <span>월간 통계 화면 예시</span>
+    <span class="sp"></span><span class="tag">가상 데이터</span>
+  </div>
+  <h1>건설공사 기성액·취업자 동향</h1>
+  <p class="lede">공종별 기성액과 건설업 취업자를 같은 달 기준으로 봅니다.</p>
+  <div class="ctl">
+    <label class="c" for="month">기준월 <select id="month"></select></label>
+    <label class="c" for="kind">공종 <select id="kind"></select></label>
+    <button type="button" id="reset">처음 상태로</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kmain">
+      <div class="k" id="kLabel">건설 기성액</div>
+      <div class="v num" id="kVal">—</div>
+      <div class="s num" id="kSub">—</div>
+    </div>
+    <div class="kside">
+      <div class="k">건설업 취업자</div>
+      <div class="v num" id="eVal">—</div>
+      <div class="s num" id="eSub">—</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>공종별 기성액</h2>
+    <p class="cap" id="barCap">—</p>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <div class="lower">
+    <section>
+      <h2>건설업 취업자 추이</h2>
+      <p class="cap" id="empCap">—</p>
+      <div class="scroll" id="chartBox"></div>
+    </section>
+    <section>
+      <h2>발주자별 구성</h2>
+      <p class="cap" id="ordCap">—</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="발주자별 표">
+        <table>
+          <thead><tr><th>발주자</th><th class="n">기성액(억원)</th><th class="n">비중</th><th class="n">전년동월비</th></tr></thead>
+          <tbody id="tbody"></tbody>
+          <tfoot><tr><td>계</td><td class="n" id="tSum">—</td><td class="n" id="tPct">—</td><td class="n" id="tChg">—</td></tr></tfoot>
+        </table>
+      </div>
+      <div class="foot" id="tNote"></div>
+    </section>
+  </div>
+
+  <footer>기성액은 경상금액, 증감률은 전년동월 대비. 실데이터를 넣을 때 참고할 기관: 통계청(현 국가데이터처) 건설경기동향조사·경제활동인구조사. 이 화면의 숫자는 그곳 자료가 아닙니다.</footer>
+</div>
+
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약·문장이 모두 따라온다 =====
+   start    : 첫 달 [연, 월]. 월간 통계이며 아래 배열은 이 달부터 한 달씩 이어진다. 전년동월과 견주므로 13개월 이상 필요하다
+   orderers : 발주자 이름
+   kinds    : 공종별 {name, group, amount}. amount는 달마다 [발주자별 기성액], 단위 억원(경상금액), orderers와 같은 순서
+   employed : 건설업 취업자, 명. amount와 같은 개수
+   합계·비중·증감률은 화면이 계산한다. 값은 모두 지어낸 것이다. */
+const DATA = {
+  start: [2025, 1],
+  orderers: ["공공","민간","민자"],
+  kinds: [
+    {"name":"주거용","group":"건축","amount":[[84,425,21],[84,501,23],[80,535,22],[88,535,28],[95,568,28],[91,544,25],[89,563,27],[89,467,24],[78,512,26],[84,468,22],[78,474,22],[69,431,23],[77,452,20],[75,480,21],[76,495,24],[91,519,25],[75,472,26],[78,520,23],[82,465,25],[71,500,22],[74,445,23],[75,416,22]]},
+    {"name":"비주거용","group":"건축","amount":[[103,306,17],[91,302,20],[94,340,19],[106,335,20],[111,347,20],[112,440,23],[117,411,23],[124,386,23],[116,332,18],[97,351,18],[100,329,19],[103,355,17],[94,312,17],[105,358,19],[105,379,22],[107,380,23],[130,429,20],[135,438,22],[108,412,22],[113,364,20],[111,410,22],[115,400,21]]},
+    {"name":"일반토목","group":"토목","amount":[[187,87,27],[214,101,36],[204,100,36],[219,115,37],[218,111,36],[215,107,37],[235,122,37],[236,114,39],[194,112,34],[175,96,30],[184,108,33],[196,99,29],[189,87,35],[182,94,32],[214,107,34],[216,106,37],[233,127,41],[255,121,39],[238,111,45],[219,111,36],[235,100,37],[220,110,33]]},
+    {"name":"전기기계","group":"토목","amount":[[49,71,8],[51,74,8],[52,74,8],[60,74,10],[56,77,8],[67,90,10],[62,77,8],[59,79,9],[65,80,10],[59,71,7],[52,70,8],[56,73,8],[55,70,9],[56,72,9],[57,78,8],[67,84,10],[66,92,10],[68,95,10],[63,88,10],[59,79,9],[64,84,9],[55,78,8]]},
+    {"name":"플랜트","group":"토목","amount":[[40,139,7],[39,140,9],[38,154,9],[42,157,9],[42,172,8],[41,183,9],[47,175,8],[42,177,9],[45,175,8],[37,162,8],[36,144,8],[38,151,7],[33,130,7],[38,134,7],[43,162,8],[44,147,9],[42,177,10],[49,192,9],[46,158,9],[44,144,8],[41,159,8],[34,137,7]]},
+    {"name":"조경","group":"토목","amount":[[24,18,2],[25,15,2],[23,19,2],[25,18,2],[30,21,2],[27,18,2],[25,21,2],[25,20,2],[27,17,2],[23,16,2],[21,18,2],[23,16,2],[22,19,2],[24,18,2],[23,19,2],[29,19,2],[25,19,2],[28,20,2],[25,19,2],[25,20,2],[26,19,2],[23,19,2]]}
+  ],
+  employed: [30899,30812,31033,31150,31375,31406,31455,31265,30930,30576,30339,29951,29868,29839,29931,30103,30240,30484,30441,30206,29924,29623]
+};
+/* DATA 끝 */
+(function(){
+"use strict";
+var K=DATA.kinds,N=DATA.employed.length,S={t:N-1,k:-1},$=function(id){return document.getElementById(id);},MIN="\u2212";
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";";});}
+function sum(a){return a.reduce(function(s,v){return s+v;},0);}
+function month(i){var t=DATA.start[1]-1+i;return {y:DATA.start[0]+Math.floor(t/12),m:t%12+1};}
+function label(i){var d=month(i);return d.y+"년 "+d.m+"월";}
+/* k = -1 이면 전체 공종. 발주자별 금액 */
+function byOrderer(t,k){return DATA.orderers.map(function(_,o){return K.reduce(function(s,x,j){return s+(k<0||j===k?x.amount[t][o]:0);},0);});}
+function amount(t,k){return sum(byOrderer(t,k));}
+function yoy(cur,prev){return prev>0?(cur/prev-1)*100:null;}
+function pct(x){if(x==null)return "—";var v=Math.round(x*10)/10;return v===0?"0.0%":(v>0?"▲ ":"▼ ")+Math.abs(v).toFixed(1)+"%";}
+function comma(x){return x.toLocaleString("ko-KR");}
+function kindName(k){return k<0?"전체 공종":K[k].group+" · "+K[k].name;}
+function ticks(mn,mx){var x=((mx-mn)||1)/4,p=Math.pow(10,Math.floor(Math.log10(x))),q=x/p,st=Math.max(1,(q<=1?1:q<=2?2:q<=5?5:10)*p),lo=Math.floor(mn/st)*st,hi=Math.max(lo+st,Math.ceil(mx/st)*st),t=[];for(var v=lo;v<=hi;v+=st)t.push(v);return t;}
+function render(){
+  var t=S.t,k=S.k,cur=amount(t,k),e=DATA.employed[t],ep=DATA.employed[t-12],de=e-ep;
+  $("month").value=t;$("kind").value=k;$("basis").textContent=label(t);
+  $("kLabel").textContent=(k<0?"건설 기성액":kindName(k)+" 기성액")+" · "+label(t);
+  $("kVal").innerHTML=comma(cur)+"<small>억원</small>";
+  $("kSub").textContent="전년동월 "+comma(amount(t-12,k))+"억원 대비 "+pct(yoy(cur,amount(t-12,k)));
+  $("eVal").innerHTML=comma(e)+"<small>명</small>";
+  $("eSub").textContent="전년동월 "+comma(ep)+"명 대비 "+(de===0?"변화 없음":(de>0?"+":MIN)+comma(Math.abs(de))+"명 ("+pct(yoy(e,ep))+")");
+  drawBars();drawChart();drawTable();
+}
+function drawBars(){
+  var t=S.t,vals=K.map(function(_,j){return amount(t,j);}),mx=Math.max.apply(null,vals.concat([1]));
+  $("barCap").textContent=label(t)+" · 억원, 오른쪽은 전년동월비 · 막대를 누르면 공종이 바뀌고 다시 누르면 전체로 돌아옵니다";
+  $("bars").innerHTML=K.map(function(x,j){return '<button type="button" data-k="'+j+'" aria-pressed="'+(S.k===j)+'"><span><span class="grp">'+esc(x.group)+'</span><span class="nm">'+esc(x.name)+'</span></span><span class="t"><span class="f" style="width:'+(vals[j]/mx*100).toFixed(1)+'%"></span></span><span class="amt num">'+comma(vals[j])+'</span><span class="chg num">'+pct(yoy(vals[j],amount(t-12,j)))+'</span></button>';}).join("");
+}
+function drawChart(){
+  var from=S.t-12,vals=DATA.employed.slice(from,S.t+1),W=Math.max(320,$("chartBox").clientWidth||0),H=240,L=54,R=64,T=14,B=28,tk=ticks(Math.min.apply(null,vals),Math.max.apply(null,vals)),lo=tk[0],hi=tk[tk.length-1],o="";
+  var x=function(i){return L+(W-L-R)*i/12;},y=function(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo));};
+  $("empCap").textContent=label(from)+" ~ "+label(S.t)+" · 명 · 세로축은 "+comma(lo)+"명에서 시작";
+  tk.forEach(function(v){o+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'"/><text class="al" x="'+(L-6)+'" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end">'+comma(v)+'</text>';});
+  for(var i=0;i<=12;i+=3){var d=month(from+i);o+='<text class="al" x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+String(d.y).slice(2)+"."+d.m+'</text>';}
+  o+='<polyline class="ln" points="'+vals.map(function(v,i){return x(i).toFixed(1)+","+y(v).toFixed(1);}).join(" ")+'"/><text class="ll" x="'+(x(12)+8).toFixed(1)+'" y="'+(y(vals[12])+4).toFixed(1)+'">'+comma(vals[12])+'</text>';
+  $("chartBox").innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월별 건설업 취업자. '+vals.map(function(v,i){return label(from+i)+" "+comma(v)+"명";}).join(", ")+'">'+o+'</svg>';
+}
+function drawTable(){
+  var a=byOrderer(S.t,S.k),p=byOrderer(S.t-12,S.k),tot=sum(a),sh=a.map(function(v){return tot>0?Math.round(v/tot*1000)/10:null;});
+  $("ordCap").textContent=kindName(S.k)+" · "+label(S.t);
+  $("tbody").innerHTML=DATA.orderers.map(function(n,o){return "<tr><td>"+esc(n)+'</td><td class="n">'+comma(a[o])+'</td><td class="n">'+(sh[o]==null?"—":sh[o].toFixed(1)+"%")+'</td><td class="n">'+pct(yoy(a[o],p[o]))+"</td></tr>";}).join("");
+  $("tSum").textContent=comma(tot);$("tPct").textContent=tot>0?"100.0%":"—";$("tChg").textContent=pct(yoy(tot,sum(p)));
+  var shown=Math.round(sum(sh)*10)/10;
+  $("tNote").textContent=tot>0&&shown!==100?"표시한 비중의 합 "+shown.toFixed(1)+"%는 반올림 단수 차이입니다.":"";
+}
+for(var i=N-1;i>=12;i--)$("month").insertAdjacentHTML("beforeend",'<option value="'+i+'">'+label(i)+"</option>");
+[-1].concat(K.map(function(_,j){return j;})).forEach(function(j){$("kind").insertAdjacentHTML("beforeend",'<option value="'+j+'">'+esc(kindName(j))+"</option>");});
+$("month").addEventListener("change",function(e){S.t=+e.target.value;render();});
+$("kind").addEventListener("change",function(e){S.k=+e.target.value;render();});
+$("bars").addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;var j=+b.getAttribute("data-k");S.k=S.k===j?-1:j;render();});
+$("reset").addEventListener("click",function(){S={t:N-1,k:-1};render();});
+var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(drawChart,120);});
+render();
+})();
+</script>
+</body>
+</html>

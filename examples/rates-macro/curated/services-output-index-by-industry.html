@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서비스업 생산지수 · 업종별 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#c9c7c2; --panel:#bdbab4; --ink:#111111; --ink2:#3a3936; --mute:#6b6964;
+  --rule:#111111; --line:#8a8782; --grid:#adaaa4; --acc:#ffd400;
+  --good:#14502a; --bad:#8a1a14;
+  --f:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;word-break:keep-all}
+.num,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 20px 40px}
+header.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:4px solid var(--rule);padding-bottom:8px}
+header.top h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.01em}
+.tag{font-size:13px;font-weight:700;border:2px solid var(--ink);padding:1px 8px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;margin-top:0}
+.cell{padding:18px 18px 20px;border-bottom:2px solid var(--rule)}
+.br{border-right:2px solid var(--rule)}
+.hero{grid-column:span 7}
+.ctrl{grid-column:span 5;background:var(--panel)}
+.bars{grid-column:span 12}
+.trend{grid-column:span 7}
+.rank{grid-column:span 5;min-width:0}
+.lab{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--ink2);margin:0 0 6px}
+h2{font-size:15px;font-weight:800;margin:0 0 10px}
+.big{font-size:clamp(72px,14vw,168px);font-weight:900;line-height:.86;letter-spacing:-.05em;margin:6px 0 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.heroRow{display:flex;gap:28px;flex-wrap:wrap;font-size:15px}
+.heroRow b{font-size:22px;font-weight:800;display:block}
+.good{color:var(--good)} .bad{color:var(--bad)} .flat{color:var(--ink2)}
+.ctrl form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.err{margin:0;font-size:13px;font-weight:700;color:var(--bad);min-height:20px}
+input[aria-invalid=true]{border-color:var(--bad)}
+.pick{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:28px}
+.pick:focus-visible{outline:3px solid var(--ink)}
+label.f{display:grid;gap:4px;font-size:13px;font-weight:700}
+select,input[type=text]{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:0;padding:8px 10px;min-height:44px;width:100%}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button{font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:0;cursor:pointer}
+button:hover{background:var(--ink2)}
+.sel{margin-top:14px;border-top:2px solid var(--ink);padding-top:10px;font-size:15px}
+.sel .nm{display:inline-block;background:var(--acc);padding:0 6px;font-weight:800}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f);font-variant-numeric:tabular-nums}
+.ax{fill:var(--ink2);font-size:12px}
+.gl{stroke:var(--grid);stroke-width:1}
+.zero{stroke:var(--ink);stroke-width:2}
+.bar{fill:var(--ink)} .bar.on{fill:var(--acc);stroke:var(--ink);stroke-width:2}
+.bl{font-size:13px;fill:var(--ink)} .bl.on{font-weight:800}
+.hit{fill:transparent;cursor:pointer}
+.ln{fill:none;stroke:var(--line);stroke-width:1.2}
+.ln.tot{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}
+.ln.on{stroke:var(--acc);stroke-width:5}
+.ln.onEdge{stroke:var(--ink);stroke-width:7}
+.lv{font-size:13px;font-weight:800;fill:var(--ink)}
+.lvbox{fill:var(--acc);stroke:var(--ink);stroke-width:1.5}
+.lvbox.tot{fill:var(--bg)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--ink2)}
+.sw{display:inline-block;width:22px;height:0;border-top:5px solid var(--acc);vertical-align:middle;margin-right:6px;outline:1px solid var(--ink)}
+.sw.t{border-top:3px dashed var(--ink);outline:none}
+.sw.o{border-top:1px solid var(--line);outline:none}
+.tbl{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch;border:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
+th.n,td.n{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel)}
+tbody tr.on{background:var(--acc)}
+tbody tr.on td{font-weight:800}
+tbody tr.on td.good,tbody tr.on td.bad{color:var(--ink)}
+footer{margin-top:14px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:860px){
+  .hero,.ctrl,.trend,.rank{grid-column:span 12}
+  .br{border-right:0}
+}
+:root{--cx:#2f2e2b;--cg:#adaaa4}
+/* 공통: 가상 데이터 표시, 차트, 넓은 표 */
+[hidden]{display:none!important}
+.vd{margin:0 0 14px;padding:8px 12px;border:2px solid currentColor;font-size:14px;line-height:1.5;font-weight:600}
+.vd b{font-size:17px;margin-right:8px}
+.tw{position:relative;overflow-x:auto}
+.law{font-size:12px;line-height:1.6;margin:10px 0 0}
+svg.lc{display:block;width:100%;height:auto;overflow:visible}
+.lc text{font-size:12px;fill:var(--cx);font-variant-numeric:tabular-nums}
+.lc text.le{font-size:13px;font-weight:700}
+.lc .lg{stroke:var(--cg);stroke-width:1}.lc .lz{stroke:var(--cx);stroke-width:1.5}
+.lc .lcur{stroke:var(--cx);stroke-width:1;stroke-dasharray:3 3}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="vd" id="vd" role="note"><b>가상 데이터</b>모든 숫자는 지어낸 값입니다. 실제 통계가 아니니 인용하지 마세요.</p>
+<p class="vd" id="bad" role="alert" hidden></p>
+<header class="top">
+  <h1>서비스업 생산지수 · 업종별</h1>
+  <span class="tag" id="base"></span>
+</header>
+
+<main class="grid" id="main">
+  <section class="cell hero br" aria-labelledby="kpiLab">
+    <p class="lab" id="kpiLab">전체 서비스업 지수 · <span id="kpiMonth" class="num"></span></p>
+    <div class="big" id="kpiVal">—</div>
+    <div class="heroRow">
+      <div>전년동월비<b id="kpiYoy" class="num">—</b></div>
+      <div>전월비<b id="kpiMom" class="num">—</b></div>
+      <div>증가 업종<b id="kpiUp" class="num">—</b></div>
+    </div>
+  </section>
+
+  <section class="cell ctrl" aria-label="조건">
+    <form id="f" onsubmit="return false">
+      <div class="row2">
+        <label class="f">업종
+          <select id="selInd"></select>
+        </label>
+        <label class="f">기준월
+          <select id="selMonth"></select>
+        </label>
+      </div>
+      <div><label class="f" for="editVal"><span>선택 업종 기준월 지수 <span id="editHint" class="num"></span></span></label>
+        <input type="text" id="editVal" inputmode="decimal" autocomplete="off" aria-describedby="editErr">
+        <p class="err" id="editErr" role="alert"></p></div>
+      <button type="button" id="reset">처음 데이터로</button>
+    </form>
+    <div class="sel" id="selInfo"></div>
+  </section>
+
+  <section class="cell bars" aria-labelledby="barH">
+    <h2 id="barH">업종별 전년동월비 <span class="num" id="barMonth"></span></h2>
+    <div id="barSvg"></div>
+  </section>
+
+  <section class="cell trend br" aria-labelledby="trH">
+    <h2 id="trH">월별 지수 추이 · 최근 13개월</h2>
+    <div id="lineSvg" role="group" tabindex="0" aria-label="월별 지수 추이. 왼쪽·오른쪽 화살표로 월별 값을 읽습니다"></div>
+    <p class="lab" id="lineRead" aria-live="polite"></p>
+    <div class="legend"><span><i class="sw"></i><span id="lgSel"></span></span><span><i class="sw t"></i>전체 서비스업</span><span><i class="sw o"></i>기타 업종</span></div>
+  </section>
+
+  <section class="cell rank" aria-labelledby="rkH">
+    <h2 id="rkH">업종 순위 · 전년동월비 순</h2>
+    <div class="tbl"><table>
+      <thead><tr><th class="n">순위</th><th>업종</th><th class="n">지수</th><th class="n">전년동월비</th><th class="n">전월비</th><th class="n">가중치</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<footer>
+  <span id="foot"></span>
+  <span>실데이터를 넣을 때 참고할 기관: 국가데이터처 국가통계포털(KOSIS)</span>
+  <span>전체 지수를 가중평균으로 구하는 방식: 2026-12-24 기준, 신고 전 원문 확인. 공표 지수가 고정 가중인지 연쇄 방식인지는 확인하지 못했습니다. 공표된 업종 지수를 넣어도 여기서 나온 전체 지수가 공표 전체 지수와 다를 수 있습니다</span>
+</footer>
+</div>
+
+<script>
+/*
+여기만 바꾸면 표·그래프·요약이 모두 바뀐다.
+fictional: 실제 값을 넣었으면 false (화면의 "가상 데이터" 표시가 사라진다)
+base: 지수 기준 설명(글자)
+months: 'YYYY-MM', 오래된 달부터 빠짐없이, 13개월 이상
+industries: 업종마다 name(이름), weight(가중치, 양수), index(지수, 소수 첫째 자리, months와 같은 개수)
+전체 지수는 업종 지수의 가중평균으로 계산한다.
+*/
+const DATA = {
+  fictional: true,
+  base: '가상 기준연도=100',
+  months: ['2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'],
+  industries: [
+    { name: '도매·소매', weight: 214, index: [306.3, 309.2, 311.2, 314.9, 316.7, 317, 320.6, 315.5, 314.3, 314.7, 312.4, 312.3, 311.9, 313.2, 316.8, 320, 323.6, 323.3, 323.3, 322.3, 317.5, 317.4, 314.2, 314.5, 315.3] },
+    { name: '운수·창고', weight: 92, index: [326.9, 330.5, 331.1, 334.3, 335.9, 331.2, 331.1, 325.2, 326.7, 323.3, 326.8, 326.8, 332.1, 338, 340.8, 340.9, 341.8, 341.1, 337.5, 334.6, 331, 333.4, 335.3, 336.1, 341] },
+    { name: '숙박·음식점', weight: 71, index: [301.5, 305.2, 303.4, 299.9, 296.2, 289.5, 285.4, 287.2, 284.9, 288.7, 295.5, 296.8, 301.7, 305, 303.8, 298, 294.4, 290.8, 284.7, 285.2, 283.4, 288.4, 291.1, 297.3, 301.6] },
+    { name: '정보통신', weight: 98, index: [357.6, 356.9, 355.6, 357.1, 352.8, 356.2, 354.1, 358.3, 359.6, 363.5, 367.2, 368.4, 370.2, 367.9, 368.1, 364.7, 366, 367.6, 366, 369.9, 369.5, 372.6, 376.2, 380.2, 377.2] },
+    { name: '금융·보험', weight: 134, index: [364.8, 362.7, 364.3, 362.5, 361, 363.2, 368.3, 370.9, 370, 371.8, 372.9, 374.6, 370.6, 369.7, 369.3, 368.5, 368.4, 373, 373.7, 374.9, 379.7, 379.8, 378.4, 378.7, 378] },
+    { name: '부동산', weight: 62, index: [275, 275.3, 273.6, 275.2, 273.2, 273.7, 273.8, 275.1, 273.2, 274, 270.9, 271.9, 267.1, 266.7, 266.1, 267.4, 267.1, 269.8, 268.8, 266.7, 265.9, 266.8, 262.8, 262.2, 259.3] },
+    { name: '전문·과학·기술', weight: 74, index: [328.5, 330.2, 331.1, 333.5, 336.4, 336.3, 335, 336.6, 335, 332.7, 333.5, 332.1, 331.3, 332.3, 335.4, 337.5, 339.4, 341.2, 338.8, 341.4, 337.3, 339.5, 336.8, 338, 334.7] },
+    { name: '사업시설관리', weight: 48, index: [306.8, 310.1, 312.1, 311.4, 313, 314.5, 309.9, 308.1, 310.1, 307.9, 307.6, 309.4, 308.5, 310.6, 312.5, 313.3, 315.3, 316.2, 311.8, 311.3, 310.4, 309.6, 308.9, 309.6, 311.1] },
+    { name: '교육', weight: 85, index: [300.6, 303.2, 303.7, 303.6, 297.5, 297.1, 294.2, 293, 291.4, 291.9, 295.7, 299.9, 300.2, 302.1, 302.3, 299.4, 298.2, 294.4, 292.6, 292.4, 289.4, 291.9, 292.8, 297.8, 298.9] },
+    { name: '보건·사회복지', weight: 94, index: [376.4, 376.6, 376.6, 374, 375.4, 377.4, 375.6, 378.9, 377, 380.1, 380.7, 384.6, 383.8, 383.8, 384.3, 384.9, 386.1, 384.7, 386.7, 384.4, 389.4, 390.7, 391.4, 393, 392.5] },
+    { name: '예술·스포츠·여가', weight: 28, index: [295.7, 285.8, 281.5, 277.2, 277.5, 281.2, 286, 290.3, 298.9, 304.4, 304.4, 303.5, 297.6, 291.8, 287.4, 282.1, 282, 286.8, 291.2, 297.2, 302.3, 308.1, 308.8, 307, 302.6] },
+  ],
+};
+/* DATA 끝. 여기부터는 고치지 않는다 */
+
+/* ---- 공통 도구 ---- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/* 0에서 먼 쪽으로 반올림(음수도 같은 규칙). 5.05 같은 이진 오차를 보정한다 */
+const rnd = (v, d = 0) => { const f = 10 ** d, x = Math.round(Math.abs(v) * f * (1 + 1e-12)) / f; return v < 0 && x !== 0 ? -x : x; };
+const num = (v, d = 0) => (Number.isFinite(v) ? (rnd(v, d) < 0 ? '−' : '') + Math.abs(rnd(v, d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—');
+const sgn = (v, d = 0, u = '') => (Number.isFinite(v) ? (rnd(v, d) > 0 ? '+' : rnd(v, d) < 0 ? '−' : '±') + num(Math.abs(v), d) + u : '—');
+/* 증감률(%). 분모가 0이거나 음수면 뜻이 없으므로 NaN → 화면에는 — */
+const growth = (now, before, d = 1) => (before > 0 ? rnd((now / before - 1) * 100, d) : NaN);
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/* 기간 이름을 순서 숫자로: 2026-11(월), 2026Q3(분기), 2026(연) */
+function ord(p) {
+  let m;
+  if ((m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(p))) return m[1] * 12 + +m[2];
+  if ((m = /^(\d{4})Q([1-4])$/.exec(p))) return m[1] * 4 + +m[2];
+  return /^\d{4}$/.test(p) ? +p : NaN;
+}
+function pname(p) {
+  p = String(p);
+  if (p.includes('Q')) return p.slice(0, 4) + '년 ' + p.slice(5) + '분기';
+  return p.includes('-') ? p.slice(0, 4) + '년 ' + Number(p.slice(5)) + '월' : p + '년';
+}
+const pshort = (p) => { p = String(p); return p.includes('Q') ? p.slice(2, 4) + '.' + p.slice(5) + '분기' : p.includes('-') ? p.slice(2).replace('-', '.') : p; };
+/* DATA 점검: 하나라도 걸리면 이유를 보이고 그리지 않는다 */
+function problems(periods, lists, need) {
+  const out = [];
+  if (periods.length < need) out.push(`기간이 ${periods.length}개입니다(${need}개 이상 필요)`);
+  periods.forEach((p, i) => {
+    if (!Number.isFinite(ord(p))) out.push(`기간 "${p}"의 형식이 다릅니다`);
+    else if (i && ord(p) !== ord(periods[i - 1]) + 1) out.push(`"${periods[i - 1]}" 다음이 "${p}"입니다`);
+  });
+  Object.entries(lists).forEach(([k, a]) => {
+    if (a.length !== periods.length) out.push(`${k} 값이 ${a.length}개입니다(기간 ${periods.length}개)`);
+    if (a.some((v) => !Number.isFinite(v))) out.push(`${k}에 숫자가 아닌 값이 있습니다`);
+  });
+  return out;
+}
+function start(bad, draw) {
+  if (DATA.fictional === false) $('vd').hidden = true;
+  if (bad.length) {
+    $('bad').hidden = false;
+    $('bad').textContent = 'DATA를 고쳐야 합니다. 그래서 화면을 그리지 않았습니다: ' + bad.join(' · ');
+    $('main').hidden = true;
+    return;
+  }
+  draw();
+}
+/* CSV: 글자 칸이 = + - @ 로 시작하면 수식이 되지 않게 ' 를 붙인다. 숫자는 그대로 */
+function csvCell(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+  let s = String(v ?? '');
+  if (/^\s*[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function saveCsv(name, rows) {
+  if (DATA.fictional !== false) rows = [['가상 데이터. 실제 통계 아님'], ...rows];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/* 축 눈금: 1·2·2.5·5 간격 */
+function ticks(lo, hi, n = 4) {
+  if (hi - lo < 1e-9) { const p = Math.abs(hi) * 0.1 || 1; lo -= p; hi += p; }
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].find((k) => k * p >= raw * 0.9999) * p;
+  const a = Math.floor(lo / s + 1e-9), b = Math.ceil(hi / s - 1e-9);
+  const t = Array.from({ length: b - a + 1 }, (_, i) => rnd((a + i) * s, 6));
+  return { t, lo: t[0], hi: t[t.length - 1], d: [0, 1, 2, 3].find((k) => t.every((v) => Math.abs(rnd(v, k) - v) < 1e-9)) ?? 4 };
+}
+/* 선 그래프. 상자 폭에 맞춰 그려 글자가 줄지 않는다.
+   o: labels, series[{v,color,w,dash,end,endColor,step}], h, w(폭을 못 잴 때), zero, unit, pin, read(i|null), pick(i), extra(X,Y,L,R끝) */
+function lineChart(host, o) {
+  const W = Math.max(280, Math.round(host.clientWidth || o.w || 640)), H = o.h || 240, n = o.labels.length;
+  const all = o.series.flatMap((s) => s.v).concat(o.zero ? [0] : []);
+  const k = ticks(Math.min(...all), Math.max(...all)), ax = k.t.map((v) => num(v, k.d) + (o.unit || ''));
+  const wide = (s) => [...s].reduce((a, c) => a + (c > '\u2fff' ? 13 : 7.8), 0);
+  const L = 10 + Math.max(...ax.map(wide)), R = 16 + Math.max(20, ...o.series.map((s) => wide(s.end || ''))), T = 14, B = 26;
+  const X = (i) => L + (n > 1 ? i / (n - 1) : 0.5) * (W - L - R), Y = (v) => T + (k.hi - v) / (k.hi - k.lo) * (H - T - B), f = (v) => v.toFixed(1);
+  let g = k.t.map((v, i) => `<line class="${v === 0 ? 'lz' : 'lg'}" x1="${f(L)}" x2="${f(W - R)}" y1="${f(Y(v))}" y2="${f(Y(v))}"/><text x="${f(L - 6)}" y="${f(Y(v) + 4)}" text-anchor="end">${ax[i]}</text>`).join('');
+  const every = Math.max(1, Math.ceil((n - 1) / Math.max(1, Math.floor((W - L - R) / 54))));
+  for (let i = n - 1; i >= 0; i -= every) g += `<text x="${f(X(i))}" y="${H - 6}" text-anchor="middle">${esc(o.labels[i])}</text>`;
+  g += `<line class="lcur" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/>`;
+  o.series.forEach((s) => {
+    const d = s.v.map((v, i) => (!i ? `M${f(X(0))} ${f(Y(v))}` : s.step ? `H${f(X(i))}V${f(Y(v))}` : `L${f(X(i))} ${f(Y(v))}`)).join('');
+    g += `<path d="${d}" style="fill:none;stroke:${s.color};stroke-width:${s.w || 2};stroke-linejoin:round${s.dash ? ';stroke-dasharray:' + s.dash : ''}"/>`;
+  });
+  if (o.extra) g += o.extra(X, Y, L, W - R);
+  const ends = o.series.filter((s) => s.end).map((s) => ({ s, at: Y(s.v[n - 1]), y: Y(s.v[n - 1]) + 4 })).sort((a, b) => a.y - b.y);
+  /* 끝 라벨끼리 19px 이상 띄운다. 아래로 밀고, 바닥에 닿으면 위로 되민다. 옮긴 라벨은 선 끝과 잇는다 */
+  const GAP = 19;
+  ends.forEach((e, i) => { if (i) e.y = Math.max(e.y, ends[i - 1].y + GAP); });
+  for (let i = ends.length - 1, low = H - B; i >= 0; i--) { ends[i].y = Math.min(ends[i].y, low); low = ends[i].y - GAP; }
+  ends.forEach((e) => { g += (Math.abs(e.y - 4 - e.at) > 2 ? `<path class="lead" d="M${f(W - R + 1)} ${f(e.at)}L${f(W - R + 9)} ${f(e.y - 4)}" style="fill:none;stroke:${e.s.color};stroke-width:1"/>` : '') + `<text class="le" x="${f(W - R + 11)}" y="${f(e.y)}" style="fill:${e.s.endColor || e.s.color}">${esc(e.s.end)}</text>`; });
+  host.innerHTML = `<svg class="lc" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
+  const cur = host.querySelector('.lcur');
+  let at = o.pin ?? n - 1;
+  const show = (i, on) => { at = i; cur.setAttribute('x1', f(X(i))); cur.setAttribute('x2', f(X(i))); cur.setAttribute('visibility', on ? 'visible' : 'hidden'); };
+  const rest = (e) => { if (e && e.pointerType === 'touch') return; show(o.pin ?? n - 1, o.pin != null); if (o.read) o.read(null); };
+  const idx = (e) => { const r = host.getBoundingClientRect(); return clamp(Math.round(((e.clientX - r.left) * W / (r.width || W) - L) / (W - L - R) * (n - 1)), 0, n - 1); };
+  host.onpointermove = host.onpointerdown = (e) => { const i = idx(e); show(i, true); if (o.read) o.read(i); };
+  host.onpointerleave = host.onblur = rest;
+  host.onclick = o.pick ? (e) => o.pick(idx(e)) : null;
+  host.onkeydown = (e) => {
+    const j = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: n - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault(); const i = clamp(j, 0, n - 1); show(i, true); if (o.read) o.read(i); if (o.pick) o.pick(i);
+  };
+  rest();
+}
+let resizeTimer; const onResize = (f) => window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(f, 120); });
+/* 숫자 칸: 전체가 숫자일 때만 받는다. "1만2천"·"12,3"·"150%"는 이유를 알리고 받지 않는다 */
+function parseNum(raw, { min, max, dec }) {
+  const s = String(raw).trim().replace(/[−–]/g, '-');
+  if (s === '') return { e: '빈칸입니다' };
+  if (!/^[+-]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(s)) return { e: '숫자만 넣으세요(예: 312.4)' };
+  if ((s.split('.')[1] || '').length > dec) return { e: `소수 ${dec}자리까지만 넣으세요` };
+  const v = Number(s.replace(/,/g, ''));
+  if (v < min || v > max) return { e: `${num(min, dec)} 이상 ${num(max, dec)} 이하로 넣으세요` };
+  return { v };
+}
+
+const IND = DATA.industries, N = DATA.months.length, MAX = 100000;
+let data, edited, st;
+function reset() { data = IND.map((d) => d.index.map((v) => rnd(v, 1))); edited = new Set(); st = { ind: 0, m: N - 1 }; }
+const W_SUM = sum(IND.map((d) => d.weight));
+/* 전체 지수는 소수 첫째 자리로 먼저 반올림하고, 증감률은 그 값에서 구한다 */
+const total = (i) => rnd(sum(IND.map((d, k) => data[k][i] * d.weight)) / W_SUM, 1);
+const cls = (v) => (v > 0 ? 'good' : v < 0 ? 'bad' : 'flat');
+function rows() {
+  const m = st.m, a = IND.map((d, k) => ({ k, name: d.name, w: d.weight, v: data[k][m], yoy: growth(data[k][m], data[k][m - 12]), mom: growth(data[k][m], data[k][m - 1]) }));
+  a.forEach((x) => { x.rank = 1 + a.filter((y) => y.yoy > x.yoy).length; });
+  return a.sort((x, y) => y.yoy - x.yoy || x.k - y.k);
+}
+function drawKpi(rs) {
+  const m = st.m, t = total(m), y = growth(t, total(m - 12)), mo = growth(t, total(m - 1)), s = rs.find((x) => x.k === st.ind);
+  $('kpiMonth').textContent = pname(DATA.months[m]);
+  $('kpiVal').textContent = num(t, 1);
+  $('kpiYoy').textContent = sgn(y, 1, '%'); $('kpiYoy').className = 'num ' + cls(y);
+  $('kpiMom').textContent = sgn(mo, 1, '%'); $('kpiMom').className = 'num ' + cls(mo);
+  $('kpiUp').textContent = rs.filter((x) => x.yoy > 0).length + ' / ' + IND.length;
+  const tie = rs.filter((x) => x.rank === s.rank).length > 1 ? '공동 ' : '';
+  $('selInfo').innerHTML = '<span class="nm">' + esc(s.name) + '</span> <span class="num">' + num(s.v, 1) + '</span> · 전년동월비 <b class="num ' + cls(s.yoy) + '">' + sgn(s.yoy, 1, '%') + '</b> · 전체 대비 <b class="num">' + sgn(s.yoy - y, 1, '%p') + '</b> · ' + tie + s.rank + '위' + (edited.size ? '<br>직접 고친 값 ' + edited.size + '개가 들어 있습니다' : '');
+}
+function fillEdit() {
+  $('editHint').textContent = '(' + pname(DATA.months[st.m]) + ')';
+  $('editVal').value = num(data[st.ind][st.m], 1); $('editErr').textContent = ''; $('editVal').setAttribute('aria-invalid', 'false');
+}
+function drawBars(rs) {
+  const host = $('barSvg'), W = Math.max(280, host.clientWidth || 1200), rowH = 30, T = 26, H = T + rs.length * rowH + 6, L = W < 600 ? 112 : 150, R = 64;
+  const v = rs.map((x) => x.yoy), t = ticks(Math.min(0, ...v), Math.max(0, ...v), W < 600 ? 2 : 6), X = (q) => L + (q - t.lo) / (t.hi - t.lo) * (W - L - R), f = (q) => q.toFixed(1);
+  $('barMonth').textContent = pname(DATA.months[st.m]);
+  let g = t.t.map((q) => `<line class="${q === 0 ? 'zero' : 'gl'}" x1="${f(X(q))}" x2="${f(X(q))}" y1="20" y2="${H - 4}"/><text class="ax" x="${f(X(q))}" y="14" text-anchor="middle">${q === 0 ? '0' : sgn(q, t.d, '%')}</text>`).join('');
+  rs.forEach((x, i) => {
+    const y = T + i * rowH, on = x.k === st.ind ? ' on' : '', a = Math.min(X(0), X(x.yoy)), w = Math.max(1.5, Math.abs(X(x.yoy) - X(0)));
+    g += `<text class="bl${on}" x="${L - 10}" y="${y + 19}" text-anchor="end">${esc(x.name)}</text><rect class="bar${on}" x="${f(a)}" y="${y + 6}" width="${f(w)}" height="${rowH - 12}"/><text class="bl${on}" x="${W - 2}" y="${y + 19}" text-anchor="end">${sgn(x.yoy, 1, '%')}</text><rect class="hit" data-k="${x.k}" x="0" y="${y}" width="${W}" height="${rowH}"/>`;
+  });
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="업종별 전년동월비 막대. 값은 아래 순위 표와 같습니다">${g}</svg>`;
+}
+function drawLine() {
+  const a = st.m - 12, cut = (k) => data[k].slice(a, st.m + 1), lab = DATA.months.slice(a, st.m + 1), tot = lab.map((_, i) => total(a + i)), s = cut(st.ind);
+  lineChart($('lineSvg'), { w: 720, h: 360, labels: lab.map(pshort), series: [
+    ...IND.map((_, k) => k).filter((k) => k !== st.ind).map((k) => ({ v: cut(k), color: 'var(--line)', w: 1.2 })),
+    { v: tot, color: 'var(--ink)', w: 2.5, dash: '6 4', end: '전체 ' + num(tot[12], 1) },
+    { v: s, color: 'var(--ink)', w: 7 }, { v: s, color: 'var(--acc)', w: 4.5, end: '선택 ' + num(s[12], 1), endColor: 'var(--ink)' }],
+    read: (i) => { const j = i ?? 12; $('lineRead').textContent = pname(lab[j]) + ' · ' + IND[st.ind].name + ' ' + num(s[j], 1) + ' · 전체 ' + num(tot[j], 1); } });
+  $('lgSel').textContent = IND[st.ind].name + ' (선택)';
+}
+function drawTable(rs) {
+  $('tb').innerHTML = rs.map((x) => '<tr data-k="' + x.k + '"' + (x.k === st.ind ? ' class="on"' : '') + '><td class="n">' + x.rank + '</td><td><button type="button" class="pick" data-b="' + x.k + '" aria-pressed="' + (x.k === st.ind) + '">' + esc(x.name) + '</button></td><td class="n">' + num(x.v, 1) + '</td><td class="n ' + cls(x.yoy) + '">' + sgn(x.yoy, 1, '%') + '</td><td class="n ' + cls(x.mom) + '">' + sgn(x.mom, 1, '%') + '</td><td class="n">' + num(x.w, Number.isInteger(x.w) ? 0 : 1) + '</td></tr>').join('');
+}
+function draw() { const rs = rows(); drawKpi(rs); drawBars(rs); drawLine(); drawTable(rs); $('selInd').value = String(st.ind); $('selMonth').value = String(st.m); }
+function select(k) { st.ind = k; fillEdit(); draw(); }
+function onPick(e) {
+  const t = e.target.closest('[data-k]'); if (!t) return;
+  const key = !!e.target.closest('.pick'); select(Number(t.getAttribute('data-k')));
+  if (key) $('tb').querySelector('[data-b="' + st.ind + '"]').focus();
+}
+const bad = problems(DATA.months, Object.fromEntries(IND.map((d) => [d.name, d.index])), 13);
+if (IND.some((d) => !(d.weight > 0))) bad.push('가중치는 0보다 커야 합니다');
+if (IND.some((d) => d.index.some((v) => v <= 0))) bad.push('지수는 0보다 커야 합니다');
+start(bad, () => {
+  reset();
+  $('base').textContent = DATA.base;
+  $('foot').textContent = '가중치 합 ' + num(W_SUM, Number.isInteger(W_SUM) ? 0 : 1) + ' · 전체 = 업종 지수 가중평균(소수 첫째 자리로 반올림한 뒤 증감률 계산)';
+  $('selInd').innerHTML = IND.map((d, k) => '<option value="' + k + '">' + esc(d.name) + '</option>').join('');
+  $('selMonth').innerHTML = DATA.months.map((m, i) => (i < 12 ? '' : '<option value="' + i + '">' + pname(m) + '</option>')).reverse().join('');
+  $('selInd').addEventListener('change', () => select(Number($('selInd').value)));
+  $('selMonth').addEventListener('change', () => { st.m = Number($('selMonth').value); fillEdit(); draw(); });
+  $('editVal').addEventListener('input', () => {
+    const p = parseNum($('editVal').value, { min: 0.1, max: MAX, dec: 1 }), now = data[st.ind][st.m];
+    $('editVal').setAttribute('aria-invalid', String(!!p.e));
+    $('editErr').textContent = p.e ? p.e + '. 직전 값 ' + num(now, 1) + '로 계산 중입니다.' : '';
+    if (p.e) return;
+    data[st.ind][st.m] = p.v;
+    const id = st.ind + '/' + st.m; if (p.v === rnd(IND[st.ind].index[st.m], 1)) edited.delete(id); else edited.add(id);
+    draw();
+  });
+  $('reset').addEventListener('click', () => { reset(); fillEdit(); draw(); });
+  $('barSvg').addEventListener('click', onPick); $('tb').addEventListener('click', onPick);
+  onResize(draw); fillEdit(); draw();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복지포인트 배분·소멸 관리 시뮬레이터</title>
+<style>
+:root{
+  --bg:#ECE9E5; --panel:#F6F4F1; --line:#D6D1CB; --line-soft:#E2DDD7;
+  --ink:#26221F; --ink-2:#5E5852; --ink-3:#68625c;
+  --accent:#A63A1A; --accent-soft:#F2D9D1; --focus:#26221F;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;word-break:keep-all}
+.num,td.n,th.n,.tick,.big,.stat b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px}
+header.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px;flex-wrap:wrap}
+header.top h1{font-size:18px;font-weight:600;margin:0}
+header.top p{margin:0;color:var(--ink-3);font-size:13px}
+.tag{display:inline-block;font-size:12px;color:var(--ink-2);border:1px solid var(--line);padding:1px 7px;border-radius:3px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+main{min-width:0}
+.fake{grid-column:1/-1;margin:-20px 0 0;padding:8px 12px;border:2px solid var(--accent);background:var(--accent-soft);font-size:13px}
+.fake b{color:var(--accent)}
+.err{display:block;color:var(--accent);font-size:12px;font-weight:600}
+.err:empty{display:none}
+.months .err{grid-column:1/-1;text-align:right}
+input[aria-invalid=true]{border:2px solid var(--accent)}
+tfoot td{font-weight:600;border-top:1px solid var(--ink-3)}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 40px;align-items:end;padding:8px 0 24px}
+.hero .lbl{font-size:13px;color:var(--ink-2);margin:0 0 2px}
+.big{font-size:56px;line-height:1;font-weight:600;color:var(--accent);letter-spacing:0}
+.big small{font-size:22px;font-weight:500;margin-left:4px;color:var(--ink-2)}
+.hero .line{grid-column:1/-1;margin:0;font-size:14px;color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 28px;align-self:end}
+.stat{font-size:13px;color:var(--ink-2)}
+.stat b{display:block;font-size:20px;color:var(--ink);font-weight:500}
+section{border-top:1px solid var(--line);padding:18px 0 8px}
+section h2{font-size:14px;font-weight:600;margin:0 0 10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+section h2 span{font-weight:400;color:var(--ink-3);font-size:13px}
+svg{display:block;width:100%;height:auto}
+.grid-l{stroke:var(--line-soft);stroke-width:1}
+.axis-l{stroke:var(--line);stroke-width:1}
+.tick{font-size:12px;fill:var(--ink-3)}
+.ser{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.ser-base{fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:4 4}
+.endlbl{font-size:12px;fill:var(--accent);font-weight:600}
+.basel{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2 3}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:13px}
+.bars .k{color:var(--ink-2);white-space:nowrap}
+.bar{height:14px;background:var(--line-soft);position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink-3)}
+.bar i.hot{background:var(--accent)}
+.bars .v{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;min-width:76px}
+.tbl{position:relative;overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line-soft);text-align:left;white-space:nowrap}
+th{font-weight:500;color:var(--ink-2);border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right}
+td.hot{color:var(--accent);font-weight:600}
+aside{background:var(--panel);border:1px solid var(--line);padding:18px;align-self:start;position:sticky;top:16px}
+aside h2{font-size:14px;margin:0 0 12px;font-weight:600}
+label.f{display:block;font-size:13px;color:var(--ink-2);margin-bottom:12px}
+input,select{font:inherit;font-variant-numeric:tabular-nums;width:100%;padding:7px 9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:3px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.months{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;font-size:13px;margin:6px 0 14px}
+.months span{color:var(--ink-2);white-space:nowrap}
+.months span.past{color:var(--ink-3)}
+.months input{padding:4px 8px;text-align:right}
+.note{font-size:12px;color:var(--ink-3);margin:8px 0 0}
+button{font:inherit;font-size:13px;padding:8px 12px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:3px;cursor:pointer;min-height:40px}
+button:hover{background:var(--ink);color:var(--panel)}
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 16px 40px}
+  aside{position:static}
+  .fake{margin:0}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .big{font-size:44px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>복지포인트 배분·소멸 관리 시뮬레이터</h1>
+  <p>1월 1일 일괄 지급, 12월 31일 미사용분 소멸 기준</p>
+</header>
+<p class="fake"><b>가상 데이터</b> 부서, 인원, 사용액은 모두 지어낸 값입니다. 스크립트 맨 위 DATA만 바꾸면 화면 전체가 따라 바뀝니다. 소멸 규칙은 회사 규정을 확인하세요.</p>
+<main>
+  <div class="hero">
+    <div>
+      <p class="lbl">12월 31일 소멸 예정액</p>
+      <div class="big num" id="expire">0<small>P</small></div>
+    </div>
+    <div class="stats">
+      <div class="stat">연간 예상 사용률<b id="rateYear">0%</b></div>
+      <div class="stat" ><span id="rateBaseLbl">기준월 누적 사용률</span><b id="rateBase">0%</b></div>
+      <div class="stat">소멸 예상 인원<b id="atRisk">0명</b></div>
+    </div>
+    <p class="line" id="advice"></p>
+  </div>
+
+  <section>
+    <h2>전체 잔액 추이 <span>백만P, 월말 기준 · 실선은 계획대로 쓸 때, 점선은 권장액을 쓸 때</span></h2>
+    <div id="chart"></div>
+  </section>
+
+  <section>
+    <h2>연말 예상 사용률별 인원 <span id="headcount"></span></h2>
+    <div class="bars" id="dist"></div>
+    <div class="tbl" tabindex="0" role="region" aria-label="부서별 소멸 예정액 표">
+      <table>
+        <thead><tr><th>부서</th><th class="n">인원</th><th class="n">예상 사용률</th><th class="n">소멸 예정액</th><th class="n">소멸 예상</th><th class="n">1인 월 권장 사용액</th></tr></thead>
+        <tbody id="deptRows"></tbody><tfoot id="deptTotal"></tfoot>
+      </table>
+    </div>
+  </section>
+</main>
+
+<aside>
+  <h2>지급·사용 계획</h2>
+  <label class="f">1인 연간 지급액 (P)
+    <input id="grant" type="text" autocomplete="off" inputmode="numeric" aria-describedby="e-grant">
+    <span class="err" id="e-grant"></span>
+  </label>
+  <label class="f">기준월 (이 달까지 실적, 이후 계획)
+    <select id="baseMonth"></select>
+  </label>
+  <div style="font-size:13px;color:var(--ink-2)">월별 1인 평균 사용액 (P)</div>
+  <div class="months" id="months"></div>
+  <button type="button" id="reset">샘플 초기화</button>
+  <p class="note">개인별 사용 성향은 부서별 가상 분포로 고정이며, 실적 달도 1인 평균에 이 성향을 곱해 나눈 추정입니다. 개인별 사용액은 1P 단위로 반올림. 잔액이 0이 되면 그 뒤 사용은 없다고 봅니다.</p>
+</aside>
+</div>
+
+<script id="core">
+/* 이 DATA만 바꾸면 표·그래프·요약·문구가 모두 따라 바뀐다. 전부 가상 값.
+   grant: 1인 연간 지급액(P, 1 이상 정수) / baseMonth: 실적이 있는 마지막 달(1~12)
+   plan: 1~12월 1인 평균 사용액 12개(P, 0 이상 정수). baseMonth까지는 실적, 뒤는 계획
+   depts: name 부서 이름, n 인원(명), mean 전사 평균 대비 사용 성향(1 = 평균), seed 가상 분포용 정수 */
+const DATA = {
+  grant: 1200000,
+  baseMonth: 10,
+  plan: [60000,70000,90000,80000,110000,90000,120000,100000,80000,90000,110000,150000],
+  depts: [
+    {name:'생산1팀', n:46, mean:0.78, seed:11},
+    {name:'영업본부', n:32, mean:1.02, seed:23},
+    {name:'R&D센터', n:28, mean:0.90, seed:37},
+    {name:'경영지원', n:14, mean:1.12, seed:41}
+  ]
+};
+function rng(seed){ var s = seed>>>0; return function(){ s = (s*1664525 + 1013904223)>>>0; return s/4294967296; }; }
+function buildEmployees(depts){
+  var out = [];
+  depts.forEach(function(d){
+    var r = rng(d.seed);
+    for (var i=0;i<d.n;i++) out.push({dept:d.name, m: d.mean*(0.45 + 1.1*r())});
+  });
+  return out;
+}
+/* 직원 1명의 월별 사용·잔액. extra[k] = k월(1~12) 추가 사용 */
+function simulateOne(grant, plan, m, extra){
+  var bal = [grant], b = grant;
+  for (var k=1;k<=12;k++){
+    var want = Math.round(plan[k-1]*m) + (extra ? extra[k] : 0);
+    var use = Math.min(b, Math.max(0, want));
+    b = b - use; bal.push(b);
+  }
+  return bal; // length 13, index 0 = 지급 직후
+}
+function compute(st, emps){
+  var g = st.grant, base = st.baseMonth, rem = 12 - base;
+  var pool = new Array(13).fill(0), poolRec = new Array(13).fill(0);
+  var buckets = [0,0,0,0,0];
+  var deptMap = {}, atRisk = 0, recSum = 0, recCnt = 0;
+  emps.forEach(function(e){
+    var bal = simulateOne(g, st.plan, e.m);
+    var leftover = bal[12];
+    var rec = (leftover > 0 && rem > 0) ? Math.ceil(bal[base]/rem) : 0;
+    // 권장액만큼 쓰면: 기준월 이후 매달 max(계획, 권장) 사용
+    var extra = new Array(13).fill(0);
+    if (rec > 0) for (var k=base+1;k<=12;k++) extra[k] = Math.max(0, rec - Math.round(st.plan[k-1]*e.m));
+    var balRec = rec > 0 ? simulateOne(g, st.plan, e.m, extra) : bal;
+    for (var i=0;i<13;i++){ pool[i]+=bal[i]; poolRec[i]+=balRec[i]; }
+    var rate = g > 0 ? (g - leftover)/g : 0;
+    var bi = leftover === 0 ? 4 : rate >= 0.9 ? 3 : rate >= 0.7 ? 2 : rate >= 0.5 ? 1 : 0;
+    buckets[bi]++;
+    var d = deptMap[e.dept] || (deptMap[e.dept] = {name:e.dept, n:0, expire:0, risk:0, recSum:0});
+    d.n++; d.expire += leftover;
+    if (leftover > 0){ atRisk++; d.risk++; if (rec>0){ d.recSum += rec; recSum += rec; recCnt++; } }
+  });
+  var total = g*emps.length;
+  var expire = pool[12];
+  return {
+    pool: pool, poolRec: poolRec, expire: expire, total: total,
+    rateYear: total>0 ? (total-expire)/total : 0,
+    rateBase: total>0 ? (total-pool[base])/total : 0,
+    atRisk: atRisk, remMonths: rem,
+    recAvg: recCnt ? recSum/recCnt : 0,
+    buckets: buckets,
+    depts: Object.keys(deptMap).map(function(k){ var d=deptMap[k]; return {name:d.name,n:d.n,expire:d.expire,risk:d.risk,rate: g>0?(g*d.n-d.expire)/(g*d.n):0, recAvg: d.risk? d.recSum/d.risk : 0}; })
+  };
+}
+function niceTicks(max, count){
+  if (!(max>0)) return [0,1];
+  var raw = max/count, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p;
+  var step = (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p, top = Math.ceil(max/step - 1e-9)*step, t=[];
+  for (var v=0; v<=top+step/2; v+=step) t.push(+v.toFixed(6));
+  return t;
+}
+function pct(x){ var r = Math.round(x*1000)/10; if (x < 1 && r >= 100) r = 99.9; return r.toFixed(1) + '%'; } // 남은 포인트가 있으면 100%로 보이지 않게
+function parsePoint(s, lo){
+  s = String(s).trim();
+  if (!s) return {e:'값을 넣어 주세요'};
+  if (/^[-−]/.test(s)) return {e:'음수는 넣을 수 없습니다'};
+  if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(s)) return {e:'정수로 넣어 주세요 (예: 90,000)'};
+  var v = Number(s.replace(/,/g,''));
+  return v < lo || v > 1e7 ? {e: lo + '~10,000,000P 사이로 넣어 주세요'} : {v:v};
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
+function fmt(n){ return Math.round(n).toLocaleString('ko-KR'); }
+</script>
+
+<script>
+(function(){
+  var emps = buildEmployees(DATA.depts);
+  var st;
+  var $ = function(id){ return document.getElementById(id); };
+  var BUCKET_LBL = ['50% 미만','50~70%','70~90%','90~100%','전액 사용'];
+
+  function setSample(){
+    st = {grant: fmt(DATA.grant), baseMonth: DATA.baseMonth, plan: DATA.plan.map(fmt)};   // 입력한 글자를 그대로 둔다
+    $('grant').value = st.grant;
+    $('baseMonth').value = String(st.baseMonth);
+    buildMonths();
+  }
+  function buildMonths(){
+    var h = '';
+    for (var k=1;k<=12;k++){
+      h += '<span class="'+(k<=st.baseMonth?'past':'')+'">'+k+'월'+(k<=st.baseMonth?' 실적':' 계획')+'</span>'+
+        '<input type="text" autocomplete="off" inputmode="numeric" id="plan'+k+'" data-k="'+k+'" value="'+esc(st.plan[k-1])+'" aria-label="'+k+'월 1인 평균 사용액" aria-describedby="e-plan'+k+'"><span class="err" id="e-plan'+k+'"></span>';
+    }
+    $('months').innerHTML = h;
+  }
+  function chart(r){
+    var W=Math.max(300, Math.round($('chart').clientWidth || 720)),H=260,L=48,R=78,T=14,B=28, sc=1e6;
+    var maxV = r.pool[0]/sc, ticks = niceTicks(maxV, 4), top = ticks[ticks.length-1];
+    var x = function(i){ return L + (W-L-R)*i/12; }, y = function(v){ return T + (H-T-B)*(1 - v/top); };
+    var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월말 전체 잔액 추이">';
+    ticks.forEach(function(t){ s += '<line class="grid-l" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text class="tick" x="'+(L-8)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t.toLocaleString('ko-KR')+'</text>'; });
+    [0,3,6,9,12].forEach(function(i){ s += '<text class="tick" x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+(i===0?'지급':i+'월')+'</text>'; });
+    var bx = x(st.baseMonth);
+    s += '<line class="basel" x1="'+bx+'" x2="'+bx+'" y1="'+T+'" y2="'+(H-B)+'"/><text class="tick" x="'+(bx+4)+'" y="'+(T+10)+'">기준월</text>';
+    var path = function(arr){ return arr.map(function(v,i){ return (i?'L':'M')+x(i).toFixed(1)+' '+y(v/sc).toFixed(1); }).join(''); };
+    if (r.expire > 0 && r.remMonths > 0) s += '<path class="ser-base" d="'+path(r.poolRec)+'"/>';
+    s += '<path class="ser" d="'+path(r.pool)+'"/>';
+    s += '<text class="endlbl" x="'+(x(12)+8)+'" y="'+(y(r.pool[12]/sc)+4)+'">'+(r.pool[12]/sc).toFixed(1)+'백만P</text>';
+    s += '</svg>';
+    $('chart').innerHTML = s;
+  }
+  function mark(id, e){ $('e-'+id).textContent = e || ''; $(id).setAttribute('aria-invalid', e ? 'true' : 'false'); return !e; }
+  function read(){
+    var g = parsePoint(st.grant, 1), ok = mark('grant', g.e), plan = [];
+    for (var k=1;k<=12;k++){ var p = parsePoint(st.plan[k-1], 0); if (!mark('plan'+k, p.e)) ok = false; plan.push(p.v); }
+    return ok ? {grant:g.v, baseMonth:st.baseMonth, plan:plan} : null;
+  }
+  function render(){
+    var v = read();
+    if (!v){
+      ['expire','rateYear','rateBase','atRisk'].forEach(function(id){ $(id).textContent = '—'; });
+      $('advice').textContent = '표시된 칸을 고치면 결과가 나옵니다.';
+      ['chart','dist','headcount','deptRows','deptTotal'].forEach(function(id){ $(id).textContent = ''; });
+      return;
+    }
+    var r = compute(v, emps);
+    $('expire').innerHTML = fmt(r.expire) + '<small>P</small>';
+    $('rateYear').textContent = pct(r.rateYear);
+    $('rateBaseLbl').textContent = st.baseMonth + '월 말 누적 사용률';
+    $('rateBase').textContent = pct(r.rateBase);
+    $('atRisk').textContent = r.atRisk + '명';
+    var adv;
+    if (r.expire <= 0) adv = '현재 계획대로면 소멸되는 포인트가 없습니다.';
+    else if (r.remMonths === 0) adv = '기준월이 12월이라 남은 달이 없습니다. 소멸 예상 ' + r.atRisk + '명에게 연내 사용을 바로 안내해야 합니다.';
+    else adv = '소멸 예상 ' + r.atRisk + '명이 남은 ' + r.remMonths + '개월 동안 각자 남은 잔액을 달마다 나눠 쓰면 소멸액은 0P입니다. 권장액은 사람마다 다르며 평균은 월 ' + fmt(r.recAvg) + 'P입니다.';
+    $('advice').textContent = adv;
+    chart(r);
+    var n = emps.length, maxB = Math.max.apply(null, r.buckets) || 1, h='';
+    r.buckets.forEach(function(c,i){
+      h += '<span class="k">'+BUCKET_LBL[i]+'</span><div class="bar"><i class="'+(i<4?'hot':'')+'" style="width:'+(c/maxB*100).toFixed(1)+'%"></i></div><span class="v">'+c+'명 · '+pct(c/n)+'</span>';
+    });
+    $('dist').innerHTML = h;
+    $('headcount').textContent = '전체 ' + n + '명 · 붉은 막대는 연말에 포인트가 남는 인원 · 비율은 반올림이라 합이 100%와 조금 다를 수 있음';
+    $('deptRows').innerHTML = r.depts.map(function(d){
+      return '<tr><td>'+esc(d.name)+'</td><td class="n">'+d.n+'명</td><td class="n">'+pct(d.rate)+'</td><td class="n'+(d.expire>0?' hot':'')+'">'+fmt(d.expire)+'P</td><td class="n">'+d.risk+'명</td><td class="n">'+(d.recAvg>0?fmt(d.recAvg)+'P':'–')+'</td></tr>';
+    }).join('');
+    $('deptTotal').innerHTML = '<tr><td>합계</td><td class="n">'+n+'명</td><td class="n">'+pct(r.rateYear)+'</td><td class="n">'+fmt(r.expire)+'P</td><td class="n">'+r.atRisk+'명</td><td class="n">'+(r.recAvg>0?fmt(r.recAvg)+'P':'–')+'</td></tr>';
+  }
+  var sel = $('baseMonth'), o='';
+  for (var k=1;k<=12;k++) o += '<option value="'+k+'">'+k+'월</option>';
+  sel.innerHTML = o;
+  $('grant').addEventListener('input', function(){ st.grant = this.value; render(); });
+  sel.addEventListener('change', function(){ st.baseMonth = +this.value; buildMonths(); render(); });
+  $('months').addEventListener('input', function(e){ var k = +e.target.dataset.k; if (k){ st.plan[k-1] = e.target.value; render(); } });
+  window.addEventListener('resize', render);
+  $('reset').addEventListener('click', function(){ setSample(); render(); });
+  setSample(); render();
+})();
+</script>
+</body>
+</html>

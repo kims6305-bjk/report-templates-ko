@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엑셀 수식 오류 원인 후보 찾기</title>
+<style>
+:root{
+  --bg:#1b1d1f; --panel:#222427; --line:#33363a; --line2:#2a2c30;
+  --text:#e4e4e0; --muted:#a6a9ad; --dim:#94979b;
+  --accent:#A3C400; --accent-ink:#1b1d1f;
+  --bad:#ff6b5e; --bad-bg:#3a2321;
+  --tok-str:#d8c9a0; --tok-ref:#c9d4e0; --tok-num:#e4e4e0;
+  --mono:"D2Coding","JetBrains Mono","Consolas","Menlo",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;word-break:keep-all}
+.num,.mono,code{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 48px}
+header.bar{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding:14px 0 12px;flex-wrap:wrap}
+header.bar h1{font-size:16px;font-weight:700;margin:0;letter-spacing:-.01em}
+header.bar .sub{color:var(--muted);font-size:13px}
+header.bar .sp{flex:1}
+.fake{font-size:13px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:1px 8px}
+.caution{font-size:13px;color:var(--bad);margin:0 0 10px}
+.btn-ghost{background:transparent;border:1px solid var(--line);border-radius:4px;padding:6px 12px;font-size:13px;color:var(--muted);min-height:34px}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
+.tabs{display:flex;gap:0;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:18px}
+.tabs button{background:transparent;border:0;border-right:1px solid var(--line2);padding:7px 14px 9px;border-top:2px solid transparent;font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap;min-height:38px}
+.tabs button[aria-selected="true"]{color:var(--text);background:var(--panel);border-top-color:var(--accent)}
+.editor{background:var(--panel);border:1px solid var(--line);border-top:0;padding:14px 16px 12px}
+.editor label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.row .grow{flex:1;min-width:240px}
+#fx{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:15px;padding:10px 12px;border-radius:3px}
+select{background:var(--bg);border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:14px;padding:9px 10px;border-radius:3px;min-height:42px}
+.hl{font-family:var(--mono);font-size:15px;margin-top:10px;padding:8px 0 2px;white-space:pre-wrap;word-break:break-all;line-height:1.9}
+.hl .t-fn{color:var(--accent);font-weight:600}
+.hl .t-ref{color:var(--tok-ref)}
+.hl .t-str{color:var(--tok-str)}
+.hl .t-err,.hl .t-bad{color:var(--bad);text-decoration:underline wavy var(--bad);text-underline-offset:4px}
+.hl .t-op,.hl .t-comma{color:var(--muted)}
+.hl .t-paren{color:var(--text)}
+.hl .t-miss{color:var(--bad);border:1px dashed var(--bad);padding:0 3px;margin-left:2px}
+.status{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-top:0;padding:6px 16px;background:var(--bg)}
+.status b{color:var(--text);font-weight:600}
+.status .bad b{color:var(--bad)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:0;margin-top:28px;border-top:1px solid var(--line)}
+.hero h2,.lower h2{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin:14px 0 10px}
+.tree{position:relative;font-family:var(--mono);font-size:14.5px;line-height:1.85;padding:4px 20px 20px 0;overflow-x:auto}
+.tree .ln{white-space:pre;display:flex;gap:0}
+.tree .pf{color:var(--dim)}
+.tree .fn{color:var(--accent);font-weight:700}
+.tree .argl{color:var(--muted)}
+.tree .argv{color:var(--text)}
+.tree .cnt{margin-left:12px;color:var(--dim);font-size:12px}
+.tree .cnt.bad{color:var(--bad)}
+.tree .flag{margin-left:10px;color:var(--bad);font-size:12px}
+.tree .warnf{margin-left:10px;color:var(--muted);font-size:12px;border-bottom:1px dotted var(--muted)}
+.side{border-left:1px solid var(--line);padding:0 0 0 20px}
+.big{font-family:var(--mono);font-size:56px;font-weight:700;line-height:1;margin:4px 0 4px;color:var(--text)}
+.big.bad{color:var(--bad)}
+.big + .cap{color:var(--muted);font-size:13px;margin-bottom:18px}
+.kv{font-size:13px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);text-align:right}
+.find{list-style:none;margin:18px 0 0;padding:0;font-size:13px}
+.find li{padding:7px 0;border-top:1px solid var(--line2)}
+.find .lv{font-family:var(--mono);font-size:12px;margin-right:6px}
+.find .lv.e{color:var(--bad)}
+.find .lv.w{color:var(--muted)}
+
+.lower{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;margin-top:20px;border-top:1px solid var(--line)}
+.cl{list-style:none;padding:0;margin:0}
+.cl li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.cl .mk{font-size:12px;font-family:var(--sans);white-space:nowrap}
+.cl .hit .mk{color:var(--accent);font-weight:600}
+.cl .chk .mk{color:var(--muted)}
+.cl .no{color:var(--dim)}
+.cl .no .mk{color:var(--dim)}
+.cl-empty{color:var(--muted);font-size:14px;padding:6px 0}
+.fix{border-top:1px solid var(--line2)}
+.fix button.cp{display:block;width:100%;text-align:left;background:transparent;border:0;padding:12px 10px 12px 12px;border-left:3px solid transparent}
+.fix button.cp:hover{background:var(--panel);border-left-color:var(--accent)}
+.fix .f{font-family:var(--mono);font-size:14px;color:var(--text);word-break:break-all;display:block}
+.fix .why{font-size:12.5px;color:var(--muted);display:block;margin-top:3px}
+.fix .act{font-size:12px;color:var(--accent);white-space:nowrap;float:right;margin-left:12px;font-family:var(--sans)}
+.fix.first .f{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:600;padding:8px 14px;border-radius:3px;opacity:0;transition:opacity .15s;pointer-events:none}
+.toast.on{opacity:1}
+.note{color:var(--dim);font-size:12px;margin-top:28px;border-top:1px solid var(--line2);padding-top:10px}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .side{border-left:0;border-top:1px solid var(--line);padding:0}
+  .lower{grid-template-columns:minmax(0,1fr);gap:0}
+  .big{font-size:44px}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <h1>수식 오류 원인 후보 찾기</h1>
+    <span class="fake">샘플은 가상 데이터</span>
+    <span class="sub">오류 코드와 수식을 넣으면 구조를 풀고 원인 후보를 보여 줍니다</span>
+    <span class="sp"></span>
+    <button class="btn-ghost" id="reset" type="button">샘플 초기화</button>
+  </header>
+
+  <div class="tabs" role="tablist" id="tabs" aria-label="가상 샘플 수식"></div>
+  <div class="editor">
+    <div class="row">
+      <div class="grow">
+        <label for="fx">수식</label>
+        <input id="fx" type="text" spellcheck="false" autocomplete="off">
+      </div>
+      <div>
+        <label for="code">셀에 뜬 오류</label>
+        <select id="code"></select>
+      </div>
+    </div>
+    <div class="hl" id="hl" aria-label="토큰 강조 표시"></div>
+  </div>
+  <div class="status" id="status"></div>
+
+  <section class="hero">
+    <div>
+      <h2>함수 구조</h2>
+      <div class="tree" id="tree"></div>
+    </div>
+    <aside class="side">
+      <h2>점검 결과</h2>
+      <p class="caution">놓치거나 틀릴 수 있습니다. 시트에서 직접 확인하세요.</p>
+      <div class="big num" id="bigN">0</div>
+      <div class="cap" id="bigCap"></div>
+      <dl class="kv" id="kv"></dl>
+      <ul class="find" id="find"></ul>
+    </aside>
+  </section>
+
+  <section class="lower">
+    <div>
+      <h2 id="clTitle">원인 체크리스트</h2>
+      <ul class="cl" id="causes"></ul>
+    </div>
+    <div>
+      <h2>수정 후보 · 누르면 복사</h2>
+      <p class="caution">수식 글자만 보고 만든 후보입니다. 복사본 시트에서 결과를 확인한 뒤 쓰세요.</p>
+      <div id="fixes"></div>
+    </div>
+  </section>
+
+  <p class="note">규칙 기반 점검입니다. 셀 값과 서식은 보지 않으므로 '직접 확인' 항목은 원본 시트에서 확인해야 합니다. 함수는 자주 쓰는 60여 개만 인수 개수를 검사하고, 그 밖의 함수는 이름만 봅니다.</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(G){
+"use strict";
+var FN={
+ SUM:[1,255,['숫자']],AVERAGE:[1,255,['숫자']],COUNT:[1,255,['값']],COUNTA:[1,255,['값']],MIN:[1,255,['숫자']],MAX:[1,255,['숫자']],PRODUCT:[1,255,['숫자']],
+ IF:[2,3,['조건','참일 때','거짓일 때']],IFERROR:[2,2,['값','오류일 때']],IFNA:[2,2,['값','#N/A일 때']],IFS:[2,254,['조건','값']],
+ AND:[1,255,['조건']],OR:[1,255,['조건']],NOT:[1,1,['조건']],
+ VLOOKUP:[3,4,['찾을 값','표 범위','열 번호','근사 일치']],HLOOKUP:[3,4,['찾을 값','표 범위','행 번호','근사 일치']],
+ XLOOKUP:[3,6,['찾을 값','찾을 범위','돌려줄 범위','없을 때','일치 유형','검색 방향']],
+ INDEX:[2,4,['범위','행','열','영역']],MATCH:[2,3,['찾을 값','찾을 범위','일치 유형']],
+ SUMIF:[2,3,['조건 범위','조건','합계 범위']],SUMIFS:[3,255,['합계 범위','조건 범위','조건']],
+ COUNTIF:[2,2,['범위','조건']],COUNTIFS:[2,254,['조건 범위','조건']],AVERAGEIF:[2,3,['조건 범위','조건','평균 범위']],
+ ROUND:[2,2,['숫자','자릿수']],ROUNDUP:[2,2,['숫자','자릿수']],ROUNDDOWN:[2,2,['숫자','자릿수']],ABS:[1,1,['숫자']],INT:[1,1,['숫자']],MOD:[2,2,['숫자','나눌 수']],
+ LEFT:[1,2,['텍스트','글자 수']],RIGHT:[1,2,['텍스트','글자 수']],MID:[3,3,['텍스트','시작','글자 수']],LEN:[1,1,['텍스트']],TRIM:[1,1,['텍스트']],
+ VALUE:[1,1,['텍스트']],TEXT:[2,2,['값','서식']],CONCAT:[1,253,['텍스트']],TEXTJOIN:[3,252,['구분자','빈 셀 무시','텍스트']],SUBSTITUTE:[3,4,['텍스트','찾을','바꿀','번째']],
+ DATE:[3,3,['연','월','일']],EOMONTH:[2,2,['시작일','개월']],EDATE:[2,2,['시작일','개월']],YEAR:[1,1,['날짜']],MONTH:[1,1,['날짜']],DAY:[1,1,['날짜']],
+ TODAY:[0,0,[]],NOW:[0,0,[]],NETWORKDAYS:[2,3,['시작일','종료일','휴일']],DATEDIF:[3,3,['시작일','종료일','단위']],
+ INDIRECT:[1,2,['참조 텍스트','A1 방식']],OFFSET:[3,5,['기준','행','열','높이','너비']],
+ ISNUMBER:[1,1,['값']],ISBLANK:[1,1,['값']],ISERROR:[1,1,['값']],ISTEXT:[1,1,['값']],N:[1,1,['값']],
+ FILTER:[2,3,['범위','조건','없을 때']],UNIQUE:[1,3,['범위','열 기준','한 번만']],SORT:[1,4,['범위','기준 열','순서','열 방향']],
+ SUMPRODUCT:[1,255,['배열']],RANK:[2,3,['숫자','범위','순서']],LARGE:[2,2,['범위','순위']],SMALL:[2,2,['범위','순위']]
+};
+// 이름만 아는 함수. 인수 개수는 검사하지 않는다
+var KNOWN={};('ACCRINT ACOS ADDRESS AGGREGATE ARRAYTOTEXT ASIN ATAN ATAN2 AVEDEV AVERAGEA AVERAGEIFS BITAND BITOR BYCOL BYROW CEILING CEILING.MATH CELL CHAR CHOOSE CHOOSECOLS CHOOSEROWS CLEAN CODE COLUMN COLUMNS COMBIN CONCATENATE CONVERT CORREL COS COUNTBLANK CUMIPMT CUMPRINC DATEVALUE DAVERAGE DAYS DAYS360 DB DCOUNT DCOUNTA DDB DEGREES DGET DMAX DMIN DOLLAR DROP DSUM DURATION EFFECT ERROR.TYPE EVEN EXACT EXP EXPAND FACT FIND FINDB FIXED FLOOR FLOOR.MATH FORECAST FORECAST.LINEAR FORMULATEXT FREQUENCY FV GCD GEOMEAN GETPIVOTDATA GROUPBY GROWTH HARMEAN HOUR HSTACK HYPERLINK INFO INTERCEPT IPMT IRR ISERR ISEVEN ISFORMULA ISLOGICAL ISNA ISNONTEXT ISO.WEEKNUM ISODD ISOMITTED ISREF LAMBDA LCM LEFTB LENB LET LINEST LN LOG LOG10 LOOKUP LOWER MAKEARRAY MAP MAXA MAXIFS MEDIAN MIDB MINA MINIFS MINUTE MIRR MODE MODE.MULT MODE.SNGL MROUND MUNIT NA NETWORKDAYS.INTL NOMINAL NORM.DIST NORM.INV NORM.S.DIST NORM.S.INV NPER NPV NUMBERVALUE ODD PERCENTILE PERCENTILE.EXC PERCENTILE.INC PERCENTRANK PI PIVOTBY PMT POWER PPMT PRICE PROPER PV QUARTILE QUARTILE.EXC QUARTILE.INC QUOTIENT RADIANS RAND RANDARRAY RANDBETWEEN RANK.AVG RANK.EQ RATE REDUCE REGEXEXTRACT REGEXREPLACE REGEXTEST REPLACE REPLACEB REPT RIGHTB ROW ROWS RSQ SCAN SEARCH SEARCHB SECOND SEQUENCE SHEET SHEETS SIGN SIN SLN SLOPE SORTBY SQRT STDEV STDEV.P STDEV.S STDEVP SUBTOTAL SUMSQ SUMX2MY2 SUMX2PY2 SUMXMY2 SWITCH SYD T TAKE TAN TEXTAFTER TEXTBEFORE TEXTSPLIT TIME TIMEVALUE TOCOL TOROW TRANSPOSE TREND TRIMMEAN TRUE FALSE TRUNC TYPE UNICHAR UNICODE UPPER VALUETOTEXT VAR VAR.P VAR.S VARP VDB VSTACK WEEKDAY WEEKNUM WORKDAY WORKDAY.INTL WRAPCOLS WRAPROWS XIRR XMATCH XNPV XOR YEARFRAC').split(' ').forEach(function(n){KNOWN[n]=1;});
+// 복사 시 고정이 필요한 범위 인수 (0부터)
+var ABS_ARGS={VLOOKUP:[1],HLOOKUP:[1],MATCH:[1],INDEX:[0],SUMIF:[0,2],COUNTIF:[0],AVERAGEIF:[0,2],XLOOKUP:[1,2],SUMIFS:'sumifs',COUNTIFS:'countifs',RANK:[1]};
+
+var RX=[
+ ['ws',/^\s+/],
+ ['str',/^"(?:[^"]|"")*"/],
+ ['strOpen',/^"(?:[^"]|"")*$/],
+ ['err',/^#(?:REF!|N\/A|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!|SPILL!|CALC!)/i],
+ ['arr',/^\{[^{}]*\}/],
+ ['fn',/^([A-Za-z_][A-Za-z0-9_.]*)\s*\(/],
+ ['tbl',/^(?:[A-Za-z_\u3131-\uD7A3][A-Za-z0-9_.\u3131-\uD7A3]*)?\[(?:[^\[\]]|\[[^\[\]]*\])*\](?!\S*!)/],
+ ['ref',/^(?:(?:\[[^\[\]]+\][A-Za-z0-9_\u3131-\uD7A3.]+)!)\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?/],
+ ['ref',/^\$?\d+:\$?\d+(?![\d.])/],
+ ['ref',/^(?:(?:'[^']+'|[A-Za-z0-9_\u3131-\uD7A3.]+)!)?(?:\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3})(?![A-Za-z0-9_(])/],
+ ['num',/^(?:\d+(?:\.\d+)?|\.\d+)(?:E[+-]?\d+)?%?/i],
+ ['name',/^[A-Za-z_\u3131-\uD7A3][A-Za-z0-9_.\u3131-\uD7A3]*/],
+ ['op',/^(?:<>|<=|>=|[-+*\/^&=<>:%@#])/],
+ ['open',/^\(/],['close',/^\)/],['comma',/^[,;]/]
+];
+
+function tokenize(f){
+  var out=[],i=(f.charAt(0)==='=')?1:0;
+  while(i<f.length){
+    var rest=f.slice(i),hit=null;
+    for(var k=0;k<RX.length;k++){var m=RX[k][1].exec(rest);if(m){hit=[RX[k][0],m];break;}}
+    if(!hit){out.push({t:'bad',v:f.charAt(i),s:i,e:i+1});i++;continue;}
+    var tok={t:hit[0],v:hit[1][0],s:i,e:i+hit[1][0].length};
+    if(tok.t==='fn'){tok.name=hit[1][1].toUpperCase().replace(/^(?:_XLFN\.|_XLWS\.|_XLUDF\.)+/,'');}
+    out.push(tok);i=tok.e;
+  }
+  return out;
+}
+
+function parse(f){
+  var toks=tokenize(f),root={type:'root',args:[{items:[],s:(f.charAt(0)==='='?1:0)}]},stack=[root],extra=[],strOpen=false;
+  toks.forEach(function(tok){
+    var top=stack[stack.length-1],arg=top.args[top.args.length-1];
+    if(tok.t==='ws')return;
+    if(tok.t==='strOpen')strOpen=true;
+    if(tok.t==='fn'||tok.t==='open'){
+      var n={type:tok.t==='fn'?'fn':'grp',name:tok.name||'',s:tok.s,args:[{items:[],s:tok.e}],closePos:null,unclosed:false,depth:stack.length-1};
+      arg.items.push(n);stack.push(n);
+    }else if(tok.t==='comma'&&top!==root){
+      arg.end=tok.s;top.args.push({items:[],s:tok.e});
+    }else if(tok.t==='close'){
+      if(top===root){extra.push(tok.s);}
+      else{arg.end=tok.s;top.closePos=tok.s;top.e=tok.e;stack.pop();}
+    }else arg.items.push(tok);
+  });
+  var unclosed=stack.slice(1);
+  unclosed.forEach(function(n){n.unclosed=true;});
+  for(var j=stack.length-1;j>=0;j--){var a=stack[j].args[stack[j].args.length-1];if(a.end==null)a.end=f.length;}
+  var fns=[];
+  (function walk(node){
+    node.args.forEach(function(a){
+      if(a.end==null)a.end=f.length;
+      a.text=f.slice(a.s,a.end).trim();
+      a.items.forEach(function(it){if(it.type){if(it.type==='fn')fns.push(it);walk(it);}});
+    });
+    if(node.type!=='root')node.argc=(node.args.length===1&&node.args[0].text==='')?0:node.args.length;
+  })(root);
+  var opens=toks.filter(function(t){return t.t==='fn'||t.t==='open';}).length;
+  var closes=toks.filter(function(t){return t.t==='close';}).length;
+  return {f:f,toks:toks,root:root,fns:fns,unclosed:unclosed,extra:extra,strOpen:strOpen,opens:opens,closes:closes};
+}
+
+function lev(a,b){
+  var d=[],i,j;for(i=0;i<=a.length;i++){d[i]=[i];}for(j=0;j<=b.length;j++)d[0][j]=j;
+  for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length];
+}
+function suggestFn(name){
+  var best=null,bd=99;Object.keys(FN).forEach(function(k){var x=lev(name,k);if(x<bd){bd=x;best=k;}});
+  return bd<=(name.length>=5?2:1)?best:null;
+}
+function absRef(ref){
+  var p=ref.lastIndexOf('!'),sh=p>=0?ref.slice(0,p+1):'',body=p>=0?ref.slice(p+1):ref;
+  return sh+body.split(':').map(function(part){
+    var m=/^\$?([A-Za-z]{1,3})?\$?(\d+)?$/.exec(part);if(!m)return part;
+    return (m[1]?'$'+m[1].toUpperCase():'')+(m[2]?'$'+m[2]:'');
+  }).join(':');
+}
+function isRelRange(tok){
+  if(!tok||tok.t!=='ref'||tok.v.indexOf(':')<0)return false;
+  var body=tok.v.slice(tok.v.lastIndexOf('!')+1);
+  if(/^\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}$/.test(body))return false; // 열 전체 범위는 밀리지 않음(행 방향 복사 기준)
+  return body.split(':').some(function(p){return !/\$\d+$/.test(p);}); // 행이 고정돼 있으면 아래로 복사해도 밀리지 않는다
+}
+function soleTok(arg){return (arg&&arg.items.length===1&&!arg.items[0].type)?arg.items[0]:null;}
+function absIdx(fn){
+  var r=ABS_ARGS[fn.name];if(!r)return [];
+  if(r==='sumifs'){var a=[0];for(var i=1;i<fn.args.length;i+=2)a.push(i);return a;}
+  if(r==='countifs'){var b=[];for(var j=0;j<fn.args.length;j+=2)b.push(j);return b;}
+  return r;
+}
+
+function applyEdits(f,edits){
+  var groups={};edits.forEach(function(e,i){var k=e.s+':'+e.e;(groups[k]=groups[k]||{s:e.s,e:e.e,t:'',seq:i}).t+=e.t;});
+  var g=Object.keys(groups).map(function(k){return groups[k];}).sort(function(a,b){return b.s-a.s||b.seq-a.seq;});
+  var out=f;g.forEach(function(x){out=out.slice(0,x.s)+x.t+out.slice(x.e);});
+  return out;
+}
+
+var CODES=['(오류 없음)','#N/A','#VALUE!','#REF!','#DIV/0!','#NAME?','#NUM!','#SPILL!','#NULL!'];
+function has(a,names){return a.fns.some(function(n){return names.indexOf(n.name)>=0;});}
+var CAUSES={
+ '#N/A':[
+  ['찾는 값이 조회 범위 첫 열에 없습니다',function(a){return has(a,['VLOOKUP','HLOOKUP','MATCH','XLOOKUP'])?null:false;}],
+  ['VLOOKUP 넷째 인수를 비워 근사 일치로 찾고 있습니다',function(a){return a.flags.approx;}],
+  ['범위가 상대참조라 아래로 복사하면 표 끝이 밀립니다',function(a){return a.flags.relRange;}],
+  ['코드가 한쪽은 숫자, 한쪽은 텍스트("1001")이거나 앞뒤 공백이 있습니다',function(){return null;}]],
+ '#VALUE!':[
+  ['+ 연산에 텍스트 셀이 섞였습니다. SUM은 텍스트를 건너뜁니다',function(a){return a.flags.plusRefs?true:(a.toks.some(function(t){return t.v==='+'||t.v==='-'||t.v==='*';})?null:false);}],
+  ['숫자처럼 보이는 텍스트(공백, 쉼표 포함)를 계산했습니다',function(){return null;}],
+  ['범위끼리 크기가 다릅니다(SUMIFS 조건 범위 행 수 불일치)',function(a){return has(a,['SUMIFS','COUNTIFS','SUMPRODUCT'])?null:false;}],
+  ['날짜 함수에 텍스트 날짜가 들어갔습니다',function(a){return has(a,['DATE','EOMONTH','EDATE','DATEDIF','NETWORKDAYS'])?null:false;}]],
+ '#REF!':[
+  ['수식 안에 #REF!가 남아 있습니다. 참조하던 행·열·시트가 지워졌습니다',function(a){return a.flags.refLit;}],
+  ['INDEX 행·열 번호가 범위 밖입니다',function(a){return has(a,['INDEX'])?null:false;}],
+  ['VLOOKUP 열 번호가 표 범위 열 수보다 큽니다',function(a){return a.flags.vlColOver;}],
+  ['다른 파일 참조가 끊겼습니다',function(a){return /\[[^\[\]]+\][^\[\]!]*!/.test(a.f)?null:false;}]],
+ '#DIV/0!':[
+  ['나누는 셀이 0이거나 비어 있습니다',function(a){return a.flags.div?true:false;}],
+  ['AVERAGE 대상 범위에 숫자가 하나도 없습니다',function(a){return has(a,['AVERAGE','AVERAGEIF'])?null:false;}]],
+ '#NAME?':[
+  ['함수 이름 철자가 틀렸습니다',function(a){return a.flags.unknownFn;}],
+  ['텍스트에 큰따옴표가 없습니다',function(a){return a.flags.bareName;}],
+  ['정의되지 않은 이름을 썼습니다',function(a){return a.flags.bareName?null:false;}]],
+ '#NUM!':[
+  ['계산 결과가 너무 크거나 반복 계산이 수렴하지 않습니다',function(){return null;}],
+  ['음수의 제곱근, 0 이하의 로그 같은 정의역 밖 값입니다',function(){return null;}]],
+ '#SPILL!':[
+  ['결과가 펼쳐질 칸에 이미 값이 있습니다',function(){return null;}],
+  ['병합 셀 또는 표(Table) 안에서 동적 배열을 썼습니다',function(a){return has(a,['FILTER','UNIQUE','SORT'])?null:false;}]],
+ '#NULL!':[
+  ['범위 사이에 쉼표 대신 공백을 넣어 교집합이 비었습니다',function(a){return a.toks.some(function(t,i){return t.t==='ws'&&i>0&&a.toks[i-1].t==='ref'&&a.toks[i+1]&&a.toks[i+1].t==='ref';});}]]
+};
+
+function analyze(f,code){
+  var p=parse(f),findings=[],struct=[],edits=[],flags={approx:false,relRange:false,refLit:false,div:false,unknownFn:false,bareName:false,plusRefs:false,vlColOver:false};
+  var bodyStart=(f.charAt(0)==='=')?1:0;
+  var asName=code==='#NAME?',lets=has({fns:p.fns},['LET','LAMBDA']);
+  if(f.trim()&&f.charAt(0)!=='=')findings.push({lv:'w',msg:'등호(=)로 시작하지 않아 셀에는 글자로 들어갑니다'});
+  if(p.strOpen){findings.push({lv:'e',msg:'큰따옴표가 닫히지 않았습니다'});struct.push({s:f.length,e:f.length,t:'"',quote:true,why:'맨 끝에 따옴표 닫기(실제 위치는 직접 확인)'});}
+  if(p.unclosed.length){
+    findings.push({lv:'e',msg:'여는 괄호 '+p.unclosed.length+'개가 닫히지 않았습니다: '+p.unclosed.map(function(n){return (n.name||'(')+'(';}).reverse().join(', ').replace(/\(\(/g,'(')});
+  }
+  p.extra.forEach(function(pos){findings.push({lv:'e',msg:'닫는 괄호가 남습니다 ('+(pos+1)+'번째 글자)'});struct.push({s:pos,e:pos+1,t:'',why:'남는 괄호 삭제'});});
+  var fixesOpt=[];
+  p.fns.forEach(function(n){
+    var spec=FN[n.name];
+    if(!spec&&KNOWN[n.name])return;
+    if(!spec){
+      flags.unknownFn=true;var sg=suggestFn(n.name);
+      n.issue='모르는 함수'+(sg?' → '+sg:'');
+      findings.push({lv:asName?'e':'w',msg:n.name+'는 이 도구가 모르는 함수입니다'+(sg?'. '+sg+'의 오타일 수 있습니다':'. 새 함수나 사용자 정의 함수일 수 있습니다')});
+      if(sg&&asName)fixesOpt.push({s:n.s,e:n.s+n.name.length,t:sg,why:n.name+' → '+sg+' 철자 수정'});
+      return;
+    }
+    var bad=n.argc<spec[0]||n.argc>spec[1];
+    var pair=!bad&&((n.name==='SUMIFS'&&n.argc%2===0)||((n.name==='COUNTIFS'||n.name==='IFS')&&n.argc%2===1));
+    if(pair)bad=true;
+    n.badCount=bad&&!n.unclosed?true:bad;
+    if(bad)findings.push({lv:'e',msg:n.name+' 인수 '+n.argc+'개, '+(pair?(n.name==='IFS'?'조건과 값은':'조건 범위와 조건은')+' 둘씩 짝이어야 합니다':(spec[0]===spec[1]?spec[0]+'개':spec[0]+'~'+spec[1]+'개')+' 필요')+(n.unclosed?' (괄호가 안 닫혀 뒤 인수가 섞였을 수 있음)':'')});
+    absIdx(n).forEach(function(ix){
+      var t=soleTok(n.args[ix]);
+      if(isRelRange(t)){
+        flags.relRange=true;
+        n.args[ix].warn='상대참조';
+        findings.push({lv:'w',msg:n.name+' '+(spec[2][ix]||('인수'+(ix+1)))+' '+t.v+'가 상대참조입니다. 복사하면 범위가 밀립니다'});
+        fixesOpt.push({s:t.s,e:t.e,t:absRef(t.v),why:t.v+' → '+absRef(t.v)+' 고정'});
+      }
+    });
+    if(n.name==='VLOOKUP'||n.name==='HLOOKUP'){
+      var fourth=n.args[3];
+      if(n.argc===3){
+        flags.approx=true;n.args[2].warn='근사 일치';
+        findings.push({lv:'w',msg:n.name+' 넷째 인수가 없어 근사 일치(TRUE)로 찾습니다'});
+        var at=n.unclosed?f.length:n.closePos;
+        if(!n.unclosed||p.unclosed[p.unclosed.length-1]===n)fixesOpt.push({s:at,e:at,t:',FALSE',why:'넷째 인수 FALSE로 정확히 일치'});
+      }else if(fourth&&/^(TRUE|1)$/i.test(fourth.text)){
+        flags.approx=true;fourth.warn='근사 일치';
+        findings.push({lv:'w',msg:n.name+' 넷째 인수가 '+fourth.text+'라 근사 일치로 찾습니다'});
+        var tk=soleTok(fourth);if(tk)fixesOpt.push({s:tk.s,e:tk.e,t:'FALSE',why:'근사 일치 → 정확히 일치'});
+      }
+      var rng=soleTok(n.args[1]),col=soleTok(n.args[2]);
+      if(rng&&rng.t==='ref'&&col&&col.t==='num'&&rng.v.indexOf(':')>0){
+        var body=rng.v.slice(rng.v.lastIndexOf('!')+1).replace(/\$/g,'').split(':');
+        var cn=function(s){var m=/^[A-Za-z]+/.exec(s);if(!m)return 0;return m[0].toUpperCase().split('').reduce(function(x,c){return x*26+c.charCodeAt(0)-64;},0);};
+        var w=cn(body[1])-cn(body[0])+1;
+        if(n.name==='VLOOKUP'&&+col.v>w){flags.vlColOver=true;findings.push({lv:'e',msg:'VLOOKUP 열 번호 '+col.v+'가 표 범위 열 수 '+w+'보다 큽니다'});}
+      }
+    }
+  });
+  if(p.unclosed.length){
+    struct.push({s:f.length,e:f.length,t:new Array(p.unclosed.length+1).join(')'),why:'괄호 '+p.unclosed.length+'개 닫기'});
+  }
+  p.toks.forEach(function(t){
+    if(t.t==='err'&&/^#REF!$/i.test(t.v)){flags.refLit=true;findings.push({lv:'e',msg:'수식 안에 #REF!가 있습니다. 원래 범위를 다시 지정해야 합니다'});}
+    if(t.t==='op'&&t.v==='/')flags.div=true;
+    if(t.t==='name'&&!lets&&!/^(TRUE|FALSE)$/i.test(t.v)){
+      flags.bareName=true;
+      findings.push({lv:'w',msg:'따옴표 없는 '+t.v+'는 이름 정의로 읽힙니다. 텍스트라면 "'+t.v+'"'});
+      if(asName)fixesOpt.push({s:t.s,e:t.e,t:'"'+t.v+'"',why:t.v+'에 큰따옴표'});
+    }
+    if(t.t==='bad')findings.push({lv:'e',msg:'읽을 수 없는 문자 '+t.v+' ('+(t.s+1)+'번째 글자)'});
+  });
+  var nz=p.toks.filter(function(t){return t.t!=='ws';});
+  if(nz.length>=3&&nz.every(function(t,i){return i%2===0?t.t==='ref'&&t.v.indexOf(':')<0:t.v==='+';})){flags.plusRefs=true;}
+
+  // 후보 만들기
+  var structOrdered=struct.filter(function(e){return e.t!==''||e.e>e.s;});
+  var structOnly=structOrdered.slice();
+  function withStruct(extraEd){
+    // 구조 수정(따옴표·괄호 닫기)은 같은 위치 삽입 중 가장 뒤에 오도록 순서 유지
+    var q=function(on){return structOnly.filter(function(e){return !!e.quote===on;});};
+    return applyEdits(f,q(true).concat(extraEd,q(false)));
+  }
+  var cands=[];
+  function add(formula,why){if(formula===f)return;if(cands.some(function(c){return c.f===formula;}))return;cands.push({f:formula,why:why});}
+  var allFixed=withStruct(fixesOpt);
+  var body=allFixed.slice(bodyStart);
+  var wrap=null;
+  if(code==='#N/A')wrap={f:'=IFNA('+body+',"없음")',why:'못 찾으면 "없음" 표시. 다른 오류는 가리지 않음'};
+  if(code==='#DIV/0!'){
+    var m=/^=?\s*([$A-Za-z0-9!:]+)\s*\/\s*([$A-Za-z0-9!:]+)\s*$/.exec(allFixed);
+    wrap=m?{f:'=IF(N('+m[2]+')=0,"계산 불가",'+m[1]+'/'+m[2]+')',why:m[2]+'가 0이거나 비면 "계산 불가". 0으로 두면 실제 0과 구분되지 않음'}:{f:'=IFERROR('+body+',"계산 불가")',why:'오류를 "계산 불가"로. 나눗셈이 아닌 다른 오류도 함께 가려짐'};
+  }
+  if(code==='#VALUE!'&&flags.plusRefs){
+    var refs=nz.filter(function(t){return t.t==='ref';}).map(function(t){return t.v;});
+    wrap={f:'=SUM('+refs.join(',')+')',why:'SUM은 텍스트 셀을 건너뜀. 글자로 저장된 숫자도 빠져 합계가 작아질 수 있으니 확인'};
+  }
+  var reasons=fixesOpt.map(function(e){return e.why;}).concat(structOnly.map(function(e){return e.why;}));
+  if(wrap&&reasons.length){add(wrap.f,reasons.join(' · ')+' · '+wrap.why);}
+  else if(wrap)add(wrap.f,wrap.why);
+  if(reasons.length)add(allFixed,reasons.join(' · '));
+  fixesOpt.forEach(function(e){add(withStruct([e]),e.why+(structOnly.length?' · '+structOnly.map(function(x){return x.why;}).join(' · '):''));});
+  if(structOnly.length)add(withStruct([]),structOnly.map(function(x){return x.why;}).join(' · ')+'만');
+
+  var causes=(CAUSES[code]||[]).map(function(c){var h=c[1]({f:f,fns:p.fns,toks:p.toks,flags:flags});return {text:c[0],hit:h};});
+  causes.sort(function(a,b){var r=function(h){return h===true?0:h===null?1:2;};return r(a.hit)-r(b.hit);});
+  var errN=findings.filter(function(x){return x.lv==='e';}).length,warnN=findings.length-errN;
+  return {p:p,findings:findings,flags:flags,fixes:cands.slice(0,5),causes:causes,errN:errN,warnN:warnN,parenOk:!p.unclosed.length&&!p.extra.length};
+}
+
+// 클립보드: navigator.clipboard 우선, 실패 시 textarea + execCommand
+function copyText(text,done){
+  function fallback(){
+    var ok=false;
+    try{
+      var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
+      ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();
+      ok=document.execCommand('copy');document.body.removeChild(ta);
+    }catch(e){ok=false;}
+    done&&done(ok,'fallback');
+  }
+  if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done&&done(true,'clipboard');},fallback);
+  }else fallback();
+}
+
+var SAMPLES=[
+ {k:'매출처 조회',f:'=VLOOKUP(B2,거래처!A2:D200,4)',c:'#N/A'},
+ {k:'달성률',f:'=IF(AND(E2>0,F2>0),ROUND(E2/F2,3),0',c:'(오류 없음)'},
+ {k:'부서별 합계',f:'=SUMIF(A2:A50,H2,C2:C50)',c:'(오류 없음)'},
+ {k:'잔액 참조',f:'=INDEX(#REF!,MATCH(H2,A:A,0))',c:'#REF!'},
+ {k:'단가',f:'=D2/E2',c:'#DIV/0!'},
+ {k:'외화 환산',f:'=XLOKUP(G2,환율!A:A,환율!C:C)*F2',c:'#NAME?'},
+ {k:'월 합산',f:'=C2+D2+E2',c:'#VALUE!'},
+ {k:'완료 건수',f:'=COUNTIF(D2:D40,완료)',c:'#NAME?'}
+];
+
+G.FX={tokenize:tokenize,parse:parse,analyze:analyze,applyEdits:applyEdits,absRef:absRef,copyText:copyText,SAMPLES:SAMPLES,FN:FN};
+
+if(G.__NO_INIT__||typeof document==='undefined')return;
+
+var $=function(id){return document.getElementById(id);};
+var state={i:0};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function renderHL(a){
+  var f=a.p.f,html=f.charAt(0)==='='?'<span class="t-op">=</span>':'',extraSet={};
+  a.p.extra.forEach(function(x){extraSet[x]=1;});
+  var last=f.charAt(0)==='='?1:0;
+  a.p.toks.forEach(function(t){
+    if(t.s>last)html+=esc(f.slice(last,t.s));
+    var cls={fn:'t-fn',ref:'t-ref',str:'t-str',strOpen:'t-bad',err:'t-err',num:'t-num',arr:'t-num',tbl:'t-ref',op:'t-op',comma:'t-comma',open:'t-paren',close:'t-paren',name:'t-bad',bad:'t-bad'}[t.t]||'';
+    if(t.t==='close'&&extraSet[t.s])cls='t-bad';
+    if(t.t==='name'&&/^(TRUE|FALSE)$/i.test(t.v))cls='t-num';
+    html+='<span class="'+cls+'">'+esc(t.v)+'</span>';last=t.e;
+  });
+  if(last<f.length)html+=esc(f.slice(last));
+  if(a.p.unclosed.length)html+='<span class="t-miss" title="닫히지 않은 괄호">'+new Array(a.p.unclosed.length+1).join(')')+'</span>';
+  $('hl').innerHTML=html||'<span class="t-op">수식을 입력하세요</span>';
+}
+
+function renderTree(a){
+  var lines=[];
+  function argLabel(fn,i){var s=FN[fn.name];if(!s)return '인수'+(i+1);var L=s[2];if(!L.length)return '인수'+(i+1);return L[i]!==undefined?L[i]:L[L.length-1];}
+  function fnLine(n,prefix,lead){
+    var s=FN[n.name],known=KNOWN[n.name]||n.type==='grp',exp=s?(s[0]===s[1]?s[0]:s[0]+'~'+s[1]):'';
+    var cnt='<span class="cnt'+(n.badCount||!s&&!known?' bad':'')+' nw">인수 '+n.argc+(exp?' / '+exp:'')+'</span>';
+    var flag=n.unclosed?'<span class="flag nw">괄호 안 닫힘</span>':'';
+    if(n.issue)flag+='<span class="flag nw">'+esc(n.issue)+'</span>';
+    lines.push('<div class="ln"><span class="pf">'+prefix+lead+'</span><span class="fn">'+esc(n.type==='grp'?'( )':n.name)+'</span>'+cnt+flag+'</div>');
+  }
+  function walkFn(n,prefix){
+    n.args.forEach(function(arg,i){
+      var lastA=i===n.args.length-1,br=lastA?'└─ ':'├─ ',np=prefix+(lastA?'   ':'│  ');
+      var lbl=n.type==='grp'?'식':argLabel(n,i);
+      var sub=arg.items.filter(function(it){return it.type;});
+      if(arg.items.length===1&&sub.length===1){
+        lines.push('<div class="ln"><span class="pf">'+prefix+br+'</span><span class="argl">'+esc(lbl)+' </span></div>');
+        fnLine(sub[0],np,'└─ ');walkFn(sub[0],np+'   ');return;
+      }
+      var w=arg.warn?'<span class="warnf nw">'+esc(arg.warn)+'</span>':'';
+      lines.push('<div class="ln"><span class="pf">'+prefix+br+'</span><span class="argl">'+esc(lbl)+'  </span><span class="argv">'+esc(arg.text||'(비어 있음)')+'</span>'+w+'</div>');
+      sub.forEach(function(s,j){var l2=j===sub.length-1;fnLine(s,np,l2?'└─ ':'├─ ');walkFn(s,np+(l2?'   ':'│  '));});
+    });
+  }
+  var top=a.p.root.args[0];
+  var topFns=top.items.filter(function(it){return it.type;});
+  if(!topFns.length){lines.push('<div class="ln"><span class="argv">'+esc(top.text||'')+'</span><span class="cnt nw">함수 없음 · 단순 식</span></div>');}
+  else if(top.items.length>1){
+    lines.push('<div class="ln"><span class="argl">식  </span><span class="argv">'+esc(top.text)+'</span></div>');
+    topFns.forEach(function(n,j){var l=j===topFns.length-1;fnLine(n,'',l?'└─ ':'├─ ');walkFn(n,l?'   ':'│  ');});
+  } else {fnLine(topFns[0],'','');walkFn(topFns[0],'');}
+  $('tree').innerHTML=lines.join('');
+}
+
+function render(){
+  var f=$('fx').value,code=$('code').value,a=analyze(f,code);
+  renderHL(a);renderTree(a);
+  if(!f.trim()){
+    $('bigN').textContent='–';$('bigN').className='big num';$('bigCap').textContent='수식을 입력하면 점검합니다';
+    ['tree','kv','find','status','causes'].forEach(function(id){$(id).innerHTML='';});$('clTitle').textContent='원인 체크리스트';
+    $('fixes').innerHTML='<p class="cl-empty">수식을 입력하세요.</p>';return;
+  }
+  var total=a.errN+a.warnN;
+  $('bigN').textContent=total;
+  $('bigN').className='big num'+(a.errN?' bad':'');
+  $('bigCap').textContent=total?('오류 '+a.errN+' · 주의 '+a.warnN):'이 도구가 찾은 문제 없음';
+  $('kv').innerHTML=
+    '<dt>여는 괄호</dt><dd class="nw">'+a.p.opens+'</dd>'+
+    '<dt>닫는 괄호</dt><dd class="nw">'+a.p.closes+'</dd>'+
+    '<dt>함수</dt><dd class="nw">'+a.p.fns.length+'</dd>'+
+    '<dt>참조</dt><dd class="nw">'+a.p.toks.filter(function(t){return t.t==='ref';}).length+'</dd>';
+  $('find').innerHTML=a.findings.map(function(x){return '<li><span class="lv '+x.lv+'">'+(x.lv==='e'?'오류':'주의')+'</span>'+esc(x.msg)+'</li>';}).join('');
+  $('status').innerHTML='<span>토큰 <b>'+a.p.toks.filter(function(t){return t.t!=='ws';}).length+'</b></span>'+
+    '<span class="'+(a.parenOk?'':'bad')+'">괄호 <b>'+(a.parenOk?'짝 맞음':'짝 안 맞음')+'</b></span>'+
+    '<span>괄호 깊이 <b>'+maxDepth(a.p.root)+'</b></span><span>길이 <b>'+f.length+'</b>자</span>';
+  if(code==='(오류 없음)'){$('clTitle').textContent='원인 체크리스트';$('causes').innerHTML='<li class="cl-empty">셀에 뜬 오류 코드를 고르면 원인 후보가 나옵니다.</li>';}
+  else{
+    $('clTitle').textContent=code+' 원인 체크리스트';
+    $('causes').innerHTML=a.causes.map(function(c){
+      var k=c.hit===true?'hit':c.hit===null?'chk':'no',m=c.hit===true?'이 수식 해당':c.hit===null?'직접 확인':'못 찾음';
+      return '<li class="'+k+'"><span class="mk">'+m+'</span><span>'+esc(c.text)+'</span></li>';}).join('');
+  }
+  $('fixes').innerHTML=a.fixes.length?a.fixes.map(function(x,i){
+    return '<div class="fix'+(i===0?' first':'')+'"><button type="button" class="cp" data-f="'+esc(x.f)+'"><span class="act">복사</span><span class="f">'+esc(x.f)+'</span><span class="why">'+esc(x.why)+'</span></button></div>';
+  }).join(''):'<p class="cl-empty">자동으로 만들 수정 후보가 없습니다.'+(a.flags.refLit?' #REF! 자리에 원래 범위를 직접 넣어야 합니다.':'')+'</p>';
+}
+function maxDepth(n){var d=0;(function w(x,k){x.args.forEach(function(a){a.items.forEach(function(it){if(it.type){d=Math.max(d,k+1);w(it,k+1);}});});})(n,0);return d;}
+
+var tt;
+function toast(msg){var el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on');},1600);}
+
+function load(i){
+  state.i=i;var s=SAMPLES[i];$('fx').value=s.f;$('code').value=s.c;
+  Array.prototype.forEach.call($('tabs').children,function(b,j){b.setAttribute('aria-selected',j===i?'true':'false');});
+  render();
+}
+$('tabs').innerHTML=SAMPLES.map(function(s,i){return '<button type="button" role="tab" aria-selected="false">'+esc(s.k)+'</button>';}).join('');
+Array.prototype.forEach.call($('tabs').children,function(b,i){b.addEventListener('click',function(){load(i);});});
+$('code').innerHTML=CODES.map(function(c){return '<option>'+c+'</option>';}).join('');
+$('fx').addEventListener('input',function(){Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected','false');});render();});
+$('code').addEventListener('change',render);
+$('reset').addEventListener('click',function(){load(0);});
+$('fixes').addEventListener('click',function(e){
+  var b=e.target.closest('button.cp');if(!b)return;
+  var f=b.getAttribute('data-f');
+  copyText(f,function(ok){var act=b.querySelector('.act');if(ok){act.textContent='복사됨';toast('클립보드에 복사했습니다');setTimeout(function(){act.textContent='복사';},1400);}else toast('복사 실패: 수식을 직접 선택해 주세요');});
+});
+load(0);
+})(typeof globalThis!=='undefined'?globalThis:window);
+</script>
+</body>
+</html>

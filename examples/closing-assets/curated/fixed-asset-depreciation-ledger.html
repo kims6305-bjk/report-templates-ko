@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>감가상각 스케줄 계산기</title>
+<style>
+:root{
+  --ink:#141F38;
+  --text:#1C2430;
+  --muted:#5C6675;
+  --faint:#78818F;
+  --line:#E4E1D8;
+  --line-strong:#CFCAC0;
+  --control:#8A8579;
+  --on-ink:#FFFFFF;
+  --paper:#FAF9F6;
+  --surface:#FFFFFF;
+  --sand:#F4EDE4;
+  --accent:#B84A10;
+  --accent-tint:#FBF1EA;
+  --danger:#B3382F;
+  --r-sm:4px;
+  --r-md:6px;
+  --s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:40px;--s6:64px;
+  --font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.vdata{display:inline-block;font-size:14px;font-weight:700;line-height:1.4;color:#fff;background:#8a2c1f;padding:3px 10px;border-radius:3px;white-space:nowrap}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;word-break:keep-all}
+.num,.nowrap,td,th,time{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.page{max-width:1200px;margin:0 auto;padding:var(--s5) var(--s4) var(--s6)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:var(--s3)}
+.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.02em;color:var(--ink)}
+.top h1 small{font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:var(--s1)}
+.top p{margin:0;color:var(--muted);font-size:13px}
+.print-only{display:none}
+.side,main,.layout>*,.hero>*,.compare>*,.row2>*{min-width:0}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--s5);margin-top:var(--s4)}
+
+/* 왼쪽: 자산 + 입력 */
+.side h2,.sec-title{margin:0 0 var(--s2);font-size:13px;font-weight:600;color:var(--muted)}
+.side .gap{margin-top:var(--s4)}
+.assets{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.assets button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2);align-items:baseline;padding:10px var(--s2);min-height:44px;border:0;border-left:2px solid transparent;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.assets button:hover{background:var(--surface)}
+.assets button[aria-current="true"]{background:var(--surface);border-left-color:var(--ink)}
+.assets .a-name{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.assets .a-cost{font-size:13px;color:var(--muted)}
+.total{padding:10px var(--s2) 0;font-size:13px}
+.total p{margin:0;color:var(--muted)}
+.total dl{display:grid;grid-template-columns:auto auto;gap:2px var(--s2);margin:var(--s1) 0 0}
+.total dt{color:var(--muted)}
+.total dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.asset-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.asset-actions .btn{padding:0 12px}
+
+form{display:grid;gap:var(--s3)}
+.field{display:grid;gap:var(--s1)}
+.field label,.field .lbl{font-size:13px;font-weight:600;color:var(--text)}
+.field input,.field select{height:40px;padding:0 10px;border:1px solid var(--control);border-radius:var(--r-md);background:var(--surface);width:100%}
+.field input.money{text-align:right;font-variant-numeric:tabular-nums}
+.field input[aria-invalid="true"]{border-color:var(--danger)}
+.field .err{font-size:12px;color:var(--danger);min-height:0}
+.field .help{font-size:12px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s2)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--control);border-radius:var(--r-md);overflow:hidden;background:var(--surface)}
+.seg button{height:40px;border:0;border-left:1px solid var(--line-strong);background:none;cursor:pointer;font-size:14px;white-space:nowrap;padding:0 4px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);font-weight:600}
+.seg button:focus-visible{outline-offset:-4px}
+.seg button[aria-pressed="true"]:focus-visible{outline-color:var(--on-ink)}
+
+.btn{height:40px;padding:0 var(--s3);border:1px solid var(--control);border-radius:var(--r-md);background:var(--surface);color:var(--ink);cursor:pointer;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{color:var(--muted);border-color:var(--line-strong);cursor:not-allowed;transform:none}
+
+/* 오른쪽: 결과 */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s4);align-items:end;padding-bottom:var(--s4);border-bottom:1px solid var(--line)}
+.hero .eyebrow{font-size:13px;color:var(--muted);margin:0}
+.hero .eyebrow b{color:var(--text);font-weight:600}
+.big{margin:var(--s1) 0 0;font-size:56px;line-height:1.05;font-weight:600;letter-spacing:-0.02em;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big .unit{font-size:22px;font-weight:500;margin-left:6px;color:var(--text);letter-spacing:0}
+.big.long{font-size:40px}
+.stale .big{color:var(--muted)}
+.hero .basis{margin:var(--s2) 0 0;font-size:13px;color:var(--muted)}
+.hero .stale-note{margin:var(--s2) 0 0;font-size:13px;color:var(--danger)}
+.facts{display:grid;grid-template-columns:auto auto;gap:6px var(--s4);margin:0;font-size:14px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}
+
+.compare{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:var(--s4);padding:var(--s4) 0;border-bottom:1px solid var(--line)}
+.chart-wrap{min-width:0}
+.chart-wrap svg{display:block;width:100%;height:auto}
+.chart-wrap .axis{font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.chart-wrap .end{font-size:12px;font-weight:600;fill:var(--ink);font-variant-numeric:tabular-nums}
+.chart-wrap .guide{stroke:var(--faint);stroke-width:1;stroke-dasharray:2 3}
+.chart-wrap .grid{stroke:var(--line);stroke-width:1}
+.chart-wrap .base{stroke:var(--line-strong);stroke-width:1}
+.methods{list-style:none;margin:0;padding:0;align-self:start}
+.methods li+li{border-top:1px solid var(--line)}
+.methods button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:var(--s2);padding:10px 0;min-height:44px;border:0;background:none;cursor:pointer;text-align:left}
+.methods .key{display:block;width:28px;height:0;border-top:2px solid var(--faint)}
+.methods .key.dash{border-top-style:dashed}
+.methods .key.dot{border-top-style:dotted;border-top-width:3px}
+.methods button[aria-pressed="true"] .key{border-top-color:var(--accent);border-top-width:3px}
+.methods button[aria-pressed="true"] .m-name{color:var(--ink);font-weight:600}
+.methods .m-name{color:var(--muted)}
+.methods .m-val{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.methods-note{margin:var(--s2) 0 0;font-size:12px;color:var(--muted)}
+
+.table-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s3);margin-top:var(--s4)}
+.table-head h2{margin:0;font-size:16px;font-weight:600;color:var(--ink)}
+.out{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.pick{min-width:44px;min-height:40px;padding:0;border:0;background:none;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.pick:focus-visible{outline-offset:-2px}
+tr.current .pick{font-weight:600;color:var(--ink)}
+.table-scroll{position:relative;overflow-x:auto;margin-top:var(--s2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:var(--sand);color:var(--ink);font-weight:600;font-size:13px;text-align:left;padding:10px 12px;border-bottom:1px solid var(--ink)}
+th.r,td.r{text-align:right}
+tbody td{padding:0 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--surface)}
+tbody tr.current td{background:var(--accent-tint)}
+tbody tr.current td:first-child{font-weight:600;color:var(--ink)}
+td .period{color:var(--muted);font-size:12px;margin-left:var(--s2)}
+tfoot td{padding:10px 12px;font-weight:600;font-variant-numeric:tabular-nums;border-top:1px solid var(--ink)}
+.check{margin:var(--s2) 0 0;font-size:12px;color:var(--muted)}
+.check.bad{color:var(--danger)}
+.notes{margin:var(--s5) 0 0;padding-top:var(--s3);border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.notes p{margin:0 0 var(--s1)}
+
+@media (max-width:900px){
+  /* 좁은 화면: 큰 숫자 → 입력 → 차트·표 순서 */
+  .layout{grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+  main{display:contents}
+  .hero{order:1}
+  .side{order:2}
+  .rest{order:3}
+  .compare{grid-template-columns:minmax(0,1fr);padding-top:0}
+}
+@media (max-width:560px){
+  .page{padding:var(--s4) var(--s3) var(--s5)}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .big{font-size:40px}
+  .big.long{font-size:26px}
+  .big.long .unit{font-size:16px}
+  .facts{grid-template-columns:minmax(0,1fr) auto}
+  td .period,th .long{display:none}
+  table{font-size:13px}
+  thead th,tfoot td{padding:8px 6px}
+  tbody td{padding:0 6px}
+}
+@media print{
+  @page{margin:14mm}
+  body{background:var(--surface);font-size:12px}
+  .page{padding:0;max-width:none}
+  .side,.out,.methods-note,.no-print{display:none}
+  .layout{display:block}
+  main{display:block}
+  .print-only{display:block;margin:var(--s2) 0 0;font-size:12px}
+  .compare{grid-template-columns:minmax(0,1fr) 220px}
+  .big{font-size:36px}
+  .pick{min-height:24px}
+  td .period,th .long{display:inline}
+  tr,.hero,.compare{break-inside:avoid}
+  thead{display:table-header-group}
+  .table-scroll{overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <h1>감가상각 스케줄</h1>
+    <p><span class="vdata">가상 데이터</span> 첫해는 취득월부터 결산월까지 월할로 계산합니다</p>
+  </header>
+
+  <div class="layout">
+    <aside class="side" aria-label="자산과 입력값">
+      <h2>자산</h2>
+      <ul class="assets" id="assetList"></ul>
+      <div class="total" id="total">
+        <p id="tot-title"></p>
+        <dl>
+          <dt>감가상각비</dt><dd id="tot-dep">0원</dd>
+          <dt>기말 장부금액</dt><dd id="tot-bv">0원</dd>
+        </dl>
+        <p id="tot-note" hidden></p>
+      </div>
+      <div class="asset-actions">
+        <button type="button" class="btn add" id="addAsset">자산 추가</button>
+        <button type="button" class="btn" id="delAsset">자산 삭제</button>
+        <button type="button" class="btn" id="reset">샘플 초기화</button>
+      </div>
+
+      <h2 class="gap">입력값</h2>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="f-name">자산명</label>
+          <input id="f-name" type="text" maxlength="30" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-cost">취득원가(원)</label>
+          <input id="f-cost" class="money" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-cost">
+          <span class="err" id="e-cost" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="f-res">잔존가치(원)</label>
+          <input id="f-res" class="money" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-res">
+          <span class="err" id="e-res" role="alert"></span>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="f-life">내용연수(년)</label>
+            <input id="f-life" class="money" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-life">
+            <span class="err" id="e-life" role="alert"></span>
+          </div>
+          <div class="field">
+            <label for="f-close">결산월</label>
+            <select id="f-close"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-date">취득일</label>
+          <input id="f-date" type="date" aria-describedby="e-date">
+          <span class="err" id="e-date" role="alert"></span>
+        </div>
+        <div class="field">
+          <span class="lbl" id="l-method">상각방법</span>
+          <div class="seg" role="group" aria-labelledby="l-method" id="methodSeg"></div>
+        </div>
+      </form>
+    </aside>
+
+    <main>
+      <section class="hero" id="hero" aria-live="polite" aria-label="당기 감가상각비">
+        <div>
+          <p class="eyebrow"><b id="h-asset">기계장치</b> · <span id="h-fy">2026 사업연도</span> 감가상각비</p>
+          <p class="big"><span id="h-amount">0</span><span class="unit">원</span></p>
+          <p class="basis" id="h-basis"></p>
+          <p class="stale-note" id="stale" hidden></p>
+          <p class="print-only num" id="p-input"></p>
+        </div>
+        <dl class="facts">
+          <dt>기말 누계액</dt><dd id="h-acc">0원</dd>
+          <dt>기말 장부금액</dt><dd id="h-bv">0원</dd>
+          <dt id="h-k3">상각률</dt><dd id="h-v3">-</dd>
+        </dl>
+      </section>
+
+      <div class="rest">
+      <section class="compare" aria-labelledby="cmp-title">
+        <div class="chart-wrap">
+          <h2 class="sec-title" id="cmp-title">장부금액 추이 · 방법별</h2>
+          <div id="chart"></div>
+        </div>
+        <div>
+          <h2 class="sec-title">같은 사업연도 감가상각비</h2>
+          <ul class="methods" id="methodList"></ul>
+          <p class="methods-note">누르면 그 방법으로 표를 바꿉니다</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="table-head">
+          <h2 id="t-title">연도별 스케줄</h2>
+          <div class="out">
+            <button type="button" class="btn" id="csv">CSV 내보내기</button>
+            <button type="button" class="btn" id="csvAll">전체 자산 CSV</button>
+            <button type="button" class="btn" id="print">인쇄</button>
+          </div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="연도별 스케줄 표, 좌우로 스크롤">
+          <table id="table">
+            <thead><tr>
+              <th scope="col">사업연도</th>
+              <th scope="col" class="r">월수</th>
+              <th scope="col" class="r">감가상각비</th>
+              <th scope="col" class="r"><span class="long">감가상각</span>누계액</th>
+              <th scope="col" class="r"><span class="long">기말 </span>장부금액</th>
+            </tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+        <p class="check" id="check"></p>
+      </section>
+
+      <footer class="notes">
+        <p>정률법 상각률 = 1 − (잔존가치 ÷ 취득원가)^(1 ÷ 내용연수). 잔존가치가 0이면 공식이 성립하지 않아 취득가액(취득원가)의 5%를 기준으로 상각률을 구하고(5년이면 약 45.07%), 마지막 해에 장부금액이 0이 되도록 맞춥니다.</p>
+        <p>5%는 세무상 상각범위액을 정률법으로 계산할 때의 잔존가액입니다(법인세법 시행령 제26조 제6항 단서, 2026-12-24 기준, 신고 전 원문 확인). 세법은 이 금액을 미상각잔액이 처음으로 취득가액의 5% 이하가 되는 사업연도의 상각범위액에 더하므로 이 표와 연도가 다를 수 있습니다. 회계기준의 잔존가치 규정과는 대조하지 않았습니다.</p>
+        <p>세법 상각률표의 5년 정률법 상각률을 0.451로 적은 자료가 있으나 시행규칙 별표 4 원문으로 확인하지 못한 값입니다. 이 표의 계산에는 쓰지 않으며, 세무상 상각비는 표의 상각률로 따로 계산하세요.</p>
+        <p>연수합계법과 정률법은 취득일부터 12개월 단위로 상각액을 구한 뒤 사업연도 월수에 따라 나눕니다. 원 단위 반올림 차이는 마지막 해에서 조정합니다.</p>
+        <p class="no-print">표의 행을 누르거나 연도에서 위아래 화살표를 누르면 그 사업연도를 당기로 봅니다. 입력값은 이 창에만 있고 저장되지 않습니다.</p>
+        <p>처음 들어 있는 자산과 금액은 지어낸 값입니다. 참고용 계산입니다. 신고·결산에는 회사 회계정책과 세법 규정을 따로 확인하세요.</p>
+      </footer>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script id="calc">
+/* ---- 계산 (화면과 분리: 검산 스크립트가 이 블록만 따로 읽습니다) ---- */
+var METHODS = [
+  {id:'sl',  name:'정액법'},
+  {id:'db',  name:'정률법'},
+  {id:'syd', name:'연수합계법'}
+];
+
+function dbRate(cost, residual, life){
+  var basis = residual > 0 ? residual : cost * 0.05;
+  return 1 - Math.pow(basis / cost, 1 / life);
+}
+
+/* 취득일부터 12개월 단위(상각연도)별 상각액 */
+function serviceYears(cost, residual, life, method){
+  var base = cost - residual, out = [], k;
+  if (method === 'sl'){
+    for (k = 1; k <= life; k++) out.push(base / life);
+  } else if (method === 'syd'){
+    var syd = life * (life + 1) / 2;
+    for (k = 1; k <= life; k++) out.push(base * (life - k + 1) / syd);
+  } else {
+    var r = dbRate(cost, residual, life);
+    for (k = 1; k <= life; k++) out.push(cost * Math.pow(1 - r, k - 1) * r);
+  }
+  return out;
+}
+
+/* asset: {cost, residual, life, acq:'YYYY-MM-DD', method, closeMonth} */
+function schedule(asset, method){
+  method = method || asset.method;
+  var cost = asset.cost, residual = asset.residual, life = asset.life;
+  var p = asset.acq.split('-'), ay = +p[0], am = +p[1];
+  var cm = asset.closeMonth;
+  var m1 = ((cm - am + 12) % 12) + 1;          // 첫 사업연도 월수(취득월 포함)
+  var a = m1 / 12;
+  var D = serviceYears(cost, residual, life, method);
+  var raw = [];
+  if (m1 === 12){
+    raw = D.slice();
+  } else {
+    raw.push(a * D[0]);
+    for (var j = 1; j < life; j++) raw.push((1 - a) * D[j - 1] + a * D[j]);
+    raw.push((1 - a) * D[life - 1]);
+  }
+  var endYear0 = am <= cm ? ay : ay + 1;       // 첫 사업연도가 끝나는 해
+  var rows = [], acc = 0, base = cost - residual;
+  for (var i = 0; i < raw.length; i++){
+    var last = i === raw.length - 1;
+    /* 반올림이 쌓여도 상각대상금액을 넘지 않게 막는다(마지막 해 음수 방지) */
+    var dep = last ? base - acc : Math.min(Math.round(raw[i]), base - acc);
+    acc += dep;
+    var months = (m1 === 12) ? 12 : (i === 0 ? m1 : (last ? 12 - m1 : 12));
+    var endY = endYear0 + i;
+    var startY, startM;
+    if (i === 0){ startY = ay; startM = am; }
+    else { startM = cm === 12 ? 1 : cm + 1; startY = cm === 12 ? endY : endY - 1; }
+    var endM = cm, endYY = endY;
+    if (last && m1 !== 12){                     // 마지막 해는 내용연수가 끝나는 달까지
+      var tot = (am - 1) + life * 12 - 1;       // 취득월부터 12n개월째 달(0부터)
+      endYY = ay + Math.floor(tot / 12); endM = (tot % 12) + 1;
+    }
+    rows.push({
+      fy: endY, months: months, dep: dep, acc: acc, bv: cost - acc,
+      start: {y:startY, m:startM}, end: {y:endYY, m:endM}
+    });
+  }
+  return {rows: rows, m1: m1, rate: method === 'db' ? dbRate(cost, residual, life) : null,
+          rateFromFallback: method === 'db' && !(residual > 0)};
+}
+
+/* 오늘이 속한 사업연도의 행 번호. 범위 밖이면 가장 가까운 끝 */
+function currentIndex(rows, today, closeMonth){
+  var t = today.y * 12 + today.m;
+  for (var i = 0; i < rows.length; i++){
+    var s = rows[i].start.y * 12 + rows[i].start.m;
+    var e = rows[i].fy * 12 + closeMonth;
+    if (t >= s && t <= e) return i;
+  }
+  var first = rows[0].start.y * 12 + rows[0].start.m;
+  return t < first ? 0 : rows.length - 1;
+}
+
+/* 오늘이 속한 사업연도(끝나는 해) */
+function fiscalYear(today, closeMonth){ return today.m <= closeMonth ? today.y : today.y + 1; }
+
+/* 그 사업연도의 상각비·누계액·장부금액. 취득 전이면 before, 상각이 끝났으면 after */
+function atYear(rows, fy){
+  var last = rows[rows.length - 1];
+  if (fy < rows[0].fy) return {state:'before', index:-1, fy:fy, dep:0, acc:0, bv:0};
+  if (fy > last.fy) return {state:'after', index:-1, fy:fy, dep:0, acc:last.acc, bv:last.bv};
+  var i = fy - rows[0].fy, r = rows[i];
+  return {state:'in', index:i, fy:fy, dep:r.dep, acc:r.acc, bv:r.bv, row:r};
+}
+
+/* 차트 눈금: 1·2·2.5·5 × 10^n */
+function niceTicks(max){
+  var raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), c = [1, 2, 2.5, 5, 10], step = 1, i;
+  for (i = 0; i < c.length; i++) if (c[i] * p >= raw * 0.999999){ step = c[i] * p; break; }
+  if (step < 1) step = 1; else if (step === 2.5) step = 5;
+  var out = [], n = Math.ceil(max / step - 1e-9);
+  for (i = 0; i <= n; i++) out.push(i * step);
+  return out;
+}
+
+/* 숫자칸 해석: 콤마와 끝의 '원'만 허용하고 음수·소수·글자는 이유를 돌려준다. 일부만 읽지 않는다 */
+function parseField(s, unit){
+  var v = String(s).trim();
+  if (unit) v = v.replace(/\s?원$/, '');
+  if (/^\d[\d,]*$/.test(v)) v = v.replace(/,/g, '');
+  if (v === '') return {empty:true};
+  if (/^[-−]/.test(v)) return {err:'음수는 넣을 수 없습니다'};
+  if (/^\d*\.\d*$/.test(v)) return {err:'소수점 없이 정수로 입력해 주세요'};
+  if (!/^\d+$/.test(v)) return {err:'숫자만 입력해 주세요'};
+  return {v:+v};
+}
+</script>
+
+<script>
+(function(){
+  var won = function(n){ return Math.round(n).toLocaleString('ko-KR'); };
+  var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  var $ = function(id){ return document.getElementById(id); };
+
+  var sample = function(){ return [
+    {name:'기계장치', cost:100000000, residual:5000000, life:5, acq:'2025-04-10', method:'db',  closeMonth:12},
+    {name:'차량',     cost:35000000,  residual:0,       life:5, acq:'2026-07-15', method:'sl',  closeMonth:12},
+    {name:'비품',     cost:8000000,   residual:0,       life:4, acq:'2024-10-02', method:'syd', closeMonth:12}
+  ]; };
+  var assets = sample();
+  var sel = 0, pinned = null;   // pinned: 사용자가 표에서 고른 행 번호
+
+  var now = new Date();
+  var today = {y: now.getFullYear(), m: now.getMonth() + 1};
+
+  /* 입력 폼 */
+  var closeSel = $('f-close');
+  for (var m = 1; m <= 12; m++){
+    var o = document.createElement('option'); o.value = m; o.textContent = m + '월'; closeSel.appendChild(o);
+  }
+  var seg = $('methodSeg');
+  METHODS.forEach(function(md){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = md.name; b.dataset.m = md.id;
+    b.addEventListener('click', function(){ setMethod(md.id); });
+    seg.appendChild(b);
+  });
+
+  function fillForm(){
+    var a = assets[sel];
+    $('f-name').value = a.name;
+    $('f-cost').value = won(a.cost);
+    $('f-res').value = won(a.residual);
+    $('f-life').value = a.life;
+    $('f-close').value = a.closeMonth;
+    $('f-date').value = a.acq;
+    clearErrors();
+  }
+  function clearErrors(){
+    ['cost','res','life','date'].forEach(function(k){
+      $('e-' + k).textContent = ''; $('f-' + k).removeAttribute('aria-invalid');
+    });
+    setStale(false);
+  }
+  /* 입력이 틀린 동안: 큰 숫자를 흐리게 하고 내보내기를 막는다 */
+  function setStale(on){
+    $('hero').className = on ? 'hero stale' : 'hero';
+    $('stale').hidden = !on;
+    $('stale').textContent = on ? '입력 오류가 있어 고치기 전 값을 보여 줍니다. 내보내기와 인쇄는 잠겼습니다' : '';
+    ['csv','csvAll','print'].forEach(function(id){ $(id).disabled = on; });
+  }
+  function setErr(k, msg){ $('e-' + k).textContent = msg; $('f-' + k).setAttribute('aria-invalid','true'); }
+
+  /* 입력값을 읽어 검증. 통과하면 자산에 반영 */
+  function readForm(){
+    clearErrors();
+    var a = assets[sel], ok = true;
+    var bad = function(k, msg){ setErr(k, msg); ok = false; };
+    var c = parseField($('f-cost').value, true), r = parseField($('f-res').value, true);
+    var l = parseField($('f-life').value), acq = $('f-date').value;
+    var res = r.v, costOk = false, dv = acq.split('-').map(Number), dt = new Date(dv[0], dv[1] - 1, dv[2]);
+    if (c.err) bad('cost', c.err);
+    else if (!(c.v > 0)) bad('cost', '취득원가를 입력해 주세요');
+    else if (c.v >= 1e15) bad('cost', '1,000조원 미만으로 입력해 주세요');
+    else costOk = true;
+    if (r.err) bad('res', r.err);
+    else if (r.empty) bad('res', '빈칸입니다. 없으면 0을 적어 주세요');
+    else if (costOk && res >= c.v) bad('res', '취득원가보다 작아야 합니다');
+    if (l.err) bad('life', l.err);
+    else if (!(l.v >= 1 && l.v <= 50)) bad('life', '1~50년 사이로 입력해 주세요');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(acq)) bad('date', '취득일을 골라 주세요');
+    else if (dt.getMonth() !== dv[1] - 1 || dt.getDate() !== dv[2]) bad('date', '없는 날짜입니다');
+    else if (+acq.slice(0, 4) < 1950 || +acq.slice(0, 4) > 2100) bad('date', '1950~2100년 사이로 골라 주세요');
+    a.name = $('f-name').value.trim() || '이름 없는 자산';
+    if (!ok) { setStale(true); return false; }
+    a.cost = c.v; a.residual = res; a.life = l.v; a.acq = acq; a.closeMonth = +$('f-close').value;
+    return true;
+  }
+
+  function setMethod(id){ assets[sel].method = id; render(); }
+
+  /* 자산 목록 */
+  function renderAssets(){
+    var ul = $('assetList'); ul.innerHTML = '';
+    assets.forEach(function(a, i){
+      var li = document.createElement('li');
+      var b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('data-k', 'a' + i);
+      b.setAttribute('aria-current', i === sel ? 'true' : 'false');
+      var n = document.createElement('span'); n.className = 'a-name'; n.textContent = a.name;
+      var c = document.createElement('span'); c.className = 'a-cost num'; c.textContent = won(a.cost) + '원 · ' + a.life + '년';
+      b.appendChild(n); b.appendChild(c);
+      b.addEventListener('click', function(){ sel = i; pinned = null; fillForm(); render(); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    $('delAsset').disabled = assets.length < 2;
+  }
+
+  /* 전체 자산 합계: 지금 보는 사업연도 기준 */
+  function renderTotal(fy){
+    var dep = 0, bv = 0;
+    assets.forEach(function(a){ var y = atYear(schedule(a).rows, fy); dep += y.dep; bv += y.bv; });
+    $('tot-title').textContent = '전체 ' + assets.length + '개 합계 · ' + fy + ' 사업연도';
+    $('tot-dep').textContent = won(dep) + '원';
+    $('tot-bv').textContent = won(bv) + '원';
+    var mixed = assets.some(function(a){ return a.closeMonth !== assets[0].closeMonth; });
+    $('tot-note').hidden = !mixed;
+    $('tot-note').textContent = mixed ? '결산월이 다른 자산이 섞여 있어 서로 다른 기간을 더한 합계입니다' : '';
+  }
+
+  /* 목록을 다시 그려도 키보드 초점은 같은 자리에 둔다 */
+  function focusKey(k){ var el = document.querySelector('[data-k="' + k + '"]'); if (el) el.focus(); }
+
+  function periodText(r){
+    return r.start.y + '.' + pad(r.start.m) + '–' + r.end.y + '.' + pad(r.end.m);
+  }
+  function methodName(id){ for (var i = 0; i < METHODS.length; i++) if (METHODS[i].id === id) return METHODS[i].name; }
+
+  function render(){
+    var a = assets[sel];
+    var act = document.activeElement, keep = act && act.getAttribute ? act.getAttribute('data-k') : null;
+    renderAssets();
+    Array.prototype.forEach.call(seg.children, function(b){ b.setAttribute('aria-pressed', b.dataset.m === a.method ? 'true' : 'false'); });
+
+    var all = {};
+    METHODS.forEach(function(md){ all[md.id] = schedule(a, md.id); });
+    var s = all[a.method], rows = s.rows;
+    var fy = pinned !== null && pinned < rows.length ? rows[pinned].fy : fiscalYear(today, a.closeMonth);
+    var cur = atYear(rows, fy), idx = cur.index;   // idx −1: 취득 전이거나 상각 완료
+    var end = rows[rows.length - 1];
+
+    /* 상단 */
+    $('h-asset').textContent = a.name;
+    $('h-fy').textContent = cur.fy + ' 사업연도';
+    $('h-amount').textContent = won(cur.dep);
+    $('h-amount').parentNode.className = won(cur.dep).length > 13 ? 'big long' : 'big';
+    $('h-basis').innerHTML = '';
+    $('h-basis').appendChild(document.createTextNode(methodName(a.method) + ' · '));
+    var pr = document.createElement('span'); pr.className = 'nowrap num'; 
+    pr.textContent = cur.state === 'in' ? periodText(cur.row) + ' ' + cur.row.months + '개월'
+      : cur.state === 'after' ? end.end.y + '.' + pad(end.end.m) + '에 상각 완료'
+      : '취득 전(' + rows[0].start.y + '.' + pad(rows[0].start.m) + ' 취득)';
+    $('h-basis').appendChild(pr);
+    $('h-acc').textContent = won(cur.acc) + '원';
+    $('h-bv').textContent = cur.state === 'before' ? '—' : won(cur.bv) + '원';
+    $('p-input').textContent = '취득원가 ' + won(a.cost) + '원 · 잔존가치 ' + won(a.residual) + '원 · 내용연수 ' + a.life + '년 · 취득일 ' + a.acq + ' · 결산월 ' + a.closeMonth + '월';
+    renderTotal(fy);
+    if (a.method === 'db'){
+      $('h-k3').textContent = '상각률';
+      $('h-v3').textContent = (s.rate * 100).toFixed(3) + '%' + (s.rateFromFallback ? ' (취득가액 5% 기준)' : '');
+    } else if (a.method === 'sl'){
+      $('h-k3').textContent = '연 상각액';
+      $('h-v3').textContent = won((a.cost - a.residual) / a.life) + '원';
+    } else {
+      $('h-k3').textContent = '연수합계';
+      $('h-v3').textContent = (a.life * (a.life + 1) / 2) + '';
+    }
+
+    /* 방법별 비교 목록 */
+    var ml = $('methodList'); ml.innerHTML = '';
+    var keys = {sl:'key', db:'key dash', syd:'key dot'};
+    METHODS.forEach(function(md){
+      var r = atYear(all[md.id].rows, fy);
+      var li = document.createElement('li');
+      var b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('data-k', 'm-' + md.id);
+      b.setAttribute('aria-pressed', md.id === a.method ? 'true' : 'false');
+      b.innerHTML = '<span class="' + keys[md.id] + '" aria-hidden="true"></span><span class="m-name"></span><span class="m-val"></span>';
+      b.querySelector('.m-name').textContent = md.name;
+      b.querySelector('.m-val').textContent = won(r.dep) + '원';
+      b.addEventListener('click', function(){ setMethod(md.id); });
+      li.appendChild(b); ml.appendChild(li);
+    });
+
+    /* 표 */
+    $('t-title').textContent = methodName(a.method) + ' 연도별 스케줄';
+    var tb = $('table').tBodies[0]; tb.innerHTML = '';
+    rows.forEach(function(r, i){
+      var tr = document.createElement('tr');
+      if (i === idx){ tr.className = 'current'; tr.setAttribute('aria-current','true'); }
+      tr.innerHTML = '<td><button type="button" class="pick fy" data-k="r' + i + '" aria-pressed="' + (i === idx) + '"></button><span class="period num"></span></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td>';
+      tr.children[0].querySelector('.fy').textContent = r.fy;
+      tr.children[0].querySelector('.period').textContent = periodText(r);
+      tr.children[1].textContent = r.months;
+      tr.children[2].textContent = won(r.dep);
+      tr.children[3].textContent = won(r.acc);
+      tr.children[4].textContent = won(r.bv);
+      tr.querySelector('.fy').setAttribute('aria-label', r.fy + ' 사업연도를 당기로 보기');
+      var pick = function(j){ pinned = j; render(); focusKey('r' + j); };
+      tr.addEventListener('click', function(){ pick(i); });
+      tr.addEventListener('keydown', function(e){
+        var j = e.key === 'Enter' || e.key === ' ' ? i : e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : null;
+        if (j === null) return;
+        e.preventDefault();
+        if (j >= 0 && j < rows.length) pick(j);
+      });
+      tb.appendChild(tr);
+    });
+    var sum = rows.reduce(function(t, r){ return t + r.dep; }, 0);
+    var months = rows.reduce(function(t, r){ return t + r.months; }, 0);
+    $('table').tFoot.innerHTML = '<tr><td>합계</td><td class="r"></td><td class="r"></td><td></td><td></td></tr>';
+    $('table').tFoot.rows[0].cells[1].textContent = months;
+    $('table').tFoot.rows[0].cells[2].textContent = won(sum);
+
+    /* 검산 */
+    var last = rows[rows.length - 1];
+    var okSum = sum === a.cost - a.residual, okBv = last.bv === a.residual, okM = months === a.life * 12;
+    var chk = $('check');
+    if (okSum && okBv && okM){
+      chk.className = 'check';
+      chk.textContent = '검산 일치: 상각비 합계 ' + won(sum) + '원(취득원가 − 잔존가치), 마지막 장부금액 ' + won(last.bv) + '원(잔존가치), 상각 기간 ' + months + '개월(내용연수 × 12)';
+    } else {
+      chk.className = 'check bad';
+      chk.textContent = '검산 불일치: 합계 ' + won(sum) + '원, 마지막 장부금액 ' + won(last.bv) + '원, 월수 ' + months;
+    }
+
+    drawChart(a, all, idx, fy);
+    if (keep) focusKey(keep);
+  }
+
+  /* 장부금액 추이 차트 (SVG) */
+  function drawChart(a, all, idx, fy){
+    var box = $('chart').clientWidth || 640;
+    var W = Math.max(280, Math.round(box)), H = W < 480 ? 230 : 270, L = 56, R = 64, T = 26, B = 32;
+    var ticks = niceTicks(a.cost), top = ticks[ticks.length - 1];
+    var rowsSel = all[a.method].rows;
+    var n = rowsSel.length;
+    var pts = function(rows){
+      var out = [{x:0, v:a.cost}];
+      rows.forEach(function(r, i){ out.push({x:i + 1, v:r.bv}); });
+      return out;
+    };
+    var X = function(i){ return L + (W - L - R) * i / n; };
+    var Y = function(v){ return T + (H - T - B) * (1 - v / top); };
+    var desc = METHODS.map(function(md){
+      return md.name + ' ' + won(atYear(all[md.id].rows, idx < 0 ? rowsSel[n - 1].fy : fy).bv) + '원';
+    }).join(', ');
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="장부금액 추이. ' + (idx < 0 ? rowsSel[n - 1].fy : fy) + '년 말 ' + desc + '">';
+    /* 눈금 */
+    ticks.forEach(function(v, g){
+      var y = Y(v).toFixed(1);
+      svg += '<line class="' + (g === 0 ? 'base' : 'grid') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/>';
+      svg += '<text class="axis tick" x="' + (L - 8) + '" y="' + (+y + 4) + '" text-anchor="end">' + shortWon(v) + '</text>';
+    });
+    /* 당기 표시: 상각 기간 밖이면 긋지 않는다 */
+    if (idx >= 0){
+      var cx = X(idx + 1).toFixed(1);
+      svg += '<line class="guide" x1="' + cx + '" x2="' + cx + '" y1="' + (T - 6) + '" y2="' + (H - B) + '"/>';
+      svg += '<text class="axis now" x="' + cx + '" y="' + (T - 11) + '" text-anchor="middle">당기 ' + fy + '</text>';
+    }
+    /* x축 라벨: 취득 + 사업연도 */
+    svg += '<text class="axis" x="' + X(0) + '" y="' + (H - 10) + '" text-anchor="start">취득</text>';
+    var step = Math.max(1, Math.ceil(n / Math.max(3, Math.floor((W - L - R) / 48))));
+    rowsSel.forEach(function(r, i){
+      /* 끝 연도와 겹칠 라벨은 뺀다 */
+      if (i !== n - 1 && ((i + 1) % step || n - 1 - i < step)) return;
+      svg += '<text class="axis year" x="' + X(i + 1).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle">' + r.fy + '</text>';
+    });
+    /* 선: 고른 방법은 마지막에 그려 위로 */
+    var style = {sl:'', db:' stroke-dasharray="6 4"', syd:' stroke-dasharray="1.5 3.5" stroke-linecap="round"'};
+    var order = METHODS.map(function(m){ return m.id; }).filter(function(id){ return id !== a.method; }).concat([a.method]);
+    order.forEach(function(id){
+      var p = pts(all[id].rows);
+      var d = p.map(function(q, i){ return (i ? 'L' : 'M') + X(q.x).toFixed(1) + ' ' + Y(q.v).toFixed(1); }).join(' ');
+      var on = id === a.method;
+      svg += '<path data-m="' + id + '" d="' + d + '" fill="none" stroke="' + (on ? 'var(--accent)' : 'var(--faint)') + '" stroke-width="' + (on ? 2.5 : (id === 'syd' ? 2.2 : 1.5)) + '"' + style[id] + '/>';
+      if (on){
+        var c = p[p.length - 1];
+        svg += '<text class="end" x="' + (X(c.x) + 8).toFixed(1) + '" y="' + (Y(c.v) + 4).toFixed(1) + '">' + shortWon(c.v) + '원</text>';
+      }
+    });
+    svg += '</svg>';
+    $('chart').innerHTML = svg;
+  }
+  function shortWon(v){
+    var f = function(x){ return x.toLocaleString('ko-KR', {maximumFractionDigits: x < 10 ? 2 : 1}); };
+    if (v >= 1e12) return f(v / 1e12) + '조';
+    if (v >= 1e8) return f(v / 1e8) + '억';
+    if (v >= 1e4) return f(v / 1e4) + '만';
+    return won(v);
+  }
+
+  /* CSV */
+  $('csv').addEventListener('click', function(){
+    var a = assets[sel];
+    download([a], '감가상각_' + a.name.replace(/[\\/:*?"<>|]/g, '') + '_' + methodName(a.method) + '.csv');
+  });
+  $('csvAll').addEventListener('click', function(){ download(assets, '감가상각_전체자산.csv'); });
+  $('print').addEventListener('click', function(){ window.print(); });
+
+  function download(list, filename){
+    var lines = [['자산명','방법','사업연도','기간','월수','감가상각비','감가상각누계액','기말장부금액']];
+    list.forEach(function(a){
+      schedule(a).rows.forEach(function(r){
+        /* =, +, −, @ 로 시작하는 이름이 엑셀 수식으로 열리지 않게 한다 */
+        lines.push([a.name.replace(/^([=+\-@\t\r])/, "'$1"), methodName(a.method), r.fy, periodText(r), r.months, r.dep, r.acc, r.bv]);
+      });
+    });
+    var csv = lines.map(function(l){ return l.map(function(c){
+      c = String(c); return /[",\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c;
+    }).join(','); }).join('\r\n');
+    var blob = new Blob(['﻿' + csv], {type:'text/csv;charset=utf-8'});
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function(){ URL.revokeObjectURL(link.href); }, 1000);
+  }
+
+  /* 자산 추가 */
+  $('addAsset').addEventListener('click', function(){
+    var y = today.y;
+    assets.push({name:'새 자산', cost:10000000, residual:0, life:5, acq: y + '-' + pad(today.m) + '-01', method:'sl', closeMonth:12});
+    sel = assets.length - 1; pinned = null; fillForm(); render();
+    $('f-name').focus(); $('f-name').select();
+  });
+  $('delAsset').addEventListener('click', function(){
+    if (assets.length < 2) return;
+    assets.splice(sel, 1); sel = Math.min(sel, assets.length - 1); pinned = null; fillForm(); render(); focusKey('a' + sel);
+  });
+  $('reset').addEventListener('click', function(){ assets = sample(); sel = 0; pinned = null; fillForm(); render(); });
+
+  /* 입력 반영: 숫자칸은 콤마 정리 */
+  ['f-name','f-cost','f-res','f-life','f-date','f-close'].forEach(function(id){
+    var el = $(id);
+    /* 이름만 바꿀 때는 고른 사업연도를 그대로 둔다 */
+    var apply = function(){ if (readForm()){ if (id !== 'f-name') pinned = null; render(); } else renderAssets(); };
+    el.addEventListener('input', apply);
+    el.addEventListener('change', apply);
+  });
+  $('form').addEventListener('submit', function(e){ e.preventDefault(); });
+  ['f-cost','f-res'].forEach(function(id){
+    $(id).addEventListener('blur', function(){ var p = parseField(this.value, true); if (p.v !== undefined) this.value = won(p.v); });
+  });
+
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(render, 120); });
+  fillForm(); render();
+})();
+</script>
+</body>
+</html>

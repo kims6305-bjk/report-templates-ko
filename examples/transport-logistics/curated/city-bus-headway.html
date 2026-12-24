@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시내버스 노선·배차 간격 동향 (가상 데이터)</title>
+<style>
+:root{--bg:#e8eaea;--line:#111414;--ink:#171b1b;--sub:#4a5151;--rule:#b9bfbf;--bar:#7d8686;--accent:#0c5a66;--tint:#d6dfe0;--field:#f6f7f7;--bad:#9c271b;--good:#17633a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 24px 48px}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+h1{font-size:24px;line-height:1.35;font-weight:700}
+h2{font-size:19px;line-height:1.4;font-weight:700}
+h3{font-size:15px;line-height:1.5;font-weight:600}
+.n{white-space:nowrap}
+.sub{color:var(--sub);font-size:14px}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;padding-bottom:16px}
+.sample{font-size:14px;font-weight:600}
+.filters{border-top:10px solid var(--line);display:flex;flex-wrap:wrap;gap:0 24px;align-items:flex-end}
+.stop{position:relative;padding-top:20px}
+.stop::before{content:"";position:absolute;left:0;top:0;width:4px;height:12px;background:var(--line)}
+.stop label{display:block;font-size:14px;color:var(--sub)}
+select,button{font:inherit;color:inherit}
+select{height:44px;min-width:128px;padding:0 12px;border:1px solid var(--line);border-radius:2px;background:var(--field)}
+.plain{height:44px;padding:0 16px;border:1px solid var(--line);border-radius:2px;background:transparent;cursor:pointer}
+.plain:hover,select:hover{background:var(--tint)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:24px 56px;padding:36px 0 40px}
+.hero>*{min-width:0}
+.big{font-size:136px;line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--accent);white-space:nowrap;margin:8px 0 12px}
+.big small{font-size:32px;font-weight:600;letter-spacing:0;margin-left:8px;color:var(--ink)}
+.delta{font-size:17px;font-weight:600}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.wait{margin-top:12px}
+.facts{margin-top:24px;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.facts dt{color:var(--sub)}
+.facts dd{white-space:nowrap;text-align:right}
+.facts b{font-weight:600}
+.chart{width:100%;margin-top:4px}
+svg{display:block;max-width:100%;overflow:visible}
+svg text{font-family:inherit;font-size:13px;fill:var(--sub)}
+svg .em{fill:var(--ink);font-weight:600}
+svg .ac{fill:var(--accent);font-weight:700}
+.hero .second{margin-top:20px}
+section{border-top:5px solid var(--line);padding:20px 0 44px}
+.head{margin-bottom:16px}
+.head p{max-width:74ch}
+/* 지역 띠 */
+.rg{display:grid;grid-template-columns:104px minmax(0,1fr) 148px 132px 148px;gap:0 24px;align-items:center}
+.rg.th{color:var(--sub);font-size:14px;padding-bottom:4px}
+.rg.row{border-top:1px solid var(--rule);min-height:52px}
+.rg.row.on{background:var(--tint)}
+.name{min-height:44px;padding:0 8px;border:0;background:none;text-align:left;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--bar)}
+.name:hover{text-decoration-color:var(--ink)}
+.on .name{color:var(--accent);text-decoration:none}
+.gapv{white-space:nowrap}
+.gapv b{font-size:19px;font-weight:700}
+.on .gapv b{color:var(--accent)}
+.gapv span{font-size:14px;margin-left:8px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:center;white-space:nowrap}
+.bar i{display:block;height:12px;background:var(--bar)}
+.on .bar i{background:var(--accent)}
+.bar span{text-align:right}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 56px}
+.two section{min-width:0}
+/* 표 */
+.scroll{position:relative;overflow-x:auto}
+table{border-collapse:collapse;white-space:nowrap}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--rule);font-weight:400}
+thead th{color:var(--sub);font-size:14px;border-bottom:2px solid var(--line);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+tbody th{font-weight:600}
+tr.sum th,tr.sum td{border-top:2px solid var(--line);font-weight:600}
+tr.on th,tr.on td{background:var(--tint)}
+tr.on th{color:var(--accent)}
+#chg{width:100%}
+#chg th:first-child{position:sticky;left:0;background:var(--bg)}
+#chg tr.on th:first-child{background:var(--tint)}
+#chg thead th{padding:0}
+.sort{min-height:44px;padding:0 12px;border:0;background:none;color:var(--sub);cursor:pointer;white-space:nowrap}
+.sort:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+[aria-sort] .sort{color:var(--ink);font-weight:600}
+fieldset{border:0;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:0 20px}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+fieldset label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+#type{width:100%}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+footer{border-top:10px solid var(--line);padding-top:16px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px 56px;font-size:14px}
+footer li{list-style:none;margin-bottom:6px}
+footer a{color:var(--accent);display:inline-flex;align-items:center;min-height:40px;white-space:nowrap;margin-right:20px}
+.live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:960px){
+ .hero,.two,footer{grid-template-columns:minmax(0,1fr)}
+ .rg{gap:0 16px;grid-template-columns:84px minmax(0,1fr) 140px 104px 116px}
+}
+@media(max-width:760px){
+ .wrap{padding:20px 16px 40px}
+ h1{font-size:21px}
+ .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+ .filters .r{grid-column:1/-1}
+ .filters .stop select,.filters .plain{width:100%}
+ .filters .plain{margin-top:12px;grid-column:1/-1}
+ select{min-width:0}
+ .big{font-size:104px}
+ .hero{padding:24px 0 32px}
+ .rg.th{display:block}
+ .rg.th span:not(.ax){display:none}
+ .rg.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:4px 0 12px;gap:0 20px}
+ .rg.row .gapv{text-align:right;grid-column:2;grid-row:1;padding-right:8px}
+ .rg.row .strip{grid-column:1/-1}
+ .name{justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+.fake{margin:0 0 14px;padding:8px 12px;border:2px dashed #5a3a00;background:#fff4d6;color:#5a3a00;font-size:14px;line-height:1.5}
+.fake strong{font-size:16px;margin-right:6px}
+.dataerr{margin:0 0 14px;padding:10px 12px;border:2px solid #9c271b;color:#9c271b;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake" role="note"><strong>가상 데이터</strong>이 화면의 이름과 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+<div id="view">
+<header>
+ <div class="top"><h1>시내버스 노선·배차 간격 동향 대시보드</h1><p class="sample">가상 데이터. 지역 이름과 숫자 모두 지어낸 값입니다</p></div>
+ <div class="filters">
+  <div class="stop r"><label for="fR">지역</label><select id="fR"></select></div>
+  <div class="stop"><label for="fA">시작 연도</label><select id="fA"></select></div>
+  <div class="stop"><label for="fB">끝 연도</label><select id="fB"></select></div>
+  <button class="plain" id="reset" type="button">처음 조건으로</button>
+ </div>
+ <p class="live" id="live" role="status"></p>
+</header>
+<main>
+<div class="hero">
+ <div>
+  <h2 id="hT"></h2>
+  <p class="big" id="hV"></p>
+  <p class="delta" id="hD"></p>
+  <p class="wait" id="hW"></p>
+  <dl class="facts" id="facts"></dl>
+ </div>
+ <div>
+  <h3>평균 배차 간격 <span class="sub n">(분)</span></h3>
+  <div class="chart" id="cH"></div>
+  <h3 class="second"><span id="iT"></span> <span class="sub n">(지수)</span></h3>
+  <div class="chart" id="cI"></div>
+  <details><summary>연도별 수치 보기</summary><div class="scroll" tabindex="0" role="group" aria-label="연도별 수치 표"><table id="yr"></table></div></details>
+ </div>
+</div>
+<section aria-labelledby="s1">
+ <div class="head"><h2 id="s1">지역별 배차 간격과 노선, 운행 대수</h2><p id="rS"></p>
+ <p class="sub">가로선 하나가 한 시간이고, 세로 눈금마다 버스가 한 대 옵니다. 지역 이름을 누르면 그 지역만 봅니다.</p></div>
+ <div id="regions"></div>
+</section>
+<div class="two">
+<section aria-labelledby="s2">
+ <div class="head"><h2 id="s2">노선별 배차 간격 분포</h2><p id="dS"></p></div>
+ <div class="chart" id="cD"></div>
+ <p class="sub" id="dN"></p>
+</section>
+<section aria-labelledby="s3">
+ <div class="head"><h2 id="s3">첨두와 비첨두 간격 차이</h2><p id="pS"></p></div>
+ <div class="chart" id="cP"></div>
+</section>
+</div>
+<section aria-labelledby="s4">
+ <div class="head"><h2 id="s4">연도별 변화율</h2><p id="cS"></p></div>
+ <fieldset id="met"><legend>변화율 항목</legend>
+  <label><input type="radio" name="m" value="h" checked>배차 간격</label>
+  <label><input type="radio" name="m" value="n">노선 수</label>
+  <label><input type="radio" name="m" value="b">운행 대수</label></fieldset>
+ <div class="scroll" tabindex="0" role="group" aria-label="지역별 연도별 변화율 표"><table id="chg"></table></div>
+</section>
+<section aria-labelledby="s5">
+ <div class="head"><h2 id="s5">노선 유형별 현황</h2><p id="tS"></p></div>
+ <div class="scroll" tabindex="0" role="group" aria-label="노선 유형 표"><table id="type"></table></div>
+</section>
+</main>
+<footer>
+ <ul>
+  <li>노선 배차 간격은 왕복 운행 시간을 투입 대수로 나눈 값입니다. 평균은 노선마다 같은 비중으로 냅니다.</li>
+  <li id="hrs"></li>
+  <li>운행 대수는 첨두 시간에 투입한 대수입니다. 간격의 차이와 변화율은 소수 첫째 자리로 반올림한 평균에서 계산합니다.</li>
+  <li>빨간 ▲는 간격이 길어져 나빠졌다는 뜻이고, 초록 ▼는 짧아져 좋아졌다는 뜻입니다.</li>
+ </ul>
+ <div><p>실데이터를 넣을 때 참고할 기관</p><p class="sub">공공데이터포털(www.data.go.kr), 통계청 KOSIS(kosis.kr). 이 화면의 숫자는 두 곳에서 가져오지 않았습니다.</p></div>
+</footer>
+</div>
+</div>
+<script>
+/* ===== 이 부분만 바꾸면 표·그래프·요약 문구가 모두 따라 바뀝니다 =====
+   단위: 배차 간격과 운행 시간은 분, 투입은 대
+   years     : 연도, 오래된 해부터 1년 간격
+   types     : 노선 유형 이름. 아래 노선의 첫 숫자가 이 순번(0부터)
+   peakHours, offHours : 하루 운행 시간 중 첨두·비첨두 시간(가중 평균에 씀)
+   longGap   : "○분 이상인 노선"으로 셀 배차 간격(분, 5의 배수 5~30)
+   regions   : [{ n: 지역, r: [[유형 순번, 왕복 운행 시간(분), [연도별 첨두 투입 대수], [연도별 비첨두 투입 대수]], …] }]
+               첨두·비첨두가 모두 0이면 그해에 없는 노선입니다. 지금 값은 모두 가상입니다. */
+const DATA = {
+  years: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  types: ['간선', '지선', '순환', '급행'],
+  peakHours: 4,
+  offHours: 13,
+  longGap: 20,
+  regions: [
+    { n: '가온시', r: [
+      [0,92,[9,9,8,8,9,9,9,8],[6,6,6,6,6,6,6,6]],
+      [1,56,[8,8,7,7,8,8,8,8],[6,6,5,5,6,6,6,6]],
+      [2,48,[6,6,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [2,52,[6,6,5,5,6,6,6,6],[4,4,4,4,4,4,4,4]],
+      [1,72,[6,6,6,6,6,6,6,6],[4,4,4,4,4,4,4,4]],
+      [1,72,[5,5,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [0,86,[9,10,9,9,9,10,10,10],[6,7,6,6,6,7,7,7]],
+      [0,94,[12,12,11,11,11,12,11,11],[9,9,8,8,8,9,8,8]],
+      [1,70,[7,7,7,6,7,7,7,7],[5,5,5,4,5,5,5,5]],
+      [1,64,[8,8,7,7,7,7,7,7],[6,6,5,5,5,5,5,5]],
+      [0,76,[12,12,11,11,12,12,12,12],[9,9,8,8,9,9,9,9]],
+      [0,98,[14,13,12,12,12,12,12,12],[10,9,9,9,9,9,9,9]],
+      [0,76,[9,9,9,9,9,9,9,9],[6,6,6,6,6,6,6,6]],
+      [1,66,[8,8,7,7,8,8,8,8],[6,6,5,5,6,6,6,6]],
+      [0,72,[9,8,8,7,8,8,8,8],[6,6,6,5,6,6,6,6]],
+      [1,72,[6,6,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [1,58,[7,7,6,6,7,7,7,7],[5,5,4,4,5,5,5,5]],
+      [0,90,[14,14,13,12,13,13,13,13],[10,10,9,9,9,9,9,9]],
+      [1,64,[6,6,6,6,6,6,6,6],[4,4,4,4,4,4,4,4]],
+      [1,58,[8,7,7,7,7,7,7,7],[6,5,5,5,5,5,5,5]],
+      [0,78,[13,13,12,12,12,13,13,13],[9,9,9,9,9,9,9,9]],
+      [0,92,[9,9,8,8,8,8,8,8],[6,6,6,6,6,6,6,6]],
+      [0,86,[13,13,12,12,12,12,12,12],[9,9,9,9,9,9,9,9]],
+      [1,72,[7,7,6,6,6,6,6,6],[5,5,4,4,4,4,4,4]],
+      [1,62,[5,5,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [0,96,[13,13,12,12,13,13,13,13],[9,9,9,9,9,9,9,9]],
+      [2,46,[0,0,0,0,0,3,3,3],[0,0,0,0,0,2,2,2]],
+      [1,68,[0,0,3,3,4,4,4,4],[0,0,2,2,3,3,3,3]],
+      [1,56,[0,0,0,0,4,4,4,4],[0,0,0,0,3,3,3,3]],
+      [2,42,[0,0,0,3,4,4,4,3],[0,0,0,2,3,3,3,2]],
+      [1,74,[0,0,0,0,0,0,4,4],[0,0,0,0,0,0,3,3]],
+      [3,104,[0,0,0,0,0,8,8,8],[0,0,0,0,0,4,4,4]],
+      [1,66,[0,0,0,0,4,4,4,4],[0,0,0,0,3,3,3,3]],
+      [1,68,[0,0,0,0,0,3,3,3],[0,0,0,0,0,2,2,2]]] },
+    { n: '나래시', r: [
+      [0,66,[9,10,9,9,10,11,11,11],[6,7,6,6,7,8,8,8]],
+      [1,64,[5,5,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [2,42,[5,5,5,5,6,6,6,6],[4,4,4,4,4,4,4,4]],
+      [3,98,[9,10,9,9,10,10,10,10],[5,6,5,5,6,6,6,6]],
+      [0,90,[9,9,9,9,9,10,10,10],[6,6,6,6,6,7,7,7]],
+      [1,62,[5,5,5,5,5,6,6,6],[4,4,4,4,4,4,4,4]],
+      [1,66,[5,5,5,5,6,6,6,6],[4,4,4,4,4,4,4,4]],
+      [0,86,[12,12,12,12,13,13,13,14],[9,9,9,9,9,9,9,10]],
+      [0,82,[10,10,9,9,10,11,11,11],[7,7,6,6,7,8,8,8]],
+      [2,42,[5,5,5,5,5,6,6,6],[4,4,4,4,4,4,4,4]],
+      [1,66,[6,6,6,6,6,7,7,7],[4,4,4,4,4,5,5,5]],
+      [0,74,[12,12,11,12,13,13,14,14],[9,9,8,9,9,9,10,10]],
+      [0,74,[9,9,8,9,9,10,10,10],[6,6,6,6,6,7,7,7]],
+      [2,50,[5,5,5,5,6,6,6,7],[4,4,4,4,4,4,4,5]],
+      [0,84,[9,9,9,9,10,10,10,10],[6,6,6,6,7,7,7,7]],
+      [1,56,[6,6,6,6,7,7,7,7],[4,4,4,4,5,5,5,5]],
+      [0,80,[8,8,7,8,8,9,9,9],[6,6,5,6,6,6,6,6]],
+      [2,42,[3,3,3,3,3,3,4,4],[2,2,2,2,2,2,3,3]],
+      [1,54,[6,6,6,6,6,7,7,7],[4,4,4,4,4,5,5,5]],
+      [1,54,[5,5,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [2,50,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [1,62,[0,0,0,0,3,4,4,4],[0,0,0,0,2,3,3,3]],
+      [1,68,[0,0,0,0,0,0,0,5],[0,0,0,0,0,0,0,4]],
+      [1,56,[0,0,0,0,0,0,4,4],[0,0,0,0,0,0,3,3]]] },
+    { n: '다솜시', r: [
+      [0,90,[8,8,7,7,8,8,8,7],[6,6,5,5,6,6,6,5]],
+      [1,54,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [2,42,[4,4,3,3,4,4,4,4],[3,3,2,2,3,3,3,3]],
+      [2,50,[3,3,3,3,3,3,3,3],[2,2,2,2,2,2,2,2]],
+      [1,54,[5,5,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [2,40,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [0,92,[9,9,9,9,9,9,9,9],[6,6,6,6,6,6,6,6]],
+      [1,66,[6,6,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [1,64,[5,5,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [0,74,[7,7,6,6,7,7,7,7],[5,5,4,4,5,5,5,5]],
+      [1,68,[5,5,4,4,5,5,5,4],[4,4,3,3,4,4,4,3]],
+      [1,60,[5,5,4,4,4,4,4,4],[4,4,3,3,3,3,3,3]],
+      [1,58,[6,6,5,5,6,6,6,6],[4,4,4,4,4,4,4,4]],
+      [2,52,[3,3,3,3,3,3,3,3],[2,2,2,2,2,2,2,2]],
+      [1,52,[6,6,6,6,6,6,6,6],[4,4,4,4,4,4,4,4]],
+      [2,40,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [1,72,[4,4,3,3,4,4,4,4],[3,3,2,2,3,3,3,3]],
+      [1,72,[5,5,5,4,5,5,5,5],[4,4,4,3,4,4,4,4]],
+      [1,60,[0,0,0,0,0,0,0,3],[0,0,0,0,0,0,0,2]],
+      [1,58,[0,0,0,0,0,0,3,3],[0,0,0,0,0,0,2,2]],
+      [3,86,[0,0,0,0,0,5,5,5],[0,0,0,0,0,3,3,3]],
+      [3,100,[0,0,0,0,0,4,4,4],[0,0,0,0,0,2,2,2]],
+      [0,94,[0,0,0,0,6,6,6,6],[0,0,0,0,4,4,4,4]],
+      [1,70,[0,0,0,0,0,0,0,3],[0,0,0,0,0,0,0,2]],
+      [0,70,[0,0,0,0,4,4,4,4],[0,0,0,0,3,3,3,3]]] },
+    { n: '라온시', r: [
+      [0,70,[9,10,9,9,10,11,11,11],[6,7,6,6,7,8,8,8]],
+      [1,64,[5,5,5,5,5,6,6,6],[4,4,4,4,4,4,4,4]],
+      [2,36,[3,3,3,3,3,3,3,3],[2,2,2,2,2,2,2,2]],
+      [2,42,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [1,64,[5,5,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [0,76,[8,9,8,8,9,10,10,10],[6,6,6,6,6,7,7,7]],
+      [1,60,[5,5,5,5,5,6,6,6],[4,4,4,4,4,4,4,4]],
+      [1,58,[4,4,4,4,4,4,5,5],[3,3,3,3,3,3,4,4]],
+      [0,84,[7,7,7,7,8,8,8,9],[5,5,5,5,6,6,6,6]],
+      [0,76,[6,6,6,6,6,7,7,7],[4,4,4,4,4,5,5,5]],
+      [1,48,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [0,72,[7,7,7,7,7,8,8,8],[5,5,5,5,5,6,6,6]],
+      [1,62,[4,5,4,4,5,5,5,5],[3,4,3,3,4,4,4,4]],
+      [1,62,[5,5,5,5,5,6,6,6],[4,4,4,4,4,4,4,4]],
+      [2,48,[4,4,4,4,5,5,5,5],[3,3,3,3,4,4,4,4]],
+      [1,62,[0,3,3,3,3,3,3,3],[0,2,2,2,2,2,2,2]],
+      [1,48,[0,0,0,0,0,4,4,4],[0,0,0,0,0,3,3,3]]] },
+    { n: '마루시', r: [
+      [0,76,[9,9,8,8,9,9,9,9],[6,6,6,6,6,6,6,6]],
+      [1,64,[4,4,4,4,4,4,5,5],[3,3,3,3,3,3,4,4]],
+      [2,50,[3,3,3,3,3,3,3,3],[2,2,2,2,2,2,2,2]],
+      [0,84,[6,6,6,6,7,7,7,7],[4,4,4,4,5,5,5,5]],
+      [0,90,[7,7,6,6,7,7,7,7],[5,5,4,4,5,5,5,5]],
+      [1,70,[5,5,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [0,96,[7,7,7,7,7,7,7,7],[5,5,5,5,5,5,5,5]],
+      [1,66,[5,5,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [2,54,[3,3,3,3,3,4,4,4],[2,2,2,2,2,3,3,3]],
+      [1,76,[3,3,3,3,3,3,3,3],[2,2,2,2,2,2,2,2]],
+      [1,66,[5,5,4,4,5,5,5,5],[4,4,3,3,4,4,4,4]],
+      [0,74,[9,9,8,8,9,9,9,9],[6,6,6,6,6,6,6,6]],
+      [1,78,[3,3,3,3,3,3,3,3],[2,2,2,2,2,2,2,2]],
+      [1,68,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [1,64,[0,3,3,3,3,3,3,3],[0,2,2,2,2,2,2,2]],
+      [1,62,[0,2,2,2,2,2,2,2],[0,1,1,1,1,1,1,1]],
+      [1,64,[0,0,3,3,3,3,3,3],[0,0,2,2,2,2,2,2]],
+      [0,84,[0,0,0,0,5,5,5,5],[0,0,0,0,4,4,4,4]],
+      [2,42,[0,0,0,0,0,0,2,2],[0,0,0,0,0,0,1,1]]] },
+    { n: '보람시', r: [
+      [0,78,[7,7,6,6,7,7,7,7],[5,5,4,4,5,5,5,5]],
+      [1,64,[4,4,3,3,3,4,3,3],[3,3,2,2,2,3,2,2]],
+      [2,52,[3,3,3,3,3,3,3,3],[2,2,2,2,2,2,2,2]],
+      [0,100,[8,8,7,7,8,8,8,8],[6,6,5,5,6,6,6,6]],
+      [0,104,[7,6,6,6,6,6,6,6],[5,4,4,4,4,4,4,4]],
+      [1,66,[4,4,3,3,4,4,3,3],[3,3,2,2,3,3,2,2]],
+      [0,82,[6,6,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [1,74,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [2,50,[3,3,3,2,3,3,3,3],[2,2,2,1,2,2,2,2]],
+      [0,78,[7,7,6,6,6,6,6,6],[5,5,4,4,4,4,4,4]],
+      [1,76,[5,5,4,4,4,4,4,4],[4,4,3,3,3,3,3,3]],
+      [0,106,[6,6,5,5,5,5,5,5],[4,4,4,4,4,4,4,4]],
+      [2,46,[0,0,2,2,2,2,2,2],[0,0,1,1,1,1,1,1]],
+      [1,66,[0,2,2,2,2,2,2,2],[0,1,1,1,1,1,1,1]],
+      [3,100,[0,0,3,3,3,3,3,3],[0,0,2,2,2,2,2,2]],
+      [0,82,[0,0,0,0,0,3,3,3],[0,0,0,0,0,2,2,2]]] },
+    { n: '새온군', r: [
+      [0,88,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [1,58,[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]],
+      [2,54,[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]],
+      [1,66,[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]],
+      [0,72,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [0,76,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [2,52,[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]],
+      [1,72,[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]],
+      [1,60,[0,0,0,2,2,2,2,2],[0,0,0,1,1,1,1,1]],
+      [1,66,[0,0,0,0,2,2,2,2],[0,0,0,0,1,1,1,1]],
+      [1,74,[0,0,2,2,2,2,2,2],[0,0,1,1,1,1,1,1]]] },
+    { n: '아람군', r: [
+      [0,84,[4,4,3,3,3,3,3,3],[3,3,2,2,2,2,2,2]],
+      [1,66,[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]],
+      [2,46,[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]],
+      [0,96,[4,4,4,4,4,4,4,4],[3,3,3,3,3,3,3,3]],
+      [2,56,[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]],
+      [0,112,[5,5,4,4,4,4,4,4],[4,4,3,3,3,3,3,3]],
+      [2,50,[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]]] }
+  ]
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// DATA 검사: 개수가 다르거나 0 이상의 숫자가 아니면 계산하지 않고 이유를 적는다
+const errs=[];
+function need(name,a,n){
+  if(!Array.isArray(a)||a.length!==n){errs.push(name+': 값이 '+n+'개여야 하는데 '+(Array.isArray(a)?a.length:0)+'개입니다');return;}
+  a.forEach((v,i)=>{if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째 값 "'+v+'"은(는) 0 이상의 숫자가 아닙니다');});
+}
+function halt(){
+  if(!errs.length)return false;
+  const e=document.getElementById('dataErr');e.hidden=false;
+  e.textContent='DATA를 확인하세요. 계산하지 않았습니다. '+errs.slice(0,3).join(' / ')+(errs.length>3?' 외 '+(errs.length-3)+'건':'');
+  document.getElementById('view').hidden=true;return true;
+}
+
+(function(){
+'use strict';
+var D=DATA.regions,Y=DATA.years,TY=DATA.types,PK=DATA.peakHours,OFF=DATA.offHours,LG=DATA.longGap,YL=Y.length-1,MIN='\u2212';
+if(YL<1||Y.some(function(y,i){return !Number.isInteger(y)||(i&&y!==Y[i-1]+1)}))errs.push('years는 1년 간격으로 2개 이상이어야 합니다');
+need('peakHours·offHours',[PK,OFF],2);if(!(PK+OFF>0&&PK+OFF<=24))errs.push('첨두·비첨두 시간의 합은 0보다 크고 24 이하여야 합니다');
+if([5,10,15,20,25,30].indexOf(LG)<0)errs.push('longGap은 5~30 사이 5의 배수여야 합니다');
+if(!D.length)errs.push('regions가 비어 있습니다');
+D.forEach(function(d){d.r.forEach(function(x,i){var t=d.n+' '+(i+1)+'번째 노선';
+ if(!TY[x[0]])errs.push(t+': 유형 순번 '+x[0]+'이(가) types에 없습니다');
+ need(t+' 왕복 시간',[x[1]],1);if(x[1]===0)errs.push(t+': 왕복 시간이 0분입니다');need(t+' 첨두',x[2],Y.length);need(t+' 비첨두',x[3],Y.length);
+ if(Array.isArray(x[2])&&Array.isArray(x[3]))x[2].forEach(function(v,y){if(v%1||x[3][y]%1)errs.push(t+' '+Y[y]+'년: 대수는 정수여야 합니다');if((v===0)!==(x[3][y]===0))errs.push(t+' '+Y[y]+'년: 첨두와 비첨두 중 한쪽만 0대입니다')})})
+ if(!d.r.some(function(x){return Array.isArray(x[2])&&x[2][YL]>0}))errs.push(d.n+': 마지막 해에 운행하는 노선이 없습니다')});
+if(halt())return;
+document.getElementById('hrs').innerHTML='하루 운행을 <span class="n">첨두 '+PK+'시간</span>, <span class="n">비첨두 '+OFF+'시간</span>으로 가정해 가중 평균합니다.';
+function josa(w,a,b){var c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28?a:b}
+var S={r:-1,a:0,b:YL,m:'h',sk:'all',sd:-1};
+var $=function(i){return document.getElementById(i)};
+var r1=function(x){return Math.round((x+1e-9)*10)/10};
+var f1=function(x){return x==null?'—':r1(x).toFixed(1)};
+var int=function(x){return String(x).replace(/\B(?=(\d{3})+$)/g,',')};
+var N=function(s){return '<span class="n">'+s+'</span>'};
+function sum(a){return a.reduce(function(p,c){return p+c},0)}
+function routes(r){return r<0?[].concat.apply([],D.map(function(d){return d.r})):D[r].r}
+function rh(x,y){return r1((PK*x[1]/x[2][y]+OFF*x[1]/x[3][y])/(PK+OFF))}
+function stat(rs,y){
+ var a=rs.filter(function(x){return x[2][y]>0}),n=a.length;
+ if(!n)return{n:0,b:0,h:null,p:null,o:null};
+ var p=sum(a.map(function(x){return x[1]/x[2][y]}))/n,o=sum(a.map(function(x){return x[1]/x[3][y]}))/n;
+ return{n:n,b:sum(a.map(function(x){return x[2][y]})),h:r1((PK*p+OFF*o)/(PK+OFF)),p:r1(p),o:r1(o)};
+}
+var C={};for(var q=-1;q<D.length;q++)C[q]=Y.map(function(_,y){return stat(routes(q),y)});
+function rname(r){return r<0?'전체 '+D.length+'개 지역':esc(D[r].n)}
+// 변화 표기. kind h는 늘면 나쁨, 나머지는 색 없음
+function chg(d,unit,kind,dec){
+ if(d===null)return N('비교 불가');
+ d=r1(d);if(d===0)return N('변동 없음');
+ var t=(d>0?'▲ ':'▼ ')+(dec?f1(Math.abs(d)):int(Math.abs(d)))+unit;
+ return '<span class="n'+(kind==='h'?(d>0?' bad':' good'):'')+'">'+t+'</span>';
+}
+function pct(a,b){return a&&b!=null?r1((b-a)/a*100):null}
+function dif(a,b){return a==null||b==null?null:r1(b-a)}
+function nice(lo,hi,n){
+ if(hi-lo<1){hi=Math.ceil(hi+.5);lo=Math.max(0,Math.floor(lo-.5))}
+ var raw=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(raw))),k=raw/m,s=(k<=1?1:k<=2?2:k<=5?5:10)*m,t=[];
+ var A=Math.floor(lo/s+1e-9)*s,B=Math.ceil(hi/s-1e-9)*s;
+ for(var v=A;v<=B+s/2;v+=s)t.push(Math.round(v*100)/100);
+ return t;
+}
+function T(x,y,s,a,c){return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'"'+(a?' text-anchor="'+a+'"':'')+(c?' class="'+c+'"':'')+'>'+s+'</text>'}
+function L(x1,y1,x2,y2,c,w){return '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="var(--'+c+')" stroke-width="'+w+'"/>'}
+function svg(w,h,l,b){return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" '+(l?'role="img" aria-label="'+l+'"':'aria-hidden="true"')+'>'+b+'</svg>'}
+function width(id){return Math.max(240,Math.floor($(id).clientWidth||600))}
+function lineChart(id,H,series,label,dec){
+ var W=width(id),r=W<480?84:100,t=14,b=26,ys=Y.slice(S.a,S.b+1);
+ var all=[].concat.apply([],series.map(function(s){return s.v})).filter(function(v){return v!=null});if(!all.length){$(id).innerHTML='<p class="sub">그릴 값이 없습니다</p>';return}
+ var k=nice(Math.min.apply(null,all),Math.max.apply(null,all),4);
+ var lo=k[0],hi=k[k.length-1],whole=k.every(function(v){return v%1===0}),l=whole?36:46;
+ var X=function(i){return l+(W-l-r)*i/(ys.length-1)},V=function(v){return t+(H-t-b)*(1-(v-lo)/(hi-lo))};
+ var o='';
+ k.forEach(function(v){o+=L(l,V(v),W-r,V(v),'rule',1)+T(l-8,V(v)+4,whole?int(v):v.toFixed(1),'end')});
+ ys.forEach(function(y,i){o+=T(X(i),H-6,W<480&&ys.length>5?"'"+String(y).slice(2):y,'middle')});
+ var ends=series.map(function(s){return V(s.v[s.v.length-1])});
+ if(ends.length===2&&Math.abs(ends[0]-ends[1])<18){var m=(ends[0]+ends[1])/2,u=ends[0]<=ends[1]?-1:1;ends=[m+9*u,m-9*u]}
+ series.forEach(function(s,i){
+  o+='<polyline fill="none" stroke="var(--'+s.c+')" stroke-width="'+s.w+'" stroke-linejoin="round"'+(s.d?' stroke-dasharray="'+s.d+'"':'')+' points="'+s.v.map(function(v,j){return v==null?'':X(j).toFixed(1)+','+V(v).toFixed(1)}).filter(Boolean).join(' ')+'"/>';
+  o+=T(W-r+10,ends[i]+5,s.n+(dec?f1(s.v[s.v.length-1])+'분':f1(s.v[s.v.length-1])),'',s.k);
+ });
+ $(id).innerHTML=svg(W,H,label,o);
+}
+function hero(){
+ var c=C[S.r],a=c[S.a],b=c[S.b],ya=Y[S.a],yb=Y[S.b],d=dif(a.h,b.h);
+ $('hT').innerHTML=N(rname(S.r))+' 평균 배차 간격, '+N(yb+'년');
+ $('hV').innerHTML=f1(b.h)+'<small>분</small>';
+ $('hD').innerHTML=d===null?N(ya+'년')+' 또는 '+N(yb+'년')+'에 운행 노선이 없어 비교할 수 없습니다':N(ya+'년 '+f1(a.h)+'분')+(d===0?'과 같습니다':'에서 '+'<span class="n '+(d>0?'bad':'good')+'">'+(d>0?'▲ ':'▼ ')+f1(Math.abs(d))+'분 '+(d>0?'길어졌습니다':'짧아졌습니다')+'</span>');
+ $('hW').innerHTML=b.h==null?'':'기다리는 시간은 평균 '+N(f1(b.h/2)+'분')+'쯤으로 추정합니다. 간격의 절반으로 본 단순 계산이라, 버스가 몰려 오면 실제 대기는 더 깁니다.';
+ var pa=a.n?r1(a.b/a.n):null,pb=b.n?r1(b.b/b.n):null;
+ var row=function(t,x,y,u,z){return '<div><dt>'+t+'</dt><dd>'+x+'에서 <b>'+y+u+'</b> '+z+'</dd></div>'};
+ $('facts').innerHTML=row('노선 수',int(a.n),int(b.n),'개',chg(b.n-a.n,'개'))+row('운행 대수',int(a.b),int(b.b),'대',chg(b.b-a.b,'대'))+row('노선당 대수',f1(pa),f1(pb),'대',chg(dif(pa,pb),'대','',1));
+ var ys=c.slice(S.a,S.b+1),yl=Y.slice(S.a,S.b+1);
+ lineChart('cH',230,[{v:ys.map(function(s){return s.h}),c:'accent',w:4,n:'',k:'ac'}],'평균 배차 간격 추이. '+ys.map(function(s,i){return yl[i]+'년 '+f1(s.h)+'분'}).join(', '),1);
+ $('iT').innerHTML='노선 수와 운행 대수, '+N(ya+'년=100');
+ var ix=function(k){return ys.map(function(s){return a[k]?r1(s[k]/a[k]*100):null})},ni=ix('n'),bi=ix('b');
+ lineChart('cI',190,[{v:ni,c:'line',w:3,n:'노선 ',k:'em'},{v:bi,c:'bar',w:3,d:'7 4',n:'대수 ',k:'em'}],'지수 추이. '+yl.map(function(y,i){return y+'년 노선 '+f1(ni[i])+' 대수 '+f1(bi[i])}).join(', '));
+ $('yr').innerHTML='<thead><tr><th scope="col">연도</th><th scope="col">배차 간격(분)</th><th scope="col">노선(개)</th><th scope="col">운행(대)</th></tr></thead><tbody>'+ys.map(function(s,i){return '<tr><th scope="row">'+yl[i]+'</th><td>'+f1(s.h)+'</td><td>'+int(s.n)+'</td><td>'+int(s.b)+'</td></tr>'}).join('')+'</tbody>';
+}
+// 한 시간 노선 띠: 배차 간격마다 세로 눈금
+function strip(h,on,W){
+ if(!h)return '';
+ var c=on?'accent':'line',o=L(2,16,W-2,16,c,4),n=0;
+ for(var m=0;m<=60+1e-9;m+=h){var x=2+(W-4)*m/60;o+=L(x,5,x,27,c,3);n++}
+ return svg(W,32,'',o);
+}
+function regions(){
+ var a=S.a,b=S.b,ids=D.map(function(_,i){return i}).sort(function(x,y){return (C[y][b].h||0)-(C[x][b].h||0)||x-y});
+ var mn=Math.max.apply(null,ids.map(function(i){return C[i][b].n}))||1,mb=Math.max.apply(null,ids.map(function(i){return C[i][b].b}))||1;
+ var act=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-r');
+ var h='<div class="rg th"><span>지역</span><span class="ax" id="axis"></span><span>평균 간격, '+Y[a]+'년 대비</span><span>노선 수</span><span>운행 대수</span></div>';
+ [-1].concat(ids).forEach(function(i){
+  var s=C[i][b],on=i===S.r,bar=function(v,m,u,w){return '<div class="bar"><div>'+(i<0?'<span class="sub">'+w+' 합계</span>':'<i style="width:'+(v/m*100).toFixed(1)+'%"></i>')+'</div><span>'+int(v)+u+'</span></div>'};
+  h+='<div class="rg row'+(on?' on':'')+'" data-row="'+i+'"><button type="button" class="name" data-r="'+i+'" aria-pressed="'+on+'">'+(i<0?'전체':esc(D[i].n))+'</button><div class="strip" data-h="'+(s.h||0)+'"></div><div class="gapv"><b>'+f1(s.h)+'분</b><span>'+chg(dif(C[i][a].h,s.h),'분','h',1)+'</span></div>'+bar(s.n,mn,'개','노선')+bar(s.b,mb,'대','대수')+'</div>';
+ });
+ $('regions').innerHTML=h;strips();
+ if(act!=null&&act!==''){var f=document.querySelector('.name[data-r="'+act+'"]');if(f)f.focus()}
+ var up=ids.filter(function(i){return C[i][b].n>C[i][a].n}),ok=up.filter(function(i){return C[i][a].h!=null&&C[i][b].h<C[i][a].h});
+ $('rS').innerHTML=!up.length?N(Y[a]+'~'+Y[b]+'년')+'에 노선이 늘어난 지역은 없습니다.':N(Y[a]+'~'+Y[b]+'년')+'에 노선이 늘어난 '+N(up.length+'개 지역')+' 가운데 배차 간격이 짧아진 곳은 '+(ok.length?N(ok.length+'곳')+'입니다: '+ok.map(function(i){return N(esc(D[i].n))}).join(', ')+'.':'없습니다.');
+}
+function strips(){
+ var on=S.r;
+ [].forEach.call(document.querySelectorAll('.strip'),function(e){e.innerHTML=strip(+e.getAttribute('data-h'),+e.parentNode.getAttribute('data-row')===on,Math.max(160,Math.floor(e.clientWidth||300)))});
+ var ax=$('axis'),W=Math.max(160,Math.floor(ax.clientWidth||300)),o='';
+ [0,15,30,45,60].forEach(function(m){o+=T(2+(W-4)*m/60,14,m+(m===60?'분':''),m===0?'start':m===60?'end':'middle')});
+ ax.innerHTML=svg(W,20,'',o);
+}
+function dist(){
+ var rs=routes(S.r),bin=function(y){var v=[0,0,0,0,0,0,0];rs.forEach(function(x){if(x[2][y])v[Math.min(6,Math.floor(rh(x,y)/5))]++});return v};
+ var A=bin(S.a),B=bin(S.b),na=sum(A),nb=sum(B),from=LG/5,la=sum(A.slice(from)),lb=sum(B.slice(from)),share=function(x,n){return n?f1(x/n*100)+'%':'—'},lab=['5 미만','5~10','10~15','15~20','20~25','25~30','30 이상'];
+ var W=width('cD'),H=230,t=22,bt=26,mx=Math.max.apply(null,A.concat(B))||1,cw=W/7,o='',Vh=function(v){return (H-t-bt)*v/mx};
+ B.forEach(function(v,i){
+  var x=i*cw+cw*.14,w=cw*.72,y=H-bt-Vh(v),sy=H-bt-Vh(A[i]);
+  if(v)o+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Vh(v).toFixed(1)+'" fill="var(--'+(i>=from?'accent':'bar')+')"/>';
+  o+=L(x-3,sy,x+w+3,sy,'line',3)+T(x+w/2,Math.min(y,sy)-7,v,'middle','em')+T(x+w/2,H-7,lab[i],'middle');
+ });
+ o+=L(0,H-bt,W,H-bt,'line',1);
+ $('cD').innerHTML=svg(W,H,'배차 간격 구간별 노선 수. '+lab.map(function(s,i){return s+'분 '+B[i]+'개('+Y[S.a]+'년 '+A[i]+'개)'}).join(', '),o);
+ $('dS').innerHTML='배차 간격이 '+N(LG+'분 이상')+'인 노선은 '+N(lb+'개')+'로 전체의 '+N(share(lb,nb))+'입니다. '+N(Y[S.a]+'년')+'에는 '+N(la+'개')+', '+N(share(la,na))+'였습니다.';
+ $('dN').innerHTML='가로축은 '+N('배차 간격(분)')+', 막대는 '+N(Y[S.b]+'년 노선 수')+', 검은 가로선은 '+N(Y[S.a]+'년 노선 수')+'입니다.';
+}
+function peak(){
+ var b=S.b,g=function(i){return dif(C[i][b].p,C[i][b].o)},ids=D.map(function(_,i){return i}).filter(function(i){return C[i][b].n}).sort(function(x,y){return g(y)-g(x)||x-y}),W=width('cP');
+ var rowH=30,t=22,k=nice(0,Math.max.apply(null,ids.map(function(i){return C[i][b].o})),4),hi=k[k.length-1],H=t+rowH*ids.length+26;
+ var x0=100,x1=W-70,X=function(v){return x0+(x1-x0)*v/hi},o='';
+ k.forEach(function(v){o+=L(X(v),t,X(v),H-26,'rule',1)+T(X(v),H-8,int(v),'middle')});
+ o+=T(W,12,'차이(분)','end');
+ ids.forEach(function(i,j){
+  var s=C[i][b],y=t+rowH*j+rowH/2,on=i===S.r,c=on?'accent':'line',cl=on?'ac':'';
+  o+=L(X(s.p),y,X(s.o),y,c,4)+L(X(s.p),y-8,X(s.p),y+8,c,3)+L(X(s.o),y-8,X(s.o),y+8,c,3);
+  o+=T(0,y+5,esc(D[i].n),'',on?'ac':'em')+T(X(s.p)-7,y+5,f1(s.p),'end',cl);
+  o+=T(X(s.o)+7,y+5,f1(s.o),'',cl)+T(W,y+5,f1(g(i)),'end',on?'ac':'em');
+ });
+ $('cP').innerHTML=svg(W,H,Y[b]+'년 첨두와 비첨두 배차 간격. '+ids.map(function(i){return esc(D[i].n)+' 첨두 '+f1(C[i][b].p)+'분 비첨두 '+f1(C[i][b].o)+'분'}).join(', '),o);
+ var c=C[S.r][b],d0=dif(C[S.r][S.a].p,C[S.r][S.a].o);
+ $('pS').innerHTML=c.h==null?'운행 노선이 없습니다.':N(rname(S.r)+josa(S.r<0?'지역':D[S.r].n,'은','는'))+' 첨두 '+N(f1(c.p)+'분')+', 비첨두 '+N(f1(c.o)+'분')+'으로 '+N(f1(g(S.r))+'분')+' 벌어집니다. '+(d0===null?'':N(Y[S.a]+'년')+' 차이는 '+N(f1(d0)+'분')+'이었습니다. ')+'선의 왼쪽 끝이 첨두입니다.';
+}
+function change(){
+ var m=S.m,cols=[];for(var y=S.a+1;y<=S.b;y++)cols.push(y);
+ if(S.sk!=='all'&&cols.indexOf(S.sk)<0){S.sk='all';S.sd=-1}
+ var val=function(i,k){return k==='all'?pct(C[i][S.a][m],C[i][S.b][m]):pct(C[i][k-1][m],C[i][k][m])};
+ var ids=D.map(function(_,i){return i}).sort(function(x,y){var p=val(x,S.sk),q=val(y,S.sk);return p===null||q===null?(p===null)-(q===null)||x-y:S.sd*(p-q)||x-y});
+ var act=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-k');
+ var th=function(k,t){var on=S.sk===k;return '<th scope="col"'+(on?' aria-sort="'+(S.sd<0?'descending':'ascending')+'"':'')+'><button type="button" class="sort" data-k="'+k+'">'+t+(on?(S.sd<0?' ↓':' ↑'):'')+'</button></th>'};
+ var row=function(i,c){return '<tr class="'+c+(i===S.r?' on':'')+'"><th scope="row">'+(i<0?'전체':esc(D[i].n))+'</th>'+cols.concat(['all']).map(function(k){var v=val(i,k);return '<td>'+(v===0?'±0.0%':chg(v,'%',m,1))+'</td>'}).join('')+'</tr>'};
+ $('chg').innerHTML='<thead><tr><th scope="col"><span style="display:inline-block;padding:10px 12px">지역</span></th>'+cols.map(function(k){return th(k,Y[k])}).join('')+th('all',Y[S.a]+'→'+Y[S.b])+'</tr></thead><tbody>'+ids.map(function(i){return row(i,'')}).join('')+row(-1,'sum')+'</tbody>';
+ if(act){var f=document.querySelector('.sort[data-k="'+act+'"]');if(f)f.focus()}
+ var nm={h:'배차 간격',n:'노선 수',b:'운행 대수'}[m],top=ids[0],v=val(top,S.sk),per=S.sk==='all'?Y[S.a]+'~'+Y[S.b]+'년':Y[S.sk-1]+'~'+Y[S.sk]+'년';
+ var same=ids.filter(function(i){return val(i,S.sk)===v}).length;
+ $('cS').innerHTML=v===null?'비교할 값이 없습니다.':N(per)+' '+nm+' 변화율이 가장 '+(S.sd<0?'높은':'낮은')+' 곳은 '+N(esc(D[top].n)+(same>1?' 등 '+same+'곳':''))+', '+N(v===0?'±0.0%':(v>0?'+':MIN)+f1(Math.abs(v))+'%')+'입니다. 연도를 누르면 그해 기준으로 다시 정렬합니다.';
+}
+function types(){
+ var rs=routes(S.r),R=TY.map(function(n,t){var q=rs.filter(function(x){return x[0]===t});return{n:n,a:stat(q,S.a),b:stat(q,S.b)}});
+ R.push({n:'합계·평균',a:C[S.r][S.a],b:C[S.r][S.b],s:1});
+ $('type').innerHTML='<thead><tr><th scope="col">유형</th><th scope="col">노선(개)</th><th scope="col">운행(대)</th><th scope="col">첨두(분)</th><th scope="col">비첨두(분)</th><th scope="col">차이(분)</th><th scope="col">평균 간격(분)</th><th scope="col">'+Y[S.a]+'년 대비</th></tr></thead><tbody>'+R.map(function(x){
+  var b=x.b,h=b.h==null?['—','—','—','—']:[f1(b.p),f1(b.o),f1(dif(b.p,b.o)),f1(b.h)];
+  return '<tr'+(x.s?' class="sum"':'')+'><th scope="row">'+esc(x.n)+'</th><td>'+int(b.n)+'</td><td>'+int(b.b)+'</td>'+h.map(function(v){return '<td>'+v+'</td>'}).join('')+'<td>'+(b.h==null?'—':x.a.h==null?'신규':chg(b.h-x.a.h,'분','h',1))+'</td></tr>'}).join('')+'</tbody>';
+ var gain=R.slice(0,-1).map(function(x){return x.b.n-x.a.n}),dn=Math.max.apply(null,gain),win=R.slice(0,-1).filter(function(_,i){return gain[i]===dn}).map(function(x){return esc(x.n)}).join('·');
+ $('tS').innerHTML=N(Y[S.b]+'년 '+rname(S.r))+' 기준입니다. '+(dn>0?'노선이 가장 많이 늘어난 유형은 '+N(win+', '+dn+'개')+'입니다.':'기간 안에 노선이 늘어난 유형은 없습니다.');
+}
+function draw(){hero();regions();dist();peak();change();types()}
+function syncYears(){
+ [].forEach.call($('fA').options,function(o){o.disabled=+o.value>=S.b});
+ [].forEach.call($('fB').options,function(o){o.disabled=+o.value<=S.a});
+ $('fA').value=String(S.a);$('fB').value=String(S.b);$('fR').value=String(S.r);
+}
+function update(){syncYears();draw();var s=C[S.r][S.b];$('live').textContent=rname(S.r)+' '+Y[S.a]+'~'+Y[S.b]+'년, 평균 배차 간격 '+f1(s.h)+'분'}
+$('fR').innerHTML='<option value="-1">전체 지역</option>'+D.map(function(d,i){return '<option value="'+i+'">'+esc(d.n)+'</option>'}).join('');
+$('fA').innerHTML=Y.slice(0,-1).map(function(y,i){return '<option value="'+i+'">'+y+'년</option>'}).join('');
+$('fB').innerHTML=Y.slice(1).map(function(y,i){return '<option value="'+(i+1)+'">'+y+'년</option>'}).join('');
+$('fR').addEventListener('change',function(){S.r=+this.value;update()});
+$('fA').addEventListener('change',function(){if(+this.value<S.b)S.a=+this.value;update()});
+$('fB').addEventListener('change',function(){if(+this.value>S.a)S.b=+this.value;update()});
+$('reset').addEventListener('click',function(){S.r=-1;S.a=0;S.b=YL;S.sk='all';S.sd=-1;S.m='h';document.querySelector('#met input[value=h]').checked=true;update()});
+$('regions').addEventListener('click',function(e){var b=e.target.closest('.name');if(b){S.r=+b.getAttribute('data-r');update()}});
+$('chg').addEventListener('click',function(e){var b=e.target.closest('.sort');if(!b)return;var k=b.getAttribute('data-k');k=k==='all'?k:+k;if(S.sk===k)S.sd=-S.sd;else{S.sk=k;S.sd=-1}change()});
+$('met').addEventListener('change',function(e){S.m=e.target.value;change()});
+var lw=0,tm;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){var w=document.documentElement.clientWidth;if(w!==lw){lw=w;hero();strips();dist();peak()}},120)});
+update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디지털 결제·간편결제 동향 (가상 데이터)</title>
+<style>
+:root{
+  --fake:#a3261b;
+  --paper:#f4f1e8;
+  --paper-2:#ebe7da;
+  --ink:#151412;
+  --ink-2:#3d3a35;
+  --ink-3:#625d54;
+  --rule:#151412;
+  --rule-soft:#c9c3b4;
+  --accent:#b23a16;
+  --g1:#2f2d29;
+  --g2:#5c5850;
+  --g3:#a19b8e;
+  --g4:#cdc7b8;
+  --up:#2f6b3a;
+  --down:#a3261b;
+  --serif:"Nanum Myeongjo","AppleMyungjo","Batang","Noto Serif KR",serif;
+  --sans:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Nanum Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 48px}
+.num,.tab{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* masthead */
+.mast{border-bottom:3px double var(--rule);padding-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.mast h1{font-family:var(--serif);font-weight:800;font-size:34px;letter-spacing:-.5px;margin:0;line-height:1.1}
+.mast .meta{font-size:12px;color:var(--ink-3);text-align:right}
+.dateline{display:flex;justify-content:space-between;border-bottom:1px solid var(--rule);padding:6px 0;font-size:12px;color:var(--ink-2);gap:12px;flex-wrap:wrap}
+.tag{display:inline-block;border:1px solid var(--ink);padding:0 6px;font-size:12px;letter-spacing:.5px}
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.controls label{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+select,button{font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:0;padding:5px 10px;cursor:pointer}
+button:hover,select:hover{background:var(--paper-2)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{border:0;border-right:1px solid var(--ink)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.controls .reset{margin-left:auto}
+/* lead */
+.lead{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--rule)}
+.lead>section{padding:18px 0}
+.lead>section+section{border-left:1px solid var(--rule);padding-left:24px}
+.lead>section:first-child{padding-right:24px}
+.kicker{font-size:12px;letter-spacing:1px;color:var(--accent);font-weight:700}
+.big{font-family:var(--serif);font-weight:800;font-size:76px;line-height:1;letter-spacing:-2px;margin:6px 0 4px}
+.big small{font-family:var(--sans);font-size:22px;letter-spacing:0;font-weight:600;margin-left:6px}
+.deck{font-family:var(--serif);font-size:18px;margin:6px 0 10px;color:var(--ink-2)}
+.chg.up{color:var(--up)}.chg.down{color:var(--down)}
+.spark{width:100%;min-width:600px;height:auto;display:block;margin-top:8px}
+.spark .ln{fill:none;stroke:var(--accent);stroke-width:2.2}
+.spark .base{stroke:var(--rule-soft);stroke-width:1}
+.spark text{font-size:12px;fill:var(--ink-3);font-family:var(--sans)}
+.spark .lbl{fill:var(--accent);font-weight:700;font-size:12px}
+.src{font-size:12px;color:var(--ink-3);margin-top:8px;border-top:1px dotted var(--rule-soft);padding-top:4px}
+.minis{display:flex;flex-direction:column;gap:0}
+.mini{padding:10px 0;border-bottom:1px solid var(--rule-soft)}
+.mini:last-of-type{border-bottom:0}
+.mini h3{margin:0;font-size:12px;font-weight:600;color:var(--ink-2)}
+.mini .v{font-size:28px;font-weight:700;font-family:var(--serif);line-height:1.2}
+.mini .v small{font-family:var(--sans);font-size:13px;font-weight:500;margin-left:3px}
+.mini .s{font-size:12px;color:var(--ink-3)}
+/* section heads */
+h2{font-family:var(--serif);font-size:22px;margin:0 0 2px;font-weight:800}
+.sub{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+.band{padding:20px 0;border-bottom:1px solid var(--rule)}
+/* stacked chart */
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin-bottom:10px;color:var(--ink-2)}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-2px;border:1px solid var(--ink)}
+.stack{width:100%;min-width:1000px;display:block}
+.stack text{font-family:var(--sans);font-size:12px;fill:var(--ink)}
+.stack .yr{font-weight:600}
+.stack .yr.sel{fill:var(--accent);font-weight:800}
+.stack .seglbl{font-size:12px;fill:var(--paper)}
+.stack .seglbl.dk{fill:var(--ink)}
+.stack .sum{fill:var(--ink-3);font-size:12px}
+.stack .ax{stroke:var(--rule-soft);stroke-width:1}
+.stack .axt{fill:var(--ink-3);font-size:12px}
+.stack .selrule{stroke:var(--ink);stroke-width:1.2;fill:none}
+.c-0{fill:var(--g1)}.c-1{fill:var(--g2)}.c-2{fill:var(--accent)}.c-3{fill:var(--g3)}.c-4{fill:var(--g4)}
+.bg-0{background:var(--g1)}.bg-1{background:var(--g2)}.bg-2{background:var(--accent)}.bg-3{background:var(--g3)}.bg-4{background:var(--g4)}
+/* bottom: table + highlight */
+.lower{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.lower>section{padding:20px 0}
+.lower>section:first-child{padding-right:24px}
+.lower>section+section{border-left:1px solid var(--rule);padding-left:24px}
+.tscroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:560px;font-size:14px}
+th,td{padding:8px 8px;text-align:right;border-bottom:1px solid var(--rule-soft)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:12px;font-weight:700;color:var(--ink-2);border-bottom:2px solid var(--ink);user-select:none;white-space:nowrap}
+thead th[aria-sort=descending] button::after{content:" \2193"}thead th[aria-sort=ascending] button::after{content:" \2191"}
+tfoot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
+tr.top td{color:var(--accent);font-weight:700}
+tr.top td:first-child::before{content:"";display:inline-block;width:4px;height:14px;background:var(--accent);margin-right:6px;vertical-align:-2px}
+.bar{display:inline-block;height:8px;background:var(--g3);vertical-align:middle}
+tr.top .bar{background:var(--accent)}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule-soft)}
+.rank li .n{font-family:var(--serif);font-weight:800;color:var(--ink-3)}
+.rank li .g{font-weight:700}
+.rank li.first{border-bottom:2px solid var(--accent)}
+.rank li.first .n,.rank li.first .g,.rank li.first .t{color:var(--accent)}
+.rank li.first .t{font-weight:800;font-family:var(--serif);font-size:18px}
+.method{margin-top:16px;font-size:13px;color:var(--ink-2)}
+.method b{color:var(--accent)}
+footer{font-size:12px;color:var(--ink-3);padding-top:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:820px){
+  .lead,.lower{grid-template-columns:minmax(0,1fr)}
+  .lead>section+section,.lower>section+section{border-left:0;padding-left:0;border-top:1px solid var(--rule)}
+  .lead>section:first-child,.lower>section:first-child{padding-right:0}
+  .big{font-size:58px}
+  .mast h1{font-size:26px}
+  .controls .reset{margin-left:0}
+}
+
+/* 공통 보강 */
+.fake{margin:0 0 16px;padding:8px 12px;border:2px solid var(--fake);font-size:14px;line-height:1.5}
+.fake b{margin-right:8px;font-size:17px;color:var(--fake)}
+.dataerr{margin:12px 0;padding:10px 12px;border:2px solid var(--fake);font-weight:700}
+.dataerr[hidden]{display:none}
+.sv{position:relative;overflow-x:auto;max-width:100%}
+button:disabled{opacity:1;cursor:not-allowed;text-decoration:line-through}
+thead th button{border:0;background:none;padding:4px 0;font-size:12px;font-weight:700;color:var(--ink-2);min-height:28px}
+select,button{min-height:36px}
+.big{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="fake" role="note"><b>가상 데이터</b>이 화면의 숫자는 모두 지어낸 값입니다. 실제 통계나 특정 기관의 실적이 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <header class="mast"><h1>디지털 결제·간편결제 동향</h1><div class="meta">결제수단과 업종별 비중<br><span class="tag">가상 데이터</span></div></header>
+  <div class="dateline"><span id="basisLine"></span><span>표시 수치는 모두 가상 데이터입니다</span></div>
+  <div class="controls" role="group" aria-label="보기 설정">
+    <label for="year">기준 연도 <select id="year"></select></label>
+    <span style="font-size:13px;color:var(--ink-2)">증가율 기준</span>
+    <div class="seg" id="basis" role="group" aria-label="증가율 기준">
+      <button type="button" data-b="yoy" aria-pressed="true">전년 대비</button><button type="button" data-b="cagr" aria-pressed="false">3년 연평균</button>
+    </div>
+    <button type="button" class="reset" id="reset">처음 상태로</button>
+  </div>
+  <div class="lead">
+    <section aria-labelledby="k-main">
+      <div class="kicker" id="k-main"></div><div class="big num" id="bigAmt"></div><p class="deck" id="deck"></p>
+      <div class="sv" tabindex="0" role="region" aria-label="연도별 이용금액 그래프"><svg class="spark" id="spark" viewBox="0 0 600 100" role="img"></svg></div>
+      <div class="src">가상 데이터</div>
+    </section>
+    <section class="minis" aria-label="보조 지표">
+      <div class="mini"><h3 id="h-cnt"></h3><div class="v num" id="cnt"></div><div class="s num" id="cntChg"></div></div>
+      <div class="mini"><h3>건당 평균 결제액</h3><div class="v num" id="per"></div><div class="s num" id="perChg"></div></div>
+      <div class="mini"><h3 id="h-shr"></h3><div class="v num" id="shr"></div><div class="s num" id="shrChg"></div></div>
+    </section>
+  </div>
+  <section class="band" aria-labelledby="h-stack">
+    <h2 id="h-stack">결제수단별 이용 비중</h2><p class="sub" id="stackSub"></p><div class="legend" id="legend"></div>
+    <div class="sv" tabindex="0" role="region" aria-label="연도별 결제수단 비중 그래프"><svg class="stack" id="stack" role="img" aria-label="연도별 결제수단 비중 100% 누적 막대"></svg></div>
+    <div class="src">각 연도 합계 100% · 가상 데이터 · 간편결제에 등록한 카드를 어느 쪽으로 셀지는 원자료의 분류를 따릅니다</div>
+  </section>
+  <div class="lower">
+    <section aria-labelledby="h-tbl">
+      <h2 id="h-tbl"></h2><p class="sub" id="tblSub"></p>
+      <div class="tscroll" tabindex="0" role="region" aria-label="업종별 비중 표"><table id="tbl">
+        <thead><tr>
+          <th data-k="name" scope="col"><button type="button">업종</button></th><th data-k="prev" scope="col"><button type="button" id="thPrev"></button></th>
+          <th data-k="cur" scope="col"><button type="button" id="thCur"></button></th><th data-k="amt" scope="col"><button type="button">일평균 금액</button></th>
+          <th data-k="g" scope="col"><button type="button" id="thG"></button></th><th scope="col">막대</th>
+        </tr></thead><tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot>
+      </table></div>
+      <div class="src">업종별 금액은 합계에 맞춰 1억원 단위로 배분한 값 · 가상 데이터</div>
+    </section>
+    <section aria-labelledby="h-rank"><h2 id="h-rank">업종 증가율 순위</h2><p class="sub" id="rankSub"></p><ol class="rank" id="rank"></ol><p class="method" id="methodTop"></p></section>
+  </div>
+  <footer><span>실데이터를 넣을 때 참고할 기관: 한국은행, 금융감독원</span><span>선택한 값은 저장되지 않습니다</span></footer>
+</div>
+<script>
+/* ===== 실데이터로 바꿀 때는 아래 DATA만 고친다. 표·그래프·요약·설명 문구가 모두 따라온다. =====
+years        연도(빠지는 해 없이, 오름차순). 아래 배열은 모두 연도 순서
+   focus        강조할 결제수단 이름(methods 안에 있어야 한다)
+   amount       focus 수단의 하루 평균 이용금액(억원), count 하루 평균 이용건수(만건)
+   methods      결제수단 이름, methodShare[연도] 수단별 비중(%), 합 100
+   sectors      업종 이름, sectorShare[연도] focus 이용금액의 업종별 비중(%), 합 100
+*/
+const DATA = {
+  years: [2020,2021,2022,2023,2024,2025],
+  focus: "간편결제",
+  amount: [1000,1200,1500,1800,2250,2700],
+  count: [100,125,150,160,200,225],
+  methods: ["신용카드","체크·직불카드","간편결제","계좌이체","현금·기타"],
+  methodShare: [[40,20,10,15,15],[38,20,13,15,14],[36,19,17,15,13],[34,18,21,15,12],[31,18,25,15,11],[29,17,30,14,10]],
+  sectors: ["온라인쇼핑","배달·음식","오프라인 유통","교통","여가·콘텐츠","공과금·기타"],
+  sectorShare: [[40,20,20,5,5,10],[39,21,20,5,6,9],[38,20,21,6,7,8],[36,20,22,8,6,8],[35,19,24,9,6,7],[33,18,26,11,6,6]]
+};
+/* DATA 끝 */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const MINUS = '\u2212';
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const total = a => a.reduce((x, y) => x + y, 0);
+const round = (v, d) => { const p = 10 ** d, r = Math.round((Math.abs(v) + 1e-9) * p) / p; return r === 0 ? 0 : v < 0 ? -r : r; };
+/* 숫자 글자. 값이 없으면 줄표. */
+const fmt = (v, d = 0) => !isNum(v) ? '—' : (round(v, d) < 0 ? MINUS : '') + Math.abs(round(v, d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+/* 부호를 붙인 증감 글자 */
+const signed = (v, d = 0) => !isNum(v) ? '—' : (round(v, d) > 0 ? '+' : '') + fmt(v, d);
+/* 증감은 화면에 보이는 자릿수로 반올림한 값끼리 뺀다. 표에서 손으로 빼도 맞는다. */
+const diff = (cur, prev, d) => isNum(cur) && isNum(prev) ? round(round(cur, d) - round(prev, d), d) : null;
+/* 0.1% 단위 비중. 가장 큰 나머지부터 채워 표시값의 합이 정확히 100.0이 된다. 합이 0이면 없음. */
+function shares(vals) {
+  const sum = total(vals);
+  if (!(sum > 0)) return vals.map(() => null);
+  const raw = vals.map(v => v / sum * 1000), base = raw.map(v => Math.floor(v + 1e-9));
+  raw.map((r, i) => [r - base[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
+    .slice(0, 1000 - total(base)).forEach(([, i]) => { base[i]++; });
+  return base.map(v => v / 10);
+}
+function niceTicks(lo, hi, n) {
+  if (!(hi > lo)) { lo -= 1; hi += 1; }
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), x = raw / p;
+  const step = (x <= 1 ? 1 : x <= 2 ? 2 : x <= 2.5 ? 2.5 : x <= 5 ? 5 : 10) * p, t = [];
+  for (let k = Math.floor(lo / step + 1e-9); k <= Math.ceil(hi / step - 1e-9); k++) t.push(+(k * step).toFixed(10));
+  return { t, step, dec: Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (x > 2 && x <= 2.5 ? 1 : 0)) };
+}
+/* 'YYYY-MM'에서 i달 뒤 */
+function ymAt(start, i) { const [y, m] = start.split('-').map(Number), t = y * 12 + m - 1 + i; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); }
+const isYm = s => /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+const ymKo = k => k.slice(0, 4) + '년 ' + Number(k.slice(5)) + '월';
+/* 자료가 잘못됐으면 0으로 채우지 않고 알린 뒤 멈춘다. */
+function badData(list) {
+  if (!list.length) return false;
+  $('dataErr').hidden = false;
+  $('dataErr').textContent = 'DATA가 맞지 않아 계산하지 않았습니다. ' + list.slice(0, 5).join(' / ');
+  return true;
+}
+
+(function () {
+  const { years: Y, focus: FOCUS, amount: AMT, count: CNT, methods: ME, methodShare: MS, sectors: SE, sectorShare: SS } = DATA, N = Y.length, F = ME.indexOf(FOCUS), errs = [];
+  if (F < 0) errs.push('focus가 methods에 없음');
+  if (Y.some((y, i) => !Number.isInteger(y) || (i && y !== Y[i - 1] + 1))) errs.push('years는 이어지는 연도');
+  [['amount', AMT], ['count', CNT]].forEach(([n, a]) => { if (a.length !== N || !a.every(v => isNum(v) && v >= 0)) errs.push(n + '는 연도 수만큼의 0 이상 숫자'); });
+  [['methodShare', MS, ME], ['sectorShare', SS, SE]].forEach(([n, rows, names]) => {
+    if (rows.length !== N) errs.push(n + ' 줄 수');
+    rows.forEach((r, i) => { if (r.length !== names.length || !r.every(v => isNum(v) && v >= 0) || Math.abs(total(r) - 100) > 0.05) errs.push(Y[i] + '년 ' + n + ' 합이 100이 아님'); });
+  });
+  if (badData(errs)) return;
+
+  const st = { yi: N - 1, basis: 'yoy', sort: 'g' };
+  const span = () => st.basis === 'cagr' ? 3 : 1, label = () => st.basis === 'cagr' ? '3년 연평균' : '전년 대비';
+  const per = AMT.map((a, i) => CNT[i] > 0 ? a / CNT[i] : null); // 억원 ÷ 만건 = 만원
+  /* 기준 해가 없거나 0이면 증가율을 내지 않는다. 짧은 기간으로 바꿔 계산하지도 않는다. */
+  function growth(a, i) { const j = i - span(); return j < 0 || !(a[j] > 0) || !isNum(a[i]) ? null : (Math.pow(a[i] / a[j], 1 / span()) - 1) * 100; }
+  const pct = v => isNum(v) ? signed(v, 1) + '%' : '—';
+  const none = () => st.yi < span() ? Y[st.yi] - span() + '년 자료 없음' : '계산 불가';
+  const chg = v => isNum(v) ? '<span class="chg ' + (round(v, 1) > 0 ? 'up' : round(v, 1) < 0 ? 'down' : '') + '">' + pct(v) + '</span> ' + label() : label() + ' 비교 불가(' + none() + ')';
+  /* 업종 금액: 1억원 단위로 나누되 합이 전체와 같다 */
+  function amounts(i) {
+    const goal = Math.round(AMT[i]), raw = SS[i].map(s => goal * s / total(SS[i])), b = raw.map(v => Math.floor(v + 1e-9));
+    raw.map((r, k) => [r - b[k], k]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).slice(0, goal - total(b)).forEach(([, k]) => { b[k]++; });
+    return b;
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  function add(p, tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; p.appendChild(e); }
+
+  function spark() {
+    const s = $('spark'), i = st.yi, tk = niceTicks(0, Math.max(...AMT), 2), mx = tk.t[tk.t.length - 1], x = k => 30 + 470 * (N > 1 ? k / (N - 1) : 0), y = v => 22 + 58 * (1 - v / mx);
+    s.innerHTML = ''; s.setAttribute('aria-label', Y[0] + '~' + Y[i] + '년 ' + FOCUS + ' 하루 평균 이용금액 ' + fmt(AMT[0]) + '억원에서 ' + fmt(AMT[i]) + '억원');
+    add(s, 'line', { x1: 30, x2: 500, y1: 80, y2: 80, class: 'base' });
+    Y.forEach((v, k) => add(s, 'text', { x: x(k), y: 96, 'text-anchor': 'middle' }, String(v)));
+    add(s, 'text', { x: 594, y: 12, 'text-anchor': 'end' }, '세로축 0–' + fmt(mx) + '억원');
+    add(s, 'path', { d: AMT.slice(0, i + 1).map((v, k) => (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), class: 'ln' });
+    add(s, 'text', { x: x(i) + 6, y: y(AMT[i]) + 4, class: 'lbl' }, fmt(AMT[i]));
+  }
+  function stack() {
+    const s = $('stack'), H = 8 + N * 46 + 22, bw = 860; s.innerHTML = ''; s.setAttribute('viewBox', '0 0 1000 ' + H);
+    [0, 25, 50, 75, 100].forEach(t => { const x = 56 + bw * t / 100; add(s, 'line', { x1: x, x2: x, y1: 4, y2: H - 18, class: 'ax' }); add(s, 'text', { x, y: H - 4, 'text-anchor': 'middle', class: 'axt' }, t + '%'); });
+    Y.forEach((yr, i) => {
+      const y = 8 + i * 46, tot = total(MS[i]); let acc = 0;
+      add(s, 'text', { x: 0, y: y + 21, class: 'yr' + (i === st.yi ? ' sel' : '') }, String(yr));
+      MS[i].forEach((v, k) => {
+        const w = bw * v / tot, x = 56 + bw * acc / tot, c = k % 5;
+        add(s, 'rect', { x, y, width: Math.max(0, w - 1), height: 34, class: 'c-' + c });
+        if (w > 38) add(s, 'text', { x: x + w / 2, y: y + 21, 'text-anchor': 'middle', class: 'seglbl' + (c > 2 ? ' dk' : '') }, fmt(v, 1));
+        acc += v;
+      });
+      if (i === st.yi) add(s, 'rect', { x: 53, y: y - 3, width: bw + 5, height: 40, class: 'selrule' });
+      add(s, 'text', { x: 1000, y: y + 21, 'text-anchor': 'end', class: 'sum' }, '합계 ' + fmt(tot, 1) + '%');
+    });
+    $('legend').innerHTML = ME.map((m, k) => '<span><i class="bg-' + k % 5 + '"></i>' + esc(m) + '</span>').join('');
+    const a = MS[0], b = MS[st.yi];
+    $('stackSub').textContent = Y[0] + '→' + Y[st.yi] + '년: ' + ME.map((m, k) => m + ' ' + signed(diff(b[k], a[k], 1), 1) + '%p').join(', ');
+  }
+  function render() {
+    const i = st.yi, g = growth(AMT, i), sp = i - span();
+    document.querySelectorAll('#basis button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.b === st.basis)));
+    $('year').value = String(i);
+    $('basisLine').textContent = '연간 하루 평균 기준 · ' + Y[0] + '–' + Y[N - 1] + '년';
+    $('k-main').textContent = FOCUS + ' 하루 평균 이용금액'; $('h-cnt').textContent = FOCUS + ' 하루 평균 이용건수'; $('h-shr').textContent = '전체 결제 중 ' + FOCUS + ' 비중'; $('h-tbl').textContent = '업종별 ' + FOCUS + ' 이용 비중';
+    $('bigAmt').innerHTML = fmt(AMT[i]) + '<small>억원</small>'; $('deck').innerHTML = Y[i] + '년 · ' + chg(g);
+    $('cnt').innerHTML = fmt(CNT[i]) + '<small>만건</small>'; $('cntChg').innerHTML = chg(growth(CNT, i));
+    $('per').innerHTML = isNum(per[i]) ? fmt(per[i] * 1e4) + '<small>원</small>' : '—'; $('perChg').innerHTML = isNum(per[i]) ? chg(growth(per, i)) : '이용건수가 0이라 계산 불가';
+    $('shr').innerHTML = fmt(MS[i][F], 1) + '<small>%</small>';
+    $('shrChg').textContent = sp < 0 ? Y[i] - span() + '년 자료 없음' : signed(diff(MS[i][F], MS[sp][F], 1), 1) + '%p (' + Y[sp] + '년 대비)';
+    spark(); stack();
+
+    const am = amounts(i), real = k => Y.map((_, y) => AMT[y] * SS[y][k] / 100);
+    const rows = SE.map((name, k) => ({ name, prev: i > 0 ? SS[i - 1][k] : null, cur: SS[i][k], amt: am[k], g: growth(real(k), i) }));
+    const ranked = rows.filter(r => isNum(r.g)).sort((a, b) => b.g - a.g), best = ranked[0];
+    const k = st.sort, sorted = rows.slice().sort((a, b) => k === 'name' ? a.name.localeCompare(b.name, 'ko') : (b[k] ?? -Infinity) - (a[k] ?? -Infinity) || 0);
+    document.querySelectorAll('#tbl th[data-k]').forEach(th => { if (th.dataset.k === k) th.setAttribute('aria-sort', k === 'name' ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+    $('thPrev').textContent = Y[i] - 1 + '년 비중'; $('thCur').textContent = Y[i] + '년 비중'; $('thG').textContent = '증가율(' + label() + ')';
+    const mx = Math.max(...SS[i]), share = v => isNum(v) ? fmt(v, 1) + '%' : '—';
+    $('tbody').innerHTML = sorted.map(r => '<tr' + (r === best ? ' class="top"' : '') + '><td>' + esc(r.name) + '</td><td class="num">' + share(r.prev) + '</td><td class="num">' + share(r.cur) + '</td><td class="num">' + fmt(r.amt) + '억원</td><td class="num">' + pct(r.g) + '</td><td><span class="bar" style="width:' + (r.cur / mx * 80).toFixed(0) + 'px"></span></td></tr>').join('');
+    $('tfoot').innerHTML = '<tr><td>합계</td><td class="num">' + (i > 0 ? share(total(SS[i - 1])) : '—') + '</td><td class="num">' + share(total(SS[i])) + '</td><td class="num">' + fmt(total(am)) + '억원</td><td class="num">' + pct(g) + '</td><td></td></tr>';
+    $('tblSub').textContent = Y[i] + '년 ' + FOCUS + ' 하루 평균 이용금액 ' + fmt(AMT[i]) + '억원을 업종별로 나눈 비중. 머리글을 누르면 정렬됩니다.';
+    $('rankSub').textContent = Y[i] + '년, 금액 증가율(' + label() + ') 순 상위 3개';
+    $('rank').innerHTML = ranked.length ? ranked.slice(0, 3).map((r, n) => '<li' + (n ? '' : ' class="first"') + '><span class="n">' + (n + 1) + '</span><span class="t">' + esc(r.name) + '</span><span class="g num">' + pct(r.g) + '</span></li>').join('') : '<li><span class="n">–</span><span class="t">비교 불가(' + none() + ')</span><span></span></li>';
+    if (sp < 0) $('methodTop').textContent = '결제수단 비중 변화: ' + (Y[i] - span()) + '년 자료 없음';
+    else {
+      const ds = ME.map((_, m) => diff(MS[i][m], MS[sp][m], 1)), hi = Math.max(...ds);
+      $('methodTop').innerHTML = hi > 0 ? Y[sp] + '년보다 비중이 가장 많이 늘어난 결제수단: <b>' + esc(ME.filter((_, m) => ds[m] === hi).join(', ')) + ' <span class="num">' + signed(hi, 1) + '%p</span></b>' : Y[sp] + '년보다 비중이 늘어난 결제수단 없음';
+    }
+  }
+  $('year').innerHTML = Y.map((y, i) => '<option value="' + i + '">' + y + '년</option>').join('');
+  $('year').addEventListener('change', () => { st.yi = +$('year').value; render(); });
+  document.querySelectorAll('#basis button').forEach(b => b.addEventListener('click', () => { st.basis = b.dataset.b; render(); }));
+  document.querySelectorAll('#tbl th[data-k]').forEach(th => th.querySelector('button').addEventListener('click', () => { st.sort = th.dataset.k; render(); }));
+  $('reset').addEventListener('click', () => { st.yi = N - 1; st.basis = 'yoy'; st.sort = 'g'; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

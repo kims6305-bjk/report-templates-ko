@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>최저임금 산입범위·월 환산액 점검 계산기</title>
+<style>
+:root{--bg:#f5f6f6;--field:#fdfdfd;--ink:#15181b;--ink2:#565d63;--line:#d3d7d9;--edge:#868e94;--seg1:#2a2f34;--seg2:#626a71;--bad:#b3261e;--good:#17693f;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.page{max-width:1200px;margin:0 auto;padding:24px 20px 96px}
+.n{white-space:nowrap}
+.fake{margin:12px 0 0;padding:8px 12px;border:2px solid var(--ink);background:var(--field);font-size:13px}
+.caution{font-size:13px;color:var(--ink)}
+h1{font-size:20px;font-weight:600;line-height:1.4;margin:0}
+h2{font-size:16px;font-weight:600;margin:0}
+p{margin:0}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+header p{color:var(--ink2);font-size:14px}
+.acts{display:flex;gap:8px}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button{min-height:40px;padding:0 14px;border:1px solid var(--edge);border-radius:3px;background:transparent;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--line)}
+button.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button.main:hover{background:var(--seg2)}
+button.txt{border-color:transparent;padding:0 8px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+input:not([type=checkbox]),select{width:100%;min-width:0;min-height:40px;padding:0 8px;border:1px solid var(--edge);border-radius:3px;background:var(--field)}
+input[readonly]{background:transparent;border-style:dashed}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.num{text-align:right}
+.err{display:block;color:var(--bad);font-size:13px}
+.err:empty,.hint:empty{display:none}
+.cond{display:grid;grid-template-columns:150px 140px 140px 170px 140px minmax(0,1fr);gap:8px 16px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.cond label{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.formula{font-size:13px;color:var(--ink2);padding-top:24px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 372px;grid-template-areas:"items verdict" "items facts" "items gauge";grid-template-rows:auto auto 1fr;column-gap:48px}
+.items{grid-area:items;padding-top:20px}
+.verdict{grid-area:verdict;padding-top:20px}
+.facts{grid-area:facts}
+.gauge{grid-area:gauge;padding-top:12px;min-width:0}
+.verdict .state{font-size:15px;font-weight:600}
+.verdict .big{font-size:48px;line-height:1.15;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.verdict .big small{font-size:20px;font-weight:500;letter-spacing:0;margin-left:3px}
+.verdict .big.long{font-size:34px}
+.verdict.bad .state,.verdict.bad .big{color:var(--bad)}
+.verdict.good .state,.verdict.good .big{color:var(--good)}
+.facts dl{margin:8px 0 0;display:grid;grid-template-columns:1fr auto;font-size:14px}
+.facts dt{color:var(--ink2);padding:4px 0}
+.facts dd{margin:0;padding:4px 0;text-align:right;white-space:nowrap}
+.facts p{font-size:14px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.facts p:empty{display:none}
+svg{display:block;max-width:100%}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:500;color:var(--ink2);text-align:left;padding:8px 6px;border-bottom:1px solid var(--ink);white-space:nowrap}
+th.num{text-align:right}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap;cursor:pointer;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--ink);margin:0;flex:none}
+.it .c1{width:84px}.it .c3{width:186px}.it .c4{width:136px}.it .c5{width:56px;text-align:right}
+.hint{display:block;font-size:13px;color:var(--ink2);padding-top:4px}
+.hint.alert{color:var(--ink);font-weight:600}
+tr.off .chk span{color:var(--ink2)}
+tr.off td input:not([type=checkbox]),tr.off td select{color:var(--ink2);border-color:var(--line)}
+.sum{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:12px 6px;border-bottom:1px solid var(--ink)}
+.sum b{font-weight:600}
+.sum span:nth-child(even),.sum b:nth-child(even){text-align:right;white-space:nowrap}
+.sum span{color:var(--ink2);font-size:14px}
+.sc{margin-top:40px;padding-top:16px;border-top:2px solid var(--ink)}
+.save{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:8px 0 12px}
+.save div{flex:0 1 320px;min-width:0}
+.save label{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.scroll{position:relative;overflow-x:auto}
+.sc td{vertical-align:middle;white-space:nowrap}
+.sc td.nm{white-space:normal;min-width:150px;overflow-wrap:anywhere}
+.sc td.num{text-align:right}
+.sc td.go{text-align:right}
+.sc tr.now td{font-weight:600}
+.bad-t{color:var(--bad);font-weight:600}.good-t{color:var(--good);font-weight:600}
+.notes{margin-top:32px;font-size:14px;color:var(--ink2);max-width:860px}
+.notes h2{color:var(--ink);margin-bottom:4px}
+.notes ul{margin:0;padding-left:18px}.notes li{padding:2px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:4px 8px 4px 16px;border-radius:3px;z-index:5;font-size:14px}
+.toast[hidden]{display:none}
+.toast button{border-color:var(--edge)}
+.toast button:hover{background:var(--seg2)}
+.toast :focus-visible{outline-color:var(--bg)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media screen and (max-width:1080px){.cond{grid-template-columns:repeat(3,minmax(0,1fr))}.formula{padding-top:0;grid-column:1/-1}main{column-gap:28px;grid-template-columns:minmax(0,1fr) 340px}}
+@media screen and (max-width:940px){
+main{display:flex;flex-direction:column}
+.verdict{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.verdict .big{font-size:36px}.verdict .big.long{font-size:28px}
+.items{order:3}.gauge{order:4;padding-top:24px}
+.gauge svg{margin:0 auto}
+input,select,textarea{scroll-margin-top:110px}
+}
+@media screen and (max-width:1000px){
+.sc thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sc table,.sc tbody{display:block}
+.sc tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sc td{display:block;padding:0;border:0;text-align:left!important}
+.sc td.nm,.sc td.go{grid-column:1/-1}
+.sc td.nm{font-weight:600}
+.sc td[data-l]:before{content:attr(data-l);display:block;font-size:13px;font-weight:400;color:var(--ink2)}
+.sc td.go:empty{display:none}
+}
+@media screen and (max-width:640px){
+.page{padding:16px 16px 96px}
+input:not([type=checkbox]),select{font-size:16px}
+.cond{grid-template-columns:repeat(2,minmax(0,1fr))}
+.it thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.it table,.it tbody{display:block}
+.it tr{display:grid;grid-template-columns:80px minmax(0,1fr) 124px;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it td{padding:0;border:0;width:auto!important}
+.it .c2{grid-column:2/4;grid-row:1}
+.it .c3{grid-column:1/3;grid-row:2}.it .c4{grid-column:3;grid-row:2}
+.it .c5{grid-column:3;grid-row:3;margin-top:-4px}
+.sc tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+@page{size:A4;margin:10mm}
+:root{--bg:#fff;--field:#fff}
+body{font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{padding:0;max-width:none}
+.acts,.save,.toast,.c5,.go,.add{display:none!important}
+.cond{grid-template-columns:repeat(5,1fr);padding:6px 0}.formula{grid-column:1/-1;padding:0}
+main{grid-template-columns:minmax(0,1fr) 280px;column-gap:20px}
+input:not([type=checkbox]),select{border:0;padding:0;min-height:20px;appearance:none;background:transparent}
+.chk{min-height:20px;gap:4px;font-size:12px}.chk input{width:14px;height:14px}
+.it .c1{width:58px}.it .c3{width:120px}.it .c4{width:86px}
+td{padding:3px 4px}.items,.verdict{padding-top:8px}.verdict .big{font-size:32px}.head{min-height:0}
+.hint{padding:0;font-size:12px}
+.sc{margin-top:12px;padding-top:8px}.notes{margin-top:10px;font-size:12px}
+tr,.notes{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+<div><h1>최저임금 산입범위·월 환산액 점검 계산기</h1><p><span class="n">2026-12-24</span> 기준, 신고 전 원문 확인</p></div>
+<div class="acts"><button type="button" id="reset">초기화</button><button type="button" id="print">인쇄</button></div>
+</header>
+<p class="fake"><b>가상 데이터</b> 급여표 1명분은 지어낸 값입니다. 실제 급여명세 값으로 바꿔 쓰세요.</p>
+<section class="cond" aria-label="비교 기준">
+<div><label for="year">적용 연도</label><select id="year"><option value="2026">2026년</option><option value="2027">2027년</option><option value="custom">시급 직접 입력</option></select></div>
+<div><label for="rate">최저임금 시급 (원)</label><input id="rate" class="num" inputmode="numeric" autocomplete="off" aria-describedby="e-rate"><span class="err" id="e-rate"></span></div>
+<div><label for="week">주 소정근로시간</label><input id="week" class="num" inputmode="decimal" autocomplete="off" aria-describedby="e-week"><span class="err" id="e-week"></span></div>
+<div><label for="mode">월 환산 기준</label><select id="mode"><option value="ceil">1시간 단위 올림</option><option value="dec2">소수 둘째 자리</option><option value="manual">직접 입력</option></select></div>
+<div><label for="hours">월 환산시간</label><input id="hours" class="num" inputmode="decimal" autocomplete="off" aria-describedby="e-hours formula"><span class="err" id="e-hours"></span></div>
+<p class="formula" id="formula"></p>
+</section>
+<main>
+<section class="verdict" id="verdict" role="status" aria-label="판정"><p class="state" id="state"></p><p class="big" id="big"></p><p class="caution">추정 판정입니다. 놓칠 수 있으니 산입 여부는 사람이 확인하세요.</p></section>
+<section class="facts" aria-label="판정 근거"><dl>
+<dt>산입 임금 합계</dt><dd id="f-sum"></dd><dt>최저 월 환산액</dt><dd id="f-min"></dd><dt>산입 임금의 시간급 환산</dt><dd id="f-hr"></dd><dt id="f-alt-l"></dt><dd id="f-alt"></dd></dl><p id="tip"></p></section>
+<section class="items it" aria-labelledby="h-items">
+<div class="head"><h2 id="h-items">급여 항목 점검표</h2><button type="button" id="add" class="add">항목 추가</button></div>
+<table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">산입</th><th role="columnheader" scope="col">항목</th><th role="columnheader" scope="col">지급 성격</th><th role="columnheader" scope="col" class="num">월 금액 (원)</th><th role="columnheader" scope="col" class="c5"><span class="vh">삭제</span></th></tr></thead><tbody id="rows" role="rowgroup"></tbody></table>
+<div class="sum"><b>산입 합계</b><b id="t-in"></b><span>제외 합계</span><span id="t-out"></span></div>
+</section>
+<section class="gauge" aria-label="산입 임금 눈금자"><div id="gauge"></div></section>
+</main>
+<section class="sc" aria-labelledby="h-sc">
+<h2 id="h-sc">시나리오 비교</h2>
+<form class="save" id="saveform"><div><label for="scname">지금 입력에 붙일 이름</label><input id="scname" maxlength="30" autocomplete="off" aria-describedby="e-sc"></div><button class="main">시나리오 저장</button></form>
+<span class="err" id="e-sc" role="alert"></span>
+<div class="scroll"><table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">시나리오</th><th role="columnheader" scope="col" class="num">시급</th><th role="columnheader" scope="col" class="num">월 시간</th><th role="columnheader" scope="col" class="num">최저 월 환산액</th><th role="columnheader" scope="col" class="num">산입 합계</th><th role="columnheader" scope="col" class="num">지금 합계와 차이</th><th role="columnheader" scope="col" class="num">판정</th><th role="columnheader" scope="col" class="go"><span class="vh">불러오기와 삭제</span></th></tr></thead><tbody id="scs" role="rowgroup"></tbody></table></div>
+</section>
+<section class="notes"><h2>적용한 기준</h2><ul>
+<li>시급은 고용노동부 고시 금액으로, <span class="n">2026년 10,320원</span>, <span class="n">2027년 10,700원</span>(<span class="n">2026-08-05</span> 고시)입니다. <span class="n">10,700원</span>은 <span class="n">2027-01-01</span>부터 적용되므로 2026년 12월 근로분은 2026년으로 점검하세요.</li>
+<li><span class="n">2024년</span>부터 매월 지급하는 상여금과 현금 복리후생비는 전액 산입합니다. 현물 복리후생비, 매월 지급하지 않는 상여, 연장·휴일근로 임금과 연장·야간·휴일 가산임금, 연차 미사용수당은 뺍니다. 산정 기간이 1개월을 넘는 상여도 매월 지급하면 산입합니다. (최저임금법 제6조 제4항과 부칙)</li>
+<li>월 환산시간은 (주 소정근로 + 유급주휴) × 365 ÷ 7 ÷ 12입니다. (최저임금법 시행령 제5조 제1항, 365 ÷ 7은 고용노동부 풀이) 주휴는 고용노동부 해석에 따라 주 소정근로의 <span class="n">1/5</span>로 잡고, 4주 평균 주 <span class="n">15시간</span> 미만이면 0입니다. 주마다 시간이 다르면 4주 평균을 넣으세요. 시급제라면 주휴수당을 기본급에 더해 넣으세요.</li>
+<li>올림은 법정 방식이 아니라 가정입니다. 주 40시간이면 올림한 <span class="n">209시간</span>이 고시의 월 환산액 기준과 같습니다. 단시간 근로자는 1시간 미만 차이로 판정이 갈릴 수 있으니 ‘소수 둘째 자리’로도 확인하세요.</li>
+<li>분기·명절 상여를 매월 지급으로 바꾸려면 취업규칙을 고치고 과반수 노동조합, 없으면 근로자 과반수의 의견을 들어야 합니다. 상여 총액이 그대로일 때만 쓰는 특례입니다. (같은 법 제6조의2)</li>
+<li>수습 감액은 반영하지 않습니다. 참고용 계산이라 실제 산입 여부는 현행 법령과 지급 규정으로 확인해야 합니다. 입력값은 이 브라우저에만 저장됩니다.</li>
+</ul></section>
+</div>
+<div class="toast" id="toast" hidden><span id="toast-t" role="status"></span><button type="button" id="undo">되돌리기</button></div>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var RATES={2026:10320,2027:10700},KEY='minimum-wage-inclusion-check',MAXI=12,MAXS=8,MAXW=100000000;
+var TYPES={
+base:['기본급·고정수당',1,'매월 지급'],
+bonusM:['매월 주는 상여',1,'매월 지급, 전액'],
+bonusX:['분기·명절 상여',0,'매월 지급이 아님'],
+wc:['현금 복리후생비',1,'매월 지급, 전액'],
+wk:['현물 복리후생비',0,'통화가 아님'],
+ot:['연장·야간·휴일·연차',0,'연차는 미사용수당']};
+function sample(){return{year:'2027',rate:'10,700',week:'40',mode:'ceil',manual:'209',items:[
+{n:'기본급',t:'base',a:'1,900,000',on:true},{n:'직책수당',t:'base',a:'100,000',on:true},{n:'정기상여금',t:'bonusM',a:'100,000',on:true},{n:'식대(현금)',t:'wc',a:'100,000',on:true},{n:'연장근로수당',t:'ot',a:'180,000',on:false},{n:'명절상여금(월평균)',t:'bonusX',a:'50,000',on:false}]}}
+function samples(){var a=sample(),b=sample();a.year='2026';a.rate='10,320';b.items[5].t='bonusM';b.items[5].on=true;return[{name:'2026년 시급이면',s:a},{name:'명절상여를 매월 지급',s:b}]}
+var clone=function(o){return JSON.parse(JSON.stringify(o))};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})};
+var fmt=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')};
+var won=function(n){return fmt(n)+'원'};
+/* 원 단위 정수, 시간은 100배 정수로 다뤄 소수 오차를 없앤다 */
+function pWon(v,min){v=String(v).trim();if(!v)return{e:'금액을 입력하세요'};if(/^[-−]/.test(v))return{e:'음수는 넣을 수 없습니다'};if(!/^(\d+|\d{1,3}(,\d{3})+)$/.test(v))return{e:'원 단위 숫자로 입력하세요'};var n=+v.replace(/,/g,'');if(n<min)return{e:won(min)+' 이상이어야 합니다'};if(n>MAXW)return{e:'1억 원까지 넣을 수 있습니다'};return{v:n}}
+function pHr(v,max){v=String(v).trim();if(!v)return{e:'시간을 입력하세요'};if(/^[-−]/.test(v))return{e:'음수는 넣을 수 없습니다'};if(!/^\d+(\.\d{1,2})?$/.test(v))return{e:'소수 둘째 자리까지 숫자로'};var p=v.split('.'),n=+p[0]*100+ +((p[1]||'')+'00').slice(0,2);if(!n)return{e:'0보다 커야 합니다'};if(n>max*100)return{e:max+'시간까지입니다'};return{v:n}}
+var h100=function(n){return fmt(Math.floor(n/100))+(n%100?('.'+('0'+n%100).slice(-2)).replace(/0$/,''):'')};
+function calc(s){
+var r={err:{},items:[]},rt=pWon(s.rate,1),wk=null;if(rt.e)r.err.rate=rt.e;r.rate=rt.v;
+if(s.mode==='manual'){var m=pHr(s.manual,300);if(m.e)r.err.hours=m.e;r.h=m.v}
+else{wk=pHr(s.week,40);if(wk.e)r.err.week=wk.e;else{r.week=wk.v;r.hol=wk.v>=1500?wk.v/5:0;
+var num=wk.v*(r.hol?6:5)*365,den=42000;r.raw=Math.round(num*100/den);r.h=s.mode==='ceil'?Math.floor((num+den-1)/den)*100:r.raw}}
+r.sum=0;r.out=0;var bad=0;
+s.items.forEach(function(i){var p=pWon(i.a,0);r.items.push(p);if(p.e){if(i.on)bad++}else if(i.on)r.sum+=p.v;else r.out+=p.v});
+r.badItems=bad;r.outBad=s.items.some(function(i,k){return !i.on&&r.items[k].e});
+r.minOk=r.rate!=null&&r.h!=null;
+if(r.minOk)r.min=Math.ceil(r.rate*r.h/100);
+r.ok=r.minOk&&!bad;if(r.ok){r.gap=r.sum-r.min;r.hr=Math.floor(r.sum*100/r.h)}
+return r}
+var S,SC,undoS=null;
+function clean(s){if(!s||!Array.isArray(s.items))return null;var d=sample(),o={};['year','rate','week','mode','manual'].forEach(function(k){o[k]=typeof s[k]==='string'?s[k].slice(0,20):d[k]});
+if(!RATES[o.year])o.year='custom';if(['ceil','dec2','manual'].indexOf(o.mode)<0)o.mode='ceil';
+o.items=s.items.slice(0,MAXI).filter(function(i){return i&&typeof i==='object'}).map(function(i){return{n:String(i.n==null?'':i.n).slice(0,20),t:Object.prototype.hasOwnProperty.call(TYPES,i.t)?i.t:'base',a:String(i.a==null?'':i.a).slice(0,20),on:!!i.on}});return o}
+function restore(){try{var d=JSON.parse(localStorage.getItem(KEY));S=clean(d&&d.s);SC=d&&Array.isArray(d.sc)?d.sc.slice(0,MAXS).map(function(x){var c=clean(x&&x.s);return c&&{name:String(x.name||'이름 없음').slice(0,34),s:c}}).filter(Boolean):null}catch(e){}
+S=S||sample();SC=SC||samples()}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({s:S,sc:SC}))}catch(e){}}
+function toast(t,snap){undoS=snap;$('toast-t').textContent=t;$('toast').hidden=false}
+function hide(){undoS=null;$('toast').hidden=true}
+var snap=function(){return clone({s:S,sc:SC})};
+function rows(){$('rows').innerHTML=S.items.map(function(i,k){var w='항목 '+(k+1);
+return'<tr role="row" data-k="'+k+'"><td role="cell" class="c1"><label class="chk"><input type="checkbox" id="on'+k+'" data-f="on"'+(i.on?' checked':'')+'><span id="onl'+k+'"></span><span class="vh"> '+w+'</span></label></td>'+
+'<td role="cell" class="c2"><input id="n'+k+'" data-f="n" maxlength="20" autocomplete="off" aria-label="'+w+' 이름" value="'+esc(i.n)+'"></td>'+
+'<td role="cell" class="c3"><select id="t'+k+'" data-f="t" aria-label="'+w+' 지급 성격" aria-describedby="h'+k+'">'+Object.keys(TYPES).map(function(t){return'<option value="'+t+'"'+(t===i.t?' selected':'')+'>'+TYPES[t][0]+'</option>'}).join('')+'</select><span class="hint" id="h'+k+'"></span></td>'+
+'<td role="cell" class="c4"><input id="a'+k+'" data-f="a" class="num" inputmode="numeric" autocomplete="off" aria-label="'+w+' 월 금액 (원)" aria-describedby="e'+k+'" value="'+esc(i.a)+'"><span class="err" id="e'+k+'"></span></td>'+
+'<td role="cell" class="c5"><button type="button" class="txt" data-del="'+k+'" aria-label="'+w+' 삭제">삭제</button></td></tr>'}).join('')}
+function setErr(id,eid,e){$(eid).textContent=e||'';e?$(id).setAttribute('aria-invalid','true'):$(id).removeAttribute('aria-invalid')}
+function fill(){$('year').value=S.year;$('rate').value=S.rate;$('week').value=S.week;$('mode').value=S.mode;$('hours').value=S.manual;rows();draw()}
+function judge(r){return !r.ok?'<span>입력 확인</span>':r.gap<0?'<span class="bad-t">미달, 부족 '+won(-r.gap)+'</span>':'<span class="good-t">충족, 여유 '+won(r.gap)+'</span>'}
+var cur;
+function draw(){
+var r=cur=calc(S),man=S.mode==='manual';
+setErr('rate','e-rate',r.err.rate);setErr('week','e-week',r.err.week);setErr('hours','e-hours',r.err.hours);
+$('week').readOnly=man;$('hours').readOnly=!man;if(!man)$('hours').value=r.h!=null?h100(r.h):'';
+$('formula').innerHTML=man?'직접 넣은 월 환산시간을 씁니다. 주 소정근로시간은 계산에 쓰지 않습니다.':r.err.week?'':'<span class="n">('+h100(r.week)+' + 주휴 '+h100(Math.round(r.hol))+')</span> <span class="n">× 365 ÷ 7 ÷ 12</span> <span class="n">= '+h100(r.raw)+'시간</span>'+(S.mode==='ceil'?' <span class="n">→ '+h100(r.h)+'시간</span>':'');
+S.items.forEach(function(i,k){var T=TYPES[i.t],tr=$('rows').children[k],h=$('h'+k),p=r.items[k];tr.className=i.on?'':'off';$('onl'+k).textContent=i.on?'산입':'제외';
+h.textContent=!!T[1]===i.on?T[2]:'원칙은 '+(T[1]?'산입':'제외')+', 직접 바꿈';h.className='hint'+(!!T[1]===i.on?'':' alert');
+setErr('a'+k,'e'+k,p.e)});
+$('add').disabled=S.items.length>=MAXI;
+$('t-in').textContent=r.badItems?'금액 확인 필요':won(r.sum);$('t-out').textContent=r.outBad?'금액 확인 필요':won(r.out);
+var v=$('verdict');v.className='verdict'+(r.ok?(r.gap<0?' bad':' good'):'');
+$('state').textContent=r.ok?(r.gap<0?'최저임금 미달, 매월 부족액':'최저임금 충족, 매월 여유액'):'판정 보류';
+$('big').innerHTML=r.ok?fmt(Math.abs(r.gap))+'<small>원</small>':'—';
+$('big').className='big'+(r.ok&&Math.abs(r.gap)>=1e8?' long':'');
+$('f-sum').textContent=r.badItems?'—':won(r.sum);$('f-min').textContent=r.minOk?won(r.min):'—';$('f-hr').textContent=r.ok?won(r.hr):'—';
+var y=S.year==='2027'?2026:2027,alt=null;
+if(r.h!=null&&!r.badItems)alt=r.sum-Math.ceil(RATES[y]*r.h/100);
+$('f-alt-l').textContent=y+'년 시급이면';$('f-alt').innerHTML=alt==null?'—':alt<0?'부족 '+won(-alt):'여유 '+won(alt);
+var tip='';if(!r.ok){var w=[];if(r.err.rate)w.push('시급');if(r.err.week)w.push('주 소정근로시간');if(r.err.hours)w.push('월 환산시간');if(r.badItems)w.push('산입 항목 금액 '+r.badItems+'건');tip='고칠 입력: '+w.join(', ')}
+else if(r.gap<0){S.items.some(function(i,k){if(!i.on&&i.t==='bonusX'&&r.items[k].v>0){var g=r.gap+r.items[k].v;tip=esc(i.n||'항목 '+(k+1))+' <span class="n">'+won(r.items[k].v)+'</span>, 매월 지급으로 바꾸면 <span class="n">'+(g<0?'부족 '+won(-g):'여유 '+won(g))+'</span>';return true}})}
+$('tip').innerHTML=tip;
+gauge(r);table(r);persist()}
+/* ---- 세로 눈금자 ---- */
+function step(top){var x=top/6,p=1;while(p*10<=x)p*=10;var m=x/p;return Math.max(1,(m<=1?1:m<=2?2:m<=5?5:10)*p)}
+var lastW=0;
+function gauge(r,fw){var box=$('gauge'),W=Math.min(400,fw||box.clientWidth||340);lastW=box.clientWidth;
+if(!r.ok){box.innerHTML='';return}
+var H=fw?330:440,T=28,B=H-12,X=56,BW=W<300?36:60,top=Math.max(r.sum,r.min,1)*1.06,Y=function(v){return Math.round((B-(B-T)*v/top)*10)/10};
+var st=step(top),man=top>=100000,o='',v,j;
+o+='<text x="'+(X-12)+'" y="14" text-anchor="end" fill="var(--ink2)" font-size="13">'+(man?'만원':'원')+'</text><line x1="'+X+'" x2="'+X+'" y1="'+T+'" y2="'+B+'" stroke="var(--ink)" stroke-width="1.5"/>';
+for(v=0;v<=top;v+=st){o+='<line x1="'+(X-10)+'" x2="'+X+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--ink)" stroke-width="1.5"/><text class="tick" x="'+(X-14)+'" y="'+(Y(v)+4.5)+'" text-anchor="end" fill="var(--ink2)" font-size="13">'+fmt(man?v/10000:v)+'</text>';
+if(st>=5)for(j=1;j<5&&v+st*j/5<=top;j++)o+='<line x1="'+(X-5)+'" x2="'+X+'" y1="'+Y(v+st*j/5)+'" y2="'+Y(v+st*j/5)+'" stroke="var(--edge)"/>'}
+var acc=0,lab=[],x0=X+4,odd=0;
+S.items.forEach(function(i,k){var a=r.items[k].v;if(!i.on||!a)return;var y1=Y(acc+a),y0=Y(acc);acc+=a;o+='<rect class="seg" data-v="'+a+'" x="'+x0+'" y="'+y1+'" width="'+BW+'" height="'+Math.max(.5,y0-y1-1).toFixed(1)+'" fill="var(--seg'+(odd++%2+1)+')"/>';lab.push({y:(y0+y1)/2,o:3,t:i.n||'항목 '+(k+1),c:'var(--ink2)'})});
+var ys=Y(r.sum),ym=Y(r.min),c=r.gap<0?'var(--bad)':'var(--good)',gx=x0+BW+4,gh=Math.abs(ys-ym);
+if(r.gap)o+='<rect id="gapbar" x="'+gx+'" y="'+Math.min(ys,ym)+'" width="8" height="'+Math.max(2,gh).toFixed(1)+'" fill="'+c+'"/>';
+var LX=gx+36;
+lab.push({y:ym,o:r.gap<0?0:2,t:(W<370?'최저액 ':'최저 월 환산액 ')+won(r.min),c:'var(--ink)',b:1,m:1});
+lab.push({y:ys,o:r.gap<0?2:0,t:(W<300?'합계 ':'산입 합계 ')+won(r.sum),c:'var(--ink)'});
+if(r.gap)lab.push({y:(ys+ym)/2,o:1,t:r.gap<0?'부족 구간':'여유 구간',c:c,b:1});
+lab.sort(function(a,b){return a.y-b.y||a.o-b.o});
+var G=19,p=T-6;lab.forEach(function(l){l.p=Math.max(l.y,p);p=l.p+G});p=B;for(j=lab.length-1;j>=0;j--){lab[j].p=Math.min(lab[j].p,p);p=lab[j].p-G}
+o+='<line id="minline" x1="'+(X-10)+'" x2="'+(gx+12)+'" y1="'+ym+'" y2="'+ym+'" stroke="var(--bg)" stroke-width="5"/><line x1="'+(X-10)+'" x2="'+(gx+12)+'" y1="'+ym+'" y2="'+ym+'" stroke="'+c+'" stroke-width="2.5"/>';
+lab.forEach(function(l){var room=W-LX-2,t=l.t,w=function(s){var n=0;for(var q=0;q<s.length;q++)n+=s.charCodeAt(q)>255?13:7.8;return n};if(w(t)>room){while(w(t)>room-13)t=t.slice(0,-1);t+='…'}
+o+='<polyline points="'+(gx+(l.o===3?10:13))+','+l.y+' '+(gx+20)+','+l.y+' '+(LX-10)+','+l.p+' '+(LX-4)+','+l.p+'" fill="none" stroke="'+(l.m?c:'var(--edge)')+'"/><text class="lab" x="'+LX+'" y="'+(l.p+4.5)+'" fill="'+l.c+'" font-size="13"'+(l.b?' font-weight="600"':'')+'>'+esc(t)+'</text>'});
+box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="산입 합계 '+won(r.sum)+', 최저 월 환산액 '+won(r.min)+'">'+o+'</svg>'}
+function table(r){
+$('scs').innerHTML=[{name:'지금 입력',s:S,now:1}].concat(SC).map(function(x,i){var q=x.now?r:calc(x.s),d=q.ok&&r.ok?q.sum-r.sum:null,k=i-1;
+var td=function(l,h){return'<td role="cell" class="num" data-l="'+l+'">'+h+'</td>'};
+return'<tr role="row"'+(x.now?' class="now"':'')+'><td role="cell" class="nm">'+esc(x.name)+'</td>'+td('시급',q.rate!=null?won(q.rate):'—')+td('월 시간',q.h!=null?h100(q.h)+'시간':'—')+td('최저 월 환산액',q.minOk?won(q.min):'—')+td('산입 합계',q.badItems?'—':won(q.sum))+td('지금 합계와 차이',x.now?'기준':d==null?'—':d>0?'+'+won(d):d<0?'−'+won(-d):'0원')+td('판정',judge(q))+
+'<td role="cell" class="go">'+(x.now?'':'<button type="button" class="txt" data-load="'+k+'" aria-label="'+esc(x.name)+' 불러오기">불러오기</button><button type="button" class="txt" data-rm="'+k+'" aria-label="'+esc(x.name)+' 삭제">삭제</button>')+'</td></tr>'}).join('')}
+/* ---- 입력 ---- */
+$('year').addEventListener('change',function(){hide();S.year=this.value;if(RATES[S.year]){S.rate=fmt(RATES[S.year]);$('rate').value=S.rate}draw()});
+$('rate').addEventListener('input',function(){hide();S.rate=this.value;var n=pWon(S.rate,1).v;S.year=n===RATES[2026]?'2026':n===RATES[2027]?'2027':'custom';$('year').value=S.year;draw()});
+$('week').addEventListener('input',function(){if(this.readOnly)return;hide();S.week=this.value;draw()});
+$('mode').addEventListener('change',function(){hide();if(this.value==='manual'&&cur.h!=null)S.manual=h100(cur.h);S.mode=this.value;if(S.mode==='manual')$('hours').value=S.manual;draw()});
+$('hours').addEventListener('input',function(){if(this.readOnly)return;hide();S.manual=this.value;draw()});
+$('rate').addEventListener('blur',function(){var p=pWon(S.rate,1);if(!p.e){S.rate=this.value=fmt(p.v);persist()}});
+function edit(e){var f=e.target.getAttribute('data-f');if(!f)return;var i=S.items[+e.target.closest('tr').getAttribute('data-k')];if(!i)return;
+if(f==='on'){if(e.type!=='change')return;i.on=e.target.checked}
+else if(f==='t'){if(e.type!=='change')return;i.t=e.target.value;i.on=!!TYPES[i.t][1];$('on'+S.items.indexOf(i)).checked=i.on}
+else{if(e.type!=='input')return;i[f]=e.target.value}
+hide();draw()}
+$('rows').addEventListener('input',edit);$('rows').addEventListener('change',edit);
+$('rows').addEventListener('focusout',function(e){if(e.target.getAttribute('data-f')!=='a')return;var i=S.items[+e.target.closest('tr').getAttribute('data-k')];if(!i)return;var p=pWon(i.a,0);if(!p.e){i.a=e.target.value=fmt(p.v);persist()}});
+$('rows').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var k=+b.getAttribute('data-del'),s=snap(),n=S.items[k].n||'항목 '+(k+1);S.items.splice(k,1);rows();draw();toast(n+' 항목을 지웠습니다',s);(document.querySelector('[data-del="'+Math.min(k,S.items.length-1)+'"]')||$('add')).focus()});
+$('add').addEventListener('click',function(){if(S.items.length>=MAXI)return;hide();S.items.push({n:'새 수당',t:'base',a:'',on:true});rows();draw();$('n'+(S.items.length-1)).focus()});
+$('reset').addEventListener('click',function(){var s=snap();S=sample();fill();toast('급여표를 샘플로 되돌렸습니다',s)});
+$('print').addEventListener('click',function(){window.print()});
+$('undo').addEventListener('click',function(){if(!undoS)return;S=undoS.s;SC=undoS.sc;hide();fill();$('reset').focus()});
+$('saveform').addEventListener('submit',function(e){e.preventDefault();var n=$('scname').value.trim(),m='';
+if(!cur.ok)m='판정이 보류된 상태라 저장하지 않았습니다';else if(SC.length>=MAXS)m='시나리오는 '+MAXS+'개까지 저장합니다. 하나를 지우고 다시 저장하세요';
+$('e-sc').textContent=m;if(m)return;
+n=n||'시나리오';var b=n,c=2;while(SC.some(function(x){return x.name===n}))n=b+' ('+(c++)+')';
+var s=snap();SC.push({name:n,s:clone(S)});$('scname').value='';draw();toast(n+' 저장함',s)});
+$('scs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var s=snap(),k;$('e-sc').textContent='';
+if((k=b.getAttribute('data-load'))!=null){S=clone(SC[+k].s);var n=SC[+k].name;fill();toast(n+' 불러옴',s);(document.querySelector('[data-load="'+k+'"]')||$('scname')).focus()}
+else if((k=b.getAttribute('data-rm'))!=null){var m=SC.splice(+k,1)[0].name;draw();toast(m+' 지움',s);$('scname').focus()}});
+if(window.ResizeObserver)new ResizeObserver(function(){if($('gauge').clientWidth!==lastW)gauge(cur)}).observe($('gauge'));
+window.addEventListener('beforeprint',function(){gauge(cur,280)});window.addEventListener('afterprint',function(){gauge(cur)});
+restore();fill();
+})();
+</script>
+</body>
+</html>

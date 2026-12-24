@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시멘트 생산·출하 동향</title>
+<style>
+:root{--bg:#dcdbd7;--pale:#ebeae7;--ink:#161615;--ink2:#41403d;--mid:#6a6965;--bar:#7d7c77;--grid:#bfbeb9;--hot:#b5530a;--bad:#8a1a12;--good:#1b5434;--on:#ffffff;
+--font:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:24px 24px 48px}
+h1{font-size:20px;line-height:1.3;margin:0;font-weight:700}
+h2{font-size:18px;line-height:1.4;margin:0 0 4px;font-weight:700}
+h3{font-size:14px;margin:20px 0 4px;font-weight:600}
+p{margin:0}
+.n{white-space:nowrap}
+.sub{color:var(--ink2);font-size:13px}
+header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-bottom:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.ctl .cap{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.seg{display:flex}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:2px solid var(--ink);background:transparent;border-radius:0;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--pale)}
+.seg button+button{border-left:0}
+.seg button[aria-pressed=true],#exp[aria-pressed=true]{background:var(--ink);color:var(--on)}
+input,select{font-size:16px;height:44px;border:2px solid var(--ink);background:var(--pale);border-radius:0;padding:0 10px}
+#limit{width:92px;text-align:right}
+#limit[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:13px;font-weight:600;min-height:20px;flex-basis:100%}
+.err:empty{display:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.hero{border-top:10px solid var(--ink);border-bottom:4px solid var(--ink);display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,400px);gap:0 40px;align-items:stretch}
+.hero>*{min-width:0}
+#silo{padding-top:20px;line-height:0}
+.main{padding:24px 0;align-self:center}
+.big{font-size:clamp(68px,12vw,144px);line-height:1;font-weight:800;letter-spacing:-.045em;white-space:nowrap;margin:4px 0 12px -.04em}
+.big small{font-size:.42em;letter-spacing:0;margin-left:.06em}
+.verdict{font-size:19px;font-weight:700;margin-bottom:4px}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.ledger{align-self:center;padding:16px 0}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 0;text-align:right;font-weight:400;white-space:nowrap}
+th:first-child{text-align:left}
+thead th{font-size:13px;color:var(--ink2);padding-top:0}
+.ledger tbody tr{border-top:1px solid var(--mid)}
+.ledger tbody tr.sum{border-top:3px solid var(--ink)}
+.ledger tr.sum th,.ledger tr.sum td:nth-child(2){font-weight:700}
+.ledger td:last-child{font-size:13px;color:var(--ink2)}
+section{padding-top:24px}
+.read{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:12px;font-size:14px}
+.read select{margin-right:4px}
+.chart{position:relative;touch-action:pan-y;line-height:0;min-width:0}
+svg{display:block;overflow:visible}
+svg text{font-family:var(--font);font-size:12px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+svg .end{font-size:13px;font-weight:700;fill:var(--ink)}
+.low{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 48px;border-top:4px solid var(--ink);margin-top:28px}
+.low>*{min-width:0}
+#regs{margin:12px 0 0;padding:0;list-style:none}
+#regs button{white-space:normal;display:grid;grid-template-columns:112px minmax(0,1fr) 56px;gap:8px;align-items:center;width:100%;border:0;border-top:1px solid var(--grid);padding:0;text-align:left}
+#regs b{display:block;height:18px;background:var(--bar)}
+#regs span:last-child{text-align:right}
+#regs [aria-pressed=true]{font-weight:700}
+#regs [aria-pressed=true] b{background:var(--hot)}
+.tot{display:flex;justify-content:space-between;border-top:3px solid var(--ink);padding-top:8px;font-weight:700}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:flex-start}
+.head>div{flex:1 1 220px;min-width:0}
+details{border-top:4px solid var(--ink);margin-top:28px}
+summary{min-height:44px;padding:10px 0;font-weight:700;cursor:pointer}
+.scroll{position:relative;overflow-x:auto}
+details .scroll th,details .scroll td{padding:6px 0 6px 18px;border-top:1px solid var(--grid)}
+details .scroll th:first-child{padding-left:0}
+footer{border-top:4px solid var(--ink);margin-top:16px;padding-top:12px;font-size:13px;color:var(--ink2)}
+footer p+p{margin-top:4px}
+@media (max-width:980px){.hero{grid-template-columns:auto minmax(0,1fr);gap:0 28px}.ledger{grid-column:1/-1;border-top:4px solid var(--ink)}}
+@media (max-width:760px){.low{grid-template-columns:minmax(0,1fr)}.low>*+*{border-top:4px solid var(--ink);margin-top:28px;padding-top:24px}}
+@media (max-width:560px){.wrap{padding:16px 16px 40px}.hero{gap:0 16px}.big{font-size:clamp(48px,17.5vw,96px)}.main{padding:16px 0}.verdict{font-size:16px}.ctl{gap:12px}}
+[hidden]{display:none!important}
+.vdata{margin:0 0 14px;padding:8px 12px;border:2px solid #161615;background:#ebeae7;color:#161615;font-size:14px;line-height:1.5}
+.vdata b{margin-right:6px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="vdata" role="note"><b>가상 데이터</b> 이 화면의 숫자는 모두 지어낸 값이며 실제 통계가 아닙니다.</p>
+<p class="vdata dataerr" id="dataErr" role="alert" hidden></p>
+<div id="app">
+<header>
+ <div><h1>시멘트 생산·출하 동향</h1><p class="sub">가상 데이터 · <span class="n" id="range"></span> · 물량 단위 만톤</p></div>
+ <div class="ctl">
+  <div role="group" aria-labelledby="pcap"><span class="cap" id="pcap">기간</span><div class="seg" id="period"><button type="button" data-p="6">6개월</button><button type="button" data-p="12">12개월</button><button type="button" data-p="24">24개월</button></div></div>
+  <div><label class="cap" for="limit">재고율 상한(%)</label><input id="limit" type="text" inputmode="decimal" autocomplete="off" value="36" aria-describedby="err"></div>
+  <button type="button" id="reset">처음 값으로 되돌리기</button>
+  <p class="err" id="err" role="alert"></p>
+ </div>
+</header>
+<div class="hero">
+ <div id="silo"></div>
+ <div class="main" aria-live="polite">
+  <p>기말 재고율</p>
+  <p class="big"><span id="ratio"></span><small>%</small></p>
+  <p class="verdict" id="verdict"></p>
+  <p id="act"></p>
+  <p class="sub" style="margin-top:12px">재고율 = 기말 재고 ÷ 기간 월평균 출하 × 100</p>
+ </div>
+ <div class="ledger scroll"><table><thead><tr><th scope="col">재고 흐름</th><th scope="col">만톤</th><th scope="col">전년 같은 기간</th></tr></thead><tbody id="ledger"></tbody></table><p class="sub" id="lnote"></p></div>
+</div>
+<section>
+ <h2 id="ttl"></h2>
+ <div class="read"><label for="pick">읽을 달</label><select id="pick"></select><span id="read"></span></div>
+ <h3>월별 생산·출하 <span class="sub n" id="axis1"></span></h3><div class="chart" id="c1"></div>
+ <h3>월말 재고율 <span class="sub" id="axis2"></span></h3><div class="chart" id="c2"></div>
+</section>
+<div class="low">
+ <section><h2 id="rttl"></h2><p class="sub" id="rsub"></p><ul id="regs"></ul><p class="tot"><span>내수 출하 합계</span><span class="n" id="rtot"></span></p><p class="sub" id="rnote"></p></section>
+ <section><div class="head"><div><h2 id="sttl"></h2><p class="sub" id="ssub"></p></div><button type="button" id="exp"></button></div>
+  <h3 id="sh"></h3><div class="chart" id="c3"></div>
+  <div id="xbox"><h3>수출 물량 <span class="sub n">만톤</span></h3><div class="chart" id="c4"></div></div></section>
+</div>
+<details><summary>월별 수치 표</summary><div class="scroll" tabindex="0" role="region" aria-label="월별 수치 표"><table><thead><tr><th scope="col">월</th><th scope="col">생산</th><th scope="col">내수</th><th scope="col">수출</th><th scope="col">출하 계</th><th scope="col">월말 재고</th><th scope="col">재고율</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<footer>
+ <p>화면의 숫자는 모두 지어낸 값이다. 실데이터를 넣을 때 참고할 기관: 국가데이터처(옛 통계청) <span class="n">kostat.go.kr</span>, 산업통상부(옛 산업통상자원부) <span class="n">motie.go.kr</span>. 기관이 공표하는 월말 재고에는 재고 조정이 섞여 있어 여기서 계산한 재고와 다를 수 있다.</p>
+ <p>참고용이며 입력값은 저장하거나 전송하지 않는다.</p>
+</footer>
+</div>
+</div>
+<script>
+/* ===== 이 DATA만 바꾸면 표·그래프·요약·문장이 모두 따라온다 (지금은 전부 가상 값) =====
+   start    : 첫 달 'YYYY-MM'. 월별 배열은 모두 개수가 같아야 한다(12개월 이상, 빠진 달 없이)
+   open     : 첫 달 직전 월말 재고. 물량 단위는 모두 천톤(정수). 화면에는 만톤으로 나온다
+   prod     : 월 생산(1 이상), domestic : 월 내수 출하(1 이상), exports : 월 수출(0 이상)
+              월말 재고는 넣지 않는다. 전월 재고+생산-내수-수출로 계산하고, 음수가 되면 오류로 알린다
+   regions  : 권역별 내수 출하. names=권역 이름, values=월마다 한 줄(권역 순서). 줄 합계 = domestic
+   limit    : 재고율 상한의 처음 값, 단위 %(1~100, 소수 1자리까지) */
+const DATA = {
+  start: '2024-12',
+  open: 400,
+  limit: 36,
+  prod: [1110,910,910,1020,1070,1010,980,970,940,980,990,1070,
+    1100,800,870,940,1030,1040,1000,920,920,980,1020,1000],
+  domestic: [970,770,770,880,960,940,880,840,810,900,900,970,
+    970,720,740,860,910,920,870,800,800,870,890,920],
+  exports: [90,80,90,90,80,80,90,100,90,100,100,100,
+    100,110,120,110,130,110,120,130,130,130,140,130],
+  regions: {
+    names: ['수도권','충청','부산·울산·경남','호남','대구·경북','강원','제주'],
+    values: [
+      [350,150,130,120,90,70,60],
+      [280,120,100,90,70,50,60],
+      [280,120,100,90,70,50,60],
+      [310,130,110,110,80,60,80],
+      [340,140,120,120,90,70,80],
+      [330,140,120,110,80,70,90],
+      [310,130,110,110,80,60,80],
+      [300,130,110,100,80,60,60],
+      [290,120,110,100,70,60,60],
+      [320,140,120,110,80,60,70],
+      [320,140,120,110,80,60,70],
+      [340,150,130,120,90,70,70],
+      [340,150,130,120,90,70,70],
+      [250,110,90,90,60,50,70],
+      [260,110,100,90,70,50,60],
+      [300,130,110,100,80,60,80],
+      [310,140,120,110,80,60,90],
+      [320,140,120,110,80,60,90],
+      [300,130,110,100,80,60,90],
+      [270,120,100,100,70,60,80],
+      [270,120,100,100,70,60,80],
+      [290,130,110,100,80,60,100],
+      [300,130,120,110,80,60,90],
+      [310,140,120,110,80,60,100]
+    ]
+  }
+};
+(function(){
+'use strict';
+/* DATA 검사: 틀리면 이유를 화면 위에 띄우고 결과를 내지 않는다 */
+function checkNums(errs,name,arr,n,dec){
+  if(!Array.isArray(arr)||arr.length!==n){errs.push(name+': 값이 '+n+'개여야 합니다(지금 '+(Array.isArray(arr)?arr.length:0)+'개)');return;}
+  arr.forEach(function(v,i){
+    var p=Math.pow(10,dec);
+    if(typeof v!=='number'||!isFinite(v)||v<0)errs.push(name+' '+(i+1)+'번째: 0 이상의 숫자여야 합니다');
+    else if(Math.abs(v*p-Math.round(v*p))>1e-6)errs.push(name+' '+(i+1)+'번째: '+(dec?'소수 '+dec+'자리까지만':'정수만')+' 받습니다');
+  });
+}
+function showErrs(errs){
+  var b=document.getElementById('dataErr');
+  if(!errs.length)return false;
+  b.textContent='DATA를 확인하세요. 결과를 내지 않았습니다. '+errs.slice(0,5).join(' / ')+(errs.length>5?' / 그 밖에 '+(errs.length-5)+'건':'');
+  b.hidden=false;document.getElementById('app').hidden=true;return true;
+}
+/* 최고·최저가 여러 번이면 "외 n개"를 붙인다. 가장 최근 것을 앞에 쓴다 */
+function tieLabel(values,target,label){
+  var ix=[];values.forEach(function(v,i){if(v===target)ix.push(i);});
+  return label(ix[ix.length-1])+(ix.length>1?' 외 '+(ix.length-1)+'개':'');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+const D={open:DATA.open,prod:DATA.prod,dom:DATA.domestic,exp:DATA.exports,names:DATA.regions.names.map(esc),reg:DATA.regions.values};
+const N=D.prod.length,$=id=>document.getElementById(id),errs=[];
+if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(DATA.start))errs.push("start: 'YYYY-MM' 꼴이어야 합니다");
+if(N<12)errs.push('prod: 12개월 이상이어야 합니다');
+checkNums(errs,'open',[D.open],1,0);checkNums(errs,'limit',[DATA.limit],1,1);
+if(!(DATA.limit>=1&&DATA.limit<=100))errs.push('limit: 1~100이어야 합니다');
+checkNums(errs,'prod',D.prod,N,0);checkNums(errs,'domestic',D.dom,N,0);checkNums(errs,'exports',D.exp,N,0);
+if(D.prod.concat(D.dom).some(v=>v===0))errs.push('prod·domestic: 0인 달이 있으면 비율을 낼 수 없습니다');
+if(!D.names.length||D.reg.length!==N)errs.push('regions: 권역 1개 이상, 월별 줄 '+N+'개가 필요합니다');
+else D.reg.forEach((r,i)=>{checkNums(errs,'regions '+(i+1)+'번째 달',r,D.names.length,0);const s=r.reduce((a,v)=>a+v,0);if(s!==D.dom[i])errs.push('regions '+(i+1)+'번째 달 합계 '+s+'이 domestic '+D.dom[i]+'과 다릅니다')});
+if(!errs.length){let c=D.open;D.prod.forEach((p,i)=>{c+=p-D.dom[i]-D.exp[i];if(c<0)errs.push((i+1)+'번째 달 월말 재고가 음수입니다('+c+')')})}
+if(showErrs(errs))return;
+const ship=D.dom.map((d,i)=>d+D.exp[i]),stock=[];
+D.prod.forEach((p,i)=>stock.push((i?stock[i-1]:D.open)+p-ship[i]));
+const Y0=+DATA.start.slice(0,4),M0=+DATA.start.slice(5,7)-1;
+const ym=i=>{const m=M0+i;return [Y0+Math.floor(m/12),m%12+1]};
+const long=i=>{const [y,m]=ym(i);return y+'.'+String(m).padStart(2,'0')},short=i=>long(i).slice(2);
+const sum=(a,s,e)=>{let t=0;for(let i=s;i<e;i++)t+=a[i];return t};
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}).replace('-','−');
+const t1=v=>f1(v/10),r1=v=>Math.round(v*10)/10,nw=s=>'<span class="n">'+s+'</span>';
+const trim=v=>String(r1(v));
+const INIT={p:12,reg:0,exp:true,limit:DATA.limit};
+$('limit').value=String(DATA.limit);document.querySelectorAll('#period button').forEach(b=>{b.hidden=+b.dataset.p>N});
+let S={...INIT},pick=N-1;
+
+function calc(p){
+ const s=N-p,avg=sum(ship,s,N)/p;
+ return {s,p,avg,open:s?stock[s-1]:D.open,prod:sum(D.prod,s,N),dom:sum(D.dom,s,N),exp:sum(D.exp,s,N),end:stock[N-1],ratio:stock[N-1]/avg*100,
+  ratios:stock.slice(s).map(v=>v/avg*100),
+  regs:D.names.map((name,k)=>({k,name,v:D.reg.slice(s).reduce((a,r)=>a+r[k],0)}))};
+}
+function ticks(lo,hi,n){
+ if(!(hi>lo))hi=lo+1;
+ const raw=(hi-lo)/n,b=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(x=>x*b).find(x=>x>=raw-1e-9);
+ const a=Math.floor(lo/st+1e-9),z=Math.ceil(hi/st-1e-9),o=[];for(let i=a;i<=z;i++)o.push(+(i*st).toFixed(6));return o;
+}
+/* 선이 축 끝에 닿지 않게 값 범위의 4%만큼 위아래를 넓힌다(0 아래로는 넓히지 않는다) */
+const room=a=>{const lo=Math.min(...a),hi=Math.max(...a),d=(hi-lo)*.04;return [lo>=0?Math.max(0,lo-d):lo-d,hi+d]};
+const L=36,R=88;
+function frame(el,H,tk,s,n){
+ const W=Math.max(260,Math.round(el.clientWidth||600)),pw=W-L-R,y0=tk[0],y1=tk[tk.length-1];
+ const x=i=>L+pw*(i+.5)/n,y=v=>10+(H-34)*(1-(v-y0)/(y1-y0));
+ let g='';
+ tk.forEach((t,i)=>{g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(${i?'--grid':'--ink'})" stroke-width="${i?1:2}"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${t}</text>`});
+ const step=Math.max(1,Math.ceil(46*n/pw));
+ for(let i=n-1;i>=0;i-=step)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${short(s+i)}</text>`;
+ const k=pick-s;if(k>=0&&k<n)g+=`<line x1="${x(k)}" x2="${x(k)}" y1="10" y2="${H-24}" stroke="var(--ink2)" stroke-width="1"/>`;
+ return {W,H,x,y,g,s,n};
+}
+function put(el,F,body,label){el.innerHTML=`<svg width="${F.W}" height="${F.H}" viewBox="0 0 ${F.W} ${F.H}" role="img" aria-label="${label}">${F.g}${body}</svg>`;el._f=F}
+function lines(el,H,tk,s,ser,label,extra){
+ const n=ser[0].v.length,F=frame(el,H,tk,s,n);let b=extra?extra(F):'';
+ ser.forEach(q=>{b+=`<path d="M${q.v.map((v,i)=>F.x(i).toFixed(1)+' '+F.y(v).toFixed(1)).join('L')}" fill="none" stroke="var(${q.c})" stroke-width="${q.w||2.5}" stroke-linejoin="round"${q.d?' stroke-dasharray="6 4"':''}/>`});
+ const e=ser.map(q=>({t:q.t,y:F.y(q.v[n-1])+4})).sort((a,b)=>a.y-b.y);
+ if(e.length>1&&e[1].y-e[0].y<17){const m=Math.min(H-38,Math.max(20,(e[0].y+e[1].y)/2));e[0].y=m-8.5;e[1].y=m+8.5}
+ e.forEach(q=>b+=`<text class="end" x="${F.x(n-1)+8}" y="${q.y}">${q.t}</text>`);
+ put(el,F,b,label);
+}
+function silo(c){
+ const lim=S.limit,tk=ticks(0,Math.max(c.ratio,lim||0)*1.15,5),top=tk[tk.length-1],X=30,W=88,T=16,B=246,y=v=>B-(B-T)*v/top;
+ let g=`<rect x="${X}" y="${T}" width="${W}" height="${B-T}" fill="var(--pale)"/><rect id="fill" x="${X}" y="${y(c.ratio)}" width="${W}" height="${B-y(c.ratio)}" fill="var(--hot)" data-v="${r1(c.ratio)}"/>`;
+ g+=`<path d="M${X} ${T}V${B}M${X+W} ${T}V${B}M${X-4} ${T}H${X+W+4}" stroke="var(--ink)" stroke-width="5" fill="none"/><path d="M${X-2} ${B}H${X+W+2}L${X+W/2+12} 282H${X+W/2-12}Z" fill="var(--ink)"/><path d="M${X} ${B}V304M${X+W} ${B}V304" stroke="var(--ink)" stroke-width="5"/>`;
+ tk.forEach(t=>g+=`<text x="${X-8}" y="${y(t)+4}" text-anchor="end">${t}</text>`);
+ g+=`<text x="${X+W/2}" y="${B-10}" text-anchor="middle" style="fill:var(${B-y(c.ratio)>28?'--on':'--ink'});font-weight:700;font-size:13px">${t1(c.end)}만톤</text>`;
+ if(lim!=null){const ly=y(lim),over=y(c.ratio)<=ly,below=over&&B-ly>44;
+  g+=`<line x1="${X+3}" x2="${X+W-3}" y1="${ly}" y2="${ly}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/><text x="${X+W/2}" y="${below?ly+15:ly-6}" text-anchor="middle" style="fill:var(${over?'--on':'--ink'});font-weight:600">상한 ${trim(lim)}%</text>`}
+ $('silo').innerHTML=`<svg width="122" height="304" viewBox="0 0 122 304" role="img" aria-label="저장고 막대: 재고율 ${f1(c.ratio)}%${lim!=null?', 상한 '+trim(lim)+'%':''}">${g}</svg>`;
+}
+function delta(a,b){if(b==null)return '—';if(b===0)return '비교 불가';const d=r1((a-b)/b*100);return d===0?'±0.0%':(d>0?'▲ ':'▼ ')+f1(Math.abs(d))+'%'}
+function render(){
+ const c=calc(S.p),{s,p}=c,lim=S.limit,rr=r1(c.ratio);
+ if(pick<s)pick=N-1;
+ $('range').textContent=long(s)+'~'+long(N-1);
+ document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===p)));
+ $('ratio').textContent=f1(c.ratio);
+ const v=$('verdict'),gap=lim==null?null:r1(rr-lim),ton=lim==null?0:Math.abs(c.end-lim/100*c.avg),days=nw('약 '+Math.round(c.ratio*.3)+'일치');
+ v.className='verdict'+(gap>0?' bad':gap!=null?' good':'');
+ v.innerHTML=gap==null?'상한을 넣으면 판정이 나온다':gap>0?`${nw('상한 '+trim(lim)+'%')} 초과 ${nw('▲ '+f1(gap)+'%p')}`:gap<0?`${nw('상한 '+trim(lim)+'%')}까지 ${nw('▼ '+f1(-gap)+'%p')} 여유`:`${nw('상한 '+trim(lim)+'%')}와 같음`;
+ $('act').innerHTML=(gap==null||gap===0?'':gap>0?`상한에 맞추려면 ${nw(t1(ton)+'만톤')} 감축. `:`상한까지 ${nw(t1(ton)+'만톤')} 더 쌓을 수 있다. `)+`평균 출하로 ${days} 재고(${nw('30일 환산')}).`;
+ silo(c);
+ const a=s-12,b=N-12,has=a>=0,P=has?{open:a?stock[a-1]:D.open,prod:sum(D.prod,a,b),dom:sum(D.dom,a,b),exp:sum(D.exp,a,b),end:stock[b-1],avg:sum(ship,a,b)/p}:{};
+ $('ledger').innerHTML=[['기초 재고','open',''],['＋ 생산','prod',''],['− 내수 출하','dom',''],['− 수출','exp',''],['＝ 기말 재고','end','sum'],['월평균 출하','avg','']].map(([n,k,cl])=>`<tr class="${cl}" data-k="${k}"><th scope="row">${n}</th><td>${t1(c[k])}</td><td>${delta(c[k],P[k])}</td></tr>`).join('');
+ $('lnote').textContent=has?'':'자료가 '+N+'개월뿐이라 비교할 전년 같은 기간이 없다.';
+ const net=D.prod[N-1]-ship[N-1];
+ $('ttl').innerHTML=`${nw(long(N-1))}은 ${net>0?'생산이 출하보다':net<0?'출하가 생산보다':'생산과 출하가'} ${net?nw(t1(Math.abs(net))+'만톤')+' 많았다':'같았다'}`;
+ $('pick').innerHTML=Array.from({length:p},(_,i)=>`<option value="${N-1-i}">${long(N-1-i)}</option>`).join('');
+ $('rows').innerHTML=Array.from({length:p},(_,j)=>{const i=N-1-j;return `<tr><th scope="row">${long(i)}</th><td>${t1(D.prod[i])}</td><td>${t1(D.dom[i])}</td><td>${t1(D.exp[i])}</td><td>${t1(ship[i])}</td><td>${t1(stock[i])}</td><td>${f1(c.ratios[i-s])}%</td></tr>`}).join('');
+ // 권역
+ const rs=[...c.regs].sort((a,b)=>b.v-a.v),mx=rs[0].v,sel=c.regs[S.reg],sh=(k,i)=>D.reg[i][k]/D.dom[i]*100;
+ $('rttl').innerHTML=`${sel.name} ${nw(f1(sel.v/c.dom*100)+'%')}, ${rs.filter(r=>r.v>sel.v).length+1}위`;
+ $('rsub').innerHTML=`출하 ${nw(t1(sel.v)+'만톤')}. 월별 비중 ${nw(short(s)+' '+f1(sh(S.reg,s))+'%')} → ${nw(short(N-1)+' '+f1(sh(S.reg,N-1))+'%')}`;
+ const foc=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.r;
+ $('regs').innerHTML=rs.map(r=>`<li><button type="button" data-r="${r.k}" aria-pressed="${r.k===S.reg}"><span>${r.name}</span><b style="width:${(r.v/mx*100).toFixed(1)}%"></b><span>${f1(r.v/c.dom*100)}%</span></button></li>`).join('');
+ if(foc!=null){const b=document.querySelector(`#regs button[data-r="${foc}"]`);if(b)b.focus()}
+ $('rtot').textContent=t1(c.dom)+'만톤';
+ const shown=r1(rs.reduce((a,r)=>a+r1(r.v/c.dom*100),0));
+ $('rnote').textContent=shown===100?'':`표시 비중의 합 ${f1(shown)}%는 단수 차이다.`;
+ charts(c);
+}
+function charts(c){
+ const {s,p}=c,lim=S.limit,pr=D.prod.slice(s).map(v=>v/10),sp=ship.slice(s).map(v=>v/10),all=pr.concat(sp);
+ const wide=($('c1').clientWidth||600)>560;
+ const tk=ticks(...room(all),4);
+ $('axis1').textContent=`만톤, 세로축 ${tk[0]}부터`;
+ lines($('c1'),wide?250:210,tk,s,[{v:pr,c:'--ink',w:3,t:'생산 '+f1(pr[p-1])},{v:sp,c:'--mid',d:1,t:'출하 '+f1(sp[p-1])}],`월별 생산과 출하 선 차트. 마지막 달 생산 ${f1(pr[p-1])}만톤, 출하 ${f1(sp[p-1])}만톤`);
+ const lo=Math.min(...c.ratios),hi=Math.max(...c.ratios),inn=lim!=null&&lim>=lo*.75&&lim<=hi*1.25;
+ const t2=ticks(...room(inn?[lo,hi,lim]:[lo,hi]),4);
+ $('axis2').textContent=`%, ${p}개월 평균 출하 ${t1(c.avg)}만톤 기준, 세로축 ${t2[0]}부터`+(inn?`, 점선은 상한 ${trim(lim)}%`:lim!=null?`, 상한 ${trim(lim)}%는 축 밖`:'');
+ lines($('c2'),wide?210:180,t2,s,[{v:c.ratios,c:'--hot',w:3.5,t:'재고율 '+f1(c.ratio)+'%'}],`월말 재고율 선 차트. 마지막 달 ${f1(c.ratio)}%`,F=>inn?`<line x1="${L}" x2="${F.W-R}" y1="${F.y(lim)}" y2="${F.y(lim)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 3"/>`:'');
+ // 내수 비중: 수출 포함이면 분모=총출하, 제외면 분모=생산
+ const on=S.exp,den=on?ship:D.prod,dv=D.dom.slice(s).map((d,i)=>d/den[s+i]*100),tot=c.dom/(on?c.dom+c.exp:c.prod)*100,nm=on?'내수 비중':'내수/생산',end=f1(dv[p-1]);
+ const b=$('exp');b.setAttribute('aria-pressed',String(on));b.textContent='수출 포함 '+(on?'켬':'끔');
+ $('sttl').innerHTML=(on?'출하':'생산')+` 가운데 내수 ${nw(f1(tot)+'%')}`;
+ $('ssub').innerHTML=(on?`내수 ÷ (내수＋수출). 수출은 ${nw(t1(D.exp[s])+'만톤')}에서 ${nw(t1(D.exp[N-1])+'만톤')}으로 ${D.exp[N-1]>D.exp[s]?'늘었다':D.exp[N-1]<D.exp[s]?'줄었다':'바뀌어 같다'}.`:`수출을 빼면 출하는 전부 내수라서 생산을 분모로 쓴다. 재고를 헐어 판 달은 ${nw('100%')}를 넘기도 한다.`);
+ const t3=ticks(...room(dv),4);
+ $('sh').innerHTML=`월별 내수 비중 <span class="sub n">%, 세로축 ${t3[0]}부터</span>`;
+ lines($('c3'),200,t3,s,[{v:dv,c:'--ink',w:3,t:'내수 '+end+'%'}],`${nm} 선 차트. 마지막 달 ${end}%`);
+ $('xbox').hidden=!on;
+ if(on){const ev=D.exp.slice(s).map(v=>v/10),t4=ticks(0,Math.max(...ev),3),el=$('c4'),F=frame(el,130,t4,s,p),bw=Math.max(4,(F.W-L-R)/p*.62);
+  put(el,F,ev.map((v,i)=>`<rect x="${(F.x(i)-bw/2).toFixed(1)}" y="${F.y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(F.y(0)-F.y(v)).toFixed(1)}" fill="var(${i===p-1?'--ink':'--bar'})"/>`).join('')+`<text class="end" x="${F.x(p-1)+bw/2+6}" y="${F.y(ev[p-1])+10}">수출 ${f1(ev[p-1])}</text>`,`월별 수출 막대 차트. 마지막 달 ${f1(ev[p-1])}만톤`)}
+ $('pick').value=String(pick);
+ const i=pick;
+ $('read').innerHTML=[`생산 ${t1(D.prod[i])}`,`내수 ${t1(D.dom[i])}`,`수출 ${t1(D.exp[i])}`,`월말 재고 ${t1(stock[i])}`,`재고율 ${f1(c.ratios[i-s])}%`].map(nw).join(' · ');
+}
+$('period').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.p=+b.dataset.p;render()}});
+$('regs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.reg=+b.dataset.r;render()}});
+$('exp').addEventListener('click',()=>{S.exp=!S.exp;charts(calc(S.p))});
+$('limit').addEventListener('input',e=>{
+ const t=e.target.value.trim(),ok=/^\d{1,3}(\.\d)?$/.test(t)&&+t>=1&&+t<=100;
+ S.limit=ok?+t:null;e.target.setAttribute('aria-invalid',String(!ok));
+ $('err').textContent=ok?'':'상한은 1~100 사이 숫자로, 소수 한 자리까지 입력. 판정을 내지 않았다';render();
+});
+$('pick').addEventListener('change',e=>{pick=+e.target.value;charts(calc(S.p))});
+$('reset').addEventListener('click',()=>{S={...INIT};pick=N-1;$('limit').value=String(DATA.limit);$('limit').setAttribute('aria-invalid','false');$('err').textContent='';render()});
+['c1','c2','c3','c4'].forEach(id=>{const h=e=>{const el=$(id),F=el._f;if(!F)return;const r=el.getBoundingClientRect(),k=Math.floor((e.clientX-r.left-L)/(F.W-L-R)*F.n);
+ if(k>=0&&k<F.n&&F.s+k!==pick){pick=F.s+k;charts(calc(S.p))}};$(id).addEventListener('pointermove',h);$(id).addEventListener('pointerdown',h)});
+let tm;window.addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>charts(calc(S.p)),80)});
+render();
+})();
+</script>
+</body>
+</html>

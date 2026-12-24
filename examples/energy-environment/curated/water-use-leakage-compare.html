@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지역별 물 사용량·보급률·누수율 비교 (가상 데이터)</title>
+<style>
+:root{
+  --water:#E6ECEE; --slip:#F6F9F9; --ink:#142026; --ink-2:#45545C; --rule:#B9C5CA; --edge:#66767E;
+  --bar:#A3B1B8; --band:#D6E0E4; --acc:#0A5C8A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--water);color:var(--ink);font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-variant-numeric:tabular-nums;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{max-width:1240px;margin:0 auto;padding:32px 24px 48px}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:20px;line-height:1.4;font-weight:700}
+h2{font-size:17px;line-height:1.5;font-weight:700}
+.n{white-space:nowrap}
+.sub{font-size:13px;color:var(--ink-2)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.top{display:grid;grid-template-columns:368px minmax(0,1fr);gap:48px;align-items:start}
+.top>*{min-width:0}
+
+/* 검침표: 이 화면에서 테두리를 두른 유일한 종이 */
+.slip{background:var(--slip);border:1px solid var(--ink)}
+.slip header{padding:16px 24px;border-bottom:1px solid var(--ink)}
+.cells{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);border-bottom:1px solid var(--rule)}
+.cells>div{padding:12px 24px 16px;min-width:0}
+.cells>div+div{border-left:1px solid var(--rule);padding-left:16px;padding-right:16px}
+.cells label,.cells .k{display:block;font-size:13px;color:var(--ink-2);margin-bottom:4px}
+.cells .v{line-height:40px;white-space:nowrap}
+select,.seg button{font:inherit;font-size:16px;color:var(--ink);background:var(--slip);border:1px solid var(--edge);border-radius:0;height:40px;padding:0 8px;cursor:pointer}
+select{width:100%}
+.read{padding:20px 24px 24px}
+.dial{display:flex;align-items:flex-end;margin-top:12px}
+.dial b{display:block;width:60px;height:88px;line-height:86px;text-align:center;font-size:64px;font-weight:700;border:1px solid var(--ink);margin-right:-1px}
+.dial i{width:0;overflow:hidden;font-style:normal}
+.dial b.d{background:var(--acc);border-color:var(--acc);color:var(--slip);margin-left:4px}
+.dial span{margin-left:12px;font-size:18px;line-height:24px;white-space:nowrap}
+.rows div{display:flex;justify-content:space-between;gap:16px;padding:8px 24px;border-top:1px dotted var(--edge)}
+.rows dt{color:var(--ink-2)}
+.rows dd{white-space:nowrap;text-align:right}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--ink)}
+.two>div{padding:16px 24px 20px;min-width:0}
+.two>div+div{border-left:1px solid var(--rule);padding-left:16px;padding-right:16px}
+.two dt{font-size:14px;color:var(--ink-2)}
+.two .m{font-size:26px;line-height:36px;font-weight:700;white-space:nowrap}
+.two .m small{font-size:15px;font-weight:400;margin-left:2px}
+.two .s{font-size:13px;color:var(--ink-2)}
+
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end}
+.seg{display:flex}
+.seg button{font-size:14px;padding:0 16px;background:none}
+.seg button+button{margin-left:-1px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--slip)}
+#rank{margin-top:16px}
+svg{display:block}
+svg text{font-size:13px;fill:var(--ink);font-family:inherit}
+svg .t{font-size:12px;fill:var(--ink-2)}
+svg .on{font-weight:700;fill:var(--acc)}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .avg{stroke:var(--ink);stroke-width:1.5}
+svg .bar{fill:var(--bar)}
+svg .bar.sel{fill:var(--acc)}
+svg .band{fill:var(--band)}
+svg .hit{fill:transparent;cursor:pointer}
+svg .hit:hover{fill:var(--edge);fill-opacity:.12}
+
+.leak{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink)}
+.leak .say{margin-top:4px}
+.at{font-size:14px;min-height:24px}
+.at span{white-space:nowrap;margin-left:16px}
+.at .c{color:var(--acc);font-weight:700}
+#line{margin-top:16px;height:320px;touch-action:pan-y}
+svg .l{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round}
+svg .l0{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round}
+svg .cur{stroke:var(--ink);stroke-width:1}
+svg .last{font-size:17px;font-weight:700;fill:var(--acc)}
+
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 24px 8px 0;border-bottom:1px solid var(--rule);white-space:nowrap}
+thead th{font-size:13px;font-weight:400;color:var(--ink-2);border-bottom-color:var(--ink)}
+tbody th{font-weight:400}
+td.r,th.r{text-align:right}
+tr.sel th,tr.sel td{color:var(--acc);font-weight:700}
+.src{margin-top:40px}
+.src h2{margin-bottom:8px}
+a{color:var(--acc);display:inline-block;line-height:40px;margin:-8px 0;text-underline-offset:4px}
+details{margin-top:24px}
+summary{cursor:pointer;min-height:40px;line-height:40px;width:max-content;max-width:100%}
+.note{margin-top:16px;font-size:13px;color:var(--ink-2);max-width:760px}
+
+@media (max-width:960px){
+  .top{grid-template-columns:minmax(0,1fr);gap:40px}
+}
+@media (max-width:480px){
+  main{padding:16px 16px 40px}
+  .slip header{padding:12px 16px}
+  .cells>div,.two>div{padding-left:16px;padding-right:12px}
+  .two>div+div,.cells>div+div{padding-left:12px;padding-right:8px}
+  .read{padding:16px}
+  .rows div{padding-left:16px;padding-right:16px}
+  .dial b{width:56px}
+  #line{height:260px}
+}
+.virtual{margin:0 0 14px;padding:8px 12px;font-size:14px;line-height:1.5;border:2px solid var(--acc);background:var(--slip);color:var(--ink)}
+.virtual b{font-size:16px;margin-right:8px}
+.scroll,.tscroll,.tbl,.tbl-wrap,.log,.years{position:relative}
+</style>
+</head>
+<body>
+<main>
+  <p class="virtual" role="note"><b>가상 데이터</b>지역 이름과 모든 숫자는 지어낸 값이며 실제 통계가 아닙니다.</p>
+  <div class="top">
+    <section class="slip" aria-label="선택 지역 검침표">
+      <header>
+        <h1>상수도 보급·물 사용량</h1>
+        <p class="sub">검침표 모양으로 본 지역별 지표</p>
+      </header>
+      <div class="cells">
+        <div><label for="region">지역</label><select id="region"></select></div>
+        <div><span class="k">기준 연도</span><span class="v" id="year"></span></div>
+      </div>
+      <div class="read">
+        <p>1인당 하루 물 사용량</p>
+        <div class="dial" id="dial"></div>
+      </div>
+      <dl class="rows">
+        <div><dt id="pk"></dt><dd id="prev"></dd></div>
+        <div><dt id="ak"></dt><dd id="ud"></dd></div>
+        <div><dt>사용량 많은 순</dt><dd id="ur"></dd></div>
+      </dl>
+      <dl class="two">
+        <div><dt>상수도 보급률</dt><dd class="m" id="cov"></dd><dd class="s" id="cd"></dd></div>
+        <div><dt>누수율</dt><dd class="m" id="lk"></dd><dd class="s" id="ld"></dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="h-rank">
+      <div class="head">
+        <div>
+          <h2 id="h-rank">지역별 사용량과 보급률</h2>
+          <p class="sub">세로선은 전체 평균, 행을 누르면 그 지역으로 바뀝니다</p>
+        </div>
+        <div class="seg" role="group" aria-label="정렬 기준">
+          <button type="button" id="s-u" aria-pressed="true">사용량순</button>
+          <button type="button" id="s-c" aria-pressed="false">보급률순</button>
+        </div>
+      </div>
+      <div id="rank"></div>
+    </section>
+  </div>
+
+  <section class="leak" aria-labelledby="h-leak">
+    <div class="head">
+      <div>
+        <h2 id="h-leak"></h2>
+        <p class="say" id="say"></p>
+      </div>
+      <p class="at" id="at" aria-live="polite"></p>
+    </div>
+    <div id="line" tabindex="0" role="group" aria-label="누수율 추이, 좌우 화살표로 연도 이동"></div>
+  </section>
+
+  <section class="src" aria-labelledby="h-src">
+    <h2 id="h-src">지표 기준</h2>
+    <div class="tbl"><table>
+      <thead><tr><th scope="col">지표</th><th scope="col">단위</th><th scope="col">기간</th><th scope="col">전체 평균 계산</th></tr></thead>
+      <tbody id="src"></tbody>
+    </table></div>
+    <details>
+      <summary>지역 <span id="cnt"></span>곳 수치 표로 보기</summary>
+      <div class="tbl"><table>
+        <thead><tr><th scope="col">지역</th><th scope="col" class="r">사용량 (L/일)</th><th scope="col" class="r">보급률 (%)</th><th scope="col" class="r">누수율 (%)</th><th scope="col" class="r">인구 (만 명)</th></tr></thead>
+        <tbody id="all"></tbody>
+      </table></div>
+    </details>
+    <p class="note">실데이터를 넣을 때 참고할 기관: 환경부 상수도통계(www.me.go.kr). 전체 누수율은 마지막 연도의 인구×1인당 사용량을 모든 연도에 같은 가중치로 써서 냈습니다. 전체 대비 차이는 소수 첫째 자리로 반올림한 값끼리 뺀 결과입니다.</p>
+  </section>
+</main>
+<script>
+/* 가상 데이터. 이 부분만 바꾸면 표·그래프·요약·설명이 모두 따라온다.
+   firstYear: 누수율 첫 연도. 마지막 연도가 기준 연도
+   regions[]: short(그래프용 두 글자 이름), name(지역 이름), pop(급수 인구, 만 명)
+     use [기준 연도, 전년] 1인당 하루 사용량(L), cover 기준 연도 보급률(%), leak 연도별 누수율(%, 오래된 해부터, 두 해 이상) */
+const DATA = {
+ firstYear:2013,
+ regions:[
+  {
+   short:"가온",
+   name:"가온특별시",
+   pop:500,
+   use:[260.6,258.8],
+   cover:100,
+   leak:[4.1,4.5,4,3.7,4,4,2.9,3.9,2.9,2.7,3.6,2.4]
+  },
+  {
+   short:"나래",
+   name:"나래시",
+   pop:200,
+   use:[249.3,247.2],
+   cover:100,
+   leak:[5.5,6.1,6.2,5.9,5.7,4.7,5.2,4.9,4.4,5.1,4,4.7]
+  },
+  {
+   short:"다솜",
+   name:"다솜시",
+   pop:150,
+   use:[252.9,252.2],
+   cover:99.5,
+   leak:[8.3,8.1,8,7.8,7.6,7.3,6.2,6.4,6,6.4,5.9,5.6]
+  },
+  {
+   short:"라온",
+   name:"라온시",
+   pop:120,
+   use:[263.7,260.9],
+   cover:99,
+   leak:[9.4,8.8,8.2,8.3,8.2,7.8,7.4,7.8,7.3,6.8,7,6.6]
+  },
+  {
+   short:"마루",
+   name:"마루도",
+   pop:90,
+   use:[269.4,270.4],
+   cover:97.5,
+   leak:[13.7,13.2,13.4,13,12.5,12,11.8,11,11.5,10.5,10,10.6]
+  },
+  {
+   short:"바름",
+   name:"바름도",
+   pop:80,
+   use:[248.6,248.7],
+   cover:96,
+   leak:[18.5,17.2,17.1,16.5,16.4,16,15,14.5,14.5,13.4,13.2,13.4]
+  },
+  {
+   short:"새솔",
+   name:"새솔도",
+   pop:110,
+   use:[282.6,280.6],
+   cover:95,
+   leak:[19.8,19.5,18.7,18.3,18.4,17.2,17.1,16,16.5,15.7,14.9,14.1]
+  },
+  {
+   short:"아라",
+   name:"아라도",
+   pop:60,
+   use:[292,288.7],
+   cover:93,
+   leak:[23.7,23.3,23.1,22,21,20.9,19.9,20.4,18.9,18.7,18.1,17.9]
+  },
+  {
+   short:"자람",
+   name:"자람도",
+   pop:70,
+   use:[278.3,279.8],
+   cover:94.5,
+   leak:[25.7,25,24.7,23.9,23.7,22.8,22.6,21.8,20.8,20.6,19.4,19]
+  },
+  {
+   short:"차오",
+   name:"차오름도",
+   pop:50,
+   use:[270.3,267.8],
+   cover:92,
+   leak:[21.8,21.7,21.4,20.8,19.4,18.9,18.5,17.6,17.2,17.2,16.9,15.6]
+  },
+  {
+   short:"한빛",
+   name:"한빛도",
+   pop:40,
+   use:[301.3,299.7],
+   cover:91,
+   leak:[27.6,27.4,26.8,26.4,25.7,24.2,24,22.6,22.8,21.5,20.8,20.5]
+  },
+  {
+   short:"해든",
+   name:"해든섬",
+   pop:20,
+   use:[327.7,332.1],
+   cover:99,
+   leak:[39.8,38.7,38.1,37,36.1,35.5,33.9,33.6,31.5,31.1,30.2,28.6]
+  }
+ ]
+};
+// DATA 끝
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const Y0=DATA.firstYear, YEARS=DATA.regions[0].leak.map((_,i)=>Y0+i), LAST=YEARS.length-1, YEAR=YEARS[LAST];
+const D=DATA.regions.map(r=>({k:r.short,name:r.name,pop:r.pop,u:r.use[0],up:r.use[1],c:r.cover,leak:r.leak}));
+const r1=v=>Math.round(v*10+1e-7)/10, f1=v=>v.toFixed(1);
+// 그래프 세로·가로축 끝값: 자료 최댓값을 넘는 깔끔한 수
+const axisTop=v=>{if(!(v>0))return 1;const p=10**Math.floor(Math.log10(v));return [1,2,3,4,5,6,8,10].map(k=>k*p).find(x=>x>=v)};
+const wavg=(val,w)=>r1(D.reduce((s,d)=>s+val(d)*w(d),0)/(D.reduce((s,d)=>s+w(d),0)||1));
+const UMAX=axisTop(Math.max(...D.map(d=>d.u))), LMAX=axisTop(Math.max(...D.flatMap(d=>d.leak)));
+const NAT={u:wavg(d=>d.u,d=>d.pop), c:wavg(d=>d.c,d=>d.pop), leak:YEARS.map((_,i)=>wavg(d=>d.leak[i],d=>d.pop*d.u))};
+const $=id=>document.getElementById(id);
+$('cnt').textContent=D.length;
+const state={k:D[0].k,sort:'u',yi:LAST};
+const cur=()=>D.find(d=>d.k===state.k);
+const diff=(a,b,unit)=>{const v=r1(a-b);return v===0?'같음':(v>0?'+':'−')+f1(Math.abs(v))+unit};
+const el=(x,y,cls,s,anchor)=>`<text x="${x}" y="${y}"${cls?` class="${cls}"`:''}${anchor?` text-anchor="${anchor}"`:''}>${s}</text>`;
+const ln=(a,b,c,d,cls)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="${cls}"/>`;
+const width=id=>Math.max(280,Math.floor($(id).clientWidth));
+const by=key=>[...D].sort((a,b)=>b[key]-a[key]);
+
+function slip(){
+  const d=cur(), [a,b]=f1(d.u).split('.');
+  $('year').textContent=YEAR+'년';
+  $('dial').innerHTML=[...a].map(x=>`<b>${x}</b>`).join('')+`<i>.</i><b class="d">${b}</b><span>L/일</span>`;
+  const ch=r1(d.u-d.up);
+  $('pk').textContent=`전년 ${f1(d.up)} L 대비`;
+  $('prev').textContent=ch===0?'변동 없음':`${ch>0?'▲':'▼'} ${f1(Math.abs(ch))} L`;
+  $('ak').textContent=`전체 평균 ${f1(NAT.u)} L 대비`;
+  $('ud').textContent=diff(d.u,NAT.u,' L');
+  $('ur').textContent=`${D.length}곳 중 ${1+D.filter(x=>x.u>d.u).length}위`;
+  $('cov').innerHTML=f1(d.c)+'<small>%</small>';
+  $('lk').innerHTML=f1(d.leak[LAST])+'<small>%</small>';
+  const nd=(v,n)=>`전체 <span class="n">${f1(n)}%</span> <span class="n">대비 ${diff(v,n,'%p')}</span>`;
+  $('cd').innerHTML=nd(d.c,NAT.c);
+  $('ld').innerHTML=nd(d.leak[LAST],NAT.leak[LAST]);
+}
+
+function drawRank(W){
+  const wide=W>=600, rh=28, top=48, x0=wide?72:36, gap=wide?32:12, val=wide?100:44;
+  const col=(W-x0-gap)/2, bw=col-val, bot=top+rh*D.length, H=bot+24;
+  const list=by(state.sort);
+  const P=[{x:x0,max:UMAX,ticks:(bw>=200?[0,.25,.5,.75,1]:[0,.5,1]).map(x=>r1(x*UMAX)),un:' L/일',key:'u',nat:NAT.u,t:'1인당 사용량 (L/일)'},
+           {x:x0+col+gap,max:100,ticks:bw>=200?[0,25,50,75,100]:[0,50,100],un:'%',key:'c',nat:NAT.c,t:'보급률 (%)'}];
+  let s='';
+  const si=list.findIndex(d=>d.k===state.k);
+  s+=`<rect class="band" x="0" y="${top+si*rh}" width="${W}" height="${rh}"/>`;
+  P.forEach(p=>{
+    const X=v=>p.x+v/p.max*bw;
+    s+=el(p.x,14,'',p.t);
+    p.ticks.forEach((t,i)=>{s+=ln(X(t),top,X(t),bot,'grid')+el(X(t),bot+18,'t',t+(i===p.ticks.length-1?p.un:''),'middle')});
+    list.forEach((d,i)=>{
+      const y=top+i*rh, on=d.k===state.k;
+      s+=`<rect class="bar${on?' sel':''}" x="${p.x}" y="${y+8}" width="${(d[p.key]/p.max*bw).toFixed(1)}" height="12"/>`;
+      s+=el(p.x+bw+(wide?48:val-2),y+19,on?'on':'',f1(d[p.key]),'end');
+      if(wide)s+=el(p.x+col,y+19,on?'on':'t',diff(d[p.key],p.nat,''),'end');
+    });
+    s+=ln(X(p.nat),top-6,X(p.nat),bot,'avg')+el(Math.min(X(p.nat),p.x+bw+val-34),top-12,'t','전체 '+f1(p.nat),'middle');
+    if(wide)s+=el(p.x+col,top-12,'t','전체 대비','end');
+  });
+  list.forEach((d,i)=>{
+    const y=top+i*rh, on=d.k===state.k;
+    if(wide)s+=el(20,y+19,on?'on':'t',i+1,'end');
+    s+=el(wide?32:4,y+19,on?'on':'',esc(d.k))+`<rect class="hit" data-k="${esc(d.k)}" x="0" y="${y}" width="${W}" height="${rh}"/>`;
+  });
+  const m=list[0], z=list[list.length-1], n=state.sort==='u'?['1인당 사용량',' L/일']:['보급률','%'];
+  $('rank').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="지역별 막대 차트. ${n[0]} 최고 ${esc(m.k)} ${f1(m[state.sort])}${n[1]}, 최저 ${esc(z.k)} ${f1(z[state.sort])}${n[1]}, 전체 평균 ${f1(NAT[state.sort])}${n[1]}">${s}</svg>`;
+}
+
+let geo;
+function drawLine(W,H){
+  const d=cur(), L=40, R=W>=600?116:108, T=12, B=28, max=LMAX;
+  const X=i=>L+i/LAST*(W-L-R), Y=v=>T+(1-v/max)*(H-T-B);
+  geo={L,R,W};
+  let s='';
+  [0,.25,.5,.75,1].map(x=>+(x*max).toFixed(2)).forEach(v=>{s+=ln(L,Y(v),W-R,Y(v),'grid')+el(L-8,Y(v)+4,'t',v+'%','end')});
+  const step=W>=600?1:(W>=440?2:4);
+  YEARS.forEach((y,i)=>{if((LAST-i)%step===0)s+=el(X(i),H-6,'t',y,'middle')});
+  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  s+=`<path class="l0" d="${path(NAT.leak)}"/><path class="l" d="${path(d.leak)}"/>`;
+  if(state.yi!==LAST)s+=ln(X(state.yi),T,X(state.yi),H-B,'cur');
+  // 두 끝값 라벨이 20px보다 가까우면 위아래로 벌린다
+  let a=Y(d.leak[LAST])+6, b=Y(NAT.leak[LAST])+4;
+  if(Math.abs(a-b)<20){const m=(a+b)/2, up=d.leak[LAST]>=NAT.leak[LAST];a=m+(up?-10:10);b=m+(up?10:-10)}
+  const lo=H-B+4, over=Math.max(a,b)-lo;if(over>0){a-=over;b-=over}
+  s+=el(W-R+8,a.toFixed(1),'last',`${esc(d.k)} ${f1(d.leak[LAST])}%`)+el(W-R+8,b.toFixed(1),'t',`전체 ${f1(NAT.leak[LAST])}%`);
+  $('line').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.k)} 누수율 ${Y0}년 ${f1(d.leak[0])}%에서 ${YEAR}년 ${f1(d.leak[LAST])}%, 전체 ${f1(NAT.leak[0])}%에서 ${f1(NAT.leak[LAST])}%">${s}</svg>`;
+  $('at').innerHTML=`${YEARS[state.yi]}년<span class="c">${esc(d.k)} ${f1(d.leak[state.yi])}%</span><span>전체 ${f1(NAT.leak[state.yi])}%</span>`;
+}
+function leak(){
+  const d=cur(), z=d.leak[LAST], ch=r1(z-d.leak[0]);
+  $('h-leak').textContent=`${d.name} 누수율, ${Y0}~${YEAR}년`;
+  $('say').innerHTML=`공급한 물 <span class="n">100 L</span> 중 <span class="n">${f1(z)} L</span>가 샜습니다. <span class="n">${Y0}년</span>${ch===0?'과 같습니다.':`보다 <span class="n">${f1(Math.abs(ch))} L</span> ${ch<0?'적습니다':'많습니다'}.`}`;
+  drawLine(width('line'),window.innerWidth<=480?260:320);
+}
+function tables(){
+  const s=[['1인당 사용량','L/일',`${YEAR}년`,'인구로 가중'],['상수도 보급률','%',`${YEAR}년`,'인구로 가중'],['누수율','%',`${Y0}~${YEAR}년`,`${YEAR}년 총사용량으로 가중`]];
+  $('src').innerHTML=s.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+}
+function all(){
+  $('all').innerHTML=D.map(d=>`<tr${d.k===state.k?' class="sel"':''}><th scope="row">${esc(d.name)}</th><td class="r">${f1(d.u)}</td><td class="r">${f1(d.c)}</td><td class="r">${f1(d.leak[LAST])}</td><td class="r">${d.pop.toLocaleString('ko-KR')}</td></tr>`).join('')
+    +`<tr><th scope="row">전체</th><td class="r">${f1(NAT.u)}</td><td class="r">${f1(NAT.c)}</td><td class="r">${f1(NAT.leak[LAST])}</td><td class="r">${D.reduce((s,d)=>s+d.pop,0).toLocaleString('ko-KR')}</td></tr>`;
+}
+function render(){slip();drawRank(width('rank'));leak();all()}
+function pick(k){if(!D.some(d=>d.k===k))return;state.k=k;state.yi=LAST;$('region').value=k;render()}
+function year(i){i=Math.max(0,Math.min(LAST,i));if(i!==state.yi){state.yi=i;leak()}}
+
+$('region').innerHTML=D.map(d=>`<option value="${esc(d.k)}">${esc(d.name)}</option>`).join('');
+$('region').value=state.k;
+$('region').addEventListener('change',e=>pick(e.target.value));
+$('rank').addEventListener('click',e=>{const k=e.target.getAttribute('data-k');if(k)pick(k)});
+[['s-u','u'],['s-c','c']].forEach(([id,key])=>$(id).addEventListener('click',()=>{
+  state.sort=key;$('s-u').setAttribute('aria-pressed',key==='u');$('s-c').setAttribute('aria-pressed',key==='c');drawRank(width('rank'))}));
+const move=e=>{const x=e.clientX-$('line').getBoundingClientRect().left;year(Math.round((x-geo.L)/(geo.W-geo.L-geo.R)*LAST))};
+$('line').addEventListener('pointermove',move);
+$('line').addEventListener('pointerdown',move);
+$('line').addEventListener('pointerleave',()=>year(LAST));
+$('line').addEventListener('keydown',e=>{
+  const t={ArrowLeft:state.yi-1,ArrowRight:state.yi+1,Home:0,End:LAST}[e.key];
+  if(t!==undefined){e.preventDefault();year(t)}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,80)});
+tables();render();
+</script>
+</body>
+</html>

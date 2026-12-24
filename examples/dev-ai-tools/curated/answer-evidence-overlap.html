@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 답변과 근거 자료의 비슷한 문장 찾기</title>
+<style>
+:root{
+  --paper:#F4F0E6; --sheet:#FBF9F4; --rule:#D9D2C3; --rule-soft:#E8E2D5;
+  --ink:#24211C; --ink-2:#5C564C; --ink-3:#6A6456;
+  --accent:#B0186A; --accent-soft:#F3DCE7; --focus:#24211C;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --serif:"AppleMyungjo","Nanum Myeongjo","Batang","Noto Serif KR",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;word-break:keep-all}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 24px 48px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:20px}
+header h1{margin:0;font-size:18px;font-weight:600}
+header p{margin:0;font-size:13px;color:var(--ink-3)}
+.tag{font-size:13px;font-weight:600;color:var(--accent);border:1px solid var(--accent);padding:1px 7px;border-radius:2px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;border:1px solid var(--rule);background:var(--sheet)}
+.left{padding:18px 20px;border-right:1px solid var(--rule)}
+.right{padding:18px 20px;min-width:0}
+label.f{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px;font-weight:500}
+textarea{width:100%;font-family:var(--serif);font-size:15px;line-height:1.75;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:2px;padding:10px 12px;resize:vertical}
+textarea:focus-visible,select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+#answer{height:300px;margin-bottom:16px}
+#evidence{height:230px}
+.hint{font-size:12px;color:var(--ink-3);margin:4px 0 14px}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+button{font:inherit;font-size:13px;min-height:40px;padding:7px 12px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer}
+button:hover{background:var(--ink);color:var(--sheet)}
+.summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 28px;align-items:end;padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.summary .lbl{font-size:13px;color:var(--ink-2);margin:0}
+.big{font-size:60px;line-height:1;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:24px;margin-left:2px}
+.counts{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.counts b{display:block;font-size:19px;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.summary .line{grid-column:1/-1;margin:4px 0 0;font-size:14px}
+.filter{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);margin:0 0 10px;min-height:32px;cursor:pointer;width:max-content}
+.filter input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.tbl{position:relative;overflow-x:auto}
+.caution{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:500;font-size:12px;color:var(--ink-3);text-align:left;padding:6px 8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+td.no{border-left:3px solid transparent;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;width:1%}
+td.s{font-family:var(--serif);min-width:200px}
+td.e{font-family:var(--serif);color:var(--ink-2);font-size:13px;min-width:180px}
+td.sc{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;color:var(--ink-2);width:1%}
+th.sc{text-align:right}
+td.t{width:1%}
+tr.un td.s{color:var(--accent);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
+tr.un td.no{border-left-color:var(--accent);color:var(--accent)}
+.flag{display:block;font-family:var(--sans);font-size:12px;color:var(--ink-2);margin-top:2px;white-space:nowrap}
+select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:2px;min-height:36px}
+tr.un select{border-color:var(--accent);color:var(--accent)}
+.empty{padding:18px 8px;color:var(--ink-3);font-size:14px}
+.note{font-size:12px;color:var(--ink-3);margin:12px 0 0}
+@media (max-width:900px){
+  .wrap{padding:16px 14px 40px}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .left{border-right:0;border-bottom:1px solid var(--rule)}
+  #answer{height:220px} #evidence{height:180px}
+  .big{font-size:46px}
+  .summary{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>AI 답변과 근거 자료의 비슷한 문장 찾기<span class="tag" id="srcTag">가상 데이터</span></h1>
+  <p>입력 내용은 이 브라우저 밖으로 나가지 않으며 저장되지 않습니다</p>
+</header>
+<div class="cols">
+  <div class="left">
+    <label class="f" for="answer">AI 답변</label>
+    <textarea id="answer" spellcheck="false"></textarea>
+    <label class="f" for="evidence">근거 자료</label>
+    <textarea id="evidence" spellcheck="false"></textarea>
+    <p class="hint">마침표·물음표·느낌표 뒤 공백이나 줄바꿈에서 문장을 나눕니다. 소수점(3.5)과 목록 번호(1.)는 나누지 않습니다.</p>
+    <div class="controls"><button type="button" id="reset">가상 데이터로 되돌리기</button></div>
+  </div>
+  <div class="right">
+    <div class="summary">
+      <div>
+        <p class="lbl">비슷한 문장을 못 찾은 비율</p>
+        <div class="big" id="ratio">0<small>%</small></div>
+      </div>
+      <div class="counts">
+        <div>비슷한 문장 있음<b id="cLinked">0</b></div>
+        <div>일부만 비슷<b id="cPartial">0</b></div>
+        <div>못 찾음<b id="cUn">0</b></div>
+      </div>
+      <p class="line" id="line"></p>
+    </div>
+    <p class="caution">글자가 겹치는 정도로 짐작한 결과입니다. 뜻이 반대이거나 말만 바꾼 문장을 놓칠 수 있으니 사람이 원문을 확인하세요.</p>
+    <label class="filter"><input type="checkbox" id="onlyUn"> 못 찾은 문장만 보기</label>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>#</th><th>답변 문장</th><th>글자가 가장 많이 겹치는 자료 문장</th><th class="sc">겹침</th><th>판정</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">겹침은 답변 문장의 글자 2개 묶음 가운데 자료 문장에도 있는 비율입니다. 45% 이상이면 비슷한 문장 있음, 25% 미만이면 못 찾음으로 먼저 표시합니다. 자료 문장에 없는 숫자가 있거나 한쪽에만 부정 표현이 있으면 일부만 비슷으로 내립니다. 45%와 25%는 이 도구가 임의로 정한 값이고, 판정은 직접 바꿀 수 있습니다.</p>
+  </div>
+</div>
+</div>
+
+<script id="core">
+var SAMPLE = {
+  answer: '국내 출장 일비는 하루 25,000원입니다. 숙박비는 서울과 광역시가 1박 90,000원, 그 밖의 지역은 1박 70,000원까지 실비로 정산됩니다. 출장 중 식대는 일비와 별도로 1끼 12,000원까지 지원됩니다. 출장 신청은 출발 5영업일 전까지 해야 합니다. 해외 출장은 본부장 승인만 받으면 됩니다. 법인카드로 결제한 교통비는 별도 증빙 없이 정산됩니다. 정산은 귀임 후 7일 이내에 증빙과 함께 제출합니다.',
+  evidence: '[가상 출장비 규정 제4조~제8조]\n국내 출장 일비는 1일 25,000원으로 한다. 숙박비는 서울·광역시 1박 90,000원, 그 밖의 지역 1박 70,000원을 상한으로 실비 정산한다. 출장 신청은 출발 3영업일 전까지 전자결재로 상신한다. 해외 출장은 본부장 승인 후 대표이사 결재를 받는다. 정산은 귀임 후 7일 이내에 증빙을 첨부하여 제출한다.'
+};
+var TAGS = {linked:'비슷한 문장 있음', partial:'일부만 비슷', un:'못 찾음'};
+function splitSentences(text){
+  var out = [];
+  String(text||'').replace(/\r/g,'').split(/\n+/).forEach(function(p){
+    var lead = '';
+    p.split(/(?<=[.?!。])\s+|(?<=。)|(?<=[다요죠음함임][.?!])(?=[가-힣])/).forEach(function(s){
+      s = s.trim(); if (!s) return;
+      if (/^\(?\d{1,3}[.)]$/.test(s)){ lead += s + ' '; return; } /* 목록 번호는 다음 문장에 붙인다 */
+      out.push(lead + s); lead = '';
+    });
+    if (lead) out.push(lead.trim());
+  });
+  return out;
+}
+function body(s){ return s.replace(/^\(?\d{1,3}[.)]\s+/, ''); } /* 목록 번호를 뺀 문장 */
+function grams(s){
+  s = body(s).toLowerCase().replace(/[\s.,·?!"'()\[\]~:;-]/g,'');
+  var g = new Set();
+  for (var i=0;i<s.length-1;i++) g.add(s.slice(i,i+2));
+  return g;
+}
+function overlap(a,b){
+  var A = grams(a), B = grams(b), n = 0;
+  if (!A.size) return 0;
+  A.forEach(function(x){ if (B.has(x)) n++; });
+  return n/A.size;
+}
+/* 문장 속 숫자를 값으로 읽는다. 1만2천 = 12000, 25,000 = 25000. %는 값에 붙여 구분한다. */
+var SMALL = {'천':1000, '백':100, '십':10}, LARGE = {'억':1e8, '만':1e4};
+function numbers(s){
+  var re = /(\d+(?:,\d{3})*(?:\.\d+)?)(천|백|십)?(억|만)?(\s?)/g, m, out = [], cur = null;
+  s = body(s);
+  function flush(){ if (cur){ out.push(cur); cur = null; } }
+  while ((m = re.exec(s))){
+    var unit = (SMALL[m[2]]||1) * (LARGE[m[3]]||1), v = +m[1].replace(/,/g,'') * unit;
+    if (cur && cur.end === m.index && cur.unit > 1 && v < cur.unit){ cur.v += v; cur.unit = unit; }
+    else { flush(); cur = {v:v, unit:unit}; }
+    cur.raw = (cur.raw||'') + m[0]; cur.end = re.lastIndex; cur.pct = /^(%|퍼센트|프로(?![가-힣]))/.test(s.slice(re.lastIndex));
+  }
+  flush();
+  return out.map(function(x){ return {key:String(+x.v.toFixed(6)) + (x.pct ? '%' : ''), raw:x.raw.trim() + (x.pct ? '%' : '')}; });
+}
+function negative(s){ return /않|없|못\s?[하한할합했]|금지|불가|아니|아닙|안\s?(됩|된|되|한다|합니다)/.test(s); }
+function autoTag(score, doubt){
+  if (score >= 0.45) return doubt ? 'partial' : 'linked';
+  if (score >= 0.25) return 'partial';
+  return 'un';
+}
+/* overrides: Map(문장텍스트 + 몇 번째 나왔는지 → tag) — 문장이 그대로면 수동 판정 유지 */
+function analyze(answer, evidence, overrides){
+  var ev = splitSentences(evidence), seen = new Map();
+  var rows = splitSentences(answer).map(function(s, i){
+    var best = -1, score = 0;
+    ev.forEach(function(e, j){ var sc = overlap(s, e); if (sc > score){ score = sc; best = j; } });
+    var bestText = best >= 0 ? ev[best] : '';
+    var en = numbers(bestText).map(function(n){ return n.key; });
+    var missing = numbers(s).filter(function(n){ return en.indexOf(n.key) < 0; }).map(function(n){ return n.raw; });
+    var flip = best >= 0 && score >= 0.25 && negative(s) !== negative(bestText);
+    var auto = autoTag(score, missing.length > 0 || flip);
+    var nth = (seen.get(s) || 0) + 1, key = s + '\u0000' + nth; seen.set(s, nth);
+    var tag = overrides && overrides.has(key) ? overrides.get(key) : auto;
+    return {i:i+1, key:key, text:s, best:bestText, score:score, missing:missing, flip:flip, auto:auto, tag:tag, manual: tag !== auto};
+  });
+  var c = {linked:0, partial:0, un:0};
+  rows.forEach(function(r){ c[r.tag]++; });
+  return {rows:rows, counts:c, total:rows.length, evidence:ev.length, ratio: rows.length ? c.un/rows.length : 0};
+}
+function visibleRows(res, onlyUn){ return onlyUn ? res.rows.filter(function(r){ return r.tag === 'un'; }) : res.rows; }
+function pct(x){ return (Math.round(x*1000)/10).toFixed(1); }
+</script>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var overrides = new Map(), last = null;
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function render(){
+    var res = last = analyze($('answer').value, $('evidence').value, overrides);
+    var ready = res.total > 0 && res.evidence > 0;
+    $('srcTag').textContent = $('answer').value === SAMPLE.answer && $('evidence').value === SAMPLE.evidence ? '가상 데이터' : '직접 입력';
+    if (!ready){
+      $('ratio').textContent = '–';
+      ['cLinked','cPartial','cUn'].forEach(function(id){ $(id).textContent = '–'; });
+      $('line').textContent = !res.total ? '답변을 입력하면 문장별 대조가 시작됩니다.' : '근거 자료가 비어 있어 대조하지 않았습니다.';
+      $('rows').innerHTML = '<tr><td colspan="5" class="empty">표시할 문장이 없습니다.</td></tr>';
+      return;
+    }
+    $('ratio').innerHTML = pct(res.ratio) + '<small>%</small>';
+    $('cLinked').textContent = res.counts.linked;
+    $('cPartial').textContent = res.counts.partial;
+    $('cUn').textContent = res.counts.un;
+    $('line').textContent = '답변 ' + res.total + '문장 중 ' + res.counts.un + '문장은 근거 자료에서 비슷한 문장을 찾지 못했습니다.';
+    var onlyUn = $('onlyUn').checked, rows = visibleRows(res, onlyUn);
+    if (!rows.length){
+      $('rows').innerHTML = '<tr><td colspan="5" class="empty">' + (onlyUn && res.total ? '못 찾음으로 분류된 문장이 없습니다.' : '표시할 문장이 없습니다.') + '</td></tr>';
+      return;
+    }
+    $('rows').innerHTML = rows.map(function(r){
+      var opts = Object.keys(TAGS).map(function(k){ return '<option value="'+k+'"'+(k===r.tag?' selected':'')+'>'+TAGS[k]+'</option>'; }).join('');
+      var flag = (r.missing.length ? '<span class="flag">왼쪽에만 있는 숫자: ' + esc(r.missing.join(', ')) + '</span>' : '') +
+        (r.flip ? '<span class="flag">부정 표현이 한쪽에만 있음</span>' : '');
+      var man = r.manual ? '<span class="flag">직접 판정 (자동: ' + TAGS[r.auto] + ')</span>' : '';
+      return '<tr class="'+(r.tag==='un'?'un':'')+'"><td class="no">'+r.i+'</td><td class="s">'+esc(r.text)+flag+'</td><td class="e">'+(r.best?esc(r.best):'–')+'</td><td class="sc">'+Math.round(r.score*100)+'%</td>'+
+        '<td class="t"><select data-i="'+(r.i-1)+'" aria-label="'+r.i+'번 문장 판정">'+opts+'</select>'+man+'</td></tr>';
+    }).join('');
+  }
+  function setSample(){ $('answer').value = SAMPLE.answer; $('evidence').value = SAMPLE.evidence; overrides = new Map(); $('onlyUn').checked = false; }
+  $('answer').addEventListener('input', render);
+  $('evidence').addEventListener('input', render);
+  $('onlyUn').addEventListener('change', render);
+  $('rows').addEventListener('change', function(e){
+    var i = e.target.getAttribute && e.target.getAttribute('data-i');
+    if (i == null || !last || !last.rows[+i]) return;
+    overrides.set(last.rows[+i].key, e.target.value); render();
+  });
+  $('reset').addEventListener('click', function(){ setSample(); render(); });
+  setSample(); render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지방재정·지방세 대시보드 (가상 데이터)</title>
+<style>
+:root{
+  --bg:#2c3137; --surface:#343a41; --line:#4a525b; --line-soft:#3e454d;
+  --text:#e8eaec; --muted:#a9b1b9; --faint:#aab2ba;
+  --gold:#c9a54a; --gold-soft:#c9a54a33;
+  --g1:#9aa3ab; --g2:#7f8891; --g3:#68717a; --g4:#565e66; --g5:#474e55;
+  --good:#79c493; --bad:#e58474;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;word-break:keep-all}
+.num,td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 24px 48px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:12px}
+header.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+header.top .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.tag{display:inline-block;border:1px solid var(--line);color:var(--muted);font-size:12px;padding:1px 7px;border-radius:3px;margin-left:8px;vertical-align:middle;font-weight:500}
+.src{color:var(--muted);font-size:13px;text-align:right}
+.controls{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+select,button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;min-height:40px}
+select:focus-visible,button:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{cursor:pointer}
+button:hover{border-color:var(--g1)}
+.range{display:flex;align-items:center;gap:10px}
+input[type=range]{width:200px;accent-color:var(--gold);min-height:40px}
+.range output{min-width:52px;color:var(--text)}
+.spacer{flex:1}
+
+.kpis{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line-soft)}
+.kpi{padding:18px 20px 18px 0}
+.kpi+.kpi{padding-left:20px;border-left:1px solid var(--line-soft)}
+.kpi .lab{font-size:13px;color:var(--muted)}
+.kpi .val{font-size:26px;font-weight:600;margin-top:4px}
+.kpi .val small{font-size:14px;color:var(--muted);font-weight:500;margin-left:3px}
+.kpi .note{font-size:13px;color:var(--muted);margin-top:2px}
+.hero .val{font-size:64px;line-height:1.05;font-weight:700;color:var(--gold);letter-spacing:-.02em}
+.hero .val small{font-size:24px;color:var(--gold)}
+.up{color:var(--good)} .down{color:var(--bad)} .flat{color:var(--muted)}
+
+.mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0;border-bottom:1px solid var(--line-soft)}
+.panel{padding:20px 20px 20px 0;min-width:0}
+.panel+.panel{padding-left:24px;border-left:1px solid var(--line-soft)}
+h2{font-size:15px;margin:0 0 2px;font-weight:600}
+.cap{color:var(--muted);font-size:13px;margin:0 0 12px}
+.donutbox{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.donutbox svg{flex:0 0 auto}
+.legend{list-style:none;margin:0;padding:0;flex:1;min-width:220px}
+.legend li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
+.legend li:last-child{border-bottom:0}
+.legend .sw{width:12px;height:12px;border-radius:2px}
+.legend .pct{font-weight:600;min-width:52px;text-align:right}
+.legend .amt{color:var(--muted);min-width:64px;text-align:right}
+.legend li.top .name,.legend li.top .pct{color:var(--gold)}
+svg text{font-family:var(--font);font-variant-numeric:tabular-nums}
+
+.tablewrap{overflow-x:auto;margin-top:4px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th{font-weight:500;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px}
+td{padding:8px 10px;border-bottom:1px solid var(--line-soft)}
+th.n,td.n{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#3a4047}
+tbody tr.sel{background:var(--gold-soft)}
+tbody tr.sel td.name{color:var(--gold);font-weight:600}
+.rank{color:var(--faint);width:40px}
+.barcell{width:38%;min-width:240px}
+.bar{display:flex;align-items:center;gap:10px}
+.track{position:relative;flex:1;height:10px;background:var(--line-soft);border-radius:2px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--g2);border-radius:2px}
+tr.sel .fill{background:var(--gold)}
+.avg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);opacity:.55}
+.bar .num{min-width:52px;text-align:right;font-weight:600}
+.sect{padding-top:20px}
+.sect-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+footer{margin-top:20px;color:var(--faint);font-size:12px;border-top:1px solid var(--line-soft);padding-top:10px}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .kpi.hero{grid-column:1 / -1;border-bottom:1px solid var(--line-soft)}
+  .kpi+.kpi{border-left:0;padding-left:0}
+  .kpi:nth-child(3){padding-left:20px;border-left:1px solid var(--line-soft)}
+  .mid{grid-template-columns:minmax(0,1fr)}
+  .panel+.panel{padding-left:0;border-left:0;border-top:1px solid var(--line-soft)}
+}
+@media (max-width:520px){
+  .wrap{padding:16px 14px 40px}
+  .hero .val{font-size:52px}
+  .src{text-align:left}
+  input[type=range]{width:150px}
+}
+@media (prefers-reduced-motion:no-preference){.fill{transition:width .2s ease-out}}
+.fake{margin:0 0 16px;padding:10px 14px;border:2px solid #c9a54a;background:#3a3626;color:#e8eaec;font-size:14px;line-height:1.5}
+.fake b{display:inline-block;margin-right:8px;font-size:16px}
+.dataerr{margin:12px 0;padding:10px 14px;border:2px solid #f0a090;color:#f0a090;font-size:14px}
+[hidden]{display:none!important}
+.tablewrap{position:relative}
+.donutbox svg,#trend{max-width:100%}
+.mid>*,.kpis>*{min-width:0}
+#trend{display:block}
+.pick{min-height:32px;padding:2px 8px;border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:4px;color:inherit;font-weight:inherit}
+tfoot td{font-weight:700;border-top:1px solid var(--g1);border-bottom:0}
+.hint{max-width:30em;font-size:13px;color:var(--muted)}
+@media (max-width:520px){.kpis{grid-template-columns:minmax(0,1fr)}.kpi:nth-child(3){padding-left:0;border-left:0}.legend{min-width:0;flex-basis:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fake" role="note"><b>가상 데이터</b>모든 숫자와 지역 이름은 지어낸 값입니다. 실제 통계가 아닙니다.</p>
+<p class="dataerr" id="dataErr" role="alert" hidden></p>
+  <header class="top">
+    <div>
+      <h1>지방재정·지방세 대시보드 <span class="tag">가상 데이터</span></h1>
+      <div class="sub"><span id="fy"></span> 회계연도 · 일반회계 당초예산 기준 · 단위 조원</div>
+    </div>
+    <div class="src">실데이터를 넣을 때 참고할 기관:<br>행정안전부 지방재정365, 지방세 통계</div>
+  </header>
+
+  <div class="controls">
+    <label class="field">지역
+      <select id="region"></select>
+    </label>
+    <div class="field">
+      <label for="acq" id="acqLab"></label>
+      <div class="range"><input id="acq" type="range" min="-30" max="30" step="5" value="0"><output id="acqOut" class="num" for="acq">±0%</output></div>
+    </div>
+    <p class="hint">예산 총액은 그대로 두고, 늘거나 준 세금만큼 의존재원이 바뀐다고 가정합니다.</p>
+    <div class="spacer"></div>
+    <button id="reset" type="button">처음으로</button>
+  </div>
+
+  <section class="kpis" aria-label="핵심 지표">
+    <div class="kpi hero">
+      <div class="lab" id="heroLab">재정자립도 · 전국</div>
+      <div class="val num" id="heroVal">—</div>
+      <div class="note" id="heroNote"></div>
+    </div>
+    <div class="kpi">
+      <div class="lab">지방세 총액</div>
+      <div class="val num" id="kTax">—</div>
+      <div class="note num" id="kTaxNote"></div>
+    </div>
+    <div class="kpi">
+      <div class="lab">자체수입 (지방세+세외수입)</div>
+      <div class="val num" id="kOwn">—</div>
+      <div class="note num" id="kOwnNote"></div>
+    </div>
+    <div class="kpi">
+      <div class="lab" id="kRankLab"></div>
+      <div class="val num" id="kRank">—</div>
+      <div class="note" id="kRankNote"></div>
+    </div>
+  </section>
+
+  <section class="mid">
+    <div class="panel">
+      <h2>세목별 지방세 구성</h2>
+      <p class="cap" id="donutCap"></p>
+      <div class="donutbox">
+        <svg id="donut" width="200" height="200" viewBox="0 0 200 200" role="img" aria-labelledby="donutTitle"><title id="donutTitle">세목별 지방세 구성 도넛 차트</title></svg>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <p class="cap" id="donutNote"></p>
+      <p class="cap" id="taxNote"></p>
+    </div>
+    <div class="panel">
+      <h2>재정자립도 추이</h2>
+      <p class="cap" id="trendCap"></p>
+      <div id="trendBox"><svg id="trend" role="img" aria-labelledby="trendTitle"></svg></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-head">
+      <h2>지역별 재정자립도 순위</h2>
+      <span class="cap" id="tableCap"></span>
+    </div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="지역별 재정자립도 표">
+      <table>
+        <thead><tr>
+          <th class="n">순위</th><th>지역</th><th>재정자립도 (세로선 = 전국)</th>
+          <th class="n">전년 대비</th><th class="n">지방세</th><th class="n">자체수입</th><th class="n">예산</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot>
+      </table>
+    </div>
+    <p class="cap" id="tableNote"></p>
+  </section>
+
+  <footer>재정자립도 = 자체수입(지방세 + 세외수입) ÷ 일반회계 예산 × 100 (2026-12-24 기준, 신고 전 원문 확인). 공식 통계는 전국과 시·도별 평균에 순계 예산, 단체별 값에 총계 예산을 씁니다. 이 화면의 전국은 지역 값을 더해 나눈 것이라, 총계 예산을 넣으면 공식 전국 평균과 다릅니다. 추이의 <span id="trendYear"></span> 값에는 시나리오가 반영됩니다. 지역 이름을 누르면 위 숫자와 그래프가 그 지역으로 바뀝니다.</footer>
+</div>
+
+<script>
+/*
+ DATA만 바꾸면 숫자, 표, 그래프, 설명 문장이 모두 따라옵니다. 지금 값은 전부 지어낸 가상 값입니다.
+ years        회계연도, 오래된 순. 2개 이상
+ taxes        지방세 세목 이름 (6개 이하)
+ taxNote      세목 구분 설명. 세목 구성 그래프 아래에 그대로 나옵니다.
+ scenarioTax  슬라이더로 올리고 내릴 세목. taxes 안에 있어야 합니다.
+ regions      n      지역 이름
+              budget 연도별 일반회계 예산 (조원, 0보다 커야 함)
+              own    연도별 자체수입 = 지방세 + 세외수입 (조원)
+              tax    마지막 연도의 세목별 지방세 (조원, taxes와 같은 순서). 합이 마지막 연도 own보다 크면 오류로 알립니다.
+ 재정자립도, 전국 합계, 순위는 적지 않습니다. 화면이 계산합니다.
+*/
+const DATA = {
+  years: [2020, 2021, 2022, 2023, 2024, 2025, 2026],
+  taxes: ["취득세", "지방소득세", "지방소비세", "재산세", "자동차세", "기타 세목"],
+  taxNote: "기타 세목은 등록면허세, 레저세, 담배소비세, 주민세, 지역자원시설세, 지방교육세를 묶은 것입니다.",
+  scenarioTax: "취득세",
+  regions: [
+    { n: "가람", budget: [28, 30, 32, 34, 36, 38, 40], own: [17.92, 19.5, 21.12, 22.78, 24.48, 26.22, 28], tax: [5.6, 4.48, 4.48, 3.36, 2.24, 2.24] },
+    { n: "나래", budget: [42, 45, 48, 51, 54, 57, 60], own: [23.94, 25.88, 27.84, 29.84, 31.86, 33.91, 36], tax: [7.2, 5.76, 5.76, 4.32, 2.88, 2.88] },
+    { n: "다솜", budget: [7, 7.5, 8, 8.5, 9, 9.5, 10], own: [3.43, 3.75, 4.08, 4.42, 4.77, 5.13, 5.5], tax: [1.1, 0.88, 0.88, 0.66, 0.44, 0.44] },
+    { n: "라온", budget: [14, 15, 16, 17, 18, 19, 20], own: [7, 7.5, 8, 8.5, 9, 9.5, 10], tax: [2, 1.6, 1.6, 1.2, 0.8, 0.8] },
+    { n: "마루", budget: [7, 7.5, 8, 8.5, 9, 9.5, 10], own: [3.92, 4.13, 4.32, 4.5, 4.68, 4.84, 5], tax: [1, 0.8, 0.8, 0.6, 0.4, 0.4] },
+    { n: "바론", budget: [14, 15, 16, 17, 18, 19, 20], own: [5.88, 6.38, 6.88, 7.39, 7.92, 8.46, 9], tax: [1.8, 1.44, 1.44, 1.08, 0.72, 0.72] },
+    { n: "새솔", budget: [14, 15, 16, 17, 18, 19, 20], own: [6.02, 6.38, 6.72, 7.05, 7.38, 7.7, 8], tax: [1.6, 1.28, 1.28, 0.96, 0.64, 0.64] },
+    { n: "아라", budget: [7, 7.5, 8, 8.5, 9, 9.5, 10], own: [2.38, 2.63, 2.88, 3.15, 3.42, 3.71, 4], tax: [0.8, 0.64, 0.64, 0.48, 0.32, 0.32] },
+    { n: "자람", budget: [7, 7.5, 8, 8.5, 9, 9.5, 10], own: [2.45, 2.63, 2.8, 2.98, 3.15, 3.33, 3.5], tax: [0.7, 0.56, 0.56, 0.42, 0.28, 0.28] },
+    { n: "차오", budget: [14, 15, 16, 17, 18, 19, 20], own: [5.74, 6, 6.24, 6.46, 6.66, 6.84, 7], tax: [1.4, 1.12, 1.12, 0.84, 0.56, 0.56] },
+    { n: "카온", budget: [14, 15, 16, 17, 18, 19, 20], own: [3.78, 4.13, 4.48, 4.84, 5.22, 5.61, 6], tax: [1.2, 0.96, 0.96, 0.72, 0.48, 0.48] },
+    { n: "타래", budget: [7, 7.5, 8, 8.5, 9, 9.5, 10], own: [2.31, 2.44, 2.56, 2.68, 2.79, 2.9, 3], tax: [0.6, 0.48, 0.48, 0.36, 0.24, 0.24] },
+    { n: "파랑", budget: [7, 7.5, 8, 8.5, 9, 9.5, 10], own: [1.33, 1.5, 1.68, 1.87, 2.07, 2.28, 2.5], tax: [0.5, 0.4, 0.4, 0.3, 0.2, 0.2] },
+    { n: "하늘", budget: [14, 15, 16, 17, 18, 19, 20], own: [3.5, 3.75, 4, 4.25, 4.5, 4.75, 5], tax: [1, 0.8, 0.8, 0.6, 0.4, 0.4] },
+    { n: "그린", budget: [14, 15, 16, 17, 18, 19, 20], own: [3.64, 3.75, 3.84, 3.91, 3.96, 3.99, 4], tax: [0.8, 0.64, 0.64, 0.48, 0.32, 0.32] },
+    { n: "누리", budget: [7, 7.5, 8, 8.5, 9, 9.5, 10], own: [1.19, 1.31, 1.44, 1.57, 1.71, 1.85, 2], tax: [0.4, 0.32, 0.32, 0.24, 0.16, 0.16] },
+    { n: "도담", budget: [14, 15, 16, 17, 18, 19, 20], own: [2.52, 2.63, 2.72, 2.81, 2.88, 2.94, 3], tax: [0.6, 0.48, 0.48, 0.36, 0.24, 0.24] }
+  ]
+};
+
+(function(){
+"use strict";
+var D=DATA, YEARS=D.years, Y1=YEARS[0], Y2=YEARS[YEARS.length-1], L=YEARS.length-1, NAT="전국";
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var sum=function(a){return a.reduce(function(x,y){return x+y;},0);};
+var SI=D.taxes.indexOf(D.scenarioTax);
+
+function check(){
+  var e=[], ok=function(v){return typeof v==="number"&&isFinite(v)&&v>=0;}, seen={};
+  if(YEARS.length<2) e.push("연도가 2개 이상 있어야 합니다");
+  if(SI<0) e.push("scenarioTax가 taxes에 없습니다");
+  if(!D.taxes.length||D.taxes.length>6) e.push("taxes는 1~6개여야 합니다");
+  if(!D.regions.length) e.push("regions가 비었습니다");
+  D.regions.forEach(function(r){
+    if(r.n===NAT||seen[r.n]) e.push("지역 이름 '"+r.n+"'이 겹칩니다"); seen[r.n]=1;
+    if(r.budget.length!==YEARS.length||r.own.length!==YEARS.length||r.tax.length!==D.taxes.length) e.push(r.n+"의 개수가 연도나 세목 수와 다릅니다");
+    else if(!r.budget.concat(r.own,r.tax).every(ok)) e.push(r.n+"에 숫자가 아니거나 음수인 값이 있습니다");
+    else if(r.budget.indexOf(0)>=0) e.push(r.n+"의 예산에 0이 있습니다");
+    else if(sum(r.tax)-r.own[L]>1e-6) e.push(r.n+"의 지방세 합이 자체수입보다 큽니다");
+  });
+  return e;
+}
+
+function r1(x){return Math.round(x*10+1e-7)/10;}
+function fmt1(x){return r1(x).toFixed(1);}
+function r2(x){return Math.round(x*100+1e-7)/100;}
+function fmt2(x){return r2(x).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtPP(cur,prev){ // 화면에 보이는 두 값의 차
+  var v=Math.round((r1(cur)-r1(prev))*10)/10;
+  return v===0?{t:"±0.0%p",c:"flat"}:v>0?{t:"▲ "+v.toFixed(1)+"%p",c:"up"}:{t:"▼ "+(-v).toFixed(1)+"%p",c:"down"};
+}
+
+function buildModel(acqPct){
+  var rows=D.regions.map(function(r){
+    var taxes=r.tax.map(function(v,i){return i===SI?v*(1+acqPct/100):v;});
+    var tax=sum(taxes), own=tax+r.own[L]-sum(r.tax);
+    var trend=YEARS.map(function(_,i){return (i===L?own:r.own[i])/r.budget[i]*100;});
+    return {name:r.n,budget:r.budget[L],taxes:taxes,tax:tax,own:own,trend:trend,ratio:trend[L]};
+  });
+  var add=function(k){return sum(rows.map(function(r){return r[k];}));};
+  var nat={name:NAT,budget:add("budget"),tax:add("tax"),own:add("own"),taxes:D.taxes.map(function(_,i){return sum(rows.map(function(r){return r.taxes[i];}));})};
+  nat.trend=YEARS.map(function(_,i){
+    var b=sum(D.regions.map(function(r){return r.budget[i];}));
+    return (i===L?nat.own:sum(D.regions.map(function(r){return r.own[i];})))/b*100;
+  });
+  nat.ratio=nat.trend[L];
+  var ranked=rows.slice().sort(function(a,b){return b.ratio-a.ratio;});
+  ranked.forEach(function(r){r.rank=1+rows.filter(function(q){return r1(q.ratio)>r1(r.ratio);}).length;});
+  return {rows:rows,ranked:ranked,nat:nat};
+}
+
+var state={region:NAT,acq:0}, model;
+var pickEnt=function(m){return state.region===NAT?m.nat:m.rows.filter(function(r){return r.name===state.region;})[0];};
+
+function drawDonut(ent){
+  var items=D.taxes.map(function(n,i){return {name:n,v:ent.taxes[i]};}).sort(function(a,b){return b.v-a.v;}), total=sum(ent.taxes);
+  var grays=["var(--g1)","var(--g2)","var(--g3)","var(--g4)","var(--g5)"], s='<title id="donutTitle">'+esc(ent.name)+' 세목별 지방세 구성</title>';
+  if(!(total>0)){
+    $("donut").innerHTML=s+'<text x="100" y="106" text-anchor="middle" font-size="14" fill="var(--muted)">지방세 없음</text>';
+    $("legend").innerHTML=""; $("donutCap").textContent=ent.name+" · 지방세가 0이라 구성비를 계산하지 않습니다"; $("donutNote").textContent=""; return;
+  }
+  var a0=-Math.PI/2, R=90, r=58, P=function(q,a){return (100+q*Math.cos(a)).toFixed(2)+" "+(100+q*Math.sin(a)).toFixed(2);};
+  items.forEach(function(it,i){
+    it.color=i===0?"var(--gold)":grays[i-1]; it.pct=it.v/total*100;
+    var f=it.v/total; if(f<=0) return;
+    if(f>0.9999){s+='<circle cx="100" cy="100" r="74" fill="none" stroke="'+it.color+'" stroke-width="32"/>';return;}
+    var a1=a0+f*Math.PI*2, gap=Math.min(0.012,(a1-a0)/2), b=a0+gap/2, e=a1-gap/2, large=(e-b)>Math.PI?1:0;
+    s+='<path fill="'+it.color+'" d="M'+P(R,b)+'A'+R+' '+R+' 0 '+large+' 1 '+P(R,e)+'L'+P(r,e)+'A'+r+' '+r+' 0 '+large+' 0 '+P(r,b)+'Z"/>'; a0=a1;
+  });
+  s+='<text x="100" y="94" text-anchor="middle" font-size="13" fill="var(--muted)">지방세 합계</text><text x="100" y="118" text-anchor="middle" font-size="18" font-weight="700" fill="var(--text)">'+fmt2(total)+'조</text>';
+  $("donut").innerHTML=s;
+  $("legend").innerHTML=items.map(function(it,i){
+    return '<li'+(i===0?' class="top"':'')+'><span class="sw" style="background:'+it.color+'"></span><span class="name">'+esc(it.name)+'</span><span class="pct num">'+fmt1(it.pct)+'%</span><span class="amt num">'+fmt2(it.v)+'조원</span></li>';
+  }).join("")+'<li><span></span><span class="name">합계</span><span class="pct num">100.0%</span><span class="amt num">'+fmt2(total)+'조원</span></li>';
+  $("donutCap").textContent=ent.name+" · 최대 세목 "+items[0].name+" "+fmt1(items[0].pct)+"%";
+  var sp=r1(sum(items.map(function(it){return r1(it.pct);}))), sv=r2(sum(items.map(function(it){return r2(it.v);})));
+  var msg=[]; if(sp!==100) msg.push("구성비 "+fmt1(sp)+"%"); if(sv!==r2(total)) msg.push("금액 "+fmt2(sv)+"조원");
+  $("donutNote").textContent=msg.length?"반올림한 값을 더하면 "+msg.join(", ")+"이라 합계와 조금 다릅니다.":"";
+}
+
+function niceStep(span){var raw=span/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/mag;return (n<=1?1:n<=2?2:n<=5?5:10)*mag;}
+
+function drawTrend(ent){
+  var W=Math.max(280,$("trendBox").clientWidth||520),H=230,Rp=62,T=14,B=30,s='<title id="trendTitle">'+esc(ent.name)+' 연도별 재정자립도</title>';
+  var vals=ent.trend, all=ent.name===NAT?vals:vals.concat(model.nat.trend), mn=Math.min.apply(null,all), mx=Math.max.apply(null,all);
+  var step=niceStep(Math.max(mx-mn,2)), lo=Math.max(0,Math.floor((mn-0.5)/step)*step), hi=Math.ceil((mx+0.5)/step)*step;
+  var tk=[]; for(var t=lo;t<=hi+1e-9;t+=step) tk.push({v:t,s:(+t.toFixed(1))+"%"});
+  var Lp=Math.max(40,Math.ceil(Math.max.apply(null,tk.map(function(q){return q.s.length;}))*7.8)+10); // 라벨 길이에 맞춘 왼쪽 여백
+  var x=function(i){return (Lp+(W-Lp-Rp)*i/L).toFixed(1);}, y=function(v){return (T+(H-T-B)*(1-(v-lo)/(hi-lo))).toFixed(1);};
+  tk.forEach(function(q){var t=q.v; s+='<line x1="'+Lp+'" x2="'+(W-Rp)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--line-soft)"/><text x="'+(Lp-8)+'" y="'+(+y(t)+4)+'" text-anchor="end" font-size="12" fill="var(--faint)">'+q.s+'</text>';});
+  var st=Math.max(1,Math.ceil(YEARS.length*42/(W-Lp-Rp)));
+  YEARS.forEach(function(yr,i){if((L-i)%st===0) s+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="var(--faint)">'+yr+'</text>';});
+  var path=function(a){return a.map(function(v,i){return (i?"L":"M")+x(i)+" "+y(v);}).join(" ");};
+  var ly=+y(vals[L])+5;
+  if(ent.name!==NAT){
+    var ny=+y(model.nat.trend[L])+4; if(Math.abs(ny-ly)<16) ny=ly+(ny>=ly?16:-16);
+    s+='<path d="'+path(model.nat.trend)+'" fill="none" stroke="var(--g1)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="'+(W-Rp+8)+'" y="'+ny+'" font-size="12" fill="var(--faint)">'+NAT+'</text>';
+  }
+  s+='<path d="'+path(vals)+'" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="'+(W-Rp+8)+'" y="'+ly+'" font-size="14" font-weight="700" fill="var(--gold)">'+fmt1(vals[L])+'%</text>';
+  var svg=$("trend"); svg.setAttribute("viewBox","0 0 "+W+" "+H); svg.setAttribute("width",W); svg.setAttribute("height",H); svg.innerHTML=s;
+  $("trendCap").textContent=ent.name+" · "+Y1+"→"+Y2+" "+fmtPP(vals[L],vals[0]).t+(ent.name!==NAT?" · 점선 = "+NAT:"")+" · 세로축은 0부터가 아닐 수 있음";
+}
+
+function drawTable(){
+  var natR=model.nat.ratio, max=Math.max(natR,model.ranked[0].ratio)||1;
+  var bar=function(r,avg){return '<td class="barcell"><div class="bar"><div class="track"><div class="fill" style="width:'+(r.ratio/max*100).toFixed(1)+'%"></div>'+(avg?'<div class="avg" style="left:'+(natR/max*100).toFixed(1)+'%"></div>':'')+'</div><span class="num">'+fmt1(r.ratio)+'%</span></div></td>';};
+  var rest=function(r){var dd=fmtPP(r.trend[L],r.trend[L-1]);return '<td class="n '+dd.c+'">'+dd.t+'</td><td class="n">'+fmt2(r.tax)+'</td><td class="n">'+fmt2(r.own)+'</td><td class="n">'+fmt2(r.budget)+'</td>';};
+  $("tbody").innerHTML=model.ranked.map(function(r){
+    var on=r.name===state.region;
+    return '<tr data-name="'+esc(r.name)+'"'+(on?' class="sel"':'')+'><td class="n rank">'+r.rank+'</td><td class="name"><button type="button" class="pick" aria-pressed="'+on+'">'+esc(r.name)+'</button></td>'+bar(r,1)+rest(r)+'</tr>';
+  }).join("");
+  $("tfoot").innerHTML='<tr><td></td><td class="name">'+NAT+'</td>'+bar(model.nat,0)+rest(model.nat)+'</tr>';
+  var above=model.rows.filter(function(r){return r1(r.ratio)>=r1(natR);}).length;
+  $("tableCap").textContent="자립도 내림차순 · 전국 "+fmt1(natR)+"% 이상 "+above+"곳 / "+model.rows.length+"곳 · 단위 조원";
+  var off=["tax","own","budget"].some(function(k){return r2(sum(model.rows.map(function(r){return r2(r[k]);})))!==r2(model.nat[k]);});
+  $("tableNote").textContent=off?"지역 금액을 소수 둘째 자리에서 반올림해, 보이는 값을 더하면 전국과 조금 다를 수 있습니다.":"지역 금액을 더하면 전국 행과 같습니다.";
+}
+
+function render(){
+  model=buildModel(state.acq);
+  var ent=pickEnt(model), base=pickEnt(buildModel(0)), n=model.rows.length, dd=fmtPP(ent.trend[L],ent.trend[L-1]);
+  $("heroLab").textContent="재정자립도 · "+ent.name+" · "+Y2;
+  $("heroVal").innerHTML=fmt1(ent.ratio)+"<small>%</small>";
+  $("heroNote").innerHTML='전년 대비 <span class="'+dd.c+' num">'+dd.t+'</span>'+(ent.name!==NAT?' · 전국 <span class="num">'+fmt1(model.nat.ratio)+'%</span>':'');
+  $("kTax").innerHTML=fmt2(ent.tax)+"<small>조원</small>";
+  var dt=Math.round((r2(ent.tax)-r2(base.tax))*100)/100;
+  $("kTaxNote").textContent=state.acq===0?"시나리오 미적용":"기준 대비 "+(dt===0?"변동 없음":(dt>0?"+":"−")+fmt2(Math.abs(dt))+"조원");
+  $("kOwn").innerHTML=fmt2(ent.own)+"<small>조원</small>";
+  $("kOwnNote").textContent="예산 "+fmt2(ent.budget)+"조원 중";
+  if(ent.name===NAT){
+    var a=model.ranked[0], z=model.ranked[n-1];
+    $("kRankLab").textContent="지역 격차";
+    $("kRank").innerHTML=fmt1(r1(a.ratio)-r1(z.ratio))+"<small>%p</small>";
+    $("kRankNote").textContent="최고 "+a.name+", 최저 "+z.name;
+  } else {
+    var g=Math.round((r1(ent.ratio)-r1(model.nat.ratio))*10)/10;
+    $("kRankLab").textContent="자립도 순위";
+    $("kRank").innerHTML=ent.rank+"<small>위 / "+n+"곳</small>";
+    $("kRankNote").textContent=g===0?"전국과 같음":"전국보다 "+Math.abs(g).toFixed(1)+"%p "+(g>0?"높음":"낮음");
+  }
+  drawDonut(ent); drawTrend(ent); drawTable();
+  $("acqOut").textContent=state.acq===0?"±0%":(state.acq>0?"+":"−")+Math.abs(state.acq)+"%";
+}
+
+var bad=check();
+if(bad.length){$("dataErr").hidden=false;$("dataErr").textContent="DATA를 확인하세요. "+bad.join(" / ")+". 고칠 때까지 그리지 않습니다.";return;}
+$("fy").textContent=Y2; $("taxNote").textContent=D.taxNote||""; $("trendYear").textContent=Y2+"년"; $("acqLab").textContent=D.scenarioTax+" 변동 시나리오 ("+Y2+"년)";
+var sel=$("region");
+sel.innerHTML=[NAT].concat(D.regions.map(function(r){return r.n;})).map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");
+sel.addEventListener("change",function(){state.region=sel.value;render();});
+$("acq").addEventListener("input",function(e){state.acq=+e.target.value;render();});
+$("reset").addEventListener("click",function(){state={region:NAT,acq:0};sel.value=NAT;$("acq").value=0;render();});
+$("tbody").addEventListener("click",function(e){
+  var tr=e.target.closest("tr"); if(!tr) return;
+  state.region=tr.dataset.name; sel.value=state.region; render();
+  var b=$("tbody").querySelector("tr.sel button"); if(b) b.focus({preventScroll:true});
+});
+render();
+var rt; window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){drawTrend(pickEnt(model));},120);});
+})();
+</script>
+</body>
+</html>
